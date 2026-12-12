@@ -158,6 +158,7 @@ export const enDeclBuy = {
   "dbuy.co.paidOnShip": "It's paid to the seller about 48 hours after the carrier delivers it, unless you report a problem.",
   "dbuy.co.paidSd": "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered.",
   "dbuy.co.paidPickup": "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it.",
+  "dbuy.howBuying": "How buying works",
   "dbuy.co.paidPorch": "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about a day after your pickup time and the porch photo.",
   "dbuy.co.waitTrade": "First choose how you'll get your trade ({title}) below, then pay here.",
   "dbuy.co.waitPlace": "Choose a pickup place above to pay.",

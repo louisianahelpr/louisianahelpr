@@ -147,7 +147,7 @@ describe("2. the app's signed-out top bar has the gift guides", () => {
   it("first launch 12-03 (spec section 12): Join reads 13px from 360px; the gift and Join hide while search is open", () => {
     render(<MemoryRouter><GuestAuthActions onSignup={vi.fn()} /></MemoryRouter>);
     const join = screen.getByTestId("top-bar-join");
-    expect(join.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-11", "min-[360px]:text-ds-13", "group-has-[[data-search-open]]/top:hidden"]));
+    expect(join.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-11", "min-[360px]:text-ds-13", "min-[375px]:text-ds-14", "group-has-[[data-search-open]]/top:hidden"]));
     expect(screen.getByTestId("top-bar-gift-guides").className.split(/\s+/)).toContain("group-has-[[data-search-open]]/top:hidden");
   });
 

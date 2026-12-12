@@ -261,7 +261,7 @@ describe("Q2585: /admin/preview/declutter", () => {
   it("Q2624 rest: the free-claim stages draw their own state", async () => {
     const want: [string, string, RegExp][] = [
       ["free_asked", "buyer", /You asked for Oak rocking chair \(sample\)/],
-      ["free_asked", "seller", /Requests \(1\)/],
+      ["free_asked", "seller", /Who asked \(1\)/], // the pill says "Who asked (n)" since 2b2b230fd2 (dfix train 12-12)
       ["free_picked", "buyer", /Confirm pickup/],
       ["free_missed", "buyer", /You can ask for free items again on [A-Z][a-z]+ \d+\./],
     ];

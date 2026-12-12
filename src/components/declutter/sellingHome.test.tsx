@@ -10,7 +10,7 @@
  * Post-merge check 11-20 (~/.lh-shots/declutter-top5-1120): #6 the to-do, the Pickups chip and the Sold heading read
  * ONE count of sales to hand over (on-hold sales left out); #9 while away nothing nudges a price or an offer; #1 the
  * row's label fills it so the chevron sits at the right edge; #5 only the to-dos sit at the top of Selling.
- * @mutate src/components/declutter/SellingHome.tsx | const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist"]); | const NOT_WHILE_AWAY = new Set(["relist"]);
+ * @mutate src/components/declutter/SellingHome.tsx | const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist", "trades"]); | const NOT_WHILE_AWAY = new Set(["relist", "trades"]);
  * @mutate src/components/declutter/SellingHome.tsx |     { key: "handover", n: handOver ?? todo?.salesOpen ?? 0, | { key: "handover", n: todo?.salesOpen ?? 0,
  * @mutate src/components/declutter/useSalesToHandOver.ts |   return salesToHandOverIds(lines, problems).size; |   return salesToHandOverIds(lines, { has: () => false }).size;
  * @mutate src/components/declutter/SellingHome.tsx | <span className="min-w-0 flex-1" data-selling-todo-label=""> | <span className="min-w-0" data-selling-todo-label="">
@@ -74,6 +74,15 @@ describe("Declutter top 5 #2: Selling home", () => {
     const busy = { todo: { to_relist: 1, price_drops: 2, savers_to_offer: 3 } };
     expect(sellingTodoRows({ sellerOffers: 1, salesOpen: 1 }, busy).map((r) => r.key)).toEqual(["handover", "offers", "savers", "drops", "relist"]);
     expect(sellingTodoRows({ sellerOffers: 1, salesOpen: 1 }, busy, true).map((r) => r.key)).toEqual(["handover", "offers"]);
+  });
+
+  // DEC-367: pausing keeps trade offers on the seller's own listing, but Accept needs it live, so an away seller is not
+  // asked to answer one (the trade card says to put it back on sale to accept).
+  // @mutate src/components/declutter/SellingHome.tsx | const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist", "trades"]); | const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist"]);
+  it("DEC-367: while away, trade offers are not a to-do; back home they are", () => {
+    const asks = { questions: 1, trades: 2, bundles: 0, free: 0 };
+    expect(sellingTodoRows(null, null, false, 0, 0, asks).map((r) => r.key)).toEqual(["trades", "questions"]);
+    expect(sellingTodoRows(null, null, true, 0, 0, asks).map((r) => r.key)).toEqual(["questions"]);
   });
 
   it("11-20 #6: the to-do's hand-over count is the shared one, which leaves out a sale on hold for a problem", () => {

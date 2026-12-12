@@ -7,7 +7,7 @@
  *            lowest price is its price: it first asks for a lowest price under the price, then turns drops on.
  *   DEC-350: the start "free after N days" counts from, with days paused left out (as declutter_auto_free_due does).
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -156,5 +156,27 @@ export function ShopSaleNote({ item, enabled }: { item: DeclutterItem; enabled: 
     <p className="rounded-[14px] bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground" data-price-sale-note="">
       {t("lp.m.inSaleNote", { pct: running.percent_off, when })}
     </p>
+  );
+}
+
+export const MANAGE_GROUP = "divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card";
+
+/** F336: one headed group of Manage listing rows; hidden when none of its rows render. */
+export function ManageGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="space-y-1.5 [&:not(:has(li))]:hidden" data-manage-group={title}>
+      <h3 className="px-1 text-ds-13 font-semibold text-muted-foreground">{title}</h3>
+      <ul className={MANAGE_GROUP}>{children}</ul>
+    </section>
+  );
+}
+
+/** One Manage listing row's title and line (moved from DeclutterManageListing.tsx to keep it under 600 lines). */
+export function RowText({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
+  return (
+    <span className="flex-1 min-w-0">
+      <span id={id} className="block text-ds-15 font-semibold">{title}</span>
+      <span className="block text-ds-13 text-muted-foreground">{children}</span>
+    </span>
   );
 }

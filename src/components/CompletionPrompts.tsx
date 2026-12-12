@@ -395,7 +395,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             </JobDoneSummary>
           </div>
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep("tip")}>Skip for now</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => setStep("tip")}>Not now</DialogSecondaryAction>
             <DialogPrimaryAction onClick={submitReview} disabled={saving || rating === 0}>
               {saving ? "Sending…" : "Send review"}
             </DialogPrimaryAction>
@@ -493,7 +493,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           </div>
           {/* Lone footer control -> `outline`, not a bare ghost label. */}
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep("nps")}>Skip</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => setStep("nps")}>Not now</DialogSecondaryAction>
           </DialogFooter>
         </DialogContent>
       </Dialog>

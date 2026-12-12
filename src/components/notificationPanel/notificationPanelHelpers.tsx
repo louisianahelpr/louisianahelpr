@@ -97,9 +97,41 @@ export const timeAgo = (date: string) => {
 };
 
 /** Board 28 (2026-10-20): the notice kinds about money wear the money tint (rust = money only). */
-// Declutter sales and refunds (payment received, buyer paid, refund on its way)
-// were typed 'payment' until 20261028162048 and keep the tint they had.
-export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds"]);
+// DEC-488: declutter_sales and declutter_refunds also carry chat, hold and reminder notices ("Reserved: check out
+// within 30 minutes", "Refund request"), so those two kinds tint by title (isDeclutterMoneyNotice), not as a whole.
+export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_alerts"]);
+
+/**
+ * DEC-488: the Declutter notices that are about money. Matches the stored English titles that
+ * declutter_notice_type files under declutter_sales and declutter_refunds; every other row of those kinds is plain.
+ */
+const DECLUTTER_MONEY_TITLES: ReadonlySet<string> = new Set([
+  "Payment received",
+  "Buyer paid",
+  "Card saved",
+  "Your payout was sent",
+  "Your payment is coming back",
+  "Amount owed",
+  "Amount owed added",
+  "An amount owed comes out of your next payout",
+  "Shipping label added to what you owe",
+  "Setup fee coming back",
+  "Delivery pay raised",
+  "Your raise is coming back",
+  "Refund on its way",
+  "Buyer refunded",
+  "Your refund did not go through",
+  "Your refund is being sent by hand",
+  "Part refund on your Declutter order",
+  "Refund on your Declutter order",
+  "Shipping refund on its way",
+]);
+
+export const isDeclutterMoneyNotice = (n: Pick<Notification, "type" | "title">): boolean => {
+  if (n.type !== "declutter_sales" && n.type !== "declutter_refunds") return false;
+  const title = n.title ?? "";
+  return DECLUTTER_MONEY_TITLES.has(title) || title.startsWith("Your payout for ");
+};
 
 /**
  * SHO-495: Shops money notices were typed 'payment' (money tint) until 20261108201153 moved them to 'shops_orders'.

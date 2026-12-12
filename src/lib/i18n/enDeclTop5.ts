@@ -17,7 +17,7 @@ export const enDeclTop5 = {
   "dt5.so.sentN": "Offer sent to {n} people. You can send another tomorrow.",
   "dt5.so.title": "Send an offer to everyone who saved “{title}”",
   "dt5.so.body": "Each person gets a private offer in Buying, with 48 hours to accept. Nothing changes on your listing.",
-  "dt5.so.theySee": "They see {price} (was {was}). That includes the buyer's fee.",
+  "dt5.so.theySee": "They see {price} (was {was}). That includes the service fee.",
   "dt5.so.youGet": "You get {amount}.",
   "dt5.so.pctOff": "{pct}% off",
   "dt5.so.confirm": "Send offer",

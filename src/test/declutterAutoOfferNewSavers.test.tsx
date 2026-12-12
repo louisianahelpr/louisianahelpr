@@ -153,7 +153,7 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
 describe("audit 12-1 #36: the saver-offer sheets name the buyer's one price", () => {
   it("They see the fee-included offer and listing price; You get the offer price", () => {
     const line = saverOfferPriceLine(2500, 10);
-    expect(line).toBe(`They see ${buyerPriceLabel(2250)} (was ${buyerPriceLabel(2500)}). That includes the buyer's fee. You get $22.50.`);
+    expect(line).toBe(`They see ${buyerPriceLabel(2250)} (was ${buyerPriceLabel(2500)}). That includes the service fee. You get $22.50.`);
     expect(buyerPriceLabel(2250)).not.toBe("$22.50");
   });
 });

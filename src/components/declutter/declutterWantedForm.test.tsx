@@ -191,7 +191,7 @@ describe("the Wanted hub", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith(
-      "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline."));
+      "Closed. No more alerts or offers. The offer you already have stays in Buying until you accept or decline."));
   });
 
   // Audit W2: the form says where the post is measured from; W8: the "$" is grey until a price is typed.
@@ -470,7 +470,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).getByText("What are you looking for?")).toBeInTheDocument();
     expect(within(sheet).queryByRole("switch"), "no 'Let sellers near me reply' switch").toBeNull();
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
-    expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want, your top price and any photos you add. What you want and your top price also show on your public profile. Never your address.")).toBeInTheDocument();
     expect(within(sheet).getByText("Your Wanted post stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
     const price = within(sheet).getByLabelText("Most you'd pay (up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");

@@ -1,5 +1,5 @@
 /**
- * Polish 12-2 #138 (Declutter posting, Price row): with a price outside $1 to $1,000 the "You get if it sells today"
+ * Polish 12-2 #138 (Declutter posting, Price row): with a price outside $1 to $1,000 the "You get at this price"
  * line still showed under the red "Set a price between $1 and $1,000" (for example "$0.50"). It now shows only for a
  * price that can be posted (sellForm.ts priceCanPost, formProblem's range), on the new-listing card and the saved
  * draft's price step alike.
@@ -76,7 +76,7 @@ describe("You get shows only for a price that can be posted (polish 12-2 #138)",
       const { container, unmount } = mount(price);
       const line = container.querySelector("[data-sell-keep]");
       expect(line, price).not.toBeNull();
-      expect(line?.textContent, price).toContain("You get if it sells today");
+      expect(line?.textContent, price).toContain("You get at this price");
       expect(line?.textContent, price).toContain(words);
       unmount();
     }

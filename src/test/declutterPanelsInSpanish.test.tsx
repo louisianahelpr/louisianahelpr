@@ -95,7 +95,7 @@ describe("Declutter panels follow the member's language (F260q)", () => {
     expect(screen.getByText(/Cada tarde puede bajar cerca de un 10%/)).toBeTruthy();
     cleanup();
     render(<DeliveryPriceList quote={null} size="xl" />);
-    expect(screen.getByText("Muy grande")).toBeTruthy();
+    expect(screen.getByText("Extra grande (camioneta y dos personas)")).toBeTruthy();
     expect(screen.getByText(esDeclPanels["dp.note"])).toBeTruthy();
   });
 });

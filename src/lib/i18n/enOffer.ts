@@ -24,6 +24,7 @@ export const enOffer = {
   "offer.youPayIfYes": "You pay if the seller says yes",
   "offer.inclFee": "incl. fee",
   "offer.help": "The seller has 48 hours to answer. Nothing is charged until you pay. If they say yes, check out within 24 hours or you get a strike.",
+  "offer.howBuying": "How buying works",
   "offer.send": "Send offer",
   "offer.close": "Cancel",
   "offer.cardCheckFailed": "We couldn't check your saved card.",

@@ -146,8 +146,8 @@ describe("FTUD-276 one Ways to lower prices explainer", () => {
 
 describe("FTUD-337 saver sheet names the buyer's fee", () => {
   it("They see ... includes the buyer's fee", () => {
-    expect(saverOfferPriceLine(3000, 10)).toMatch(/That includes the buyer's fee\./);
-    expect(esDeclTop5["dt5.so.theySee"]).toMatch(/tarifa del comprador/);
+    expect(saverOfferPriceLine(3000, 10)).toMatch(/That includes the service fee\./);
+    expect(esDeclTop5["dt5.so.theySee"]).toMatch(/cargo por servicio/);
   });
 });
 

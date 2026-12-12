@@ -102,21 +102,30 @@ export const clearSavedSellOne = () => clearQuietly(deviceStore(SELL_ONE_KEY).cl
  * records only (no photos), for the Sell chooser's "Continue where you left off". A save keeps a record only while
  * there is work, so a record of theirs under 7 days old is work. Unreadable storage: nothing to offer.
  */
+/** Kept selling work on this device. The counts and title are 0 / "" when that kind isn't kept. */
+export interface SavedSellWorkInfo { bunch: boolean; moving: boolean; one: boolean; bunchItems?: number; oneTitle?: string; onePhotos?: number }
+
 export async function savedSellWork(
   userId: string,
   now = Date.now(),
   /** The server's status of each id (fetchItemStatuses), loaded only when there are ids to ask about. */
   itemStatuses: (ids: string[]) => Promise<Map<string, string>> = (ids) => loadModule(() => import("@/lib/declutter/api")).then((m) => (m ? m.fetchItemStatuses(ids) : untilReload())),
-): Promise<{ bunch: boolean; moving: boolean; one: boolean }> {
+): Promise<SavedSellWorkInfo> {
   const mine = (s: SavedPhotos | undefined): boolean => !!s && (s.userId === userId || s.userId === GUEST_SELLER) && now - s.savedAt <= MAX_AGE_MS;
   try {
-    const [bunch, one] = await Promise.all([get<SavedBunch>("lh-bunch-v1"), get<SavedPhotos>(SELL_ONE_KEY)]);
+    const [bunch, one] = await Promise.all([get<SavedBunch>("lh-bunch-v1"), get<SavedPhotos & { form?: { title?: string } }>(SELL_ONE_KEY)]);
     const kept = mine(bunch) && !(await allPosted(bunch!, itemStatuses));
     const oneKept = mine(one) && !(await onePosted(one as SavedPhotos & { createdId?: string | null }, itemStatuses));
-    return { bunch: kept, moving: kept && !!bunch?.moveDate, one: oneKept };
+    // FTU-1259: what each kept work is, so the "Continue" sheet can say which one to go back to.
+    return {
+      bunch: kept, moving: kept && !!bunch?.moveDate, one: oneKept,
+      bunchItems: kept ? (bunch?.items?.length ?? 0) : 0,
+      oneTitle: oneKept ? (one?.form?.title ?? "").trim() : "",
+      onePhotos: oneKept ? (one?.photos?.length ?? 0) : 0,
+    };
   } catch (err) {
     console.warn("[declutter] could not read saved selling work", err);
-    return { bunch: false, moving: false, one: false };
+    return { bunch: false, moving: false, one: false, bunchItems: 0, oneTitle: "", onePhotos: 0 };
   }
 }
 

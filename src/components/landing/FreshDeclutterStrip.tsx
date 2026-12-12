@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Sofa } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
@@ -15,7 +16,7 @@ import { DECLUTTER_SHELL, LandingBrowseShell, type BrowseShellCopy } from "./Lan
  * The landing's Declutter grid markup (FreshDeclutterSection.tsx has the read and the rules). Its own chunk,
  * fetched with the listings, so the landing's page chunk carries only the loader and the placeholder.
  */
-export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: BrowseShellCopy }) {
+export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL, onRetry }: { shell?: BrowseShellCopy; onRetry?: () => void }) {
   // FTU-0054: the Spanish words, read like the shell around it (useGuestSpanish; English stays the default).
   const es = useGuestSpanish();
   return (
@@ -23,6 +24,12 @@ export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: Brow
       <p className="text-ds-15" style={{ color: "var(--lp-body)" }} data-testid="landing-fresh-declutter-failed">
         {es?.["landing.declutterFailed"] ?? "We couldn’t load the Declutter listings just now."}
       </p>
+      {/* FTU-0056: start the read over (a phone that just got its signal back). */}
+      {onRetry && (
+        <Button type="button" variant="outline" size="sm" className="self-start" data-testid="landing-fresh-declutter-retry" onClick={onRetry}>
+          {es?.["landing.tryAgain"] ?? "Try again"}
+        </Button>
+      )}
     </LandingBrowseShell>
   );
 }

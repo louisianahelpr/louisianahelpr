@@ -58,7 +58,7 @@ export const enLanding = {
   "landing.shell.jobsTitle": "Open jobs in Louisiana",
   "landing.shell.jobsLine": "You pick who helps. Paid only when it’s done.",
   "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Paid only when it’s done.",
-  "landing.shell.declutterTitle": "Popular on Declutter",
+  "landing.shell.declutterTitle": "Finds on Declutter",
   "landing.shell.declutterLine": "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.",
   "landing.shell.noJobsTitle": "New on Declutter",
   "landing.shell.noJobsLine": "No open jobs this minute. Here’s what neighbors are selling.",
@@ -98,6 +98,7 @@ export const enLanding = {
   "landing.faq.more": "More answers in the Help center",
   // FTU-0054: the Declutter strip's own words and the Apple sign-in toast.
   "landing.declutterFailed": "We couldn’t load the Declutter listings just now.",
+  "landing.tryAgain": "Try again",
   "landing.porchPickup": "Porch pickup",
   "landing.free": "Free",
   "landing.priceDropped": "Price dropped, was",

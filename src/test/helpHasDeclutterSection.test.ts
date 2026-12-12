@@ -28,6 +28,8 @@ describe("Help has a Declutter section (AUD31-23)", () => {
       "How do I get the item?",
       "What if something's wrong with my item?",
       "Can I deliver Declutter items?",
+      // FTU-0941 (dfix-g-1212): Declutter never asks for an ID (owner 2026-11-20).
+      "Do I need an ID to buy or sell on Declutter?",
       // FTU-1529 (Q3-10): giveaways and trades moved here from Getting started.
       "Can I give things away on Declutter?",
       "Can I trade on Declutter?",

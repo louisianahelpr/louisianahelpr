@@ -199,7 +199,7 @@ describe("#9 /fees and /safety cover Declutter", () => {
   it("the fee is checkout's own numbers, and the seller keeps the whole price", () => {
     const { container } = render(<MemoryRouter><Fees /><Safety /></MemoryRouter>);
     const line = container.querySelector("[data-fees-declutter]")?.textContent ?? "";
-    expect(line).toContain(`buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout`);
+    expect(line).toContain(`service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout`);
     expect(line).toContain("The seller receives the whole item price.");
     expect(container.querySelector("[data-safety-declutter]")?.textContent).toMatch(/24 hours to ask the seller for a refund/);
   });

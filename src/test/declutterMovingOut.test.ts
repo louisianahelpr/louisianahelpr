@@ -16,8 +16,9 @@
  * @mutate supabase/migrations/20261020064354_declutter_manage_listing.sql |        AND i.seller_id = v_uid AND p.seller_id = v_uid\n       AND i.in_moving_sale\n       AND i.status IN ('draft' |        AND i.in_moving_sale\n       AND i.status IN ('draft'
  * @mutate supabase/migrations/20261021030654_declutter_moving_sale_name.sql |   IF v_date IS NULL OR v_date < v_today THEN |   IF v_date IS NULL THEN
  * @mutate supabase/migrations/20261016053625_declutter_moving_out.sql | VALUES ('declutter_moving_out', 'testers', | VALUES ('declutter_moving_out', 'everyone',
- * @mutate supabase/functions/declutter-ai-draft/index.ts |   const refused = await requireFeature(admin, "declutter_moving_out", user, corsHeaders); |   const refused = null;
- * @mutate supabase/functions/declutter-ai-draft/index.ts |   const { error: gateErr } = await anon.rpc("declutter_assert_can_scan_room"); |   const gateErr = null as { message?: string } \| null;
+ * DEC-329: the room scan is retired (one Moving out flow, lead 2026-10-30): a room request answers 410 before any model call.
+ * @mutate supabase/functions/declutter-ai-draft/index.ts |     if (body?.mode === "room") return json({ error: "ai_unavailable" }, 410); |     if (body?.mode === "rooms") return json({ error: "ai_unavailable" }, 410);
+ * @mutate supabase/functions/declutter-ai-draft/index.ts |     if (body?.mode === "room") return json({ error: "ai_unavailable" }, 410); |     if (body?.mode === "room") void 0;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -103,17 +104,17 @@ describe("Declutter moving-out mode (20261016053625)", () => {
     expect(flat(MIG)).toContain("VALUES ('declutter_moving_out', 'testers',");
   });
 
-  it("the room scan checks its own switch and the member gates before spending on the model", () => {
-    const room = EDGE.slice(EDGE.indexOf("async function roomScan("));
-    expect(room.length).toBeGreaterThan(500);
-    const sw = room.indexOf('requireFeature(admin, "declutter_moving_out", user, corsHeaders)');
-    const gate = room.indexOf('anon.rpc("declutter_assert_can_scan_room")');
-    const model = room.indexOf("askModel(");
-    expect(sw).toBeGreaterThan(0);
-    expect(gate).toBeGreaterThan(sw);
-    expect(model).toBeGreaterThan(gate);
-    expect(room).toContain('keyPrefix: "declutter-ai-room"');
-    // The room photos are never written to storage.
-    expect(room).not.toMatch(/storage\s*\.\s*from\([^)]*\)\s*\.\s*upload/);
+  // DEC-329: no app sends the room scan since the one Moving out flow (lead 2026-10-30), so it no longer spends on the
+  // model: a room request answers 410 first thing in the try, before every other mode, and the scan itself is gone.
+  it("the retired room scan answers 410 before any mode and never reaches the model", () => {
+    const branch = 'if (body?.mode === "room") return json({ error: "ai_unavailable" }, 410);';
+    const at = EDGE.indexOf(branch);
+    expect(at).toBeGreaterThan(500);
+    const tryAt = EDGE.lastIndexOf("try {", at);
+    expect(tryAt).toBeGreaterThan(0);
+    expect(EDGE.slice(tryAt, at)).not.toMatch(/body\?\.mode ===/);
+    expect(EDGE).not.toContain("async function roomScan(");
+    expect(EDGE).not.toContain("declutter-ai-room");
+    expect(EDGE).not.toContain("list_room_items");
   });
 });

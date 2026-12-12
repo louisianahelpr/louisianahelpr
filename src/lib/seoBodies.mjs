@@ -540,13 +540,13 @@ const INFO_PAGES = {
   "/fees": {
     name: "Fees",
     h1: "Fees on Louisiana Helpr",
-    intro: "Posting a job on Louisiana Helpr is free. A small one-time setup fee applies to your first paid job, and any service fee is shown before you pay. Helprs see their pay before they apply.",
+    intro: "Posting a job on Louisiana Helpr is free. A small one-time setup fee applies to your first paid job, and any service fee is shown before you pay. Helprs see their pay before they apply. On Declutter, the seller keeps the whole item price and the buyer pays a service fee of 5% of the item price and of any shipping or seller delivery charge, plus 70 cents, once per checkout.",
     links: [["/safety", "Safety"], ["/help", "Help center"]],
   },
   "/safety": {
     name: "Safety",
     h1: "Safety on Louisiana Helpr",
-    intro: "Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve. Here is how Louisiana Helpr keeps members safe.",
+    intro: "Every member who hires or does jobs is ID checked once, before they first send an offer or get hired. Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve. On Declutter you pay in the app, and after pickup you have 24 hours to ask the seller for a refund. Here is how Louisiana Helpr keeps members safe.",
     links: [["/fees", "Fees"], ["/help", "Help center"], ["/support", "Contact support"]],
   },
   "/25days": {

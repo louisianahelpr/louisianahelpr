@@ -388,7 +388,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
             onClick={onClose}
             disabled={submitting}
           >
-            Skip for now
+            Not now
           </DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={handleSubmit}

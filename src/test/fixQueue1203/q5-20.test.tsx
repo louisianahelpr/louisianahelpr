@@ -2,7 +2,7 @@
  * Q5-20: Declutter delivery, Helpr and seller-delivery screens.
  * @mutate src/hooks/useNow.ts | setNow(Date.now()) | void 0
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | if (now < new Date(slotStart) | if (Date.now() < new Date(slotStart)
- * @mutate src/components/declutter/StopActions.tsx | if (!slotStart \|\| now < | if (!slotStart \|\| Date.now() <
+ * @mutate src/components/declutter/StopActions.tsx | if (now < awayFrom) { | if (Date.now() < awayFrom) {
  * @mutate src/components/declutter/GoOnlineCard.tsx | isOnline(status.data, now) | isOnline(status.data)
  * @mutate src/lib/i18n/enDeclDeliver.ts | "You backed out of or missed 3 | "You backed out of 3
  * @mutate src/components/declutter/DeliveryRoute.tsx | today ? "ddw.route.dropAbout" : "ddw.route.dropAboutDay" | today ? "ddw.route.dropAbout" : "ddw.route.dropAbout"
@@ -36,6 +36,7 @@ describe("DEC-219 time-gated controls tick", () => {
     expect(read(dir + "DeclutterNoHelpr.tsx")).toContain("if (now < new Date(slotStart)");
     const stop = read(dir + "StopActions.tsx");
     expect(stop).toContain("now < new Date(slotStart)");
+    expect(stop).toContain("if (now < awayFrom) {"); // FTU-1289 (dfix-a-1212): the no-show report's own clock
     expect(stop).toContain("pickupOpensAt(stop.slot_start, now)");
     expect(read(dir + "GoOnlineCard.tsx")).toContain("isOnline(status.data, now)");
   });

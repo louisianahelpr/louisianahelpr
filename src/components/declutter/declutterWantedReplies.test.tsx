@@ -165,7 +165,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     await within(sheet).findByRole("radio", { name: /Blue kids bike/ });
     expect(within(sheet).queryByRole("radio", { name: /Free moving boxes/ })).toBeNull();
-    expect(within(sheet).getByText(/Free listings can't answer a Wanted post/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
   });
 
   it("only free listings: no dead $0 choice, and List it now stays", async () => {
@@ -175,7 +175,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByRole("button", { name: "List it now" })).toBeInTheDocument();
     expect(within(sheet).queryAllByRole("radio")).toHaveLength(0);
-    expect(within(sheet).getByText(/Free listings can't answer a Wanted post/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
   });
 
   // Audit 10-30 #12: what the server would refuse is not a choice, and the sheet says why before Send.

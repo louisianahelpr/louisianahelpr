@@ -174,7 +174,10 @@ function TradeCard({ t }: { t: MyTrade }) {
           {/* F401: the no is a real outlined button, the same height as Accept, never plain text that looks disabled.
               Walk 3 DS3-2: the cash offer's words and 44px height ("Say no" / "Accept"), and each opens its sheet. */}
           <Button type="button" variant="outline" size="sm" data-trade-decline="" disabled={act.isPending} onClick={() => setAsking("decline")}>{tr("dsl.tr.decline")}</Button>
-          <Button type="button" size="sm" className="btn-grad-primary" data-trade-accept="" disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")}</Button>
+          {/* DEC-367: a paused listing keeps its trade offers, but the server accepts only while it is on sale. */}
+          {t.item?.status === "paused"
+            ? <p className="w-full text-ds-13 text-muted-foreground" data-trade-paused="">{tr("dsl.tr.pausedAccept")}</p>
+            : <Button type="button" size="sm" className="btn-grad-primary" data-trade-accept="" disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")}</Button>}
         </div>
       )}
       {t.my_side === "seller" && open && (

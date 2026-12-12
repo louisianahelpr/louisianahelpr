@@ -19,6 +19,10 @@
  *
  * AUD31-21: the email broke "7-" / "day pickup deadline" across lines at 1440; the number and its unit now hold.
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts | "$1\u2011$2" | "$1-$2"
+ *
+ * DEC-478: offers, refund asks and chat reminders on a sale said "See your sale" though nothing was sold yet.
+ * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |     if (/[?&](order_)?talk=/.test(link ?? "")) return "Read the message"; |
+ * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "New offer": "Answer the offer", |
  * @mutate supabase/functions/_shared/email-templates/notification.tsx | {keepNumberUnitsTogether(message)} | {message}
  */
 import { readFileSync } from "node:fs";
@@ -52,6 +56,20 @@ describe("the notice email names its action and signs off as Louisiana Helpr (AU
     expect(cases.length).toBeGreaterThan(10);
     for (const [link, label] of cases) expect(notificationActionLabel(link), String(link)).toBe(label);
     for (const [link] of cases) expect(notificationActionLabel(link)).not.toMatch(/view details/i);
+  });
+
+  it("offers, refund asks and chat reminders name the answer, not the sale (DEC-478)", () => {
+    const byTitle: [string, string, string][] = [
+      ["/declutter?tab=selling&order=1", "New offer", "Answer the offer"],
+      ["/declutter?tab=selling&order=1", "Answer the offer", "Answer the offer"],
+      ["/declutter?tab=selling&order=1", "Offer closes soon", "Answer the offer"],
+      ["/declutter?tab=selling&order=1", "Refund request", "Answer the request"],
+      ["/declutter?tab=selling&order_talk=1", "Unread message", "Read the message"],
+    ];
+    expect(byTitle.length).toBeGreaterThan(4);
+    for (const [link, title, label] of byTitle) expect(notificationActionLabel(link, title), title).toBe(label);
+    expect(notificationActionLabel("/declutter?tab=selling&order_talk=1")).toBe("Read the message");
+    expect(notificationActionLabel("/declutter?tab=buying&talk=1")).toBe("Read the message");
   });
 
   it("the template draws that label and the site's name; the sender passes the label from the notice's link", () => {

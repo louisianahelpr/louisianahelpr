@@ -52,8 +52,9 @@ describe("Declutter's one category list", () => {
     const rule = /const CATEGORY_RULE = `([^`]*)`/.exec(src)?.[1] ?? "";
     expect(rule).toMatch(/dog bed[^;]*is pets/);
     expect(rule).toMatch(/cast net[^;]*is hunting_fishing/);
-    // In the one-item prompt and the room prompt.
-    expect(src.match(/\$\{CATEGORY_RULE\}/g)?.length ?? 0).toBeGreaterThan(1);
+    // In the one-item prompt (draft, check, Wanted, Sell a bunch); the room prompt was retired (DEC-329).
+    expect(src.match(/\$\{CATEGORY_RULE\}/g)?.length ?? 0).toBeGreaterThan(0);
+    expect(src).toMatch(/const ITEM_SYSTEM_PROMPT = `[^`]*\$\{CATEGORY_RULE\}/);
   });
 
   it("the Browse filter and the Sell pickers show the categories under their headings", () => {

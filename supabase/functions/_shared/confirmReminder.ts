@@ -7,7 +7,7 @@
  *
  * Zero imports on purpose, so a vitest can load it
  * (src/test/confirmReminders.test.ts holds the copy rules: sentence case, no
- * exclamation marks, "Helpr" never "helper", step 2 says it is the last one).
+ * exclamation marks, "Helpr" never "helper", step 2 says it is the only one).
  */
 
 export type ConfirmReminderStep = 1 | 2;
@@ -44,10 +44,12 @@ export const CONFIRM_REMINDER_COPY: Record<ConfirmReminderStep, ConfirmReminderC
     preheader: "Confirm your email and you're in.",
     heading: "Your account is waiting",
     body: [
-      "Your Louisiana Helpr account is set up, but your email still isn't confirmed, so you can't post or take jobs yet.",
+      // FTU-0579: many newcomers came to buy or sell, so Declutter is named too.
+      "Your Louisiana Helpr account is set up, but your email still isn't confirmed, so you can't post or take jobs, or buy and sell on Declutter, yet.",
       "Tap Confirm my email below to finish.",
     ],
     button: "Confirm my email",
-    after: "This is the last reminder we'll send. If the link has run out by the time you tap it, the page will send you a new one.",
+    // FTU-0579: step 2 is the only one sent (confirmReminderOnce.test.ts), so never "the last".
+    after: "This is the only reminder we'll send. If the link has run out by the time you tap it, the page will send you a new one.",
   },
 };

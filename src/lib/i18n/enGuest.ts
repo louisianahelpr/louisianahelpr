@@ -16,6 +16,12 @@ export const enGuest = {
   // Exec review 12-07 E10: a guest on a free item (DeclutterGuestFreeHow).
   "g.freeHow": "Free to ask. {giver} picks who gets it, so it’s not first come, first served.",
   "g.theGiver": "The giver",
+  // DEC-056: a guest on a paid item (DeclutterGuestBuyHow). True to decl.pay.after24 and the 24-hour refund window.
+  "g.buyHow.head": "How buying works",
+  "g.buyHow.offer": "Buy it now, or make an offer the seller can say yes to.",
+  "g.buyHow.buy": "Tap Buy now to get it at this price.",
+  "g.buyHow.pay": "You pay in the app, never in cash. The seller is paid 24 hours after you have it.",
+  "g.buyHow.wrong": "Something wrong when you get it? You have 24 hours to ask for a refund.",
   "g.trades": "Swap one of your things for this, no money. Sign up and list an item to offer a trade.",
   "g.want.offer": "Log in to see your offer",
   "g.want.order": "Log in to see your order",

@@ -14,7 +14,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Camera, ChevronRight, UserRound, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,8 +41,11 @@ import "@/lib/i18n/enSellForm";
 const [FIRST_BAND] = SELL_FOR_ME_PRICE_BANDS;
 const HIRE_BALLPARK = { low: `$${FIRST_BAND.low}`, high: `$${FIRST_BAND.high}`, n: FIRST_BAND.upTo };
 
-/** At most this many businesses in the sheet, nearest first. */
-const MAX_SHOPS = 6;
+/**
+ * At most this many businesses in the sheet, nearest first. DEC-567: six stacked cards ran past a phone screen; the
+ * sheet shows three and "See all on Shops" opens the rest in that Shops group.
+ */
+const MAX_SHOPS = 3;
 
 /** The "who helps" rows wear the shared ListRow (Q2709, 11-05) in this card look: icon, text, chevron. */
 const ROW = "gap-3 rounded-2xl border border-border bg-card px-4 py-3";
@@ -169,7 +172,9 @@ function LocalBusinesses() {
     queryFn: () => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, category: SELL_FOR_ME_SHOP_CATEGORY }),
     enabled: origin.status !== "pending",
   });
-  const list = (shops.data ?? []).slice(0, MAX_SHOPS);
+  const all = shops.data ?? [];
+  const list = all.slice(0, MAX_SHOPS);
+  const moreGroup = all.length > MAX_SHOPS ? (all[0]?.group_slug ?? null) : null;
   // SHO-011: the card's cover, hours, category name and group come with the row.
   const loading = origin.status === "pending" || shops.isLoading;
   const navigate = useNavigate();
@@ -205,13 +210,15 @@ function LocalBusinesses() {
             <li key={s.id} className="min-w-0 space-y-2" data-testid="sell-for-me-shop">
               <ShopBrowseCard shop={s} category={s.category_label ?? categoryLabel(undefined, s.category)} group={s.group_slug ?? null} />
               <div className="flex items-center gap-2 px-0.5">
+                {/* DEC-567: only the tapped pill says it is opening; the others stay put until it does. */}
                 <SectionActionPill
                   variant="outline"
                   disabled={ask.isPending}
+                  aria-busy={ask.isPending && ask.variables === s.id}
                   onClick={() => ask.mutate(s.id)}
                   data-testid="sell-for-me-request-quote"
                 >
-                  {t("sf.sifm.quote")}
+                  {ask.isPending && ask.variables === s.id ? t("sf.sifm.opening") : t("sf.sifm.quote")}
                 </SectionActionPill>
               </div>
               {ask.isError && ask.variables === s.id && (
@@ -222,6 +229,15 @@ function LocalBusinesses() {
             </li>
           ))}
         </ul>
+      )}
+      {!loading && !shops.isError && all.length > MAX_SHOPS && (
+        <Link
+          to={moreGroup ? `/shops?group=${encodeURIComponent(moreGroup)}` : "/shops"}
+          className="link-standard inline-flex min-h-11 items-center text-ds-14 font-semibold text-primary"
+          data-testid="sell-for-me-see-all"
+        >
+          {t("sf.sifm.seeAll")}
+        </Link>
       )}
     </section>
   );

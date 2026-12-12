@@ -19,11 +19,18 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 // FreshDeclutterSection is stubbed (one marker per grid drawn, with its heading), so the count is the composition's.
-vi.mock("@/components/landing/FreshDeclutterSection", () => ({
-  FreshDeclutterSection: ({ shell }: { shell?: { title: string } }) => (
-    <div data-testid="landing-fresh-declutter-list">{shell?.title ?? "Popular on Declutter"}</div>
-  ),
-}));
+// The default heading is read from the real DECLUTTER_SHELL (FTU-0053 renamed it to "Finds on Declutter"; a copied
+// literal here went stale and turned FTU-0031 red).
+vi.mock("@/components/landing/FreshDeclutterSection", async () => {
+  const { DECLUTTER_SHELL: real } = await vi.importActual<typeof import("@/components/landing/LandingBrowseShell")>(
+    "@/components/landing/LandingBrowseShell",
+  );
+  return {
+    FreshDeclutterSection: ({ shell }: { shell?: { title: string } }) => (
+      <div data-testid="landing-fresh-declutter-list">{shell?.title ?? real.title}</div>
+    ),
+  };
+});
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: null } })) } } }));
 const rows = vi.hoisted(() => ({ data: [] as unknown[] }));
 vi.mock("@/lib/jobColumns", () => ({ readJobsAheadOfDb: () => Promise.resolve({ data: rows.data, error: null }) }));

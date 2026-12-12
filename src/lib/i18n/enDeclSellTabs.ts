@@ -60,6 +60,7 @@ export const enDeclSellTabs = {
   "dsl.tr.from": "From {name}",
   "dsl.tr.decline": "Say no",
   "dsl.tr.accept": "Accept",
+  "dsl.tr.pausedAccept": "Your listing is paused. Put it back on sale to accept.",
   "dsl.tr.acceptQ": "Trade your {give} for their {get}?",
   "dsl.tr.acceptQPlain": "Accept this trade?",
   "dsl.tr.acceptBody": "No money changes hands. You choose how you'll pick up their item within 48 hours. If they don't choose their pickup in time, the trade ends and your item goes back on sale. A handover can't be undone, so set both pickups for the same day and hand yours over when you get theirs.",

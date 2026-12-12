@@ -3,7 +3,7 @@
  * unchanged (component size ratchet, Q184).
  */
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useFeature } from "@/hooks/useFeature";
@@ -351,7 +351,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             // FTUD-233: a porch sale is paid 24 h after the later of the pickup time and the set-out photo
             // (declutter_handover_sweep), not 48 h after the seller says you have it.
             : chosen === "porch" ? t("dbuy.co.paidPorch")
-            : t("dbuy.co.paidPickup")}
+            : t("dbuy.co.paidPickup")}{" "}
+        {/* FTU-1064: the full rules (holds, refunds, porch photo) are one tap away, inside the note, above Pay. */}
+        <Link to="/help#faq-declutter" data-buying-how="" className="font-semibold text-foreground underline underline-offset-2">{t("dbuy.howBuying")}</Link>
       </p>
       {/* Owner 11-07 (Vinted review): ONE Pay button; on a phone it stays in reach at the bottom of the screen while the
           buyer scrolls the choices, above the floating dock (AppShell's own bottom clearance; measured 11-07: a bottom-3

@@ -7,6 +7,7 @@ import { dropWhenLabel, nextPriceDrop } from "@/lib/declutter/priceDrop";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ListingLinkCard, ShareListingRow, shareListingToFacebook } from "./DeclutterShareCard";
+import { oneItemTotalDollars } from "./BuyerPrice";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 
@@ -50,7 +51,7 @@ export function ListedWhatNext() {
   const shareable = live && it.status === "live" && !listed.flagged;
   const steps: WhatNextStep[] = live
     ? [
-        { key: "listed", label: free ? t("decl.lwn.listedFree") : <>{t("decl.lwn.listedAt")} <Money cents={it.current_price_cents} /></>, detail: t("decl.lwn.today"), state: "done" },
+        { key: "listed", label: free ? t("decl.lwn.listedFree") : <>{t("decl.lwn.listedAt")} <Money cents={it.current_price_cents} /></>, detail: free ? t("decl.lwn.today") : t("decl.lwn.todayBuyersPay", { amount: oneItemTotalDollars(it.current_price_cents) }), state: "done" },
         ...(drop
           // Audit 11-10 F332: a drop that can only come later is never the "Now" step (buyers can buy now), and the
           // first step is said in dollars: on a $4 item, 5% rounded down to a whole dollar is $1 off, not 5%.

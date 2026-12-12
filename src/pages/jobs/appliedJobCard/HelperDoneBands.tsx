@@ -83,7 +83,7 @@ export function HelperDoneBands({
                   // The card's next move, so a PRIMARY on the right (owner, 2026-10-08).
                   <JobStepPrimaryButton
                     icon={Star}
-                    label="Leave a Review"
+                    label="Leave a review"
                     ariaLabel="Leave a review for the person who posted this job"
                     onClick={() => onHelperReview(app.job_id, posterId!, app.posterName || "")}
                   />

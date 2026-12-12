@@ -61,9 +61,9 @@ describe("Q5-150 copy", () => {
   });
 
   it("FTU-0959: Safety's Declutter line matches the 24-hour refund rule in Help", () => {
-    expect(enPublic).toContain(`"safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final."`);
+    expect(enPublic).toContain(`"safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final. Buying and selling on Declutter never needs an ID."`);
     expect(esPublic).not.toContain("24 horas después de la entrega para reportar");
-    expect(esPublic).toMatch(/"safety.declutter": "En Declutter usted paga en la app\. [^"]*24 horas para pedirle un reembolso al vendedor[^"]*hasta que la venta sea final\."/);
+    expect(esPublic).toMatch(/"safety.declutter": "En Declutter usted paga en la app\. [^"]*24 horas para pedirle un reembolso al vendedor[^"]*hasta que la venta sea final\.[^"]*"/);
   });
 
   it("FTU-0128: push asks say 'someone', and the general sheet covers offers and reads 'working on'", () => {

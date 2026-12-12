@@ -11,6 +11,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
  */
 // @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |     if (!ok) {\n      setPending(null);\n      return;\n    } |     if (false) {\n      setPending(null);\n      return;\n    }
 // @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |       if (stored !== change.to) throw | if (false) throw
+// DEC-598: the confirm title, the Face ID reason and the toast name the switch in plain words, never the raw key.
+// @mutate src/components/admin/settings/FeatureSwitchesCard.tsx | `Set ${featureSwitchTitle(pending.key)} to | `Set ${pending.key} to
+// @mutate src/components/admin/settings/FeatureSwitchesCard.tsx | toast.success(`${featureSwitchTitle(change.key)} is now | toast.success(`${change.key} is now
+// @mutate src/components/admin/settings/FeatureSwitchesCard.tsx | `Confirm setting ${featureSwitchTitle(change.key)} to | `Confirm setting ${change.key} to
 
 const requireBiometricMock = vi.fn<(reason: string) => Promise<boolean>>();
 // The Declutter cards (and their shared "Show test listings" switch, D2-4) moved to AdminDeclutter (design audit
@@ -155,6 +159,17 @@ describe("FeatureSwitchesCard", () => {
     expect(setCalls()[0][1]).toEqual({ p_key: "switch_canary", p_audience: "everyone" });
     await waitFor(() => expect(screen.getByRole("button", { name: "Everyone" }).getAttribute("aria-pressed")).toBe("true"));
     expect(toastSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("DEC-598: the confirm, the Face ID reason and the toast say the plain name, not the raw key", async () => {
+    requireBiometricMock.mockResolvedValue(true);
+    render(wrap(<FeatureSwitchesCard />));
+    fireEvent.click(await screen.findByRole("button", { name: "Everyone" }));
+    expect(await screen.findByText("Set Switch canary to Everyone?")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Set to Everyone" }));
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+    expect(requireBiometricMock.mock.calls[0][0]).toBe("Confirm setting Switch canary to Everyone");
+    expect(String(toastSuccess.mock.calls[0][0])).toBe("Switch canary is now Everyone.");
   });
 
   it("an answer that is not the audience asked for is reported as a failure, not a success", async () => {

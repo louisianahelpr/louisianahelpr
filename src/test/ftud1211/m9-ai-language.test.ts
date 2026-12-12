@@ -29,7 +29,8 @@ describe("FTUD-159: AI words in the member's language", () => {
 
   it("every seller draft prompt carries the rule; the banned-item check and shop items do not", () => {
     const edge = src("supabase/functions/declutter-ai-draft/index.ts");
-    expect(edge.match(/draftLanguageRule\(body\??\.lang\)/g)?.length).toBe(4);
+    // 3 since DEC-329 (dfix train 12-12) retired the room scan, which carried the 4th: one item, photos, group.
+    expect(edge.match(/draftLanguageRule\(body\??\.lang\)/g)?.length).toBe(3);
     expect(edge).toContain('shopItem ? SHOP_ITEM_SYSTEM_PROMPT : mode === "check" ? ITEM_SYSTEM_PROMPT : `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body?.lang)}`');
     expect(edge).toContain("`${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body.lang)}`,\n    \"Draft the listing for this item.\"");
   });

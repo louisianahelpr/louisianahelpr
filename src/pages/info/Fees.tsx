@@ -5,7 +5,7 @@ import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPublic";
 import { INFO_CARD_LIST, INFO_CARD_ROW, INFO_COLUMN, INFO_HEADER_COLUMN } from "./shortInfoCard";
-import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT } from "@/lib/declutter/money";
+import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT, buyNowTotalCents } from "@/lib/declutter/money";
 
 /**
  * /fees (audit 11-10 F255, owner 2026-11-11 morning pop-up): what Louisiana Helpr charges, in words only. No rate and
@@ -43,6 +43,10 @@ export default function Fees() {
         {/* Design audit areas 11-18 #9: Declutter's buyer's fee, from checkout's own constants (owner 11-07). */}
         <li className={INFO_CARD_ROW} data-fees-declutter="">
           {t("fees.declutter", { pct: DECLUTTER_BUYER_FEE_PERCENT, cents: DECLUTTER_BUYER_FEE_FIXED_CENTS })}
+        </li>
+        {/* V-635: one worked example, from checkout's own math. */}
+        <li className={INFO_CARD_ROW} data-fees-declutter-example="">
+          {t("fees.declutterExample", { price: "$20", total: `$${(buyNowTotalCents(2000) / 100).toFixed(2)}` })}
         </li>
       </ul>
     </section>

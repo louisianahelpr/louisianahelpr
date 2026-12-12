@@ -11,6 +11,8 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.copied": "Enlace copiado",
   "yp.copyFailed": "No se pudo copiar el enlace. Manténgalo presionado para copiarlo.",
   "yp.page": "Su perfil público",
+  "yp.slimLead1": "Su perfil muestra su 1 artículo a la venta",
+  "yp.slimLeadN": "Su perfil muestra sus {n} artículos a la venta",
   "yp.pageAt": "Su perfil público: {link}",
   "yp.copyLabel": "Copiar el enlace de su perfil público",
   "yp.shareLabel": "Compartir perfil",

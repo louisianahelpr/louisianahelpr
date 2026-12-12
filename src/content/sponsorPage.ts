@@ -166,7 +166,7 @@ export const sponsorPage = {
       { icon: "briefcase", title: "Jobs", body: "Hire local help or find work near you.", href: "/browse", soonLabel: null },
       // The section is called Homes everywhere in the app (owner 2026-10-18; src/test/homesNotRentalsInCopy.test.ts).
       { icon: "home", title: "Homes", body: "Local homes and rentals, from your neighbors.", href: null, soonLabel: "Coming soon" },
-      { icon: "bag", title: "Shop & Declutter Local", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
+      { icon: "bag", title: "Declutter", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
     ],
     groupButton: "Visit our Facebook Group",
     pageButton: "Visit our Facebook Page",

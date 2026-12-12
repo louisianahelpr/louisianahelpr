@@ -51,6 +51,8 @@ import {
 } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { buyerPriceLabel } from "./BuyerPrice";
+import { MANAGE_GROUP, ManageGroup, RowText } from "./ManageListingParts";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
 import { ItemDeliveryRow } from "./SellerDeliverySettings";
@@ -62,6 +64,7 @@ import { DeclutterOfferRules } from "./DeclutterOfferRules";
 import { DeclutterTradeRules } from "./DeclutterTradeRules";
 import { KeepUpRow } from "./KeepUpRow";
 import { FallbackImg } from "./FallbackImg";
+import "@/lib/i18n/enDeclutter";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { DeclutterEditListing } from "./DeclutterEditListing";
@@ -79,18 +82,6 @@ type View = "menu" | "price" | "sold" | "delete" | "edit";
 
 /** The grouped list's rows (Q2709): the shared flush ListRow; its non-button siblings wear the same tokens. */
 const ROW = LIST_ROW_FLUSH;
-const MANAGE_GROUP = "divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card";
-
-/** F336: one headed group of Manage listing rows; hidden when none of its rows render. */
-function ManageGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="space-y-1.5 [&:not(:has(li))]:hidden" data-manage-group={title}>
-      <h3 className="px-1 text-ds-13 font-semibold text-muted-foreground">{title}</h3>
-      <ul className={MANAGE_GROUP}>{children}</ul>
-    </section>
-  );
-}
-
 function useManageState(itemId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["declutter", "manage", itemId],
@@ -418,15 +409,6 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
   );
 }
 
-function RowText({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
-  return (
-    <span className="flex-1 min-w-0">
-      <span id={id} className="block text-ds-15 font-semibold">{title}</span>
-      <span className="block text-ds-13 text-muted-foreground">{children}</span>
-    </span>
-  );
-}
-
 function PriceEditor({
   item,
   floorCents,
@@ -463,6 +445,7 @@ function PriceEditor({
   // FTU-0854: a price above the listed one is sent; the server takes it as the new listed price while no buyer has
   // acted on the listing (20261210230000), and refuses it with price_above_listed otherwise.
   const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000;
+  const buyerSees = priceCents != null && priceCents >= 100 && priceCents <= 100_000 ? buyerPriceLabel(priceCents) : null;
   const save = useListingAction(
     async () => {
       await setListingPrice(item.id, priceCents!, floorC!);
@@ -486,8 +469,10 @@ function PriceEditor({
         <label htmlFor="manage-price" className="block text-ds-13 font-semibold">{t("lp.m.gPrice")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
+          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} aria-describedby={buyerSees ? "manage-price-buyers" : undefined} />
         </div>
+        {/* DEC-365: buyers see one fee-included price (owner 11-27), so the box says what that is, live as it's typed. */}
+        {buyerSees && <p id="manage-price-buyers" className="text-ds-13 text-muted-foreground" data-buyer-sees="">{t("lp.m.buyersPay", { price: buyerSees })}</p>}
       </div>
       <div className="space-y-2">
         <label htmlFor="manage-floor" className="block text-ds-13 font-semibold">{t("lp.m.lowestLabel")}</label>

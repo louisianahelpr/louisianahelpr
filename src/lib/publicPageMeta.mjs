@@ -228,10 +228,10 @@ export const PUBLIC_PAGE_META = {
   "/help": {
     title: "Help center — Helpr",
     description:
-      "Answers, guides, and support for everyone here — posting jobs, doing jobs, payments, safety, and account settings.",
+      "Answers for hiring local help, doing jobs, buying and selling on Declutter, payments, safety and your account.",
     canonical: `${SITE_ORIGIN}/help`,
     ogTitle: "Louisiana Helpr help center",
-    ogDescription: "Answers, guides, and support — for posting jobs and doing them alike.",
+    ogDescription: "Answers for jobs and Declutter, from hiring help to buying and selling.",
   },
   "/support": {
     // "X — Helpr", like every sibling page — the "| Louisiana's Local Job

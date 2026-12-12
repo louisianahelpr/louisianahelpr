@@ -11,6 +11,8 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   const path = (link ?? "").split(/[?#]/)[0];
   if (path.startsWith("/declutter/item/")) return "See the item";
   if (path.startsWith("/declutter")) {
+    // DEC-478: a chat reminder on an order is about the message, not the sale.
+    if (/[?&](order_)?talk=/.test(link ?? "")) return "Read the message";
     if (/[?&](tab|view)=buying\b/.test(link ?? "")) return "See your order";
     if (/[?&](tab|view)=selling\b/.test(link ?? "")) return "See your sale";
     if (/[?&]view=cart\b/.test(link ?? "")) return "See your cart";
@@ -37,6 +39,12 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "New order": "Answer the order",
   // FTU-0560: a direct offer runs out at its deadline, so the button names the offer, not the job page.
   "You got a direct job offer!": "See the offer",
+  // DEC-478: nothing is sold yet on an offer, a refund ask or an unread chat, so the button names the answer.
+  "New offer": "Answer the offer",
+  "Answer the offer": "Answer the offer",
+  "Offer closes soon": "Answer the offer",
+  "Refund request": "Answer the request",
+  "Unread message": "Read the message",
 };
 
 /**
@@ -52,6 +60,7 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See your listings": "Ver mis anuncios",
   "Answer the order": "Responder el pedido",
   "See the offer": "Ver la oferta",
+  "Answer the offer": "Responder la oferta",
   "See the item": "Ver el artículo",
   "See your order": "Ver mi pedido",
   "See your sale": "Ver mi venta",

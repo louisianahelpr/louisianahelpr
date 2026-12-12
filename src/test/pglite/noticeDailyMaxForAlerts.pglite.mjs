@@ -21,8 +21,13 @@ const VERSION = FILE.slice(0, 14);
 let FIX = readMigration(FILE);
 // A later migration that restates fan_out_push_on_notification (2026-12-12: 20261212072719 adds the type map's title_pref_columns)
 // is the definition prod ends on: it is applied 3x after this file, and the cap must still hold through it.
+// 2026-12-12 (DEC-476): 20261212174946 restates it again (the push carries its notice id). Every restatement after this
+// file is applied in order, each 3x, so a later one that relies on an earlier one's column (title_pref_columns) runs.
 const FINAL_FILE = newestFunctionSql("fan_out_push_on_notification").file;
-let LATER = FINAL_FILE > FILE ? readMigration(FINAL_FILE) : "";
+const LATER_FILES = readdirSync(new URL("../../../supabase/migrations/", import.meta.url).pathname)
+  .filter((f) => f.endsWith(".sql") && f > FILE && readMigration(f).includes("CREATE OR REPLACE FUNCTION public.fan_out_push_on_notification("))
+  .sort();
+let LATER = LATER_FILES.map((f) => readMigration(f)).join("\n");
 const MUTANTS = {
   // the cap counts one too many (sends max + 1)
   offbyone: ["    IF v_sent_today >= v_daily_max THEN", "    IF v_sent_today > v_daily_max THEN"],
@@ -44,7 +49,8 @@ for (const m of (process.env.MUTANT ?? "").split(",").filter(Boolean)) {
   const [from, to] = MUTANTS[m] ?? [];
   if (!from || !(FIX.includes(from) || LATER.includes(from))) throw new Error(`mutant ${m}: anchor not found`);
   FIX = FIX.replace(from, to);
-  LATER = LATER.replace(from, to);
+  // Every later restatement carries the anchor: each is mutated, or the newest (applied last) would undo the mutant.
+  LATER = LATER.replaceAll(from, to);
   console.log(`MUTANT=${m} (expect FAILs)`);
 }
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: before the fix (expect FAILs)`);
@@ -86,7 +92,7 @@ console.log(`real chain: ${fan.file}, ${kind.file}`);
 if (MODE !== "skip") for (let i = 0; i < 3; i++) await db.exec(FIX);
 if (MODE !== "skip" && LATER) {
   for (let i = 0; i < 3; i++) await db.exec(LATER);
-  console.log(`then the newest definition, applied 3x: ${FINAL_FILE}`);
+  console.log(`then the later definitions, applied 3x in order: ${LATER_FILES.join(", ")} (newest: ${FINAL_FILE})`);
 }
 const has = async (col) => (await q(`SELECT 1 FROM information_schema.columns WHERE table_name = 'notification_preferences' AND column_name = $1`, [col])).length > 0;
 const set = async (sql) => { if (await has("price_drop_daily_max")) await db.exec(`UPDATE public.notification_preferences SET ${sql}`); };

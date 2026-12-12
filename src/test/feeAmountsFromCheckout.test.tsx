@@ -35,7 +35,7 @@ describe("fee amounts in Help and the Terms come from the checkout's own numbers
 
   it("Help's fees answer names the buyer's fee and the setup fee phrase, and no Jobs fee rate", () => {
     const a = feesAnswer();
-    expect(a).toContain(`buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}`);
+    expect(a).toContain(`service fee of ${DECLUTTER_BUYER_FEE_WORDS}`);
     expect(a).toContain(SETUP_FEE_PHRASE);
     expect(a).not.toMatch(/10%|helpr fee of/i);
   });

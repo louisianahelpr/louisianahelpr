@@ -342,7 +342,7 @@ describe("FTUD-164 FTUD-165 FTUD-166: judging a trade, both pickups, seller hist
     supa.rows = [];
     await fetchMyTrades("seller", "u1");
     expect(supa.select).toContain("offered:declutter_items!declutter_swap_offers_offered_item_id_fkey(id, title, current_price_cents, condition_stars, area_label, area_lat, area_lng, photos:declutter_item_photos(storage_path, position))");
-    expect(supa.select).toContain("item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, area_lat, area_lng)");
+    expect(supa.select).toContain("item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, status, area_lat, area_lng)");
     const offered = { ...chair, condition_stars: 4, area_label: "Lafayette", area_lat: 30.2241, area_lng: -92.0198, photos: [{ storage_path: "u/b.jpg", position: 1 }, { storage_path: "u/a.jpg", position: 0 }] };
     const mine = { ...lamp, area_lat: 30.2241, area_lng: -92.1198 };
     state.rows = [row({ id: "a", item: mine, offered })];
@@ -383,5 +383,23 @@ describe("FTUD-164 FTUD-165 FTUD-166: judging a trade, both pickups, seller hist
       expect(enDeclSell[k]).not.toMatch(/cart/i);
       expect(esDeclSell[k]).not.toMatch(/carrito/i);
     }
+  });
+
+  // DEC-367: a paused listing keeps its trade offers (the seller can still say no), but the server accepts only while
+  // it is on sale, so the card says how instead of an Accept that is refused; the read brings the item's status.
+  // @mutate src/components/declutter/DeclutterTradeOffers.tsx |           {t.item?.status === "paused" |           {false
+  // @mutate src/lib/declutter/trades.ts | (id, title, current_price_cents, status, area_lat, area_lng) | (id, title, current_price_cents, area_lat, area_lng)
+  it("DEC-367: a trade offer on a paused listing has Say no and how to accept, not an Accept that is refused", async () => {
+    state.rows = [row({ id: "p", item: { ...lamp, status: "paused" } }), row({ id: "l", item: { ...lamp, status: "live" } })];
+    const { container } = show("seller");
+    await waitFor(() => expect(container.querySelectorAll("[data-trade-card]").length).toBe(2));
+    const paused = container.querySelector('[data-trade-card="p"]') as HTMLElement;
+    const live = container.querySelector('[data-trade-card="l"]') as HTMLElement;
+    expect(paused.querySelector("[data-trade-accept]")).toBeNull();
+    expect(paused.querySelector("[data-trade-decline]")).not.toBeNull();
+    expect(within(paused).getByText("Your listing is paused. Put it back on sale to accept.")).toBeTruthy();
+    expect(live.querySelector("[data-trade-accept]")).not.toBeNull();
+    expect(live.querySelector("[data-trade-paused]")).toBeNull();
+    expect(src("src/lib/declutter/trades.ts")).toContain("item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, status, area_lat, area_lng)");
   });
 });

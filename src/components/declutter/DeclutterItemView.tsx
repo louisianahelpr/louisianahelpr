@@ -46,7 +46,7 @@ import { goneCategoryWords } from "@/lib/declutter/goneCategoryWords";
 import { AdminTakeDownLazy, DeclutterItemRows, DeclutterQuestions, DemandLine, FreeClaimPanel, FreeGiverPicked, FreeRequestsForGiver, ItemBoughtNotice, ItemOrderProblemLink, ItemTradeOffers, NewestItemsRow, OfferTradeButton, SellerListingPanel, SimilarToGoneRow, SoldItemCard } from "./declutterItemLazy";
 import { useItemSellerReads } from "./useItemSellerReads";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
-import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
+import { DeclutterGuestAskReport, DeclutterGuestBuyHow, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { ItemHeaderPrice } from "./ItemHeaderPrice";
 import { ItemTotalPickupNote } from "./ItemTotalPickupNote";
@@ -534,6 +534,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {!isSeller && user && bundle && canAct && <BundleSaveBox summary={bundle} />}
           {/* BUY-16 + F227/F319: a guest sees a small seller card ("Ann S.", rating), no photo or link. */}
           {!user && <DeclutterGuestSeller itemId={it.id} free={free} />}
+          {/* DEC-056: a guest on a paid item reads how buying works (offer or Buy now, pay in the app, refund window). */}
+          {!free && canAct && !user && !signedOutOwner && <DeclutterGuestBuyHow offers={it.accepts_offers !== false} />}
           {!isSeller && user && <DeclutterMovingSaleNote itemId={it.id} sellerId={it.seller_id} />}
 
           {/* Owner mockup 11-01: "About this item" (the description) first, then the Category and Size rows. */}

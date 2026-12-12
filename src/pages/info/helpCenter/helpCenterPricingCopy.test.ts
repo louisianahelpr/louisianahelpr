@@ -35,6 +35,7 @@
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | a: "You set the price. Pick what the job is worth to you.", | a: "You set the price. We suggest a typical range for the category, and you can take the suggested amount in one tap.",
 import { describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "./helpCenterContent";
+import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 
 const answers = FAQ_SECTIONS.flatMap((s) => s.items.map((i) => ({ topic: s.topic, q: i.q, a: i.a })));
 
@@ -54,8 +55,11 @@ describe("Help Center describes today's job fee (Q1842)", () => {
   it("no answer names a poster service fee or a plan-based fee discount", () => {
     // Inventory floor: the scan reads the real page.
     expect(answers.length).toBeGreaterThan(20);
+    // Owner (dfix-g-1212, FTU-1071): Declutter's buyer fee is called the service fee, as checkout says; only that use is
+    // exempt (with checkout's own numbers, or the shipping answer's postage line), never a Jobs service fee.
+    const declutterFee = `service fee of ${DECLUTTER_BUYER_FEE_WORDS}`;
     const hits = answers.flatMap((x) =>
-      STALE.filter((re) => re.test(`${x.q} ${x.a}`)).map((re) => `${x.topic} / ${x.q}: ${re}`));
+      STALE.filter((re) => re.test(`${x.q} ${x.a}`.split(declutterFee).join("").replace("service fee is figured on the item price plus the postage", ""))).map((re) => `${x.topic} / ${x.q}: ${re}`));
     expect(hits).toEqual([]);
   });
 

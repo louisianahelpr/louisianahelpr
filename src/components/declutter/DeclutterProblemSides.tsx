@@ -16,7 +16,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { addProblemSide, fetchOrderProblem, handoverPhotoUrl, withdrawProblem, type OrderProblem } from "@/lib/declutter/handover";
+import { addProblemSide, fetchMyHandover, fetchOrderProblem, handoverPhotoUrl, withdrawProblem, type OrderProblem } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { FallbackImg } from "./FallbackImg";
 import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhotos";
@@ -167,6 +167,11 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
   // DEC-252: the order card's own refund read (same key; never fetched from here). A report that came with a refund
   // request whose return was agreed stays with us (problem_has_return), so it can't be taken back.
   const refund = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId), enabled: false });
+  // DEC-263: a seller taking back their own report while the buyer's no-show report is past its answer time is closed
+  // against at the next sweep (refund + strike). Read when the confirm opens, so the sheet can say so first.
+  const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId), enabled: takingBack && side === "seller" });
+  const noShowLapsed = side === "seller" && !!handover.data?.no_show_reported_at && !!handover.data.no_show_answer_by
+    && new Date(handover.data.no_show_answer_by).getTime() <= Date.now();
   const p = problem.data;
   // DEC-247 (Q4-95): a failed read hid "Take back my report" and "Add your side" with no word. This box is on every order
   // card (DeclutterHandoverViews), so it says so once; DeclutterProblemDecided reads the same query and stays quiet.
@@ -205,6 +210,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
       <ConfirmSheet open={takingBack} title={t("dpr.takeBackTitle")} confirmLabel={t("dpr.takeBackConfirm")} cancelLabel={t("dpr.keepReport")}
         pending={takeBack.isPending} onConfirm={() => takeBack.mutate(p)} onClose={() => setTakingBack(false)} testId="take-back-report">
         {t(side === "buyer" ? "dpr.takeBackBody.buyer" : "dpr.takeBackBody.seller")}
+        {noShowLapsed && <span className="mt-2 block font-semibold text-destructive-ink" data-take-back-no-show-lapsed="">{t("dpr.takeBackNoShowLapsed")}</span>}
       </ConfirmSheet>
       {!mine && !open && (
         <Button type="button" variant="outline" size="sm" onClick={() => { setNote(p.other_side_note ?? ""); setOpen(true); }}>

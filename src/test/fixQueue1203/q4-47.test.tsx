@@ -84,10 +84,13 @@ describe("Q4-47 Selling tab and seller tools", () => {
     expect(screen.getByText(enDeclTop5["dt5.home.offers1"])).toBeInTheDocument();
   });
 
-  it("DEC-346: and when nothing is live and the fortnight was quiet (away mode), a waiting trade offer still shows", async () => {
+  // Train 12-12: DEC-367 (newer) took trade offers off the To do while away (the listing is paused, so the trade card
+  // says "put it back on sale to accept"); this DEC-346 case follows it. The read-fails case above is unchanged.
+  it("DEC-346 + DEC-367: in away mode a waiting trade offer is not a To do row (the trade card says to put it back on sale)", async () => {
     st.away = { back_on: "2026-12-20" };
-    wrap(<SellingTodo todo={{ sellerOffers: 0, salesOpen: 0 } as never} handOver={0} asks={{ questions: 0, trades: 1, bundles: 0, free: 0 }} userId="u1" onPick={() => {}} />);
-    expect(await screen.findByText(enDeclTop5["dt5.home.trades1"])).toBeInTheDocument();
+    wrap(<SellingTodo todo={{ sellerOffers: 1, salesOpen: 0 } as never} handOver={0} asks={{ questions: 0, trades: 1, bundles: 0, free: 0 }} userId="u1" onPick={() => {}} />);
+    expect(await screen.findByText(enDeclTop5["dt5.home.offers1"])).toBeInTheDocument();
+    expect(screen.queryByText(enDeclTop5["dt5.home.trades1"])).toBeNull();
   });
 
   it("FTU-1185: Your week waits for a real number; four tiles of zeros are not drawn", async () => {

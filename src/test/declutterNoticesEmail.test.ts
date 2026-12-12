@@ -13,7 +13,10 @@
  *   - M3: the free-ask sweep closes an ask with no time;
  *   - M4: the "Card saved" notice and the payment page's consent line say the same thing.
  *
- * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
+ * @mutate supabase/migrations/20261212175247_declutter_buying_notice_not_emailed.sql |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
+ * DEC-480: the seller's "Someone's buying your item" (Buy now tapped, nothing paid) is not emailed; behaviour in
+ * src/test/pglite/declutterBuyingNoticeNotEmailed.pglite.mjs (3 replays; MUTANT=noSkip red).
+ * @mutate supabase/migrations/20261212175247_declutter_buying_notice_not_emailed.sql |           'Someone''s buying your item') |           'Listing updated')
  * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n        -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n        -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
  * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
@@ -57,6 +60,8 @@ const SKIPPED: Record<string, string> = {
   "New message about a delivery": "the delayed Unread message reminder is emailed",
   "Listing updated": "an edit to an item someone offered on",
   "Listing changed": "an edit to an item someone offered on",
+  // DEC-480 (20261212175247): Buy now was tapped, nothing is paid; "Buyer paid" emails the sale. Bell and push stay.
+  "Someone's buying your item": "nothing is paid yet; the seller's declutter_sold email comes when the buyer pays",
 };
 
 function triggerWhen(): string {

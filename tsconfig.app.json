@@ -101,6 +101,7 @@
     "supabase/functions/_shared/declutterBumpReceipt.ts",
     "supabase/functions/_shared/connectRecord.ts",
     "supabase/functions/_shared/noticeEs.ts",
+    "supabase/functions/_shared/confirmReminder.ts",
     "supabase/functions/_shared/giftEmailBand.ts",
     "supabase/functions/_shared/email-templates/authEmailWords.ts",
     "supabase/functions/_shared/email-templates/sponsorDelivery.ts",

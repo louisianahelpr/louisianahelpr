@@ -47,8 +47,8 @@ describe("photo coach", () => {
   it("the edge function asks for them in one-item drafts only and returns them", () => {
     expect(EDGE).toMatch(/required: \[\.\.\.ITEM_SCHEMA\.required, "details", "cover_photo", "photo_tip", "no_item", "ship_box", "pieces"\]/);
     expect(EDGE).toContain('const ITEM_TOOL = { name: "draft_listing", description: "A draft listing for one used household item", parameters: DRAFT_SCHEMA };');
-    // The room scan keeps the plain item schema (no cover pick across a room's items).
-    expect(EDGE).toMatch(/items: \{ type: "array", maxItems: ROOM_MAX_ITEMS, items: ITEM_SCHEMA \}/);
+    // DEC-329: the room scan (the plain item schema's other user) is retired; Sell a bunch still builds on ITEM_SCHEMA.
+    expect(EDGE).toContain("required: [\"photos\", ...ITEM_SCHEMA.required],");
     expect(EDGE).toContain("sanitizeDraft(answer.parsed, images.length)");
     expect(EDGE).toContain("sanitizeDraft(answer.parsed, photos.length)");
     expect(EDGE).toContain("coverPhoto: draft.coverPhoto,");

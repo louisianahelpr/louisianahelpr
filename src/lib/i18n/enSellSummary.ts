@@ -9,7 +9,7 @@ export const enSellSummary = {
   "sell.yourListing": "Your listing",
   "sell.writing": "We're writing it from your photos.",
   "sell.wrote": "Tap Edit on any line to change it.",
-  "sell.addPhotos": "Add photos and we'll write it for you, or fill it in yourself.",
+  "sell.addPhotos": "No photos yet? You can fill it in yourself.",
   "sell.filling": "We're filling this in…",
   "sell.done": "Done",
   "sell.add": "Add",

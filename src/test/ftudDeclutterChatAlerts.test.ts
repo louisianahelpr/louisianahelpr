@@ -5,13 +5,14 @@
  *
  * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | '/declutter?tab=deliver' \|\| CASE WHEN t.source_kind = 'declutter_delivery' THEN '&delivery_talk=' \|\| t.id::text ELSE '' END | '/declutter?tab=deliver'
  * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |          'Unread message', 'messages') |          'Unread message', 'declutter_sales')
- * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |     SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col |     SELECT pref_column INTO pref_col
+ * @mutate supabase/migrations/20261212174946_push_carries_notification_id.sql |     SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col |     SELECT pref_column INTO pref_col
  * @mutate supabase/functions/_shared/notificationTypes.ts | ? NOTIFICATION_TYPE_MAP.message.prefCol : null | ? null : null
  * @mutate supabase/functions/send-notification-email/index.ts |     const prefColumn = declutterChatEmailPrefCol(type, title) ?? mapping.prefCol |     const prefColumn = mapping.prefCol
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} wrote to you about "{q}". Reply when you get a chance.', '{name} le escribió sobre "{q}". Responda cuando pueda.'], |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { resolve } from "node:path";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -52,7 +53,13 @@ describe("FTUD-147: Declutter chat alerts follow New messages", () => {
   });
 
   it("the type map files each of the four chat titles under the messages switch", () => {
-    const mig = blankSqlComments(readFileSync(resolve(process.cwd(), "supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql"), "utf8"));
+    // The newest migration that seeds the map's title routing (found by content, not pinned by name: 20261212174946
+    // restated the gate after it, guardsReadTheNewestMigration).
+    const dir = resolve(process.cwd(), "supabase/migrations");
+    const seeds = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
+      .filter((f) => /SET title_pref_columns = jsonb_build_object/.test(blankSqlComments(readFileSync(resolve(dir, f), "utf8"))));
+    expect(seeds.length).toBeGreaterThan(0);
+    const mig = blankSqlComments(readFileSync(resolve(dir, seeds[seeds.length - 1]), "utf8"));
     const set = mig.match(/UPDATE public\.notification_type_pref_map\s+SET title_pref_columns = jsonb_build_object\(([\s\S]*?)\)\s+WHERE type = 'declutter_sales';/)?.[1] ?? "";
     const pairs = [...set.matchAll(/'([^']+)',\s*'(\w+)'/g)].map((m) => [m[1], m[2]]);
     expect(pairs.length).toBe(DECLUTTER_CHAT_TITLES.length);

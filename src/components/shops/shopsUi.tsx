@@ -231,7 +231,13 @@ function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?
       }
     />
   );
-  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot} body={empty} />;
+  // FTU-1597: a closed sub-page's back arrow went to /shops, another Coming soon (a loop); it goes home instead.
+  return <ShopsGateFrame title={title} backTo={closedBackTo(backTo)} sectionRoot={sectionRoot} body={empty} />;
+}
+
+/** FTU-1597: while Shops is closed, "back to /shops" lands on the same Coming soon, so it means Home. */
+export function closedBackTo(backTo: string | undefined): string | undefined {
+  return backTo === "/shops" ? "/home" : backTo;
 }
 
 /**

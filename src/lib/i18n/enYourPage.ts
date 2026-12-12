@@ -15,6 +15,8 @@ export const enYourPage = {
   "yp.copied": "Link copied",
   "yp.copyFailed": "Couldn't copy the link. Press and hold it to copy.",
   "yp.page": "Your public profile",
+  "yp.slimLead1": "Your profile shows your 1 item for sale",
+  "yp.slimLeadN": "Your profile shows your {n} items for sale",
   "yp.pageAt": "Your public profile: {link}",
   "yp.copyLabel": "Copy your public profile link",
   "yp.shareLabel": "Share profile",

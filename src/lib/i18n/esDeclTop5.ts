@@ -11,7 +11,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.so.sentN": "Oferta enviada a {n} personas. Puede enviar otra mañana.",
   "dt5.so.title": "Enviar una oferta a todos los que guardaron “{title}”",
   "dt5.so.body": "Cada persona recibe una oferta privada en Comprando, con 48 horas para aceptarla. Su anuncio no cambia.",
-  "dt5.so.theySee": "Verán {price} (antes {was}). Eso incluye la tarifa del comprador.",
+  "dt5.so.theySee": "Verán {price} (antes {was}). Eso incluye el cargo por servicio.",
   "dt5.so.youGet": "Usted recibe {amount}.",
   "dt5.so.pctOff": "{pct}% menos",
   "dt5.so.confirm": "Enviar oferta",

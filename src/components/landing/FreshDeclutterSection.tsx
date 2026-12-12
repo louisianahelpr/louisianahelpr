@@ -115,6 +115,8 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
     const kept = keptItems();
     return kept ? { kind: "ok", items: kept } : { kind: "waiting" };
   });
+  // FTU-0056: "Try again" on the failed state starts the read over.
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
@@ -261,13 +263,21 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
       window.removeEventListener("load", watch);
       stopWatching();
     };
-  }, []);
+  }, [tries]);
 
   return (
     <div ref={ref} data-testid="landing-fresh-declutter-spot">
       <Suspense fallback={<FreshDeclutterSkeleton shell={shell} />}>
         {state.kind === "waiting" && <FreshDeclutterSkeleton shell={shell} />}
-        {state.kind === "failed" && <FreshDeclutterFailed shell={shell} />}
+        {state.kind === "failed" && (
+          <FreshDeclutterFailed
+            shell={shell}
+            onRetry={() => {
+              setState({ kind: "waiting" });
+              setTries((n) => n + 1);
+            }}
+          />
+        )}
         {state.kind === "ok" && state.items.length > 0 && <FreshDeclutterStrip items={state.items} shell={shell} />}
       </Suspense>
     </div>

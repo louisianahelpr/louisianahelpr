@@ -8,6 +8,7 @@
  * server refuses anyone it is off for (20261017073146).
  */
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -24,8 +25,6 @@ const BOOKED_WORDS: Record<string, MsgKey> = {
   pending_approval: "ddw.add.st.check", revision_requested: "ddw.add.st.redo", disputed: "ddw.add.st.problem",
   cancelled: "ddw.add.st.cancelled",
 };
-
-const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-ds-13 font-semibold";
 
 export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false }: {
   orderId: string;
@@ -82,15 +81,16 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
         {kinds.includes("move") && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery="">{t("ddw.add.notDelivery")}</p>}
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
-            <Link
-              key={k}
-              to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=${k}`}
-              className={btn}
-              {...gatedProps("post")}
-              onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }}
-            >
-              {t(`ddw.add.k.${k}`)}
-            </Link>
+            // FTU-0994 / FTU-1167: the shared outline Button, not a hand-made pill.
+            <Button key={k} asChild variant="outline" size="wrapSm" className="rounded-full" data-add-helpr-choice={k}>
+              <Link
+                to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=${k}`}
+                {...gatedProps("post")}
+                onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }}
+              >
+                {t(`ddw.add.k.${k}`)}
+              </Link>
+            </Button>
           ))}
         </div>
         </>

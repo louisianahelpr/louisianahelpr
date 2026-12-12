@@ -517,7 +517,7 @@ serve(async (req) => {
         user_id: targetUserId,
         // F469 family (audit 11-10): the push says what the email says, without "admin" or "manually".
         title: 'Your ID check is done',
-        message: 'Our team checked your ID. You\'re all set to post jobs, take jobs, and buy and sell on Declutter.',
+        message: 'Our team checked your ID. You can send offers, head out on jobs you\'re hired for, and take deliveries.',
         type: 'success',
         link: '/home',
       }, 'manual_verify')
@@ -525,14 +525,14 @@ serve(async (req) => {
       const { html, text } = await renderEmail(
         React.createElement(AdminActionEmail, {
           // F159/F166/F188 (owner's message review 11-09): plain words, the app's name on the button and subject.
-          preheader: 'Our team checked your ID. You\'re all set on Louisiana Helpr.',
+          preheader: 'Our team checked your ID. You won\'t be asked again.',
           title: 'Your ID check is done',
           greetingName: fullName,
           paragraphs: [
             [
               'Our team ',
               { accent: 'checked your ID' },
-              ', so you\'re all set to post jobs, take jobs, and buy and sell on Declutter.',
+              '. You can send offers, head out on jobs you\'re hired for, and take deliveries. You won\'t be asked again.',
             ],
           ],
           ctaUrl: `${appUrl}/home`,

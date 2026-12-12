@@ -56,7 +56,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * padding still to spare, and documentElement.scrollWidth === clientWidth.
  * Going solid cost the button 6px (82 → 88); the row absorbed it.
  */
-// First launch 12-03: Join reads 13px from 360px (the screen's only way to sign up is never its smallest text), and
+// First launch 12-03: Join reads 13px from 360px and 14px from 375px like the web Navbar (FTU-0156) (the screen's only way to sign up is never its smallest text), and
 // the gift and Join hide while search is open so the field has room. The hide sits on these two elements, not the
 // top-bar-guest wrapper. Guard: src/test/firstLaunchPolish1203.test.tsx.
 export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
@@ -76,7 +76,7 @@ export function GuestAuthActions({ onSignup }: { onSignup: () => void }) {
         size="sm"
         onClick={onSignup}
         data-testid="top-bar-join"
-        className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
+        className="text-ds-11 min-[360px]:text-ds-13 min-[375px]:text-ds-14 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"
         style={{ color: "hsl(var(--parchment))" }}
       >
         {wordInLang("g.joinOrLogIn", "Join / Log in")}

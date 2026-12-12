@@ -236,6 +236,44 @@ describe("Sell it for me: B, ask a local business", () => {
     expect(talk.opened).toEqual(["s1"]);
   });
 
+  // DEC-567: six stacked shops ran past a phone screen. The sheet shows three, then "See all on Shops" in that group;
+  // only the tapped quote pill says it is opening.
+  // @mutate src/components/declutter/SellItForMe.tsx | const MAX_SHOPS = 3; | const MAX_SHOPS = 6;
+  // @mutate src/components/declutter/SellItForMe.tsx | aria-busy={ask.isPending && ask.variables === s.id} | aria-busy={ask.isPending}
+  it("DEC-567: at most 3 businesses, then See all on Shops in their group; a short list has no link", async () => {
+    state.shops = ["a", "b", "c", "d", "e", "f"].map((k) => ({ ...shop(`s-${k}`, `Shop ${k}`), group_slug: "home_services" }));
+    const { unmount } = show();
+    open();
+    const cards = await screen.findAllByTestId("sell-for-me-shop");
+    expect(cards).toHaveLength(3);
+    expect(screen.getByTestId("sell-for-me-see-all")).toHaveAttribute("href", "/shops?group=home_services");
+    expect(screen.getByTestId("sell-for-me-see-all")).toHaveTextContent("See all on Shops");
+    unmount();
+    state.shops = [shop("s1", "Bayou Consignment"), shop("s2", "Red Stick Estate Sales"), shop("s3", "Third Shop")];
+    show();
+    open();
+    expect(await screen.findAllByTestId("sell-for-me-shop")).toHaveLength(3);
+    expect(screen.queryByTestId("sell-for-me-see-all")).toBeNull();
+  });
+
+  it("DEC-567: only the tapped Request a quote pill says Opening", async () => {
+    state.shops = [shop("s1", "Bayou Consignment"), shop("s2", "Red Stick Estate Sales")];
+    let release: (v: string) => void = () => {};
+    const pending = new Promise<string>((r) => { release = r; });
+    const talkMod = await import("@/lib/shops/talk");
+    const spy = vi.spyOn(talkMod, "openShopTalk").mockImplementation(() => pending);
+    show();
+    open();
+    const cards = await screen.findAllByTestId("sell-for-me-shop");
+    fireEvent.click(within(cards[1]).getByTestId("sell-for-me-request-quote"));
+    expect(await within(cards[1]).findByText("Opening…")).toBeInTheDocument();
+    expect(within(cards[1]).getByTestId("sell-for-me-request-quote")).toHaveAttribute("aria-busy", "true");
+    expect(within(cards[0]).getByTestId("sell-for-me-request-quote")).toHaveTextContent("Request a quote");
+    expect(within(cards[0]).getByTestId("sell-for-me-request-quote")).toHaveAttribute("aria-busy", "false");
+    release("00000000-0000-4000-8000-0000000000aa");
+    spy.mockRestore();
+  });
+
   // Audit 11-30 #86 (sell-forme-375-1.png): with none, "Or ask a local business" sat over an empty card; now the section
   // is not drawn at all, and the Helpr is the sheet's one choice.
   // @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   void 0;

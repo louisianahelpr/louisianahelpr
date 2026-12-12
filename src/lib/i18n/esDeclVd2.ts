@@ -20,7 +20,7 @@ export const esDeclVd2: Record<keyof typeof enDeclVd2, string> = {
   "vd2.hiw.step3Title": "Reciba su dinero",
   "vd2.hiw.step3": "Su dinero va a su banco 24 horas después de la entrega.",
   "vd2.hiw.sellerFee": "Sin cargos para el vendedor. El vendedor paga $0 y recibe el precio completo del artículo.",
-  "vd2.hiw.buyerFee": "El comprador paga el precio del artículo más un cargo de comprador del {pct}% del precio del artículo más {cents} centavos, una vez por compra. Usted ve el total antes de pagar.",
+  "vd2.hiw.buyerFee": "El comprador paga el precio del artículo más un cargo por servicio del {pct}% del precio del artículo más {cents} centavos, una vez por compra. Usted ve el total antes de pagar.",
   "vd2.hiw.protectTitle": "Protección al comprador",
   "vd2.hiw.protect1": "Usted paga en la app. Al vendedor no se le paga en seguida.",
   "vd2.hiw.protect2": "Después de la entrega tiene 24 horas para revisar el artículo.",

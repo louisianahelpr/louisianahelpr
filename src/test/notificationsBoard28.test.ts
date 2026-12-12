@@ -8,7 +8,7 @@
  * @mutate src/components/NotificationPanelView.tsx |                                   style={{ background: "hsl(var(--bark))" }} |                                   style={{ background: "hsl(var(--burnt-sienna))" }}
  * @mutate src/components/NotificationPanelView.tsx |                       color: "hsl(var(--muted-foreground))",\n |                       color: "hsl(var(--burnt-sienna))",\n
  * @mutate src/components/NotificationPanelView.tsx |                 {t("notif.markAllRead")}\n |                 <CheckCheck />\n
- * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds"]) | new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds", "application"])
+ * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | new Set(["payment", "financial_alerts"]) | new Set(["payment", "financial_alerts", "application"])
  * @mutate src/components/NotificationPanelView.tsx | className="min-w-0 flex-1 font-sans font-bold | className="min-w-0 flex-1 font-display font-bold
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const moneyKind = MONEY_TYPES.has(n.type); |   const moneyKind = true;
  */
@@ -34,7 +34,8 @@ describe("the notifications sheet matches board 28", () => {
   });
 
   it("rust only on money: muted day label, olive unread dot, no rust wash, money tint only for money kinds", () => {
-    expect([...MONEY_TYPES].sort()).toEqual(["declutter_refunds", "declutter_sales", "financial_alerts", "payment"]);
+    // DEC-488: declutter_sales and declutter_refunds tint by title (isDeclutterMoneyNotice), not as whole kinds.
+    expect([...MONEY_TYPES].sort()).toEqual(["financial_alerts", "payment"]);
     const panelRows = src.slice(src.indexOf("groupedNotifications.map"));
     expect(panelRows).toMatch(/<NotificationLeading n=\{n\}/);
     const rows = `${panelRows}\n${leading}`;
@@ -42,7 +43,7 @@ describe("the notifications sheet matches board 28", () => {
     // Exactly one money colour declaration in the row list, and no tinted circle behind any icon (polish audit 11-27 #13).
     expect(sienna).toBe(1);
     // SHO-495 (fix queue Q5-109): the kind check is unchanged; a Shops money title joins it.
-    expect(leading).toMatch(/const moneyKind = MONEY_TYPES\.has\(n\.type\);\s*(?:\/\/[^\n]*\n\s*)*const money = moneyKind \|\| isShopsMoneyNotice\(n\);/);
+    expect(leading).toMatch(/const moneyKind = MONEY_TYPES\.has\(n\.type\);\s*(?:\/\/[^\n]*\n\s*)*const money = moneyKind \|\| isShopsMoneyNotice\(n\) \|\| isDeclutterMoneyNotice\(n\);/);
     expect(rows).toMatch(/money\s*\?\s*\{ color: "hsl\(var\(--burnt-sienna\)\)" \}/);
     expect(leading.slice(leading.indexOf("const money"))).not.toMatch(/background|rounded-full/);
     expect(rows).toMatch(/data-notif-unread-dot=""[\s\S]{0,200}background: "hsl\(var\(--bark\)\)"/);

@@ -10361,16 +10361,19 @@ export type Database = {
       }
       notification_type_pref_map: {
         Row: {
+          daily_max_columns: Json | null
           description: string | null
           pref_column: string | null
           type: string
         }
         Insert: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           type: string
         }
         Update: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           type?: string

@@ -56,11 +56,13 @@ async function renderNotificationEmail(
   lang: 'en' | 'es' = 'en',
   englishTitle: string = title,
   jobMatchStopUrl?: string,
+  category?: string,
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const actionUrl = link ? `${siteUrl}${link}` : siteUrl
   // The one link a recipient actually wants when this email is unwelcome.
-  const prefsUrl = `${siteUrl}/profile?tab=notifications`
+  // FTUD-262: a Declutter email's link opens the settings at the Declutter group (?show=declutter), not at the top.
+  const prefsUrl = `${siteUrl}/profile?tab=notifications${category?.startsWith('declutter_') ? '&show=declutter' : ''}`
 
   return await renderEmail(
     React.createElement(NotificationEmail, {
@@ -497,6 +499,7 @@ serve(async (req) => {
       lang,
       title,
       jobMatchStopUrl,
+      category,
     )
     const messageId = crypto.randomUUID()
 

@@ -105,11 +105,13 @@ describe("Q4-46 returns: the drop-off photo", () => {
     const btn = screen.getByRole("button", { name: "Take your drop-off photo" }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     expect(document.querySelector("[data-return-drop-from]")?.textContent).toMatch(/^You can drop it off from .+\.$/);
+    // FTUD-268: the buyer is told how to ask for another day (the order chat stays open while the return is open).
+    expect(document.querySelector("[data-return-drop-from]")?.textContent).toContain("Can't make that day? Ask Ann for another one in your order chat.");
     expect(document.querySelector("[data-return-drop-where]")).toBeNull();
     early.unmount();
     show(view({ return_day: dayFrom(0) }));
     expect((screen.getByRole("button", { name: "Take your drop-off photo" }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText("Take the photo at Ann's address. We check your location, so allow it when asked.")).toBeTruthy();
+    expect(screen.getByText("Take the photo at Ann's address. We check your location once, only to show the item got there, so allow it when asked.")).toBeTruthy();
     expect(document.querySelector("[data-return-drop-from]")).toBeNull();
   });
 

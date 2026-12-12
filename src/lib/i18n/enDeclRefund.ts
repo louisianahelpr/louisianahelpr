@@ -170,8 +170,8 @@ export const enDeclRefund = {
   "drt.dropRetake": "Retake",
   "drt.dropSend": "Send photo · it's back",
   // DEC-253: the drop-off photo waits for the seller's day, and says the location is checked.
-  "drt.dropFrom": "You can drop it off from {day}.",
-  "drt.dropWhere": "Take the photo at {who}'s address. We check your location, so allow it when asked.",
+  "drt.dropFrom": "You can drop it off from {day}. Can't make that day? Ask {who} for another one in your order chat.",
+  "drt.dropWhere": "Take the photo at {who}'s address. We check your location once, only to show the item got there, so allow it when asked.",
   // DEC-250: after the seller's no, one tap asks us to decide (declutter_refund_ask_admin), with an optional note.
   "drf.askUs": "Ask us to decide",
   "drf.askUsAdd": "Anything to add? (optional)",

@@ -8,7 +8,7 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.yourQuestion": "Su pregunta",
   "dq.askedByNeighbor": "Preguntó un vecino",
   "dq.yourQuestionAsked": "Su pregunta · hecha",
-  "dq.asked": "Preguntada",
+  "dq.asked": "Preguntó un vecino",
   "dq.relistToAnswer": "vuelva a publicarlo para responder",
   "dq.waitingForYou": "esperando su respuesta",
   "dq.waitingFor": "esperando a {name}",
@@ -38,6 +38,6 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.ai.ask": "O toque la respuesta y se la escribimos.",
   "dq.ai.yes": "Sí",
   "dq.ai.no": "No",
-  "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de enviarla.",
+  "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de publicarla.",
   "dq.questionPostedTold": "Pregunta publicada. Le avisaremos cuando el vendedor responda.",
 };

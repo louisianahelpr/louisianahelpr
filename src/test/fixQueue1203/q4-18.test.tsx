@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterPickupDayCard.tsx |     return b.porch_mode === "all_day" ? t("dbuy.pd.todayAnyTime") : t("dbuy.pd.today"); |     return t("dbuy.pd.todayAnyTime");
  * @mutate src/components/declutter/OrderTalkStep.tsx |     step = sellerPickupStep(base, handover.data, | step = ((x: NextStepValue, ..._r: unknown[]) => x)(base, handover.data,
  * @mutate src/components/declutter/OrderTalkStep.tsx |   return <StepLine orderId={orderId} side="buyer" step={view.next} action={null} />; |   return <StepLine orderId={orderId} side="buyer" step={view.next} action={view.action} />;
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | <Link to="/help" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link> |
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | <Link to="/support" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link> |
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | (!!handover.data?.picked_up_at && !handover.data?.seller_confirmed_at) | !!handover.data?.picked_up_at
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const [reason, setReason] = useState<RefundReason \| null>(null); |   const [reason, setReason] = useState<RefundReason \| null>("not_as_described");
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           : !note.trim() ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.writeNote", { who })}</p> : null} |           : null}
@@ -141,12 +141,12 @@ describe("Q4-18: after payment", () => {
     expect(chat).not.toMatch(/action=\{view\.action\}/);
   });
 
-  it("DEC-181: an ended order chat points to the Help center, not a Report a problem button that is gone", () => {
+  it("DEC-181: an ended order chat points to Contact support (FTUD-270: straight to /support), not a Report a problem button that is gone", () => {
     expect(enChatParts["cp.ot.stillRead"]).not.toMatch(/Report a problem/);
     expect(esChatParts["cp.ot.stillRead"]).not.toMatch(/Reportar un problema/);
-    expect(enChatParts["cp.ot.helpLink"]).toBe("Write to us from the Help center.");
-    expect(esChatParts["cp.ot.helpLink"]).toMatch(/Centro de ayuda/);
-    expect(read("src/components/declutter/DeclutterOrderTalk.tsx")).toContain('<Link to="/help" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link>');
+    expect(enChatParts["cp.ot.helpLink"]).toBe("Write to us.");
+    expect(esChatParts["cp.ot.helpLink"]).toBe("Escríbanos.");
+    expect(read("src/components/declutter/DeclutterOrderTalk.tsx")).toContain('<Link to="/support" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link>');
   });
 
   it("FTU-0462: the chat safety banner and the blocked-message reasons never say 'covered'", () => {

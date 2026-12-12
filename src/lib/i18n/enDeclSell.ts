@@ -358,7 +358,7 @@ export const enDeclSell = {
   "dpr.why.offerUnanswered": "the seller offered {amount} back and the buyer did not answer in 24 hours",
   "dpr.sending": "Sending…",
   "dpr.why.noAnswer": "the seller did not answer in 24 hours",
-  "dpr.why.noReturn": "the seller agreed to a full refund but did not confirm getting the item back within 3 days",
+  "dpr.why.noReturn": "the seller agreed to a full refund but did not confirm getting the item back by the return deadline",
   "dpr.why.offered": "the seller offered {amount} back and the buyer asked us to decide",
   "dpr.decideBy": "We usually decide within 2 days, by {when}.",
   "dpr.decideByAddSide": "We usually decide within 2 days, by {when}. Add your side before then so we can read it.",

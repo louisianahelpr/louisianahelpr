@@ -590,7 +590,7 @@ export const enDeclBuy = {
   "dbuy.nx.chatMeet": "Message the seller to agree on a place and a time, then book it",
   "dpk.w.chatMeet": "Pick the time you two agreed on",
   "dbk.remindFree": "If you miss it, you get one new time. Miss that too and the item goes back up for others, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
-  "dbk.remindTrade": "If you miss it, you get one new time. Miss that too and the trade is cancelled, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
+  "dbk.remindTrade": "If you miss it, you get one new time. Miss that too and the trade is cancelled, both items go back up, and you get a strike. Like any missed $0 pickup, you also can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
   "dpd.routeSkips": "A pickup the map can't find by its address isn't in this route. It's listed above.",
   "dpd.spotUnconfirmed": "The seller still has to confirm the exact spot on the map. Directions show here once they do.",

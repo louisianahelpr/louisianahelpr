@@ -352,7 +352,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.why.offerUnanswered": "el vendedor ofreció devolver {amount} y el comprador no respondió en 24 horas",
   "dpr.sending": "Enviando…",
   "dpr.why.noAnswer": "el vendedor no respondió en 24 horas",
-  "dpr.why.noReturn": "el vendedor aceptó un reembolso completo pero no confirmó que recibió el artículo de vuelta en 3 días",
+  "dpr.why.noReturn": "el vendedor aceptó un reembolso completo pero no confirmó que recibió el artículo de vuelta antes de la fecha límite de devolución",
   "dpr.why.offered": "el vendedor ofreció devolver {amount} y el comprador nos pidió decidir",
   "dpr.decideBy": "Por lo general decidimos en 2 días, para el {when}.",
   "dpr.decideByAddSide": "Por lo general decidimos en 2 días, para el {when}. Agregue su versión antes para que podamos leerla.",

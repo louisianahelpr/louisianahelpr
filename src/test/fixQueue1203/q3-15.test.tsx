@@ -71,7 +71,8 @@ describe("Q3-15", () => {
       expect(enChatParts[key]).toContain("If a problem is reported, our team reads it too.");
       expect(esChatParts[key]).toContain("Si se reporta un problema, nuestro equipo también lo lee.");
     }
-    expect(enChatParts["cp.ot.rule"]).toBe("Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.");
+    // FTUD-261: after paying, the order chat gives a meetup tip instead of "Keep payment in the app".
+    expect(enChatParts["cp.ot.rule"]).toBe("Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.");
     // The two chats really show these keys.
     expect(code("src/components/declutter/DeclutterOrderTalk.tsx")).toContain('tr("cp.ot.rule")');
     expect(code("src/components/declutter/DeclutterHandoverTalk.tsx")).toContain('"cp.ht.ruleBuyer" : "cp.ht.ruleSeller"');

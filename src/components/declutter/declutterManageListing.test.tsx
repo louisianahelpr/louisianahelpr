@@ -421,13 +421,18 @@ describe("Manage a listing (board 158)", () => {
 
   // DEC-365: buyers see one fee-included price, so Change price says what that is as the seller types.
   // @mutate src/components/declutter/DeclutterManageListing.tsx | {buyerSees && <p id="manage-price-buyers" | {false && <p id="manage-price-buyers"
+  // @mutate src/components/declutter/DeclutterManageListing.tsx | {[item.area_label, ...handoverWays(item, read.data)].filter(Boolean).join(" · ")} | {[item.area_label, ...handoverWays(item, read.data)].filter(Boolean).join(" · ")}<span>{t("dsl.item.buyersPay", { amount: "$1" })}</span>
   it("Change price says what buyers pay, with the service fee, live as it's typed", async () => {
     sheet();
+    // Lead 12-12: Manage says it ONCE, under the price box; the menu's summary (FTU-1223) no longer repeats it.
+    await screen.findByText("Change price or lowest price");
+    expect(screen.queryByText(/^Buyers pay/)).toBeNull();
     fireEvent.click(await screen.findByText("Change price or lowest price"));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "25" } });
     const said = `Buyers pay ${buyerPriceLabel(2500)} with the fee.`;
     expect(buyerPriceLabel(2500)).not.toBe("$25.00");
     expect(screen.getByText(said)).toBeTruthy();
+    expect(screen.getAllByText(/^Buyers pay/).map((n) => n.textContent)).toEqual([said]);
     expect(screen.getByLabelText("Price").getAttribute("aria-describedby")).toBe("manage-price-buyers");
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "0" } });
     expect(screen.queryByText(/^Buyers pay/)).toBeNull();

@@ -10,7 +10,8 @@
  *    line and the shipping answer call it the service fee, as checkout does. V-635: /fees has a worked example.
  *    FTU-0690: the no-JS /fees body carries the Declutter fee line, from checkout's own numbers.
  *  - Sellers see why buyers' price is higher (DEC-318, FTU-0846, FTU-1231, FTU-1770, FTU-1223): the sell preview says
- *    "Their price at checkout. You still get $40.", Manage and the Listed sheet say what buyers pay.
+ *    "Their price at checkout. You still get $40.", Manage and the Listed sheet say what buyers pay. Manage says it ONCE
+ *    (lead 12-12): under the Change price box (DEC-365); FTU-1223's summary copy repeated it and was removed.
  *
  * Red first: every assertion below fails on origin/main cb77b107a6.
  *
@@ -23,7 +24,7 @@
  * @mutate src/pages/info/Fees.tsx | {t("fees.declutterExample", { price: "$20", total: `$${(buyNowTotalCents(2000) / 100).toFixed(2)}` })} | {null}
  * @mutate src/lib/seoBodies.mjs |  On Declutter, the seller keeps the whole item price and the buyer pays a service fee of | Declutter's fee is
  * @mutate src/components/declutter/BuyerPreviewCard.tsx | {cents != null && cents > 0 && ( | {false && (
- * @mutate src/components/declutter/DeclutterManageListing.tsx | {item.current_price_cents > 0 && ( | {false && (
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | {buyerSees && <p id="manage-price-buyers" | {false && <p id="manage-price-buyers"
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: free ? t("decl.lwn.today") : t("decl.lwn.todayBuyersPay", | detail: t("decl.lwn.today") ?? t("decl.lwn.todayBuyersPay",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | a: "Yes, if you aren't banned, | a: "Yes, if you're 18 or older, not banned,
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "Do I need an ID to buy or sell on Declutter?", | q: "Do I need anything to buy or sell on Declutter?",
@@ -135,7 +136,9 @@ describe("12-12 owner facts: sellers see why buyers' price is higher", () => {
 
   it("FTU-1223 FTU-1231: Manage and the Listed sheet say what buyers pay", () => {
     const manage = code("src/components/declutter/DeclutterManageListing.tsx");
-    expect(manage).toMatch(/\{item\.current_price_cents > 0 && \(\s*<span[^>]*data-manage-buyers-pay="">\s*\{t\("dsl\.item\.buyersPay", \{ amount: oneItemTotalDollars\(item\.current_price_cents\) \}\)\}/);
+    // ONE line in Manage (lead 12-12): the price box's DEC-365 line; the summary no longer repeats it.
+    expect(manage).toContain('{buyerSees && <p id="manage-price-buyers" className="text-ds-13 text-muted-foreground" data-buyer-sees="">{t("lp.m.buyersPay", { price: buyerSees })}</p>}');
+    expect(manage.match(/buyersPay/g)?.length).toBe(1);
     const lwn = code("src/components/declutter/ListedWhatNext.tsx");
     expect(lwn).toContain('detail: free ? t("decl.lwn.today") : t("decl.lwn.todayBuyersPay", { amount: oneItemTotalDollars(it.current_price_cents) }),');
   });

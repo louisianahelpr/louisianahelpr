@@ -51,7 +51,7 @@ import {
 } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
-import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
+import { buyerPriceLabel } from "./BuyerPrice";
 import { MANAGE_GROUP, ManageGroup, RowText } from "./ManageListingParts";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
@@ -403,12 +403,6 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
         <span className="block truncate text-ds-13 text-muted-foreground">
           {[item.area_label, ...handoverWays(item, read.data)].filter(Boolean).join(" · ")}
         </span>
-        {/* FTU-1223: buyers' cards show the fee-included price; say so beside the seller's own price. */}
-        {item.current_price_cents > 0 && (
-          <span className="block text-ds-13 text-muted-foreground" data-manage-buyers-pay="">
-            {t("dsl.item.buyersPay", { amount: oneItemTotalDollars(item.current_price_cents) })}
-          </span>
-        )}
       </span>
       <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(item.current_price_cents)}</span>
     </div>

@@ -5,7 +5,8 @@
  * word out of them: no JSX text, no English aria-label/title/placeholder literal, no toast with a bare string, and
  * no component drawing the English-only helpers (managerMode shareWords/splitWords, SETUP_KIND_INFO.button).
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";

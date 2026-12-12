@@ -21,6 +21,11 @@ export const enQuestions = {
   "dq.reportQuestion": "Report question",
   "dq.reportAnswer": "Report answer",
   "dq.answerPosted": "Answer posted.",
+  // FTUD-162: a posted answer can be fixed, and a one-tap suggested reply waits a few seconds with Undo.
+  "dq.editAnswer": "Edit answer",
+  "dq.answerSaved": "Answer saved.",
+  "dq.postingSoon": "Posting your answer in a few seconds.",
+  "dq.undo": "Undo",
   "dq.answerPublicly": "Answer publicly",
   "dq.yourAnswer": "Your answer",
   "dq.everyoneSeesAnswer": "Everyone viewing the item sees this.",
@@ -34,7 +39,9 @@ export const enQuestions = {
   "dq.askLabel": "Ask a question",
   "dq.placeholder": "Ask about size, condition…",
   "dq.ask": "Ask",
-  "dq.rules": "Everyone can see questions and answers. Contact info is not allowed. After you buy, you can message the seller privately.",
+  // FTUD-161: that a question is public is said above the box (dq.public), before anyone types, not only below it.
+  "dq.public": "Public: everyone sees your question and the answer.",
+  "dq.rules": "Contact info is not allowed. After you buy, you can message the seller privately.",
   "dq.wantDeal": " Want to make a deal? ",
   "dq.makeOffer": "Make offer",
   "dq.wantDealPlain": " Want to make a deal? Make an offer.",

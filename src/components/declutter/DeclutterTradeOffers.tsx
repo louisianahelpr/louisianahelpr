@@ -19,13 +19,18 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyTrades } from "./useMyTrades";
-import { itemPriceLabel } from "@/lib/declutter/distance";
+import { itemPriceLabel, milesBetween, milesLabel } from "@/lib/declutter/distance";
+import { photoPublicUrl } from "@/lib/declutter/api";
+import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
+import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
+import type { MsgKey } from "@/lib/i18n/en";
 import { deadlineWords, orderWhen } from "@/lib/declutter/timeLeft";
 import { respondSwap, tradeStatusWords, type MyTrade, type SwapAction } from "@/lib/declutter/trades";
 import { tradeBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclutter"; // FTUD-164: decl.cond.* for the offered item's condition
 
 
 /** Selling's "To answer" chip counts the open trade offers too (the same read and key the section uses). */
@@ -46,11 +51,50 @@ function goToTradeCheckout(itemId: string | null | undefined): boolean {
   return true;
 }
 
+type TradeItem = NonNullable<MyTrade["offered"]>;
+
+/**
+ * FTUD-164: what the seller needs to judge an offered item: its first photo, its condition and how far it is from the
+ * seller's own item (where both pickups start). Each part shows only when the read brought it.
+ */
+function offeredFacts(get: TradeItem, give: MyTrade["item"]): { photo: string | null; line: string } {
+  const first = [...(get.photos ?? [])].sort((a, b) => a.position - b.position)[0];
+  const original = first ? photoPublicUrl(first.storage_path) : null;
+  const photo = original ? squarePhotoUrl(original, 96) ?? original : null;
+  const cond = get.condition_stars && CONDITION_LABEL[get.condition_stars] ? tr(`decl.cond.${get.condition_stars}` as MsgKey) : null;
+  const where = [get.area_lat, get.area_lng, give?.area_lat, give?.area_lng].every((n) => typeof n === "number")
+    ? milesLabel(milesBetween({ lat: give!.area_lat as number, lng: give!.area_lng as number }, { lat: get.area_lat as number, lng: get.area_lng as number }), true)
+    : null;
+  return { photo, line: [cond, where ?? get.area_label ?? null].filter(Boolean).join(" · ") };
+}
+
+/**
+ * FTUD-165: one timeline for both pickups of an accepted trade, on the card itself (the seller's own pickup step used to
+ * hide in "your cart"). Each side's $0 line is in_cart until that side chooses how to pick up, then paid.
+ */
+function PickupTimeline({ t }: { t: MyTrade }) {
+  if (t.status !== "accepted" || !t.my_line_status) return null;
+  const give = (t.my_side === "seller" ? t.item : t.offered)?.title ?? tr("dsl.tr.anItem");
+  const get = (t.my_side === "seller" ? t.offered : t.item)?.title ?? tr("dsl.tr.anItem");
+  const mineSet = t.my_line_status === "paid";
+  const theirsSet = t.their_line_status === "paid";
+  return (
+    <ol className="space-y-1 text-ds-13" data-trade-timeline="">
+      <li data-trade-step="mine" data-done={mineSet ? "" : undefined}>{tr(mineSet ? "dsl.tr.tl.meDone" : "dsl.tr.tl.meTodo", { item: get })}</li>
+      {t.their_line_status != null && (
+        <li data-trade-step="theirs" data-done={theirsSet ? "" : undefined} className="text-muted-foreground">{tr(theirsSet ? "dsl.tr.tl.themDone" : "dsl.tr.tl.themTodo", { item: give })}</li>
+      )}
+    </ol>
+  );
+}
+
 function Pair({ t }: { t: MyTrade }) {
   const give = t.my_side === "seller" ? t.item : t.offered;
   const get = t.my_side === "seller" ? t.offered : t.item;
   // Area 06 L8 (11-18): a finished trade says what happened, not what will.
   const done = t.status === "completed";
+  // FTUD-164: only the seller judges an offered item; the buyer offered their own.
+  const facts = t.my_side === "seller" && get ? offeredFacts(get, give) : null;
   return (
     <ul className="divide-y divide-border text-sm" data-trade-pair="">
       <li className="flex min-h-11 items-center gap-3 py-2">
@@ -60,8 +104,12 @@ function Pair({ t }: { t: MyTrade }) {
       </li>
       <li className="flex min-h-11 items-center gap-3 py-2">
         <span className="shrink-0 text-muted-foreground">{done ? tr("dsl.tr.youGot") : tr("dsl.tr.youGet")}</span>
+        {get && facts?.photo && <img src={facts.photo} alt="" width={44} height={44} loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" data-trade-photo="" />}
         {get ? (
-          <Link to={`/declutter/item/${get.id}`} className="min-w-0 flex-1 break-words font-semibold underline-offset-2 hover:underline" title={get.title}>{get.title}</Link>
+          <span className="min-w-0 flex-1">
+            <Link to={`/declutter/item/${get.id}`} className="block break-words font-semibold underline-offset-2 hover:underline" title={get.title}>{get.title}</Link>
+            {facts?.line && <span className="block text-ds-13 text-muted-foreground" data-trade-facts="">{facts.line}</span>}
+          </span>
         ) : <span className="min-w-0 flex-1 font-semibold">{tr("dsl.tr.anItem")}</span>}
         {get && <span className="shrink-0 tabular-nums text-muted-foreground">{itemPriceLabel(get.current_price_cents)}</span>}
       </li>
@@ -111,6 +159,7 @@ function TradeCard({ t }: { t: MyTrade }) {
       {/* F356 follow-up (owner 11-11): the seller sees who offered the trade, first name + last initial only, no link. */}
       {t.my_side === "seller" && t.buyer_display && <p className="text-ds-13 text-foreground" data-trade-buyer="">{tr("dsl.tr.from", { name: t.buyer_display })}</p>}
       <Pair t={t} />
+      <PickupTimeline t={t} />
       {open && t.my_side === "seller" && (
         <div className="flex flex-wrap gap-2">
           {/* F401: the no is a real outlined button, the same height as Accept, never plain text that looks disabled.

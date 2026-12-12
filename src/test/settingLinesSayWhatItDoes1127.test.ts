@@ -4,7 +4,7 @@
  * what the setting does. Whole class: no line in the sell-form and listing-parts dictionaries (English and Spanish)
  * starts with the state word.
  *
- * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash.", |   "lp.ld.tradesOff": "Off. Let buyers offer one of their listings as a swap instead of cash.",
+ * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.", |   "lp.ld.tradesOff": "Off. Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.",
  * @mutate src/lib/i18n/esSellForm.ts |   "sf.dr.off": "Se queda en su precio hasta que usted lo cambie.", |   "sf.dr.off": "Apagado. Se queda en su precio hasta que usted lo cambie.",
  */
 import { describe, expect, it } from "vitest";

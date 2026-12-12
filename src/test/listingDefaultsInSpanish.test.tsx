@@ -78,8 +78,8 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(enListingParts["lp.ld.offersOn"]).toBe("Buyers can offer a lower price, and you say yes or no.");
     expect(enListingParts["lp.ld.offersOff"]).toBe("Buyers pay your price with Buy now; no offers.");
     expect(enListingParts["lp.ld.tradesTitle"]).toBe("Open to trades");
-    expect(enListingParts["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
-    expect(enListingParts["lp.ld.tradesOff"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
+    expect(enListingParts["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.");
+    expect(enListingParts["lp.ld.tradesOff"]).toBe("Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.");
     expect(dayWords([6, 0])).toBe("Sundays and Saturdays");
     expect(dayWords([1, 3, 5])).toBe("Mondays, Wednesdays and Fridays");
     expect(makeFreeValue(null)).toBe("Never goes free"); // design audit 11-17 #21

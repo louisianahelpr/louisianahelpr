@@ -116,6 +116,12 @@ function QuestionCard({
           {t("dq.answer")}
         </Button>
       )}
+      {/* FTUD-162: a posted answer can be fixed (declutter_answer_question updates it; the asker is told only once). */}
+      {q.answer && onAnswer && (
+        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onAnswer} data-edit-answer="">
+          {t("dq.editAnswer")}
+        </Button>
+      )}
       {canReport && (!mine || (q.answer && !isSeller)) && (
         <div className="flex flex-wrap">
           {!mine && reportLink("declutter_question", t("dq.reportQuestion"))}
@@ -131,10 +137,34 @@ function QuestionCard({
   );
 }
 
-function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; itemId: string; onClose: () => void }) {
+/** FTUD-162: how long a suggested reply waits, with Undo, before it is posted. */
+export const UNDO_POST_MS = 5000;
+
+function AnswerSheet({
+  q,
+  itemId,
+  onClose,
+  draft = null,
+  onPostSuggested,
+}: {
+  q: DeclutterQuestion | null;
+  itemId: string;
+  onClose: () => void;
+  /** FTUD-162: the words put back in the box after Undo. */
+  draft?: string | null;
+  /** FTUD-162: a suggested reply posts after a short wait with Undo, never at once in one tap. */
+  onPostSuggested: (q: DeclutterQuestion, text: string) => void;
+}) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const [answer, setAnswer] = useState("");
+  const editing = !!q?.answer;
+  // FTUD-162: Edit answer opens with the posted words; Undo opens with the suggested reply that was about to post.
+  const qid = q?.id;
+  useEffect(() => {
+    // Refill only when a question opens (or Undo hands back a draft), never as the seller types.
+    if (qid) setAnswer(draft ?? q?.answer ?? "");
+  }, [qid, draft]);
   // AUD31-30: a refused answer is said under the box (the draft stays), as Ask does, never a toast over the box.
   const [refusal, setRefusal] = useState<string | null>(null);
   const send = useMutation({
@@ -142,7 +172,7 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
     onSuccess: () => {
       setAnswer("");
       setRefusal(null);
-      toast(t("dq.answerPosted"));
+      toast(t(editing ? "dq.answerSaved" : "dq.answerPosted"));
       void qc.invalidateQueries({ queryKey: ["declutter", "questions", itemId] });
       onClose();
     },
@@ -161,17 +191,21 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
   return (
     <Sheet open={!!q} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" floor className="max-h-[90dvh] overflow-y-auto" data-answer-sheet="">
-        <SheetHero title={t("dq.answerPublicly")} />
+        <SheetHero title={t(editing ? "dq.editAnswer" : "dq.answerPublicly")} />
         {q && (
           <div className="space-y-2">
             <p className="text-ds-15 font-semibold [overflow-wrap:anywhere]">"{q.question}"</p>
             {/* Owner 2026-10-29: Claude's suggested reply; Send posts it, Edit fills the box. Never sent on its own. */}
-            {!answer && (
+            {!answer && !editing && (
               <DeclutterSuggestedReply
                 questionId={q.id}
                 question={q.question}
                 sending={send.isPending}
-                onSend={(reply) => send.mutate({ id: q.id, text: reply })}
+                onSend={(reply) => {
+                  setAnswer("");
+                  onPostSuggested(q, reply);
+                  onClose();
+                }}
                 onEdit={(reply) => {
                   setAnswer(reply);
                   requestAnimationFrame(() => document.getElementById("declutter-answer")?.focus());
@@ -245,6 +279,31 @@ export function DeclutterQuestions({
   const sellerName = useSellerFirstName(sellerId, itemId, guest);
   const [question, setQuestion] = useState("");
   const [answering, setAnswering] = useState<DeclutterQuestion | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  // FTUD-162: one tap on a suggested reply waits UNDO_POST_MS with Undo before it is posted. Undo puts it back in the
+  // box. The timer is not tied to this screen, so leaving the page still posts it, as the toast said.
+  const postSuggested = (q: DeclutterQuestion, reply: string) => {
+    const timer = window.setTimeout(() => {
+      answerQuestion(q.id, reply).then(
+        () => {
+          toast(tr("dq.answerPosted"));
+          void qc.invalidateQueries({ queryKey: ["declutter", "questions", itemId] });
+        },
+        (err: unknown) => toast.error(declutterErrorMessage(err)),
+      );
+    }, UNDO_POST_MS);
+    toast(tr("dq.postingSoon"), {
+      duration: UNDO_POST_MS,
+      action: {
+        label: tr("dq.undo"),
+        onClick: () => {
+          window.clearTimeout(timer);
+          setDraft(reply);
+          setAnswering(q);
+        },
+      },
+    });
+  };
   const questions = useQuery({
     queryKey: guest ? ["declutter", "questions", itemId, "guest"] : ["declutter", "questions", itemId],
     queryFn: () => (guest ? fetchGuestQuestions(itemId) : fetchQuestions(itemId)),
@@ -306,6 +365,8 @@ export function DeclutterQuestions({
           }}
         >
           <label htmlFor="declutter-question" className="sr-only">{t("dq.askLabel")}</label>
+          {/* FTUD-161: an Ask box reads like a private message, so it says it is public before anyone types. */}
+          <p id="declutter-question-public" data-question-public="" className="text-ds-13 font-medium text-foreground">{t("dq.public")}</p>
           <div className="flex gap-2">
             <input
               id="declutter-question"
@@ -315,7 +376,7 @@ export function DeclutterQuestions({
               onChange={(e) => { setQuestion(e.target.value); if (ask.isError) ask.reset(); }}
               placeholder={t("dq.placeholder")}
               aria-invalid={askError ? true : undefined}
-              aria-describedby={askError ? "declutter-question-error" : undefined}
+              aria-describedby={askError ? "declutter-question-public declutter-question-error" : "declutter-question-public"}
             />
             {/* Outline: Buy now is the item page's one filled button (Declutter audit 2026-10-28: two olive buttons, Buy now
                 and Ask, competed). Guard: declutterItemPage.test.tsx "one filled button". */}
@@ -345,7 +406,7 @@ export function DeclutterQuestions({
           </p>
         </div>
       )}
-      {isSeller && <AnswerSheet q={answering} itemId={itemId} onClose={() => setAnswering(null)} />}
+      {isSeller && <AnswerSheet q={answering} itemId={itemId} draft={draft} onPostSuggested={postSuggested} onClose={() => { setAnswering(null); setDraft(null); }} />}
     </section>
   );
 }

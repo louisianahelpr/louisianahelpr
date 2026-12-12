@@ -118,7 +118,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  | your-vehicle |
 | `src/components/declutter/DeliveryCantFinish.tsx` | textarea×4 |  | 1000 |  |
 | `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  |  |
-| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/ManagerWaitingForOk.tsx` | textarea×1 |  | 500 | manager-waiting-title · manager-waiting-tax · manager-waiting |
 | `src/pages/admin/preview/DeclutterPreviewPage.tsx` | select×1 |  |  | Declutter preview controls · declutter-preview-controls-body · Side · Order stage |
@@ -221,6 +220,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/declutter/DeclutterHandoverTalk.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/DeclutterOrderTalk.tsx` | textarea×1 |  | 1000 |  |
+| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/paidOrders.ts` | input×1, date/calendar×1 | datetime-local |  |  |
 
 ## /declutter, /declutter/sell, /declutter/settings
@@ -246,7 +246,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/declutter/DeclutterOfferPanel.tsx` | input×1 | text |  | declutter-offer · declutter-offer-help |
-| `src/components/declutter/DeclutterQuestions.tsx` | input×2, textarea×1 | text | 1000, 500 | declutter-answer · declutter-answer-error · declutter-questions · declutter-question · declutter-question-error · declutter-question-preview · declutter-question-preview-note |
+| `src/components/declutter/DeclutterQuestions.tsx` | input×2, textarea×1 | text | 1000, 500 | declutter-answer · declutter-answer-error · declutter-questions · declutter-question-public · declutter-question · declutter-question-error · declutter-question-preview · declutter-question-preview-note |
 
 ## /declutter/sell
 

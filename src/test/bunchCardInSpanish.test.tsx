@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | {rewriting ? t("lp.bc.writing") : noWords ? t("lp.bc.writeForMe") : t("lp.bc.writeAgain")} | {rewriting ? t("lp.bc.writing") : noWords ? "Write my listing" : t("lp.bc.writeAgain")}
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | htmlFor={`title-${id}`}>{t("lp.bc.title")}</label> | htmlFor={`title-${id}`}>Title</label>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | {on ? t("lp.ld.offersOn") : t("lp.ld.offersOff")}</span> | {on ? "Buyers can offer a lower price, and you say yes or no." : t("lp.ld.offersOff")}</span>
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | {on ? t("lp.ld.tradesOn") : t("lp.ld.tradesOff")}</span> | {on ? t("lp.ld.tradesOn") : "Let buyers offer one of their listings as a swap instead of cash."}</span>
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | {on ? t("lp.ld.tradesOn") : t("lp.ld.tradesOff")}</span> | {on ? t("lp.ld.tradesOn") : "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them."}</span>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | onClick={onDrop}>{t("lp.bc.drop")}</Button> | onClick={onDrop}>Don't sell this</Button>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | t("lp.b.item", { n: index + 1 }); | `Item ${index + 1}`;
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | label: t(`decl.cond.${s}` as MsgKey) })) | label: String(s) }))
@@ -46,7 +46,7 @@ describe("Sell a bunch's item card follows the member's language (F260q)", () =>
 
   it("English: the old words", () => {
     const { container } = show();
-    for (const w of ["Write my listing", "Title", "Price ($)", "Give it away free", "Accept offers", "Buyers can offer a lower price, and you say yes or no.", "Open to trades", "Let buyers offer one of their listings as a swap instead of cash.", "Condition", "Details", "Same thing as another item?", "Don't sell this"]) {
+    for (const w of ["Write my listing", "Title", "Price ($)", "Give it away free", "Accept offers", "Buyers can offer a lower price, and you say yes or no.", "Open to trades", "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.", "Condition", "Details", "Same thing as another item?", "Don't sell this"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(screen.getByRole("button", { name: "Don't sell Item 3" })).toBeTruthy();
@@ -56,7 +56,7 @@ describe("Sell a bunch's item card follows the member's language (F260q)", () =>
     setLang("es");
     await ensureLangLoaded();
     const { container } = show();
-    for (const w of ["Escribir mi anuncio", "Título", "Precio ($)", "Regalarlo", "Aceptar ofertas", "Los compradores pueden ofrecer un precio más bajo", "Acepta intercambios", "Deje que los compradores ofrezcan uno de sus anuncios a cambio, en vez de dinero.", "Estado", "Detalles", "¿Es lo mismo que otro artículo?", "No vender esto"]) {
+    for (const w of ["Escribir mi anuncio", "Título", "Precio ($)", "Regalarlo", "Aceptar ofertas", "Los compradores pueden ofrecer un precio más bajo", "Acepta intercambios", "Deje que los compradores ofrezcan uno de sus anuncios a cambio, en vez de dinero. Solo para recoger, y si acepta, su artículo queda apartado para ellos.", "Estado", "Detalles", "¿Es lo mismo que otro artículo?", "No vender esto"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(screen.getByRole("button", { name: "No vender Artículo 3" })).toBeTruthy();

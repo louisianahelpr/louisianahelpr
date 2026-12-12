@@ -35,7 +35,7 @@ export function declutterMineUrls(supabaseUrl: string, userId: string): { cart: 
 }
 
 /** Copy of ASKABLE in src/components/declutter/SellerQuestionsToAnswer.tsx (the test holds them equal). */
-export const ASKABLE_STATUSES = ["live", "paused"];
+export const ASKABLE_STATUSES = ["live", "paused", "reserved"];
 
 /**
  * B82 (2026-11-01): the URL supabase-js builds for fetchUnansweredQuestions(ids) (src/lib/declutter/api.ts; the test

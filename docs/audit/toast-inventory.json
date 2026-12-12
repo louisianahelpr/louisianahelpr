@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1393,
+    "calls": 1396,
     "files": 413,
-    "rendering": 1319,
+    "rendering": 1322,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 309,
-      "toast.error": 899,
+      "toast": 311,
+      "toast.error": 900,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 351,
       "template": 78,
-      "dynamic": 1024,
+      "dynamic": 1027,
       "jsx": 0
     }
   },
@@ -8423,17 +8423,81 @@
     },
     {
       "file": "src/components/declutter/DeclutterQuestions.tsx",
-      "line": 145,
+      "line": 175,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(\"dq.answerPosted\")"
+        "text": "t(editing ? \"dq.answerSaved\" : \"dq.answerPosted\")"
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterQuestions.tsx",
-      "line": 263,
+      "line": 289,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"dq.answerPosted\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterQuestions.tsx",
+      "line": 292,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterQuestions.tsx",
+      "line": 295,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"dq.postingSoon\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterQuestions.tsx",
+      "line": 322,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -9052,7 +9116,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeOffers.tsx",
-      "line": 96,
+      "line": 144,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -9133,7 +9197,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeOffers.tsx",
-      "line": 99,
+      "line": 147,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10145,7 +10209,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryTalk.tsx",
-      "line": 51,
+      "line": 73,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20716,7 +20780,7 @@
     },
     {
       "file": "src/pages/declutter/DeclutterPage.tsx",
-      "line": 63,
+      "line": 71,
       "kind": "toast",
       "title": {
         "form": "dynamic",

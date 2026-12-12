@@ -67,7 +67,7 @@ import { invalidateTrades } from "./declutterLightActions";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { trackFunnel } from "@/lib/declutter/funnel";
 import { groupCartLines } from "@/lib/declutter/tradeLine";
-import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
+import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine, multiSellerNote } from "./DeclutterCartWords";
 export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
 import { CartThumb } from "./CartThumb";
@@ -540,10 +540,14 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
   const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
   const shown = groups.flatMap(([, lines]) => lines);
+  // FTUD-13: the paid checkouts (not free claims or trades), each its own payment with its own fee.
+  const multiNote = multiSellerNote(groups.filter(([, lines]) => !lines.every((l) => l.price_cents === 0) && !lines.some(isTradeLine)).length);
   if (hideEmpty && waiting.length === 0) return <PaySettlingNotice s={settling} />;
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
       <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
+      {/* FTUD-13: 2+ paid checkouts are 2+ payments, each with its own fee; said once, under the heading. */}
+      {multiNote && <p className="text-ds-13 text-muted-foreground" data-cart-multi-seller="">{multiNote}</p>}
       <PaySettlingNotice s={settling} holdBy={waiting.length > 0 ? groups.map(([, lines]) => lines.every((l) => l.price_cents === 0) ? lines.map((l) => l.checkout_by).sort()[0] : payUntilOf(lines)).sort()[0] : undefined} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>
@@ -564,7 +568,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
               {/* Board 161: several items from one seller are one checkout, one pickup and ONE buyer fee on the total. */}
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}
-              <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} />
+              <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} sellerName={lines.find((l) => l.seller_name)?.seller_name ?? null} />
               <ul className="space-y-2">
                 {lines.map((l) => (
                   <li key={l.line_id} className="flex items-center justify-between gap-3 text-sm min-w-0" data-cart-line="" data-cart-item={l.item_id ?? undefined}>

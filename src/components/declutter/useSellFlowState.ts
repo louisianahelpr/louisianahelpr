@@ -703,7 +703,8 @@ export function useSellFlowState(urlItemId: string | null) {
       if (offersAfter.current) await notBlocking(() => offersOffAfterPublish(id, status), "offers");
       // Declutter trades (owner 10-31, 11-08): a new priced listing is "Open to trades" when the seller left the posting
       // row on (it starts from Settings > Listing defaults; OFF unless turned on). After it is up, not awaited.
-      if (!urlItemId && !form.free) void notBlocking(() => tradesOnIfChosen(id, tradesWanted), "trades");
+      // FTUD-44: never asks for trades on a listing with no porch pickup (the server refuses it: trade_needs_pickup).
+      if (!urlItemId && !form.free) void notBlocking(() => tradesOnIfChosen(id, tradesWanted && savedWays.includes("porch")), "trades");
       void keptWork.finish();
       if (!urlItemId) void prefs.rememberChoices(keepUpWanted, autoFreeWanted);
       void qc.invalidateQueries({ queryKey: ["declutter"] });

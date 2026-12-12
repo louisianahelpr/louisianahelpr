@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/useSellerReportsToAnswer.ts |     return !!r.return_address && Number.isFinite(at) && at <= now + 12 * 3_600_000; |     return false;
  * @mutate src/lib/declutter/declutterTodos.ts |     const returning = r.status === "returning"; |     const returning = false;
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |        AND (o.stripe_payment_intent_id IS NOT NULL OR o.status <> 'expired') |        AND o.stripe_payment_intent_id IS NOT NULL
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
  * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
  * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |         PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |         NULL;
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
@@ -181,7 +181,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-246: selling home earns items_cents less what was refunded, and drops sales refunded in full", () => {
-    expect(defs.get("declutter_selling_home")?.file).toBe("20261211003000_declutter_away_back_notice_and_paused_clock.sql"); // FIX's body merged with DEC-354's (20261209190000), restated by Q4-80 DEC-350
+    expect(defs.get("declutter_selling_home")?.file).toBe("20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql"); // FTUD-15 restated it; FIX's body merged with DEC-354's (20261209190000), restated by Q4-80 DEC-350
     const f = def("declutter_selling_home");
     expect(f).not.toContain("o.items_cents - o.bundle_discount_cents");
     expect(f).toContain("LEFT JOIN public.declutter_payouts p ON p.order_id = o2.id");

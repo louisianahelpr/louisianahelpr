@@ -136,10 +136,10 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
   const fee = (x: string) => `${x} + public.declutter_buyer_fee_cents(${x})`;
 
   it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
-    expect(defs.get("declutter_auto_offer_new_saver")?.file).toContain(FIX);
+    expect(defs.get("declutter_auto_offer_new_saver")?.file).toContain("20261212030000"); // FTUD-15 restated it (saver floor); FIX's buyer-fee words kept verbatim
     expect(defs.get("declutter_make_offer")?.file).toContain("20261211200400"); // Q5-10 DEC-099 restated it with one seller notice
     // Restated by Q4-53 (20261209210000: DEC-093 item_in_review, DEC-087 one saver bell); the buyer-fee words verbatim.
-    expect(defs.get("declutter_send_saver_offer")?.file).toContain("20261209210000");
+    expect(defs.get("declutter_send_saver_offer")?.file).toContain("20261212030000"); // FTUD-15 restated it
     expect(defs.get("declutter_respond_offer")?.file).toContain("20261211200400"); // Q4-112 restated it after Q4-53, adding the seller's take-back
     const respond = def("declutter_respond_offer");
     const counter = respond.slice(respond.indexOf("'New counteroffer'"), respond.indexOf("RETURN 'countered';"));
@@ -185,7 +185,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
     expect(start.match(/OR \(c2?\.order_id = v_existing\.id AND v_existing\.stripe_checkout_session_id IS NOT NULL\)/g)?.length).toBe(2);
     // The BUY-1 window itself is kept for every other line.
     expect(start.match(/now\(\) <= c2?\.created_at \+ public\.declutter_hold_length\(c2?\.price_cents, c2?\.source\) \+ interval '10 minutes'/g)?.length).toBe(2);
-    expect(defs.get("declutter_my_cart")?.file).toContain("20261211030100"); // Q4-98 DEC-475 restated it after DEC-122 (FIX), adding the booking state
+    expect(defs.get("declutter_my_cart")?.file).toContain("20261212030000"); // FTUD-13 added seller_name; Q4-98 DEC-475 restated it after DEC-122 (FIX), adding the booking state
     const cart = def("declutter_my_cart");
     expect(cart).toContain("pay_until timestamp with time zone, pickup_booked boolean");
     expect(cart).toContain("WHEN o.status = 'awaiting_payment' AND o.stripe_checkout_session_id IS NOT NULL THEN c.checkout_by");

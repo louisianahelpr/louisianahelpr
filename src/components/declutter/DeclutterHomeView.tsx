@@ -334,7 +334,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
             </div>
             {oneControl && !picking && requestsPill && <div className="pl-[68px]" data-free-request-line="">{requestsPill}</div>}
             {haulOn && !picking && <HaulAwayItemLine row={haulById.get(item.id)} itemId={item.id} itemStatus={item.status} optedIn={!!haul.data?.optedIn.has(item.id)} />}
-            {!picking && <SaverOfferLine item={item} saves={saverOffers.saves?.get(item.id) ?? 0} lastSend={saverOffers.sends?.get(item.id)} />}
+            {!picking && <SaverOfferLine item={item} saves={saverOffers.saves?.get(item.id) ?? 0} lastSend={saverOffers.sends?.get(item.id)}
+              floors={saverOffers.floors} onChangePrice={() => { setSuggestDrop(false); setManagingId(item.id); }} />}
           </li>
           );
         })}

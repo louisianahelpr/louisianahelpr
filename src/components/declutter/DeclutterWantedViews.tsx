@@ -32,7 +32,7 @@ import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/e
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
 // DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
-// one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
+// one fee-included figure, the same number Buying and the item page show. FTUD-17: the budget ("up to") too.
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { NextStep } from "@/components/ui/NextStep";
@@ -111,6 +111,11 @@ function feeLine(maxPrice: string): string | null {
   // no line at all (it was "For example, a $30 item costs $32.20 with our fee.", Q2578's example).
   if (!valid) return null;
   return t("dsl.w.feeTyped", { price: formatPrice(typed), total: formatMoneyExact(checkoutAmounts([typed]).totalCents) });
+}
+
+/** FTUD-17: the poster's budget as what they would pay for it, fee included (buyNowTotalCents, 5% + 70c). */
+export function wantedBudgetLine(maxCents: number, miles: number): string {
+  return t("dsl.wv.upToWithFee", { price: oneItemTotalDollars(maxCents), miles });
 }
 
 function formatMoneyExact(cents: number): string {
@@ -433,7 +438,9 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         <div className="min-w-0">
           <p className="font-semibold line-clamp-2 break-words" title={post.what}>{post.what}</p>
           <p className="text-sm text-muted-foreground">
-            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {t("dsl.wv.upToWithin", { price: formatPrice(post.max_price_cents), miles: post.radius_miles })}
+            {/* FTUD-17: the budget in the same fee-included figure the replies and matches below show ($30 -> "up to $32.20
+                with fee"), so a $32.20 reply never looks like it ignored a "$30" budget. */}
+            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {wantedBudgetLine(post.max_price_cents, post.radius_miles)}
             {/* A3-62 / F349: the card said "Open", "Open until Dec 10" and "29 days left" at once; now one "29 days left" here. */}
             {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && ` · ${postTimeLeft(post.expires_at)}`}
           </p>

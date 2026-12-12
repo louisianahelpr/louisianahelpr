@@ -1575,6 +1575,11 @@ export interface CartLine {
   book_by?: string | null;
   /** DEC-475: the booked pickup time (declutter_bookings.slot_start); same lines as pickup_booked. */
   pickup_at?: string | null;
+  /**
+   * FTUD-13 (20261212030000): the seller as "Ann S." on the buyer's own lines, so each checkout card says who it pays.
+   * Null on the seller's side, across a block or ban, and for a deleted seller; absent before that deploy.
+   */
+  seller_name?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {

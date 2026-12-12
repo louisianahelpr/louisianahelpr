@@ -2173,6 +2173,23 @@ export const RPC_ERROR_COPY = {
     pickup_windows_required: DC.pickup_windows_required,
     away_seller_out: DC.away_seller_out,
   },
+  // FTUD-15 / FTUD-16 (20261212030000): the saver floors read on Selling and the sale sheet's "This lowers 3 of 5".
+  declutter_saver_offer_floors: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_input: "We couldn't check your listings' lowest prices. Try again.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_shop_sale_preview: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_input: "Pick between 5% and 50% off.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
   // Declutter top 5 #2 (20261120012050): the Selling home's read, members only.
   declutter_selling_home: {
     not_authenticated: DC.not_authenticated,

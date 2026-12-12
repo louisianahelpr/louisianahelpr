@@ -90,6 +90,25 @@ async function fetchAutoLikerOffers(sellerId: string): Promise<Map<string, numbe
   return new Map((unwrap(res) ?? []).map((r) => [r.item_id, r.percent_off]));
 }
 
+/**
+ * FTUD-15 (20261212030000): the lowest price the seller's own discount tools respect, per listing (null = none). A lowest
+ * the seller never chose (drops off, lowest = today's price) reads as none, the server's declutter_saver_floor rule. Null
+ * for the whole map before that migration is on prod: the sheets then read the Manage sheet's floor, as before.
+ */
+export async function fetchSaverFloors(itemIds: string[]): Promise<Map<string, number | null> | null> {
+  if (itemIds.length === 0) return new Map();
+  const res = await supabase.rpc("declutter_saver_offer_floors", { p_item_ids: itemIds });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_saver_offer_floors")) return null;
+  if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_saver_offer_floors", res.error) ?? undefined });
+  const rows = (res.data ?? []) as { item_id: string; floor_cents: number | null }[];
+  return new Map(rows.map((r) => [r.item_id, r.floor_cents]));
+}
+
+/** FTUD-15: whether any of the sheet's percents can go to savers of a listing at this price and saver floor. */
+export function saverOfferHasRoom(priceCents: number, floorCents: number | null): boolean {
+  return SAVER_OFFER_PERCENTS.some((p) => saverOfferAllowed(priceCents, p, floorCents));
+}
+
 /** Selling's one read for the offer-to-savers line: save counts, last sends and the auto-offer rules. */
 export async function fetchSaverOfferState(sellerId: string, itemIds: string[]): Promise<{ saves: Map<string, number> | null; sends: Map<string, { at: string; sent: number }>; auto: Map<string, number> }> {
   const [saves, sends, auto] = await Promise.all([fetchSaveCounts(itemIds), fetchRecentSaverOffers(sellerId), fetchAutoLikerOffers(sellerId)]);
@@ -186,6 +205,19 @@ export async function fetchItemInMySale(saleId: string, itemId: string): Promise
     .maybeSingle();
   if (res.error && /declutter_shop_sale_items/.test(res.error.message ?? "")) return false;
   return !!unwrap(res);
+}
+
+/**
+ * FTUD-16 (20261212030000): before Start, how many of the seller's listings a sale at `percent` would lower now, and of
+ * how many (live, $2 or more, not in a running sale). The server's own sum (declutter_shop_sale_apply's). Null before that
+ * migration is on prod (the sheet then shows no count and Start stays as before).
+ */
+export async function fetchShopSalePreview(percent: number): Promise<{ lowered: number; total: number } | null> {
+  const res = await supabase.rpc("declutter_shop_sale_preview", { p_percent_off: percent });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_shop_sale_preview")) return null;
+  if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_shop_sale_preview", res.error) ?? undefined });
+  const v = res.data as { lowered?: unknown; total?: unknown } | null;
+  return v && typeof v.lowered === "number" && typeof v.total === "number" ? { lowered: v.lowered, total: v.total } : null;
 }
 
 export async function startShopSale(percent: number, startsAt: Date, endsAt: Date): Promise<string> {

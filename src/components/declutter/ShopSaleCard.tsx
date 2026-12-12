@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Tag } from "lucide-react";
 import { fetchMyShopSale } from "@/lib/declutter/api";
-import { SHOP_SALE_PERCENTS, endShopSale, fetchShopSaleReach, saleEnd, startShopSale } from "@/lib/declutter/sellerTools";
+import { SHOP_SALE_PERCENTS, endShopSale, fetchShopSalePreview, fetchShopSaleReach, saleEnd, startShopSale } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -52,6 +52,9 @@ export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; on
     onSuccess: (r) => { toast(r === "cancelled" ? t("dt5.sale.cancelled") : t("dt5.sale.ended")); setEnding(false); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // FTUD-16: a running sale says how many listings it lowered ("20% off 3 listings until Sun"), not "everything".
+  const runningId = sale.data?.status === "on" ? sale.data.id : null;
+  const reach = useQuery({ queryKey: ["declutter", "shop-sale-reach", runningId ?? ""], queryFn: () => fetchShopSaleReach(runningId as string, userId), enabled: !!runningId });
   if (sale.isPending) return onlyIfSet ? null : <ShopToolBones name="sale" />;
   // DEC-353: a failed read said nothing, so a running sale could not be seen or ended. It says so, with a retry (as Away).
   if (sale.isError) return <ErrorState variant="inline" title={t("dt5.sale.loadFailed")} body={declutterErrorMessage(sale.error)} onRetry={() => void sale.refetch()} />;
@@ -64,7 +67,7 @@ export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; on
         <p className="text-ds-15 font-semibold">{t("dt5.sale.title")}</p>
         <p className="text-ds-13 text-muted-foreground">
           {!s ? t("dt5.sale.none")
-            : s.status === "on" ? t("dt5.sale.on", { pct: s.percent_off, when: saleDay(s.ends_at) })
+            : s.status === "on" ? shopSaleOnWords(s.percent_off, saleDay(s.ends_at), reach.data ?? null)
               : t("dt5.sale.scheduled", { pct: s.percent_off, from: saleDay(s.starts_at), when: saleDay(s.ends_at) })}
         </p>
         {!s ? (
@@ -85,6 +88,20 @@ export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; on
       )}
     </section>
   );
+}
+
+/** FTUD-16: the running sale's line, with how many listings it lowered when that is known (else the old words). */
+export function shopSaleOnWords(pct: number, when: string, reach: { lowered: number; total: number } | null): string {
+  if (!reach) return t("dt5.sale.on", { pct, when });
+  return reach.lowered === 1 ? t("dt5.sale.onOne", { pct, when }) : t("dt5.sale.onSome", { pct, n: reach.lowered, when });
+}
+
+/** FTUD-16: before Start, what the sale would do now. Null (no line) while the count loads or before it is on prod. */
+export function shopSalePreviewWords(preview: { lowered: number; total: number } | null): string | null {
+  if (!preview) return null;
+  if (preview.lowered === 0) return t("dt5.sale.previewNone");
+  if (preview.lowered >= preview.total) return t("dt5.sale.previewAll", { n: preview.lowered });
+  return t("dt5.sale.previewSome", { n: preview.lowered, m: preview.total });
 }
 
 /** FTU-1193: the started sale's toast, from its reach (null when the read failed: the old plain words). */
@@ -115,9 +132,14 @@ function StartSaleSheet({ userId, onClose, onDone }: { userId: string; onClose: 
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const from = tomorrow ? new Date(Date.now() + 86_400_000) : new Date();
+  // FTUD-16: "This lowers 3 of your 5 listings" before Start (the server's own sum for this percent), and Start is off
+  // when it would lower none, so the seller never learns only afterwards that nothing got cheaper.
+  const preview = useQuery({ queryKey: ["declutter", "shop-sale-preview", pct], queryFn: () => fetchShopSalePreview(pct) });
+  const previewWords = shopSalePreviewWords(preview.data ?? null);
+  const lowersNone = preview.data?.lowered === 0;
   return (
     <ConfirmSheet pair open plain title={t("dt5.sale.sheetTitle")} confirmLabel={t("dt5.sale.confirm")} pending={start.isPending}
-      onConfirm={() => start.mutate()} onClose={onClose} testId="declutter-shop-sale">
+      confirmDisabled={lowersNone} onConfirm={() => start.mutate()} onClose={onClose} testId="declutter-shop-sale">
       <span className="block space-y-3">
         <span className="block">{t("dt5.sale.sheetBody")}</span>
         <span role="group" aria-label={t("dt5.sale.title")} className="flex flex-wrap gap-2">
@@ -125,6 +147,11 @@ function StartSaleSheet({ userId, onClose, onDone }: { userId: string; onClose: 
             <ToggleChip key={p} pressed={pct === p} onClick={() => setPct(p)} data-shop-sale-pct={p}>{t("dt5.sale.pctOff", { pct: p })}</ToggleChip>
           ))}
         </span>
+        {previewWords && (
+          <span className={`block text-ds-14 font-semibold ${lowersNone ? "text-destructive-ink" : "text-foreground"}`} role="status" data-shop-sale-preview={preview.data?.lowered ?? ""}>
+            {previewWords}
+          </span>
+        )}
         <span className="block text-ds-13 font-semibold text-foreground">{t("dt5.sale.starts")}</span>
         <span role="group" aria-label={t("dt5.sale.starts")} className="flex flex-wrap gap-2">
           <ToggleChip pressed={!tomorrow} onClick={() => setTomorrow(false)}>{t("dt5.sale.today")}</ToggleChip>

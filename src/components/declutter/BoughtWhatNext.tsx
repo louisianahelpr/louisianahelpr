@@ -11,6 +11,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enBoughtWhatNext";
 import { useMyPaidCents } from "./useMyPaidCents";
+import { orderClock } from "@/lib/declutter/timeLeft";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,6 +29,45 @@ export function justPaidOrder(lines: CartLine[], orderId: string | null = null):
   }
   const ids = [...new Set(mine.map((l) => l.order_id))];
   return ids.length === 1 ? mine : null;
+}
+
+/**
+ * FTUD-14: the other sellers' checkouts still waiting in the buyer's cart after one is paid. Each seller is its own
+ * payment with its own hold, and the hold runs out while the buyer reads "You bought X". One entry per other seller with
+ * a priced line still in the cart (free claims and trades are not payments), soonest pay-by first.
+ */
+export interface WaitingCheckout {
+  sellerId: string;
+  itemTitle: string;
+  sellerName: string | null;
+  count: number;
+  payBy: string;
+}
+export function otherCheckoutsWaiting(lines: CartLine[], paidSellerId: string | null): WaitingCheckout[] {
+  const bySeller = new Map<string, CartLine[]>();
+  for (const l of lines) {
+    if (l.my_side !== "buyer" || l.status !== "in_cart" || l.price_cents <= 0 || l.source === "swap" || !l.seller_id) continue;
+    if (paidSellerId && l.seller_id === paidSellerId) continue;
+    bySeller.set(l.seller_id, [...(bySeller.get(l.seller_id) ?? []), l]);
+  }
+  return [...bySeller.entries()].map(([sellerId, ls]) => ({
+    sellerId,
+    itemTitle: ls[0].item_title,
+    sellerName: ls.find((l) => l.seller_name)?.seller_name ?? null,
+    count: ls.length,
+    payBy: ls.map((l) => l.pay_until ?? l.checkout_by).sort()[0],
+  })).sort((a, b) => a.payBy.localeCompare(b.payBy));
+}
+
+/** FTUD-14: "1 more checkout waiting: Lamp from Ann S., held until 3:45 PM." Null with none waiting. */
+export function waitingCheckoutWords(waiting: WaitingCheckout[]): string | null {
+  const first = waiting[0];
+  if (!first) return null;
+  const item = first.count > 1 ? t("dbuy.wn.waitItems", { item: first.itemTitle, n: first.count - 1 }) : first.itemTitle;
+  const what = first.sellerName ? t("dbuy.wn.waitFrom", { item, name: first.sellerName }) : item;
+  return waiting.length === 1
+    ? t("dbuy.wn.waitOne", { what, time: orderClock(first.payBy) })
+    : t("dbuy.wn.waitMany", { n: waiting.length, what, time: orderClock(first.payBy) });
 }
 
 /**
@@ -102,6 +142,14 @@ export function BoughtWhatNext() {
   // Wait for the booking answer; a failed read counts as not booked (a just-paid order has no day or time yet).
   if (!order || booking.isLoading || (sellerDelivery && sdBooking.isLoading)) return null;
   const close = () => { params.delete("paid"); params.delete("order"); navigate({ pathname: location.pathname, search: params.toString() }, { replace: true }); };
+  // FTUD-14: another seller's checkout still waiting: say so, with a "Pay for it now" that closes the sheet onto that card.
+  const waiting = otherCheckoutsWaiting(cart.data ?? [], order[0].seller_id);
+  const waitingWords = waitingCheckoutWords(waiting);
+  const payNext = () => {
+    const sellerId = waiting[0]?.sellerId;
+    close();
+    if (sellerId) window.setTimeout(() => document.querySelector(`[data-checkout-seller="${sellerId}"][data-checkout-kind="paid"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+  };
   const first = order[0];
   const total = orderId ? paidCents?.get(orderId) ?? null : null;
   // Audit 1028 D1-3: the buyer's real next step comes first ("Pick a pickup day", "Book a time to meet"), never
@@ -124,7 +172,11 @@ export function BoughtWhatNext() {
         { key: "got", label: t("dbuy.wn.gotLabel"), detail: t("dbuy.wn.gotDetail"), state: "later" },
       ]}
       // FTU-1151: "Got it" read like the order's "I got it"; this button only closes the sheet onto the order.
-      primary={{ label: t("dbuy.wn.seeOrder"), acknowledge: true }}
-    />
+      // FTUD-14: with another checkout waiting, paying it is the next thing to do; "See my order" moves to the second button.
+      primary={waitingWords ? { label: t("dbuy.wn.payNext"), onClick: payNext } : { label: t("dbuy.wn.seeOrder"), acknowledge: true }}
+      secondary={waitingWords ? { label: t("dbuy.wn.seeOrder"), onClick: close } : undefined}
+    >
+      {waitingWords && <p className="rounded-2xl border border-border bg-muted/40 p-3 text-ds-14 font-semibold text-foreground" data-bought-more-waiting="">{waitingWords}</p>}
+    </WhatNextSheet>
   );
 }

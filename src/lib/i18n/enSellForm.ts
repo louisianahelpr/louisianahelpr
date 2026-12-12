@@ -42,6 +42,8 @@ export const enSellForm = {
   "sf.postIt": "Post it",
   "sf.tradesTitle": "Open to trades?",
   "sf.tradesLine": "Buyers can offer one of their listings instead of cash",
+  // FTUD-44
+  "sf.tradesNeedPickup": "Trades are picked up from the porch or at home. Tick porch pickup to allow trades.",
   "sf.youGet": "You get if it sells today",
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",

@@ -89,7 +89,8 @@ export const enDeclSell = {
   "dsl.tr.accept": "Accept",
   "dsl.tr.acceptQ": "Trade your {give} for their {get}?",
   "dsl.tr.acceptQPlain": "Accept this trade?",
-  "dsl.tr.acceptBody": "No money changes hands. You choose how you'll pick up their item in your cart within 48 hours.",
+  // FTUD-46: what protects each side, said before the seller accepts.
+  "dsl.tr.acceptBody": "No money changes hands. You choose how you'll pick up their item in your cart within 48 hours. If they don't choose their pickup in time, the trade ends and your item goes back on sale. A handover can't be undone, so set both pickups for the same day and hand yours over when you get theirs.",
   "dsl.tr.declineQ": "Say no to this trade?",
   "dsl.tr.declineBody": "The buyer is told. Nothing changes hands.",
   "dsl.tr.takeBack": "Take it back",
@@ -986,7 +987,7 @@ export const enDeclSell = {
   "dsl.wv.closedMany": "Closed. No more alerts or answers. The {n} answers you already have stay in Buying until you accept or decline.",
   "dsl.wv.closedNone": "Closed. No more alerts or answers for this one.",
   "dsl.wv.other": "Other",
-  "dsl.wv.upToWithin": "up to {price} · within {miles} mi",
+  "dsl.wv.upToWithFee": "up to {price} with fee · within {miles} mi",
   "dsl.wv.noOtherMatch": "No other listings match yet.",
   "dsl.wv.noMatch": "Nothing for sale matches at or under your price right now.",
   "dsl.wv.forSaleNow": "For sale now at or under your price:",

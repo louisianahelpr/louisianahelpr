@@ -13,7 +13,6 @@ import { formatDistanceToNow } from "date-fns";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
 
@@ -89,7 +88,8 @@ function PendingItem({ row }: { row: PendingRow }) {
       <p className="text-xs text-muted-foreground">{row.area_label} · {whyWaiting(row)}</p>
       {facts ? <p className="text-xs text-muted-foreground" data-review-facts="">{facts}</p> : null}
       <p className="text-xs text-muted-foreground" data-review-seller="">
-        Seller: <a href={memberProfilePath(row.seller_id)} className="link-standard">{row.seller_name ?? "their profile"}</a>
+        {/* FTUD-297: admin People, like every other Declutter admin card. */}
+        Seller: <a href={`/admin?view=people&user=${encodeURIComponent(row.seller_id)}`} className="link-standard">{row.seller_name ?? "their account"}</a>
         {" · "}{row.approved_listings === 1 ? "1 listing approved before" : `${row.approved_listings} listings approved before`}
       </p>
       {row.was_live ? <p className="text-xs font-medium" data-review-edited="">Edited after it went live</p> : null}

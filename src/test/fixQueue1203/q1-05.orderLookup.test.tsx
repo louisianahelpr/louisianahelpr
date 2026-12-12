@@ -70,7 +70,10 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     const text = li.textContent ?? "";
     expect(text).toContain("Handed over. Porch pickup. Paid $26.95");
     expect(text).toMatch(/Refunded \$10, sent /);
-    expect(text).toMatch(/Payout \$15\.95 sent .*\. Stripe tr_123\./);
+    // FTUD-298: the payout opens in Stripe by a link; no raw "tr_" id in the text.
+    expect(text).toMatch(/Payout \$15\.95 sent .*\. Open the payout in Stripe/);
+    expect(text).not.toContain("tr_123");
+    expect(within(li).getByRole("link", { name: "Open the payout in Stripe" }).getAttribute("href")).toBe("https://dashboard.stripe.com/connect/transfers/tr_123");
     expect(text).toContain("A problem was decided: part refund.");
     expect(within(li).getByText(ORDER)).toBeTruthy();
     expect(within(li).getByRole("link", { name: "Annie" }).getAttribute("href")).toBe(`/admin?view=people&user=${BUYER}`);
@@ -92,6 +95,27 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     expect(li.textContent).toContain("No refund.");
     expect(li.textContent).toContain("No payout yet.");
     expect(li.textContent).not.toContain("A problem");
+  });
+
+  it("FTUD-298: a checkout the buyer never finished says so, not \"Closed\", with no refund or payout lines", async () => {
+    rpcMock.mockImplementation(async () => ({ data: [order({ status: "expired", refunded_cents: null, refund_status: null, refunded_at: null, payout_status: null, payout_cents: null, payout_sent_at: null, payout_transfer_id: null, problem_status: null, problem_decision: null })], error: null }));
+    renderCard();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
+    expect(li.textContent).toContain("Checkout not finished.");
+    expect(li.textContent).not.toContain("Closed");
+    expect(li.textContent).toContain("The buyer didn't pay, so there's nothing to refund or pay out.");
+    expect(li.textContent).not.toContain("No payout yet.");
+  });
+
+  it("FTUD-298: a payout held for review links to Payout batches", async () => {
+    rpcMock.mockImplementation(async () => ({ data: [order({ payout_status: "held_for_review", payout_transfer_id: null })], error: null }));
+    renderCard();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
+    expect(within(li).getByRole("link", { name: "See it in Payout batches" }).getAttribute("href")).toBe("/admin?view=payouts");
   });
 
   it("DEC-570: the Problems card's order link opens the lookup filtered to that order", async () => {

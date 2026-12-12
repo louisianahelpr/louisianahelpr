@@ -24,9 +24,15 @@ const STATUS: Record<string, string> = {
   paid: "Paid, not handed over yet",
   handed_over: "Handed over",
   refunded: "Refunded",
-  superseded: "Closed",
-  expired: "Closed",
+  // FTUD-298: a checkout the buyer never paid for (replaced by a newer one, or timed out) says so, not "Closed".
+  superseded: "Checkout not finished",
+  expired: "Checkout not finished",
 };
+const UNFINISHED = new Set(["superseded", "expired"]);
+/** FTUD-298: a payout opens in Stripe by its link, never as a raw "tr_..." id. */
+function stripeTransferUrl(id: string): string {
+  return `https://dashboard.stripe.com/connect/transfers/${encodeURIComponent(id)}`;
+}
 const HANDOVER: Record<string, string> = {
   porch: "Porch pickup", pickup_home: "Door pickup", meetup: "Meetup", ship: "Shipped",
   delivery: "Helpr delivery", seller_delivery: "Seller delivers",
@@ -59,6 +65,7 @@ function OrderRow({ o }: { o: AdminDeclutterOrder }) {
     if (await copyToClipboard(o.order_id)) toast("Order id copied.");
     else toast.error("Couldn't copy. Select the id and copy it by hand.");
   };
+  const unfinished = UNFINISHED.has(o.status);
   return (
     <li data-admin-order={o.order_id} className="space-y-1 rounded-lg border p-3 text-sm">
       <p className="font-semibold [overflow-wrap:anywhere]">{o.items}</p>
@@ -66,16 +73,32 @@ function OrderRow({ o }: { o: AdminDeclutterOrder }) {
         {STATUS[o.status] ?? o.status}. {HANDOVER[o.handover] ?? o.handover}. {o.paid_at ? `Paid ${formatPrice(o.total_cents)} ${orderWhen(o.paid_at)}.` : `Total ${formatPrice(o.total_cents)}.`}
       </p>
       <p className="flex flex-wrap gap-x-3"><Person label="Buyer" id={o.buyer_id} name={o.buyer_name} /><Person label="Seller" id={o.seller_id} name={o.seller_name} /></p>
-      <p>
-        {o.refunded_cents
-          ? `Refunded ${formatPrice(o.refunded_cents)}, ${REFUND[o.refund_status ?? ""] ?? o.refund_status}${o.refunded_at ? ` ${orderWhen(o.refunded_at)}` : ""}.`
-          : "No refund."}
-      </p>
-      <p>
-        {o.payout_status
-          ? `Payout ${o.payout_cents != null ? `${formatPrice(o.payout_cents)} ` : ""}${PAYOUT[o.payout_status] ?? o.payout_status}${o.payout_sent_at ? ` ${orderWhen(o.payout_sent_at)}` : ""}.${o.payout_transfer_id ? ` Stripe ${o.payout_transfer_id}.` : ""}`
-          : "No payout yet."}
-      </p>
+      {unfinished && !o.refunded_cents && !o.payout_status ? (
+        <p className="text-muted-foreground" data-admin-order-unfinished="">The buyer didn't pay, so there's nothing to refund or pay out.</p>
+      ) : (
+        <>
+          <p>
+            {o.refunded_cents
+              ? `Refunded ${formatPrice(o.refunded_cents)}, ${REFUND[o.refund_status ?? ""] ?? o.refund_status}${o.refunded_at ? ` ${orderWhen(o.refunded_at)}` : ""}.`
+              : "No refund."}
+          </p>
+          <p>
+            {o.payout_status
+              ? `Payout ${o.payout_cents != null ? `${formatPrice(o.payout_cents)} ` : ""}${PAYOUT[o.payout_status] ?? o.payout_status}${o.payout_sent_at ? ` ${orderWhen(o.payout_sent_at)}` : ""}.`
+              : "No payout yet."}
+            {o.payout_transfer_id ? (
+              <>
+                {" "}<a href={stripeTransferUrl(o.payout_transfer_id)} target="_blank" rel="noreferrer" className="link-standard" data-admin-order-payout-link="">Open the payout in Stripe</a>
+              </>
+            ) : null}
+            {o.payout_status === "held_for_review" ? (
+              <>
+                {" "}<a href="/admin?view=payouts" className="link-standard" data-admin-order-held-link="">See it in Payout batches</a>
+              </>
+            ) : null}
+          </p>
+        </>
+      )}
       {o.problem_status && (
         <p>{o.problem_status === "open" ? "A problem is open." : `A problem was decided: ${DECISION[o.problem_decision ?? ""] ?? o.problem_decision}.`}</p>
       )}

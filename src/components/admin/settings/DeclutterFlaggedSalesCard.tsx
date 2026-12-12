@@ -90,7 +90,7 @@ export function DeclutterFlaggedSalesCard({ includeTest = false }: { includeTest
       return r;
     },
     onSuccess: async (r) => {
-      toast(r.released ? "Approved. The seller's hold is lifted." : r.still_on_hold ? "Approved. The seller still has a payout hold: see Payouts." : "Approved.");
+      toast(r.released ? "Approved. The seller's hold is lifted." : r.still_on_hold ? "Approved. The seller still has a payout hold: see Payout batches." : "Approved.");
       await refresh();
     },
     onError: (e) => toast.error(declutterErrorMessage(e)),

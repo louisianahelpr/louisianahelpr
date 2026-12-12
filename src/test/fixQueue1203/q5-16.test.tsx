@@ -90,7 +90,7 @@ describe("Q5-16 Declutter problems card", () => {
   });
 
   it("DEC-596: the helpers", () => {
-    expect(problemWhen("2026-12-03T22:05:12Z")).toBe("Thu 12/3, 4:05 PM");
+    expect(problemWhen("2026-12-03T22:05:12Z")).toBe("Thu 12/3, 4:05 PM CT"); // FTUD-294: with the zone
     expect(problemWhen(null)).toBeNull();
     expect(orderCode(ORDER)).toBe("HLP-3F2A9C1D");
     expect(within(document.body).queryByText("x")).toBeNull();

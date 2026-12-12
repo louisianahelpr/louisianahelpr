@@ -3,6 +3,8 @@
  * couldn't open either profile, see their Declutter strikes or ask either side anything before deciding. Each name now
  * opens the member's profile (a plain link, like the card's order link), each side shows its active Declutter strikes (declutter_admin_open_problems, 20261209205500),
  * and "Message buyer" / "Message seller" send an in-app note from our team that opens that side's own order tab.
+ * FTUD-297: the name opens admin People (/admin?view=people&user=<id>), like Find an order and Held for review, so every
+ * Declutter admin card sends a name to the same place.
  */
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import { createNotification } from "@/lib/notifications";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import type { AdminProblemDetail } from "@/lib/declutter/handover";
 
@@ -57,7 +58,7 @@ export function ProblemPeople({ d }: { d: AdminProblemDetail }) {
       <p className="text-ds-13 text-muted-foreground" data-problem-person={side}>
         {side === "buyer" ? "Buyer: " : "Seller: "}
         {p.id && p.name ? (
-          <a href={memberProfilePath(p.id)} className="link-standard">{p.name}</a>
+          <a href={`/admin?view=people&user=${encodeURIComponent(p.id)}`} className="link-standard">{p.name}</a>
         ) : (p.name ?? ADMIN_DELETED_ACCOUNT_LABEL)}
         {strikes ? `, ${strikes}` : ""}
       </p>

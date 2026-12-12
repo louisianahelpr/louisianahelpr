@@ -1828,7 +1828,7 @@ export interface ShipQuote {
   delivery_days: number | null;
   preselected: boolean;
 }
-export interface ShipTo { street1: string; street2?: string; city: string; state: "LA"; zip: string }
+export interface ShipTo { street1: string; street2?: string; city: string; state: string; zip: string }
 
 /** ship-rates: up to 3 options for this seller's cart lines to this US address (50 states + DC), cheapest first. */
 export async function fetchShipRates(sellerId: string, shipTo: ShipTo): Promise<ShipQuote[]> {

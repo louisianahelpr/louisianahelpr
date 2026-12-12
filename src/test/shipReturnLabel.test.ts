@@ -114,7 +114,7 @@ describe("runShipReturn", () => {
     const live = (b: Record<string, unknown>) => ({ ...b, mode: "live" });
     const a = ports({ get: { [OUT]: outbound({ mode: "live" }) }, create: live(created()), buy: live(withLabel()) });
     expect(await runShipReturn(row({ label_mode: "live" }), a.p)).toBe("return_bought");
-    expect(a.calls.at(-1)).toBe("bought:650:9400RET");
+    expect(a.calls[a.calls.length - 1]).toBe("bought:650:9400RET");
     // A live row whose outbound reads back in TEST mode (a mis-pasted key) is failed, never bought.
     const w = ports({ get: { [OUT]: outbound() } });
     expect(await runShipReturn(row({ label_mode: "live" }), w.p)).toBe("return_failed");

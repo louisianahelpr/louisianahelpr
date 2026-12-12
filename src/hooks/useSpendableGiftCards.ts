@@ -41,10 +41,10 @@ export interface SpendableGiftCards {
   settled: boolean;
   /** DEC-123: this user's gifts set aside on an open Declutter order (never counted in `cards` or `ids`). */
   setAside: SetAsideGift[];
-  /** FTUD-319: the read failed (shown as none, but a checkout says so and offers `retry`). */
+  /** FTUD-319: the read failed (shown as none, but a checkout says so and offers `readAgain`). */
   readFailed: boolean;
   /** Reads the gifts again. */
-  retry: () => void;
+  readAgain: () => void;
 }
 
 interface GiftRead {
@@ -170,6 +170,6 @@ export function useSpendableGiftCards(): SpendableGiftCards {
     settled: query.fetchStatus === "idle" || query.status !== "pending",
     setAside: query.data?.setAside ?? NONE_SET_ASIDE,
     readFailed: query.data?.failed === true,
-    retry: () => void query.refetch(),
+    readAgain: () => void query.refetch(),
   };
 }

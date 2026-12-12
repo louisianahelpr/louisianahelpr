@@ -30,6 +30,6 @@ export function useBundleDiscount(sellerId: string, lines: CartLine[]) {
   return {
     itemsCents, discountCents, totalCents: checkoutAmounts([itemsCents - discountCents]).totalCents,
     wait: bundleDiscountWait(paidCount, preview.isPending, preview.isError && preview.data === undefined),
-    retry: () => void preview.refetch(),
+    readAgain: () => void preview.refetch(),
   };
 }

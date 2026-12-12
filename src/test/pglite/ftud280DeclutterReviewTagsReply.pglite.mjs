@@ -129,6 +129,10 @@ r = await as(BUYER, `SELECT public.declutter_reply_to_review($1, repeat('a', 501
 check("a reply over 500 characters is refused", /invalid_reply/.test(r.error ?? ""), r.error ?? "accepted");
 r = await as(OTHER, `SELECT public.declutter_reply_to_review($1, 'hidden')`, [(await db.query(`SELECT id FROM public.declutter_reviews WHERE order_id = $1`, [NEW_ORDER])).rows[0]?.id ?? null]);
 check("a review still hidden by the blind rule cannot be answered", /review_not_found/.test(r.error ?? ""), r.error ?? "accepted");
+// refusalsFailClosedOnNull: an order with no handed_over_at (NULL) and one review is still hidden, never answerable.
+await db.query(`UPDATE public.declutter_orders SET handed_over_at = NULL WHERE id = $1`, [NEW_ORDER]);
+r = await as(OTHER, `SELECT public.declutter_reply_to_review($1, 'null clock')`, [(await db.query(`SELECT id FROM public.declutter_reviews WHERE order_id = $1`, [NEW_ORDER])).rows[0]?.id ?? null]);
+check("a review on an order with no hand-over time cannot be answered (NULL fails closed)", /review_not_found/.test(r.error ?? ""), r.error ?? "accepted");
 await db.query(`UPDATE public.declutter_reviews SET removed_at = now() WHERE id = $1`, [R4]);
 r = await as(BUYER, `SELECT public.declutter_reply_to_review($1, 'removed')`, [R4]);
 check("a removed review cannot be answered", /review_not_found/.test(r.error ?? ""), r.error ?? "accepted");

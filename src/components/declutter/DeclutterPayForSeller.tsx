@@ -56,7 +56,7 @@ import "@/lib/i18n/enDeclBuy";
 /** Q2427: the seller's bundle discount on these lines (useBundleDiscount), then the ordinary checkout panel. */
 export function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {
   const b = useBundleDiscount(sellerId, lines);
-  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} discountWait={b.wait} onDiscountRetry={b.retry} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
+  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} discountWait={b.wait} onDiscountRetry={b.readAgain} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
     openOrderId={lines.find((l) => l.order_status === "awaiting_payment" && l.order_id)?.order_id ?? null}
     ways={waysEveryLineAllows(lines)} itemId={lines.find((l) => l.item_id)?.item_id ?? null}
     itemIds={lines.map((l) => l.item_id).filter((id): id is string => !!id)} />;
@@ -320,7 +320,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
     <div className="min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4" data-checkout-summary="">
       <DeclutterGiftPicker gifts={gifts} refused={giftRefused} value={gift?.id ?? null} split={split} error={giftError}
         setAside={setAside && !(setAside.id in giftRefused) ? setAside : null} holding={!spendable.settled && qc.getQueriesData<unknown>({ queryKey: ["gift-cards-received", spendable.userId] }).some(([, d]) => Array.isArray(d) && d.length > 0)}
-        readFailed={spendable.readFailed ? spendable.retry : null}
+        readFailed={spendable.readFailed ? spendable.readAgain : null}
         onChange={(id) => { setGiftPick(id); setGiftError(null); }} />
       {/* BUY-34: the notes sit beside the <dl>; a <p> inside one fails axe's definition-list rule. */}
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border

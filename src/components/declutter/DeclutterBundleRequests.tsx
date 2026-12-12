@@ -178,7 +178,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
       </div>
       {/* Vinted vs Declutter 12-11 #12: how close the pick is to the seller's bundle deal, on top. */}
       {bundleProgressWords(pickedItems.length, rulePct) && (
-        <p className="text-sm font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rulePct)}</p>
+        <p className="text-ds-13 font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rulePct)}</p>
       )}
       <ul className="divide-y divide-border">
         {choices.map((c) => (
@@ -194,7 +194,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
       </ul>
       {/* #12: a running total of what is picked (fee in, before any bundle deal), at the bottom of the list. */}
       {pickedItems.length > 0 && (
-        <p className="flex items-center justify-between text-sm" data-bundle-running-total="" aria-live="polite">
+        <p className="flex items-center justify-between text-ds-13" data-bundle-running-total="" aria-live="polite">
           <span className="text-muted-foreground">{t(rulePct ? "dof.ba.totalBeforeDeal" : "dof.ba.total", { n: pickedItems.length })}</span>
           <span className="font-semibold tabular-nums">{formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))}</span>
         </p>

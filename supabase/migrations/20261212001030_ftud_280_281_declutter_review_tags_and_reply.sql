@@ -158,8 +158,9 @@ BEGIN
   END IF;
   -- Only once it is public under the blind rule (declutter_visible_reviews), so a reply never answers a hidden review.
   SELECT * INTO o FROM public.declutter_orders WHERE id = r.order_id;
-  IF NOT (o.handed_over_at <= now() - interval '14 days'
-          OR (SELECT count(*) FROM public.declutter_reviews r2 WHERE r2.order_id = r.order_id) = 2) THEN
+  -- IS NOT TRUE: an order with no handed_over_at (NULL) is not public by time, so the refusal still fires.
+  IF (o.handed_over_at <= now() - interval '14 days'
+      OR (SELECT count(*) FROM public.declutter_reviews r2 WHERE r2.order_id = r.order_id) = 2) IS NOT TRUE THEN
     RAISE EXCEPTION 'review_not_found' USING ERRCODE = 'PT404';
   END IF;
   IF r.response_text IS NOT NULL THEN

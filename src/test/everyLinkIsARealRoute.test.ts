@@ -44,6 +44,7 @@ const NOT_APP_ADDRESSES: Record<string, string> = {
   "/:id": "ops_route_key's placeholder for an id segment",
   "/9j": "the base64 start of a JPEG (declutter-ai-draft room photos check it), not an address",
   "/avatars": "storage object path (avatars bucket)",
+  "/wanted": "storage object path <uid>/wanted/<wanted id>/<file> (declutter-photos bucket; declutter_admin_take_down_wanted queues a taken-down Wanted post's photos for purge, 20261212194402)",
   "/credentials": "storage object path (credential documents)",
   "/shop-permits": "storage object path (user-documents bucket, shop permit documents; shops_submit_permit, 20261110195956)",
   "/disputes": "storage object path (dispute evidence)",

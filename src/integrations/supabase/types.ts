@@ -5115,6 +5115,7 @@ export type Database = {
           created_at: string
           item_id: string
           poster_notified_at: string | null
+          poster_skip_reason: string | null
           seller_notified_at: string | null
           wanted_id: string
         }
@@ -5122,6 +5123,7 @@ export type Database = {
           created_at?: string
           item_id: string
           poster_notified_at?: string | null
+          poster_skip_reason?: string | null
           seller_notified_at?: string | null
           wanted_id: string
         }
@@ -5129,6 +5131,7 @@ export type Database = {
           created_at?: string
           item_id?: string
           poster_notified_at?: string | null
+          poster_skip_reason?: string | null
           seller_notified_at?: string | null
           wanted_id?: string
         }

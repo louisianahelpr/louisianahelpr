@@ -12,7 +12,7 @@
  */
 import { nextPriceDrop, type PriceDropFields } from "@/lib/declutter/priceDrop";
 import { buyNowTotalCents } from "@/lib/declutter/money";
-import { matchesSearch, searchWordRank, searchWords } from "@/lib/declutter/searchMatch";
+import { browseMatchStrength, searchWordRank, searchWords, splitFreeWords } from "@/lib/declutter/searchMatch";
 
 export type DeclutterSort = "closest" | "newest" | "price_low" | "price_high";
 
@@ -240,7 +240,7 @@ function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways:
 export function applyBrowseFilters<T extends BrowseItem & { id: string; title: string; description?: string | null }>(
   rows: { item: T; miles: number | null }[],
   f: DeclutterFilters,
-  query: string,
+  rawQuery: string,
   drops: Map<string, DropState> | undefined,
   now: Date = new Date(),
   ways?: ItemWays,
@@ -250,9 +250,13 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
   const [lo, hi] = priceBounds(f);
   const minC = lo !== null ? lo * 100 : null;
   const maxC = hi !== null ? hi * 100 : null;
-  const kept = rows.filter(({ item }) => {
-    // Every word, in the title, description or category, plurals folded (DA-1; the server's alerts use the same rule).
-    if (!matchesSearch(query, item)) return false;
+  // FTUD-143: "free" (or "gratis") in the search turns the Free filter on and is not matched as text.
+  const freeSplit = splitFreeWords(rawQuery);
+  const query = freeSplit.query;
+  const freeOnly = f.freeOnly || freeSplit.free;
+  // Every word, in the title, description or category, plurals folded (DA-1), plus synonyms and "ves" plurals
+  // (FTUD-141). FTUD-142: whole words or word starts first; inside-word matches only when nothing else matches.
+  const passesOther = (item: T): boolean => {
     if (f.category && item.category !== f.category) return false;
     // DEC-006: the price the buyer sees on the card (fee included, buyerPriceLabel); Free stays 0.
     const shown = shownPriceCents(item.current_price_cents);
@@ -260,11 +264,15 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
     if (maxC !== null && shown > maxC) return false;
     if (f.conditions.length > 0 && !f.conditions.includes(item.condition_stars)) return false;
     if (failsWays(item, f, ways)) return false;
-    if (f.freeOnly && item.current_price_cents !== 0) return false;
+    if (freeOnly && item.current_price_cents !== 0) return false;
     if (f.tradesOnly && item.accepts_trades !== true) return false;
     if (f.dropsOnly && !dropOutlook(item, drops?.get(item.id), now).planned) return false;
     return true;
-  });
+  };
+  const strength = new Map<T, 0 | 1 | 2>();
+  for (const { item } of rows) strength.set(item, browseMatchStrength(query, item));
+  const minStrength = rows.some(({ item }) => strength.get(item) === 2 && passesOther(item)) ? 2 : 1;
+  const kept = rows.filter(({ item }) => (strength.get(item) ?? 0) >= minStrength && passesOther(item));
   if (f.sort === "price_low") return heldLast([...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents));
   if (f.sort === "price_high") return heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents));
   if (f.sort === "newest") {

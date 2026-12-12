@@ -1268,7 +1268,6 @@ async function bump(body: Record<string, unknown>, user: { id: string; email?: s
     console.error(`[declutter-checkout] bump: stored customer read failed: ${caughtMessage(e)}`);
   }
   const meta = { kind: "declutter_bump", bump_id: row.bump_id, item_id: itemId, seller_id: user.id, days: String(row.days), amount_cents: String(row.amount_cents) };
-  const back = `/declutter?view=selling&bumped=1`;
   const session = await withStoredWalletCustomer(admin, stripe, user, mode, bumpPayer, (payer, walletRetry) => stripe.checkout.sessions.create({
     ...(payer ? { customer: payer } : { customer_email: user.email }),
     mode: "payment",
@@ -1292,9 +1291,9 @@ async function bump(body: Record<string, unknown>, user: { id: string; email?: s
     payment_intent_data: { metadata: meta },
     metadata: meta,
     ...surfaceRedirects(surface, {
-      success_url: buildRedirectUrl(back, isNativeRequest(body)),
+      success_url: buildRedirectUrl("/declutter?view=selling&bumped=1", isNativeRequest(body)),
       cancel_url: buildRedirectUrl("/declutter?view=selling", isNativeRequest(body)),
-    }, buildRedirectUrl(back, false)),
+    }, buildRedirectUrl("/declutter?view=selling&bumped=1", false)),
   }, { idempotencyKey: `declutter-bump-${row.bump_id}-c${row.amount_cents}${surfaceKeySuffix(surface)}${isNativeRequest(body) ? ":app" : ""}${walletRetry ? ":new-wallet" : ""}` }));
   const { data: attached, error: attachErr } = await admin.rpc("declutter_bump_attach", { p_bump_id: row.bump_id, p_session_id: session.id });
   if (attachErr) {

@@ -27,7 +27,7 @@ export default function DeclutterHowItWorks() {
   usePageMeta(PUBLIC_PAGE_META[DECLUTTER_HOW_IT_WORKS_PATH]);
   return (
     <PublicHeaderPage phoneAppChrome guestJoin title={t("vd2.hiw.title")} backTo="/declutter" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
-      <div className={`${INFO_COLUMN} space-y-5`} data-declutter-how="">
+      <div className={`${INFO_COLUMN} space-y-section`} data-declutter-how="">
         <section aria-labelledby="hiw-sell" className="space-y-2">
           <h2 id="hiw-sell" className="text-ds-17 font-semibold text-foreground">{t("vd2.hiw.sellTitle")}</h2>
           <ol className={INFO_CARD_LIST} data-declutter-how-steps="">

@@ -11,7 +11,7 @@ import type { Notification } from "./types";
 export function NotificationLeading({ n, face, photo }: { n: Notification; face: NotificationFace | undefined; photo?: string | null }) {
   // Vinted vs Declutter 12-11 #13: a Declutter notice about one item shows that item's photo (useNotificationItemPhotos).
   if (photo) {
-    return <img data-notif-photo="" src={photo} alt="" width={40} height={40} loading="lazy" decoding="async" className="shrink-0 w-10 h-10 rounded-lg object-cover bg-muted" />;
+    return <img data-notif-photo="" loading="lazy" decoding="async" src={photo} alt="" width={40} height={40} className="shrink-0 w-10 h-10 rounded-lg object-cover bg-muted" />;
   }
   if (n.actor_id && face) {
     return (

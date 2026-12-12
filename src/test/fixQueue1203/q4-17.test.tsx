@@ -75,6 +75,11 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   photoPublicUrl: (p: string) => `https://x/${p}`,
 }));
 // The heavy child panels: stubs that show which props the page passed.
+// VD2 item 9: the seller card now reads the seller's account checks; none here, so the card is unchanged.
+vi.mock("@/lib/declutter/sellerBadges", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/sellerBadges")>()),
+  fetchSellerChecks: async () => null,
+}));
 vi.mock("@/components/declutter/DeclutterOfferPanel", () => ({ OfferPanel: () => <div data-offer-panel="" /> }));
 vi.mock("@/components/declutter/DeclutterQuestions", () => ({
   DeclutterQuestions: (p: Record<string, unknown>) => { st.questionProps = p; return <div data-questions="" />; },

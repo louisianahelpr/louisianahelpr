@@ -66,7 +66,8 @@ export function DonatePicker({
   // while it loads, so the card doesn't jump when the charities arrive.
   if (partners.isError) return <ErrorState variant="inline" title={t("dsl.don.pickerError")} body={haulAwayErrorMessage(partners.error)} onRetry={() => void partners.refetch()} />;
   if (partners.isLoading) return <Skeleton className="h-[116px] w-full rounded-2xl" aria-hidden data-donate-picker-loading="" />;
-  if (!hasPartners) return null;
+  // FTUD-26: no partner near these items says so, so the seller knows why there is no charity to pick.
+  if (!hasPartners) return <p className="text-ds-13 text-muted-foreground" data-donate-none-near="">{t("dsl.don.noneNear")}</p>;
   return (
     <div className="min-w-0 space-y-2" data-donate-picker="">
       <p className="text-ds-15 font-semibold">{t("dsl.don.choose")}</p>

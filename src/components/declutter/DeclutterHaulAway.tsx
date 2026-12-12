@@ -39,7 +39,12 @@ const PAUSED_HAUL_AWAY_ITEM_LINE = () => t("dsl.haul.pausedItem");
  * trip can take, where they go, and one button that opens Post a Job
  * pre-filled. The day and the price are set there, like any job.
  */
-export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[]; pausedCount?: number }) {
+export function HaulAwayCard({ group, pausedCount = 0, moreCount = 0 }: {
+  group: HaulAwayRow[];
+  pausedCount?: number;
+  /** FTUD-21: ready items past one trip's 10, said on the card (they show here again once this trip is booked). */
+  moreCount?: number;
+}) {
   // DEC-390 (fix queue 12-03): where it goes is ONE choice (the Helpr's pick, or a charity with a receipt) with ONE
   // button: a charity picked in DonatePicker turns the button into the donation job, so no job skips the charity.
   const [donatePath, setDonatePath] = useState<string | null>(null);
@@ -82,9 +87,17 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
         )}
       </dl>
       <DonatePicker itemIds={group.map((r) => r.item_id)} onPostPath={setDonatePath} onHasPartners={setHasPartners} />
-      <p className="text-ds-13 text-muted-foreground">
-        {n === 1 ? t("dsl.haul.jobOne", { n: pay }) : t("dsl.haul.jobMany", { n: pay })}
+      {/* FTUD-24: a charity drop says donating is free and the pay is the Helpr's trip, with no dump-fee line. */}
+      <p className="text-ds-13 text-muted-foreground" data-haul-cost={donatePath ? "donate" : "haul"}>
+        {donatePath
+          ? (n === 1 ? t("dsl.don.costOne", { n: pay }) : t("dsl.don.costMany", { n: pay }))
+          : (n === 1 ? t("dsl.haul.jobOne", { n: pay }) : t("dsl.haul.jobMany", { n: pay }))}
       </p>
+      {moreCount > 0 && (
+        <p className="text-ds-13 text-muted-foreground" data-haul-more="">
+          {t(moreCount === 1 ? "dsl.haul.capMoreOne" : "dsl.haul.capMore", { n: moreCount })}
+        </p>
+      )}
       {pausedCount > 0 && (
         <p className="text-ds-13 text-muted-foreground" data-haul-paused="">
           {PAUSED_HAUL_AWAY_CARD_LINE()}

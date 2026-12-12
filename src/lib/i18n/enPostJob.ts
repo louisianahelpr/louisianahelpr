@@ -271,6 +271,13 @@ export const enPostJob = {
   "postJob.gift.useHere": "Use it on this job",
   // JOB-065: what a repost really copies (useJobFormEffects' rebook load): no day, time or photos.
   "postJob.repostLine": "We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again.",
+  // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
+  "postJob.haulLine1": "Haul-away for 1 item from your Declutter listings. Check the details, then set the pay.",
+  "postJob.haulLineN": "Haul-away for {n} items from your Declutter listings. Check the details, then set the pay.",
+  "postJob.haulDonate": "Donating to {name}, {address}. You'll get a receipt when the Helpr marks it done. This line stays at the top of the job so the Helpr knows where to go.",
+  "postJob.haulNotNow": "These items can't be hauled away yet. A listing has to be up for 14 days first, and paused ones need to go back on sale.",
+  "postJob.haulBooked": "A Helpr is already booked, or a checkout is open, for this haul-away.",
+  "postJob.haulCharityMissing": "Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate.",
   // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
   "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
   "postJob.rep.starts": "Starts {date}.",

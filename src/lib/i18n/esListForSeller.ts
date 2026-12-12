@@ -74,9 +74,10 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.yourHelpr": "Su Helpr",
   "lfs.ap.wroteOne": "{who} escribió esta publicación por usted. Nada sale a la venta hasta que usted lo apruebe.",
   "lfs.ap.wroteN": "{who} escribió estas {n} publicaciones por usted. Nada sale a la venta hasta que usted lo apruebe.",
-  "lfs.ap.notThis": "Esta no",
+  // FTUD-29: says the photos go for good and points at the keep-it path.
+  "lfs.ap.notThis": "Quitar publicación",
   "lfs.ap.removeQ": "¿No vender {title}?",
-  "lfs.ap.removeBody": "Se quitan la publicación y sus fotos, y se le avisa a {who}.",
+  "lfs.ap.removeBody": "Se borran la publicación y las fotos que tomó {who}, y se le avisa a {who}. No se puede deshacer. Para quedársela y cambiarla usted, toque Editar antes de aprobar.",
   "lfs.ap.removeConfirm": "Quitarla",
   "lfs.ap.approve": "Aprobar",
   "lfs.ap.approveAll": "Aprobar las {n}",
@@ -97,7 +98,7 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.rv.editAria": "Editar {what}",
   "lfs.ap.declineAll": "Quitar las {n}",
   "lfs.ap.declineAllQ": "¿No vender ninguna de estas {n}?",
-  "lfs.ap.declineAllBody": "Se quitan las publicaciones y sus fotos, y se le avisa a {who}.",
+  "lfs.ap.declineAllBody": "Se borran las publicaciones y las fotos que tomó {who}, y se le avisa a {who}. No se puede deshacer.",
   "lfs.ap.declineAllConfirm": "Quitar las {n}",
   "lfs.ap.removedAll": "Quitadas. Ninguna saldrá a la venta.",
 };

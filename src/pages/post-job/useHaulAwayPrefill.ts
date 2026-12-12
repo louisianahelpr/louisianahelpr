@@ -4,6 +4,8 @@ import { useFeature } from "@/hooks/useFeature";
 import { report } from "@/lib/errorLogger";
 import { parseLocationIntoFields } from "./postJobFormHelpers";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enPostJob";
 
 interface Setters {
   setCategory: (v: string) => void;
@@ -16,6 +18,8 @@ interface Setters {
   setZipCode: (v: string) => void;
   setRequirePhotoProof: (v: boolean) => void;
   addPrefillImages: (files: File[]) => void;
+  /** FTUD-25: the charity a donation haul-away drops at, so Details names it and submit keeps its line. */
+  setDonationPartner?: (p: { name: string; address: string } | null) => void;
 }
 
 /**
@@ -108,13 +112,16 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
           return null;
         });
         if (!live) return;
-        if (picked) p = d.buildDonationPrefill(rows, picked) ?? p;
-        else toast("Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate.");
+        const donation = picked ? d.buildDonationPrefill(rows, picked) : null;
+        if (donation && picked) {
+          p = donation;
+          s.setDonationPartner?.({ name: picked.name, address: picked.address });
+        } else toast(t("postJob.haulCharityMissing"));
       }
       if (!p) {
         toast(rows.some((r) => r.state === "booked" || r.state === "paying")
-          ? "A Helpr is already booked, or a checkout is open, for this haul-away."
-          : "These items can't be hauled away right now.");
+          ? t("postJob.haulBooked")
+          : t("postJob.haulNotNow"));
         return;
       }
       const left = rows.length - p.itemIds.length;

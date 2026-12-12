@@ -11,6 +11,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { safeStorage } from "@/lib/safeStorage";
 import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
 import { TITLE_MAX, DESCRIPTION_MAX } from "@/components/postjob/detailsSection/detailsSectionConstants";
+import { withDonationLine, type DonationPartner } from "./donationLine";
 import { report } from "@/lib/errorLogger";
 import { backgroundImport } from "@/lib/chunkReload";
 import { requireOnline } from "@/lib/requireOnline";
@@ -405,6 +406,8 @@ export interface UseJobSubmitParams {
   turnoverId?: string | null;
   /** Declutter haul-away: the seller's items this post hauls away (`?haulAway=`), linked to the new job. */
   haulAwayItemIds?: string[] | null;
+  /** FTUD-25: a donation haul-away's charity; its drop-off line is kept at the top of the description. */
+  haulAwayDonation?: DonationPartner | null;
   /** Declutter "Add a Helpr": the paid order this post was opened from (`?declutterOrder=`), linked to the new job. */
   declutterOrderId?: string | null;
   /** Rentals S1: the approved maintenance request this post was opened from (`?maintenance=`), linked to the new job. */
@@ -463,6 +466,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     giftCardId,
     turnoverId,
     haulAwayItemIds,
+    haulAwayDonation,
     declutterOrderId,
     maintenanceRequestId,
     uploadAndAttachPhotos,
@@ -701,7 +705,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         // `department` below.
         businessId: null,
         title,
-        description,
+        description: withDonationLine(description, haulAwayDonation, DESCRIPTION_MAX),
         category,
         streetAddress,
         city,

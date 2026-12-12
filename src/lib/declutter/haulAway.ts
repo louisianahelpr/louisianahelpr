@@ -39,6 +39,7 @@ export {
   isPostable,
   offeredHaulAwayRows,
   oneTripGroup,
+  oneTripLeftOver,
   parseHaulAwayParam,
   type HaulAwayRow,
   type HaulAwayState,

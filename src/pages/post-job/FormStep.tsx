@@ -329,7 +329,10 @@ export function FormStep({ form }: FormStepProps) {
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
             <p data-testid="haul-away-line" className="rounded-[20px] liquid-glass p-card text-sm">
-              Haul-away for {form.haulAwayItemIds.length} {form.haulAwayItemIds.length === 1 ? "item" : "items"} from your Declutter listings. Check the details, then set the pay.
+              {/* FTUD-25: in the reader's language; a donation names the charity as a fixed line, receipt included. */}
+              {form.haulAwayDonation
+                ? t("postJob.haulDonate", { name: form.haulAwayDonation.name, address: form.haulAwayDonation.address })
+                : form.haulAwayItemIds.length === 1 ? t("postJob.haulLine1") : t("postJob.haulLineN", { n: form.haulAwayItemIds.length })}
             </p>
           )}
           {form.declutterOrderId && !form.haulAwayItemIds?.length && <DeclutterOrderLine />}

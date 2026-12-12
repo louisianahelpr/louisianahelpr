@@ -54,14 +54,14 @@ afterEach(cleanup);
 describe("Q4-114", () => {
   it("DEC-530: Not this one asks first and declines only on Remove it", async () => {
     wrap(<ListedForYouCard userId="s1" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Not this one" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove listing" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Don't sell Oak dresser?")).toBeTruthy();
-    expect(within(sheet).getByText("The listing and its photos are removed and Dana is told.")).toBeTruthy();
+    expect(within(sheet).getByText("The listing and the photos Dana took are deleted, and Dana is told. You can't undo this. To keep it and change it yourself, tap Edit before approving instead.")).toBeTruthy();
     expect(st.declined).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     expect(st.declined).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Not this one" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove listing" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove it" }));
     await waitFor(() => expect(st.declined).toEqual(["i1"]));
   });

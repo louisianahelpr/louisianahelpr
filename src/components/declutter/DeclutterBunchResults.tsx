@@ -11,6 +11,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import type { BunchOutcome } from "@/lib/declutter/bunch";
 import { shareNative } from "@/lib/nativeShare";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
+import { HaulAwayAllOptIn } from "./HaulAwayAllOptIn";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -97,6 +98,8 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
       )}
       {/* A3-69: what comes next, and ONE green primary on the right (owner rule), the others outline. */}
       <NextStep value={next} />
+      {/* FTUD-23: the haul-away (and donate) choice, offered once for everything just listed. */}
+      {listed.some((r) => r.id) && <HaulAwayAllOptIn itemIds={listed.flatMap((r) => (r.id ? [r.id] : []))} />}
       <div className="flex flex-wrap justify-end gap-2" data-bunch-actions="">
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onListMore}>{t("lp.rs.listMore")}</Button>
         {shareable && (

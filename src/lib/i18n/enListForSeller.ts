@@ -79,9 +79,10 @@ export const enListForSeller = {
   "lfs.ap.yourHelpr": "Your Helpr",
   "lfs.ap.wroteOne": "{who} wrote this listing for you. Nothing goes on sale until you approve it.",
   "lfs.ap.wroteN": "{who} wrote these {n} listings for you. Nothing goes on sale until you approve it.",
-  "lfs.ap.notThis": "Not this one",
+  // FTUD-29: says the photos go for good and points at the keep-it path.
+  "lfs.ap.notThis": "Remove listing",
   "lfs.ap.removeQ": "Don't sell {title}?",
-  "lfs.ap.removeBody": "The listing and its photos are removed and {who} is told.",
+  "lfs.ap.removeBody": "The listing and the photos {who} took are deleted, and {who} is told. You can't undo this. To keep it and change it yourself, tap Edit before approving instead.",
   "lfs.ap.removeConfirm": "Remove it",
   "lfs.ap.approve": "Approve",
   "lfs.ap.approveAll": "Approve all {n}",
@@ -102,7 +103,7 @@ export const enListForSeller = {
   "lfs.rv.editAria": "Edit {what}",
   "lfs.ap.declineAll": "Remove all {n}",
   "lfs.ap.declineAllQ": "Don't sell any of these {n}?",
-  "lfs.ap.declineAllBody": "The listings and their photos are removed and {who} is told.",
+  "lfs.ap.declineAllBody": "The listings and the photos {who} took are deleted, and {who} is told. You can't undo this.",
   "lfs.ap.declineAllConfirm": "Remove all {n}",
   "lfs.ap.removedAll": "Removed. None of them will go on sale.",
 } as const;

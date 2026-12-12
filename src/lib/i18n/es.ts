@@ -884,6 +884,13 @@ export const es: Record<MsgKey, string> = {
   "chat.postJob": "Publicar un trabajo",
   "nav.toDo": "por hacer",
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
+  // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
+  "postJob.haulLine1": "Retiro de 1 artículo de sus publicaciones de Declutter. Revise los detalles y luego fije el pago.",
+  "postJob.haulLineN": "Retiro de {n} artículos de sus publicaciones de Declutter. Revise los detalles y luego fije el pago.",
+  "postJob.haulDonate": "Se dona a {name}, {address}. Recibirá un recibo cuando el Helpr lo marque como hecho. Esta línea se queda arriba en el trabajo para que el Helpr sepa adónde ir.",
+  "postJob.haulNotNow": "Todavía no se pueden llevar estos artículos. Una publicación tiene que estar 14 días primero, y las pausadas tienen que volver a la venta.",
+  "postJob.haulBooked": "Ya hay un Helpr reservado, o un pago abierto, para este retiro.",
+  "postJob.haulCharityMissing": "No encontramos la organización benéfica que eligió, así que es un retiro normal. Elíjala de nuevo en Que se lo lleven para donar.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
   "postJob.photos.reorderHint": "Arrastre para cambiar el orden. La primera foto es la portada.",

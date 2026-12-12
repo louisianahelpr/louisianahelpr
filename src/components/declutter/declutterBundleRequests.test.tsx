@@ -41,8 +41,6 @@ vi.mock("@/lib/declutter/bundle", async (orig) => ({
   fetchBundleRule: async () => 10,
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
-// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
-vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 
 import { toast } from "sonner";
 import { BundleAsk, BundleRequestsSection } from "./DeclutterBundleRequests";

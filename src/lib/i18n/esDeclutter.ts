@@ -284,7 +284,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.lwn.whenSells": "Cuando se venda",
   "decl.lwn.handOff": "Le mostramos cómo entregarlo",
   "decl.lwn.sent": "En revisión",
-  "decl.lwn.checks": "Hacemos una revisión automática rápida. La mayoría de las publicaciones salen enseguida.",
+  "decl.lwn.checks": "Hacemos una revisión automática rápida. La mayoría de los anuncios salen enseguida.",
   "decl.lwn.upFree": "Le avisaremos cuando esté publicado",
   "decl.lwn.upPaid": "Le avisaremos cuando esté a la venta",
   "decl.lwn.titleFree": "Su anuncio gratis está activo",

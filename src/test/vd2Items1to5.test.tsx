@@ -37,6 +37,8 @@ const api = vi.hoisted(() => ({
   ]),
   fetchMyCart: vi.fn(async () => []),
   fetchPhotos: vi.fn(async () => [{ id: "p1", item_id: "i-sold", storage_path: "u/chair.jpg", position: 0 }]),
+  // land/ftud-1211's gone-rows read (declutter_my_watch_gone): none here, so the plain "no longer listed" line shows.
+  fetchWatchGone: vi.fn(async () => []),
 }));
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), ...api }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u-1" }, loading: false }) }));

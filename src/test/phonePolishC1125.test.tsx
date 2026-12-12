@@ -125,7 +125,8 @@ describe("phone polish C (11-25)", () => {
     const block = v.slice(at, v.indexOf("</div>", at));
     expect(block.length).toBeGreaterThan(200);
     expect(block).not.toMatch(/border border-border bg-card/);
-    expect(block.split("!h-[22px] !w-[22px]").length - 1).toBe(2);
+    // 3 since FTUD-66: a guest's heart (opens sign-up) sits beside the member's heart and Share, the same plain icon.
+    expect(block.split("!h-[22px] !w-[22px]").length - 1).toBe(3);
   });
 
   it("Declutter Browse's round + sits 6px from the edge; the pill keeps 16px", () => {

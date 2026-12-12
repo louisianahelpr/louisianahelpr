@@ -314,8 +314,8 @@ describe("Area 06 L8/L9: finished and ended trades", () => {
 
 describe("FTUD-164 FTUD-165 FTUD-166: judging a trade, both pickups, seller history", () => {
   it("FTUD-166: Selling reads open and accepted trades plus everything from the last 7 days; Buying keeps its 7 days", async () => {
-    const { fetchMyTrades, TRADE_HISTORY_DAYS } = await vi.importActual<typeof import("@/lib/declutter/trades")>("@/lib/declutter/trades");
-    expect(TRADE_HISTORY_DAYS).toBe(7);
+    // TRADE_HISTORY_DAYS is file-local (deadcode ratchet, 1bf6c37322): the 7 days are read from the filter it builds.
+    const { fetchMyTrades } = await vi.importActual<typeof import("@/lib/declutter/trades")>("@/lib/declutter/trades");
     supa.rows = [];
     supa.filters = [];
     const before = Date.now();

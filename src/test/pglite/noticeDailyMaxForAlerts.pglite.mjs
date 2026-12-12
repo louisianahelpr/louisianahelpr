@@ -19,7 +19,7 @@ const FILE = readdirSync(new URL("../../../supabase/migrations/", import.meta.ur
 if (!FILE) throw new Error("migration *_notice_daily_max_for_alerts.sql not found");
 const VERSION = FILE.slice(0, 14);
 let FIX = readMigration(FILE);
-// A later migration that restates fan_out_push_on_notification (20261212072719 adds the type map's title_pref_columns)
+// A later migration that restates fan_out_push_on_notification (2026-12-12: 20261212072719 adds the type map's title_pref_columns)
 // is the definition prod ends on: it is applied 3x after this file, and the cap must still hold through it.
 const FINAL_FILE = newestFunctionSql("fan_out_push_on_notification").file;
 let LATER = FINAL_FILE > FILE ? readMigration(FINAL_FILE) : "";

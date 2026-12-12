@@ -3,6 +3,7 @@
  * titles (titleSuggestions), each running that search. Its own chunk (lazy from DeclutterBrowseView); it reads the
  * list Browse already loaded and asks the server nothing. Nothing when there is no suggestion.
  */
+import { Button } from "@/components/ui/button";
 import { titleSuggestions } from "@/lib/declutter/titleSuggest";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
@@ -16,10 +17,9 @@ export default function DeclutterSearchSuggest({ query, titles, onPick }: { quer
     <nav aria-label={label} data-search-suggest="" className="flex flex-wrap items-center gap-2">
       <span className="text-ds-13 text-muted-foreground">{label}</span>
       {list.map((p) => (
-        <button key={p} type="button" data-search-suggestion={p} onClick={() => onPick(p)}
-          className="min-h-11 rounded-full border border-border bg-card px-3 text-ds-14 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button key={p} type="button" variant="outline" size="sm" className="rounded-full" data-search-suggestion={p} onClick={() => onPick(p)}>
           {p}
-        </button>
+        </Button>
       ))}
     </nav>
   );

@@ -13,7 +13,7 @@ export type BumpReceiptWords = {
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** The day a bump ends, in Louisiana time, in the member's language. */
-export function bumpUntilLabel(untilIso: string, lang: "en" | "es"): string {
+function bumpUntilLabel(untilIso: string, lang: "en" | "es"): string {
   const at = new Date(untilIso);
   if (Number.isNaN(at.getTime())) return "";
   return at.toLocaleString(lang === "es" ? "es-US" : "en-US", {

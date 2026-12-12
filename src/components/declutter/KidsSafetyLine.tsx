@@ -6,8 +6,8 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 
 /** The categories the line shows on (src/lib/declutter/categoryIcons.ts keys). */
-export const KIDS_SAFETY_CATEGORIES: ReadonlySet<string> = new Set(["baby_kids", "toys_games"]);
-export const CPSC_RECALLS_URL = "https://www.cpsc.gov/Recalls";
+const KIDS_SAFETY_CATEGORIES: ReadonlySet<string> = new Set(["baby_kids", "toys_games"]);
+const CPSC_RECALLS_URL = "https://www.cpsc.gov/Recalls";
 
 export function KidsSafetyLine({ category, seller }: { category: string; seller: boolean }) {
   if (!KIDS_SAFETY_CATEGORIES.has(category)) return null;

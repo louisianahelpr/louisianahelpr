@@ -6,8 +6,7 @@
  * Hidden unless the 'declutter_haul_away' switch is on for the member; the
  * server refuses without it too.
  */
-import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,10 @@ import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { DonatePicker, DonationReceipts } from "./DeclutterDonate";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSellTabs";
+
+// Only an ended item's card draws the opt-in row; loaded then, so its switch and enListingParts stay off the
+// Declutter first screen (critical-path budget, 12-12).
+const HaulAwayOptInRow = lazy(() => import("./HaulAwayOptInRow").then((m) => ({ default: m.HaulAwayOptInRow })));
 
 /** "Dresser, 2 chairs, boxes": the first few titles, then how many more. */
 export function leftoversLine(titles: string[], shown = 3): string {
@@ -173,7 +176,7 @@ export function HaulAwayItemActions({
 export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: { row: HaulAwayRow | undefined; itemId?: string; itemStatus?: string; optedIn?: boolean }) {
   if (!row) {
     // DEC-556: an off-sale ('ended') item can still be opted in (the server accepts it); Manage only opens for live and paused.
-    if (itemStatus === "ended" && itemId) return <ul><HaulAwayOptInRow itemId={itemId} rowClassName="flex items-center gap-3 pl-[68px] pt-2" /></ul>;
+    if (itemStatus === "ended" && itemId) return <ul><Suspense fallback={null}><HaulAwayOptInRow itemId={itemId} rowClassName="flex items-center gap-3 pl-[68px] pt-2" /></Suspense></ul>;
     if (itemStatus !== "paused" || !optedIn) return null;
     return (
       <p className="text-ds-11 text-muted-foreground" data-haul-state="paused">

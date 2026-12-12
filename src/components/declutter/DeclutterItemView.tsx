@@ -55,7 +55,6 @@ import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SimilarToGoneRow, SoldItemCard, goneCategoryWords } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
-import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { ItemHeaderPrice } from "./ItemHeaderPrice";
@@ -65,7 +64,6 @@ import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop"
 import { shareListing } from "./DeclutterShareCard";
 import { HeldTakeDownButton, PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { DeclutterReportListing } from "./DeclutterReportListing";
-import { ItemBoughtNotice, ItemOrderProblemLink } from "./ItemBoughtNotice";
 import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
@@ -88,6 +86,11 @@ import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
 // loads when it shows, not on every buyer's and guest's cold item page.
+// Below the photos and price: the questions list and a past buyer's own notice load after the first screen (critical-path
+// budget 12-12; the FTUD batch had put /declutter/item/:id 10 KB over).
+const DeclutterQuestions = lazy(() => import("./DeclutterQuestions").then((m) => ({ default: m.DeclutterQuestions })));
+const ItemBoughtNotice = lazy(() => import("./ItemBoughtNotice").then((m) => ({ default: m.ItemBoughtNotice })));
+const ItemOrderProblemLink = lazy(() => import("./ItemBoughtNotice").then((m) => ({ default: m.ItemOrderProblemLink })));
 const SellerListingPanel = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.SellerListingPanel })));
 // Off the critical path (Q178: the item page went 400 -> 441 KB gz with it eager). The button shows only after its own
 // "open to trades" read answers, so loading its chunk alongside that read adds no visible wait.
@@ -547,7 +550,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </DeclutterNotice>
           )}
 
-          {boughtByMe && <ItemBoughtNotice itemId={it.id} free={free} />}
+          {boughtByMe && <Suspense fallback={null}><ItemBoughtNotice itemId={it.id} free={free} /></Suspense>}
 
           {/* A preview shows what a buyer would press; pressing it only says whose listing this is (the server refuses
               a seller's own listing anyway). Capture: no click or submit reaches the real panels. */}
@@ -618,12 +621,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {/* V-213: a guest reads the questions and answers too (declutter_guest_item_questions, read-only), and asks after
               logging in (DeclutterGuestAskReport below). */}
           {(user || (canAct && !signedOutOwner)) && (
-            <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} closed={["sold", "completed", "removed", "rejected", "ended", "sold_elsewhere"].includes(it.status)} />
+            <Suspense fallback={null}><DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} closed={["sold", "completed", "removed", "rejected", "ended", "sold_elsewhere"].includes(it.status)} /></Suspense>
           )}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {/* FTU-0788: a buyer's problem with an order goes through Buying, not the moderation report. */}
-          {!ownListing && user && (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />)}
+          {!ownListing && user && (boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing itemId={itemId} />)}
           {/* DEC-590: an admin who is not the seller can take a listing down from its own page (no report needed). */}
           {isAdmin && !ownListing && it.status === "live" && <Suspense fallback={null}><AdminTakeDownLazy itemId={it.id} title={shownTitle} onDone={() => void qc.invalidateQueries({ queryKey: ["declutter", "item", itemId] })} /></Suspense>}
           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}

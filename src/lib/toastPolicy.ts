@@ -159,18 +159,20 @@ export function failureToastDuration(message: unknown, data?: unknown): number {
 
 type ErrorToastAction = { label: string; onClick: () => void };
 /** FTUD-287: resolvers that give a failure toast its own button by its words (errors.ts: "sign in again" -> Sign in). */
-const errorActions: Array<(message: unknown) => ErrorToastAction | null> = [];
+// Kept small: this module is on every page's boot path (/posts sits at its critical-path budget).
+const errorActions = new Set<(message: unknown) => ErrorToastAction | null>();
 
 export function registerErrorToastAction(resolve: (message: unknown) => ErrorToastAction | null): void {
-  if (!errorActions.includes(resolve)) errorActions.push(resolve);
+  errorActions.add(resolve);
 }
 
 /** A failure toast's options with a registered button added; a toast that brings its own action is left as it is. */
 export function withErrorAction(message: unknown, given?: unknown): unknown {
-  if (typeof given === "object" && given !== null && (given as { action?: unknown }).action) return given;
+  const g = given as { action?: unknown } | null | undefined;
+  if (g?.action) return given;
   for (const resolve of errorActions) {
     const action = resolve(message);
-    if (action) return { ...(typeof given === "object" && given !== null ? given : {}), action };
+    if (action) return { ...g, action };
   }
   return given;
 }

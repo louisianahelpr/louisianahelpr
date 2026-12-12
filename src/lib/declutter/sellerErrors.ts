@@ -5,7 +5,9 @@
  */
 import { declutterErrorMessage } from "./errors";
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+// The three dsl.err words live in enDeclSellTabs (already on the Buying/Selling first screen); enDeclSell is the whole
+// sell flow's table and kept the Buying tab 14 KB heavier (critical-path budget, 12-12).
+import "@/lib/i18n/enDeclSellTabs";
 
 const SELLER_CODES: Record<string, string> = {
   item_not_available: "dsl.err.itemNotAvailable",

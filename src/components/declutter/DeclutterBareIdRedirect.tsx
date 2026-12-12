@@ -16,3 +16,4 @@ export function DeclutterBareIdRedirect() {
   if (LISTING_ID_RE.test(id)) return <Navigate to={`/declutter/item/${id}${search}${hash}`} replace />;
   return <Suspense fallback={null}><NotFound /></Suspense>;
 }
+export default DeclutterBareIdRedirect;

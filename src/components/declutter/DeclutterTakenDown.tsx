@@ -17,7 +17,7 @@ import { SectionHeading } from "./DeclutterTabParts";
 import { EndedSaleRows } from "./DeclutterEndedSales";
 import { ReopenListingButton } from "./DeclutterReopenListing";
 import "@/lib/i18n/enDeclutter";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 import { t } from "@/lib/i18n/language";
 
 const WHY_ON_PAGE: ReadonlySet<DeclutterItem["status"]> = new Set(["removed", "rejected"]);

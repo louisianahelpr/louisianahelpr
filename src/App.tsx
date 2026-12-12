@@ -152,7 +152,7 @@ const ShopDashboardPage = lazyWithPreload(() => import("./pages/shops/ShopDashbo
 const Legal = lazyWithPreload(() => import("./pages/info/Legal"));
 const NotFound = lazyWithPreload(() => import("./pages/info/NotFound"));
 // FTUD-286: its own small chunk, off the first paint.
-const DeclutterBareIdRedirect = lazyWithPreload(() => import("./components/declutter/DeclutterBareIdRedirect").then((m) => ({ default: m.DeclutterBareIdRedirect })));
+const DeclutterBareIdRedirect = lazyWithPreload(() => import("./components/declutter/DeclutterBareIdRedirect"));
 const JobDetail = lazyWithPreload(() => import("./pages/jobs/JobDetail"));
 const JobsSettings = lazyWithPreload(() => import("./pages/jobs/JobsSettings"));
 const DashboardGuest = lazyWithPreload(() => import("./pages/home/DashboardGuest"));

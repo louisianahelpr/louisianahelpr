@@ -99,7 +99,7 @@ export function DonatePicker({
                 <span className="block [overflow-wrap:anywhere]">
                   {t(p.miles === 1 ? "dsl.don.aboutMile" : "dsl.don.aboutMiles", { address: p.address, n: p.miles })}
                 </span>
-                {p.takes && <span className="block [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
+                {p.takes && <span className="block whitespace-pre-line [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
                 <span className="block">{t("dsl.don.receipt")}</span>
               </>
             ),

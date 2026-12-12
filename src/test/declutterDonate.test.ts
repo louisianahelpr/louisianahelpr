@@ -105,6 +105,6 @@ describe("Q2428 donate what doesn't sell: the client", () => {
   it("Post a Job applies the donation prefill on ?donate=1", () => {
     const s = read("src/pages/post-job/useHaulAwayPrefill.ts");
     expect(s).toContain('const donate = searchParams.get("donate") === "1";');
-    expect(s).toContain("if (picked) p = d.buildDonationPrefill(rows, picked) ?? p;");
+    expect(s).toContain("if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p;");
   });
 });

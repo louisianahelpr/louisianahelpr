@@ -1,6 +1,8 @@
 /**
  * Declutter first-time-user audit 12-11, lane M5 (donate, haul-away and sell-it-for-me job text):
- * FTUD-99, 101, 103, 104, 105, 106, 108, 109, 153. Each case fails on the code before this lane.
+ * FTUD-99, 101, 102, 103, 104, 105, 106, 107, 108, 109, 153. Each case fails on the code before this lane.
+ * FTUD-102's data rewrite is proven in src/test/pglite/ftud102DonationTakesClean.pglite.mjs (3x replay, MUTANT=nomigration red).
+ * FTUD-108's fold is in src/components/declutter/sellItForMe.test.tsx.
  *
  * @mutate src/lib/declutter/sellForMe.ts | export function buildSellForMePrefill(lang: JobLang = "en"): SellForMePrefill { | export function buildSellForMePrefill(_lang: JobLang = "en", lang: JobLang = "en"): SellForMePrefill {
  * @mutate src/lib/declutter/jobBlanks.ts |   return v === b.placeholder \|\| v === b.es.placeholder ? "" : v; |   return v === b.placeholder ? "" : v;
@@ -11,6 +13,8 @@
  * @mutate src/lib/declutter/haulAway.ts |       w.refused, |
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       {haulOn && searching && <DonationReceipts />} |
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |           {isSellForMeJob(job.category) && <SellForMeListingsWaiting job={job} />} |
+ * @mutate src/components/declutter/DeclutterDonate.tsx | block whitespace-pre-line [overflow-wrap:anywhere] | block [overflow-wrap:anywhere]
+ * @mutate src/lib/declutter/sellForMe.ts |     photo: "Agregue las fotos a cada anuncio en la app.", |     photo: "Envíe las fotos por el chat.",
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       let p = d.buildHaulAwayPrefill(rows, lang); |       let p = d.buildHaulAwayPrefill(rows);
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -228,5 +232,30 @@ describe("FTUD-109: the local-business choice says their terms differ", () => {
   it("in both languages", () => {
     expect(enSellForm["gh.businessMoney"]).toMatch(/own terms \(often a share of the sale\)/);
     expect(esSellForm["gh.businessMoney" as keyof typeof esSellForm]).toMatch(/una parte de la venta/);
+  });
+});
+
+describe("FTUD-102: the charity's Takes text keeps only what they accept, hours on their own line", () => {
+  it("the cleanup migration drops phone numbers and pickup offers, and the picker shows the hours line as a line", () => {
+    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261211235130_ftud_102_donation_partner_takes_clean.sql"), "utf8");
+    const news = [...mig.matchAll(/'::uuid,\s*'(?:[^']|'')*',\s*E?'((?:[^']|'')*)'\)/g)].map((m) => m[1]);
+    expect(news.length).toBeGreaterThan(10);
+    for (const t of news) {
+      expect(t).not.toMatch(/\(\d{3}\)|\bcall\b|pickup|pick up|trailer/i);
+      expect(t.length).toBeLessThanOrEqual(300);
+    }
+    expect(news.filter((t) => t.includes("\\nHours: ")).length).toBe(6);
+    expect(src("src/components/declutter/DeclutterDonate.tsx")).toContain("block whitespace-pre-line [overflow-wrap:anywhere]");
+  });
+});
+
+describe("FTUD-107: the Sell it for me job says photos go into the listings in the app, not the chat", () => {
+  it("in both languages", () => {
+    for (const lang of ["en", "es"] as const) {
+      const d = buildSellForMePrefill(lang).description;
+      expect(d).not.toMatch(/chat/i);
+    }
+    expect(buildSellForMePrefill("en").description).toContain("Add the photos to each listing in the app.");
+    expect(buildSellForMePrefill("es").description).toContain("Agregue las fotos a cada anuncio en la app.");
   });
 });

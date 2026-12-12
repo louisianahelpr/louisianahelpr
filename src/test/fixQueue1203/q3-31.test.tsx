@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   const showWords = !free && !isSeller; |   const showWords = false;
  * @mutate src/components/declutter/SellingSettingsRows.tsx |   if (price < SMALL_PRICE_CENTS) { |   if (false) {
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | <SheetHero title={t("sf.hl.sheetTitle")} /> | <SheetHero title="How a Helpr helps you list" />
- * @mutate src/components/declutter/HelprListExplainSheet.tsx | const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS | const rows = [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_KEYS
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | return [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS | return [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_KEYS
  * @mutate src/components/declutter/SellItForMe.tsx | <SheetHero title={t("sf.hl.title")} /> | <SheetHero title={t("sf.sifm.title")} />
  * @mutate src/components/declutter/SellItForMe.tsx | {t("sf.hl.title")}</span> | {t("sf.sifm.title")}</span>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("sf.hl.title")} | <MoreText title="Have a Helpr list it"

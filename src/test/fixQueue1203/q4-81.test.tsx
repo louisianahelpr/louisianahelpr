@@ -221,7 +221,7 @@ describe("Q4-81 Haul it away", () => {
     const group = await screen.findByRole("radiogroup", { name: "Pick where it goes" });
     expect(within(group).getAllByRole("radio")).toHaveLength(2);
     expect(within(group).getByRole("radio", { name: /Helpr's choice/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("You get a receipt here")).toBeTruthy();
+    expect(screen.getByText("You get a receipt on your Selling tab")).toBeTruthy();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Post a haul-away job" }).getAttribute("href")).toBe("/post-job?haulAway=i1");
 

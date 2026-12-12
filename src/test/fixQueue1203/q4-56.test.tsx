@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
  * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
  * @mutate src/lib/declutter/api.ts | readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling."); | readonly userMessage = "Already posted. It's under Selling.";
- * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line) }))]; | ...HELPR_LIST_ROWS];
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))]; | ...HELPR_LIST_ROWS];
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | {t("sf.hl.notNow")} | Not now
  * @mutate src/components/postjob/SellForMeBlanks.tsx | {t("sf.bl.missing")} | Answer this to continue.
  * @mutate src/components/postjob/SellForMeBlanks.tsx | placeholder={t("sf.bl.howMany")} | placeholder="About how many?"

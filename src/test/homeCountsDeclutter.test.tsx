@@ -64,7 +64,7 @@ describe("Home counts Declutter (A3-81)", () => {
   it("the audit's buyer: a cart checkout due in 20.5 h is a to-do (one per seller), with its deadline", () => {
     const todos = deriveNeedsYouTodos({ ...none, declutterCart: [line({}), line({ line_id: "l2", item_title: "Lamp" })] }, NOW);
     expect(todos).toHaveLength(1);
-    expect(todos[0]).toMatchObject({ section: "declutter", title: "Check out 2 items", action: "Check out", to: "/declutter?tab=buying" });
+    expect(todos[0]).toMatchObject({ section: "declutter", title: "Check out 2 items", action: "Check out", to: "/declutter?tab=buying&checkout=s1" }); // FTUD-359: opens this checkout
     expect(todos[0].meta).toMatch(/^Buying · by Mon /);
   });
 

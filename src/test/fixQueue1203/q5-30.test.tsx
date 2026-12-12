@@ -113,7 +113,7 @@ describe("Q5-30", () => {
   });
 
   it("DEC-377: the settings entry names only sections that exist, and the index has a Meetup times chip", () => {
-    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup places, meet spots, meetup times, listing defaults, delivery, bundle discount, notifications");
+    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup addresses, safe meeting spots, meetup times, listing defaults (delivery, bundle discount) and notifications"); // FTUD-342: the page's own section names
     const page = readFileSync("src/pages/declutter/DeclutterSettingsPage.tsx", "utf8");
     expect(page).toContain('"Meetup times": "dsl.mt.title"');
     expect(page).toContain('name !== "Meetup times" || meetupOffered');

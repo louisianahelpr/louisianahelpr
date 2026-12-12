@@ -61,14 +61,8 @@ import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import { withTabHints } from "./declutterTabRow";
 import { DeclutterMemberIntro } from "./DeclutterMemberIntro";
-import {
-  OLD_DECLUTTER_VIEWS,
-  oldDeclutterView,
-  tabFromOldTabLink,
-  type DeclutterTab,
-  type DeclutterTodo,
-  type OldDeclutterView,
-} from "@/lib/declutter/tabs";
+import { OLD_DECLUTTER_VIEWS, oldDeclutterView, tabFromOldTabLink, type DeclutterTab, type DeclutterTodo, type OldDeclutterView } from "@/lib/declutter/tabs";
+import { OldOffersLinkHint } from "./OldOffersLinkHint";
 import { HaulAwayCard, HaulAwayItemActions, HaulAwayItemLine, HaulAwayTooSoonTip } from "./DeclutterHaulAway";
 import { DonationReceipts } from "./DeclutterDonate";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
@@ -387,7 +381,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
         <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
-        <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>}
+        <TabletSellRow userId={userId} />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>}
       </>}
       <Suspense fallback={<DeclutterTabBones />}><SellingDash
         todo={todo}
@@ -586,7 +580,7 @@ function DeclutterMemberHome() {
       {/* Q2562 (lead 11-02): pt-3 = Browse's first line, 12px into its 44px Miles-from row; guard declutterTabs.test.tsx. */}
       <div data-declutter-tab-body="" className="flex flex-1 flex-col gap-4 pt-3">
       <StrikeCount userId={user.id} full={view === "selling"} pausedOnly={view !== "selling" && view !== "buying"} />
-      {(view === "buying" || view === "selling") && <OrdersUpdating />}
+      {(view === "buying" || view === "selling") && <><OrdersUpdating /><OldOffersLinkHint side={view} /></>}
       <Suspense fallback={<TabSkeleton />}>
       {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></>
           : view === "selling" ? <SellingView userId={user.id} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} />

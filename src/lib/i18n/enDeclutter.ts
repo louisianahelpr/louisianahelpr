@@ -202,7 +202,7 @@ export const enDeclutter = {
   "decl.hv.deliver": "Deliver for pay",
   "decl.hv.deliverSub": "Carry Declutter items for buyers near you",
   "decl.hv.settings": "Declutter settings",
-  "decl.hv.settingsSub": "Pickup places, meet spots, meetup times, listing defaults, delivery, bundle discount, notifications",
+  "decl.hv.settingsSub": "Pickup addresses, safe meeting spots, meetup times, listing defaults (delivery, bundle discount) and notifications",
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",
@@ -353,7 +353,7 @@ export const enDeclutter = {
   "decl.cap.buying": "What you're buying",
   "decl.cap.selling": "Your listings and offers",
   "decl.cap.deliver": "Earn money delivering neighbors' items",
-  "decl.cap.wanted": "Ask for something you need",
+  "decl.cap.wanted": "What neighbors want, and where you post what you need", // FTUD-356: the tab hint's words
   "decl.cap.free": "Free stuff near you",
   "decl.mine.deliver": "Deliver for pay",
   "decl.mine.free": "Free near you",
@@ -371,6 +371,11 @@ export const enDeclutter = {
   // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
   "decl.buy.offerOnHold": "Your {amount} offer is on hold. If they don't check out in time, it opens again.",
   "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
+  // FTUD-360: under the tab an old ?view=offers link opened, the other side's offers are one tap away.
+  "decl.oldOffers.onBuying": "Looking for offers you made on someone's item?",
+  "decl.oldOffers.goBuying": "See them in Buying",
+  "decl.oldOffers.onSelling": "Looking for offers on your own items?",
+  "decl.oldOffers.goSelling": "See them in Selling",
 } as const;
 
 addEnglish(enDeclutter);

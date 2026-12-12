@@ -22,6 +22,7 @@ import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { PLACE_CARD_EDGE } from "./SellPorchPlaces";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclSell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -87,9 +88,11 @@ function SpotForm({ initial, onDone }: { initial: Draft; onDone: () => void }) {
 
 function SpotRow({ spot }: { spot: MyMeetupSpot }) {
   const qc = useQueryClient();
+  // FTUD-339: one tap on the bin removed the spot with no way back. It asks first, as a pickup address does.
+  const [asking, setAsking] = useState(false);
   const remove = useMutation({
     mutationFn: () => removeMyMeetupSpot(spot.id),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: MY_MEETUP_SPOTS_KEY }),
+    onSuccess: () => { setAsking(false); void qc.invalidateQueries({ queryKey: MY_MEETUP_SPOTS_KEY }); },
     onError: (err) => toast.error(meetupErrorMessage(err)),
   });
   return (
@@ -99,10 +102,15 @@ function SpotRow({ spot }: { spot: MyMeetupSpot }) {
         <p className="text-ds-13 text-muted-foreground">{spot.address}</p>
         {spot.windows && spot.windows.length > 0 && <p className="text-ds-13 text-muted-foreground">{placeHoursLine(spot.windows, [])}</p>}
       </div>
-      <Button type="button" variant="ghost" size="iconCompact" aria-label={t("lp.pp.remove", { name: spot.name })} disabled={remove.isPending} onClick={() => remove.mutate()}
+      <Button type="button" variant="ghost" size="iconCompact" aria-label={t("lp.pp.remove", { name: spot.name })} disabled={remove.isPending} onClick={() => setAsking(true)}
         className="text-muted-foreground">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </Button>
+      <ConfirmSheet open={asking} onClose={() => setAsking(false)} title={t("lp.ms.removeQ", { name: spot.name })}
+        confirmLabel={remove.isPending ? t("lp.pp.removing") : t("lp.ms.removeBtn")} cancelLabel={t("lp.pp.keep")} pending={remove.isPending}
+        onConfirm={() => remove.mutate()}>
+        {t("lp.ms.removeBody")}
+      </ConfirmSheet>
     </li>
   );
 }

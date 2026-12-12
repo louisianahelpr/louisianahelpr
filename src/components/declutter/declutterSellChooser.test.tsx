@@ -256,7 +256,8 @@ describe("every Sell button opens one item; the chooser is one tap away (ease ba
     for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseWanted.tsx", "src/components/sections/sectionsConfig.ts"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_START_PATH/);
     }
-    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
+    // FTUD-357: TabletSellRow is Sell an item only; "More ways to sell" (SellChooserEntry) is the one way to the chooser.
+    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_CHOOSER_PATH/);
     }
   });

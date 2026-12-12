@@ -20,7 +20,8 @@
  * @mutate src/components/declutter/declutterTabRow.tsx |   deliver: "decl.tabHint.deliver",\n |
  * @mutate src/components/declutter/DeclutterHomeView.tsx | top={<><DeclutterMemberIntro /><StrikeCount | top={<><StrikeCount
  * @mutate src/components/declutter/DeclutterMemberIntro.tsx | seenCount() < MEMBER_INTRO_SHOWS | true
- * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show) safeStorage.setItem( |     if (false) safeStorage.setItem(
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show && firstThisSession()) safeStorage.setItem( |     if (false) safeStorage.setItem(
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show && firstThisSession()) safeStorage.setItem( |     if (show) safeStorage.setItem(
  * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <HelprComing v={v} side={side} />\n |
  * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
@@ -115,7 +116,7 @@ import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { SectionTabs } from "@/components/sections/SectionTabs";
 import { withTabHints } from "@/components/declutter/declutterTabRow";
-import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY } from "@/components/declutter/DeclutterMemberIntro";
+import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY, MEMBER_INTRO_SESSION_KEY } from "@/components/declutter/DeclutterMemberIntro";
 import { t as tEn, setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
@@ -365,7 +366,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const tab = (v: string) => document.querySelector(`[data-section-tab="${v}"]`) as HTMLElement;
     const lines = {
       deliver: "Drop off items for neighbors and get paid.",
-      wanted: "Things neighbors are looking for.",
+      wanted: "What neighbors want, and where you post what you need.", // FTUD-356
       free: "Things people are giving away. Ask and pick them up.",
     };
     for (const [v, line] of Object.entries(lines)) {
@@ -421,6 +422,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(line).toMatch(/^Used things for sale from people near you in Louisiana\./);
     expect(line).not.toMatch(/—|!/);
     for (let visit = 1; visit <= 3; visit++) {
+      sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY); // FTUD-355: each visit is its own app session
       const v = show(<DeclutterMemberIntro />);
       const p = document.querySelector("[data-declutter-member-intro]");
       expect(p?.textContent, `visit ${visit}`).toBe(`${line} How it works`);
@@ -430,6 +432,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
       expect(p?.querySelector("a")?.getAttribute("href")).toBe("/help#faq-declutter");
       v.unmount();
     }
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
     show(<DeclutterMemberIntro />);
     expect(document.querySelector("[data-declutter-member-intro]")).toBeNull();
     // It is member Browse's top, above the strike count; the guest has GuestIntro's line (first launch 12-03).
@@ -438,6 +441,19 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(esDeclutter["decl.memberIntro"]).toBeTruthy();
     expect(esDeclutter["decl.memberIntroHow"]).toBe("Cómo funciona");
     localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+  });
+
+  it("FTUD-355: going back to Browse again and again in one sitting counts as one showing, not three", () => {
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
+    for (let visit = 1; visit <= 4; visit++) {
+      const v = show(<DeclutterMemberIntro />);
+      expect(document.querySelector("[data-declutter-member-intro]"), `Browse visit ${visit} in one session`).not.toBeNull();
+      v.unmount();
+    }
+    expect(localStorage.getItem(MEMBER_INTRO_SEEN_KEY)).toBe("1");
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
   });
 
   // FTU-1761, measured on prod (read-only, 12-09): free ask 5e3ad8be was picked while the asker had a card checkout

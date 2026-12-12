@@ -233,7 +233,7 @@ describe("Declutter settings", () => {
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" } | { "Pickup places": "[data-porch-places-card]" }
   it("Q2574: the seller setup is headed Selling and points a buyer to the notifications", async () => {
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const selling = screen.getByRole("region", { name: "Selling" });
     expect(within(selling).getByRole("heading", { level: 2, name: "Selling" })).toBeInTheDocument();
     expect(screen.queryByText("Notifications for buying and selling are at the end.")).toBeNull();
@@ -290,7 +290,7 @@ describe("Declutter settings", () => {
 
   it("pickup places have their own card, first on the page so a seller finds them", async () => {
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const card = screen.getByRole("region", { name: "Your pickup addresses" });
     expect(card.previousElementSibling).toBeNull();
     // B110: the seller's own meet spots come next, then the listing defaults.
@@ -308,11 +308,11 @@ describe("Declutter settings", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup address to set other days or hours.");
+    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing).");
     first.unmount();
     lastSetup.value = null;
     const second = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup address to set other days or hours."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM."));
     second.unmount();
     state.windows = [];
     const third = open();

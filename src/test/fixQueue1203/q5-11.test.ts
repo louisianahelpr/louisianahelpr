@@ -85,8 +85,8 @@ describe("Q5-11", () => {
     expect(enDeclutter["decl.card.trades"]).toBe("Open to trades");
     expect(enGuest["g.trades"]).toBe("Log in and list an item to offer a trade.");
     expect(enDeclutter["decl.share.postPaid"]).not.toContain("Message me");
-    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup places, meet spots, meetup times, listing defaults, delivery, bundle discount, notifications");
+    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup addresses, safe meeting spots, meetup times, listing defaults (delivery, bundle discount) and notifications"); // FTUD-342: the page's own section names
     expect(esDeclutter["decl.hv.settingsSub"]).not.toContain("horarios de recogida");
-    expect(esDeclutter["decl.hv.settingsSub"]).toContain("puntos de encuentro");
+    expect(esDeclutter["decl.hv.settingsSub"]).toContain("lugares de encuentro seguros"); // FTUD-342: as lp.ms.title
   });
 });

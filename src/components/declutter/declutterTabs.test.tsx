@@ -887,13 +887,24 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   // Audit posting 1030 #11: on a phone the Selling tab had no way to sell.
   // @mutate src/components/declutter/TabletSellRow.tsx | <Link to={SELL_ONE_PATH}>{t("decl.hv.sellOne")}</Link> | <span>{t("decl.hv.sellOne")}</span>
-  it("Selling offers Sell an item straight to the photo screen, and one line to the other ways", async () => {
+  // FTUD-357: one set of actions on a tablet. The chooser is reached only by "More ways to sell".
+  it("Selling offers Sell an item straight to the photo screen; the other ways are the one More ways to sell row", async () => {
     state.mine = [ITEM];
     at("/declutter?tab=selling");
     await screen.findByRole("heading", { name: /^Your listings/ });
-    const row = document.querySelector("[data-selling-sell]")!;
-    expect(within(row as HTMLElement).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
-    expect(within(row as HTMLElement).getByRole("link", { name: "Free, several at once, or moving?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
+    const row = await waitFor(() => { const r = document.querySelector("[data-selling-sell]"); expect(r).not.toBeNull(); return r as HTMLElement; });
+    expect(within(row).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
+    expect(within(row).getAllByRole("link")).toHaveLength(1);
+    expect(document.querySelectorAll('a[href="/declutter/sell?mode=choose"]')).toHaveLength(1);
+  });
+
+  // FTUD-357: with nothing listed, the empty card carries Sell an item, so the tablet row does not repeat it.
+  // @mutate src/components/declutter/TabletSellRow.tsx |   if (!mine.data \|\| !mine.data.some((i) => isListingsRow(i))) return null; |   if (!mine.data) return null;
+  it("a seller with nothing listed sees Sell an item once, on the empty card", async () => {
+    state.mine = [];
+    at("/declutter?tab=selling");
+    await waitFor(() => expect(document.querySelector("[data-seller-empty]")).not.toBeNull());
+    expect(document.querySelector("[data-selling-sell]")).toBeNull();
   });
 
   // LEAD-SELLING-NO-SELL-BTN-PHONE (owner 2026-10-31): on a phone the + covers it, so the row is off below sm (640px)
@@ -950,6 +961,29 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     at("/declutter?view=offers");
     expect(await screen.findByRole("region", { name: "Your offers" })).toBeInTheDocument();
     await vi.waitFor(() => expect(where).toBe("/declutter?tab=buying"));
+  });
+
+  // FTUD-360: an old ?view=offers link opens one side; a line under it points to the other side's offers.
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | <><OrdersUpdating /><OldOffersLinkHint side={view} /></> | <OrdersUpdating />
+  it("old link ?view=offers says where the other side's offers are, with one tap there, and only on that visit", async () => {
+    state.offers = [OFFER];
+    const first = at("/declutter?view=offers");
+    await screen.findByRole("region", { name: "Offers on your items" });
+    expect(screen.getByText("Looking for offers you made on someone's item?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "See them in Buying" }));
+    await vi.waitFor(() => expect(where).toBe("/declutter?tab=buying"));
+    expect(tab(/^Buying/)).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Looking for offers you made on someone's item?")).toBeNull();
+    expect(screen.queryByText("Looking for offers on your own items?")).toBeNull();
+    first.unmount();
+    state.offers = [{ ...OFFER, my_side: "buyer", awaiting: "buyer" }];
+    const second = at("/declutter?view=offers");
+    await screen.findByRole("region", { name: "Your offers" });
+    expect(screen.getByRole("button", { name: "See them in Selling" })).toBeInTheDocument();
+    second.unmount();
+    at("/declutter?tab=selling");
+    await screen.findByRole("heading", { name: /^Your listings/ });
+    expect(document.querySelector("[data-old-offers-hint]")).toBeNull();
   });
 
   // D2 (Cowork audit 2026-10-20): the Buying "Offers" box read 0 above a listed

@@ -189,7 +189,9 @@ describe("Q5-141 Declutter", () => {
     expect(nav).toContain('{t("dset.jumpTo")}');
     expect(nav).toContain('variant="link"');
     expect(nav).not.toContain("border border-border bg-card");
-    expect(nav).toContain("overflow-x-auto");
+    // FTUD-340: the row wraps (it ran off a phone's edge with no hint), so it never scrolls sideways.
+    expect(nav).toContain("flex flex-wrap");
+    expect(nav).not.toContain("overflow-x-auto");
     expect(en["dset.jumpTo"]).toBe("Jump to:");
     expect(en["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
     expect(s).toContain('<span className="block text-ds-15 font-semibold">{t("dset.notifRow")}</span>');

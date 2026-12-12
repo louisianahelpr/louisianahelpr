@@ -116,6 +116,8 @@ export const enListingParts = {
   "lp.pp.usualFail": "We couldn't load your usual pickup times.",
   "lp.pp.loadingTimes": "Loading your times…",
   "lp.pp.add": "Add a pickup address",
+  // FTUD-343: the empty settings card's one button.
+  "lp.pp.addYours": "Add your pickup address",
   "lp.pd.loadFail": "We couldn't load your porch days.",
   "lp.pd.pickupFail": "We couldn't load your pickup days.",
   "lp.pd.yourDays": "Your pickup days: {days}.",
@@ -541,6 +543,10 @@ export const enListingParts = {
   "lp.ms.policeWhy": "Many police stations have a camera-watched spot set up for meeting online buyers.",
   "lp.ms.addSpot": "Add {name}",
   "lp.ms.addShort": "Add",
+  // FTUD-339: removing a safe meeting spot asks first.
+  "lp.ms.removeQ": "Remove {name}?",
+  "lp.ms.removeBtn": "Remove spot",
+  "lp.ms.removeBody": "Buyers won't see it as a meeting spot anymore.",
   "lp.b.titleNone": "{step}. List your items",
   "lp.rs.headUp": "Your listings are up",
   "lp.afNowTitle": "Make \"{title}\" free tonight?",

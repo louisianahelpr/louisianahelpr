@@ -15,7 +15,7 @@
  * notices that can go to either side (a strike, a counteroffer, a declined counter) follow the side the function
  * knows. Shown RED with 20261028223036 removed (3 of 4 tests). Backend proof: src/test/pglite/declutterNoticeLinksTabs.pglite.mjs.
  */
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | v_item.o_title) END,\n    '/declutter?tab=selling', v_uid); | v_item.o_title) END,\n    '/declutter?view=offers', v_uid);
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | v_item.o_title) END,\n    '/declutter?tab=selling', v_uid); | v_item.o_title) END,\n    '/declutter?view=offers', v_uid);
 // @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | format('The seller paused "%s", so your offer is closed. Nothing was charged.', v_item.title),\n      '/declutter?tab=buying', v_uid); | format('The seller paused "%s", so your offer is closed. Nothing was charged.', v_item.title),\n      '/declutter?tab=selling', v_uid);
 // @mutate supabase/migrations/20261028223036_declutter_notice_links_open_the_right_tab.sql | '/declutter?tab=' \|\| CASE WHEN p_side = 'seller' THEN 'selling' ELSE 'buying' END | '/declutter?view=offers'
 // @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | you''re paid about 48 hours after the drop-off.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=selling' | you''re paid about 48 hours after the drop-off.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart'

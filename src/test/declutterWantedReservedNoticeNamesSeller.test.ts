@@ -8,9 +8,9 @@
  * Reads the EFFECTIVE definition. Backend proof: src/test/pglite/declutterWantedReservedNoticeNamesSeller.pglite.mjs
  * (3x; 1 FAIL without the migration; 3 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

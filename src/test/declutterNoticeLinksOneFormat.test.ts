@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261017060455_declutter_seller_out_pays_fee.sql |     '/declutter?view=sales', o.buyer_id); |     '/declutter?view=cart', o.buyer_id);
  * @mutate supabase/migrations/20261017060455_declutter_seller_out_pays_fee.sql |     '/declutter?view=sales', o.buyer_id); |     '/declutter?view=offers', o.buyer_id);
  * @mutate src/components/declutter/DeclutterHomeView.tsx | asked === "deliver" ? "deliver" | asked === "deliverx" ? "deliver"
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?view=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'cart' END, v_uid);
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | -- CHANGED (LEAD-TAKENBACK-LINK): the tab address, not the old ?view= one.\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); | -- CHANGED (LEAD-TAKENBACK-LINK): the tab address, not the old ?view= one.\n    '/declutter?view=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'cart' END, v_uid);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

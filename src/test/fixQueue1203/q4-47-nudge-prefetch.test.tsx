@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |   if (!dropStates) return []; |   if (!dropStates) dropStates = new Map();
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |     else toast(t(item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone")); |
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx | item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone" | "dt5.nudge.gone"
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |           AND public.declutter_price_nudge_cents(i.current_price_cents, p.floor_price_cents) IS NOT NULL),\n      -- CHANGED 20261209190000 (DEC-354): which | ),\n      -- CHANGED 20261209190000 (DEC-354): which
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |           AND public.declutter_price_nudge_cents(i.current_price_cents, p.floor_price_cents) IS NOT NULL),\n      -- CHANGED 20261209190000 (DEC-354): which | ),\n      -- CHANGED 20261209190000 (DEC-354): which
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | so it is never told to drop it.\n       AND NOT EXISTS (SELECT 1 FROM public.declutter_shop_sale_items x WHERE x.item_id = i.id AND x.restored_at IS NULL) | so it is never told to drop it.
  * @mutate src/boot/declutterMinePrefetch.ts |   if (new URLSearchParams(search).get("tab") === "selling") { |   if (false) {
  * @mutate src/lib/declutter/sellerTools.ts |   if (prefetched) return prefetched.value as SellingHome; |

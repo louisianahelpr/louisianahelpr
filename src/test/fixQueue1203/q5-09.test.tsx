@@ -14,6 +14,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { newestFunction } from "@/test/helpers/parityReaders";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -126,11 +127,12 @@ describe("Q5-09 Manage listing and the seller panel", () => {
     } finally { drop.ways = ["porch"]; }
   });
 
-  it("DEC-368: the new migration floors both sale cuts to whole dollars and keeps the lowest price", () => {
-    const sql = readFileSync("supabase/migrations/20261211200300_q5_09_dec368_whole_dollar_sale_prices.sql", "utf8");
-    expect(sql.match(/floor\(r\.current_price_cents \* \(100 - (p_percent_off|v_sale\.percent_off)\) \/ 10000\.0\) \* 100/g)?.length).toBe(2);
-    expect(sql).not.toMatch(/round\(r\.current_price_cents/);
-    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.declutter_bulk_discount");
-    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.declutter_shop_sale_apply");
+  it("DEC-368: both sale cuts floor to whole dollars and keep the lowest price (each function's NEWEST definition)", () => {
+    // declutter_shop_sale_apply was restated by FTUD H3 (20261212030000); read what the database runs.
+    for (const fn of ["declutter_bulk_discount", "declutter_shop_sale_apply"]) {
+      const body = newestFunction(fn).body;
+      expect(body.match(/floor\(r\.current_price_cents \* \(100 - (p_percent_off|v_sale\.percent_off)\) \/ 10000\.0\) \* 100/g)?.length, fn).toBe(1);
+      expect(body, fn).not.toMatch(/round\(r\.current_price_cents/);
+    }
   });
 });

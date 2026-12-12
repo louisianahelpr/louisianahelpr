@@ -4,8 +4,8 @@
  * src/test/pglite/declutterFreeRequests.pglite.mjs (migration applied 3x; red with NEW_MIGRATION=skip).
  *
  * @mutate supabase/migrations/20261030064021_declutter_free_requests.sql |   RETURN public.declutter_request_free(p_item_id); |   RETURN public.declutter_take_item(p_item_id, auth.uid(), 0, 'buy', NULL);
- * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   SELECT (SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')\n       + (SELECT | SELECT (SELECT 0)\n       + (SELECT
- * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |  WHERE p.user_id = v_uid AND p.free_blocked_until > now(); |  WHERE false;
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   SELECT (SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')\n       + (SELECT | SELECT (SELECT 0)\n       + (SELECT
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |  WHERE p.user_id = v_uid AND p.free_blocked_until > now(); |  WHERE false;
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF (NEW.status <> 'live' OR NEW.current_price_cents <> 0)\n |   IF (NEW.status <> 'live')\n
  * @mutate src/components/declutter/DeclutterHomeView.tsx | data-free-request-count="">{t("decl.sl.requests", { n: asks })} | data-free-request-count="">View
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <MyFreeAsks />\n | \n

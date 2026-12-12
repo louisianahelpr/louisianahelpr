@@ -99,7 +99,8 @@ describe("Q5-16 Declutter problems card", () => {
 
 const DEFS = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
 const flat = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
-const MIG = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"), "utf8");
+/** The migration of declutter_mark_order_paid's NEWEST definition (DEC-148 is cited there). */
+const MIG = readFileSync(resolve(__dirname, "../../../supabase/migrations", (DEFS.get("declutter_mark_order_paid")?.file ?? "missing.sql").split("/").pop()!), "utf8");
 
 describe("Q5-16 SQL", () => {
   const ADMIN_ALERT_FUNCTIONS = [

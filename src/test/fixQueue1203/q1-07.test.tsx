@@ -17,7 +17,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |                 picked.value === "cant_finish" ? t("ddv.strikeLadder") : null, |                 null,
- * @mutate supabase/migrations/20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
  * @mutate supabase/migrations/20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql |            WHERE v.user_id = v_uid\n |            WHERE true\n
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (next === 2) return t("ddv.strikeNext2"); |
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (n === 1) return t("ddv.strikes1"); |

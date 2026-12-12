@@ -5,8 +5,8 @@
  * NEW_MIGRATION=skip 6 FAIL).
  *
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";

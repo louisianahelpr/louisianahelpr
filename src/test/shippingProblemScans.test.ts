@@ -6,9 +6,9 @@
  * Behaviour proven in PGlite: src/test/pglite/shippingProblemScans.pglite.mjs (64/64; NEW_MIGRATION=skip 10 FAIL;
  * 5 planted defects RED).
  *
- * @mutate supabase/migrations/20261103204805_shipping_problem_scans_open_a_problem.sql | NOT IN ('return_to_sender', 'failure') | NOT IN ('return_to_sender')
- * @mutate supabase/migrations/20261103204805_shipping_problem_scans_open_a_problem.sql | IF o.status <> 'paid' OR | IF
- * @mutate supabase/migrations/20261103204805_shipping_problem_scans_open_a_problem.sql | ON CONFLICT (order_id) WHERE status = 'open' DO NOTHING | ON CONFLICT DO NOTHING
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | NOT IN ('return_to_sender', 'failure') | NOT IN ('return_to_sender')
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | o := public.declutter_lock_order(NEW.declutter_order_id);\n  IF o.status <> 'paid' OR | o := public.declutter_lock_order(NEW.declutter_order_id);\n  IF
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | ON CONFLICT (order_id) WHERE status = 'open' DO NOTHING | ON CONFLICT DO NOTHING
  * @mutate supabase/migrations/20261103204805_shipping_problem_scans_open_a_problem.sql | AFTER UPDATE OF tracking_status ON public.shipments\n  FOR EACH ROW EXECUTE FUNCTION public.declutter_ship_problem_scan() | AFTER UPDATE OF accepted_at ON public.shipments\n  FOR EACH ROW EXECUTE FUNCTION public.declutter_ship_problem_scan()
  */
 import { readFileSync, readdirSync } from "node:fs";

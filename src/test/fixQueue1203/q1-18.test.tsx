@@ -12,9 +12,9 @@
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken; |   const feeLine = false;
  * @mutate src/components/declutter/deliveryEndLine.ts |     if (t.payout_status === "failed") return tl("ddv.q118.endReturnedFailed"); |     if (t.payout_status === "failed") return confirmedPayLine(t.payout_status);
  * @mutate src/components/declutter/deliveryEndLine.ts |     case "buyer_collected":\n      return tl("ddv.q118.endBuyerCollected"); |     case "buyer_collected":\n      return tl("ddv.q118.endDamaged");
- * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |   IF t.handed_over_to IS NOT DISTINCT FROM v_uid THEN\n    IF p_lat | IF false THEN\n    IF p_lat
- * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |         PERFORM public.declutter_notify_strict(t.helpr_id, 'declutter_pickups', 'Pickup coming up', |         PERFORM public.declutter_notify(t.helpr_id, 'declutter_pickups', 'Pickup coming up',
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         PERFORM public.declutter_notify_strict(t.helpr_id, 'declutter_pickups', 'Pickup coming up', |         PERFORM public.declutter_notify(t.helpr_id, 'declutter_pickups', 'Pickup coming up',
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |               WHEN t.status = 'failed' AND t.close_note = 'The buyer collected it from the Helpr' THEN 'buyer_collected' |               WHEN t.status = 'failed' AND t.close_note = 'The buyer collected it from the Helpr' THEN 'damaged'
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

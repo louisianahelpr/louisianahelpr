@@ -6,8 +6,8 @@
  * Behaviour (real Postgres): src/test/pglite/declutterTradesPrompt.pglite.mjs (own rows only, anon and NULL caller
  * refused, open offers untouched). This guard pins the newest SQL definition and the client.
  *
- * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql |      WHERE i.seller_id = v_uid |      WHERE true
- * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql |     SET accepts_trades = d.accepts_trades OR p_turn_on, |     SET accepts_trades = p_turn_on,
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql | SET accepts_trades = true, updated_at = now()\n     WHERE i.seller_id = v_uid | SET accepts_trades = true, updated_at = now()\n     WHERE true
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |     SET accepts_trades = d.accepts_trades OR p_turn_on, |     SET accepts_trades = p_turn_on,
  * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql | REVOKE ALL ON FUNCTION public.declutter_trades_prompt_answer(boolean) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_trades_prompt_answer(boolean) FROM PUBLIC;
  * @mutate src/components/declutter/DeclutterTradesPrompt.tsx |   if (due.data !== true) return null; |   if (due.data === undefined) return null;
  * @mutate src/components/declutter/SellTradesRow.tsx |   if (form.free) return null; |
@@ -91,7 +91,9 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     expect(b).toMatch(/VALUES\s*\(v_uid,/i);
     // Turning trades ON never voids offers (only OFF does, in declutter_set_trade_rules).
     expect(b).not.toMatch(/declutter_void_swaps/i);
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261108193632_declutter_trades_prompt.sql", "utf8"));
+    // The grant as restated by the function's NEWEST definition's migration.
+    const newest = effectiveDefs("supabase/migrations").get("declutter_trades_prompt_answer")!.file.split("/").pop();
+    const sql = blankSqlComments(readFileSync(`supabase/migrations/${newest}`, "utf8"));
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.declutter_trades_prompt_answer\(boolean\) FROM PUBLIC, anon;/);
   });
 

@@ -11,7 +11,7 @@
  * words above its row) says who gets the tip.
  *
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND |   WHEN (NEW.payment_status::text IN ('refunded') AND
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |  AND COALESCE(NEW.cancellation_fee_status::text, '') <> 'charged'; | ;
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |  AND COALESCE(NEW.cancellation_fee_status::text, '') <> 'charged'; | ;
  * @mutate src/pages/post-job/useTellPendingSetupLink.ts |       toast.warning( |       toast.error(
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.fee_policy <> 'full_seller_pays_fee') |   WHEN (false)
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |      AND NOT (v_payment = 'escrow' AND v_created > now() - interval '2 hours') THEN |      THEN

@@ -31,7 +31,7 @@
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
  * @mutate src/lib/i18n/enDeclSell.ts | "if any item is large, at any distance. Tips | "for a 5-mile trip. Tips
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops });

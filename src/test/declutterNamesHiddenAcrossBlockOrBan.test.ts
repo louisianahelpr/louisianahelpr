@@ -8,7 +8,7 @@
  */
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |                      OR (b.blocker_id = p_b AND b.blocked_id = p_a))\n | )\n
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |                     AND p.ban_status IN ('banned', 'temp_banned', 'permanently_banned')\n |                     AND false\n
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |                AND NOT public.declutter_names_hidden(o.seller_id, o.buyer_id)\n | 
+// @mutate supabase/migrations/20261211120000_q5_12_my_offers_carry_accepts_offers.sql |                AND NOT public.declutter_names_hidden(o.seller_id, o.buyer_id)\n | 
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql | SELECT s.id, CASE WHEN NOT public.declutter_names_hidden(s.buyer_id, s.seller_id) | SELECT s.id, CASE WHEN true
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql | GRANT EXECUTE ON FUNCTION public.declutter_names_hidden(uuid, uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.declutter_names_hidden(uuid, uuid) TO authenticated, service_role;
 import { describe, expect, it } from "vitest";

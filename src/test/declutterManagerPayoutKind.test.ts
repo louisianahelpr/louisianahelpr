@@ -4,14 +4,14 @@
 // @mutate supabase/migrations/20261203175351_manager_share_waits_unless_gave_up.sql |      AND NOT EXISTS (SELECT 1 FROM public.payout_holds ph WHERE ph.helper_id = m.manager_id) |
 // @mutate supabase/migrations/20261103230126_q2390_refund_answers_admin_decisions_payout_arrival_ban_not_found_is_404.sql | (p.items_cents - least(p_refunded_cents, p.items_cents)) | (p.items_cents + p.delivery_cents - p_refunded_cents)
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | 'delivery_refund', 'declutter_manager') OR p_payout_id IS NULL | 'delivery_refund') OR p_payout_id IS NULL
-// @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |       SELECT 'declutter_manager', p.id, p.manager_id, p.amount_cents, p.review_reason, p.review_held_at, |       SELECT 'x', p.id, p.manager_id, p.amount_cents, p.review_reason, p.review_held_at,
+// @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |       SELECT 'declutter_manager', p.id, p.manager_id, p.amount_cents, p.review_reason, p.review_held_at, |       SELECT 'x', p.id, p.manager_id, p.amount_cents, p.review_reason, p.review_held_at,
 // @mutate supabase/migrations/20261101234732_declutter_manager_payout_admin_held.sql |     UPDATE public.declutter_manager_payouts SET status = 'pending', next_attempt_at = now(), attempts = 0, review_reason = NULL, |     UPDATE public.declutter_manager_payouts SET status = status, next_attempt_at = now(), attempts = 0, review_reason = NULL,
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |     UPDATE public.declutter_manager_payouts SET status = CASE WHEN v_succeeded THEN 'succeeded' ELSE 'settled_by_hand' END, |     UPDATE public.declutter_manager_payouts SET status = status,
 // @mutate supabase/migrations/20261101234732_declutter_manager_payout_admin_held.sql |       ELSIF r.kind = 'declutter_manager' THEN UPDATE public.declutter_manager_payouts SET held_notified_at = now() WHERE id = r.id; |
-// @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE g.status = 'refunding' AND g.refund_attempts >= 12 |        WHERE false
+// @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE g.status = 'refunding' AND g.refund_attempts >= 12 |        WHERE false
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind = 'raise_refund' AND v_status = 'refunding' AND v_attempts >= 12) THEN |  THEN
 // @mutate supabase/migrations/20261102150413_declutter_manager_admin_held_after_gave_up.sql | 'shop_refund', 'raise_refund',\n | 'shop_refund',\n
-// @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |       SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, r.review_reason, |       SELECT 'shop_refundx', r.id, o.buyer_id, r.refund_cents, r.review_reason,
+// @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |       SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, r.review_reason, |       SELECT 'shop_refundx', r.id, o.buyer_id, r.refund_cents, r.review_reason,
 //
 // Declutter manager mode phase 2b, the SQL half (lead conditions a and b on 87b3df401b, 11-01). Reads the NEWEST
 // definitions: the payout kind 'declutter_manager' is taken by the waits and send-mark tables and by every payout

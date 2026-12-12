@@ -30,7 +30,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Job update", "Novedad del trabajo"], |
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} sent you a message about "{q}" on Louisiana Helpr. Open the conversation to read it and reply.', |   ['{name} sent you a message regarding "{q}" on Louisiana Helpr. Open the conversation to read it and reply.',
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{any}: Pickup is {win}. Put it out by then and post the porch photo.", |   ["{any}: Pickup at {win}. Put it out by then and post the porch photo.",
- * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";

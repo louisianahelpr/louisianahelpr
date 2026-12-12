@@ -13,11 +13,17 @@
  * @mutate supabase/migrations/20261030221156_declutter_move_reminders.sql | REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC;
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { newestFunction } from "./helpers/parityReaders";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
-const FILE = "supabase/migrations/20261030221156_declutter_move_reminders.sql";
+const MIG = "supabase/migrations";
+/** The migration that holds `needle` first (the table and its cron are created once and never restated). */
+const firstHolding = (needle: string) => {
+  const f = readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort().find((x) => readFileSync(`${MIG}/${x}`, "utf8").includes(needle));
+  if (!f) throw new Error(`no migration holds ${needle}`);
+  return readFileSync(`${MIG}/${f}`, "utf8");
+};
 const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 
 describe("moving-sale reminders", () => {
@@ -48,12 +54,16 @@ describe("moving-sale reminders", () => {
   });
 
   it("service role only, definer with a pinned search_path, a daily cron registered with the dead-cron monitor", () => {
-    const sql = flat(readFileSync(FILE, "utf8"));
-    expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC, anon, authenticated;");
-    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.declutter_move_reminder_sweep() TO service_role;");
-    expect(sql).toContain("REVOKE ALL ON TABLE public.declutter_move_reminders FROM PUBLIC, anon, authenticated;");
-    expect(sql).toContain("SECURITY DEFINER SET search_path TO 'public', 'pg_temp' SET lock_timeout TO '1s'");
-    expect(sql).toContain("PERFORM cron.schedule('declutter-move-reminders', '33 15 * * *',");
-    expect(sql).toContain("VALUES ('declutter-move-reminders', interval '26 hours',");
+    // The function's own grants and header: the file of its NEWEST definition (it restates them).
+    const fnFile = newestFunction("declutter_move_reminder_sweep").file.split("/").pop();
+    const fn = flat(readFileSync(`${MIG}/${fnFile}`, "utf8"));
+    expect(fn).toContain("REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC, anon, authenticated;");
+    expect(fn).toContain("GRANT EXECUTE ON FUNCTION public.declutter_move_reminder_sweep() TO service_role;");
+    expect(fn).toContain("SECURITY DEFINER SET search_path TO 'public', 'pg_temp' SET lock_timeout TO '1s'");
+    // The table and the cron: where they were created.
+    const created = flat(firstHolding("CREATE TABLE IF NOT EXISTS public.declutter_move_reminders"));
+    expect(created).toContain("REVOKE ALL ON TABLE public.declutter_move_reminders FROM PUBLIC, anon, authenticated;");
+    expect(created).toContain("PERFORM cron.schedule('declutter-move-reminders', '33 15 * * *',");
+    expect(created).toContain("VALUES ('declutter-move-reminders', interval '26 hours',");
   });
 });

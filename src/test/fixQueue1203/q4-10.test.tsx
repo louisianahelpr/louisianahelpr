@@ -15,16 +15,16 @@
  * @mutate src/lib/i18n/enDeclDeliver.ts | you paid for delivery is coming back to you the way you paid. | you paid for delivery is coming back to your card.
  * @mutate src/lib/i18n/esDeclDeliver.ts | que pagó por la entrega le vuelven por donde pagó. | que pagó por la entrega vuelven a su tarjeta.
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | CASE WHEN v_payouts_on THEN '' ELSE ' Add your bank | CASE WHEN true THEN '' ELSE ' Add your bank
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | ELSE '/profile?tab=payment' END, o.buyer_id); | ELSE '/declutter?view=selling' END, o.buyer_id);
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |   IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN |   IF true THEN
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | format('%s paid %s for %s. | format('The buyer paid %s for %s.%s
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | CASE WHEN v_payouts_on THEN '' ELSE ' Add your bank | CASE WHEN true THEN '' ELSE ' Add your bank
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | ELSE '/profile?tab=payment' END, o.buyer_id); | ELSE '/declutter?view=selling' END, o.buyer_id);
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN |   IF true THEN
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('%s paid %s for %s. | format('The buyer paid %s for %s.%s
  * @mutate supabase/functions/_shared/noticeEs.ts | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Add your bank with Stripe now (unos 5 minutos) para que nada
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | so nothing holds up your payout.' END), | so your money goes out right after the handover.' END),
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | so nothing holds up your payout.' END), | so your money goes out right after the handover.' END),
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

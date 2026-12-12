@@ -9,7 +9,7 @@
  * @mutate src/lib/declutter/freePickupTime.ts | weekday: "short", month: "short", day: "numeric" | weekday: "short", month: "numeric", day: "numeric"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -53,13 +53,13 @@ function show() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter><FreeAskSheet item={ITEM} giverFirstName="Ann" open onClose={() => undefined} /></MemoryRouter></QueryClientProvider>);
 }
-const mig = () => readFileSync("supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql", "utf8");
-/** One function's text from the new migration. */
+/** One function's text: its NEWEST definition (FTUD H7, 20261212050000, restated declutter_pick_free_request and
+ *  declutter_notice_type after Q5-31), so the guard grades what the database runs. */
+const DEFS = effectiveDefs("supabase/migrations");
 function fnText(name: string): string {
-  const s = mig();
-  const i = s.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
-  expect(i, name).toBeGreaterThan(-1);
-  return s.slice(i, s.indexOf("REVOKE ALL ON FUNCTION", i));
+  const d = DEFS.get(name);
+  expect(d, name).toBeTruthy();
+  return d!.stmt;
 }
 
 beforeEach(() => {

@@ -6,6 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { newestFunction } from "@/test/helpers/parityReaders";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,7 +96,8 @@ describe("Q5-39", () => {
     expect(enDeclReview["dcr.gone"]).toBe("This member left Louisiana Helpr, so there is no one to review.");
     expect(src("src/lib/declutter/errors.ts")).toContain("other_side_gone:");
     expect(src("src/lib/i18n/esDeclErrors.ts")).toContain('"de.other_side_gone"');
-    expect(src("supabase/migrations/20261212010000_declutter_q5_39_review_mine_and_other_side_gone.sql")).toContain("'other_side_gone'");
+    // declutter_leave_review's NEWEST definition (restated by 20261212020404 after Q5-39) still raises it.
+    expect(newestFunction("declutter_leave_review").body).toContain("'other_side_gone'");
   });
 
   it("DEC-513: a failed strikes read shows Try again on the Selling tab instead of nothing", async () => {

@@ -31,9 +31,9 @@
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | VALUES ('declutter_haul_away', 'testers', | VALUES ('declutter_haul_away', 'everyone',
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND NEW.status::text IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status::text IN ('chargeback') AND NEW.status::text IN ('completed', 'disputed', 'cancelled')
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   IF v_pay = 'refunded' AND v_status IN ('completed', 'disputed') THEN\n    RETURN 'none'; |   IF false THEN\n    RETURN 'none';
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon;\nGRANT SELECT ON TABLE public.declutter_haul_aways TO authenticated;
  */
 import { describe, expect, it } from "vitest";

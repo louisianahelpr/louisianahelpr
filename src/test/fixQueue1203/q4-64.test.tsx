@@ -5,11 +5,11 @@
  * Behaviour on real Postgres: src/test/pglite/declutterFreeAskBookableDays.pglite.mjs (3x replay, 2 mutants fail).
  *
  * @mutate src/components/declutter/FreeAskSheet.tsx |     : usual.data && bookable.isSuccess ? usual.data.filter((w) => !okDays \|\| okDays.includes(w.weekday)) : null; |     : usual.data ?? null;
- * @mutate supabase/migrations/20261209211500_declutter_free_ask_days_and_payout_words.sql |           = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN |           = ANY (ARRAY[0,1,2,3,4,5,6]::smallint[])) IS NOT TRUE THEN
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |           = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN |           = ANY (ARRAY[0,1,2,3,4,5,6]::smallint[])) IS NOT TRUE THEN
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN 'Set up payouts in You › Money to get your $%s. We send it as soon as you do.' | THEN 'Set up payouts in Settings to get your $%s. We send it as soon as you do.'
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN '/profile?tab=earnings' ELSE '/declutter?tab=selling' END | THEN '/declutter?tab=selling' ELSE '/declutter?tab=selling' END
  *
- * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Back up for another 30 days', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Back up for another 30 days',
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Back up for another 30 days', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Back up for another 30 days',
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND n.read = false | AND true
  * DEC-347 behaviour on real Postgres: src/test/pglite/q464SweepsOneSummaryNotice.pglite.mjs (three due in one run give one row).
  * DEC-286 behaviour on real Postgres: src/test/pglite/q464PayoutNoticesSayYouMoney.pglite.mjs (3x replay; SKIP mode red).

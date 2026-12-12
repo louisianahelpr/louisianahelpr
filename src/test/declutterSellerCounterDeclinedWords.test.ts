@@ -7,8 +7,8 @@
  * Reads the EFFECTIVE definition (helpers/effectiveFunctionDefs). Backend proof on a real database:
  * src/test/pglite/declutterSellerCounterDeclinedWords.pglite.mjs (3x; 3 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql |       CASE WHEN v_side = 'buyer'\n        THEN | CASE WHEN false\n        THEN
-// @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql | CASE WHEN v_item.status = 'live' THEN ' Your listing is still up.' ELSE '' END | ' Your listing is still up.'
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |       CASE WHEN v_side = 'buyer'\n        THEN | CASE WHEN false\n        THEN
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | CASE WHEN v_item.status = 'live' THEN ' Your listing is still up.' ELSE '' END | ' Your listing is still up.'
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

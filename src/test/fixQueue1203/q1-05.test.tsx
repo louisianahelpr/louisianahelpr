@@ -14,8 +14,8 @@
  *
  * @mutate src/lib/declutter/tabs.ts |   return tab === "managing" ? "selling" : null; |   return null;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | asked === "buying" \|\| asked === "selling" ? asked : tabFromOldTabLink(params.get("tab")); | asked === "buying" \|\| asked === "selling" ? asked : null;
- * @mutate supabase/migrations/20261203174219_declutter_manager_invite_opens_selling.sql |     '/declutter?tab=selling', v_uid); |     '/declutter?tab=managing', v_uid);
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
+ * @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | -- 'managing' tab, so the old link fell back to Browse.\n    '/declutter?tab=selling', v_uid); | -- 'managing' tab, so the old link fell back to Browse.\n    '/declutter?tab=managing', v_uid);
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     IF v_floor IS NULL OR v_price IS NULL OR v_floor >= v_price THEN |     IF false THEN
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | disabled={busy \|\| !priv.isSuccess \|\| (!auto && !floorUsable)} | disabled={busy \|\| !priv.isSuccess}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const floorUsable = floorCents != null && floorCents < priceCents; |   const floorUsable = floorCents != null;
@@ -28,7 +28,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import "@/lib/i18n/enOffer";
@@ -57,7 +57,10 @@ vi.mock("@/lib/declutter/aiReply", () => ({
 
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
 const sql = (f: string) => blankSqlComments(readFileSync(f, "utf8"));
-const MANAGER = "supabase/migrations/20261203174219_declutter_manager_invite_opens_selling.sql";
+// The one-time link move (never restated): the migration that holds it. The function itself is read newest-first (defs).
+const MOVE = "UPDATE public.notifications SET link = '/declutter?tab=selling' WHERE link = '/declutter?tab=managing';";
+const MANAGER = `supabase/migrations/${readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
+  .find((f) => readFileSync(`supabase/migrations/${f}`, "utf8").includes(MOVE)) ?? "missing.sql"}`;
 const defs = effectiveDefs("supabase/migrations");
 const def = (name: string) => blankSqlComments(defs.get(name)?.stmt ?? "");
 
@@ -78,7 +81,7 @@ describe("DEC-517: the manager invite opens the Accept / Decline card", () => {
     expect(defs.get("declutter_manager_offer")?.file).toContain("20261211210050"); // Q5-29 restated it
     expect(fn).toContain("'/declutter?tab=selling', v_uid);");
     expect(fn).not.toContain("tab=managing");
-    expect(sql(MANAGER)).toContain("UPDATE public.notifications SET link = '/declutter?tab=selling' WHERE link = '/declutter?tab=managing';");
+    expect(sql(MANAGER)).toContain(MOVE);
     // The app: an older push still lands right.
     expect(tabFromOldTabLink("managing")).toBe("selling");
     expect(tabFromOldTabLink("selling")).toBeNull();
@@ -127,9 +130,9 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
 
 // ── FTU-0767 / FTU-1760 / DEC-122 SQL (review 12-03: 20261203181503) ─────────────────────────────────────────────────
 // Behaviour runs verbatim in src/test/pglite/fixQueueQ105Review.pglite.mjs (ALL PASS; 16 FAILED with NEW_MIGRATION=skip).
-// @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
+// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
+// @mutate supabase/migrations/20261211210250_q5_32_free_alert_and_reopen.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
 // @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
 describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the buyer's price", () => {
   // FIX (20261203181503) was the buyer-fee packet; later restatements are pinned by file below.

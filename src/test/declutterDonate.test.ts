@@ -4,7 +4,7 @@
  * Behaviour is proven in src/test/pglite/declutterDonate.pglite.mjs (33 checks); this pins the rules it proves
  * on the newest definitions, and the client half (the prefill names the charity, the receipt states no value).
  *
- * @mutate supabase/migrations/20261027222743_declutter_donate.sql |          AND strpos(lower(COALESCE(NEW.description, '')), lower('Drop off at ' \|\| d.partner_name \|\| ',')) > 0\n |
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |          AND strpos(lower(COALESCE(NEW.description, '')), lower('Drop off at ' \|\| d.partner_name \|\| ',')) > 0\n |
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |   UPDATE public.declutter_donations d SET job_id = NULL, donated_at = NULL\n   WHERE d.item_id = ANY (v_ids) AND d.donated_at IS NOT NULL | PERFORM 1 FROM public.declutter_donations d WHERE d.item_id = ANY (v_ids) AND d.donated_at IS NOT NULL
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |     IF public.declutter_haul_job_hold(v_job) <> 'none' THEN |     IF false THEN
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql | OR v_miles > (public.declutter_donation_rules() ->> 'near_miles')::integer | OR false

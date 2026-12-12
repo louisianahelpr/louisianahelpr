@@ -8,7 +8,7 @@
  *
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     IF r.seller_sent AND r.awaiting = 'buyer' THEN |     IF false THEN
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |       ELSIF public.declutter_member_out(v_line.buyer_id) THEN |       ELSIF false THEN
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |     IF r.buyer_id IS DISTINCT FROM p_buyer THEN |     IF true THEN
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     IF r.buyer_id IS DISTINCT FROM p_buyer THEN |     IF true THEN
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | return tr("dof.st.voidedSeller.own_hold"); | return tr("dof.st.voided.own_hold");
  * @mutate src/components/declutter/ShopSaleCard.tsx |       toast(tomorrow ? t("dt5.sale.set") : shopSaleStartedWords(pct, reach)); |       toast(tomorrow ? t("dt5.sale.set") : t("dt5.sale.started"));
  * @mutate src/components/shops/ShopsHomeView.tsx | <ShopsBrowseEnd hasShop={!noShop} /> | <BrowseEndCard />

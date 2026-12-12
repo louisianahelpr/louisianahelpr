@@ -6,7 +6,7 @@
  * and every admin with Shops links, and sets no stuck_stage and no strike. The Helpr's sheet says so for a shop task.
  * Run in PGlite: src/test/pglite/shopsHelprCantFinish.pglite.mjs (applied 3x: ALL PASS; NEW_MIGRATION=skip: 60 FAIL).
  *
- * @mutate supabase/migrations/20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql |   IF t.source_kind = 'shop_delivery' THEN |   IF t.source_kind = 'shop_delivery_off' THEN
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   IF t.source_kind = 'shop_delivery' THEN |   IF t.source_kind = 'shop_delivery_off' THEN
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   const shop = v.source_kind === "shop_delivery"; |   const shop = false;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

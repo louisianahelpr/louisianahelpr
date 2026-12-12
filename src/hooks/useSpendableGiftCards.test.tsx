@@ -99,7 +99,7 @@ describe("useSpendableGiftCards", () => {
     expect(report.mock.calls[0][1]).toMatchObject({ tags: { source: "useSpendableGiftCards" } });
     expect(r.current.ids).toEqual([]);
     // FTUD-319: still none, but marked so a checkout can say so and offer Try again.
-    // @mutate src/hooks/useSpendableGiftCards.ts |           return FAILED; |           return NOTHING;
+    // @mutate src/hooks/useSpendableGiftCards.ts | tags: { source: "useSpendableGiftCards" } });\n          return FAILED; | tags: { source: "useSpendableGiftCards" } });\n          return NOTHING;
     await waitFor(() => expect(r.current.readFailed).toBe(true));
   });
 });

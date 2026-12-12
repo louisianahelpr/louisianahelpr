@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), | {t("dnh.sheetBody", { refund: formatPrice(c.card_fee_cents),
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | onClick={() => setAsking(true)}>\n        {t("dnh.cancelBtn" | onClick={() => cancel.mutate()}>\n        {t("dnh.cancelBtn"
- * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null; |   if (false) return null;
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (now < new Date(slotStart).getTime() + 15 * 60_000) return null; |   if (false) return null;
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (!r \|\| r.settled_at) return null; |   if (!r) return null;
  * Shops (20261106211136): a shop delivery's answer goes to shop_helpr_answer_no_show and names "the shop".
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       return answerHelprNoShow(taskId, note.trim(), sourceKind, photoPath); |       return answerHelprNoShow(taskId, note.trim(), undefined, photoPath);

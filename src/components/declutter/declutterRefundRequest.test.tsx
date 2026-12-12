@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (r.status === "declined" && r.admin_decided) return | if (false) return
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const decided = r.admin_decided ? t(side === "buyer" ? "drr.decidedYou" : "drr.decidedBuyer") + " " : ""; |   const decided = "";
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       <Button type="button" variant="primary" size="sm" disabled={send.isPending \|\| !choice \|\| (choice === "part" && offerCents === null) \|\| (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}> |       <Button type="button" variant="primary" size="sm" disabled={send.isPending} onClick={() => setAskingSend(true)}>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       <Button type="button" variant="primary" size="sm" disabled={send.isPending \|\| !choice \|\| (choice === "part" && (offerCents === null \|\| offerCents >= v.items_cents)) \|\| (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}> |       <Button type="button" variant="primary" size="sm" disabled={send.isPending} onClick={() => setAskingSend(true)}>
  *
  * Audit 1028 part 2, D2-15: both pick-one lists are the app's RadioCardList (no browser radios), and the amount box
  * is capped to a money field's width.

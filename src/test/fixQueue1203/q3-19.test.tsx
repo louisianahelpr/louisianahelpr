@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   const town = away ? null : item.area_label?.trim() \|\| null; |   const town = null as string \| null;
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | wordInLang("section.filters", "Filters") | "Filters"
- * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
+ * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="inline-flex h-5 | aria-hidden className="inline-flex h-5
  * @mutate src/components/sections/SectionTabs.tsx |               title={title}\n |
  * @mutate src/components/sections/SectionTabs.tsx |               aria-description={o.hint}\n |
  * @mutate src/components/sections/SectionTabs.tsx | countAsDot: t.countAsDot, hint: t.hint })) | countAsDot: t.countAsDot }))

@@ -3,7 +3,7 @@
  * chips, above the sale to hand over, the offers and questions to answer and the listings, so the work that waits on
  * the seller started below the fold. It now comes after every to-do and list, just before the settings rows.
  *
- * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}\n |       {only === null && <DeclutterTradesPrompt userId={userId} />}\n      {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}\n
+ * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />}\n |       {only === null && <DeclutterTradesPrompt userId={userId} />}\n      {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />}\n
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -1,7 +1,7 @@
 /**
  * Area 08 pass 2 (design audit 11-18, ~/.lh-shots/design-audit-areas/08-messages-notifications/FINDINGS.md).
  *
- * @mutate src/components/notificationPreferences/QuietHoursCard.tsx |               {t("np.quiet.desc")}\n |               Hold app notifications overnight. Everything still shows in your notifications.\n
+ * @mutate src/components/notificationPreferences/QuietHoursCard.tsx | {t("np.quiet.desc")}{!quietEnabled | Hold app notifications overnight. Everything still shows in your notifications.{!quietEnabled
  * @mutate src/components/notificationPreferences/TestSendCard.tsx |             {t("np.test.label")}\n |             Send a test\n
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |                     {t("np.jr.alwaysOn")}\n |                     Always on\n
  * @mutate src/components/NotificationPreferences.tsx |           {t("np.footer.safety")}{" "}\n | Safety and dispute alerts arrive under Account and safety alerts.{" "}\n
@@ -9,7 +9,7 @@
  * @mutate src/components/NotificationPanelView.tsx |                     <span>{group.label}</span>\n |                     <span>{group.label}</span><span>{group.items.length}</span>\n
  * @mutate src/components/messages/MessageBubble.tsx | relative z-10 mt-0.5 flex | relative z-10 -mt-2 flex
  * @mutate src/components/NotificationPreferences.tsx | className="sticky top-0 z-20 flex items-center justify-end | className="flex items-center justify-end
- * @mutate src/components/NotificationPreferences.tsx | liquid-glass overflow-clip shadow-sm | liquid-glass overflow-hidden shadow-sm
+ * @mutate src/components/NotificationPreferences.tsx | <div className="rounded-2xl liquid-glass overflow-clip shadow-sm"> | <div className="rounded-2xl liquid-glass overflow-hidden shadow-sm">
  * @mutate src/components/SosShareButton.tsx |       >\n        {t("cp.safetyLabel")}\n |       >\n        {""}\n
  * @mutate src/components/messages/ConversationListHeader.tsx |           {inboxTab === "pinned" ? t("msg.viewPinned") : t("msg.viewDeleted")}\n |           {""}\n
  * @mutate src/components/messages/ConversationListHeader.tsx |           aria-label={t("msg.backToAll")}\n | \n

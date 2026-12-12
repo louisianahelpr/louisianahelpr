@@ -152,7 +152,7 @@ describe("My route", () => {
     state.route = { ...ROUTE, stops: [stop({ seq: 1, slot_start: ahead, handed_over_at: new Date().toISOString() })] };
     show();
     const again = await screen.findByRole("list", { name: "Stops in order" });
-    // @mutate src/components/declutter/StopActions.tsx |     const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start); |     const opensAt = pickupOpensAt(stop.slot_start);
+    // @mutate src/components/declutter/StopActions.tsx | const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start, now); | const opensAt = pickupOpensAt(stop.slot_start, now);
     expect(within(again).getByLabelText(/Picked up: a photo of the item/)).toBeEnabled();
     expect(within(again).queryByText(/You can mark it picked up from/)).toBeNull();
   });

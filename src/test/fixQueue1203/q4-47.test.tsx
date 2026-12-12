@@ -4,7 +4,7 @@
  * @mutate src/components/declutter/SellingHome.tsx |   if (rows.length === 0 && (!h \|\| !anyActivity(h))) return null; |   if (!h \|\| !anyActivity(h)) return null;
  * @mutate src/components/declutter/SellingHome.tsx |   if (!h \|\| !anyNumbers(h)) return null; |   if (!h \|\| !anyActivity(h)) return null;
  * @mutate src/components/declutter/ShopSaleCard.tsx |   if (onlyIfSet && !s) return null; |
- * @mutate src/components/declutter/DeclutterEditListing.tsx | useState<SellerHandover[]>(item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : []) | useState<SellerHandover[]>(item.porch_ok ? ["porch"] : [])
+ * @mutate src/components/declutter/DeclutterEditListing.tsx | const startWays: SellerHandover[] = item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : []; | const startWays: SellerHandover[] = item.porch_ok ? ["porch"] : [];
  * @mutate src/components/declutter/AwayMode.tsx |         {(handOver > 0 \|\| paying > 0) && ( |         {false && (
  * @mutate src/lib/declutter/sellerTools.ts |     if (now !== undefined && now < i.current_price_cents) continue; |     continue;
  */

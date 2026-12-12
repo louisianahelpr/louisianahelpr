@@ -19,7 +19,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {"On"}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /> |
- * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| ask.guest \|\| maxMiles !== null) return null; |   return null;
+ * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| (ask.guest && !onPlace) \|\| maxMiles !== null) return null; |   return null;
  * @mutate src/lib/declutter/refundReturns.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString([], {
  * @mutate src/lib/declutter/refundRequests.ts |   get buyer(): string { return t("drf.inFull.buyer"); }, |   get buyer(): string { return "Refunded in full to your card."; },
  */

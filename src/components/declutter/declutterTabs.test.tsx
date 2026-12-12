@@ -21,7 +21,7 @@
  * @mutate src/components/sections/SectionTabs.tsx |   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map( |   const options = [...tabs.map(
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[],
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }],
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |             footnote={<WantedLink query={query} category={filters.category} guest={!member} />} |             footnote={null}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | {guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>} | {guestAlert}</>}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   if (!on && !guest) return null; |   if (on === undefined && !guest) return null;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n              </div> |                 {null}\n              </div>
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : |             title={others.length === 0 ? "Opens soon" : zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") :

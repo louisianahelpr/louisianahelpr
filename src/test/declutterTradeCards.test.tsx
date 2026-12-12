@@ -5,7 +5,7 @@
  * Server: src/test/declutterTrades.test.ts, src/test/pglite/declutterTrades.pglite.mjs.
  *
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {open && t.my_side === "seller" && ( |       {open && (
- * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {open && t.my_side === "buyer" && ( |       {t.my_side === "buyer" && (
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx | {open && t.my_side === "buyer" && (\n        <Button type="button" variant="outline" data-trade-withdraw="" | {t.my_side === "buyer" && (\n        <Button type="button" variant="outline" data-trade-withdraw=""
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {t.status === "accepted" && t.my_line_status === "in_cart" && ( |       {t.status === "accepted" && (
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |   return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open" && new Date(t.respond_by).getTime() > now).length; |   return 0;
  * @mutate src/components/declutter/DeclutterMineViews.tsx | + bundleAsks + tradeAsks + freeAsks.length; | + bundleAsks + freeAsks.length;

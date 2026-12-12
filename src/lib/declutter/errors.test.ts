@@ -8,7 +8,7 @@
  *
  * @mutate src/lib/declutter/errors.ts |   if (designed) return designed; |   if (false) return designed;
  * @mutate src/lib/declutter/errors.ts |     return inLang(message, DECLUTTER_CLIENT_ERROR_COPY[message]); |     return GENERIC;
- * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514") return inLang("check", "Check the details |   if (e.code === "23514x") return inLang("check", "Check the details
+ * @mutate src/lib/declutter/errors.ts | if (e.code === "23514") return checkViolationWords(message); | if (e.code === "23514x") return checkViolationWords(message);
  * @mutate src/lib/declutter/errors.ts |   if (message && Object.prototype.hasOwnProperty.call(DECLUTTER_ERROR_COPY, message)) { |   if (message && message in DECLUTTER_ERROR_COPY) {
  * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514" && /Keep contact details and payment (off the listing\|out)\|breaks our community rules/.test(message)) return serverRefusalInLang(message); |   if (false) return message;
  */

@@ -14,7 +14,7 @@
  * holding 144 px of words (scrollWidth 131), at 375 the words ran through the 24 px padding; "Refund part" too. Both
  * decide rows now wrap, so each button keeps its own width.
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <div data-admin-decide="" className="flex flex-wrap gap-2"> | <div data-admin-decide="" className="flex gap-2">
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <div data-admin-part-row="" className="flex flex-wrap gap-2"> | <div data-admin-part-row="" className="flex gap-2">
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <div data-admin-part-row="" className="flex flex-wrap items-center gap-2"> | <div data-admin-part-row="" className="flex items-center gap-2">
  * @mutate src/components/admin/AdminReports.tsx | {" · "}<span className="whitespace-nowrap">{formatShortDate(report.created_at)}</span> | {" · "}{formatShortDate(report.created_at)}
  */
 import { describe, it, expect } from "vitest";

@@ -287,7 +287,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   // Q2632 (audit 1102c R7): the tracker said "Met" and the time line "Meeting", but the seller's buttons and help said
   // pickup ("Move the pickup", "Picked up", "from the pickup time"). A meeting reads as a meeting; the door is unchanged.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const done = meet ? t("dho.handedOver") : t("dho.pickedUp"); |     const done = t("dho.pickedUp");
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const from = meet ? t("dho.meetingTime") : t("dho.pickupTime"); |     const from = t("dho.pickupTime");
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const from = orderWhen(slotStart); |     const from = t("dho.pickupTime");
   // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const meet = order.handover === "meetup"; |   const meet = false;
   // @mutate src/components/declutter/DeclutterHandoverSheets.tsx | disabled={pending}>{label}</SheetPrimaryAction> | disabled={pending}>Picked up</SheetPrimaryAction>
   it("Q2632: at the meeting time the seller gets Handed over (the door keeps Picked up)", async () => {
@@ -784,7 +784,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Audit 1028 D1-12 (1a-b-pday-booked-p1-375): "I got it" and "Report a problem" sat edge to edge. Two inline buttons
   // that are neighbours in the card's stacked body share one line with no gap, so each action sits in its own block.
   // A wrapper with no box of its own (display: contents, or a fragment) counts as its children.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending}
   // @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |     <div>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" |     <div style={{ display: "contents" }}>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm"
   it("no two action buttons sit edge to edge in the card body, either side (D1-12)", async () => {
     const boxes = (el: Element): Element[] => (getComputedStyle(el).display === "contents" ? [...el.children].flatMap(boxes) : [el]);
@@ -819,7 +819,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     // BUY-35: the shared pick-one list, and one letter isn't a report.
-    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t("dpf.send")} | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>{t("dpf.send")}
+    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")} | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}
     fireEvent.click(screen.getByRole("radio", { name: "I didn't get it" }));
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "x" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();

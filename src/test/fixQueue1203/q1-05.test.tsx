@@ -310,7 +310,7 @@ describe("DEC-082: an automatic answer is said as it happened", () => {
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER UPDATE OF ai_flag_reason, ai_check_attempts ON public.declutter_item_private |   AFTER UPDATE OF ai_checked_at ON public.declutter_item_private
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |                         AND n.read = false); |                         AND true);
 // @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
-// @mutate src/components/admin/adminRailBadges.ts | + (declutterOn ? (held.data ?? 0) : 0); | ;
+// @mutate src/components/admin/adminRailBadges.ts | + (declutterOn ? (held.data ?? 0) : 0) + (flagged.data ?? 0); | + (flagged.data ?? 0);
 describe("DEC-568: a listing held for an admin reaches the admin", () => {
   const HELD_FILE = "20261203191654_declutter_held_listings_reach_the_admin.sql";
   const HELD = `supabase/migrations/${HELD_FILE}`;

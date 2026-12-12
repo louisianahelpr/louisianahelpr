@@ -5,7 +5,7 @@
  * @mutate src/components/declutter/DeclutterDonate.tsx |   if (partners.isError) return <ErrorState | if (false) return <ErrorState
  * @mutate src/components/declutter/DeclutterDonate.tsx | value={shownId ?? HELPR_CHOICE} | value={chosenId ?? HELPR_CHOICE}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       void qc.invalidateQueries({ queryKey: ["declutter", "free-requests", item.id] }); | 
- * @mutate src/components/declutter/FreeAskSheet.tsx |       setSlot(null); | 
+ * @mutate src/components/declutter/FreeAskSheet.tsx |       setSlot(null);\n      for (const k of ["item-pickup-places" |       for (const k of ["item-pickup-places"
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | chosen === h ? "border-2 border-primary" : "border-border" | "border-border"
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | (time) => tr("free.tomorrow", { time })) | undefined)
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | <p className="text-ds-14 text-foreground" data-free-ask-note=""> | <p className="text-ds-13 text-muted-foreground" data-free-ask-note="">

@@ -9,7 +9,7 @@
  *
  * @mutate src/components/profile/DeleteAccountDialog.tsx |       {selling && ( |       {false && (
  * @mutate src/components/ReferralSection.tsx |       <ReferralFriends userId={userId} credits={credits} /> |
- * @mutate src/components/referral/ReferralFriends.tsx |   waiting_them: "ref.fr.waitingThem", |   waiting_them: "ref.fr.joined",
+ * @mutate src/components/referral/ReferralFriends.tsx |   waiting_them: "refFriends.waitingThem", |   waiting_them: "refFriends.joined",
  * @mutate src/components/BlockUserDialog.tsx |                 <li data-block-listings="">{t("msg.blk.li5")}</li> |
  * @mutate supabase/functions/_shared/comeBackEmail.ts | export const COME_BACK_PATH = "/declutter"; | export const COME_BACK_PATH = "/home";
  * @mutate supabase/functions/come-back-emails/index.ts | lang: comeBackLang(langOf.get(m.user_id)) }), | }),

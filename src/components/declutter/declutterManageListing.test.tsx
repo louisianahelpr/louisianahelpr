@@ -4,8 +4,8 @@
  * backend proof is ~/.lh-pglite/b3b-manage-listing.mjs, PGlite 3x). "Edit listing" (audit 1028 D1-1, migration
  * 20261029205908, PGlite T11 in src/test/pglite/declutterHandoverChoices.pglite.mjs) shows for a live listing only.
  * @mutate src/components/declutter/DeclutterManageListing.tsx |               {item.status === "live" && (\n              <li>\n                <ListRow variant="flush" onClick={() => setView("edit")} |               {false && (\n              <li>\n                <ListRow variant="flush" onClick={() => setView("edit")}
- * @mutate src/components/declutter/DeclutterManageListing.tsx |               : free ? t("lp.m.lineFree") : t("lp.m.linePaid")} |               : t("lp.m.linePaid")}
- * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} />} |
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |               : free ? t("lp.m.lineFree") : dropsOn === null | : dropsOn === null
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} onDirty={setEditDirty} onBack={() => (editDirty ? setLeaveTo("menu") : setView("menu"))} />} |
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const deployed = state.data !== "not_deployed"; |   const deployed = true;
  * @mutate src/components/declutter/DeclutterManageListing.tsx | : drops.mutate(on))} | : drops.mutate(!on))}
@@ -143,7 +143,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
 
   // Area 06 M9 (11-18): with no lowest price, the drops row says to set one, and "Lowest you'll take" is where to.
   // @mutate src/components/declutter/DeclutterManageListing.tsx | {noFloor ? t("lp.m.dropsNoFloor") : listedOff | {listedOff
-  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && !floorUsable && ( |       {on && (
+  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && floorReady && !floorUsable && ( |       {on && (
   it("no lowest price: drops read 'Set a lowest price first.'", async () => {
     noFloorRow = true;
     sheetAll({ accepts_offers: true });

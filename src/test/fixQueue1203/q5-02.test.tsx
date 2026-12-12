@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | : WANTED_POST_PATH; // DEC-451 | : "/declutter?tab=wanted"; // DEC-451
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | {showFresh && <AllItemsHeading />} | {false}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | {member && !searched && !preview && <OwnItemsNote count={ownCount} />} | {false}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | footnote={<>{saveSearch(true)}<WantedLink | footnote={<><WantedLink
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | footnote={<>{saveSearch(true)}{guestAlert}<WantedLink | footnote={<>{guestAlert}<WantedLink
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | rounded-2xl bg-photo-empty lg:aspect-[4/5] | rounded-2xl bg-photo-empty lg:aspect-square
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | tab === "selling" ? <ListingsSkeleton /> : | false ? <ListingsSkeleton /> :
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | navigator.onLine === false ? | false ?

@@ -5,7 +5,7 @@
  * DEC-447 on a database: src/test/pglite/q535WantedSellerAlert.pglite.mjs (ALL PASS; 2 FAIL with NEW_MIGRATION=skip).
  *
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             <WantedPostSafety post={w} menu /> |             <div className="w-full"><WantedPostSafety post={w} /></div>
- * @mutate src/lib/declutter/wanted.ts | const WANTED_STOP_WORDS = new Set(["the", "and", "one", "a", "an", "of", "for", "my", "some", "any"]); | const WANTED_STOP_WORDS = new Set<string>();
+ * @mutate src/lib/declutter/wanted.ts | const WANTED_STOP_WORDS = new Set([ | const WANTED_STOP_WORDS = new Set<string>(); void new Set([
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |         <SheetHero title={t("dsl.wr.sheetTitle")} /> |         <SheetHero title={t("dsl.wr.title")} />
  * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |  or less. Tap to offer it to them.', |  or less.',
  */

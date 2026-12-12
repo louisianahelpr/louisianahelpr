@@ -3,7 +3,7 @@
  * Server behaviour is proved in src/test/pglite/ftudH7ListingLifecycle.pglite.mjs (FTUD-48, -49, -50: 17 PASS, each
  * function replayed 3x; 6 mutants red). Here: what the member sees and the words, in English and Spanish.
  *
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const tooSoon = !passed && !!r.pickup_at && new Date(r.pickup_at).getTime() < Date.now() + FREE_PICK_MIN_LEAD_MS; | const tooSoon = false;
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const tooSoon = !!r.pickup_at && new Date(r.pickup_at).getTime() < Date.now() + FREE_PICK_MIN_LEAD_MS; | const tooSoon = false;
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 {endedRoundsDone(item) && ( |                 {false && (
  * @mutate src/components/declutter/DeclutterTakenDown.tsx |                 {item.status === "rejected" && <ReopenListingButton itemId={item.id} quiet kind="fix" />} |
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |         <Link to="/profile?tab=support&topic=declutter_order" | <Link to="/profile?tab=support"

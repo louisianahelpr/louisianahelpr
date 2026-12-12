@@ -3,7 +3,7 @@
  *
  * @mutate src/lib/declutter/sellerDefaults.ts | export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: false, | export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: true,
  * @mutate src/components/declutter/SellAiDraft.tsx |     runId.current += 1; |     runId.current += 0;
- * @mutate src/components/declutter/DeclutterBunchPile.tsx | {showReason && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{item.sortReason}</p>} | <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{item.sortReason}</p>
+ * @mutate src/components/declutter/DeclutterBunchPile.tsx | {showReason && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{onPick ? t("lp.bp.byHand") : item.sortReason}</p>} | <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{onPick ? t("lp.bp.byHand") : item.sortReason}</p>
  * @mutate src/components/declutter/DeclutterPriceHint.tsx |     if (buyer \|\| place !== "near_you" \|\| !settled) return null; |     return null;
  */
 import { readFileSync } from "node:fs";

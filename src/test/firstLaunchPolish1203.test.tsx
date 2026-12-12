@@ -76,7 +76,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx | filters.selectedCategory && <div className="pt-2"><JobActiveFilters | filters.selectedCategory && <div><JobActiveFilters
  * Visual check 2 12-03 (one tap on Close search closes it, Spanish "Sell", the row's time ellipsis, the shell's empty
  * state, two facts on a phone, one rule above a capped list's How it works):
- * @mutate src/components/declutter/DeclutterGuestHome.tsx |       {t("decl.hv.sell")}\n    </Link> |       {"Sell"}\n    </Link>
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | strokeWidth={2.75} />{t("decl.hv.sell")} | strokeWidth={2.75} />{"Sell"}
  * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans truncate" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
  * @mutate src/components/dashboard/JobCard.tsx | overflow-hidden${row ? " shrink-[999]" : ""}`}> | overflow-hidden${""}`}>
  * @mutate src/lib/browseShellCards.mjs | <span class="font-sans truncate" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">

@@ -278,6 +278,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.co.paidOnShip": "Se le paga al vendedor unas 48 horas después de que la paquetería lo entregue, a menos que usted reporte un problema.",
   "dbuy.co.paidSd": "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que lo marque como entregado.",
   "dbuy.co.paidPickup": "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que el vendedor diga que usted lo tiene.",
+  "dbuy.howBuying": "Cómo funciona comprar",
   "dbuy.co.paidPorch": "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga más o menos un día después de su hora de recogida y la foto del porche.",
   "dbuy.co.waitTrade": "Primero elija abajo cómo recibirá su intercambio ({title}) y luego pague aquí.",
   "dbuy.co.waitPlace": "Elija arriba un lugar de recogida para pagar.",

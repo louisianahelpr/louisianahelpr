@@ -52,7 +52,7 @@ export const enDeclSell = {
   "dsl.nx.deliveryReported": "Answer the buyer by {by}. They say it wasn't delivered.",
   // FTUD-168: the item a strike was for, after its reason.
   "dsl.giving": " · You're giving",
-  "dsl.w.sellersSee": "Sellers near you see your first name and last initial, what you want and your max price, never your address.",
+  "dsl.w.sellersSee": "Sellers near you see your first name and last initial, what you want, your top price and any photos you add. What you want and your top price also show on your public profile. Never your address.",
   "dsl.w.feeTyped": "A {price} item costs {total} with our fee.",
   "dsl.w.title": "What are you looking for?",
   "dsl.w.editTitle": "Edit your post",
@@ -433,7 +433,7 @@ export const enDeclSell = {
   // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the seller's card says so.
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
   // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
-  "dsl.wr.freeNote": "Free listings can't answer a Wanted post, because there's no price to offer.",
+  "dsl.wr.freeNote": "Free listings can't send an offer, but the poster is told when a free one matches what they want.",
   // Fix queue 1203 Q3-19 (FTU-0983): the buyer and the seller are told whether they need to be home.
   "ddv.q319.buyerAccepted": "{who} picks it up from the seller {when}, then brings it to your door.",
   "ddv.q319.buyerHome": "It's left at your door with a photo, so you don't need to be home unless it can't be left outside.",
@@ -538,6 +538,13 @@ export const enDeclSell = {
   "dsc.kept.moveLine": "Your moving sale.",
   "dsc.kept.bunchLine": "Your items from last time.",
   "dsc.kept.oneLine": "Your one item.",
+  "dsc.kept.untitled": "Untitled",
+  "dsc.kept.onePhoto1": "{title}, 1 photo",
+  "dsc.kept.onePhotoN": "{title}, {n} photos",
+  "dsc.kept.bunchLine1": "1 item from last time",
+  "dsc.kept.bunchLineN": "{n} items from last time",
+  "dsc.kept.moveLine1": "Your moving sale, 1 item",
+  "dsc.kept.moveLineN": "Your moving sale, {n} items",
   "dsc.notNow": "Not now",
   // Q4-23 (FTU-1242 review): the rest of the exact-spot note, so a Spanish reader sees it all in Spanish.
   "dsl.exactSpot.head": "We found your area, but not your house on the map.",

@@ -177,7 +177,7 @@ describe("Q3-15", () => {
     expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toContain('<MoreText title={t("dsl.wh.post")}');
     expect(enDeclSell["dsl.wh.post"]).toBe("Post what you're looking for");
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
-    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't answer a Wanted post, because there's no price to offer.");
+    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't send an offer, but the poster is told when a free one matches what they want.");
     expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/publicación de Se busca/);
     expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
     expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");

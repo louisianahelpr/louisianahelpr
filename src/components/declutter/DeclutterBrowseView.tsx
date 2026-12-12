@@ -38,7 +38,7 @@ import { closeSearch, searchWords } from "@/lib/declutter/searchMatch";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { InlineListSearch } from "@/components/sections/InlineListSearch";
 import { SectionScreen } from "@/components/sections/SectionScreen";
-import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
+import { GuestAlertLink, SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
 import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
@@ -464,6 +464,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     const chips = <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} onChange={(next) => { setFilters(next.filters); setMaxMiles(next.maxMiles); }} />;
     // The filters a saved search keeps: words, category, price, distance and (BUY-13) Free, porch pickup, price drops and
     // condition; the sheet shows them. Sort is how the list is ordered, not what it alerts on.
+    // FTUD-244: a guest's search gets "Get an alert when one is listed" (through sign-up) where a member gets Alert me.
+    const guestAlert = !member && q ? <GuestAlertLink to={`/declutter${window.location.search}`} /> : null;
     const saveSearch = (compact: boolean) => member && (q || filters.category || filters.minDollars !== null || filters.maxDollars !== null || (from && maxMiles !== null) || hasExtras(saveExtras)) && (
       <SaveSearchButton compact={compact} userId={userId}
         draft={{ section: "declutter", query, category: filters.category, minDollars: filters.minDollars, maxDollars: filters.maxDollars, radiusMiles: from ? maxMiles : null, origin: from ?? null, extras: saveExtras }} />
@@ -535,6 +537,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                     {t("decl.showAll")}
                   </Button>
                 )}
+                {guestAlert}
                 <WantedLink query={query} category={filters.category} guest={!member} />
               </div>
             }
@@ -558,7 +561,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             onWiden={from && maxMiles !== null ? () => setMaxMiles(widerMiles(maxMiles)) : undefined}
             widenLabel={from && maxMiles !== null ? (widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })) : undefined}
             // FTU-0738: after a search, the next step is an alert (the same Save button as above the cards).
-            footnote={<>{saveSearch(true)}<WantedLink query={query} category={filters.category} guest={!member} /></>}
+            footnote={<>{saveSearch(true)}{guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>}
           />
         )}
         {/* "How it works" not on a search, a filter (zip search included) or offline: those get the way out (spec 12-03

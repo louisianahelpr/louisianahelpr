@@ -33,6 +33,8 @@ import { toastWatching } from "./declutterLightActions";
 import { useFreeAsksToPick } from "./FreeAsksToPick";
 
 const FREE_ONLY = { ...NO_FILTERS, freeOnly: true };
+/** FTUD-245: Browse with the Free filter on, so search and filters work on free items and keep Free. */
+export const FREE_SEARCH_PATH = "/declutter?free=1";
 /** FTU-1329: free items are pickup only, so items past this many miles sit under "Farther away". */
 export const FREE_NEAR_MILES = 25;
 
@@ -108,6 +110,8 @@ export function FreeView({ userId }: { userId: string }) {
       ) : milesFrom}
       {/* DEC-391 / FTU-0710 / FTU-1304: how free works, before the first card. */}
       <p className="text-ds-14 text-muted-foreground" data-free-intro="">{t("decl.fv.intro")}</p>
+      {/* FTUD-245: the Free tab has no search or filters of its own; this opens Browse with Free on, and it stays on. */}
+      <p><Link to={FREE_SEARCH_PATH} className="inline-flex min-h-11 items-center text-ds-14 font-semibold underline underline-offset-2" data-free-search="">{t("decl.fv.search")}</Link></p>
       {near.length > 0 && <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">{near.map(card)}</ul>}
       {far.length > 0 && (
         <>

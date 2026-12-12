@@ -1147,7 +1147,37 @@ function metaForUser(url: string): Meta {
  * Vercel carries through the rewrite (the /signup ?ref= card relies on the
  * same behaviour); the Legal tab resolution is the page's own.
  */
+/**
+ * FTUD-290: two Declutter links that previewed as something else. /declutter/sell (a sign-in form, so never indexed)
+ * showed the generic homepage card, and /declutter?tab=free said "for sale". Each now has its own words, on
+ * Declutter's card picture. Not in PUBLIC_PAGE_META: neither is an indexed page of its own.
+ */
+const DECLUTTER_SELL_META = {
+  title: "Sell your used things — Helpr",
+  ogTitle: "Sell your used things on Louisiana Helpr",
+  description: "List it in a minute with a few photos. Sellers pay no fees. Neighbors pay in the app, then pick it up or meet up.",
+} as const;
+const DECLUTTER_FREE_META = {
+  title: "Free stuff from Louisiana neighbors — Helpr",
+  ogTitle: "Free stuff from Louisiana neighbors",
+  description: "Things neighbors are giving away near you. Ask for one, then pick it up. Nothing is charged.",
+} as const;
+
+function declutterExtraMeta(id: string, tab: string | null): Meta | null {
+  const words = id === "declutter/sell" ? DECLUTTER_SELL_META : id === "declutter" && tab === "free" ? DECLUTTER_FREE_META : null;
+  if (!words) return null;
+  const card = SECTION_CARDS.declutter;
+  return {
+    ...words,
+    url: id === "declutter/sell" ? `${SITE_ORIGIN}/declutter/sell` : `${SITE_ORIGIN}/declutter?tab=free`,
+    robots: "noindex, follow",
+    image: { url: `${SITE_ORIGIN}${card.path}`, type: "image/png", width: 1200, height: 630, alt: card.alt },
+  };
+}
+
 function metaForPublicPage(id: string, tab: string | null, finder = false): Meta | null {
+  const extra = declutterExtraMeta(id, tab);
+  if (extra) return extra;
   // Search pages (owner 11-23, src/content/guideSearchPages.mjs): their own indexed head, before the generic noindex
   // head publicPageMetaFor gives any other /gift-guides/<slug>.
   const search = searchPageBySlug(giftGuideSlug(id) ?? "");

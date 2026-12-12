@@ -62,8 +62,10 @@ export const enSearch = {
   "srch.ss.paused": "Paused",
   "srch.ss.pausedLine": "Turn alerts back on in Saved searches.",
   // Fix queue 1203 Q4-93 (DEC-018): the compact Save on a phone search's head row.
-  "srch.saveShort": "Save",
-  "srch.savedShort": "Saved",
+  // FTUD-244: "Save" by a search read like saving an item; it sets an alert.
+  "srch.saveShort": "Alert me",
+  "srch.savedShort": "Alert on",
+  "srch.guestAlert": "Get an alert when one is listed",
   // Fix queue 1203 Q5-01 (FTU-0230, DEC-030, DEC-021): the save-search sheet's own words.
   "srch.ss.title": "Save this search",
   "srch.ss.tellMe": "Tell me about new matches by",

@@ -151,6 +151,8 @@ const ShopDashboardPage = lazyWithPreload(() => import("./pages/shops/ShopDashbo
 
 const Legal = lazyWithPreload(() => import("./pages/info/Legal"));
 const NotFound = lazyWithPreload(() => import("./pages/info/NotFound"));
+// FTUD-286: its own small chunk, off the first paint.
+const DeclutterBareIdRedirect = lazyWithPreload(() => import("./components/declutter/DeclutterBareIdRedirect").then((m) => ({ default: m.DeclutterBareIdRedirect })));
 const JobDetail = lazyWithPreload(() => import("./pages/jobs/JobDetail"));
 const JobsSettings = lazyWithPreload(() => import("./pages/jobs/JobsSettings"));
 const DashboardGuest = lazyWithPreload(() => import("./pages/home/DashboardGuest"));
@@ -265,6 +267,7 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/settings" element={<Navigate to="/profile?tab=settings" replace />} />
       <Route path="/profile/security" element={<Navigate to="/profile?tab=security" replace />} />
       <Route path="/declutter/settings" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><DeclutterSettingsPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/declutter/:id" element={<RouteErrorBoundary>{routeEl(<DeclutterBareIdRedirect />)}</RouteErrorBoundary>} />{/* FTUD-286: /declutter/<listing id> */}
       <Route path="/declutter/item/:id" element={<RouteErrorBoundary>{routeEl(<DeclutterGuestOrMember><DeclutterItemPage /></DeclutterGuestOrMember>)}</RouteErrorBoundary>} />
       <Route path="/quotes" element={routeEl(<QuotesHubRedirect />)} />
       <Route path="/quotes/request/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><QuoteRequestPage /></ProtectedRoute>)}</RouteErrorBoundary>} />

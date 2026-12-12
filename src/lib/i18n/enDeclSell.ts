@@ -908,6 +908,8 @@ export const enDeclSell = {
   "dsl.wr.wanted": "Wanted",
   "dsl.wr.upTo": "up to",
   "dsl.wr.upToCap": "Up to",
+  "dsl.wr.catFilter": "Filter by category",
+  "dsl.wr.allCats": "All",
   "dsl.wr.aboutMi": "about {miles} mi away",
   "dsl.wr.mi": "{miles} mi",
   "dsl.wr.photos": "Photos",

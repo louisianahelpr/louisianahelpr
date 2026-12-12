@@ -21,7 +21,7 @@ export const enDeclBrowse = {
 
   "decl.price.range": "${min} to ${max}",
   "decl.price.andUp": "${min} and up",
-  "decl.price.under": "Under ${max}",
+  "decl.price.under": "Up to ${max}",
   "decl.within": "Within {miles} mi",
   "decl.filter.drops": "Price drops",
   "decl.filter.trades": "Open to trades",
@@ -46,7 +46,7 @@ export const enDeclBrowse = {
   "decl.empty.none": "Nothing for sale near you yet.",
   "decl.empty.close": "Nothing for sale this close.",
   "decl.emptyBody.zip": "Search looks at the words in a listing. Use this ZIP code to see items near it.",
-  "decl.emptyBody.search": "Try another word.",
+  "decl.emptyBody.search": "Search looks at item names and descriptions. Try another word.",
   "decl.emptyBody.free": "Check back soon, or give something away yourself.",
   "decl.emptyBody.trades": "Check back soon, or open your own listings to trades.",
   "decl.emptyBody.category": "Try another category.",
@@ -142,6 +142,7 @@ export const enDeclBrowse = {
   "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
   // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
   "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
+  "decl.fv.search": "Search or filter free items",
   "decl.fv.giveAway": "Give something away",
   "decl.fv.asksOne": "Someone asked for one of your free items. Pick who gets it in Selling.",
   "decl.fv.asksMany": "{n} of your free items have asks. Pick who gets them in Selling.",

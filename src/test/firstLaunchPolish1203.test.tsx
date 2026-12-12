@@ -127,7 +127,8 @@ describe("the two intro lines", () => {
       leadJobsOnly: "Hire help or find work in Louisiana.",
       jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
       jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-      declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
+      leadDeclutter: "Used things for sale from Louisiana neighbors.",
+      declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -136,7 +137,11 @@ describe("the two intro lines", () => {
     expect(ps[1].className).toMatch(/\btext-ds-13 text-muted-foreground\b/);
     cleanup();
     const d = render(<GuestIntro at="declutter" desktop />);
-    expect(d.container.querySelector("p[data-guest-intro]")!.textContent).toBe(`${GUEST_INTRO_EN.lead} ${GUEST_INTRO_EN.declutter}`);
+    expect(d.container.querySelector("p[data-guest-intro]")!.textContent).toBe(`${GUEST_INTRO_EN.leadDeclutter} ${GUEST_INTRO_EN.declutter}`);
+    cleanup();
+    // FTUD-221: the phone Declutter intro leads with used things for sale, not jobs.
+    const ph = render(<GuestIntro at="declutter" />);
+    expect([...ph.container.querySelectorAll("[data-guest-intro] p")].map((p) => p.textContent)).toEqual([GUEST_INTRO_EN.leadDeclutter, GUEST_INTRO_EN.declutter]);
   });
 
   it("drop 'buy and sell' while Declutter is closed, never while the answer is out", () => {
@@ -345,6 +350,7 @@ describe("review fixes 12-03", () => {
     expect(GUEST_INTRO_EN.jobs).toBe(enPublic["pub.guest.intro.jobs"]);
     expect(GUEST_INTRO_EN.jobsDesk).toBe(enPublic["pub.guest.intro.jobsDesk"]);
     expect(GUEST_INTRO_EN.declutter).toBe(enPublic["pub.guest.intro.declutter"]);
+    expect(GUEST_INTRO_EN.leadDeclutter).toBe(enPublic["pub.guest.intro.leadDeclutter"]);
     expect(SHELL_GUEST_TABS_HTML).toContain(GUEST_INTRO_EN.jobs);
   });
 
@@ -637,9 +643,9 @@ describe("visual check 2 12-03", () => {
   });
 
   it("5. Declutter's line 2 names the item page's real button: 'Buy now' (en), 'Compre ya' beside 'Comprar ahora' (es)", () => {
-    expect(GUEST_INTRO_EN.declutter).toBe("Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.");
+    expect(GUEST_INTRO_EN.declutter).toBe("Buy now or make an offer. Pay in the app, then pick it up or meet up.");
     expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    expect(esPublic["pub.guest.intro.declutter"]).toBe("Vecinos venden cosas usadas aquí. Compre ya o haga una oferta, pague en la app y recójalo o encuéntrense.");
+    expect(esPublic["pub.guest.intro.declutter"]).toBe("Compre ya o haga una oferta. Pague en la app y luego recójalo o encuéntrense.");
     // The guest item page's button and the member's both say exactly "Buy now".
     expect(code("src/lib/i18n/enGuest.ts")).toContain('"g.buyNow": "Buy now",');
     expect(code("src/lib/i18n/enDeclutter.ts")).toContain('"decl.buy.now": "Buy now",');

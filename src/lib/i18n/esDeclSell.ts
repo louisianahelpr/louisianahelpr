@@ -879,6 +879,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wr.wanted": "Se busca",
   "dsl.wr.upTo": "hasta",
   "dsl.wr.upToCap": "Hasta",
+  "dsl.wr.catFilter": "Filtrar por categoría",
+  "dsl.wr.allCats": "Todas",
   "dsl.wr.aboutMi": "a unas {miles} millas",
   "dsl.wr.mi": "{miles} mi",
   "dsl.wr.photos": "Fotos",

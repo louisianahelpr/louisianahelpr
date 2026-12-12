@@ -181,7 +181,7 @@ describe("Q4-93", () => {
     expect(block).not.toBeNull();
     const head = block.querySelector("[data-results-head]") as HTMLElement;
     const save = within(block).getByTestId("save-search");
-    expect(save).toHaveTextContent(/^Save$/);
+    expect(save).toHaveTextContent(/^Alert me$/);
     expect(head.parentElement!.contains(save)).toBe(true);
     expect(block.querySelector("[data-results-bar]")).not.toBeNull();
     expect(block.className).toContain("space-y-2");

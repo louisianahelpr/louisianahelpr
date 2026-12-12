@@ -54,8 +54,9 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.paused": "En pausa",
   "srch.ss.pausedLine": "Vuelva a activar las alertas en Búsquedas guardadas.",
   // Fix queue 1203 Q4-93 (DEC-018).
-  "srch.saveShort": "Guardar",
-  "srch.savedShort": "Guardada",
+  "srch.saveShort": "Avisarme",
+  "srch.savedShort": "Aviso activo",
+  "srch.guestAlert": "Recibir un aviso cuando se publique uno",
   "srch.ss.title": "Guardar esta búsqueda",
   "srch.ss.tellMe": "Avíseme de coincidencias nuevas por",
   "srch.ss.inApp": "En la app",

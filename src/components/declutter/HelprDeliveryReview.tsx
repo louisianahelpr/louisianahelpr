@@ -29,7 +29,7 @@ import "@/lib/i18n/enDeclReview";
 const REVIEW_DAYS = 14;
 
 /** "Dec 25": the day a rating closes and shows in the Helpr's stars, in the reader's language; null without a confirm time. */
-export function reviewCloseDay(confirmedAt: string | null | undefined): string | null {
+function reviewCloseDay(confirmedAt: string | null | undefined): string | null {
   const at = confirmedAt ? new Date(confirmedAt).getTime() : NaN;
   if (!Number.isFinite(at)) return null;
   return new Date(at + REVIEW_DAYS * 86_400_000).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", {

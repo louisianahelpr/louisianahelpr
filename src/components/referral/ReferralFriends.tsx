@@ -12,9 +12,9 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enAccount"; // registers the words t() reads here
 
-export type FriendStatus = "earned" | "removed" | "waiting_you" | "waiting_them" | "joined";
+type FriendStatus = "earned" | "removed" | "waiting_you" | "waiting_them" | "joined";
 
-export interface ReferralFriendRow {
+interface ReferralFriendRow {
   friend_first_name: string | null;
   joined_at: string;
   status: FriendStatus;

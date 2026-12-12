@@ -9,7 +9,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
  */
 export type FeeDebtName = { kind: string | null; items: string | null };
 
-export async function fetchFeeDebtNames(): Promise<Record<string, FeeDebtName>> {
+async function fetchFeeDebtNames(): Promise<Record<string, FeeDebtName>> {
   const { data, error } = await supabase.rpc("declutter_my_fee_debts");
   if (error || !data) return {};
   return Object.fromEntries(data.map((r) => [r.id, { kind: r.source_kind, items: r.items }]));

@@ -31,7 +31,7 @@ const sizeWord = (size: OpenTask["size"]) =>
       : wordInLang("jh.dlv.sizeSmall", "Fits in a car");
 
 /** FTUD-114: "Pick up by Sun · 7 mi", the pickup deadline's day in Central time and the trip's miles, before a tap. */
-export function pickupByLine(latestPickupAt: string, tripMiles: number): string {
+function pickupByLine(latestPickupAt: string, tripMiles: number): string {
   const day = new Date(latestPickupAt).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", timeZone: "America/Chicago" });
   return wordInLang("jh.dlv.by", `Pick up by ${day} · ${tripMiles} mi`, { day, mi: tripMiles });
 }

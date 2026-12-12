@@ -24,7 +24,9 @@ const BASE = "https://unit.supabase.co";
 const ADMIN = "00000000-0000-4000-a000-000000000001";
 const READS = new Set(["declutter_my_cart", "declutter_my_offers", "declutter_my_paid_cents", "declutter_haul_away_state", "declutter_haul_away_opt_ins", "declutter_my_donations", "declutter_my_handover", "declutter_my_manager_grants", "declutter_my_item_view_counts", "declutter_my_refund_todos", "declutter_my_setup_fee", "declutter_my_trade_buyer_names", "declutter_my_bundle_buyer_names", "declutter_my_order_cards", "get_safe_profiles",
   // Declutter top 5 (owner 11-19): the sample answers the Selling saves, demand and Selling-home reads.
-  "declutter_item_save_counts", "declutter_item_demand", "declutter_selling_home"]);
+  "declutter_item_save_counts", "declutter_item_demand", "declutter_selling_home",
+  // FTUD: the saver-offer sheet's floors and the offer history answer from the sample too (empty).
+  "declutter_saver_offer_floors", "declutter_offer_events"]);
 
 function harness(stage: (typeof DECLUTTER_PREVIEW_STAGES)[number]["key"] = "paid", side: "buyer" | "seller" = "buyer") {
   const realFetch = vi.fn(async () => new Response("{}", { status: 200 }));

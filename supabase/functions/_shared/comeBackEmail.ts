@@ -84,7 +84,7 @@ export function comeBackGreeting(fullName: string | null | undefined, lang: Come
 }
 
 /** Why the recipient got it, in the footer above the unsubscribe link. */
-export const COME_BACK_REASON =
+const COME_BACK_REASON =
   "You're receiving this because you have a Louisiana Helpr account and agreed to emails from us.";
 
 /**
@@ -101,7 +101,7 @@ export function comeBackLang(language: string | null | undefined): ComeBackLang 
 /** Where the button goes, after the app's origin. */
 export const COME_BACK_PATH = "/declutter";
 
-export const COME_BACK_COPY_ES: Record<ComeBackStep, ComeBackCopy> = {
+const COME_BACK_COPY_ES: Record<ComeBackStep, ComeBackCopy> = {
   1: {
     subject: "¿Te ayudo a empezar?",
     preheader: "Una nota corta de la persona que creó Louisiana Helpr.",

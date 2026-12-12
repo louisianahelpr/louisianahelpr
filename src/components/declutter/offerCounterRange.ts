@@ -9,7 +9,7 @@ import "@/lib/i18n/enOfferCards";
  * the server's (declutter_respond_offer, 20261029162620): at least $1 and at most the price now; a buyer's at least half
  * the price now; never the amount already on the table (that is Accept).
  */
-export function counterRange(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amount_cents">): { min: number; max: number } {
+function counterRange(o: Pick<MyOffer, "my_side" | "current_price_cents" | "amount_cents">): { min: number; max: number } {
   // Audit 11-10 F355: inside the server's range, a counter also has to MOVE the other way: the seller's above the
   // buyer's offer on the table, the buyer's below the seller's counter (a price equal to it is Accept, one past it is
   // nonsense: "$10" to someone who already offered $13.50).

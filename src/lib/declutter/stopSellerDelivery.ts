@@ -17,7 +17,7 @@ import { rpcData, withdrawItem } from "@/lib/declutter/api";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
-export async function stopMySellerDelivery(): Promise<number | null> {
+async function stopMySellerDelivery(): Promise<number | null> {
   const r = await supabase.rpc("declutter_stop_my_seller_delivery");
   if (r.error && isMissingRpcNamed(r.error, "declutter_stop_my_seller_delivery")) return null;
   return Number(rpcData(r, (e) => rpcErrorMessage("declutter_stop_my_seller_delivery", e)) ?? 0);

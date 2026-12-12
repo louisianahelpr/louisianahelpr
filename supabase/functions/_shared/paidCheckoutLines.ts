@@ -16,7 +16,7 @@ export function paidCheckoutLines<T extends CartLineRule>(lines: readonly T[], n
 }
 
 /** declutter_hold_length(price, source): free claim 48 h, Buy now 30 min, anything else (an accepted offer) 24 h. */
-export function holdLengthMs(priceCents: number, source: string | null): number {
+function holdLengthMs(priceCents: number, source: string | null): number {
   const HOUR = 3_600_000;
   if (priceCents === 0) return 48 * HOUR;
   if (source === "buy") return 30 * 60_000;

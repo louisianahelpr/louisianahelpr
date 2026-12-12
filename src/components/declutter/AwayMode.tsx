@@ -32,7 +32,7 @@ import { getLang, t } from "@/lib/i18n/language";
 
 const AWAY_CHOICES = [3, 7, 14] as const;
 /** declutter_go_away takes tomorrow up to 90 days out. */
-export const AWAY_MAX_DAYS = 90;
+const AWAY_MAX_DAYS = 90;
 
 /** A picked YYYY-MM-DD the server will take: tomorrow to 90 days out. Anything else is null. */
 export function awayPickedDate(ymd: string, from = new Date()): string | null {

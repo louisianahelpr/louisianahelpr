@@ -10,7 +10,7 @@ import { safeStorage } from "@/lib/safeStorage";
 const key = (userId: string) => `helpr_decl_hist_cleared_${userId}`;
 
 /** The row ids this account cleared on this device. A broken or missing value is an empty set. */
-export function readClearedHistory(userId: string): Set<string> {
+function readClearedHistory(userId: string): Set<string> {
   if (!userId) return new Set();
   try {
     const raw = JSON.parse(safeStorage.getItem(key(userId)) ?? "[]") as unknown;
@@ -21,7 +21,7 @@ export function readClearedHistory(userId: string): Set<string> {
   }
 }
 
-export function writeClearedHistory(userId: string, ids: Iterable<string>): void {
+function writeClearedHistory(userId: string, ids: Iterable<string>): void {
   if (!userId) return;
   safeStorage.setItem(key(userId), JSON.stringify([...new Set(ids)]));
 }

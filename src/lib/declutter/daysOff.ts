@@ -25,7 +25,7 @@ export function dayOffAllowed(day: string, now: Date = new Date()): boolean {
 }
 
 /** The most days off the schedule keeps (declutter_set_delivery_schedule). */
-export const DAYS_OFF_MAX = 60;
+const DAYS_OFF_MAX = 60;
 
 /**
  * FTUD-344: picking a date adds it at once (no second "Add" tap). The list with the picked day in order, or null when the

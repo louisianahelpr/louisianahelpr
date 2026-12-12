@@ -35,7 +35,7 @@ export function byWords(iso: string, nowMs = Date.now()): string {
 const FELL_THROUGH = new Set(["missed", "cancelled_by_seller", "removed"]);
 
 /** An accepted reply whose deal ended unpaid (absent 'deal', a server before 20261211200000, is not one). */
-export const dealFellThrough = (r: WantedReply): boolean => r.status === "accepted" && !!r.deal && FELL_THROUGH.has(r.deal);
+const dealFellThrough = (r: WantedReply): boolean => r.status === "accepted" && !!r.deal && FELL_THROUGH.has(r.deal);
 
 /** What a fallen-through reply says instead of "Accepted"; null when the deal did not fall through. */
 export function dealWords(r: WantedReply): string | null {
@@ -44,7 +44,7 @@ export function dealWords(r: WantedReply): string | null {
 }
 
 /** Listings that answered the post and still hold it: an open reply, or an accepted one that did not fall through. */
-export function answeredItemIds(replies: readonly WantedReply[]): Set<string> {
+function answeredItemIds(replies: readonly WantedReply[]): Set<string> {
   return new Set(replies.filter((r) => !dealFellThrough(r)).map((r) => r.item_id));
 }
 

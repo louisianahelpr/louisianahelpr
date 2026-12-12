@@ -13,7 +13,7 @@ import { useOrderManagerShares, useShareSales, type ManagerGrant, type ManagerPa
 import { shareLine } from "./managerWords";
 
 /** The payout row's tries: the queue gives up after this many (declutter_manager_payouts_due takes attempts < 12). */
-export const PAYOUT_MAX_TRIES = 12;
+const PAYOUT_MAX_TRIES = 12;
 
 const PAYOUT_WORDS: Record<ManagerPayoutStatus, () => string> = {
   pending: () => t("dsl.mgr.pay.pending"),

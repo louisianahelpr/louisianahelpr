@@ -171,7 +171,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
  * FTUD-141: the forms one query word may take in a listing: itself, its synonyms, and for a "ves" plural the "f" and
  * "fe" singular ("shelves" stems to "shelve", which is never inside "shelf"; "knives" -> "knife").
  */
-export function wordVariants(w: string): string[] {
+function wordVariants(w: string): string[] {
   const out = new Set<string>([w]);
   for (const g of SYNONYM_GROUPS) if (g.includes(w)) g.forEach((s) => out.add(s));
   if (w.length >= 5 && w.endsWith("ve")) {
@@ -241,7 +241,7 @@ function editDistance(a: string, b: string, cap: number): number {
  * FTUD-141: a word of 6+ letters may carry two typos ("refrigerater" -> "refrigerator", "tlevision" with a swap);
  * swapped neighbours already count as one (oneEditApart). Used by closeSearch after the one-typo try.
  */
-export function twoEditsApart(a: string, b: string): boolean {
+function twoEditsApart(a: string, b: string): boolean {
   if (a.length < 6 || b.length < 6 || a === b) return false;
   return editDistance(a, b, 2) <= 2;
 }

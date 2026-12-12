@@ -9,12 +9,12 @@ import { orderCode } from "@/lib/declutter/adminProblemWords";
 
 export const FIND_ORDER_EVENT = "lh:declutter-find-order";
 
-export function findOrderHref(orderId: string): string {
+function findOrderHref(orderId: string): string {
   return `/admin?view=declutter&find=${encodeURIComponent(orderId)}`;
 }
 
 /** Puts the order into Find an order without a reload. True when the card was there to take it. */
-export function findOrderInPage(orderId: string): boolean {
+function findOrderInPage(orderId: string): boolean {
   if (typeof window === "undefined") return false;
   const card = document.getElementById("dcl-find");
   if (!card) return false;

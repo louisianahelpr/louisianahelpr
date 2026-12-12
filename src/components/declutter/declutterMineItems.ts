@@ -34,7 +34,7 @@ export function declutterMineItems(lists: readonly DeclutterMineList[], savedCou
 }
 
 /** DEC-034: My Declutter ends with the way to your saved searches (Jobs' Browse has its own entry; Declutter had none). */
-export const SAVED_SEARCHES_PATH = "/profile?tab=saved_searches";
+const SAVED_SEARCHES_PATH = "/profile?tab=saved_searches";
 export function withSavedSearchesRow(menu: SectionMineMenu, label: string): SectionMineMenu {
   return { ...menu, items: [...menu.items, { key: "saved_searches", label, to: SAVED_SEARCHES_PATH }] };
 }

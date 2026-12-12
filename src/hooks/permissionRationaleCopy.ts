@@ -16,7 +16,7 @@ export interface RationaleCopy {
   cta: string;
 }
 
-export const COPY: Record<PermissionKind, RationaleCopy> = {
+const COPY: Record<PermissionKind, RationaleCopy> = {
   camera: {
     icon: "📷",
     title: "Camera",

@@ -34,7 +34,7 @@ export function addressSaysOutsideLouisiana(address: string | null | undefined):
 }
 
 /** Inside the outline (ray casting, the same loop as the SQL). */
-export function pointInLouisiana(lat: number, lng: number): boolean {
+function pointInLouisiana(lat: number, lng: number): boolean {
   let inside = false;
   for (let i = 0, j = LA_OUTLINE.length - 1; i < LA_OUTLINE.length; j = i++) {
     const [xi, yi] = LA_OUTLINE[i];

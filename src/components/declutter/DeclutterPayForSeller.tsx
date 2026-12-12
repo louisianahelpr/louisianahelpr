@@ -70,7 +70,7 @@ export function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFir
  * the drop-off address, the SERVER geocodes it and prices the delivery ($5, or $50 with
  * a large or extra large item, at any distance), and the Pay button carries that price.
  */
-export function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null, discountWait = null, onDiscountRetry }: PayForSellerProps) {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null, discountWait = null, onDiscountRetry }: PayForSellerProps) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const navigate = useNavigate();

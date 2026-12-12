@@ -11,7 +11,7 @@ export interface DonationPartner {
 }
 
 /** The line the job carries, as buildDonationPrefill writes it. */
-export function donationDropLine(p: DonationPartner): string {
+function donationDropLine(p: DonationPartner): string {
   return `Drop off at ${p.name}, ${p.address}.`;
 }
 

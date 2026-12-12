@@ -133,7 +133,7 @@ const checkedOutOrder = (l: TradeLine) => (l && l.status === "paid" && l.order_i
  * last 7 days whatever became of it, the same history Buying has, so a finished trade no longer vanishes. Buying (side
  * "buyer"): the member's trade offers from the last 7 days. Before 20261106163703 is on prod: none.
  */
-export const TRADE_HISTORY_DAYS = 7;
+const TRADE_HISTORY_DAYS = 7;
 export async function fetchMyTrades(side: "buyer" | "seller", userId: string): Promise<MyTrade[]> {
   const base = supabase.from("declutter_swap_offers").select(TRADE_COLUMNS).eq(side === "seller" ? "seller_id" : "buyer_id", userId);
   const since = new Date(Date.now() - TRADE_HISTORY_DAYS * 86_400_000).toISOString();

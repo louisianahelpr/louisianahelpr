@@ -22,7 +22,7 @@ import { t } from "@/lib/i18n/language";
 
 const WHY_ON_PAGE: ReadonlySet<DeclutterItem["status"]> = new Set(["removed", "rejected"]);
 /** FTUD-271: history shows its first 3 rows; "See all" opens the rest. */
-export const HISTORY_FIRST = 3;
+const HISTORY_FIRST = 3;
 
 /**
  * The Selling tab's history: every listing taken down (withdrawn, with Relist) or marked sold elsewhere (A2-5,

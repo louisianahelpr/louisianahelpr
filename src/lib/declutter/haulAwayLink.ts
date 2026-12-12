@@ -25,7 +25,7 @@ export function haulAwayPostJobPath(itemIds: string[]): string {
  */
 const HAUL_AWAY_SUGGEST_EACH: Record<DeliverySize, number> = { small: 15, large: 35, xl: 60 };
 /** One trip is worth at least this much (H4, owner to confirm the price). */
-export const HAUL_AWAY_MIN_SUGGEST = 40;
+const HAUL_AWAY_MIN_SUGGEST = 40;
 
 function haulAwayItemsSum(sizes: readonly DeliverySize[]): number {
   return sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
@@ -44,7 +44,7 @@ export function haulAwayAtMinimum(sizes: readonly DeliverySize[]): boolean {
 }
 
 /** Days a live listing is on sale before a haul-away can take it (declutter_link_haul_away: haul_away_too_soon). */
-export const HAUL_AWAY_WAIT_DAYS = 14;
+const HAUL_AWAY_WAIT_DAYS = 14;
 
 /** A moving-sale listing, as the moving sale reads it (./moves MoveItem). */
 export interface MovingSaleHaulItem {

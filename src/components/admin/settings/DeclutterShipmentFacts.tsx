@@ -9,7 +9,7 @@ import { fetchOrderExtras, SERVICE_WORDS, trackingWords, uspsTrackingUrl, type A
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 
-export const orderExtrasKey = (ids: string[]) => ["declutter", "admin-order-extras", [...ids].sort().join(",")] as const;
+const orderExtrasKey = (ids: string[]) => ["declutter", "admin-order-extras", [...ids].sort().join(",")] as const;
 
 /** The extras for these orders, keyed by order id. Null before the read is on the server. */
 export function useOrderExtras(ids: string[]) {

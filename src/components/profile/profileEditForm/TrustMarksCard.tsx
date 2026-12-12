@@ -37,7 +37,7 @@ function PayoutLaterState() {
  * already asks ("I can help with: only if you want to work jobs", profiles.skills), or a license or insurance already
  * on file. Everyone else gets no Licensed / Insured row and one line about what buyers see.
  */
-export function worksJobs(profile: Profile | null): boolean {
+function worksJobs(profile: Profile | null): boolean {
   if (!profile) return true; // still loading: keep the full card rather than flash the short one
   if ((profile.skills ?? "").split(",").some((s) => s.trim())) return true;
   return !!profile.is_licensed || !!profile.is_insured

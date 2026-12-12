@@ -13,6 +13,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/lib/sectionPrefsRow", () => ({
   fetchSectionPrefsRow: async () => ({ data: null, error: null }),
   saveSectionPrefsRow: async () => ({ error: null }),

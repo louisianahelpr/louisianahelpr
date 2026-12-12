@@ -49,6 +49,7 @@ const fx = vi.hoisted(() => {
 });
 
 // Board 143's Home card reads payout_failures; it has its own test (moneyAndSafetyMounts, payoutProblems).
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/components/money/PayoutFailedCard", () => ({ PayoutFailedCard: () => null }));
 // Board 189's first-job Home has its own reads (applications); not what this file is about.
 vi.mock("@/pages/home/homeDashboard/firstJobState", () => ({ useFirstJobState: () => null }));

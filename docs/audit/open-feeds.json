@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-12T10:27Z",
+  "measured_at": "2026-12-12T20:22Z",
   "issues": {
     "readable": true,
     "open": [
@@ -99,14 +99,14 @@
         "number": 5134,
         "title": "nightly-red: main: Sensitive review record",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48962163566",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/49020010705",
         "runTruncated": false
       },
       {
         "number": 5167,
         "title": "nightly-red: race-runner",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48954616450",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48984164086",
         "runTruncated": false
       },
       {
@@ -192,14 +192,6 @@
         "source": "slack-ops-alert:custom",
         "status": "open",
         "title": "# cron http failure(s) in the last hour",
-        "issue": null
-      },
-      {
-        "fingerprint": "54ef0bfdcec3bbc35e6f8e9764306afc",
-        "source_kind": "workflow",
-        "source": "db-deploy",
-        "status": "open",
-        "title": "db-deploy failed on main",
         "issue": null
       },
       {
@@ -344,6 +336,22 @@
         "source": "nightly-red",
         "status": "open",
         "title": "nightly-red: prod-deploy",
+        "issue": null
+      },
+      {
+        "fingerprint": "384f33fc7d1b0b86a76461f40d65fedd",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ProtectedRoute",
+        "status": "open",
+        "title": "error: protectedroute: profile fetch error (recoverable, session kept)",
+        "issue": null
+      },
+      {
+        "fingerprint": "5e6b09305057732639a28e9a255f9ba2",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ErrorState",
+        "status": "open",
+        "title": "error: error screen shown: we couldn't load your account.",
         "issue": null
       },
       {
@@ -518,6 +526,7 @@
     "ledger 34eda148feac": "Q2852",
     "ledger 36bcfb8c2391": "Q1696",
     "ledger 3712b62a9839": "Q2510",
+    "ledger 384f33fc7d1b": "Q2889",
     "ledger 3a3460b71be7": "Q1816",
     "ledger 3c0d6b003e08": "Q1810",
     "ledger 3c528ace98fd": "Q2350",
@@ -536,6 +545,7 @@
     "ledger 5a28db44e912": "Q2410",
     "ledger 5a5fa056a6c7": "Q2825",
     "ledger 5be6011a46f6": "Q1816",
+    "ledger 5e6b09305057": "Q2890",
     "ledger 5e767545956b": "Q2834",
     "ledger 60298a019ea3": "Q1776",
     "ledger 6205197429d4": "Q1816",

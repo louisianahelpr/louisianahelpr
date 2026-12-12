@@ -66,6 +66,6 @@ describe("Selling's small panels and Buying's chips follow the member's language
     const sp = text();
     for (const w of ["Vender un artículo", "¿Gratis, varios a la vez o mudanza?", "Más formas de vender", "Varios a la vez, gratis, o pedir ayuda para vender", "Entregar por pago", "Lleve artículos de Declutter a compradores cerca de usted"]) expect(sp).toContain(w);
     expect(sp).not.toContain("Sell an item");
-    expect(text(true)).toContain("Vender varios, venta por mudanza, regalar gratis, o pedir ayuda para vender");
+    expect(text(true)).toContain("Varios a la vez, venta por mudanza, gratis, o pedir ayuda para vender");
   });
 });

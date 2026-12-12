@@ -40,6 +40,7 @@ export const enCore = {
   "nav.you": "You",
   "nav.explore": "Explore",
   "nav.declutter": "Declutter",
+  "nav.declutterSub": "Used things from neighbors",
   "nav.shops": "Shops",
   "nav.homes": "Homes",
   "nav.create": "Post or sell",

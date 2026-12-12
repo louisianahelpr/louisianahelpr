@@ -361,8 +361,9 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // Deliver is a tab again (owner 2026-10-28: Helprs couldn't find it under Selling); Wanted (owner 2026-10-28, "Both");
     // Free next to Wanted (OWN-FREE, owner via the lead 2026-10-30).
     // (Desktop: Browse carries its quiet count, "Browse0".)
-    expect(tabs.map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver", "Wanted", "Free"]);
-    for (const t of tabs) expect(t.textContent).toMatch(/^\S+$/);
+    expect(tabs.map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver for pay", "Wanted", "Free"]);
+    // One word each, except Deliver for pay (owner 2026-12-12, pop-up: the tab says it pays).
+    for (const t of tabs) if (!t.textContent?.startsWith("Deliver for pay")) expect(t.textContent).toMatch(/^\S+$/);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(tabs.length).toBeGreaterThan(2);
   });
@@ -402,7 +403,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     state.wantedOn = false;
     at("/declutter?tab=wanted");
     await screen.findByRole("tablist", { name: "Declutter view" });
-    expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver", "Free"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Browse", "Buying", "Selling", "Deliver for pay", "Free"]);
     expect(tab(/^Browse/)).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     expect(screen.queryByTestId("declutter-wanted-link")).toBeNull();
@@ -1173,4 +1174,4 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   });
 });
 
-// @mutate src/components/declutter/DeclutterHomeView.tsx |         { value: "deliver", label: "Deliver", labelKey: "decl.tab.deliver" },\n |
+// @mutate src/components/declutter/DeclutterHomeView.tsx |         { value: "deliver", label: "Deliver for pay", labelKey: "decl.tab.deliver" },\n |

@@ -17,7 +17,7 @@
  * the payout run: src/test/edge/declutter-money.test.ts ("owner 11-20").
  *
  * @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |   v_setup := 0;\n |   v_setup := public.declutter_setup_fee_due_cents(v_uid);\n
- * @mutate supabase/functions/_shared/payoutHold.ts |   return kind === "declutter"; |   return kind === "declutter" \|\| kind === "declutter_manager";
+ * @mutate supabase/functions/_shared/payoutHold.ts |   return kind === "declutter" \|\| kind === "declutter_manager"; |   return kind === "declutter";
  * @mutate src/components/declutter/BuyerTotal.tsx | {formatPrice(buyNowTotalCents(priceCents) + addCents)} | {formatPrice(buyNowTotalCents(priceCents) + addCents + useFirstPayoutFeeCents())}
  */
 import { describe, expect, it } from "vitest";
@@ -80,10 +80,10 @@ describe("Declutter asks for no ID check and no setup fee (owner 2026-11-20)", (
     expect(mine).not.toMatch(/setup_fee_from_payout/);
   });
 
-  it("(s4) declutter-money: no ID hold for a Declutter seller; a manager (Helpr-type role) and a delivery Helpr still wait; no fee taken", () => {
+  it("(s4) declutter-money: no ID hold for a Declutter seller or a Declutter manager (owner 12-12); a delivery Helpr still waits; no fee taken", () => {
     const hold = fs.readFileSync(path.join(ROOT, "supabase/functions/_shared/payoutHold.ts"), "utf8");
     const fn = /export function declutterKindSkipsIdHold\(kind: string\): boolean \{\s*return ([^;]+);/.exec(hold)?.[1] ?? "";
-    expect(fn).toBe('kind === "declutter"');
+    expect(fn).toBe('kind === "declutter" || kind === "declutter_manager"');
     const money = blankComments(fs.readFileSync(path.join(ROOT, "supabase/functions/declutter-money/index.ts"), "utf8"));
     // A Shops seller skips it too (owner 2026-11-20, 20261120203904; src/test/shopsNoIdCheck.test.ts).
     expect(money).toContain('const idHold = declutterKindSkipsIdHold(kind) || kind === "shop" ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId);');

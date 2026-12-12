@@ -145,8 +145,9 @@ describe("Q3-18 Declutter tabs", () => {
       expect(esDeclutter[k as keyof typeof esDeclutter], k).toBeTruthy();
       plain(enDeclutter[k as keyof typeof enDeclutter]);
     }
-    // The tab row keeps its one word (owner 10-19); only the "My Declutter" menu rows say these lists aren't yours.
-    expect(enDeclutter["decl.tab.deliver"]).toBe("Deliver");
+    // Owner 2026-12-12 (pop-up, FTU-0987/FTU-1074; replaces the 10-19 one-word tab): the Deliver tab says it pays.
+    expect(enDeclutter["decl.tab.deliver"]).toBe("Deliver for pay");
+    expect(esDeclutter["decl.tab.deliver"]).toBe("Entregar por pago");
     expect(DECLUTTER_MINE_LABELS).toEqual({ deliver: "decl.mine.deliver", free: "decl.mine.free" });
     expect(enDeclutter["decl.mine.deliver"]).toBe("Deliver for pay");
     expect(esDeclutter["decl.mine.deliver"]).toBe("Entregar por pago");

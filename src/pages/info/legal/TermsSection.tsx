@@ -66,7 +66,7 @@ export const TermsContent = () => {
         "Helpr is a marketplace. We don’t perform jobs ourselves and aren’t liable for the work delivered.",
         `${POSTER_PAYS_SENTENCE} Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.`,
         // F236 (audit 11-10): the short version names the amounts (setup fee read live; buyer's fee from checkout's numbers).
-        `One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account. On Declutter, the buyer pays a buyer’s fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
+        `One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account. On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
         "Cancellations, disputes, and behavior rules live in the Community Rules tab. They’re part of this agreement.",
         "Helprs are independent contractors, not employees.",
         "You use Helpr at your own risk. We’re the marketplace, not a party to any job. We’re not liable for loss, theft, property damage, or injury, and you agree to indemnify us.",
@@ -277,7 +277,7 @@ export const TermsContent = () => {
         title="Who can buy and sell"
         body={
           <>
-            <p><strong className="text-foreground">18 or older.</strong> Members under 18 can’t buy, make offers, post Wanted requests, deliver or sell.</p>
+            <p><strong className="text-foreground">18 or older.</strong> Everyone on Louisiana Helpr is 18 or older (see Eligibility).</p>
             <p><strong className="text-foreground">In good standing:</strong> signed in, not banned, and with fewer than 3 active Declutter strikes.</p>
             <p><strong className="text-foreground">Items in Louisiana.</strong> Items and pickups are in Louisiana. Buyers may live anywhere.</p>
             <p>Sellers can list without setting up payouts. A seller sets up payouts with Stripe at their first paid sale, and the sale money is held until that setup is finished. Buyers save a card before making an offer or buying.</p>
@@ -327,7 +327,7 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Time to check out.</strong> Buy now holds an item for 30 minutes while you check out; an accepted offer gives you 24 hours to pay. On an accepted offer we remind you 2 hours before the end. Missing the deadline on an accepted offer is 1 Declutter strike, and the item goes back on sale. If you tapped Buy now and don’t pay, the item just goes back on sale, with no strike. When an item goes back on sale, the offers its hold closed open again. A payment that arrives after the hold has ended is refunded in full.</p>
             <p>Your saved card is charged only when you check out and pay, or automatically in a part of Louisiana Helpr where you turned on automatic charges.</p>
-            <p><strong className="text-foreground">What you pay:</strong> the item price plus a buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout, which covers running Declutter and card processing. You see one total before you pay, delivery included.</p>
+            <p><strong className="text-foreground">What you pay:</strong> the item price plus a service fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout, which covers running Declutter and card processing. You see one total before you pay, delivery included.</p>
             <p>Items from the same seller go into one checkout: one payment, one pickup or delivery.</p>
             <p><strong className="text-foreground">Sellers pay no fee</strong> and receive the whole item price, less anything they owe from a sale they cancelled. We hold the payment through Stripe until the sale is final.</p>
           </>
@@ -357,7 +357,7 @@ export const TermsContent = () => {
             <p>A Helpr takes the delivery, picks the pickup time within the seller’s times and the 7 days, takes a photo at pickup and leaves the item at your door with a photo. Then you tap &ldquo;I got it&rdquo;, or it counts as done 24 hours after the drop-off.</p>
             <p><strong className="text-foreground">No Helpr in 48 hours:</strong> everything you paid for delivery comes back to you. Then you pick it up at the seller’s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>
             <p><strong className="text-foreground">Raising the pay:</strong> while you wait, you may raise the delivery pay, at least $5 at a time in whole dollars, at most $150 in total for one delivery, and not in the last hour of the 48 hours. You see what the raise costs before you pay, and the Helpr gets the whole raise. A refunded raise comes back in full, unless you cancel for your own reason, when most of it comes back; if the seller’s fault cancels a raised delivery, it comes back in full at the seller’s cost.</p>
-            <p><strong className="text-foreground">Who can deliver:</strong> a member who is 18 or older, is not banned, has fewer than 3 Declutter strikes and is not the buyer or seller. You set up payouts after you take a delivery; your pay is held until that is done. Large items need a truck; extra-large items a truck and a second person.</p>
+            <p><strong className="text-foreground">Who can deliver:</strong> a member who is not banned, has fewer than 3 Declutter strikes and is not the buyer or seller. You set up payouts after you take a delivery; your pay is held until that is done. Large items need a truck; extra-large items a truck and a second person.</p>
             <p><strong className="text-foreground">The Helpr’s pay:</strong> the take-home amount the delivery shows before the Helpr takes it, with any raise added in full, paid in whole dollars rounded down; Louisiana Helpr keeps the leftover cents.</p>
             <p>A Helpr who backs out less than 2 hours before the pickup, or doesn’t pick up within 2 hours of the pickup time, gets a strike on the jobs strike ladder. If the item is damaged on the way, you get everything back, the seller is still paid, and the Helpr isn’t paid. If the Helpr already picked up the item and the sale is refunded for the seller’s fault, the Helpr is paid for the trip and what you paid for delivery is not refunded.</p>
           </>
@@ -402,7 +402,7 @@ export const TermsContent = () => {
         body={
           <>
             <p>Declutter keeps one strike count per member for buying and selling together, separate from job strikes; Declutter strikes never affect your jobs. <strong className="text-foreground">Each strike lasts 1 year. 3 active strikes lock you out of all of Declutter</strong> until one expires, and your listings are hidden meanwhile.</p>
-            <p><strong className="text-foreground">Buyers</strong> get a strike for missing the 24-hour checkout on an accepted offer, or paying but not picking up within the 7 days. <strong className="text-foreground">Sellers</strong> get one for not showing up at a booked pickup, the item being gone after it sold, backing out after accepting (or cancelling a paid seller delivery), an item that is not as described, or blocking the buyer after the sale.</p>
+            <p><strong className="text-foreground">Buyers</strong> get a strike for missing the 24-hour checkout on an accepted offer, or paying but not picking up within the 7 days. <strong className="text-foreground">Sellers</strong> get one for not showing up at a booked pickup, the item being gone after it sold, backing out after accepting (or cancelling a paid seller delivery), an item that is not as described, or blocking the buyer after the sale. Either of you can get a strike for reporting a problem that turns out not to be true.</p>
             <p>You can appeal each strike once, with a note and, if you like, a photo. An admin removes or keeps it.</p>
             <p><strong className="text-foreground">Strikes stay with your verified ID.</strong> If you delete your account while you have active strikes and you verified your ID, a record of those strikes is kept after deletion to stop repeat abuse. It holds only a one-way code made from your ID check, the reason and the dates, never your name or contact details. If you verify the same ID on a new account, the strikes come back until they would have ended.</p>
           </>
@@ -427,7 +427,7 @@ export const TermsContent = () => {
             <p><strong className="text-foreground">Haul-away:</strong> an item unsold 14 days after it went up for sale (or off sale without selling) can be taken by a Helpr to donation, or the dump if donation won’t take it. Up to 10 items from one pickup address per trip; it is an ordinary Helpr job you price and pay for. Booking takes the items off sale. A paused item must be relisted first.</p>
             <p><strong className="text-foreground">Moving out:</strong> photograph each room and the app drafts up to 15 listings at a time for you to check and price. A moving sale can show its name, dates and move-out date (up to 180 days away) on your profile, never your address. Room photos are used once and never stored.</p>
             <p><strong className="text-foreground">Price hint:</strong> what similar items sold for nearby, worked out only from real Declutter sales, and shown only when there are enough of them. It is a guide, not a promise.</p>
-            <p><strong className="text-foreground">Wanted posts:</strong> post what you’re looking for and the most you’d pay for the item, before our buyer’s fee; a post lasts 30 days unless you close it. Sellers near you can always see it, with your first name and last initial and about how far away, never your address, and a seller can answer with an offer at or under your price.</p>
+            <p><strong className="text-foreground">Wanted posts:</strong> post what you’re looking for and the most you’d pay for the item, before our service fee; a post lasts 30 days unless you close it. Sellers near you can always see it, with your first name and last initial and about how far away, never your address, and a seller can answer with an offer at or under your price.</p>
           </>
         }
       />

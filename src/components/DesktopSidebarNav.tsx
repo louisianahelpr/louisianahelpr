@@ -260,6 +260,9 @@ const DesktopSidebarRail = () => {
           const soon = "comingSoon" in item && !!item.comingSoon;
           const preview = !soon && "preview" in item && !!item.preview;
           const active = !soon && isActive(path);
+          // Owner 2026-12-12 (pop-up, V-004): Declutter keeps its name and the rail says what it is in one small line
+          // under it. Guard: src/test/declutterOwnerDecisions1212.test.tsx.
+          const sub = path === "/declutter" && !soon ? tr("nav.declutterSub") : null;
           // Design audit 11-17 #22: Explore's badge is the total of the section rows listed under it, so while they are
           // listed it showed every to-do twice (Explore 9+, Jobs 9+, Declutter 4). Only the rows carry it then.
           const count = soon || (path === exploreItem.path && visibleSections.length > 0) ? 0 : badgeFor(badgeKey);
@@ -302,7 +305,7 @@ const DesktopSidebarRail = () => {
                 "aria-current": active ? ("page" as const) : undefined,
                 // FTU-0182: a to-do count says so to a screen reader ("Jobs 3 to do"), never "3 new jobs". The name
                 // starts with the row's visible words, the label then the count (WCAG 2.5.3).
-                "aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,
+                "aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown}${sub ? ` ${sub}` : ""} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,
                 "data-sidebar-item": path,
                 className: `min-h-11 group relative flex w-full items-center gap-3 rounded-full ${item.nested ? "pl-9 pr-3 py-2" : "px-3 py-2.5"} text-left transition-colors${soon ? " cursor-not-allowed" : ""}`,
                 style: {
@@ -329,6 +332,12 @@ const DesktopSidebarRail = () => {
                   {soon && <SoonPill variant="rail" aria-hidden="true" />}
                   {/* A2-L17: a tester's open section says "Coming soon" too (olive), as the phone's chips do. */}
                   {preview && <PreviewPill variant="rail" />}
+                  {sub && " "}
+                  {sub && (
+                    <span data-nav-sub="" className="block truncate text-ds-12" style={{ fontWeight: 400, color: "hsl(var(--muted-foreground))" }}>
+                      {sub}
+                    </span>
+                  )}
                 </span>
                 {/* The space keeps the label and the count two words ("Jobs 5"), so the visible text sits inside the
                     "Jobs 5 to do" name for axe's label-content-name-mismatch (WCAG 2.5.3, as Q1816 above). A flex row

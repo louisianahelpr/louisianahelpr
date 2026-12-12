@@ -9,7 +9,7 @@ export const enDeclutter = {
 
   "decl.tab.buying": "Buying",
   "decl.tab.selling": "Selling",
-  "decl.tab.deliver": "Deliver",
+  "decl.tab.deliver": "Deliver for pay",
   "decl.tab.wanted": "Wanted",
   "decl.tab.free": "Free",
   "decl.myDeclutter": "My Declutter",

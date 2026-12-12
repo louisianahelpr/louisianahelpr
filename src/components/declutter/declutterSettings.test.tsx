@@ -235,7 +235,7 @@ describe("Declutter settings", () => {
     // FTUD-185: Meet spots (and its chip) show only while a meetup is offered.
     state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const selling = screen.getByRole("region", { name: "Selling" });
     expect(within(selling).getByRole("heading", { level: 2, name: "Selling" })).toBeInTheDocument();
     expect(screen.queryByText("Notifications for buying and selling are at the end.")).toBeNull();
@@ -294,7 +294,7 @@ describe("Declutter settings", () => {
   it("pickup places have their own card, right after How buyers can get it (Listing defaults, FTUD-185)", async () => {
     state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const card = screen.getByRole("region", { name: "Your pickup addresses" });
     expect(card.previousElementSibling).toBe(screen.getByRole("region", { name: "Listing defaults" }));
     // B110: the seller's own meet spots come next.
@@ -312,11 +312,11 @@ describe("Declutter settings", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup address to set other days or hours.");
+    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing).");
     first.unmount();
     lastSetup.value = null;
     const second = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup address to set other days or hours."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM."));
     second.unmount();
     state.windows = [];
     const third = open();

@@ -1,5 +1,6 @@
 import type { CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
 import { openCheckouts } from "@/lib/declutter/tabs";
+import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { isDeclutterBuyingTodo } from "@/lib/declutter/buyingTodo";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
 
@@ -172,7 +173,8 @@ export function declutterTodos(
               ? w("dt.freePickOne", `Choose a pickup for ${item}`, { item })
               : w("dt.freePickN", `Choose a pickup for ${lines.length} items`, { n: lines.length }),
           meta: w("dt.freeMeta", `Buying · free · ${by(due)}`, { by: by(due) }),
-          to: "/declutter?tab=buying",
+          // FTUD-359: straight to this checkout (CartHold scrolls to ?checkout=<seller>), not the top of Buying.
+          to: checkoutLinkFor(lines[0].seller_id),
           action: w("dt.freePick", "Choose pickup"),
         },
       });
@@ -188,7 +190,8 @@ export function declutterTodos(
           ? w("dt.checkoutOne", `Check out ${lines[0].item_title}`, { item: lines[0].item_title })
           : w("dt.checkoutN", `Check out ${lines.length} items`, { n: lines.length }),
         meta: `${side(false)} · ${by(due)}`,
-        to: "/declutter?tab=buying",
+        // FTUD-359: straight to this checkout (CartHold scrolls to ?checkout=<seller>), not the top of Buying.
+        to: checkoutLinkFor(lines[0].seller_id),
         action: w("dt.checkout", "Check out"),
         money: priced.length === 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined,
       },

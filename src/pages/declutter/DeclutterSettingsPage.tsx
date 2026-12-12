@@ -162,7 +162,8 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
           {/* Area 06b L6 (design audit 11-18): 44px chips, Meet spots included (were 19px text links that skipped it). */}
           {/* V-251: outlined pills here looked like the 5% / 10% choices below; they are text links in one sideways row,
               after "Jump to:". */}
-          <nav aria-label={t("dset.onThisPage")} className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" data-settings-index="">
+          {/* FTUD-340: the row ran off a phone's edge with no hint that more was there; it wraps, so every name shows. */}
+          <nav aria-label={t("dset.onThisPage")} className="flex flex-wrap items-center gap-x-4" data-settings-index="">
             <span className="shrink-0 text-ds-14 text-muted-foreground" aria-hidden>{t("dset.jumpTo")}</span>
             {SETTINGS_INDEX.filter((name) => (name !== "Meetup times" || meetupOffered) && (name !== "Meet spots" || showSpots)).map((name) => (
               <Button key={name} variant="link" size="inlineTap" data-settings-index-chip=""

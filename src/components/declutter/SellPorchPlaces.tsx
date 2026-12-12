@@ -248,7 +248,8 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           <span>{t("lp.pp.hidden")}</span>
         </p>
       )}
-      <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>
+      {/* FTUD-343: an empty settings card was four lines before its button; it is the one line of what happens now. */}
+      {!noPlaces && <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>}
       {places.length > 0 && <p className="text-ds-13 text-muted-foreground" data-place-days-rule="">{t("lp.pp.daysRule")}</p>}
       {noPlaces && !usualRead.isLoading && !usualRead.isError && !last.isLoading && (
         // V-243: a plain grey note; the outlined box read as a text field to type in.
@@ -256,8 +257,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           {noTimes ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <>
             {lastArea
               ? t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) })
-              : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}{" "}
-            {t("lp.pp.addToChange")}
+              : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}
           </>}
         </p>
       )}
@@ -274,7 +274,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           : (
             <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={usualRead.isLoading} aria-busy={usualRead.isLoading || undefined}
               onClick={() => setDraft({ id: null, label: "", address: "", area: "", windows: usual })}>
-              {usualRead.isLoading ? t("lp.pp.loadingTimes") : t("lp.pp.add")}
+              {usualRead.isLoading ? t("lp.pp.loadingTimes") : t(noPlaces ? "lp.pp.addYours" : "lp.pp.add")}
             </Button>
           ))}
     </div>,

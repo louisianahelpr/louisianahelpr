@@ -151,7 +151,7 @@ export const enDeclBrowse = {
   "decl.mf.addZip": "Add your ZIP",
   // V-202: what Deliver, Wanted and Free are, on the tab button (title, aria-description) and Free's first line.
   "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
-  "decl.tabHint.wanted": "Things neighbors are looking for.",
+  "decl.tabHint.wanted": "What neighbors want, and where you post what you need.", // FTUD-356: one description
   "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
   // FTU-0703 (fix queue 12-03 Q3-19): a new member's Browse says what Declutter is (first 3 visits).
   "decl.memberIntro": "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.",

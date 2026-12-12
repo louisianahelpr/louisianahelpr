@@ -7,6 +7,7 @@
  * @mutate src/components/declutter/SellMeetupSpots.tsx |       const point = d.point && d.point.address.trim() === address ? d.point : await place.locate(address); |       const point = await place.locate(address);
  * @mutate src/components/declutter/SellMeetupSpots.tsx |       return saveMyMeetupSpot({ id: null, name: d.name.trim(), address, area: d.area.trim(), lat: point.lat, lng: point.lng, windows: d.windows }); |       return saveMyMeetupSpot({ id: null, name: d.name.trim(), address, area: d.area.trim(), lat: point.lat, lng: point.lng, windows: null });
  * @mutate src/components/declutter/SellMeetupSpots.tsx |   if (q.data === MEETUP_SPOTS_NOT_DEPLOYED) return null; |
+ * @mutate src/components/declutter/SellMeetupSpots.tsx | disabled={remove.isPending} onClick={() => setAsking(true)} | disabled={remove.isPending} onClick={() => remove.mutate()}
  * @mutate src/components/declutter/DeclutterMeetup.tsx |     default: return wordInLang("decl.mk.seller", "Seller's spot · public place"); |     default: return wordInLang("decl.mk.other", "Public place · Louisiana Helpr checked");
  * @mutate src/components/declutter/handoverCopy.ts |   meetup: "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.", |   meetup: "Meet at a public place Louisiana Helpr checked, like a police safe exchange spot. No address is shared.",
  * @mutate src/components/declutter/DeclutterMeetup.tsx | {spots.every((s) => s.kind !== "seller") | {true
@@ -64,7 +65,21 @@ describe("SellMeetupSpots", () => {
     expect(intro).toContain("Buyers choosing a safe meeting spot pick one and a time.");
     expect(intro).not.toMatch(/Meet up/);
     fireEvent.click(screen.getByRole("button", { name: "Remove Walmart parking lot" }));
+    // FTUD-339: the bin asks first; nothing is removed until "Remove spot".
+    expect(await screen.findByText("Remove Walmart parking lot?")).toBeInTheDocument();
+    expect(h.rpc.mock.calls.some((c) => c[0] === "declutter_remove_my_meetup_spot")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Remove spot" }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_remove_my_meetup_spot", { p_id: "m1" }));
+  });
+
+  it("FTUD-339: Keep it closes the question and the spot stays", async () => {
+    state.mine = [SPOT];
+    wrap(<SellMeetupSpots />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Walmart parking lot" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Keep it" }));
+    await waitFor(() => expect(screen.queryByText("Remove Walmart parking lot?")).toBeNull());
+    expect(screen.getByText("Walmart parking lot")).toBeInTheDocument();
+    expect(h.rpc.mock.calls.some((c) => c[0] === "declutter_remove_my_meetup_spot")).toBe(false);
   });
 
   it("a police spot suggestion fills the form; Save sends its point and the days and times; Cancel sits left of Save", async () => {

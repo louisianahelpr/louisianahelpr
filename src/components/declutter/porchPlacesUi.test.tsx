@@ -572,7 +572,7 @@ describe("finding places, and their edges in dark", () => {
   const PAGE = () => blankComments(readFileSync(join(process.cwd(), "src/pages/declutter/DeclutterSettingsPage.tsx"), "utf8"));
 
   it("the Selling row names them and they come first in settings", () => {
-    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Pickup places, meet spots, listing defaults, bundle discount, notifications");
+    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Pickup addresses, safe meeting spots, meetup times, listing defaults (delivery, bundle discount) and notifications"); // FTUD-342
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(0);
     // FTUD-185: How buyers can get it (Listing defaults) comes first; pickup places right after it.
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(PAGE().indexOf("<ListingDefaultsCard"));

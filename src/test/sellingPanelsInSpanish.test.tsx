@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
@@ -25,11 +26,14 @@ import { SellChooserEntry } from "@/components/declutter/SellChooserEntry";
 import { DeliverEntry } from "@/components/declutter/DeclutterDeliverEntry";
 import { blankComments } from "./helpers/blankNonCode";
 
-const KEYS = ["decl.hv.sellOne", "decl.hv.otherWays", "decl.hv.ways", "decl.hv.waysMoving", "decl.hv.deliver", "decl.hv.deliverSub", ...ORDER_BUCKETS.map((b) => `decl.mv.bk.${b.key}`)] as (keyof typeof enDeclutter)[];
+const KEYS = ["decl.hv.sellOne", "decl.hv.ways", "decl.hv.waysMoving", "decl.hv.deliver", "decl.hv.deliverSub", ...ORDER_BUCKETS.map((b) => `decl.mv.bk.${b.key}`)] as (keyof typeof enDeclutter)[];
 
 const text = (moving = false) => {
   cleanup();
-  render(<MemoryRouter><TabletSellRow /><SellChooserEntry movingOutOn={moving} /><DeliverEntry /></MemoryRouter>);
+  // FTUD-357: the tablet row shows once the seller has a listing (the empty card has its own Sell an item).
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  qc.setQueryData(["declutter", "mine", "u1"], [{ id: "i1", status: "live" }]);
+  render(<QueryClientProvider client={qc}><MemoryRouter><TabletSellRow userId="u1" /><SellChooserEntry movingOutOn={moving} /><DeliverEntry /></MemoryRouter></QueryClientProvider>);
   return document.body.textContent ?? "";
 };
 

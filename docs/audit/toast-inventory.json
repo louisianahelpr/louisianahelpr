@@ -14888,7 +14888,7 @@
     },
     {
       "file": "src/components/profile/earningsTab/SendToBankDialog.tsx",
-      "line": 61,
+      "line": 62,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14918,7 +14918,7 @@
     },
     {
       "file": "src/components/profile/earningsTab/SendToBankDialog.tsx",
-      "line": 66,
+      "line": 67,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",

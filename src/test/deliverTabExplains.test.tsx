@@ -6,7 +6,8 @@
  *   - the "Busy right now" map frames Louisiana's land, never a coastal parish zoomed out to Houston and the Gulf.
  *
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const large = helprTakeHomeCents(deliveryPriceCents(["large"])); |   const large = deliveryPriceCents(["large"]);
- * @mutate src/lib/i18n/enDeclSell.ts | don't pick it up within 2 hours of the pickup time | don't pick it up within 9 hours of the pickup time
+ * @mutate src/lib/i18n/enDeclSell.ts | not picking it up within 2 hours of the pickup time | not picking it up within 9 hours of the pickup time
+ * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | {(["ddv.rule.warn", "ddv.rule.when", "ddv.rule.limits"] as const) | {(["ddv.rule.when", "ddv.rule.limits", "ddv.rule.warn"] as const)
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const intro = <DeliverExplainer />; |   const intro = <p>Deliver Declutter items near you.</p>;
  * @mutate src/components/busyAreas/BusyAreasCard.tsx |   [29.0, -94.05], // SW: Sabine Pass |   [28.5, -94.6], // SW: Sabine Pass
  * @mutate src/components/busyAreas/BusyAreasCard.tsx |   const summary = useMemo(() => busyAreas([], deliveries), [deliveries]); |   const summary = useMemo(() => busyAreas([{ parish: "Vermilion" }], deliveries), [deliveries]);
@@ -49,7 +50,7 @@ describe("the Deliver tab explains itself", () => {
     // $5 small -> $4 to the driver; $50 large -> $46, at any distance (owner 2026-12-11; 2026-10-28 rule: less 5% + 70c, rounded down).
     expect([small, large]).toEqual(["$4", "$46"]);
     // Design audit 11-17 #18: two short lines up front; the steps and rules behind "How deliveries work".
-    expect(pay).toBe(`A Declutter delivery pays you ${small}, or ${large} if any item is large, at any distance. Tips are all yours.`);
+    expect(pay).toBe(`A Declutter delivery pays you ${small}, or ${large} if any item is large. Tips are all yours.`);
     expect(container.querySelector("[data-deliver-what]")?.textContent).toBe("Pick up from a neighbor, drop at the buyer's door.");
     const how = container.querySelector("details[data-deliver-how]")!;
     expect(how.querySelector("summary")?.textContent).toBe("How deliveries work");
@@ -57,7 +58,16 @@ describe("the Deliver tab explains itself", () => {
     expect(how.querySelector("[data-deliver-rules]")).not.toBeNull();
     expect(card.textContent).not.toMatch(/fee|%|¢|70c/i);
     // BUY-45: the limit and the no-show strike the server applies (helpr_task_accept: 2 taken; helpr_task_sweep: 2 hours).
-    expect(container.querySelector("[data-deliver-rules]")?.textContent?.replace(/\s+/g, " ").trim()).toBe("You can have 2 deliveries taken and not yet picked up at a time. You get a delivery strike if you back out less than 2 hours before the pickup, don't pick it up within 2 hours of the pickup time, can't finish a delivery you picked up because of your vehicle or plans, or an item gets damaged on your watch. Delivery strikes are separate from Declutter strikes and don't go away. The first is a warning, the second is a final warning, and the third puts your whole account under review. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.");
+    // FTUD-116: three short bullets, the first saying the first strike is just a warning.
+    expect([...container.querySelectorAll("[data-deliver-rules] li")].map((li) => li.textContent)).toEqual([
+      "Your first delivery strike is just a warning, the second is a final warning, and the third puts your whole account under review. Strikes don't go away, and they're separate from Declutter strikes.",
+      "A strike comes from backing out less than 2 hours before the pickup, not picking it up within 2 hours of the pickup time, being unable to finish a delivery you picked up because of your vehicle or plans, or an item getting damaged on your watch.",
+      "You can have 2 deliveries taken and not yet picked up at a time. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.",
+    ]);
+    // FTUD-115: flat pay, said up front with the unpaid drive to the pickup (outside the fold).
+    // @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | <p className="text-sm text-muted-foreground" data-deliver-pay-flat="">{t("ddv.payFlat")}</p> | 
+    expect(how.contains(container.querySelector("[data-deliver-pay-flat]"))).toBe(false);
+    expect(container.querySelector("[data-deliver-pay-flat]")?.textContent).toBe("The pay is the same for a short trip or a long one. Your drive to the pickup isn't paid, so check the miles on each card.");
   });
 
   it("the Deliver page opens on that card", () => {

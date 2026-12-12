@@ -212,6 +212,7 @@ export const enJobsHelpr = {
   "jh.dlv.sizeLarge": "Needs a truck",
   "jh.dlv.sizeXl": "Needs a truck and two people",
   "jh.dlv.pay": "Your pay",
+  "jh.dlv.by": "Pick up by {day} · {mi} mi",
   "jh.dlv.seeAll": "See all {n} deliveries",
   // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
   "jh.loadingMore": "Loading more jobs…",

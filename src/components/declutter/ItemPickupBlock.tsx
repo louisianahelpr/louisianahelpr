@@ -103,7 +103,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     enabled: readTimes && !!plan.usual,
   });
   const way = noDeliveryWay(ways.data);
-  const heading = t(way === "none" ? "pb.delivery" : way === "meetup" ? "pb.meetup" : "pb.pickup");
+  const plainHeading = t(way === "none" ? "pb.delivery" : way === "meetup" ? "pb.meetup" : "pb.pickup");
 
   // A3-47 (owner mockup 11-01): one line per way, its hours under it, the address note once at the end.
   const ticked = Array.isArray(ways.data) ? ORDER.filter((w) => ways.data!.includes(w)) : null;
@@ -124,19 +124,23 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     const meetHours = plan.usual === "Meetup times" || plan.usual === "Pickup and meetup times" ? usualLine : "";
     rows.push({ way: "meetup", title: handoverTitle("meetup"), hours: [meetHours, t("pb.pickSpot")].filter(Boolean).join(" · ") });
   }
-  for (const w of ["seller_delivery", "delivery"] as const) if (ticked?.includes(w)) rows.push({ way: w, title: handoverTitle(w), hours: "" });
+  // FTUD-65: Helpr delivery says its flat price on its own line ("Helpr delivery: $5 to your door ($50 for large items)").
+  const deliveryTitle = t("pb.deliveryPriced");
+  for (const w of ["seller_delivery", "delivery"] as const) if (ticked?.includes(w)) rows.push({ way: w, title: w === "delivery" ? deliveryTitle : handoverTitle(w), hours: "" });
   // DEC-045 fold (deep audit 12-03): Helpr delivery is always allowed on a paid item (DC-4, 20261030045905) though the
   // sell flow never saves it as a tick, so a paid item with no ticks lists it instead of "hasn't said how".
   const noWays = ticked !== null && ticked.length === 0 && free;
-  if (!free && ticked !== null && ticked.length === 0) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: "" });
+  if (!free && ticked !== null && ticked.length === 0) rows.push({ way: "delivery", title: deliveryTitle, hours: "" });
   // FTU-1053 (fix queue 1203, Q4-44): checkout always offers Helpr delivery on a paid item, so the block says so too,
   // not only the ways the seller ticked (a porch-only listing read "no delivery" here and a delivery price table above).
-  if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: t("pb.deliveryPriced") });
+  if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) rows.push({ way: "delivery", title: deliveryTitle, hours: "" });
   // FTUD-3: shipping is one more way. A ship-only listing (posted from outside Louisiana, 20261212040000) has no other.
   const ships = shippingOn && !free && !!ship.data?.box;
   const shipOnly = ships && ship.data?.shipOnly === true;
   if (shipOnly) rows.splice(0, rows.length);
   if (ships) rows.push({ way: "ship", title: t("pb.canShip"), hours: shipOnly ? t("pb.shipOnly") : "" });
+  // FTUD-65: a list that holds Helpr delivery (or shipping) is not all "Pickup": it is headed "Ways to get it".
+  const heading = rows.some((r) => r.way === "delivery" || r.way === "ship") ? t("pb.waysToGet") : plainHeading;
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());

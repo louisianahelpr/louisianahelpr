@@ -71,7 +71,9 @@ export function NoHelprChoice({ orderId, meet = false }: { orderId: string; meet
       </Button>
       <ConfirmSheet open={asking} title={t("dnh.sheetTitle")} confirmLabel={t("dnh.sheetConfirm")} cancelLabel={t("dnh.sheetKeep")} pending={cancel.isPending}
         onConfirm={() => cancel.mutate()} onClose={() => setAsking(false)} testId="no-helpr-cancel">
-        {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), delivery: formatPrice(c.delivery_refunded_cents) })}
+        {/* FTUD-120 (owner call): say plainly what is kept and how much, as the two amounts the buyer pays and gets
+            (paid for the item, back from it); no fee number or fee name (membersSeeNoFeeWords, owner 2026-10-25). */}
+        {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), paid: formatPrice(c.refund_cents + c.card_fee_cents), delivery: formatPrice(c.delivery_refunded_cents) })}
       </ConfirmSheet>
     </div>
   );

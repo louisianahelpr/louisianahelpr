@@ -103,6 +103,8 @@ function SellerShip({ orderId }: { orderId: string }) {
               {t("ship.packed")}
             </Button>
           )}
+          {/* FTUD-113: "Print label" assumes a printer; this says where to print without one. */}
+          <p className="w-full text-right text-ds-12 text-muted-foreground" data-no-printer="">{t("ship.noPrinter")}</p>
         </div>
       )}
     </div>

@@ -88,7 +88,8 @@ describe("the seller's and the buyer's live map", () => {
     expect(await screen.findByText("Yusef is on the way with your item, about 12 min away.")).toBeTruthy();
     state.pos = null;
     await act(async () => { await client.refetchQueries({ queryKey: ["helpr-tasks", "live-position", "t1"] }); });
-    expect(await screen.findByText(/^Yusef's location paused · last seen [34] min ago$/)).toBeTruthy();
+    // FTUD-118: not a scary "location paused": the Helpr is driving and the map catches up when the app is open.
+    expect(await screen.findByText(/^Yusef is driving\. The map updates when the app is open · last seen [34] min ago$/)).toBeTruthy();
     expect(screen.getByText("When last seen, about 12 min away. It comes back when Yusef opens Louisiana Helpr again.")).toBeTruthy();
     expect(screen.getByTestId("tracking-map").textContent).toBe("30.05->30.07");
     // FTU-0981: paused, the map adds no second button to the delivery chat; the card's own button is the one way in.

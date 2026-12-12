@@ -36,7 +36,8 @@ export const enDeclDeliver = {
   "ddw.eta.min": "about {m} min away",
   "ddw.eta.h": "about {h} h away",
   "ddw.eta.hm": "about {h} h {m} min away",
-  "ddw.live.paused": "{who}'s location paused · last seen {min} min ago",
+  "ddw.open.noTimesLeft": "No pickup times left. This one can't be booked.",
+  "ddw.live.paused": "{who} is driving. The map updates when the app is open · last seen {min} min ago",
   "ddw.live.toPickup": "{who} is on the way to pick it up, {eta}.",
   "ddw.live.withItem": "{who} is on the way with your item, {eta}.",
   "ddw.live.aria": "Where {who} is now",
@@ -278,6 +279,7 @@ export const enDeclDeliver = {
   "ddw.add.moveBody": "Book a Helpr to bring it home or set it up. You set the price and pay like any job.",
   "ddw.add.handBody": "Book a Helpr to come to your place. You set the price and pay like any job.",
   "ddw.add.k.move": "Move it to my place",
+  "ddw.add.notDelivery": "This isn't Helpr delivery ($5, or $50 for large items), which you pick at checkout. Moving it now is a separate job that you price.",
   "ddw.add.k.assemble": "Put it together",
   "ddw.add.k.mount": "Hang it on the wall",
   "ddw.add.k.setup": "Set it up",
@@ -304,7 +306,7 @@ export const enDeclDeliver = {
   "dnh.sheetTitle": "Cancel this sale?",
   "dnh.sheetConfirm": "Cancel the sale",
   "dnh.sheetKeep": "Keep the sale",
-  "dnh.sheetBody": "You get {refund} back: what you paid for the item, less the card cost. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
+  "dnh.sheetBody": "You get {refund} back: the {paid} you paid for the item, less the card cost, which we don't get back when a sale is cancelled. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
   // The Helpr's back-out sheet (ddv.bo.*) and the can't-finish form (ddv.cf.*), from enDeclSell (land #5196, Q178): only
   // DeclutterDeliveryViews and DeliveryCantFinish draw them, and both load this dictionary off /declutter?tab=buying's
   // critical path. The buyer's and seller's can't-finish lines (ddv.cf.r.*, ddv.cf.sellerAwaiting, ddv.q11.*) stay in

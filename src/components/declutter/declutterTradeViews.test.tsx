@@ -1540,6 +1540,20 @@ describe("Declutter slice 3 screens", () => {
     state.deliveryOn = false;
   });
 
+  it("FTUD-64: the Helpr delivery card shows the flat $5 or $50 at once, before any address", async () => {
+    state.deliveryOn = true;
+    const at = new Date(Date.now() + 20 * 3_600_000).toISOString();
+    const base = { my_side: "buyer", seller_id: "s2", status: "in_cart", checkout_by: at, order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, porch_ok: true };
+    state.cart = [{ ...base, line_id: "l1", item_id: "i1", item_title: "Lamp", price_cents: 300 }, { ...base, line_id: "l2", item_id: "i2", item_title: "Wardrobe", price_cents: 900 }];
+    state.sizes = { i1: "small", i2: "xl" };
+    show(<CartView />);
+    // @mutate src/components/declutter/DeclutterTradeViews.tsx | : checkoutSize.data ? <span data-delivery-flat-price=""> | : false ? <span data-delivery-flat-price="">
+    await waitFor(() => expect(document.querySelector("[data-handover-option='delivery'] [data-delivery-flat-price]")?.textContent).toBe("$50"));
+    expect(document.querySelector("[data-handover-option='delivery']")!.textContent).not.toMatch(/Get a price/);
+    expect(state.quotes).toEqual([]);
+    state.deliveryOn = false;
+  });
+
   it("slice 5: Helpr delivery is offered, priced by the server for the typed address, and Pay carries the delivery fee", async () => {
     state.deliveryOn = true;
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
@@ -1552,12 +1566,12 @@ describe("Declutter slice 3 screens", () => {
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     // No price yet: Pay waits for the server's quote.
     // @mutate src/components/declutter/DeclutterTradeViews.tsx | : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst") | : opening ? t("dbuy.co.opening") : false ? t("dbuy.co.deliveryFirst")
-    expect(screen.getByRole("button", { name: "Get the delivery price first" })).toBeDisabled(); // area 05 #19
+    expect(screen.getByRole("button", { name: "Add your address first" })).toBeDisabled(); // area 05 #19
     // ...and the bill says the total is not complete yet (money review #4).
     // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {unpriced && <span | {false && <span
     expect(document.querySelector("[data-checkout-breakdown]")!.textContent).toMatch(/Total\$3\.85\+ delivery/);
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     // Owner 2026-11-01: the price list by size, then the priced total under it (DeliveryPriceList).
     expect(await screen.findByText(/^Delivery: \$40$/)).toBeInTheDocument();
     // The quote joins the bill as its own line: $3 item + $0.85 service fee + $40 delivery, $43.85 in all.
@@ -1584,7 +1598,7 @@ describe("Declutter slice 3 screens", () => {
       show(<CartView />);
       fireEvent.click(await screen.findByLabelText(/Helpr delivery/));
       fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-      fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+      fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
       await screen.findByRole("button", { name: "Pay $43.85" });
       // The server now prices it differently (a larger size, a new price).
       state.serverDeliveryCents = now;
@@ -1618,7 +1632,7 @@ describe("Declutter slice 3 screens", () => {
     expect(state.lastDropoffReads).toBe(0);
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     await waitFor(() => expect((screen.getByLabelText(/^Deliver to/) as HTMLInputElement).value).toBe("12 Oak St, Baton Rouge, LA"));
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await waitFor(() => expect(state.quotes).toEqual([{ sellerId: "s2", address: "12 Oak St, Baton Rouge, LA" }]));
     state.deliveryOn = false;
   });
@@ -1936,7 +1950,7 @@ describe("Declutter slice 3 screens", () => {
     // The Helpr delivery box stores a different address on the server.
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     fireEvent.change(screen.getByLabelText(/^Deliver to/), { target: { value: "900 Far Rd, Baker" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await waitFor(() => expect(state.quotes).toEqual([{ sellerId: "s2", address: "900 Far Rd, Baker" }]));
     fireEvent.click(screen.getByLabelText(/Seller delivers/));
     await waitFor(() => expect(document.querySelector("[data-sd-address-needed]")).not.toBeNull());
@@ -1969,10 +1983,10 @@ describe("Declutter slice 3 screens", () => {
     show(<CartView />);
     fireEvent.click(await screen.findByLabelText(/Helpr delivery/));
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await screen.findByRole("button", { name: "Pay $43.85" });
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "12 Other St, Zachary, LA" } });
-    expect(screen.getByRole("button", { name: "Get the delivery price first" })).toBeDisabled(); // area 05 #19
+    expect(screen.getByRole("button", { name: "Add your address first" })).toBeDisabled(); // area 05 #19
     state.deliveryOn = false;
   });
 

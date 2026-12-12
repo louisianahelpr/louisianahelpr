@@ -44,7 +44,7 @@ export const enDeclPanels = {
   "ho.words.porch": "The seller leaves it on their porch or another safe place, no need to meet. Address after you pay.",
   "ho.words.pickup_home": "Pick it up at the seller's door. Address after you pay.",
   "ho.words.seller_delivery": "The seller brings it to you at a time you pick.",
-  "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days. Best for big items.",
+  "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days.",
   "ho.words.meetup": "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.",
   "ho.words.ship": "The seller mails it to your Louisiana address. You pay the postage shown.",
 
@@ -125,7 +125,8 @@ export const enDeclPanels = {
   "pb.words.pickup_home": "You pick it up at the seller's door.",
   // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
   "pb.waysError": "We couldn't load how you can get it.",
-  "pb.deliveryPriced": "Priced by size, at any distance.",
+  "pb.deliveryPriced": "Helpr delivery: $5 to your door ($50 for large items)",
+  "pb.waysToGet": "Ways to get it",
   // V-215 (owner 2026-12-11): the delivery price list, every row a whole price.
   "dp.how": "How delivery pricing works",
   "dp.note": "You pay once per checkout, to one door, at any distance. If any item is large or extra large, the whole delivery costs the large price.",

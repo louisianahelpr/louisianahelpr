@@ -522,6 +522,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.own.linkOne": "Véalo en Vendiendo.",
   "decl.own.link": "Véalos en Vendiendo.",
   "decl.empty.withinN": "No hay nada a la venta a menos de {miles} mi.",
-  "decl.addHelpr.postLine": "Para tu compra en Declutter. Revisa los detalles y pon el pago. Pon tu dirección en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
-  "decl.addHelpr.postLineMove": "Para tu compra en Declutter. Revisa los detalles y pon el pago. Pon a dónde va en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
+  "decl.addHelpr.postLine": "Para su compra en Declutter. Revise los detalles y ponga el pago. Ponga su dirección en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
+  "decl.addHelpr.postLineMove": "Para su compra en Declutter. Revise los detalles y ponga el pago. Ponga a dónde va en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
 };

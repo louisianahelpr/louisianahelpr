@@ -77,8 +77,9 @@ describe("Q5-39", () => {
     expect(keys("buyer", false, "pickup_home")).toEqual(["as_described", "easy_pickup", "friendly", "fair_price"]);
     expect(keys("buyer", false, "ship")).toEqual(["as_described", "friendly", "fair_price"]);
     expect(keys("buyer", true, "porch")).toEqual(["as_described", "easy_pickup", "friendly"]);
-    expect(keys("seller", false, "pickup_home")).toEqual(["on_time", "friendly", "easy_to_deal"]);
-    expect(keys("seller", false, "seller_delivery")).toEqual(["friendly", "easy_to_deal"]);
+    // FTUD-280: the seller's chips are Picked up as planned / Clear messages (on_time and paid_fast retired).
+    expect(keys("seller", false, "pickup_home")).toEqual(["picked_up_as_planned", "clear_messages", "friendly", "easy_to_deal"]);
+    expect(keys("seller", false, "seller_delivery")).toEqual(["clear_messages", "friendly", "easy_to_deal"]);
     expect(keys("seller", true, "delivery")).not.toContain("paid_fast");
   });
 

@@ -1011,4 +1011,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.mgr.takeBackBody": "{name} ya no podrá aceptar. Puede volver a pedírselo más tarde.",
   "dsl.mgr.shareItemMore": "{title} y {n} más",
   "dsl.mgr.shareOfSale": "{line} · de una venta de {sale}",
+  "dsl.w.nameTheItem": "Diga qué artículo busca, como \"cuna\" o \"cómoda de roble\".",
 };

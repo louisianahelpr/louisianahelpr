@@ -1042,6 +1042,7 @@ export const enDeclSell = {
   "dsl.mgr.takeBackBody": "{name} won't be able to say yes. You can ask again later.",
   "dsl.mgr.shareItemMore": "{title} and {n} more",
   "dsl.mgr.shareOfSale": "{line} · of {sale} sale",
+  "dsl.w.nameTheItem": "Name the item, like \"crib\" or \"oak dresser\".",
 } as const;
 
 addEnglish(enDeclSell);

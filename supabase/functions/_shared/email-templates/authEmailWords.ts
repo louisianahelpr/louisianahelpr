@@ -62,7 +62,7 @@ export const SIGNUP_WORDS = {
     canDoWork: 'Want work? Browse jobs near you and apply. The pay is held safely and paid out once the work is approved.',
     canDoSell: 'Got stuff to sell? List it on Declutter with a photo and a garage-sale price.',
     idNote:
-      "Confirming takes a moment and you're in. We'll only ask for an ID check the first time you post a job, take a job, list an item or buy one.",
+      "Confirming takes a moment and you're in. We'll only ask for an ID check when you send your first offer, get hired or take a delivery. Buying and selling on Declutter never needs one.",
     footer: "If you didn't create an account on Louisiana Helpr, you can safely ignore this email.",
   },
   es: {
@@ -76,7 +76,7 @@ export const SIGNUP_WORDS = {
     canDoWork: '¿Busca trabajo? Vea los trabajos cerca de usted y aplique. El pago se retiene de forma segura y se le paga cuando se aprueba el trabajo.',
     canDoSell: '¿Tiene cosas que vender? Publíquelas en Declutter con una foto y un precio de venta de garaje.',
     idNote:
-      'Confirmar toma un momento y ya está dentro. Solo le pediremos una verificación de identidad la primera vez que publique un trabajo, acepte un trabajo, publique un artículo o compre uno.',
+      'Confirmar toma un momento y ya está dentro. Solo le pediremos una verificación de identidad cuando envíe su primera oferta, lo contraten o haga una entrega. Comprar y vender en Declutter nunca la necesita.',
     footer: 'Si no creó una cuenta en Louisiana Helpr, puede ignorar este correo.',
   },
 } as const

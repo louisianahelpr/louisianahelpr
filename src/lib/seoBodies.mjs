@@ -540,7 +540,7 @@ const INFO_PAGES = {
   "/fees": {
     name: "Fees",
     h1: "Fees on Louisiana Helpr",
-    intro: "Posting a job on Louisiana Helpr is free. A small one-time setup fee applies to your first paid job, and any service fee is shown before you pay. Helprs see their pay before they apply.",
+    intro: "Posting a job on Louisiana Helpr is free. A small one-time setup fee applies to your first paid job, and any service fee is shown before you pay. Helprs see their pay before they apply. On Declutter, the seller keeps the whole item price and the buyer pays a service fee of 5% of the item price and of any shipping or seller delivery charge, plus 70 cents, once per checkout.",
     links: [["/safety", "Safety"], ["/help", "Help center"]],
   },
   "/safety": {

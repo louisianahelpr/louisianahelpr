@@ -2453,11 +2453,11 @@
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "decision === \"manual_verify\" ? \"Approved — they can post and accept jobs now.\" : decision === \"request_id_reupload\" ? \"Sent. They have a fresh verification attempt.\" : \"Rejected. They stay listed here so this can be undone.\"",
+        "text": "decision === \"manual_verify\" ? \"Approved. They can now send offers and get paid.\" : decision === \"request_id_reupload\" ? \"Sent. They have a fresh verification attempt.\" : \"Rejected. They stay listed here so this can be undone.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Approved — they can post and accept jobs now."
+            "text": "Approved. They can now send offers and get paid."
           },
           {
             "form": "dynamic",
@@ -7478,7 +7478,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterManageListing.tsx",
-      "line": 108,
+      "line": 110,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7488,7 +7488,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterManageListing.tsx",
-      "line": 112,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

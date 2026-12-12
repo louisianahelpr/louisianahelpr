@@ -13,7 +13,8 @@
  * @mutate supabase/migrations/20261030221156_declutter_move_reminders.sql | REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_move_reminder_sweep() FROM PUBLIC;
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { newestFunction } from "./helpers/parityReaders";
 import { blankSqlComments } from "./helpers/blankNonCode";
 

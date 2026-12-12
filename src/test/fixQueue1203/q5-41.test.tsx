@@ -16,7 +16,8 @@
 // @mutate supabase/migrations/20261211230500_q5_41_helpr_listing_cap_and_share_sales.sql | AND i.status IN ('draft', 'pending_seller_approval')) >= 100 | AND i.status IN ('draft', 'pending_seller_approval')) >= 1000
 // @mutate supabase/migrations/20261211230500_q5_41_helpr_listing_cap_and_share_sales.sql | AND (s.seller_id = v_uid OR s.manager_id = v_uid) | AND true
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

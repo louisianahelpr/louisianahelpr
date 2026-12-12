@@ -18,7 +18,8 @@
  * @mutate src/components/profile/WarningsTab.tsx | {typeLabel(v.violation_type)} | {v.violation_type.replace(/_/g, " ")}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

@@ -11,7 +11,8 @@
 // @mutate src/components/declutter/ManagerWaitingForOk.tsx | ?.result === "pending_review" ? "lfs.ap.approvedCheck" | ?.result === "never" ? "lfs.ap.approvedCheck"
 // @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

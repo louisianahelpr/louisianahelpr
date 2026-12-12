@@ -727,10 +727,10 @@ async function roomScan(req: Request, anon: Client, admin: Client, user: Paramet
 List each separate item a buyer could take home (at most ${ROOM_MAX_ITEMS}): furniture, appliances, lamps, decor, tools and the like. Skip the walls, floors, built-in fixtures, people, pets, papers and anything too small to sell on its own.
 For each item write a short, honest title (80 characters or fewer, no prices, no contact details), a plain description of what is visible (1-3 sentences), the best category, a delivery size (small = one person carries it in a car; large = needs a truck or a big SUV; xl = needs a truck and two people), and a condition rating from 1 to 5 stars (5 = like new, 4 = lightly used, 3 = used with visible wear, 2 = heavy wear or a fault, 1 = for parts or repair).
 ${CATEGORY_RULE}
-${BANNED_RULE}${draftLanguageRule(body.lang)}`;
+${BANNED_RULE}`;
   const answer = await askModel(
     ANTHROPIC_API_KEY,
-    systemPrompt,
+    `${systemPrompt}${draftLanguageRule(body.lang)}`,
     "List the items in this room that could be sold.",
     photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
     {

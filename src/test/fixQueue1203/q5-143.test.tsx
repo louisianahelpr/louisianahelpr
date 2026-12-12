@@ -109,7 +109,7 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(es["ip.sale"]).toBe("Rebaja: {pct}% menos hasta {when}");
     expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su rebaja.");
     expect(es["de.not_away"]).toBe("Sus anuncios no están en pausa.");
-    expect(es["decl.mv.sellerToolsSub"]).toBe("Oferta en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
+    expect(es["decl.mv.sellerToolsSub"]).toBe("Rebaja en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
     // The error the app actually shows reads from the code table, so it says the same.
     expect(DECLUTTER_ERROR_COPY.not_away).toBe(en["de.not_away"]);
     expect(changed.length).toBeGreaterThan(15);

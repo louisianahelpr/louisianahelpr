@@ -87,4 +87,4 @@ describe("Q1288: one title gap on every empty and error screen", () => {
 
 // @mutate src/components/ui/EmptyState.tsx |           {title && ( |           <span className="hidden" />{title && (
 // @mutate src/pages/home/DashboardGuest.tsx |             title={wordInLang("pub.guest.offlineTitle", "You're offline.")} |             eyebrow="Offline" title={wordInLang("pub.guest.offlineTitle", "You're offline.")}
-// @mutate src/components/ui/ErrorState.tsx |   title = "We couldn’t load this.", |   eyebrow = "Hiccup on our end", title = "We couldn’t load this.",
+// @mutate src/components/ui/ErrorState.tsx |   title: titleProp, |   eyebrow = "Hiccup on our end", title: titleProp,

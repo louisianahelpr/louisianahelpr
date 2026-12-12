@@ -29,7 +29,7 @@
  * @mutate src/lib/declutter/sellChooser.ts |   return mode === "bunch" \|\| mode === "moving"; |   return mode === "bunch";
  * @mutate src/pages/declutter/DeclutterMovePage.tsx |   return <Navigate to={SELL_MOVE_PATH} replace />; |   return <Navigate to="/declutter" replace />;
  * @mutate src/lib/declutter/sellChooser.ts |   return params.get("mode") === "choose"; |   return params.get("mode") !== "bunch";
- * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", path: SELL_START_PATH } | add: { label: "Sell an item", path: SELL_CHOOSER_PATH }
+ * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", labelKey: "decl.hv.sellOne", path: SELL_START_PATH } | add: { label: "Sell an item", labelKey: "decl.hv.sellOne", path: SELL_CHOOSER_PATH }
  * @mutate src/components/create/CreateSheet.tsx |       { label: t("cs.sellItem"), path: SELL_START_PATH }, |       { label: t("cs.sellItem"), path: "/declutter/sell" },
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
  * @mutate src/lib/declutter/sellChooser.ts | export const SELL_START_PATH = "/declutter/sell"; | export const SELL_START_PATH = "/declutter/sell?mode=choose";

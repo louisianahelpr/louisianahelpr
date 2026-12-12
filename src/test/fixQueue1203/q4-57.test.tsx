@@ -314,7 +314,7 @@ describe("Q4-57", () => {
     mount(<BulkHeading title="Your listings" items={[]} bulk={bulk} action={<button type="button">Sell an item</button>} />);
     expect(screen.getByRole("button", { name: "Sell an item" })).toBeTruthy();
     const home = src("src/components/declutter/DeclutterHomeView.tsx");
-    expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{sectionByKey\("declutter"\)\.add\.label\}<\/SectionActionPill>\} \/>/);
+    expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{t\("decl\.hv\.sellOne"\)\}<\/SectionActionPill>\} \/>/); // FTUD-192: the words in the reader's language
   });
 });
 

@@ -326,8 +326,8 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
     expect(screen.getAllByText(/\$21 for you/)).toHaveLength(1);
   });
 
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>} |
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", | const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo",
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {/* AUD31-27: the Louisiana day it ended, "Thu, Oct 29". */}{payoutDay(t.ended_at)}</span>} |
+  // @mutate src/lib/declutter/timeLeft.ts | const CENTRAL = "America/Chicago"; | const CENTRAL = "Asia/Tokyo";
   it("AUD31-27: every finished row says the Louisiana day it ended; a row under way has none", async () => {
     const row = { size: "small", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9, take_home_cents: 2100, pickup_slot_start: "2026-10-30T15:00:00Z" };
     state.mine = [

@@ -3,7 +3,7 @@
  * always wrote English. A Spanish seller's draft is now asked for in Spanish (the app sends lang "es"), and the reply
  * is written in the language of the buyer's question. Shipping and shop items are untouched.
  *
- * @mutate supabase/functions/declutter-ai-draft/draftLanguage.ts |   return lang === "es" ? `\n${SPANISH_DRAFT_RULE}` : ""; |   return "";
+ * @mutate supabase/functions/declutter-ai-draft/draftLanguage.ts |   return lang === "es" ? | return lang === "xx" ?
  * @mutate src/lib/declutter/api.ts |   const sent = getLang() === "es" ? { ...body, lang: "es" } : body; |   const sent = body;
  * @mutate supabase/functions/declutter-ai-reply/reply.ts | Write the reply in the language the buyer's question is written in | Write the reply
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body.lang)}`, |     ITEM_SYSTEM_PROMPT,

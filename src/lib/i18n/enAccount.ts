@@ -5,7 +5,6 @@
  * file (side effect), which registers the English with t() (enRegistry.ts).
  */
 import { addEnglish } from "./enRegistry";
-import { FORMER_MEMBER_LABEL } from "../deletedPerson";
 
 export const enAccount = {
   // Log out (You, the desktop menu)
@@ -23,7 +22,7 @@ export const enAccount = {
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
   "acct.unblockName": "Unblock {name}",
-  "acct.goneName": FORMER_MEMBER_LABEL, // FTUD-366: the one name a deleted member has everywhere (deletedPerson.ts)
+  "acct.goneName": "Former member", // FTUD-366: the one name a deleted member has everywhere; equals deletedPerson.ts FORMER_MEMBER_LABEL (ftudL12AccountReferral.test.tsx). Dictionaries import nothing but the registry (designAuditR2).
   // Color and text (was "Accessibility")
   "acct.colorTextTitle": "Color and text",
   "acct.colorMode": "Color mode",

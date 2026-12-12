@@ -64,7 +64,7 @@ describe("FTUD-48: the giver can't pick someone whose pickup is under 2 hours aw
   it("an ask 1 hour out says too soon and has no Pick; one 26 hours out keeps Pick", async () => {
     st.rows = [ask("a", 1), ask("b", 26)];
     mount(<FreeRequestsForGiver item={{ id: "i1" } as never} />);
-    expect(await screen.findByText(/too soon to pick \(under 2 hours away\)$/)).toBeTruthy();
+    expect(await screen.findByText(/too soon to pick \(less than 2 hours away\)$/)).toBeTruthy();
     const rows = document.querySelectorAll("[data-free-requests] li");
     expect(rows.length).toBe(2);
     expect(rows[0].querySelector("button")).toBeNull();

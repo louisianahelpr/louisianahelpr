@@ -43,7 +43,7 @@ export const enFree = {
   "free.nAsked": "{n} asked",
   "free.askedAt": "Asked: {time}",
   "free.orderAsked": "In the order they asked",
-  "free.timeTooSoon": " · too soon to pick (under 2 hours away)",
+  "free.timeTooSoon": " · too soon to pick (less than 2 hours away)",
   "free.stars": "{rating} stars, {n} reviews",
   "free.starsOne": "{rating} stars, 1 review",
   "free.noReviews": "No reviews yet",

@@ -6,7 +6,7 @@
  * src/test/pglite/ftud280DeclutterReviewTagsReply.pglite.mjs (FTUD-280 tags, FTUD-281 one-time reply).
  * FTUD-364 is src/test/ftudL12BoughtWhatNextReferral.test.tsx.
  *
- * @mutate src/lib/i18n/enAccount.ts |   "acct.goneName": FORMER_MEMBER_LABEL, |   "acct.goneName": "A deleted account",
+ * @mutate src/lib/i18n/enAccount.ts |   "acct.goneName": "Former member", |   "acct.goneName": "A deleted account",
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   if (checkClear) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"]; |   if (false) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   if (refused) return ["deleteAccount.whatMembership"]; |   if (false) return ["deleteAccount.whatMembership"];
  * @mutate src/hooks/useDeleteAccount.ts |       if (!res?.error) { setCheckClear(true); return; } |       if (!res?.error) return;

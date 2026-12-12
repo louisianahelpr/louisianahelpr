@@ -59,30 +59,37 @@ export interface MemberManagerGrant {
 type AdminRpc = "declutter_admin_order_extras" | "declutter_admin_shipping_trouble" | "declutter_admin_claimable_orders"
   | "declutter_admin_member_managers" | "declutter_admin_end_manager_grant";
 
-async function read<T>(name: AdminRpc, res: { data: unknown; error: { message: string } | null }): Promise<T[] | null> {
+type AdminCopy = NonNullable<Awaited<ReturnType<typeof loadAdminRpcErrorCopy>>>;
+/** Each caller names its RPC literally in `words` too, so rpcErrorCopyCoverage sees every call site read its copy. */
+async function read<T>(name: AdminRpc, res: { data: unknown; error: { message: string } | null },
+  words: (admin: AdminCopy, e: unknown) => string | null): Promise<T[] | null> {
   if (res.error && isMissingRpcNamed(res.error, name)) return null;
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
-  return (rpcData(res, (e) => admin?.rpcErrorMessage(name, e) ?? null) ?? []) as T[];
+  return (rpcData(res, (e) => (admin ? words(admin, e) : null)) ?? []) as T[];
 }
 
 export async function fetchOrderExtras(orderIds: string[]): Promise<Record<string, AdminOrderExtras> | null> {
   const ids = [...new Set(orderIds)].slice(0, 200);
   if (ids.length === 0) return {};
-  const rows = await read<AdminOrderExtras>("declutter_admin_order_extras", await supabase.rpc("declutter_admin_order_extras", { p_order_ids: ids }));
+  const rows = await read<AdminOrderExtras>("declutter_admin_order_extras", await supabase.rpc("declutter_admin_order_extras", { p_order_ids: ids }),
+    (admin, e) => admin.rpcErrorMessage("declutter_admin_order_extras", e));
   if (rows === null) return null;
   return Object.fromEntries(rows.map((r) => [r.order_id, r]));
 }
 
 export async function fetchShippingTrouble(includeTest = false): Promise<ShippingTrouble[] | null> {
-  return read<ShippingTrouble>("declutter_admin_shipping_trouble", await supabase.rpc("declutter_admin_shipping_trouble", { p_include_test: includeTest }));
+  return read<ShippingTrouble>("declutter_admin_shipping_trouble", await supabase.rpc("declutter_admin_shipping_trouble", { p_include_test: includeTest }),
+    (admin, e) => admin.rpcErrorMessage("declutter_admin_shipping_trouble", e));
 }
 
 export async function fetchClaimableOrders(includeTest = false): Promise<ClaimableOrder[] | null> {
-  return read<ClaimableOrder>("declutter_admin_claimable_orders", await supabase.rpc("declutter_admin_claimable_orders", { p_include_test: includeTest }));
+  return read<ClaimableOrder>("declutter_admin_claimable_orders", await supabase.rpc("declutter_admin_claimable_orders", { p_include_test: includeTest }),
+    (admin, e) => admin.rpcErrorMessage("declutter_admin_claimable_orders", e));
 }
 
 export async function fetchMemberManagers(userId: string): Promise<MemberManagerGrant[] | null> {
-  return read<MemberManagerGrant>("declutter_admin_member_managers", await supabase.rpc("declutter_admin_member_managers", { p_user_id: userId }));
+  return read<MemberManagerGrant>("declutter_admin_member_managers", await supabase.rpc("declutter_admin_member_managers", { p_user_id: userId }),
+    (admin, e) => admin.rpcErrorMessage("declutter_admin_member_managers", e));
 }
 
 export async function endManagerGrant(grantId: string, reason: string): Promise<string> {

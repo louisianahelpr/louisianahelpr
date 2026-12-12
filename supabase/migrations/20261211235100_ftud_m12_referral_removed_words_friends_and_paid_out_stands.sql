@@ -22,7 +22,7 @@
 
 CREATE TABLE IF NOT EXISTS public.referral_credit_removals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   friend_id uuid,
   amount numeric NOT NULL DEFAULT 5,
   reason text NOT NULL,

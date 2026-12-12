@@ -49,6 +49,7 @@ export const FIRST_SCREEN_SWITCH_KEYS = [
   "declutter_refund_requests",
   "card_hold_at_post",
   "declutter_shipping",
+  "declutter_us_ship_only_sellers",
   "ai_support_answers",
   "sponsor_25days",
   "embedded_checkout",

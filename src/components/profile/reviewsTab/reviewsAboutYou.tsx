@@ -13,6 +13,7 @@ import type { ProfileReview } from "@/hooks/useProfileTabData";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { fetchShopReviewsAboutMe, type ShopReviewAboutMe } from "@/lib/shops/reviews";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -297,7 +298,8 @@ function DeclutterReviewReply({ reviewId, initial }: { reviewId: string; initial
       const { error } = await supabase.rpc("declutter_reply_to_review", { p_review_id: reviewId, p_reply: text });
       if (error) {
         const already = /already_replied/.test(error.message ?? "");
-        toast.error(already ? wordInLang("dcr.replyAlready", "You already replied to this review.") : wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
+        toast.error(already ? wordInLang("dcr.replyAlready", "You already replied to this review.")
+          : rpcErrorMessage("declutter_reply_to_review", error) ?? wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
         return;
       }
       setReply(text);

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useFeature } from "@/hooks/useFeature";
 import { unwrap } from "@/lib/supabaseResult";
+import { endSentence } from "@/lib/utils";
 import { userFacingError } from "@/lib/userFacingError";
 import { searchDeclutterOrders } from "@/lib/declutter/adminOrders";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
@@ -163,7 +164,7 @@ function ClaimsDue() {
                         {due.data.names[c.seller_id]}'s Stripe account
                       </a>
                     ) : (
-                      <span>search Stripe Connect for {due.data.names[c.seller_id]}. They haven't set up payouts yet, so message them to add a bank first.</span>
+                      <span>search Stripe Connect for {endSentence(due.data.names[c.seller_id])} They haven't set up payouts yet, so message them to add a bank first.</span>
                     )}
                   </li>
                   <li>Send a transfer of {formatPrice(c.seller_due_cents)} to that account from the Louisiana Helpr balance.</li>

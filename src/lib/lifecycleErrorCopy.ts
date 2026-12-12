@@ -1393,6 +1393,24 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },
+  // FTUD-28 (20261212040000): "I'll deliver" off, with the seller's pick for delivery-only listings.
+  declutter_stop_my_seller_delivery_to: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_choice: "Pick porch pickup or a safe meeting spot for those listings.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  // FTUD-281 (20261212001030): the reviewee's one public reply to a Declutter review.
+  declutter_reply_to_review: {
+    account_restricted: DC.account_restricted,
+    already_replied: "You already replied to this review.",
+    feature_disabled: DC.feature_disabled,
+    invalid_reply: "A reply is 1 to 500 characters.",
+    not_authenticated: DC.not_authenticated,
+    review_not_found: "This review can't be answered right now. It may have been removed.",
+  },
   declutter_set_handovers: {
     account_restricted: DC.account_restricted,
     declutter_strikes_blocked: DC.declutter_strikes_blocked,
@@ -1714,6 +1732,9 @@ export const RPC_ERROR_COPY = {
     // Each listing's own refusal comes back in its row (the per-listing block catches it), in these words.
     attestation_incomplete: DC.attestation_incomplete,
     attestation_required: DC.attestation_required,
+    // FTUD batch: the approval now saves the listing's ways through declutter_set_handovers.
+    invalid_handovers: DC.invalid_handovers,
+    item_not_editable: DC.item_not_editable,
     invalid_floor_price: DC.invalid_floor_price,
     item_not_a_draft: DC.item_not_a_draft,
     item_not_found: DC.item_not_found,

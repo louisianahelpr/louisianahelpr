@@ -99,9 +99,15 @@ describe("Q5-35 Wanted posts", () => {
 
   it("DEC-436: a post of only words the search ignores is refused under the field with the right reason", () => {
     const base = { category: "furniture", maxPrice: "40", radius: 10 } as never;
-    for (const what of ["the one", "and the", "A my some"]) {
+    for (const what of ["and the", "A my some"]) {
       expect(wantedFormProblems({ ...(base as object), what } as never).what, what).toBe("Name the item, like \"crib\" or \"oak dresser\".");
     }
+    // Words Postgres english also drops (measured in PGlite) are refused too; "one" is searchable, so it passes.
+    for (const what of ["this and that", "it is", "for you", "my own"]) {
+      expect(wantedFormProblems({ ...(base as object), what } as never).what, what).toBe("Name the item, like \"crib\" or \"oak dresser\".");
+    }
+    expect(wantedFormProblems({ ...(base as object), what: "the one" } as never).what).toBeUndefined();
+    expect(read("src/lib/i18n/esDeclSell.ts")).toContain('"dsl.w.nameTheItem"');
     expect(wantedFormProblems({ ...(base as object), what: "the crib" } as never).what).toBeUndefined();
     expect(wantedFormProblems({ ...(base as object), what: "oak dresser" } as never).what).toBeUndefined();
   });

@@ -340,7 +340,9 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       ) : (
       <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-near-list="">
         {(near.data ?? []).map((w) => (
-          <li key={w.id} className="flex items-center gap-x-3 rounded-2xl border border-border bg-card px-4 py-3">
+          <li key={w.id} className="rounded-2xl border border-border bg-card px-4 py-3">
+            {/* FTU-1320: the more button sits top right and the reply button drops to its own row, so the title keeps the width. */}
+            <div className="flex items-start gap-x-3">
             {/* Owner 2026-10-30: the post's first photo of what they're looking for (20261030064727). */}
             {w.photo_path && (
               <FallbackImg src={photoPublicUrl(w.photo_path)} alt={w.what} className="h-14 w-14 shrink-0 rounded-xl bg-photo-empty object-cover" data-wanted-near-photo="" />
@@ -351,12 +353,15 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
                 {tr("dsl.wr.upToCap")} <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatName(w.poster_name === "A neighbor" ? null : w.poster_name)} · {tr("dsl.wr.mi", { miles: w.miles })}
               </p>
             </div>
-            {w.replied ? (
-              <span className="shrink-0 text-ds-13 text-muted-foreground">{tr("dsl.wr.answered")}</span>
-            ) : (
-              <Button type="button" size="sm" className="shrink-0" onClick={() => setReplying(w)}>{tr("dsl.wr.title")}</Button>
-            )}
             <WantedPostSafety post={w} menu />
+            </div>
+            <div className="mt-2 flex justify-end">
+              {w.replied ? (
+                <span className="text-ds-13 text-muted-foreground">{tr("dsl.wr.answered")}</span>
+              ) : (
+                <Button type="button" size="sm" onClick={() => setReplying(w)}>{tr("dsl.wr.title")}</Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

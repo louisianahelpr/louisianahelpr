@@ -1004,4 +1004,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.don.pickerError": "No pudimos cargar las organizaciones benéficas cerca de usted.",
   "dsl.don.savedCharity": "Guardado: {name}. Publique el trabajo de donación para reservarlo.",
   "dsl.don.savedHelpr": "Guardado. El Helpr elige a dónde va.",
+  "dsl.w.nameTheItem": "Diga qué artículo busca, como \"cuna\" o \"cómoda de roble\".",
 };

@@ -1035,6 +1035,7 @@ export const enDeclSell = {
   "dsl.don.pickerError": "We couldn't load charities near you.",
   "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
   "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
+  "dsl.w.nameTheItem": "Name the item, like \"crib\" or \"oak dresser\".",
 } as const;
 
 addEnglish(enDeclSell);

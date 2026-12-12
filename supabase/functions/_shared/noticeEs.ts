@@ -20,6 +20,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // ── Titles ──
   // DEC-473 (fix queue Q4-99, 20261211190000): chat alerts name who wrote and which item. Two-item and "more items" forms first,
   // so the single-item shape's greedy {q} never swallows them.
+  // FTUD-149 (20261212015807): the one unread-chat reminder, in softer words. Same item forms, two-item and "more" first.
+  ['{name} wrote to you about "{q}" and "{q2}". Reply when you get a chance.', '{name} le escribió sobre "{q}" y "{q2}". Responda cuando pueda.'],
+  ['{name} wrote to you about "{q}" and {n} more items. Reply when you get a chance.', '{name} le escribió sobre "{q}" y {n} artículos más. Responda cuando pueda.'],
+  ['{name} wrote to you about "{q}". Reply when you get a chance.', '{name} le escribió sobre "{q}". Responda cuando pueda.'],
+  ['{name} wrote to you about your item. Reply when you get a chance.', '{name} le escribió sobre su artículo. Responda cuando pueda.'],
+  ['{name} wrote to you about your Declutter item. Reply when you get a chance.', '{name} le escribió sobre su artículo de Declutter. Responda cuando pueda.'],
   ['{name} is waiting on your reply about "{q}" and "{q2}". Open the chat to answer.', '{name} espera su respuesta sobre "{q}" y "{q2}". Abra el chat para responder.'],
   ['{name} is waiting on your reply about "{q}" and {n} more items. Open the chat to answer.', '{name} espera su respuesta sobre "{q}" y {n} artículos más. Abra el chat para responder.'],
   ['{name} is waiting on your reply about "{q}". Open the chat to answer.', '{name} espera su respuesta sobre "{q}". Abra el chat para responder.'],

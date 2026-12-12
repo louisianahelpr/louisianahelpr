@@ -14,6 +14,7 @@ import { afterCardPath, afterCardReturnState, takeAfterCard } from "@/lib/declut
 const FinishSales = lazy(() => import("@/components/declutter/DeclutterTradeViews").then((m) => ({ default: m.FinishSalesView })));
 const HandoverTalk = lazy(() => import("@/components/declutter/DeclutterHandoverTalk").then((m) => ({ default: m.HandoverTalkFromLink })));
 const OrderTalk = lazy(() => import("@/components/declutter/DeclutterOrderTalk").then((m) => ({ default: m.OrderTalkFromLink })));
+const DeliveryTalk = lazy(() => import("@/components/declutter/DeliveryTalk").then((m) => ({ default: m.DeliveryTalkFromLink })));
 
 function FinishSalesView() {
   return <Suspense fallback={<DeclutterHomeSkeleton />}><FinishSales /></Suspense>;
@@ -31,6 +32,13 @@ function OrderTalkFromLink() {
   const [params] = useSearchParams();
   if (!params.get("order_talk")) return null;
   return <Suspense fallback={null}><OrderTalk /></Suspense>;
+}
+
+/** FTUD-150: ?delivery_talk=<task id>, from a delivery chat alert. The chat's code loads only when a link carries one. */
+function DeliveryTalkFromLink() {
+  const [params] = useSearchParams();
+  if (!params.get("delivery_talk")) return null;
+  return <Suspense fallback={null}><DeliveryTalk /></Suspense>;
 }
 
 /**
@@ -79,6 +87,8 @@ export default function DeclutterPage() {
           its children only while the switch was on, so a notice's link opened nothing. The server decides who may
           read it (the order's buyer or seller only). */}
       <OrderTalkFromLink />
+      {/* FTUD-150: the delivery chat opens over the page from ?delivery_talk=<task id> (its alert's link). */}
+      <DeliveryTalkFromLink />
     </>
   );
 }

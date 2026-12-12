@@ -2,7 +2,7 @@
  * Fix queue 1203, packet Q5-37: notification settings copy and placement (DEC-450, DEC-484, V-365, V-366, V-367, V-368).
  *
  * @mutate src/components/notificationPreferences/constants.tsx | and when someone near you wants an item like one you're selling. | and saved Declutter searches.
- * @mutate src/components/notificationPreferences/constants.tsx | Declutter order chats are under Buying & selling. | .
+ * @mutate src/components/notificationPreferences/constants.tsx | Job messages and Declutter chats. | Job messages.
  * @mutate src/components/NotificationPreferences.tsx | {t("np.dashLegend")} | {""}
  * @mutate src/components/notificationPreferences/QuietHoursCard.tsx | {!quietEnabled && <> {t("np.quiet.offHint")}</>} | {""}
  * @mutate src/lib/i18n/enNotifPrefs.ts | Tells you when to leave, based on your drive time | When it's time to leave: your drive time
@@ -26,12 +26,13 @@ describe("Q5-37 notification settings", () => {
     expect(es["np.d.declutter_wanted"]).toMatch(/cerca de usted/);
   });
 
-  it("DEC-484: the Messages row says Declutter order chats live under Buying & selling", () => {
+  // FTUD-147 (12-11) moved Declutter chats under New messages (push and email follow that switch, 20261212015807).
+  it("DEC-484 / FTUD-147: the Messages row says it covers Declutter chats", () => {
     const d = rows.find((r) => r.key === "messages")?.description ?? "";
-    expect(d).toContain("Declutter order chats are under Buying & selling.");
+    expect(d).toContain("Job messages and Declutter chats.");
     expect(d).not.toMatch(/job message is still unread/);
     expect(en["np.d.messages"]).toBe(d);
-    expect(es["np.d.messages"]).toContain("Compras y ventas");
+    expect(es["np.d.messages"]).toContain("chats de Declutter");
   });
 
   it("V-366: plain wording for the message, leave-now and 8 AM reminders, no run-ons", () => {

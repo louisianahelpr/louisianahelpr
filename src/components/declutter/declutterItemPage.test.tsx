@@ -62,6 +62,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const state = {
   manageReads: 0,
   soldReads: 0,
+  categoryReads: [] as string[],
   buys: 0,
   item: null as unknown,
   /** Deep audit 11-22 #19: the item read fails (a server hiccup), as opposed to an item that is gone. */
@@ -77,7 +78,7 @@ const state = {
   similar: [] as unknown[],
   liveCount: null as number | null,
   newest: [] as unknown[],
-  sold: null as { title: string; photo_id: string | null } | null,
+  sold: null as { title: string; photo_id: string | null; category?: string | null } | null,
   questions: [] as unknown[],
   tableRows: [] as unknown[],
   drop: null as unknown,
@@ -167,6 +168,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSimilarItemsReal: real.fetchSimilarItems,
     fetchSellerItems: async () => state.more,
     fetchSimilarItems: async () => state.similar,
+    fetchCategoryItems: async (category: string) => { state.categoryReads.push(category); return state.similar; },
     fetchSellerLiveCount: async () => state.liveCount,
     fetchNewestItems: async () => state.newest,
     fetchSoldItemCard: async () => { state.soldReads++; return state.sold; },
@@ -1077,7 +1079,9 @@ describe("the photo-first Declutter item page", () => {
       { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020192", title: "My own rug", seller_id: "u1" },
     ];
     open();
-    expect(await screen.findByText("No longer available.")).toBeInTheDocument();
+    // FTUD-139: not sold (withdrawn, removed, ...) says it was taken down.
+    expect(await screen.findByText("This was taken down.")).toBeInTheDocument();
+    expect(screen.getByText("It's not for sale anymore.")).toBeInTheDocument();
     const row = await screen.findByRole("region", { name: "New on Declutter" });
     // L008: a card is named by its own text (title and price), not an aria-label.
     expect(within(row).getAllByRole("link").map((a) => a.textContent)).toEqual([expect.stringMatching(/Desk Lamp.*\$42\.70/)]);
@@ -1103,7 +1107,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F061 (lead rule 11-09): a SOLD item shows its cover greyed, its title and "Sold" (declutter_sold_item_card).
-  // @mutate src/components/declutter/DeclutterItemView.tsx | top={item.isError ? null : <SoldItemCard itemId={itemId} />} | top={null}
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       top={<SoldItemCard itemId={itemId} />} |       top={null}
   it("F061: a sold item shows its greyed cover, its title and Sold above the notice", async () => {
     state.item = null;
     state.sold = { title: "Oak rocking chair", photo_id: "11111111-2222-4333-8444-555555555555" };
@@ -1113,6 +1117,30 @@ describe("the photo-first Declutter item page", () => {
     const img = within(sold).getByRole("img", { name: "Oak rocking chair" });
     expect(img.getAttribute("src")).toMatch(/\/functions\/v1\/shop-photo\?id=11111111-2222-4333-8444-555555555555&kind=declutter&w=240&sq=1$/);
     expect(img.className).toMatch(/\bgrayscale\b/);
+  });
+
+  // FTUD-139 (12-11): an old link to a sold item said only "No longer available" and showed random new items. It says
+  // it sold, shows other items from the same category, and offers "See more <category>".
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       more={sold?.category ? <SimilarToGoneRow | more={false ? <SimilarToGoneRow
+  // @mutate src/components/declutter/DeclutterItemView.tsx | sold ? wordInLang("ip.gone.soldTitle", "This sold.") | false ? wordInLang("ip.gone.soldTitle", "This sold.")
+  it("FTUD-139: a sold item says it sold, shows Similar items from its category and See more <category>", async () => {
+    state.item = null;
+    state.categoryReads = [];
+    state.sold = { title: "Oak rocking chair", photo_id: null, category: "furniture" };
+    state.similar = [
+      { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020193", title: "Pine bench", seller_id: "u3" },
+      { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020194", title: "My own stool", seller_id: "u1" },
+    ];
+    state.newest = [{ ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020195", title: "Random lamp", seller_id: "u3" }];
+    open();
+    expect(await screen.findByText("This sold.")).toBeInTheDocument();
+    expect(screen.getByText("Someone bought it. Here are similar things for sale.")).toBeInTheDocument();
+    const row = await screen.findByRole("region", { name: "Similar items" });
+    expect(within(row).getAllByRole("link").map((a) => a.textContent)).toEqual([expect.stringMatching(/Pine Bench/)]);
+    expect(state.categoryReads).toEqual(["furniture"]);
+    expect(screen.queryByRole("region", { name: "New on Declutter" })).toBeNull();
+    const more = screen.getByRole("link", { name: "See more Furniture" });
+    expect(more.getAttribute("href")).toBe("/declutter?cat=furniture");
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".

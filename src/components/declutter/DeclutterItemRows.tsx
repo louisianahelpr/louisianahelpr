@@ -15,11 +15,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchNewestItems, fetchPhotos, fetchSellerItems, fetchSimilarItems, fetchSoldItemCard, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchCategoryItems, fetchNewestItems, fetchPhotos, fetchSellerItems, fetchSimilarItems, fetchSoldItemCard, type DeclutterItem } from "@/lib/declutter/api";
 import { listingPhotoUrl } from "@/lib/profileLink/api";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
-import { categoryIcon } from "@/lib/declutter/categoryIcons";
+import { CATEGORY_LABEL, categoryIcon } from "@/lib/declutter/categoryIcons";
 import { milesBetween } from "@/lib/declutter/distance";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -72,6 +72,28 @@ export function NewestItemsRow({ viewerId }: { viewerId: string | null }) {
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
   if (rows.length === 0 || photos.isLoading) return null;
   return <div className="mt-6" data-newest-items=""><Row title={wordInLang("ip.rows.newest", "New on Declutter")} items={rows} cover={cover} from={null} /></div>;
+}
+
+/**
+ * FTUD-139: under a sold item, other items for sale in its category (the item's own row is gone), the same card as
+ * Browse. Falls back to New on Declutter when the category has nothing else.
+ */
+export function SimilarToGoneRow({ category, itemId, viewerId }: { category: string; itemId: string; viewerId: string | null }) {
+  const similar = useQuery({ queryKey: ["declutter", "gone-similar", category, itemId], queryFn: () => fetchCategoryItems(category, itemId) });
+  const rows = (similar.data ?? []).filter((r) => r.seller_id !== viewerId);
+  const ids = rows.map((r) => r.id);
+  const photos = useQuery({ queryKey: ["declutter", "photos", ids.join(",")], queryFn: () => fetchPhotos(ids), enabled: ids.length > 0 });
+  const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
+  if (similar.isLoading) return null;
+  if (rows.length === 0) return <NewestItemsRow viewerId={viewerId} />;
+  if (photos.isLoading) return null;
+  return <div className="mt-6" data-gone-similar=""><Row title={wordInLang("ip.rows.similarGone", "Similar items")} items={rows} cover={cover} from={null} /></div>;
+}
+
+/** FTUD-139: a category key in the reader's words ("kitchen" -> "Kitchen"), or null for an unknown key. */
+export function goneCategoryWords(category: string | null | undefined): string | null {
+  if (!category || !CATEGORY_LABEL[category]) return null;
+  return wordInLang(`decl.cat.${category}`, CATEGORY_LABEL[category]);
 }
 
 /** The rows nearest `from` first (items with no usable point last, in their order). */

@@ -27,6 +27,7 @@ import {
   fetchMySales,
   fetchMyItemReview,
   fetchPhotos,
+  fetchSoldItemCard,
   fetchWatching,
   photoPublicUrl,
 } from "@/lib/declutter/api";
@@ -52,7 +53,7 @@ import { Detail } from "./DeclutterItemDetail";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
-import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
+import { DeclutterItemRows, NewestItemsRow, SimilarToGoneRow, SoldItemCard, goneCategoryWords } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
@@ -201,6 +202,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);
 
+  // FTUD-139: an item that is gone says whether it sold (the sold card answers) or was taken down, and a sold one
+  // offers its category's other items. Same query key as SoldItemCard, so it is one read.
+  const goneItem = validId && !item.isLoading && !item.isError && !item.data;
+  const goneCard = useQuery({ queryKey: ["declutter", "sold-card", itemId], queryFn: () => fetchSoldItemCard(itemId), enabled: goneItem });
+
   // Audit 11-10 F316: a malformed link never asks the server for anything (the sold-card RPC answered a 400 for
   // "abc") and says the link is broken, not that the item sold.
   if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
@@ -208,8 +214,19 @@ export default function ItemView({ itemId }: { itemId: string }) {
   if (item.isLoading || photos.isLoading) return <DeclutterItemSkeleton />;
   if (item.isError || !item.data) {
     // Deep audit 11-22 #19: a failed read is "couldn't load" with Try again, never "No longer available".
-    return <DeclutterItemUnavailable detail={item.isError ? declutterErrorMessage(item.error) : undefined} onRetry={item.isError ? () => void item.refetch() : undefined}
-      top={item.isError ? null : <SoldItemCard itemId={itemId} />} more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+    if (item.isError) {
+      return <DeclutterItemUnavailable detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()}
+        more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+    }
+    const known = goneCard.isSuccess;
+    const sold = known ? goneCard.data : null;
+    const catWords = goneCategoryWords(sold?.category);
+    return <DeclutterItemUnavailable
+      title={!known ? undefined : sold ? wordInLang("ip.gone.soldTitle", "This sold.") : wordInLang("ip.gone.downTitle", "This was taken down.")}
+      detail={!known ? undefined : sold ? wordInLang("ip.gone.soldBody", "Someone bought it. Here are similar things for sale.") : wordInLang("ip.gone.downBody", "It's not for sale anymore.")}
+      onward={sold?.category && catWords ? { to: `/declutter?cat=${encodeURIComponent(sold.category)}`, label: wordInLang("ip.gone.seeMoreCat", `See more ${catWords}`, { cat: catWords }) } : undefined}
+      top={<SoldItemCard itemId={itemId} />}
+      more={sold?.category ? <SimilarToGoneRow category={sold.category} itemId={itemId} viewerId={user?.id ?? null} /> : known ? <NewestItemsRow viewerId={user?.id ?? null} /> : null} />;
   }
   const it = item.data;
   // Owner 11-20 #7: the title as shown (smart title case); the stored title and its share text are the seller's own.

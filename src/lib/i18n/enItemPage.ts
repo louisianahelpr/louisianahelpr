@@ -69,6 +69,13 @@ export const enItemPage = {
   "ip.gone.notFoundBody": "The link may be broken.",
   "ip.gone.title": "No longer available.",
   "ip.gone.body": "It's not for sale right now. The seller may have sold it or taken it down.",
+  // FTUD-139: a gone item says whether it sold or was taken down, and a sold one offers its category.
+  "ip.gone.soldTitle": "This sold.",
+  "ip.gone.soldBody": "Someone bought it. Here are similar things for sale.",
+  "ip.gone.downTitle": "This was taken down.",
+  "ip.gone.downBody": "It's not for sale anymore.",
+  "ip.gone.seeMoreCat": "See more {cat}",
+  "ip.rows.similarGone": "Similar items",
   "ip.gone.seeMore": "See more on Declutter",
   "ip.givenBy": "Given by",
   "ip.soldBy": "Sold by",

@@ -93,7 +93,7 @@ describe("fetchSoldItemCard", () => {
 
   it("still answers the card when the read works (the floor)", async () => {
     db.answer = { data: { title: "Oak rocking chair", photo_id: null }, error: null };
-    await expect(fetchSoldItemCard(ITEM)).resolves.toEqual({ title: "Oak rocking chair", photo_id: null });
+    await expect(fetchSoldItemCard(ITEM)).resolves.toEqual({ title: "Oak rocking chair", photo_id: null, category: null });
   });
 });
 

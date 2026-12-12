@@ -8,7 +8,7 @@
  * @mutate src/components/auth/PasswordRuleList.tsx | <ul className="flex flex-col gap-y-1" | <ul className="flex flex-wrap gap-x-3 gap-y-1"
  * Guest Jobs (/browse signed out; built on the train by first launch 12-03, confirmed and tagged here):
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
- * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" | {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/signup"
+ * @mutate src/pages/home/DashboardGuest.tsx | <SectionCreateFab section="jobs" | <SectionCreateFab section="homes"
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
  * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return false;
  */
@@ -156,12 +156,13 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
     expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
     expect(guest).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
     render(<GuestIntroLines at="jobs" />);
-    expect(screen.getByText("Hire help, find work, or buy and sell in Louisiana.")).toBeTruthy();
+    expect(screen.getByText("Louisiana's local marketplace.")).toBeTruthy();
     expect(screen.getByText("Neighbors post these jobs. Each price is what the job pays, through Helpr.")).toBeTruthy();
   });
 
-  it("FTU-0138 V-096: a guest who came to hire has + Post a job to /post-job, phone tab row and desktop count row", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job"');
+  // Owner 12-12: on a phone the way in is the round floating "+" (SectionCreateFab section="jobs": "Post a job", /post-job).
+  it("FTU-0138 V-096: a guest who came to hire has + Post a job to /post-job, phone round + and desktop count row", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
     expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/<SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\}/);
   });
 

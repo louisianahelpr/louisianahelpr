@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         secondary={guest ? { label | secondary={false ? { label
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |   return <SectionAddLink to={SELL_START_PATH} label= |   return <SectionAddLink to="/signup" label=
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" />
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop \|\| siteBar ? undefined : <GuestSellFab />} | fab={undefined}
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |           {guestSell()}\n          {browse.end} |           {browse.end}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */
@@ -64,7 +64,7 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
 vi.mock("@/components/sections/SectionScreen", () => ({
-  SectionScreen: ({ children, tabs }: { children: React.ReactNode; tabs?: React.ReactNode }) => <main>{tabs}{children}</main>,
+  SectionScreen: ({ children, tabs, fab }: { children: React.ReactNode; tabs?: React.ReactNode; fab?: React.ReactNode }) => <main>{tabs}{children}{fab}</main>,
 }));
 vi.mock("@/components/sections/BrowseEndCard", () => ({ BrowseEndCard: () => <p>end of the list</p> }));
 vi.mock("./DeclutterMap", () => ({ default: () => <p>THE MAP</p> }));
@@ -156,15 +156,27 @@ describe("BUY-16: guests browse Declutter", () => {
     expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
   });
 
+  // Owner 12-12: on a phone the way to sell is the round floating "+" (SectionCreateFab, named "Sell an item"), not a pill
+  // at the end of the tab row; the desktop count row keeps its "+ Sell an item".
   it("#11: a guest's Declutter has a Sell something button to the sell form at desktop and phone width", async () => {
     for (const desktop of [true, false]) {
       state.desktop = desktop;
       const r = show(<DeclutterHome />);
       expect(await screen.findByText("Thing 1")).toBeInTheDocument();
       const sell = document.querySelectorAll("[data-guest-sell]");
-      expect(sell.length, desktop ? "desktop" : "phone").toBe(1);
-      expect(sell[0]).toHaveAttribute("href", "/declutter/sell");
-      expect(sell[0]).toHaveTextContent(desktop ? "Sell an item" : /^Sell$/);
+      const fab = document.querySelectorAll("[data-testid='section-create-fab']");
+      if (desktop) {
+        expect(sell.length, "desktop").toBe(1);
+        expect(sell[0]).toHaveAttribute("href", "/declutter/sell");
+        expect(sell[0]).toHaveTextContent("Sell an item");
+        expect(fab.length, "desktop: no floating +").toBe(0);
+      } else {
+        expect(sell.length, "phone: no pill").toBe(0);
+        expect(fab.length, "phone: one round +").toBe(1);
+        expect(fab[0]).toHaveAttribute("aria-label", "Sell an item");
+        expect(fab[0]).toHaveAttribute("data-create-section", "declutter");
+        expect(fab[0]).toHaveTextContent(/^Sell$/);
+      }
       r.unmount();
     }
   });

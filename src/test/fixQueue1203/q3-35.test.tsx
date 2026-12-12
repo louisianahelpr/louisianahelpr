@@ -104,15 +104,15 @@ describe("Q3-35", () => {
     // spec's "No welcome card, modal or 'What brings you here?' screen" (11-24 freeze).
     const code = (f: string) => blankComments(readFileSync(f, "utf8"));
     const guest = code("src/pages/home/DashboardGuest.tsx");
-    // App look (native /browse): the intro lines scroll with the list, and the Jobs | Declutter row ends in + Post a job.
+    // App look (native /browse): the intro lines scroll with the list; owner 12-12: + Post a job is the round floating "+".
     expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
-    expect(guest).toMatch(/\{appLook && <GuestSectionSwitch at="jobs" end=\{<SectionAddLink to="\/post-job"/);
-    // The Declutter tab (one tap away on the same switch) ends in + Sell.
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
+    expect(guest).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
+    // The Declutter tab (one tap away on the same switch): its round "+" is Sell (owner 12-12).
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />');
     const { GuestIntroLines } = await import("@/components/sections/GuestIntroLines");
     const { container } = render(<GuestIntroLines at="jobs" />);
-    expect(container.textContent).toContain("Hire help, find work, or buy and sell in Louisiana.");
+    expect(container.textContent).toContain("Louisiana's local marketplace.");
     const decl = render(<GuestIntroLines at="declutter" />);
-    expect(decl.container.textContent).toContain("Used things for sale from Louisiana neighbors."); // FTUD-221: leads with what the page is
+    expect(decl.container.textContent).toBe("Louisiana's local marketplace."); // owner 12-12: one line, no second
   });
 });

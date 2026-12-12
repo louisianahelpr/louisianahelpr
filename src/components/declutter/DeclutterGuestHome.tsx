@@ -15,6 +15,7 @@ import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { GuestIntro } from "@/components/sections/GuestIntro";
 import { SectionAddLink } from "@/components/sections/SectionAddLink";
+import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
@@ -39,16 +40,21 @@ const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/Gue
  * fills in a listing first and signs up at the end, so the guest screen offers the same "+ Sell something" as the
  * member's soft add button: at the end of the count row on desktop, at the end of the Jobs | Declutter row on a phone.
  */
-// On a phone the short "+ Sell" (the member's floating button's words), at the end of the Jobs | Declutter tab row.
-// Components, not elements made once: each reads t() when it draws and re-draws when Spanish lands (useLanguage).
+// Owner 12-12: on a phone with the Jobs | Declutter tab row, "+ Sell" is the round floating "+" (SectionCreateFab), not a
+// pill at the row's end. Components, not elements made once: each reads t() when it draws and re-draws when Spanish lands (useLanguage).
 // Visual check 2 (12-03): the title-row "Sell" was a module-level element, so its words were fixed at import, before
 // es.ts arrived; Spanish phone web at 375 read "Sell" (320 happened to read "Vender"). Guard:
 // src/test/firstLaunchPolish1203.test.tsx.
-function GuestSell({ short = false }: { short?: boolean }) {
+function GuestSell() {
   const { t } = useLanguage();
-  return <SectionAddLink to={SELL_START_PATH} label={t(short ? "decl.hv.sell" : "decl.sellSomething")} data-guest-sell="" />;
+  return <SectionAddLink to={SELL_START_PATH} label={t("decl.sellSomething")} data-guest-sell="" />;
 }
-const guestSell = (short = false) => <GuestSell short={short} />;
+const guestSell = () => <GuestSell />;
+/** The round "+ Sell" (owner 12-12), reading t() as it draws so Spanish reads "Vender" once es.ts lands. */
+function GuestSellFab() {
+  const { t } = useLanguage();
+  return <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />;
+}
 
 // Polish audit 11-27 #7: the full-size section pill there cut the title to "Declu…" at 375. FTUD-228: plain text read
 // as a word, not the way to sell, so it is a compact filled "+ Sell" pill: the 44px tap area is the link, the pill
@@ -98,9 +104,9 @@ export function DeclutterGuestHome() {
     // M13: the "Jobs | Declutter" switch sits ABOVE the category chips (under them it read as one more filter row).
     search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}<GuestTitleRowSell /></div> : browse.search,
     // Owner 11-25: no category chips under it any more (they are in Filters), so the row is the whole strip.
-    // First launch 12-03: underline tabs with "+ Sell" in the switch's end slot. No -mt-2: the header's own gap-1 puts
-    // the row at y58 under the 54px bar, the same y as Jobs' row (one up overlapped the bar by 4px).
-    tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,
+    // First launch 12-03: underline tabs. No -mt-2: the header's own gap-1 puts the row at y58 under the 54px bar, the
+    // same y as Jobs' row (one up overlapped the bar by 4px). Owner 12-12: the tabs only; "+ Sell" is the round "+" (`fab`).
+    tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" />,
   };
   // First launch 12-03: the two intro lines on top (GuestIntroLines: Jobs and Declutter, one line each), the text "How it
   // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only in the app (no
@@ -111,6 +117,9 @@ export function DeclutterGuestHome() {
       <DeclutterBrowse
         userId={null}
         chrome={chrome}
+        // Owner 12-12 (Marketplace / Vinted): where the tab row is (the app), ONE round "+" at the bottom right named
+        // "Sell an item", the member Browse's own button; SectionScreen's `fab` adds the room under the last row.
+        fab={desktop || siteBar ? undefined : <GuestSellFab />}
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
         top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin />

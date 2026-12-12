@@ -135,13 +135,11 @@ export const enPublic = {
   "pub.guest.notifyCta": "Notify me when work lands",
   // First launch 12-03: the signed-out app's intro lines (GuestIntro, drawn with these English words inline through
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
-  "pub.guest.intro.lead": "Hire help, find work, or buy and sell in Louisiana.",
+  "pub.guest.intro.lead": "Louisiana's local marketplace.",
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
   "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  "pub.guest.intro.declutter": "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
-  "pub.guest.intro.leadDeclutter": "Used things for sale from Louisiana neighbors.",
-  "pub.guest.postShort": "Post a job",
+  "pub.guest.postShort": "Post",
   "pub.how.sellSide": "Buy or sell on Declutter",
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",
   "pub.how.held": "Payment is held safely until the work is approved.",

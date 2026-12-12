@@ -8,7 +8,7 @@
  * Q2836 (owner 11-29, "One look for both"): guest Jobs wears the app's screen at phone width on the web too (no site
  * bar there), so its switch follows `appLook` (every screen but the wide desktop browser), not isNativePlatform.
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" end= | {true && <GuestSectionSwitch at="jobs" end=
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" /> | {true && <GuestSectionSwitch at="jobs" />
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |     tabs: siteBar ? undefined : | tabs: false ? undefined :
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | search: siteBar ? <div | search: false ? <div
  */
@@ -23,7 +23,7 @@ describe("one header row on a signed-out phone (polish audit 11-27 #7)", () => {
     const s = src("src/pages/home/DashboardGuest.tsx");
     const uses = s.match(/<GuestSectionSwitch\b/g) ?? [];
     expect(uses).toHaveLength(1);
-    expect(s).toContain('{appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />}');
+    expect(s).toContain('{appLook && <GuestSectionSwitch at="jobs" />}');
   });
 
   it("guest Declutter on the web: no chip row, '+ Sell' in the title row; the app keeps the switch row", () => {

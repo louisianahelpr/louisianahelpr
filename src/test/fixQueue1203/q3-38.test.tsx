@@ -467,23 +467,22 @@ describe("Q3-38 Sell a bunch tells the seller buyers can't pick \"I'll deliver\"
 describe("Q3-38 guests are told who posts and how pay works in the intro they already see", () => {
   afterEach(cleanup);
   it("FTU-1688: phone and desktop intro lines, both pages, no \"Sign up\", Spanish too", () => {
-    for (const [at, desktop, line] of [["jobs", false, GUEST_INTRO_EN.jobs], ["jobs", true, GUEST_INTRO_EN.jobsDesk], ["declutter", false, GUEST_INTRO_EN.declutter], ["declutter", true, GUEST_INTRO_EN.declutter]] as const) {
+    for (const [at, desktop, line] of [["jobs", false, GUEST_INTRO_EN.jobs], ["jobs", true, GUEST_INTRO_EN.jobsDesk]] as const) {
       const { container, unmount } = render(<GuestIntroLines at={at} desktop={desktop} />);
       expect(container.textContent).toContain(line);
       unmount();
     }
+    // Owner 12-12: Declutter is the one line "Louisiana's local marketplace.", no second (pay and pickup live on the item page).
+    for (const desktop of [false, true]) {
+      const { container, unmount } = render(<GuestIntroLines at="declutter" desktop={desktop} />);
+      expect(container.textContent).toBe(GUEST_INTRO_EN.lead);
+      unmount();
+    }
     expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
     expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
-    // FTUD-221: who sells moved to Declutter's bold lead line; the intro line keeps how pay and pickup work.
-    expect(GUEST_INTRO_EN.leadDeclutter).toMatch(/Louisiana neighbors/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/Pay in the app/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/pick it up/);
-    for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.declutter]) expect(l).not.toMatch(/sign up|—/i);
+    for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.lead]) expect(l).not.toMatch(/sign up|—/i);
     expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
     expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);
-    expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    expect(esPublic["pub.guest.intro.declutter"]).toMatch(/Pague en la app/);
-    expect(esPublic["pub.guest.intro.declutter"]).not.toMatch(/reg[ií]strese/i);
     for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk"] as const) {
       expect(esPublic[k]).toMatch(/Vecinos/);
       expect(esPublic[k]).not.toMatch(/reg[ií]strese/i);

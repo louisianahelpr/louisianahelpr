@@ -27,3 +27,13 @@ export function writeLastSection(userId: string | undefined, key: SectionKey) {
     /* best-effort: Explore reopens on the first section instead */
   }
 }
+
+/**
+ * Owner 12-12 ("open on Declutter first"): where a signed-out visitor's home is. Declutter (the item grid) unless this
+ * device picked Jobs before: the same per-device key, written "jobs" only when the visitor taps the Jobs tab
+ * (GuestSectionSwitch), so a /browse or /jobs deep link still opens Jobs without becoming the choice.
+ * Guard: src/test/homeOpensOnDeclutter1212.test.tsx.
+ */
+export function guestHomePath(): "/declutter" | "/browse" {
+  return readLastSection(undefined) === "jobs" ? "/browse" : "/declutter";
+}

@@ -33,4 +33,5 @@ export const esDeclVd2: Record<keyof typeof enDeclVd2, string> = {
   "vd2.saved.ended": "Ya no está a la venta",
   "vd2.saved.seeSimilar": "Ver parecidos",
   "vd2.saved.seeSimilarAria": "Ver artículos como {title}",
+  "cp.ot.buyerTown": "El comprador está en {town}",
 };

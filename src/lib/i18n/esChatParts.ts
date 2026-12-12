@@ -37,7 +37,6 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.loadFailed": "No pudimos cargar este chat.",
   "cp.ot.loading": "Cargando\u2026",
   "cp.ot.seeOrder": "Ver el pedido",
-  "cp.ot.buyerTown": "El comprador está en {town}",
   "cp.ot.rule": "Solo ustedes dos pueden leer esto. Si se reporta un problema, nuestro equipo también lo lee. Hagan el pago en la app.",
   "cp.ot.openUntil": " Está abierto hasta {when}.",
   "cp.ot.endedAt": "Este chat terminó {when}, 48 horas después de la entrega.",

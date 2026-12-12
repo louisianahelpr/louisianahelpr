@@ -37,6 +37,8 @@ export const enDeclVd2 = {
   "vd2.saved.ended": "No longer for sale",
   "vd2.saved.seeSimilar": "See similar",
   "vd2.saved.seeSimilarAria": "See items like {title}",
+  // Vinted vs Declutter part 2 #17 (owner 12-12): the buyer's town, never the address. Not in enChatParts (item page, Q178).
+  "cp.ot.buyerTown": "Buyer is in {town}",
 } as const;
 
 addEnglish(enDeclVd2);

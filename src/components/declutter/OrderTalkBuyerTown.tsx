@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 import { t as tr } from "@/lib/i18n/language";
-import "@/lib/i18n/enChatParts";
+import "@/lib/i18n/enDeclVd2";
 
 async function fetchOrderBuyerTown(orderId: string): Promise<string | null> {
   const res = await supabase.rpc("declutter_order_buyer_town", { p_order_id: orderId });

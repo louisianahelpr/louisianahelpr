@@ -236,7 +236,7 @@ describe("Declutter settings", () => {
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults"] as const;
   // Area 06b L6: Meet spots has its chip too, and it reaches the Meet spots card.
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meetup times", "Away mode", "Notifications"] as const;
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" } | { "Pickup places": "[data-porch-places-card]" }
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Meetup times": | { "Meetup times":
   it("Q2574: the seller setup is headed Selling and points a buyer to the notifications", async () => {
     // FTUD-185: Meet spots (and its chip) show only while a meetup is offered.
     state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };

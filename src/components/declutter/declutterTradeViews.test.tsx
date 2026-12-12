@@ -2068,7 +2068,7 @@ describe("Declutter slice 3 screens", () => {
 // live Pay for 10+ s while the order was already paid: a buyer could pay twice. Now "Payment received" shows at once,
 // the paid checkout's Pay is off until the cart (read again, every 2 s) shows it paid, and another seller's stays usable.
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| | disabled={opening \|\|
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |       <PaySettlingNotice s={settling} />\n |
+// @mutate src/components/declutter/DeclutterTradeViews.tsx |       <PaySettlingNotice s={settling} holdBy={ |       <PaySettlingNotice s={{ ...settling, settling: false, back: false }} holdBy={
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |           rememberPaying(sellerId);\n |
 // @mutate src/components/declutter/DeclutterPaySettling.tsx |       returnedAt !== null && !settledBy(q.state.data, q.state.dataUpdatedAt, returnedAt, sellerId) ? SETTLE_POLL_MS : false, |       false,
 // @mutate src/components/declutter/DeclutterPaySettling.tsx |     settling: !settled && !(gaveUp && sellerId === null), |     settling: false,
@@ -2239,8 +2239,8 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
   // starts above it): it was bg-card, and index.css's T2 rule (`:where(.bg-card)`, border-color transparent !important)
   // left a white box on the white checkout card with only a soft shadow; the chosen way's 2px primary border was
   // transparent the same way. Both keep the card colour without the bg-card class, so their borders draw.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | rounded-[20px] border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown | rounded-[20px] border border-border bg-card p-4 text-ds-14" data-checkout-breakdown
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | items-start gap-3 rounded-[20px] border bg-[hsl(var(--card))] px-4 py-3.5 | items-start gap-3 rounded-[20px] border bg-card px-4 py-3.5
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | rounded-2xl border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown | rounded-2xl border border-border bg-card p-4 text-ds-14" data-checkout-breakdown
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | items-start gap-3 rounded-2xl border bg-[hsl(var(--card))] px-4 py-3.5 | items-start gap-3 rounded-2xl border bg-card px-4 py-3.5
   it("Q2637: the bill box and the ways to get it are not bg-card, so their borders draw", async () => {
     state.cart = [line];
     show(<CartView />, "/declutter?tab=buying");
@@ -2280,7 +2280,7 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
  * Q2106 S5: the buyer's own gift card at Declutter checkout. Only gifts the server takes are offered (claimed by the
  * buyer), the split is shown before Pay, Pay carries the gift and the card part, and a refusal is shown in its words.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               null, asksForEmbeddedCheckout(embeddedOn));
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) }) | t("dbuy.co.pay", { amount: formatPrice(payCents) })
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: exact(payButtonCents(split, payCents)) }) | t("dbuy.co.pay", { amount: exact(payCents) })
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} | !pickupTimeReady \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (giftWords) { |             if (false) {
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); | void 0;
@@ -2405,7 +2405,7 @@ describe("Q2106 S5: paying with a gift card", () => {
  * DEC-123 (fix queue 1203 Q1-05 review 2): after Back from Stripe, a gift set aside on the open order no longer counted
  * as spendable, so the screen said the full price while the order's page charged only what the gift left. It is now
  * offered first, picked, under a line that says it is set aside; the split matches that page and Pay sends the gift.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? (totalWhole ? soonestUsableGift(gifts, giftRefused, payCents)?.id : null) ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards); |   const gifts = giftsForCheckout(spendable.cards);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               setGiftPick(undefined); |               void 0;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |       {setAside && ( |       {false && setAside && (

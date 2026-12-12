@@ -570,12 +570,12 @@ export function serverRefusalInLang(message: string): string {
   const where = m[2] === "the message" ? "el mensaje" : m[2] === "what you want" ? "lo que busca" : LEAK_WHERE_ES[m[3] ?? ""];
   if (!reason || !where) return message;
   const tail: Record<string, string> = {
-    "out of the chat; agree the handover here": "No ponga datos de contacto ni de pago en el chat; acuerden la entrega aquí.",
-    "out of the chat": "No ponga datos de contacto ni de pago en el chat.",
-    "off the listing; questions, payment and pickup happen in the app": "No ponga datos de contacto ni de pago en el anuncio; las preguntas, el pago y la recogida se hacen en la app.",
-    "out; offers, payment and pickup happen in the app": "No ponga datos de contacto ni de pago; las ofertas, el pago y la recogida se hacen en la app.",
+    "out of the chat; agree the handover here": "No ponga datos de contacto ni de pago en el chat; acuerden la entrega aquí",
+    "out of the chat": "No ponga datos de contacto ni de pago en el chat",
+    "off the listing; questions, payment and pickup happen in the app": "No ponga datos de contacto ni de pago en el anuncio; las preguntas, el pago y la recogida se hacen en la app",
+    "out; offers, payment and pickup happen in the app": "No ponga datos de contacto ni de pago; las ofertas, el pago y la recogida se hacen en la app",
   };
-  return `${reason} en ${where}. ${tail[m[4]]}`;
+  return `${reason} en ${where}. ${tail[m[4]]}.`;
 }
 
 /** The plain-words message for any error a Declutter call threw or returned. */

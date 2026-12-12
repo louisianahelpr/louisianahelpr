@@ -117,7 +117,7 @@ describe("12-12 owner facts: the Declutter service fee", () => {
   });
 
   it("FTU-0690: the no-JS /fees body carries the Declutter service fee, in checkout's own words", () => {
-    const html = infoPageBody("/fees", null) ?? "";
+    const html = infoPageBody("/fees") ?? "";
     expect(html).toContain(`the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`);
     expect(html).toContain("the seller keeps the whole item price");
   });

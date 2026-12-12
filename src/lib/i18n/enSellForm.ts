@@ -203,6 +203,8 @@ export const enSellForm = {
   "sf.sifm.loadFailed": "We couldn't load businesses.",
   "sf.sifm.loading": "Loading businesses",
   "sf.sifm.quote": "Request a quote",
+  "sf.sifm.opening": "Opening…",
+  "sf.sifm.seeAll": "See all on Shops",
   // Audit 12-1 #35: the sell form's buyer preview card.
   "sf.buyersSee": "What buyers see",
   "sf.buyersSeeFree": "Free",

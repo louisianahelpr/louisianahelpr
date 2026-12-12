@@ -190,6 +190,8 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.sifm.loadFailed": "No pudimos cargar los negocios.",
   "sf.sifm.loading": "Cargando negocios",
   "sf.sifm.quote": "Pedir un presupuesto",
+  "sf.sifm.opening": "Abriendo…",
+  "sf.sifm.seeAll": "Ver todos en Tiendas",
   "sf.buyersSee": "Lo que ven los compradores",
   "sf.buyersSeeFree": "Gratis",
   "sf.fp.addressFree": "Agregue la dirección de recogida. Solo la ve la persona a quien se lo regala.",

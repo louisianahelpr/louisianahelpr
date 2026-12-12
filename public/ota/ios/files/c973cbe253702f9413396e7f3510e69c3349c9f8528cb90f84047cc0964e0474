@@ -1,1 +1,0 @@
-import{p as e}from"./icons-boot-Bw4naWoB.js";import{Yn as t}from"./app-shared-IZ04LdFm.js";import"./i18n-enDeclBrowse-CWkvH45Q.js";var n=`/declutter?tab=buying#declutter-saved`;function r(r){e(t(`decl.savedToast`),{action:{label:t(`decl.savedToastSee`),onClick:()=>r(n)}})}function i(e){e.invalidateQueries({queryKey:[`declutter`]})}export{i as n,r,n as t};

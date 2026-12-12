@@ -1,0 +1,1 @@
+import{vn as e}from"./signed-in-shared-CKpVt0vi.js";var t=t=>({queryKey:[`public-profile`,t],queryFn:()=>e(t),staleTime:6e5});export{t};

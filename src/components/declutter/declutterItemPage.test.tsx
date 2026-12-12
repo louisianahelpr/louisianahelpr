@@ -813,8 +813,9 @@ describe("the photo-first Declutter item page", () => {
     state.reads = 0;
     open();
     await screen.findByText("Your listing is for sale");
-    // Both reads (the drop rule and the seller's own stop) have landed before absence is judged.
-    await waitFor(() => expect(state.reads).toBe(2));
+    // All three reads (the drop rule, the seller's own stop, and the seller panel's drop-state read that DEC-073
+    // added in Q5-09, 91e179da90) have landed before absence is judged.
+    await waitFor(() => expect(state.reads).toBe(3));
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(document.querySelector("[data-price-drop]")).toBeNull();
   });
@@ -847,7 +848,8 @@ describe("the photo-first Declutter item page", () => {
     state.reads = 0;
     open();
     await screen.findByText("Your listing is for sale");
-    await waitFor(() => expect(state.reads).toBe(2));
+    // The drop rule, the seller's stop and the seller panel's drop-state read (DEC-073, 91e179da90).
+    await waitFor(() => expect(state.reads).toBe(3));
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(document.querySelector("[data-price-drop]")).toBeNull();
   });
@@ -998,7 +1000,10 @@ describe("the photo-first Declutter item page", () => {
     // @mutate src/components/declutter/DeclutterGuest.tsx |           <Link to={signup} data-guest-buy="" onClick= |           <Link to="/signup" data-guest-buy="" onClick=
     const pair = join.querySelector("[data-guest-buttons]")!;
     expect(Array.from(pair.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["Make offer", "Buy now"]);
-    for (const a of pair.querySelectorAll("a")) expect(a).toHaveAttribute("href", `/signup?redirect=${back}`);
+    // DEC-109 (5de17214d1): Make offer comes back from sign-up with the offer box open (?do=offer); Buy now comes back plain.
+    const [offerLink, buyLink] = Array.from(pair.querySelectorAll("a"));
+    expect(offerLink).toHaveAttribute("href", `/signup?redirect=${encodeURIComponent(`/declutter/item/${ID}?do=offer`)}`);
+    expect(buyLink).toHaveAttribute("href", `/signup?redirect=${back}`);
     expect(within(join).getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${back}&reason=buy`); // FTU-0161
     // No member action runs for a guest: these are links to sign up, never the Buy now button that holds the item.
     expect(screen.queryByRole("button", { name: /Buy now/ })).toBeNull();
@@ -1055,8 +1060,10 @@ describe("the photo-first Declutter item page", () => {
       open();
       expect(await screen.findByText("We couldn't load this item.")).toBeInTheDocument();
       expect(screen.queryByText("No longer available.")).toBeNull();
-      // DEC-071: the real reason shows (declutterErrorMessage), not a fixed "our end" line.
-      expect(screen.getByText("Couldn't do that just now. Check your connection and try again.")).toBeInTheDocument();
+      // DEC-071: the reason shows (declutterErrorMessage). FTUD-285 (d0679724a0): a server-side failure (here a 503) is
+      // ours, so it no longer blames the member's connection.
+      expect(screen.getByText("That didn't work on our end. Try again in a minute.")).toBeInTheDocument();
+      expect(screen.queryByText(/Check your connection/)).toBeNull();
       state.itemFails = false;
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       // Wait for the item itself (the data), then assert the error is gone (waitForEmptyIsVacuous).

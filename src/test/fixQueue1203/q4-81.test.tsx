@@ -166,7 +166,9 @@ describe("Q4-81 free items", () => {
     expect(line?.textContent).toContain("Next: pick who gets it · by ");
     expect(line?.textContent).toContain(when);
     expect(line?.querySelector("[data-next-step-body]")?.textContent).toBe("Each ask ends at its pickup time if you haven't picked by then.");
-    expect(screen.getByRole("heading", { name: "Who asked (3)" })).toBeTruthy();
+    // FTUD-308: Al M.'s pickup time has passed, so the ask can't be picked and is hidden (no grey row); two remain.
+    expect(screen.getByRole("heading", { name: "Who asked (2)" })).toBeTruthy();
+    expect(screen.queryByText("Al M.")).toBeNull();
   });
 
   it("DEC-389 FTU-1300: the asker reads that the ask ends at their time, here and on Buying", async () => {
@@ -184,7 +186,8 @@ describe("Q4-81 free items", () => {
     show(<FreeClaimPanel item={ITEM} />);
     const how = await screen.findByRole("button", { name: "How it works" });
     const note = how.closest("[data-free-ask-note]")!;
-    expect(note.className).toMatch(/\btext-ds-13\b/);
+    // FTU-0727 (3bf7c02344): the key line went up to text-ds-14 in the foreground colour; still never 12px.
+    expect(note.className).toMatch(/\btext-ds-14\b/);
     expect(note.className).not.toMatch(/\btext-xs\b/);
     expect(how.className).not.toMatch(/\btext-xs\b/);
     fireEvent.click(how);
@@ -309,7 +312,8 @@ describe("Q4-81 Selling's free items to give", () => {
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 2, first_at: "2026-12-01T00:00:00Z", first_pickup_at: soon }]} />);
     const sub = document.querySelector("[data-free-ask-sub]") as HTMLElement;
     expect(sub.textContent).toBe(`Free · 2 asked · ${firstPickupWords(soon)}`);
-    expect(firstPickupWords(soon)).toMatch(/^first pickup (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \d{1,2}\/\d{1,2}, \d{1,2}(:\d{2})?\s[AP]M)$/);
+    // DEC-405 (Q5-31, 26d1be4937): one date style everywhere, "Tue, Dec 8, 3 PM" (was "Tue, 12/8, 3 PM").
+    expect(firstPickupWords(soon)).toMatch(/^first pickup (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \w{3} \d{1,2}, \d{1,2}(:\d{2})?\s[AP]M)$/);
     cleanup();
     // No pickup time on file (an older ask): the line as before.
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 1, first_at: "2026-12-01T00:00:00Z" }]} />);

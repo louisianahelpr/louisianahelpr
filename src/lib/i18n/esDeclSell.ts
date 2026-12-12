@@ -94,7 +94,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.tr.accept": "Aceptar",
   "dsl.tr.acceptQ": "¿Intercambiar su {give} por su {get}?",
   "dsl.tr.acceptQPlain": "¿Aceptar este intercambio?",
-  "dsl.tr.acceptBody": "No se cambia dinero. Usted elige en su carrito cómo recogerá el artículo de la otra persona en 48 horas. Si la otra persona no elige su recogida a tiempo, el intercambio termina y su artículo vuelve a la venta. Una entrega no se puede deshacer, así que ponga las dos recogidas el mismo día y entregue el suyo cuando reciba el de la otra persona.",
+  "dsl.tr.acceptBody": "No se cambia dinero. Usted elige cómo recogerá el artículo de la otra persona en 48 horas. Si la otra persona no elige su recogida a tiempo, el intercambio termina y su artículo vuelve a la venta. Una entrega no se puede deshacer, así que ponga las dos recogidas el mismo día y entregue el suyo cuando reciba el de la otra persona.",
   "dsl.tr.declineQ": "¿Decir que no a este intercambio?",
   "dsl.tr.declineBody": "Se le avisa al comprador. Nada cambia de manos.",
   "dsl.tr.takeBack": "Retirarla",

@@ -633,6 +633,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {amount} offer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['{name} sent a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['You got a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
+  // FTU-0875 (20261212190000): the same notices in the offer card's button words (Accept / Say no / Answer with a price).
+  ['{name} offered {amount} on "{q}". Accept, say no or answer with a price within 48 hours.', '{name} ofreció {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['You got a {amount} offer on "{q}". Accept, say no or answer with a price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['{name} sent a {amount} counteroffer on "{q}". Accept, say no or answer with a price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['You got a {amount} counteroffer on "{q}". Accept, say no or answer with a price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
   // FTU-1310 (fix queue Q3-37): a seller's answer to a Wanted post is an offer with a 48-hour answer (20261209120008).
   ["Offer on your Wanted post", "Oferta para su Se busca"],
   ['{name} offers "{q}" for {amount} with the fee. Open Buying to accept, decline or send a different price within 48 hours.', '{name} ofrece "{q}" por {amount} con la tarifa. Abra Comprando para aceptar, rechazar o enviar otro precio en menos de 48 horas.'],

@@ -32,7 +32,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: auth.u
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(["declutter"]), settled: true, failed: false }) }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 
-import { guestHomePath, readLastSection } from "@/components/sections/lastSection";
+import { readLastSection } from "@/components/sections/lastSection";
+import { guestHomePath } from "@/lib/guestHomePath";
 import NativeRedirect from "@/components/NativeRedirect";
 import { guestTabPath } from "@/components/mobileNav/mobileNavHelpers";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";

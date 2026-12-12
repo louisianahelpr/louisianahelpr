@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { guestHomePath } from "@/components/sections/lastSection";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 /**
  * Native-only redirect for the marketing landing route. Lives in its own

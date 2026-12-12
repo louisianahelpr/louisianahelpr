@@ -10,7 +10,7 @@ import {
   Compass,
 } from "lucide-react";
 import { safeStorage } from "@/lib/safeStorage";
-import { guestHomePath } from "@/components/sections/lastSection";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 /**
  * Durable cache key for the Messages badge count. We mirror the last-known

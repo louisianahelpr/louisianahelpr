@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF p.reporter_id IS NOT DISTINCT FROM v_uid OR p.reporter_side = v_side THEN | IF false THEN
  * @mutate supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql |  COALESCE(r.photo_paths, '{}'))\n    RETURNING id INTO v_problem; |  '{}')\n    RETURNING id INTO v_problem;
  * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql |                            OR (split_part(p_name, '/', 3) = 'problem' AND o.status = 'handed_over' |                            OR (o.status = 'handed_over'
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', COALESCE(p_photo_paths, '{}')) |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', '{}')
+ * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', COALESCE(p_photo_paths, '{}')) |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', '{}')
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

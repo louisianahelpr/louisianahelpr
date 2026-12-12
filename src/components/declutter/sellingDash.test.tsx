@@ -1018,7 +1018,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
     const { container } = at("/declutter?tab=selling");
     await soldRowsOnlyInSearch(container, ["Blue enamel mug", "Oak desk", "Floor lamp", "Rocking chair", "Wicker basket"]);
     await waitFor(() => expect(statusOf(container, "Blue enamel mug")).toBe(`Handed over · Paid out ${day}`));
-    expect(statusOf(container, "Oak desk")).toBe("Handed over · Payout once the sale is final");
+    expect(statusOf(container, "Oak desk")).toBe("Handed over · Sent 24 hours after the handover");
     expect(statusOf(container, "Floor lamp")).toBe("Sold · Paid 24 hours after the handover");
     expect(statusOf(container, "Rocking chair")).toBe("Handed over");
     expect(statusOf(container, "Wicker basket")).toBe("Claimed · waiting for pickup");

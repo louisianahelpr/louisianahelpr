@@ -30,7 +30,7 @@
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     titles.push(...(named?.length ? named : p.title ? [p.title] : []));
  * @mutate src/lib/i18n/enDeclPayout.ts | "We hold the money safely until you add your bank. | "We hold the money safely until then.
  * @mutate src/lib/i18n/esDeclPayout.ts | "Guardamos el dinero de forma segura hasta que agregue su banco. | "Guardamos el dinero de forma segura hasta entonces.
- * @mutate src/lib/i18n/enDeclPayout.ts | We send it once the sale is final." | We send your money 24 hours after the handover."
+ * @mutate src/lib/i18n/enDeclPayout.ts | It takes about 5 minutes. We send it 24 hours after the handover. | It takes about 5 minutes. We send it once the sale is final.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -174,11 +174,11 @@ describe("fix queue 12-03 Q4-31", () => {
     st.cart = [SOLD];
     wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $40.")).toBeInTheDocument();
-    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\. We send it once the sale is final\./)).toBeInTheDocument();
+    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\. We send it 24 hours after the handover\./)).toBeInTheDocument();
     // Q4-31 review: no clock in this sentence (a bank-only wait pays within about an hour, a Helpr delivery 24 hours after "I got it").
-    expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 hours/);
-    expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos cuando la venta sea definitiva\.$/);
-    expect(esDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 horas/);
+    // FTUD-10 (audit 12-11, owner): one payout-timing sentence everywhere, this one too.
+    expect(enDeclPayout["dpo.whatSetupAsks"]).toMatch(/We send it 24 hours after the handover\. Your bank usually shows it in about 2 business days\. Your very first payout can take up to 2 weeks\.$/);
+    expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos 24 horas después de la entrega\./);
     // DEC-288 review: "until then" pointed at the handovers in the split line; it names the bank it waits on.
     expect(enDeclPayout["dpo.whatSetupAsks"]).toMatch(/^We hold the money safely until you add your bank\. /);
     expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/^Guardamos el dinero de forma segura hasta que agregue su banco\. /);

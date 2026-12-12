@@ -320,7 +320,7 @@ describe("DeclutterRefundPanel", () => {
   it("F395: the seller's Refund in full says why the amount is less than the payment", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: REQ });
     // Area 06 L10 (11-18): one short line that says what the amount is.
-    // @mutate src/lib/i18n/enDeclRefund.ts | back once you have it (what they paid for the item, | back once you have it. (what they paid for the item,
+    // @mutate src/lib/i18n/enDeclRefund.ts | back once you have it (everything they paid). | back once you have it. (everything they paid).
     const sub = await screen.findByText(/returns it and gets \$41\.20 back once you have it/);
     expect(sub.textContent).toContain("returns it and gets $41.20 back once you have it (everything they paid). You get no payout, and the small card cost comes out of your next sale's payout.");
   });

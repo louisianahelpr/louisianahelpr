@@ -185,13 +185,13 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     const steps = screen.getAllByRole("listitem").map((li) => li.textContent);
     expect(steps).toHaveLength(3);
     expect(steps[1]).toContain("You keep your whole price");
-    expect(steps[2]).toContain("24 hours later");
+    expect(steps[2]).toContain("We send it 24 hours after the handover.");
     for (const k of ["decl.sl.how1", "decl.sl.how2", "decl.sl.how3", "decl.sl.howTitle"] as const) {
       plain(enDeclutter[k]);
       expect(esDeclutter[k]).toBeTruthy();
     }
     // Q3-18 review: the strip speaks to usted with commands, this last sentence too.
-    expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.");
+    expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Se lo enviamos 24 horas después de la entrega. Su banco normalmente lo muestra en unos 2 días hábiles. Su primer pago puede tardar hasta 2 semanas. Configure sus pagos en su primera venta.");
     const src = code(HOME);
     expect(src).toContain("{!returning && <SellingHowSteps />}");
     expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");

@@ -27,6 +27,9 @@ describe("Help has a Declutter section (AUD31-23)", () => {
       "What can't I sell?",
       "How do I get the item?",
       "What if something's wrong with my item?",
+      // FTUD-8 / FTUD-10 (audit 12-11): no cancel after paying, and when a seller is paid.
+      "Can I cancel after I pay?",
+      "When do I get paid for a sale?",
       "Can I deliver Declutter items?",
       // FTU-1529 (Q3-10): giveaways and trades moved here from Getting started.
       "Can I give things away on Declutter?",

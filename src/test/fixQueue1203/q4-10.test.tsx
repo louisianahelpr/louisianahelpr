@@ -74,9 +74,9 @@ describe("DEC-138 FTU-0677 DEC-136 DEC-248 DEC-295: the new words, English and S
     expect(enDeclBuy["dbuy.nx.checkIt"]).not.toMatch(/report a problem/);
     expect(esDeclPanels["dbuy.nx.checkIt"]).toMatch(/Pida un reembolso antes de \{when\}/);
     // DEC-295: a first payout to a new bank can take longer than 2 business days; "payout account" is gone.
-    expect(enDeclPayout["dpo.st.succeeded"]).toBe("Sent to your bank through Stripe. A first payout can take 7 to 14 days. After that, it usually shows in about 2 business days.");
+    expect(enDeclPayout["dpo.st.succeeded"]).toBe("Sent to your bank through Stripe. Your bank usually shows it in about 2 business days. Your very first payout can take up to 2 weeks.");
     expect(enDeclPayout["dpo.st.succeeded"]).not.toMatch(/payout account/);
-    expect(esDeclPayout["dpo.st.succeeded"]).toMatch(/7 a 14 días/);
+    expect(esDeclPayout["dpo.st.succeeded"]).toMatch(/hasta 2 semanas/);
     const all = [enAccount["gc.goodToward"], enAccount["gc.intro"], enAccount["gc.atCheckout"], enDeclBuy["dbuy.sum.item"], enDeclBuy["dbuy.nx.checkIt"],
       enDeclBuy["dbuy.order.somethingWrong"], enDeclBuy["dbuy.nx.sellerSays"], enDeclBuy["dbuy.nx.sellerSaysTap"], enDeclBuy["dbuy.end.paidLate"],
       enDeclBuy["dbuy.end.paidCalledOff"], enDeclPayout["dpo.st.succeeded"]];

@@ -160,7 +160,7 @@ describe("Q3-07 sell screen", () => {
     expect(enSellForm["sf.howPaid"]).toMatch(/If your bank isn't set up yet, we ask for it after your first sale\./);
     // Returning sellers with a bank see this too, so it never says everyone still has to add one.
     expect(enSellForm["sf.howPaid"]).not.toMatch(/You add your bank/);
-    expect(enSellForm["sf.howPaid"]).toMatch(/about a day after the buyer has the item\.$/);
+    expect(enSellForm["sf.howPaid"]).toMatch(/We send it 24 hours after the handover\. Your bank usually shows it in about 2 business days\. Your very first payout can take up to 2 weeks\.$/);
     expect(esSellForm["sf.howPaid"]).toMatch(/Si todavía no agregó su banco, se lo pedimos después de su primera venta\./);
     expect(esSellForm["sf.howPaid"]).not.toMatch(/Usted agrega su banco/);
     // F328: no fee named on the sell form.

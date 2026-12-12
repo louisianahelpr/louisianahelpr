@@ -32,7 +32,7 @@ import { PickupStatus } from "./DeclutterPorchHandover";
 
 const PAST = new Date(Date.now() - 2 * 3_600_000).toISOString();
 const SOON = new Date(Date.now() + 2 * 3_600_000).toISOString();
-const PASSED = "The pickup time passed. Tap Picked up if they came, or They didn't show.";
+const PASSED = "The pickup time passed. Tap Mark picked up if they came, or They didn't show.";
 
 function wrap(ui: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -8,7 +8,7 @@
  * FTUD-45  a trade never offers "Refund me" or a 24-hour window the server refuses; it says what to do instead.
  * SQL proof: src/test/pglite/ftudH2RefundShipReminders.pglite.mjs (RED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql | 'helpr_fault', 'ship_lost', 'refund_request_full') THEN 'full_seller_pays_fee' | 'helpr_fault', 'ship_lost') THEN 'full_seller_pays_fee'
+ * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql | p_reason IN ('seller_backed_out', 'seller_out', 'seller_no_show', 'not_as_described', 'helpr_fault', 'ship_lost', 'refund_request_full') THEN 'full_seller_pays_fee' | p_reason IN ('seller_backed_out', 'seller_out', 'seller_no_show', 'not_as_described', 'helpr_fault', 'ship_lost') THEN 'full_seller_pays_fee'
  * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql |   IF o.handover = 'ship' THEN\n    RAISE EXCEPTION 'ship_refund_by_report' |   IF false THEN\n    RAISE EXCEPTION 'ship_refund_by_report'
  * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql |        AND b.slot_start <= now() - interval '3 hours' |        AND b.slot_start <= now() - interval '30 hours'
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     if (shipped) { |     if (false) {
@@ -24,7 +24,8 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "Can I cancel after I pay?", | q: "Can I change my order?",
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

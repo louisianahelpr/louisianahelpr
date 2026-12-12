@@ -1539,7 +1539,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // order waits for pickup. Its button shows once the booked pickup is over (the "They didn't show" moment: 15 minutes
 // after a booked time, the end of a porch day). The one exception: the place has no pickup times left (LEAD-PLACE-TIMES; was: no pickup days
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} trade={trade} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} trade={trade} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
@@ -1725,7 +1725,7 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
 // (The buyer's card WITH its Buying view, `problem && view`, is proved in buyingOrders.test.tsx: this file renders no views.)
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />} |
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" |           {false ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch"
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} shipped={order.handover === "ship"} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} shipped={order.handover === "ship"} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | const report = !problem ? <ProblemForm | const report = true ? <ProblemForm
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | const noShow = booking?.slot_start && !problem | const noShow = booking?.slot_start && true
 // @mutate src/components/declutter/declutterPayoutWords.ts | if (problemOpen && payout.status === "pending") return | if (false) return
@@ -2283,7 +2283,7 @@ describe("B134: a shipped order (B131 found it read as a pickup)", () => {
 // and offered "Pick a pickup time" / "Book" under a sale that no longer exists.
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       ) : cancelled ? ( |       ) : false ? (
 // Audit 11-10 F376 (High): inside the buyer's 24 hours after the handover the card had no deadline and no Report a problem.
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />} |
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "buyer" && !trade && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />} |
 describe("audit 11-10: cancelled orders and the buyer's 24 hours to check", () => {
   beforeEach(() => {
     state.features = []; state.bookings = []; state.payouts = []; state.problems = []; state.refundRequest = null;

@@ -269,12 +269,12 @@ describe("the photo-first Declutter item page", () => {
     expect(screen.queryByText(/never in cash/)).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
+    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described, give it back and you get everything you paid. If the seller doesn't show, you get your money back.");
     unmount();
     state.item = { ...ITEM, porch_ok: false };
     const second = open();
     fireEvent.click(await screen.findByRole("button", { name: "Buyer protection" }));
-    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
+    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described, give it back and you get everything you paid. If the seller doesn't show, you get your money back.");
     second.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     open();

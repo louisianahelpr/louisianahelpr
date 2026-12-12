@@ -4,7 +4,7 @@
  * tab (20261031100935). Behaviour: src/test/pglite/declutterProblemNoticesNameTheItem.pglite.mjs (17 PASS, 3x;
  * NEW_MIGRATION=skip 6 FAIL).
  *
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
+ * @mutate supabase/migrations/20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
  * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
  * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */

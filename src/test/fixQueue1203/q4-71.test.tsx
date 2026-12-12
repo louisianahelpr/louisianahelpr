@@ -148,7 +148,7 @@ describe("JOB-341: payout timing says the real two steps, from the timing consta
     expect(STANDARD_PAYOUT_DAYS_AFTER_APPROVAL).toBe(3);
     expect(enMoneyPages["mny.ps.pt3"]).toBe(`Paid ${days} after the job is approved. Your bank shows it ${STANDARD_PAYOUT_WINDOW}.`);
     expect(PAYOUT_START_POINTS.find(([k]) => k === "mny.ps.pt3")?.[1]).toBe(enMoneyPages["mny.ps.pt3"]);
-    expect(enMoneyPages["mny.ps.autoRun"]).toBe(`Job pay goes to your Stripe balance ${days} after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank ${STANDARD_PAYOUT_WINDOW}. Nothing to press.`);
+    expect(enMoneyPages["mny.ps.autoRun"]).toBe(`Job pay goes to your Stripe balance ${days} after the job is approved. A Declutter sale goes there 24 hours after the handover, and a delivery once it's done. Stripe then sends it to your default bank ${STANDARD_PAYOUT_WINDOW}. Your very first payout can take up to 2 weeks. Nothing to press.`);
     expect(enMoneyPages["mny.ps.autoRun"]).toContain(`default bank ${STANDARD_PAYOUT_WINDOW}`);
     expect(enMoneyTiles["mt.reaches"]).toBe(`In your Stripe balance {day}, then your bank ${STANDARD_PAYOUT_WINDOW}`);
     for (const k of ["mny.ps.pt3", "mny.ps.autoRun"] as const) {
@@ -172,7 +172,7 @@ describe("JOB-341: payout timing says the real two steps, from the timing consta
     }
     // The payout card's autoRun says it plainly: job pay 3 days after approval, sales and deliveries when done.
     expect(enMoneyPages["mny.ps.autoRun"]).not.toMatch(/For a job that's/);
-    expect(esMoneyPages["mny.ps.autoRun"]).toBe(`El pago de un trabajo va a su saldo de Stripe ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que se aprueba. Las ventas de Declutter y las entregas van ahí cuando se terminan. Luego Stripe lo manda a su banco predeterminado en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. No tiene que hacer nada.`);
+    expect(esMoneyPages["mny.ps.autoRun"]).toBe(`El pago de un trabajo va a su saldo de Stripe ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que se aprueba. Una venta de Declutter va ahí 24 horas después de la entrega, y una entrega cuando se termina. Luego Stripe lo manda a su banco predeterminado en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. Su primer pago puede tardar hasta 2 semanas. No tiene que hacer nada.`);
   });
 });
 

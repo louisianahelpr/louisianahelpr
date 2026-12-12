@@ -153,13 +153,13 @@ describe("NIGHT-SELL-soldstates-3: the seller's open sale leads with the next ac
   // problem are one row of 14px text buttons (each keeps its own rules for when it shows); the date is said once.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} | variant="primary" size="sm" disabled={pickedUp.isPending}
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} quiet={sellerNextFirst} photoDayOver= | who={who} photoDayOver=
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | porchSeller)} quiet={sellerNextFirst} /> : null; | porchSeller)} /> : null;
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | porchSeller)} quiet={sellerNextFirst} trade={trade} /> : null; | porchSeller)} trade={trade} /> : null;
   // @mutate src/components/declutter/DeclutterOrderBits.tsx |         {children}\n |
   it("polish #12: a door pickup past its time has one full-width Picked up and one row of text buttons", async () => {
     state.cart = [line({ handover: "pickup_home" })];
     state.bookings = [{ order_id: "o1", slot_start: new Date(Date.now() - 2 * 3600_000).toISOString(), status: "booked", pickup_day: null }];
     show();
-    const next = await screen.findByRole("button", { name: "Picked up" });
+    const next = await screen.findByRole("button", { name: "Mark picked up" });
     const card = next.closest("article")!;
     expect(next.className.split(/\s+/)).toEqual(expect.arrayContaining(["w-full", "h-12", "btn-grad-primary"]));
     const row = card.querySelector("[data-sale-secondary]") as HTMLElement;
@@ -177,7 +177,7 @@ describe("NIGHT-SELL-soldstates-3: the seller's open sale leads with the next ac
     expect(filled).toEqual([next]);
     // Date once: the Next line does not repeat the booked time that the "Pickup:" line below gives.
     // Walk 3 DS3-3: past its time the line points at the two buttons instead of "have it ready at the door".
-    expect(card.textContent).toMatch(/The pickup time passed\. Tap Picked up if they came, or They didn't show\./);
+    expect(card.textContent).toMatch(/The pickup time passed\. Tap Mark picked up if they came, or They didn't show\./);
     expect(card.textContent).not.toMatch(/ready at the door/);
   });
 });

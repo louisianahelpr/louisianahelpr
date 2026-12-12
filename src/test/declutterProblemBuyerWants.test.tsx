@@ -8,7 +8,7 @@
  * the refund changes: the report path, its reasons and Louisiana Helpr's decision are as before.
  *
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | try { await setProblemWants(id, wants); } | try { void id; }
- * @mutate src/components/declutter/DeclutterProblemForm.tsx | const asksWants = side === "buyer" && !!reason && WANTS_REASONS.includes(reason); | const asksWants = false;
+ * @mutate src/components/declutter/DeclutterProblemForm.tsx | const asksWants = side === "buyer" && !trade && !!reason && WANTS_REASONS.includes(reason); | const asksWants = false;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | const WANTS_REASONS: readonly ProblemReason[] = ["damaged", "not_as_described", "other"]; | const WANTS_REASONS: readonly ProblemReason[] = ["damaged", "not_as_described", "other", "safety"];
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | {problem.reporter_side === "buyer" && problem.buyer_wants && ( | {false && (
  * @mutate src/lib/declutter/handover.ts | .select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note") | .select("id, order_id, reporter_side, reason, decide_by, note")

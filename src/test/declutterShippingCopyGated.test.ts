@@ -9,7 +9,7 @@
  * @mutate src/pages/info/HelpCenter.tsx | : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); | : withSetupFeeAmount(withDeclutterShipping(FAQ_SECTIONS), setupFeeLabel);
  * @mutate src/pages/info/legal/TermsSection.tsx | {shippingOn ? TERMS_SHIPPING_GET_ITEM : "Shipping is not offered."} | {TERMS_SHIPPING_GET_ITEM}
  * @mutate src/pages/info/legal/TermsSection.tsx |       {shippingOn && (\n        <PolicyRowItem |       {true && (\n        <PolicyRowItem
- * @mutate src/pages/info/declutterShippingCopy.ts | report a problem on your order within those 2 days: we check, and you get everything back | report a problem on your order: you get everything back
+ * @mutate src/pages/info/declutterShippingCopy.ts | report a problem on your order within those 2 days: we check, send you a free return label to mail it back, and you get everything back | report a problem on your order: you get everything back
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -45,7 +45,7 @@ describe("Declutter shipping copy (S8), only where shipping is on", () => {
 
   it("the broken-parcel claim matches spec 5.3 in Help and in the Terms", () => {
     const broken = HELP_SHIPPING_ITEMS.find((i) => i.q === "What if my package doesn't come, or arrives broken?")?.a ?? "";
-    expect(broken).toContain("report a problem on your order within those 2 days: we check, and you get everything back");
+    expect(broken).toContain("report a problem on your order within those 2 days: we check, send you a free return label to mail it back, and you get everything back");
     expect(broken).toContain("seller's cost, never yours");
     const seller = HELP_SHIPPING_ITEMS.find((i) => i.q === "How do I ship something I sold?")?.a ?? "";
     expect(seller).toContain("the buyer gets everything back and the label comes out of your next payout");
@@ -54,10 +54,14 @@ describe("Declutter shipping copy (S8), only where shipping is on", () => {
     expect(terms).toContain("the spent label comes out of the seller's next payouts");
   });
 
-  it("no shipping copy promises a return label (the admin cannot request one yet)", () => {
+  // FTUD-9 (audit 12-11): the admin CAN request a return label now (declutter_admin_request_return_label,
+  // 20261103212046), so Help promises one on a broken or not-as-described parcel, and only there. Terms are another lane's.
+  it("only the broken-parcel answer promises a return label, and the admin can request one", () => {
     const all = [...HELP_SHIPPING_ITEMS.map((i) => i.a), ...TERMS_SHIPPING_PARAGRAPHS].join(" ");
     expect(all.length).toBeGreaterThan(500);
-    expect(all.toLowerCase()).not.toContain("return label");
+    const withLabel = HELP_SHIPPING_ITEMS.filter((i) => /return label/i.test(i.a)).map((i) => i.q);
+    expect(withLabel).toEqual(["What if my package doesn't come, or arrives broken?"]);
+    expect(src("supabase/migrations/20261103212046_shipping_return_label.sql")).toContain("FUNCTION public.declutter_admin_request_return_label(");
   });
 
   it("HelpCenter and the Terms read the switch and keep the not-offered line when it is off", () => {

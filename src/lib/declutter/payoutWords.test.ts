@@ -53,7 +53,7 @@ describe("D2-6: the $0 payout says why, from the payout row", () => {
   });
 
   it("other statuses keep their words; nothing owed and no refund says only that", () => {
-    expect(payoutStatusWords(row({ status: "pending" }))).toMatch(/^We send it once the sale is final/);
+    expect(payoutStatusWords(row({ status: "pending" }))).toMatch(/^We send it 24 hours after the handover\./);
     expect(payoutStatusWords(row())).toBe("Nothing to pay out.");
     expect(payoutBreakdown(row({ status: "succeeded", debt_cents: 150 }))).toBe(" ($20 minus $1.50 you owed)");
   });
@@ -76,8 +76,8 @@ describe("soldstates-4: a failed payout says whether we are still trying", () =>
     const pending = (attempts: number) => payoutStatusWords(row({ status: "pending", items_cents: 4000, attempts }));
     expect(pending(PAYOUT_TRIES)).toMatch(/stopped trying\. Message Support/);
     expect(pending(PAYOUT_TRIES + 1)).not.toMatch(/^We send it/);
-    expect(pending(PAYOUT_TRIES - 1)).toMatch(/^We send it once the sale is final/);
-    expect(pending(0)).toMatch(/^We send it once the sale is final/);
+    expect(pending(PAYOUT_TRIES - 1)).toMatch(/^We send it 24 hours after the handover\./);
+    expect(pending(0)).toMatch(/^We send it 24 hours after the handover\./);
   });
 
   it("try count unknown (the grant not live yet): the old words, which promise no retry", () => {

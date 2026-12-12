@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} |  refundOffered={refundStatus === "offered"} open={open}
  *
  * Owner 11-11 F382 / DEC-250: after a seller says no, the refund panel asks us itself; no report form beside it.
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} shipped={order.handover === "ship"} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} shipped={order.handover === "ship"} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

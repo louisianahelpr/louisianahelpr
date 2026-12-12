@@ -117,7 +117,7 @@ afterEach(cleanup);
 
 // The page is a lazy chunk: under a loaded machine its first import took over the default second (measured 2026-10-30).
 const openRows = () => document.querySelectorAll<HTMLElement>('[data-bunch-expand][aria-expanded="false"]').forEach((b) => fireEvent.click(b));
-const pageHeading = () => screen.findByRole("heading", { level: 1, name: "Several at once" }, { timeout: 15_000 });
+const pageHeading = () => screen.findByRole("heading", { level: 1, name: "Sell a bunch" }, { timeout: 15_000 });
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -253,7 +253,7 @@ describe("Sell a bunch in Spanish (F260q)", () => {
     setLang("es");
     await ensureLangLoaded();
     renderPage();
-    expect(await screen.findByRole("heading", { level: 1, name: "Varios a la vez" }, { timeout: 15_000 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Vender varios" }, { timeout: 15_000 })).toBeTruthy();
     expect(document.body.textContent).toContain("1. Dónde recogen los compradores");
     const files = ["a", "b", "c"].map((k) => new File([k], `${k}.jpg`, { type: "image/jpeg" }));
     fireEvent.change(document.getElementById("bunch-files")!, { target: { files } });

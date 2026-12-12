@@ -202,7 +202,8 @@ export const enSellForm = {
   // Fix queue 1203 Q4-33.
   "sf.startOverBody": "Your photos and words for this listing are removed from this device.",
   "sf.keepMyListing": "Keep my listing",
-  "sf.gu.keepNote": "We'll keep your photos and details. Sign up takes about a minute, then you can post.",
+  "sf.priceHint": "e.g. 25",
+  "sf.gu.keepNote": "We'll keep your photos and details. Sign up takes about a minute. Then add your pickup address and times, and post.",
   "sf.fillIn": "Add photos and we'll fill this in.",
   "sf.fillMyself": "Fill it in myself",
   "sf.fs.defaultsPorch": "Pickup is from your porch. Change your selling settings any time in Declutter settings.",
@@ -233,7 +234,7 @@ export const enSellForm = {
   "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. If your bank isn't set up yet, we ask for it after your first sale. We send your money about a day after the buyer has the item.",
   // FTU-0840 / FTU-1226 (fix queue 12-03 Q3-15): after a guest's first photo, the listing writer is offered up front.
   "sf.gu.aiOffer": "Create a free account and we'll write this listing from your photo. Your photos stay on this device.",
-  "sf.fs.porchMeans": "Porch pickup: you leave it outside at this address and the buyer picks it up. Only the buyer who pays gets the address.",
+  "sf.fs.porchMeans": "Porch pickup: put it out at this address during your pickup times. The buyer has already paid. Only the buyer who pays gets the address.",
   "sf.fs.safeSpotAsk": "Rather meet in a public place?",
   "sf.fs.safeSpotLink": "Choose a safe meeting spot",
   "sf.hl.hireBody": "They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.",
@@ -241,7 +242,7 @@ export const enSellForm = {
   "sf.hl.sheetTitle": "How hiring a local Helpr works",
   "sf.hl.whoTitle": "Who helps",
   "sf.hl.whoLine": "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.",
-  "sf.fs.porchMeansShort": "Porch pickup: you leave it outside at this address and the buyer picks it up.",
+  "sf.fs.porchMeansShort": "Porch pickup: put it out at this address during your pickup times. The buyer has already paid.",
   "sf.fs.porchShort": "Pickup is from your porch.",
   "sf.fs.settingsAsk": "Change your selling settings any time in",
   "sf.fs.settingsLink": "Declutter settings",
@@ -254,7 +255,7 @@ export const enSellForm = {
   // V-229 (audit 12-03): the link that shows the sales-tax line under the sell form's statements.
   "sf.taxWhy": "Why we ask",
   // Q3-31 review (FTU-1228): the address is already saved, so no address box is on screen to call "this address".
-  "sf.fs.porchMeansSaved": "Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.",
+  "sf.fs.porchMeansSaved": "Porch pickup: put it out at your pickup address during your pickup times. The buyer has already paid. Only the buyer who pays gets the address.",
   "sf.sizeGuess": ", our guess",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Cover",

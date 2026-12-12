@@ -301,7 +301,7 @@ describe("Q4-33: listing an item", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     const note = document.querySelector("[data-sell-guest-kept]");
-    expect(note?.textContent).toBe("We'll keep your photos and details. Sign up takes about a minute, then you can post.");
+    expect(note?.textContent).toBe("We'll keep your photos and details. Sign up takes about a minute. Then add your pickup address and times, and post.");
     const button = screen.getByRole("button", { name: "Sign up to post" });
     expect(note!.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

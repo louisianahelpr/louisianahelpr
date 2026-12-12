@@ -42,18 +42,21 @@ describe("Q5-28 copy", () => {
     expect(esListingParts["lp.sr.dropsFloor"]).toContain("{pct}");
     expect(esListingParts["lp.sr.dropsFloor"]).toContain("{floor}");
   });
+  // FTUD-230: the bunch is "Sell a bunch" everywhere (the chooser card's name), the move is "Moving sale".
   it("FTU-1244: one name for each way to sell", () => {
-    expect(enListingParts["lp.bv.title"]).toBe("Several at once");
+    expect(enListingParts["lp.bv.title"]).toBe("Sell a bunch");
+    expect(enListingParts["lp.mv.head"]).toBe("Moving sale");
+    expect(esListingParts["lp.mv.head"]).toBe("Venta por mudanza");
     expect(enListingParts["lp.bv.moveTitle"]).toBe("Moving sale");
-    expect(enDeclutter["decl.hv.ways"]).toBe("Several at once, free, or get help selling");
-    expect(enDeclutter["decl.hv.otherWays"]).toBe("Free, several at once, or moving?");
+    expect(enDeclutter["decl.hv.ways"]).toBe("Sell a bunch, give away free, or get help selling");
+    expect(enDeclutter["decl.hv.otherWays"]).toBe("Sell a bunch, give away, or a moving sale?");
     expect(enSellForm["sf.continueBunch"]).toBe("Continue your items from last time");
-    expect(enDeclutter["decl.hv.waysMoving"]).toBe("Several at once, a moving sale, free, or get help selling");
-    expect(enDeclSell["dsc.kept.bunch"]).toBe("Several at once");
+    expect(enDeclutter["decl.hv.waysMoving"]).toBe("Sell a bunch, a moving sale, give away free, or get help selling");
+    expect(enDeclSell["dsc.kept.bunch"]).toBe("Sell a bunch");
     expect(enDeclSell["dsc.kept.move"]).toBe("Moving sale");
     expect(enDeclSell["dsc.kept.bunchLine"]).toBe("Your items from last time.");
     expect(enDeclSell["dsc.kept.moveLine"]).toBe("Your moving sale.");
-    expect(esDeclSell["dsc.kept.bunch"]).toBe("Varios a la vez");
+    expect(esDeclSell["dsc.kept.bunch"]).toBe("Vender varios");
   });
 });
 

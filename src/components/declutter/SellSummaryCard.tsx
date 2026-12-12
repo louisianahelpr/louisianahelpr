@@ -107,6 +107,8 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // FTUD-223: a size is "our guess" only once something was guessed from: a photo, a category, or a kept/known size.
+  const sizeGuessed = s.sizeKnown || categoryKnown || !!draft || s.photoCount > 0 || s.held.length > 0 || !!s.itemId;
   // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
   const [selfFill, setSelfFill] = useState(false);
   const suggestOn = useFeature("suggest_category");
@@ -163,8 +165,9 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           {!form.free && <SellPriceInput s={s} />}
         </Row>
         <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={!categoryKnown}>
-          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
+          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers.
+              FTUD-224: the picker doesn't show it as chosen either. */}
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={categoryKnown ? form.category : ""} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>
@@ -176,9 +179,10 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
             DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks
             one it is our guess (the photo tool's answer, or the category's) and says so. */}
+        {/* FTUD-223: nothing is guessed until a photo was read or a category is in, so until then the row says "Add a size". */}
         {!busy && (
-          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={false}>
-            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={!sizeGuessed}>
+            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizeGuessed ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
           </Row>
         )}
         <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>

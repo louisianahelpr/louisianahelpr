@@ -344,7 +344,7 @@ describe("finding 9: the result opens at the top and takes focus", () => {
     await open();
     await listNow();
     const card = await waitFor(() => { const el = document.querySelector("[data-bunch-results]") as HTMLElement; expect(el).not.toBeNull(); return el; });
-    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "Your listings are up" }));
+    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "1 listing is up" }));
     // Above the steps, so it's what the seller sees.
     expect(card.compareDocumentPosition(document.getElementById("bunch-photos") as HTMLElement ?? document.querySelector("#bunch-files")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(card).getByRole("link", { name: "Oak chair" }).getAttribute("href")).toBe("/declutter/item/id-1");
@@ -548,7 +548,7 @@ describe("the moving sale is this page with an optional date", () => {
   it("the plain page has no date; a seller with a sale adds to it on its date, and can end it", async () => {
     await open(false);
     expect(document.querySelector("[data-bunch-move]")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "Several at once" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Sell a bunch" })).toBeTruthy();
     cleanup();
 
     state.moveOutOn = "2026-11-20";

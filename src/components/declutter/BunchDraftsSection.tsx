@@ -68,7 +68,7 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, tax, listSte
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-drafts" data-bunch-drafts="">
-      <h2 id="bunch-drafts" className="text-base font-semibold">{t("lp.dr.head")}</h2>
+      <h2 id="bunch-drafts" className="text-base font-semibold">{t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")}</h2>
       {drafts.length > 0 && (
         <>
           <p className="text-xs text-muted-foreground">

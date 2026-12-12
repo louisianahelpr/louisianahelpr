@@ -114,13 +114,14 @@ describe("Q4-79: Declutter sell screens", () => {
     }
   });
 
-  it("DEC-328 FTU-1239: Sell a bunch's privacy line says photos start uploading while sorting, never that nothing is saved", () => {
+  // FTUD-229: shortened to two lines; it still says the photos are sent (never that nothing is saved).
+  it("DEC-328 FTU-1239: Sell a bunch's privacy line says photos are sent, never that nothing is saved", () => {
     expect(enListingParts["lp.bv.privacy"]).toBe(
-      "Smaller copies, with location data removed, are sent to sort them and write your listings. Your photos start uploading while you check them, so listing is quick. Buyers see nothing until you list.",
+      "Your photos are sent without location data. Buyers see nothing until you list.",
     );
     expect(enListingParts["lp.bv.privacy"]).not.toMatch(/nothing is saved/i);
     const es = (esListingParts as Record<string, string>)["lp.bv.privacy"];
-    expect(es).toMatch(/Sus fotos empiezan a subirse mientras las revisa/);
+    expect(es).toMatch(/Sus fotos se envían sin datos de ubicación/);
     expect(es).not.toMatch(/Nada se guarda/);
     for (const s of [enListingParts["lp.bv.privacy"], es]) expect(s).not.toMatch(/—/);
   });

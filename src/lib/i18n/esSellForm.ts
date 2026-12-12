@@ -190,7 +190,8 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // Fix queue 1203 Q4-33.
   "sf.startOverBody": "Sus fotos y palabras de este anuncio se borran de este dispositivo.",
   "sf.keepMyListing": "Conservar mi anuncio",
-  "sf.gu.keepNote": "Guardamos sus fotos y detalles. Registrarse toma como un minuto, y luego puede publicar.",
+  "sf.priceHint": "ej. 25",
+  "sf.gu.keepNote": "Guardamos sus fotos y detalles. Registrarse toma como un minuto. Luego agregue su dirección y horarios de recogida, y publique.",
   "sf.fillIn": "Agregue fotos y nosotros llenamos esto.",
   "sf.fillMyself": "Llenarlo yo mismo",
   "sf.fs.defaultsPorch": "La recogida es en su porche. Cambie sus ajustes de venta cuando quiera en los ajustes de Declutter.",
@@ -215,7 +216,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pickConditionFree": "Elija el estado, para que quien lo recoja sepa qué esperar.",
   "sf.howPaid": "Publicar es gratis y usted recibe su precio completo. Los compradores pagan en la app. Si todavía no agregó su banco, se lo pedimos después de su primera venta. Le enviamos su dinero como un día después de que el comprador tenga el artículo.",
   "sf.gu.aiOffer": "Cree una cuenta gratis y escribimos esta publicación con su foto. Sus fotos se quedan en este dispositivo.",
-  "sf.fs.porchMeans": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
+  "sf.fs.porchMeans": "Recogida en el porche: sáquelo en esta dirección durante sus horarios de recogida. El comprador ya pagó. Solo el comprador que paga recibe la dirección.",
   "sf.fs.safeSpotAsk": "¿Prefiere verse en un lugar público?",
   "sf.fs.safeSpotLink": "Elija un lugar seguro para verse",
   "sf.hl.hireBody": "Vienen a su casa, toman las fotos y escriben los anuncios en la app por usted. Usted aprueba cada uno antes de que salga a la venta. Usted decide cuánto les paga.",
@@ -223,7 +224,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.hl.sheetTitle": "Cómo funciona contratar a un Helpr local",
   "sf.hl.whoTitle": "Quién le ayuda",
   "sf.hl.whoLine": "Un Helpr local: alguien cerca de usted que usted contrata y le paga por Louisiana Helpr, como cualquier trabajo.",
-  "sf.fs.porchMeansShort": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge.",
+  "sf.fs.porchMeansShort": "Recogida en el porche: sáquelo en esta dirección durante sus horarios de recogida. El comprador ya pagó.",
   "sf.fs.porchShort": "La recogida es en su porche.",
   "sf.fs.settingsAsk": "Cambie sus ajustes de venta cuando quiera en",
   "sf.fs.settingsLink": "los ajustes de Declutter",
@@ -236,7 +237,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // V-229 (audit 12-03)
   "sf.taxWhy": "Por qué preguntamos",
   // Q3-31 review (FTU-1228)
-  "sf.fs.porchMeansSaved": "Recogida en el porche: usted lo deja afuera en su dirección de recogida y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
+  "sf.fs.porchMeansSaved": "Recogida en el porche: sáquelo en su dirección de recogida durante sus horarios de recogida. El comprador ya pagó. Solo el comprador que paga recibe la dirección.",
   "sf.sizeGuess": ", calculado por nosotros",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Portada",

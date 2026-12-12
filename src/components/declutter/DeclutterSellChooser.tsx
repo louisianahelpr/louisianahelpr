@@ -17,6 +17,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, History, Images, Package } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useSellBack } from "./useSellBack";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
 import AppPage from "@/components/AppPage";
@@ -81,6 +82,7 @@ export default function DeclutterSellChooser() {
   const wanted = useFeature("declutter_wanted");
   const helpLine = useGetHelpLine();
   const [gettingHelp, setGettingHelp] = useState(false);
+  const goBack = useSellBack();
   // LEAD-BUNCH-DRAFT-KEEP (owner 10-31): work kept on this device is offered first, so leaving never feels like losing it.
   const { user } = useCurrentUser();
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", user?.id], queryFn: () => savedSellWork(user!.id), enabled: !!user?.id, staleTime: 0 });
@@ -93,7 +95,7 @@ export default function DeclutterSellChooser() {
   return (
     // Deep audit 11-22 #12: one title beside the back arrow ("<- Sell something") at every width; a phone showed the
     // arrow alone on its own row, and 1440 showed "<- Sell" with a second "Sell something" under it.
-    <AppPage title={t("dsc.title")} backTo="/declutter?tab=selling" narrow>
+    <AppPage title={t("dsc.title")} onBack={goBack} narrow>
       <div className="space-y-5" data-sell-chooser="">
         {/* FTUD-172: a seller whose listings are hidden from buyers hears it before listing more. */}
         {user?.id && <SellerHiddenNotice userId={user.id} />}

@@ -53,7 +53,8 @@ beforeEach(() => { state.order = []; state.refuse = false; });
 describe("BUY-40: a delivery's Picked up photo is picked first, then sent", () => {
   it("choosing a photo sends nothing; Picked up sends it, location first", async () => {
     show();
-    expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
+    // FTU-1289: the button is there before a photo, off, like the drop-off's Left at the door.
+    expect((screen.getByRole("button", { name: "Picked up" }) as HTMLButtonElement).disabled).toBe(true);
     pick("mug.jpg");
     await new Promise((r) => setTimeout(r, 20));
     expect(state.order).toEqual([]);

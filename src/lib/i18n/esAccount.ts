@@ -516,6 +516,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "str.notes.placeholder": "Ej.: 2 recámaras, 1 baño. Quitar las sábanas, reponer el café.",
   "str.notes.public": "Esto va en la descripción pública del trabajo. Ponga los códigos de la puerta, la caja de llaves o el Wi-Fi en “Notas de acceso y estacionamiento” al publicar. Solo el Helpr que contrate los ve.",
   "acct.help.getHelpNow": "Obtener ayuda ahora",
+  "acct.help.declutter": "Cómo funciona Declutter",
   "acct.help.answers": "Buscar una respuesta rápida",
   "acct.help.openFailed": "La ayuda no se abrió. Toque Ayuda para intentarlo otra vez.",
   // Fix queue 12-03 Q3-20 (FTU-1342).

@@ -22,6 +22,7 @@ import { SellShipAsk } from "./SellShipAsk";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
+import { useSellBack } from "./useSellBack";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
@@ -130,6 +131,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   // Sell buttons open this screen straight away now; kept Sell a bunch work is offered from here (LEAD-BUNCH-DRAFT-KEEP).
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", s.user?.id], queryFn: () => savedSellWork(s.user!.id), enabled: !!s.user?.id, staleTime: 0 });
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
+  const goBack = useSellBack();
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
   // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
@@ -213,7 +215,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
 
   if (first.failed) {
     return (
-      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
+      <AppPage title={tr("sf.sellAnItem")} onBack={goBack} narrow>
         <ErrorState variant="inline" title={tr("sf.fs.loadFailed")} body={tr("sf.fs.loadFailedBody")} onRetry={first.reload} />
       </AppPage>
     );
@@ -286,7 +288,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     // Audit 11-10 F341: a giveaway keeps its title on a phone too, so the first heading there is not just "Show it off".
     // Deep audit 11-22 #12: the back arrow sat alone on its own row over "Show it off". Selling now reads like giving
     // away ("<- Give it away"): the arrow beside the page's title at every width, the step head below it.
-    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
+    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={goBack} narrow>
       <div className="space-y-6" data-sell-one-screen="">
         {/* FTUD-12: who selling here is for, before any photo or sign-up. */}
         <SellForLouisianaLine />
@@ -343,9 +345,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             tipDone={ai.state.status === "done" || s.keptWork.restored}
             aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> : null}
           />
+          {/* FTU-1790: the photo problem sits right under the photos, never under the Sell it for me card. */}
+          {problemAt("photos")}
           {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
           {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
-          {problemAt("photos")}
           {/* Every Sell button opens this screen now (ease batch 11-20); the other ways stay one tap away. */}
           {/* FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link without hiding them. */}
           {s.photoTotal === 0 && !s.keptWork.restored && (

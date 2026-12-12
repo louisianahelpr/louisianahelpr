@@ -46,7 +46,7 @@ export const enSellForm = {
   "sf.tradesLine": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.",
   // FTUD-44
   "sf.tradesNeedPickup": "Trades are picked up from the porch or at home. Tick porch pickup to allow trades.",
-  "sf.youGet": "You get if it sells today",
+  "sf.youGet": "You get at this price",
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",
   "sf.raise": "Raise the price by $1",
@@ -54,7 +54,7 @@ export const enSellForm = {
   "sf.offersTitle": "Accept offers",
   "sf.offersOn": "Buyers can offer a lower price, and you say yes or no.",
   "sf.offersOff": "Buyers pay your price with Buy now; no offers.",
-  "sf.taxHead": "Before you post",
+  "sf.taxHead": "Before you post, confirm it's yours",
   "sf.taxLine": "Louisiana doesn't charge sales tax on occasional sales of your own things.",
   "sf.group.home": "Home",
   "sf.group.outdoors": "Outdoors",

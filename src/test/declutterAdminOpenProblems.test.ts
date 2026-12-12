@@ -8,9 +8,9 @@
  * defects: no admin check, decided problems shown, test orders shown, not the first photo, full names, a wrong
  * Helpr flag, a switch gate, newest first, anon granted).
  */
-// @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id |   IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id
-// @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql |        AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) |        AND true
-// @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql |      WHERE p.status = 'open' |      WHERE true
+// @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id |   IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id
+// @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql |        AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) |        AND true
+// @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql |      WHERE p.status = 'open' |      WHERE true
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -51,7 +51,7 @@ describe("admin Declutter problems: one admin-only read with the whole case", ()
 
   it("open problems only, test orders only on request, names as the app shows them", () => {
     // DEC-257 (Q4-55): safety reports first, then oldest first.
-    // DEC-586 (20261212190000): a test buyer or seller (is_test_subject) is left out too, not only an is_seed order.
+    // DEC-586 (20261212190030): a test buyer or seller (is_test_subject) is left out too, not only an is_seed order.
     expect(flat).toContain("WHERE p.status = 'open' AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) ORDER BY (p.reason = 'safety') DESC, p.created_at, p.id;");
     expect(flat).toContain("public.member_display_name(bp.full_name)");
     expect(flat).toContain("public.member_display_name(sp.full_name)");

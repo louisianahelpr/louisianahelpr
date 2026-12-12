@@ -17,9 +17,9 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 352,
+      "literal": 348,
       "template": 77,
-      "dynamic": 1036,
+      "dynamic": 1040,
       "jsx": 0
     }
   },
@@ -287,8 +287,29 @@
       "line": 233,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Please select a rating."
+        "form": "dynamic",
+        "text": "wordInLang(\"jdn.pickRating\", \"Please select a rating.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -337,8 +358,29 @@
       "line": 347,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Your tip went through."
+        "form": "dynamic",
+        "text": "wordInLang(\"jdn.tipWent\", \"Your tip went through.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -1781,17 +1823,38 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 62,
+      "line": 63,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Enter a valid amount."
+        "form": "dynamic",
+        "text": "wordInLang(\"jdn.validAmount\", \"Enter a valid amount.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 86,
+      "line": 87,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -1801,17 +1864,38 @@
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 108,
+      "line": 109,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Your tip went through."
+        "form": "dynamic",
+        "text": "wordInLang(\"jdn.tipWent\", \"Your tip went through.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/TipDialog.tsx",
-      "line": 116,
+      "line": 117,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4868,7 +4952,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 191,
+      "line": 195,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4936,7 +5020,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 196,
+      "line": 200,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4946,7 +5030,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 202,
+      "line": 206,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4966,7 +5050,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 207,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4976,7 +5060,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 212,
+      "line": 216,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -4986,7 +5070,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 215,
+      "line": 219,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5016,7 +5100,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterReviewCard.tsx",
-      "line": 73,
+      "line": 77,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -5036,7 +5120,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterReviewCard.tsx",
-      "line": 76,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15780,7 +15864,7 @@
     },
     {
       "file": "src/components/profile/reviewsTab/reviewsAboutYou.tsx",
-      "line": 231,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15811,7 +15895,7 @@
     },
     {
       "file": "src/components/profile/reviewsTab/reviewsAboutYou.tsx",
-      "line": 301,
+      "line": 307,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

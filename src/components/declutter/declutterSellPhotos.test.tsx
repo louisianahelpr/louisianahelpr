@@ -859,7 +859,7 @@ describe("photo-first selling, one screen", () => {
 
   // Audit DC-2: each blocker is said IN its own row; by the button only a short pointer.
   // @mutate src/components/declutter/SellSummaryCard.tsx |       {open && !instead && children}\n      {problem} |       {open && !instead && children}
-  // @mutate src/components/declutter/SellOneScreen.tsx |           {problemAt("settings")}\n |           \n
+  // @mutate src/components/declutter/SellOneScreen.tsx | price: problemAt("price"), | price: null,
   it("what blocks Post is said in the row that needs it, not only by the button (DC-2)", async () => {
     open();
     await screen.findByRole("heading", { name: "Photos" });

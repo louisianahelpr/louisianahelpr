@@ -5,8 +5,8 @@
  * p_include_test. The SQL runs verbatim in src/test/pglite/dec586AdminQueuesHideTestSubjects.pglite.mjs
  * (ALL PASS applied 3x; 2 FAILED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql | OR NOT public.is_test_subject(i.seller_id)) | OR NOT EXISTS (SELECT 1 FROM public.profiles sp WHERE sp.user_id = i.seller_id AND sp.is_seed))
- * @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql | OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) | OR NOT o.is_seed)
+ * @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql | OR NOT public.is_test_subject(i.seller_id)) | OR NOT EXISTS (SELECT 1 FROM public.profiles sp WHERE sp.user_id = i.seller_id AND sp.is_seed))
+ * @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql | OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) | OR NOT o.is_seed)
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

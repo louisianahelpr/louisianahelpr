@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for DEC-586 (Declutter deep audit 12-03):
- * 20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql, applied 3x for replay-safety.
+ * 20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql, applied 3x for replay-safety.
  * The admin Declutter queues (declutter_admin_pending_items, declutter_admin_open_problems) hide every test subject
  * (public.is_test_subject: is_seed, a test_accounts row, a fixture email), not only is_seed rows; p_include_test still
  * shows them; real members still show; a member is still refused.
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const FIX = "20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql";
+const FIX = "20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql";
 const PREV = "20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: the previous newest CREATE of both functions (expect FAILs)");

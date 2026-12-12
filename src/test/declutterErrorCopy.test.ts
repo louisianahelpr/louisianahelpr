@@ -176,7 +176,9 @@ const DECLUTTER_FILES = [
 ];
 // require_feature (20261012031120) raises feature_disabled on every RPC; declutter_consume_fee_debt (3b, whose
 // other codes are service-only) raises invalid_payout, which slice 4's member handover paths reach.
-const SHARED = ["feature_disabled", "invalid_payout"];
+// shipping_quote_mode_changed is returned by the declutter-checkout edge function (409) when the saved shipping quote
+// was made for the other label mode (OWN-10 live labels); the app maps it to these words, so it counts as raised.
+const SHARED = ["feature_disabled", "invalid_payout", "shipping_quote_mode_changed"];
 // 20261020064354 restates declutter_mark_order_paid (service_role only, never a member's call) for the
 // paused status; its invalid_payment is a webhook-side code with no member-facing words.
 // Q2352 (20261026154738): declutter_setup_fee_refunded is service_role only (the stripe-webhook records a setup

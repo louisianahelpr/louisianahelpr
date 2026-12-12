@@ -8,10 +8,12 @@
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (existing.ok) return captureAfter(existing.label, "reused_captured"); |   if (false) return captureAfter(existing.label, "reused_captured");
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (!check.buy) return releaseHold(check.reason); |   if (!check.buy && false) return releaseHold(check.reason);
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (!read.ok) return retry(`read ${read.status}`); |   if (!read.ok) return releaseHold(`read ${read.status}`);
- * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (s.label_mode !== "test") return "skipped_live"; |
+ * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";\n  if (!order \|\| order.status !== "paid" \|\| order.ship_capture !== "held" \|\| !order.stripe_payment_intent_id) {\n    return "skipped_not_held"; |   if (!order \|\| order.status !== "paid" \|\| order.ship_capture !== "held" \|\| !order.stripe_payment_intent_id) {\n    return "skipped_not_held";
+ * @mutate supabase/functions/_shared/shipLabelWorker.ts |   const bought = await p.buyShipment(s.label_mode, s.provider_shipment_id, check.body); |   const bought = await p.buyShipment("test", s.provider_shipment_id, check.body);
+ * @mutate supabase/functions/_shared/shipLabelWorker.ts |   const expect = { shipmentId: s.provider_shipment_id, mode: s.label_mode, quotedCents: s.quoted_cents }; |   const expect = { shipmentId: s.provider_shipment_id, mode: "test" as const, quotedCents: s.quoted_cents };
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (!(await p.rateBuyable(s.id, s.quoted_cents))) return releaseHold("over_collected_shipping"); |
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |     if (!recorded) return "skipped_not_held"; |
- * @mutate supabase/functions/declutter-checkout/index.ts |   if (handover === "ship" && mode !== "test") return json({ error: "shipping_test_only" }, 409); |
+ * @mutate supabase/functions/declutter-checkout/index.ts |     if (q && (q as { label_mode?: unknown }).label_mode !== mode) return json({ error: "shipping_quote_mode_changed" }, 409); |
  * @mutate supabase/functions/declutter-checkout/index.ts | ...(handover === "ship" ? { capture_method: "manual" as const } : {}) }, | },
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |     shipHeld = pi.status === "requires_capture"; |     shipHeld = false;
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |     const closed = await p.closeReleased(s.declutter_order_id); |     const closed = "skipped";
@@ -20,13 +22,15 @@
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |       await closeReleasedHoldRefund(supabase, paymentIntentId);\n      logStep("Declutter ship hold already released" |       logStep("Declutter ship hold already released"
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |       seed: event.livemode !== true, |
  * @mutate supabase/functions/_shared/shipLabelRun.ts |     seed: labelMode === "test", |
- * @mutate supabase/functions/_shared/shipLabelRun.ts | testStripe.paymentIntents.capture(pi, { amount_to_capture: amountCents }, | testStripe.paymentIntents.capture(pi, {},
+ * @mutate supabase/functions/_shared/shipLabelRun.ts | stripe.paymentIntents.capture(pi, { amount_to_capture: amountCents }, | stripe.paymentIntents.capture(pi, {},
+ * @mutate supabase/functions/_shared/shipLabelRun.ts |         stripe = stripeOf(s.label_mode);\n      } catch (e) {\n        // Not silent: record() puts it in the run's defect list, which pages ops; the next label still runs. |         stripe = stripeOf("test");\n      } catch (e) {\n        // Not silent: record() puts it in the run's defect list, which pages ops; the next label still runs.
+ * @mutate supabase/functions/_shared/shipLabelRun.ts |       key = easypostKey(s.label_mode); |       key = easypostKey("test");
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (status === "succeeded") {\n    await p.setCapture(s.declutter_order_id, "captured"); |   if (status === "succeeded") {\n    await p.capture(pi, s.declutter_order_id, 1);
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (status === "canceled") return lost(); |
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |     if ((await p.capture(pi, s.declutter_order_id, amount)) === "hold_lost") return lost(); |     await p.capture(pi, s.declutter_order_id, amount);
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |   if (!order \|\| order.status !== "paid" \|\| order.ship_capture !== "held" \|\| !order.stripe_payment_intent_id) return "skipped_not_held"; |   if (!order \|\| !order.stripe_payment_intent_id) return "skipped_not_held";
  * @mutate supabase/functions/_shared/shipLabelWorker.ts |     `The card hold lapsed or was cancelled after the label was bought. ${voidLine(await p.requestVoid(s.id))}`,\n      { Order: s.declutter_order_id, Shipment: s.provider_shipment_id, PaymentIntent: pi });\n    return "capture_lost"; |     "The card hold lapsed.",\n      { Order: s.declutter_order_id, Shipment: s.provider_shipment_id, PaymentIntent: pi });\n    return "capture_lost";
- * @mutate supabase/functions/_shared/shipLabelRun.ts |   await reconcileCaptures(admin, testStripeOf, record, counts); |
+ * @mutate supabase/functions/_shared/shipLabelRun.ts |   await reconcileCaptures(admin, stripeOf, record, counts); |
  * @mutate supabase/functions/_shared/shipLabelRun.ts |     .eq("label_state", "bought").in("declutter_order_id", [...byId.keys()]).limit(10); |     .eq("label_state", "claimed").in("declutter_order_id", [...byId.keys()]).limit(10);
  */
 import { readFileSync } from "node:fs";
@@ -94,7 +98,7 @@ describe("ship label worker", () => {
   });
   it("the run sends amount_to_capture and closes a released order through the database", () => {
     const run = blankComments(readFileSync("supabase/functions/_shared/shipLabelRun.ts", "utf8"));
-    expect(run).toContain(`testStripe.paymentIntents.capture(pi, { amount_to_capture: amountCents },`);
+    expect(run).toContain(`stripe.paymentIntents.capture(pi, { amount_to_capture: amountCents },`);
     expect(run).toContain(`admin.rpc("declutter_ship_hold_released", { p_order_id: orderId })`);
     expect(run).toContain(`admin.rpc("declutter_ship_setup_fee_at_capture", { p_order_id: orderId })`);
   });
@@ -111,9 +115,26 @@ describe("ship label worker", () => {
     expect(await runShipLabel(claim(), held, b.p)).toBe("retry");
     expect(b.calls.some((c) => c.startsWith("capture"))).toBe(false);
   });
-  it("live mode and an order not on hold are never touched", async () => {
+  it("OWN-10 live: a live claim buys and captures in live mode; a test-mode EasyPost answer for it is refused", async () => {
+    const modes: string[] = [];
+    const liveUnbought = { ...unbought(), mode: "live" };
+    const liveBought = { ...bought(), mode: "live" };
+    const { p, calls } = ports({
+      getShipment: async (m) => { modes.push(`get:${m}`); calls.push("get"); return { ok: true, status: 200, body: liveUnbought }; },
+      buyShipment: async (m) => { modes.push(`buy:${m}`); calls.push("buy"); return { ok: true, status: 200, body: liveBought }; },
+    });
+    expect(await runShipLabel(claim({ label_mode: "live" }), held, p)).toBe("bought_captured");
+    expect(modes).toEqual(["get:live", "buy:live"]);
+    expect(calls).toEqual(["get", "buyable", "buy", "record", "amount", "capture:2485", "set:captured"]);
+    // A live claim whose shipment reads back in TEST mode (a mis-pasted key) is never bought on: the hold is released.
+    const wrong = ports();
+    expect(await runShipLabel(claim({ label_mode: "live" }), held, wrong.p)).toBe("released");
+    expect(wrong.calls).not.toContain("buy");
+    expect(wrong.calls.some((c) => c.startsWith("capture"))).toBe(false);
+  });
+  it("an unknown mode and an order not on hold are never touched", async () => {
     const { p, calls } = ports();
-    expect(await runShipLabel(claim({ label_mode: "live" }), held, p)).toBe("skipped_live");
+    expect(await runShipLabel(claim({ label_mode: "other" as never }), held, p)).toBe("skipped_unknown_mode");
     expect(await runShipLabel(claim(), { ...held, ship_capture: "captured" }, p)).toBe("skipped_not_held");
     expect(calls).toEqual([]);
   });
@@ -127,8 +148,11 @@ describe("ship label worker", () => {
 describe("the shipped order's page is a test-mode card hold", () => {
   const checkout = blankComments(readFileSync("supabase/functions/declutter-checkout/index.ts", "utf8"));
   const hook = blankComments(readFileSync("supabase/functions/stripe-webhook/handlers/declutterCheckout.ts", "utf8"));
-  it("declutter-checkout: test mode only, manual capture, its own Shipping line, the total counts it", () => {
-    expect(checkout).toContain(`if (handover === "ship" && mode !== "test") return json({ error: "shipping_test_only" }, 409);`);
+  it("declutter-checkout: the quote's mode must be the order's mode, manual capture, its own Shipping line, the total counts it", () => {
+    // OWN-10 live (2026-12-11): shipping_test_only is gone; a quote priced in the other mode is refused instead.
+    expect(checkout).not.toContain("shipping_test_only");
+    expect(checkout).toContain(`if (q && (q as { label_mode?: unknown }).label_mode !== mode) return json({ error: "shipping_quote_mode_changed" }, 409);`);
+    expect(checkout.indexOf("shipping_quote_mode_changed")).toBeLessThan(checkout.indexOf("let { row, refusal } = await startCheckout("));
     expect(checkout).toContain(`...(handover === "ship" ? { capture_method: "manual" as const } : {}) },`);
     expect(checkout).toMatch(/name: "Shipping"/);
     expect(checkout).toContain("order.items_cents + order.premium_cents + order.tax_cents + deliveryCents + shippingCents !== order.total_cents");
@@ -197,7 +221,7 @@ describe("reconcileShipCapture: a 'bought' label whose order is still 'held'", (
   });
   it("never touches a live label, an order already captured or released, or one not paid", async () => {
     for (const [r, o, want] of [
-      [{ ...row, label_mode: "live" as const }, held, "skipped_live"],
+      [{ ...row, label_mode: "other" as never }, held, "skipped_unknown_mode"],
       [row, { ...held, ship_capture: "captured" }, "skipped_not_held"],
       [row, { ...held, ship_capture: "released" }, "skipped_not_held"],
       [row, { ...held, status: "expired" }, "skipped_not_held"],
@@ -213,7 +237,9 @@ describe("reconcileShipCapture: a 'bought' label whose order is still 'held'", (
     expect(run.indexOf("await runClaimedLabels(")).toBeLessThan(run.indexOf("await reconcileCaptures("));
     expect(run).toContain(`.eq("status", "paid").eq("handover", "ship").eq("ship_capture", "held")`);
     expect(run).toContain(`.eq("label_state", "bought").in("declutter_order_id", [...byId.keys()])`);
-    expect((run.match(/capture: captureWith\(testStripe\)/g) ?? []).length).toBe(2);
+    // OWN-10 live: both passes capture on the Stripe client of the row's own mode.
+    expect((run.match(/capture: \(pi, orderId, amount\) => captureWith\(stripe!\)\(pi, orderId, amount\)/g) ?? []).length).toBe(2);
+    expect((run.match(/stripe = stripeOf\(s\.label_mode\)/g) ?? []).length).toBe(2);
     expect(run).toContain("idempotencyKey: `declutter-ship-capture-${orderId}`");
   });
 });

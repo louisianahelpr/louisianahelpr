@@ -39,7 +39,7 @@ const NO_HIRE_REFUND_ES =
 const DONE_IS_FINAL_ES = `Una vez que la persona que publicó el trabajo lo aprueba, ya no se puede disputar, pero un trabajo de un solo Helpr sigue cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado.`;
 
 /** DECLUTTER_BUYER_FEE_WORDS (src/lib/declutter/money.ts), built from the same numbers. */
-const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo más ${
+const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más ${
   DECLUTTER_BUYER_FEE_FIXED_CENTS < 100
     ? `${DECLUTTER_BUYER_FEE_FIXED_CENTS} centavos`
     : `$${(DECLUTTER_BUYER_FEE_FIXED_CENTS / 100).toFixed(2)}`
@@ -405,13 +405,13 @@ const DECLUTTER_GET_ITEM_INDEX = 3; // FTU-0862: "What can't I sell?" sits befor
 
 /** "No se ofrece envío." in that answer becomes this (HELP_SHIPPING_GET_ITEM in Spanish). */
 const NO_SHIPPING_ES = "No se ofrece envío.";
-const HELP_SHIPPING_GET_ITEM_ES = "Los artículos pequeños también se pueden enviar a una dirección de Luisiana.";
+const HELP_SHIPPING_GET_ITEM_ES = "Los artículos pequeños también se pueden enviar a una dirección en cualquier parte de EE. UU.";
 
 /** HELP_SHIPPING_ITEMS in Spanish, same order. */
 const HELP_SHIPPING_ITEMS_ES: FaqItemEs[] = [
   {
     q: "¿Cómo funciona el envío cuando compro?",
-    a: "Escoja Envíemelo al pagar y escriba una dirección de Luisiana. Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
+    a: "Escoja Envíemelo al pagar y escriba su dirección (cualquiera de los 50 estados o DC). Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Su cargo de comprador se calcula sobre el precio del artículo más el envío. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
   },
   {
     q: "¿Y si mi paquete no llega, o llega roto?",

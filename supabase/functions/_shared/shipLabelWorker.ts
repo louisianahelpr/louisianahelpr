@@ -9,7 +9,8 @@
  *   4. capture the hold (idempotency key per order, so a retry never captures twice).
  * A label that cannot be bought (rate gone, dearer, wrong mode or shipment) RELEASES the hold: a cancelled hold costs
  * nobody anything (fix 2). A network or provider error is a retry with backoff, never a release.
- * TEST MODE ONLY until the owner turns shipping on (lead 2026-10-30): a live-mode claim is never touched.
+ * CHANGED (OWN-10 live, 2026-12-11): a claim runs in its own label_mode (the order's Stripe mode): EasyPost with that
+ * mode's key, Stripe with that mode's client. A shipment answered in the other mode is still refused (fix 8).
  *
  * The ports are injected so vitest drives every branch on recorded answers (src/test/shipLabelWorker.test.ts); the
  * declutter-money run supplies the real EasyPost fetch, Stripe and the service-role database.
@@ -30,9 +31,9 @@ export type ShipOrder = { status: string; ship_capture: string | null; stripe_pa
 
 export interface ShipLabelPorts {
   /** GET /v2/shipments/:id (null body = the provider did not answer usefully). */
-  getShipment(mode: "test", shipmentId: string): Promise<{ ok: boolean; status: number; body: unknown }>;
+  getShipment(mode: "test" | "live", shipmentId: string): Promise<{ ok: boolean; status: number; body: unknown }>;
   /** POST /v2/shipments/:id/buy with { rate: { id } }. */
-  buyShipment(mode: "test", shipmentId: string, body: { rate: { id: string } }): Promise<{ ok: boolean; status: number; body: unknown }>;
+  buyShipment(mode: "test" | "live", shipmentId: string, body: { rate: { id: string } }): Promise<{ ok: boolean; status: number; body: unknown }>;
   rateBuyable(shipmentId: string, rateCents: number): Promise<boolean>;
   /** Compare-and-set: claimed -> bought with the label; false when the row was no longer 'claimed'. */
   recordBought(shipmentId: string, label: { costCents: number; trackingCode: string; labelUrl: string }): Promise<boolean>;
@@ -65,7 +66,7 @@ function voidLine(requested: boolean): string {
 }
 
 export type LabelOutcome =
-  | "bought_captured" | "reused_captured" | "released" | "retry" | "skipped_live" | "skipped_not_held" | "capture_lost";
+  | "bought_captured" | "reused_captured" | "released" | "retry" | "skipped_unknown_mode" | "skipped_not_held" | "capture_lost";
 
 /** Backoff for a retry: 5 min, doubling, at most 6 h. */
 export function nextAttemptDelayMs(attempts: number): number {
@@ -76,12 +77,12 @@ export function nextAttemptDelayMs(attempts: number): number {
 const PAGE_AFTER_ATTEMPTS = 6;
 
 export async function runShipLabel(s: ClaimedShipment, order: ShipOrder | null, p: ShipLabelPorts): Promise<LabelOutcome> {
-  if (s.label_mode !== "test") return "skipped_live";
+  if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";
   if (!order || order.status !== "paid" || order.ship_capture !== "held" || !order.stripe_payment_intent_id) {
     return "skipped_not_held";
   }
   const pi = order.stripe_payment_intent_id;
-  const expect = { shipmentId: s.provider_shipment_id, mode: "test" as const, quotedCents: s.quoted_cents };
+  const expect = { shipmentId: s.provider_shipment_id, mode: s.label_mode, quotedCents: s.quoted_cents };
 
   const retry = async (why: string): Promise<LabelOutcome> => {
     const attempts = s.attempts + 1;
@@ -126,7 +127,7 @@ export async function runShipLabel(s: ClaimedShipment, order: ShipOrder | null, 
   };
 
   // 1. Read the shipment back first (fix 7).
-  const read = await p.getShipment("test", s.provider_shipment_id);
+  const read = await p.getShipment(s.label_mode, s.provider_shipment_id);
   if (!read.ok) return retry(`read ${read.status}`);
   const existing = labelOnShipment(read.body, expect);
   if (existing.ok) return captureAfter(existing.label, "reused_captured");
@@ -139,7 +140,7 @@ export async function runShipLabel(s: ClaimedShipment, order: ShipOrder | null, 
   const check = checkBeforeBuy(read.body, { ...expect, rateId: s.provider_rate_id });
   if (!check.buy) return releaseHold(check.reason);
   if (!(await p.rateBuyable(s.id, s.quoted_cents))) return releaseHold("over_collected_shipping");
-  const bought = await p.buyShipment("test", s.provider_shipment_id, check.body);
+  const bought = await p.buyShipment(s.label_mode, s.provider_shipment_id, check.body);
   if (!bought.ok) {
     // An unanswered buy may still have bought: the next pass reads the shipment back first and uses its label.
     return retry(`buy ${bought.status}`);
@@ -161,12 +162,12 @@ export async function runShipLabel(s: ClaimedShipment, order: ShipOrder | null, 
  *     key the worker uses, then mark it; a hold that cannot be captured pages ops, as in the worker;
  *   - 'canceled' (the hold lapsed after the label was bought): request the label's void (S6), page ops, leave the order;
  *   - anything else (processing): left for the next run.
- * Test mode only, like the worker. Idempotent: every write is a compare-and-set on 'held'.
+ * In the label's own mode, like the worker (OWN-10 live). Idempotent: every write is a compare-and-set on 'held'.
  */
-export type ReconcileOutcome = "reconciled_captured" | "captured_late" | "capture_lost" | "reconcile_wait" | "skipped_live" | "skipped_not_held";
+export type ReconcileOutcome = "reconciled_captured" | "captured_late" | "capture_lost" | "reconcile_wait" | "skipped_unknown_mode" | "skipped_not_held";
 
 export interface ReconcilePorts {
-  /** paymentIntents.retrieve(pi).status (test mode). */
+  /** paymentIntents.retrieve(pi).status, in the label's mode. */
   intentStatus(paymentIntentId: string): Promise<string>;
   captureAmount: ShipLabelPorts["captureAmount"];
   capture: ShipLabelPorts["capture"];
@@ -178,9 +179,7 @@ export interface ReconcilePorts {
 export async function reconcileShipCapture(
   s: Pick<ClaimedShipment, "id" | "declutter_order_id" | "label_mode" | "provider_shipment_id">, order: ShipOrder | null, p: ReconcilePorts,
 ): Promise<ReconcileOutcome> {
-  if (s.label_mode !== "test") {
-    return "skipped_live";
-  }
+  if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";
   if (!order || order.status !== "paid" || order.ship_capture !== "held" || !order.stripe_payment_intent_id) return "skipped_not_held";
   const pi = order.stripe_payment_intent_id;
   const lost = async (): Promise<ReconcileOutcome> => {

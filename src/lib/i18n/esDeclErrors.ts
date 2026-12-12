@@ -310,6 +310,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.new_page_too_late": "Ya no queda tiempo para abrir otra página de pago. Si tiene el pago abierto en otro dispositivo, pague allí.",
   "de.shipping_quote_needed": "Primero pida un precio de envío para su dirección.",
   "de.shipping_quote_stale": "Ese precio de envío ya venció. Pida uno nuevo para su dirección.",
+  "de.shipping_quote_mode_changed": "Ese precio de envío necesita actualizarse. Pida uno nuevo para su dirección. No se cobró nada.",
   "de.gift_set_aside_on_page": "Su tarjeta de regalo está apartada en la página de pago que ya abrió, y no queda tiempo para abrir otra. Elija su tarjeta de regalo y toque Pagar para terminar.",
   "de.stripe_mode_mixed_parties": "Este artículo es de un miembro real y usted está en una cuenta de prueba, así que no se puede comprar. No se cobró nada.",
   "de.stripe_mode_fixture_email": "Para pagar, use un correo electrónico normal en su cuenta. Los buzones de prueba como Mailinator no sirven para pagos. No se cobró nada.",

@@ -49,3 +49,17 @@ export function useTaxTick(userId: string | undefined) {
 }
 
 export type TaxTick = ReturnType<typeof useTaxTick>;
+
+/**
+ * The bunch and moving-sale screens never ask (owner 2026-12-11, 5:25 PM: "They don't need to check this just add it to
+ * the terms bc I really don't even care"). Listing is the confirmation: the Terms say so ("Only your own personal
+ * things"), the screen shows TaxByPosting by its button, and the list path still records it per item (attestItem in
+ * lib/declutter/moves.ts, which declutter_publish_item requires).
+ */
+export const TAX_BY_LISTING: TaxTick = {
+  attested: true,
+  setAttested: () => {},
+  askBox: false,
+  checking: false,
+  confirm: async () => true,
+};

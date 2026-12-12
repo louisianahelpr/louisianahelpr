@@ -9,10 +9,10 @@
  *   - the options come from offeredQuotes (the 3-option, never-air filter) and only quote ids go back.
  *
  * @mutate supabase/functions/ship-rates/index.ts |   if (off) return off; |   void off;
- * @mutate supabase/functions/ship-rates/index.ts |     if (mode !== "test") return json({ error: "shipping_test_only" }, 409); |
- * @mutate supabase/functions/ship-rates/index.ts |     const key = Deno.env.get(easypostKeyName("test")); |     const key = Deno.env.get(easypostKeyName(mode));
+ * @mutate supabase/functions/ship-rates/index.ts |     const key = Deno.env.get(easypostKeyName(mode)); |     const key = Deno.env.get(easypostKeyName("live"));
+ * @mutate supabase/functions/ship-rates/index.ts |       label_mode: mode, |       label_mode: "test",
  * @mutate supabase/functions/ship-rates/index.ts |     if (contact.length > 0) { |     if (contact.length < 0) {
- * @mutate supabase/functions/ship-rates/index.ts |     if (!responseModeMatches(shipment, "test")) { |     if (false) {
+ * @mutate supabase/functions/ship-rates/index.ts |     if (!responseModeMatches(shipment, mode)) { |     if (false) {
  * @mutate supabase/functions/ship-rates/index.ts |     const offers = offeredQuotes(shipment.rates as never); |     const offers = allowedQuotes(shipment.rates as never).map((q, i) => ({ ...q, preselected: i === 0 }));
  * @mutate supabase/functions/ship-rates/index.ts |       body: JSON.stringify(request), |       body: JSON.stringify({ ...request, email: user.email }),
  */
@@ -36,12 +36,15 @@ describe("ship-rates keeps its promises in its own source", () => {
     expect(sw).toBeLessThan(at("fetch(EASYPOST_SHIPMENTS"));
   });
 
-  it("test mode only: a non-test pair is refused, only the test key is read, and the answer must say test", () => {
-    expect(at(/if \(mode !== "test"\) return json\(\{ error: "shipping_test_only" \}, 409\);/)).toBeGreaterThan(0);
+  it("OWN-10 live: the pair's Stripe mode picks the key, the answer must be in that mode, the quote stores it", () => {
+    expect(code).not.toContain("shipping_test_only");
     const keyReads = [...code.matchAll(/easypostKeyName\(([^)]*)\)/g)].map((m) => m[1]);
-    expect(keyReads).toEqual(['"test"']);
+    expect(keyReads).toEqual(["mode"]);
+    expect(at("const mode = await stripeModeForParties(admin, [user.id, sellerId], { caller: user.id });"))
+      .toBeLessThan(at("const key = Deno.env.get(easypostKeyName(mode));"));
     expect(code).not.toMatch(/EASYPOST_API_KEY|EASYPOST_TEST_API_KEY/); // the name comes only from easypostKeyName
-    const modeCheck = at('if (!responseModeMatches(shipment, "test")) {');
+    expect(code).toContain("label_mode: mode,");
+    const modeCheck = at("if (!responseModeMatches(shipment, mode)) {");
     expect(code.slice(modeCheck, modeCheck + 300)).toMatch(/\n\s*return json\(\{ error: TRY_AGAIN \}, 502\);/);
     expect(modeCheck).toBeGreaterThan(at("fetch(EASYPOST_SHIPMENTS"));
     expect(modeCheck).toBeLessThan(at("offeredQuotes(shipment.rates"));

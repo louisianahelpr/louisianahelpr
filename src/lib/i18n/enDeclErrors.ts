@@ -312,6 +312,7 @@ export const enDeclErrors = {
   "de.new_page_too_late": "There isn't time left to open a new payment page. If checkout is open on another device, pay there.",
   "de.shipping_quote_needed": "Get a shipping price for your address first.",
   "de.shipping_quote_stale": "That shipping price ran out. Get a new one for your address.",
+  "de.shipping_quote_mode_changed": "That shipping price needs a refresh. Get a new one for your address. Nothing was charged.",
   // DEC-123 (fix queue 1203 Q1-05 review 2): Pay by card only in a hold's last minutes, a gift set aside on the open page.
   "de.gift_set_aside_on_page": "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish.",
   "de.stripe_mode_mixed_parties": "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",

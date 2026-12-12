@@ -6,9 +6,10 @@
  *   1. rate-limited, confirmed email, the declutter_shipping switch on for this account (testers until the owner
  *      flips it; the shipping_quotes trigger refuses an ordinary account as well);
  *   2. the buyer's in-cart lines from that seller: every item small with a parcel preset, packed as ONE parcel
- *      (decision 10); the seller's ZIP from their pickup line; the buyer's address in Louisiana (decision 3);
- *   3. TEST MODE ONLY for now (lead 2026-10-30): a pair of real accounts is refused with shipping_test_only, and only
- *      EASYPOST_TEST_API_KEY is ever read here. The response's own "mode" must say test;
+ *      (decision 10); the seller's ZIP from their pickup line; the buyer's address anywhere in the 50 states or DC (OWN-10, 2026-12-11; the seller still ships from Louisiana);
+ *   3. the pair's Stripe mode picks the key (OWN-10 live, 2026-12-11; was test only): test accounts read only
+ *      EASYPOST_TEST_API_KEY, real accounts only EASYPOST_API_KEY. The response's own "mode" must be that mode, and
+ *      the quote stores it as label_mode (checkout refuses a quote whose mode is not the order's);
  *   4. EasyPost POST /v2/shipments with address and parcel fields only: no member email or phone ever goes to
  *      EasyPost (the request is checked before it is sent), so EasyPost's own emails and texts can never fire;
  *   5. at most 3 options, cheapest first and pre-selected, from USPS Ground Advantage (cubic included), USPS
@@ -115,12 +116,12 @@ serve(async (req) => {
     const sellerZip = (privs ?? []).map((p) => louisianaZipIn(p.pickup_address as string | null)).find((z) => z) ?? null;
     if (!sellerZip) return json({ error: "seller_zip_missing" }, 409);
 
-    // Test mode only until the owner turns shipping on (lead 2026-10-30): never the live EasyPost key here.
+    // OWN-10 live: the pair's Stripe mode picks the EasyPost key; a test pair never reads the live key, nor a real pair
+    // the test key (money review fix 8).
     const mode = await stripeModeForParties(admin, [user.id, sellerId], { caller: user.id });
-    if (mode !== "test") return json({ error: "shipping_test_only" }, 409);
-    const key = Deno.env.get(easypostKeyName("test"));
+    const key = Deno.env.get(easypostKeyName(mode));
     if (!key) {
-      console.error("[ship-rates] the EasyPost test key is not set");
+      console.error(`[ship-rates] the EasyPost ${mode} key is not set`);
       return json({ error: TRY_AGAIN }, 503);
     }
 
@@ -144,8 +145,8 @@ serve(async (req) => {
       console.error(`[ship-rates] EasyPost shipments answered ${res.status}${typeof code === "string" ? ` (${code})` : ""}`);
       return json({ error: TRY_AGAIN }, 502);
     }
-    if (!responseModeMatches(shipment, "test")) {
-      console.error(`[ship-rates] EasyPost answered in mode ${String(shipment.mode)} for a test quote: refused`);
+    if (!responseModeMatches(shipment, mode)) {
+      console.error(`[ship-rates] EasyPost answered in mode ${String(shipment.mode)} for a ${mode} quote: refused`);
       return json({ error: TRY_AGAIN }, 502);
     }
     const offers = offeredQuotes(shipment.rates as never);
@@ -156,7 +157,7 @@ serve(async (req) => {
       buyer_id: user.id,
       seller_id: sellerId,
       cart_item_ids: lines.map((l) => l.id as string),
-      label_mode: "test",
+      label_mode: mode,
       service: q.service,
       rate_cents: q.rateCents,
       provider_rate_id: q.providerRateId,

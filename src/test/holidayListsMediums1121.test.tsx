@@ -120,7 +120,9 @@ describe("holiday audit 1121: gift lists Mediums", () => {
         <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull());
+    // The guide page loads cold in the file's first test: 3.3 s on a loaded CI runner (run 48941823860, shard 12) ran
+    // past waitFor's 1 s default. The wait is for the page to load, not a speed check.
+    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 8000 });
     const pill = await waitFor(() => {
       const b = document.querySelector<HTMLButtonElement>("[data-mylists-pill]");
       expect(b).not.toBeNull();
@@ -196,7 +198,7 @@ describe("holiday audit 1121: gift lists Mediums", () => {
         <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull());
+    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 8000 });
     fireEvent.click(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
     // Q4-13 (FTU-0906): the heart saved it; the note's "Save for someone else" opens the sheet with Me ticked. A tap on
     // Me takes it off, and the next tap saves it again from inside the sheet.

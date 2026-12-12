@@ -83,16 +83,15 @@ describe("List all my drafts", () => {
     ];
   });
 
-  it("needs the four confirmations, lists only the drafts, and names each refusal", async () => {
+  it("owner 2026-12-11: a first-time seller gets no tick box, listing confirms it; lists only the drafts, and names each refusal", async () => {
     h.publishMany.mockResolvedValue([{ id: "d1", status: "live" }, { id: "d2", error: Object.assign(new Error("x"), { userMessage: "Refused for a test reason." }) }]);
     renderFlow();
     const button = await screen.findByRole("button", { name: "List all my drafts" });
+    // fetchSellerAttested is mocked false (never confirmed): still no box, only the by-listing line.
+    expect(document.getElementById("bunch-drafts-tax")).toBeNull();
+    expect(document.querySelector("[data-tax-by-posting]")).not.toBeNull();
     fireEvent.click(button);
-    expect(await screen.findByText("Tick the box under the four statements before you list your drafts.")).toBeTruthy();
-    expect(h.publishMany).not.toHaveBeenCalled();
-
-    fireEvent.click(document.getElementById("bunch-drafts-tax")!);
-    fireEvent.click(button);
+    expect(screen.queryByText("Tick the box under the four statements before you list your drafts.")).toBeNull();
     await waitFor(() => expect(h.publishMany).toHaveBeenCalledTimes(1));
     expect(h.publishMany.mock.calls[0][0]).toEqual(["d1", "d2"]);
     expect((await screen.findByText(/wasn't listed: Refused for a test reason\./)).textContent).toContain("Floor lamp");
@@ -120,7 +119,6 @@ describe("List all my drafts", () => {
     const button = await screen.findByRole("button", { name: "List all my drafts" });
     expect(screen.queryByText(/setup fee/i)).toBeNull();
     expect(document.querySelector("[data-bunch-fee-gate]")).toBeNull();
-    fireEvent.click(document.getElementById("bunch-drafts-tax")!);
     fireEvent.click(button);
     await waitFor(() => expect(h.publishMany).toHaveBeenCalledTimes(1));
     expect(h.publishMany.mock.calls[0][0]).toEqual(["d1", "f1"]);

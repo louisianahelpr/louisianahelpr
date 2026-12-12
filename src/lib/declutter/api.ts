@@ -1835,9 +1835,9 @@ export interface ShipQuote {
   delivery_days: number | null;
   preselected: boolean;
 }
-export interface ShipTo { street1: string; street2?: string; city: string; state: "LA"; zip: string }
+export interface ShipTo { street1: string; street2?: string; city: string; state: string; zip: string }
 
-/** ship-rates: up to 3 options for this seller's cart lines to this Louisiana address, cheapest first. */
+/** ship-rates: up to 3 options for this seller's cart lines to this US address (50 states + DC), cheapest first. */
 export async function fetchShipRates(sellerId: string, shipTo: ShipTo): Promise<ShipQuote[]> {
   const data = await invokeDeclutter("ship-rates", { seller_id: sellerId, ship_to: shipTo });
   return Array.isArray(data.quotes) ? (data.quotes as ShipQuote[]) : [];

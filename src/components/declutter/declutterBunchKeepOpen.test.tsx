@@ -69,7 +69,6 @@ async function reachListing() {
   fireEvent.change(document.getElementById("bunch-files")!, { target: { files: ["a", "b"].map((k) => new File([k], `${k}.jpg`, { type: "image/jpeg" })) } });
   await screen.findByRole("heading", { name: /^3\. Check each item/ });
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-  fireEvent.click(document.getElementById("bunch-tax")!);
   const list = await screen.findByRole("button", { name: "List 2 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   return list;

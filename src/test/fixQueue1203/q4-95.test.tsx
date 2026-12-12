@@ -201,7 +201,7 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
 
   it("DEC-173: no buyer strike when the seller can't sell, and the buyer's card says so", async () => {
     const close = newest("declutter_close_paid_order");
-    expect(close.file).toBe(MIG);
+    expect(close.file).toBe("20261211212901_declutter_shipping_live_labels.sql"); // OWN-10 live labels restated it (ship_lost); the DEC-173 line is kept
     expect(close.body).toContain("IF p_strike_side IS NOT NULL AND NOT v_struck AND NOT (p_strike_side = 'buyer' AND v_fee_reason = 'seller_out') THEN");
     const mine = newest("declutter_my_handover");
     expect(mine.file).toBe(MIG);

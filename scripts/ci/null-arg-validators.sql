@@ -654,7 +654,7 @@ BEGIN
           EXECUTE $q$INSERT INTO public.shipments (id, declutter_order_id, idempotency_key, label_mode, service, quoted_cents, ship_to, parcel)
                    VALUES ('00000000-0000-4000-8140-000000000801', '00000000-0000-4000-8140-000000000504',
                            'declutter:00000000-0000-4000-8140-000000000504', 'test', 'usps_ground_advantage', 733,
-                           '{"zip":"70501","line1":"[q140] 1 Test St"}', '{"weight_oz":12}')$q$;
+                           '{"zip":"70501","state":"LA","line1":"[q140] 1 Test St"}', '{"weight_oz":12}')$q$;
         END IF;
       WHEN 'rentals' THEN
         -- Rentals S1: property P (owner D), unit, and A's active tenancy (to_regclass: before 20261017205605 there is no table).

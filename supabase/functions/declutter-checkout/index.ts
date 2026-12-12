@@ -372,9 +372,21 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
   let retiredSession: string | null = null;
 
   const mode = await stripeModeForParties(admin, [user.id, sellerId], { caller: user.id });
-  // Labels are bought in EasyPost TEST mode only until the owner turns shipping on (lead 2026-10-30, money review
-  // fix 8): a shipped order is never paid on the live Stripe key.
-  if (handover === "ship" && mode !== "test") return json({ error: "shipping_test_only" }, 409);
+  // CHANGED (OWN-10 live, 2026-12-11; was shipping_test_only for any live pair): a shipped order is paid in the mode
+  // its quote was priced in, never another (money review fix 8): the label worker buys the label on that mode's
+  // EasyPost key and captures on that mode's Stripe client, so a test quote can never ride a live payment or the
+  // reverse. A quote whose mode is not this order's mode (a member added to or taken off test_accounts between the
+  // quote and the checkout) is refused; the buyer gets fresh prices.
+  if (handover === "ship" && quoteId) {
+    const { data: q, error: qErr } = await admin.from("shipping_quotes").select("label_mode")
+      .eq("id", quoteId).eq("buyer_id", user.id).maybeSingle();
+    if (qErr) {
+      console.error(`[declutter-checkout] shipping quote mode read failed: ${qErr.message}`);
+      return json({ error: TRY_AGAIN }, 503);
+    }
+    // A missing quote is left to the RPC (it refuses a quote that is not the buyer's, fresh and for these lines).
+    if (q && (q as { label_mode?: unknown }).label_mode !== mode) return json({ error: "shipping_quote_mode_changed" }, 409);
+  }
   const stripe = new Stripe(stripeSecretKeyFor(mode), { apiVersion: "2025-08-27.basil" });
   // Phase W (owner 11-27): the website mounts Stripe's form in our own sheet (embedded) when it asks and the
   // embedded_checkout switch is on; the app and old builds keep the hosted page ({url}). Same session either way.

@@ -105,10 +105,20 @@ describe("Q5-39", () => {
     expect(container.querySelector("[data-strike-line]")).toBeNull();
   });
 
-  it("DEC-514: a closed chat before the handover says the pickup still goes ahead", () => {
-    expect((enChatParts as Record<string, string>)["cp.ot.shutBooked"]).toBe("This chat is closed. Your pickup still goes ahead as booked.");
-    expect((esChatParts as Record<string, string>)["cp.ot.shutBooked"]).toMatch(/recogida/);
-    expect(src("src/components/declutter/DeclutterOrderTalk.tsx")).toMatch(/t\.open_until \? "cp\.ot\.ended" : "cp\.ot\.shutBooked"/);
+  it("DEC-514: the booked line is worded for any handover and shown only for a paid order with both people on it", () => {
+    expect((enChatParts as Record<string, string>)["cp.ot.shutBooked"]).toBe("This chat is closed. Your order still goes ahead as booked.");
+    expect((esChatParts as Record<string, string>)["cp.ot.shutBooked"]).toBe("Este chat está cerrado. Su pedido sigue en pie como se agendó.");
+    expect(src("src/components/declutter/DeclutterOrderTalk.tsx")).toMatch(/t\.handed_over === false && t\.both_here === true \? "cp\.ot\.shutBooked" : "cp\.ot\.ended"/);
+    const mig = src("supabase/migrations/20261212020000_declutter_q5_39_order_talk_shows_handover.sql");
+    expect(mig).toContain("'handed_over', o.status IS DISTINCT FROM 'paid'");
+    expect(mig).toContain("'both_here', o.buyer_id IS NOT NULL AND o.seller_id IS NOT NULL");
+  });
+
+  it("DEC-515: one person says it in the singular, in both languages", () => {
+    expect(enDeclReview["dcr.profile.tagCount1"]).toBe("1 said {tag}");
+    expect((esDeclReview as Record<string, string>)["dcr.profile.tagCount1"]).toBe("1 dijo {tag}");
+    expect(src("src/components/declutter/DeclutterProfileSection.tsx")).toContain('x.count === 1 ? "dcr.profile.tagCount1"');
+    expect(src("src/components/declutter/DeclutterSellerCard.tsx")).toContain('x.count === 1 ? "dcr.profile.tagCount1"');
   });
 
   it("FTU-0827: the review sheet's words and chips are all keys with Spanish", () => {

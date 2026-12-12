@@ -196,7 +196,7 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
             </p>
             {!open && (
               <p className="rounded-xl border border-border bg-card px-3 py-2 text-ds-13 text-foreground" data-order-talk-ended="">
-                {endedAt ? tr("cp.ot.endedAt", { when: when(endedAt) }) : tr(t.open_until ? "cp.ot.ended" : "cp.ot.shutBooked")}{tr("cp.ot.stillRead")}{" "}
+                {endedAt ? tr("cp.ot.endedAt", { when: when(endedAt) }) : tr(t.handed_over === false && t.both_here === true ? "cp.ot.shutBooked" : "cp.ot.ended")}{tr("cp.ot.stillRead")}{" "}
                 {/* DEC-181: the card's Report a problem is gone by the time the chat ends (24 h after the handover, or a
                     cancel), so the line points at the Help center, which is always there. */}
                 <Link to="/help" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link>

@@ -14,7 +14,7 @@ export const enDeclReview = {
   "dcr.howGetting": "How was getting this from {who}?",
   "dcr.howGiving": "How was giving this to {who}?",
   "dcr.profile.tagCount": "{n} said {tag}",
-  "dcr.profile.seeAll": "See all {n} reviews",
+  "dcr.profile.tagCount1": "1 said {tag}",
   "dcr.profile.seeMore": "See more",
   "dcr.theSeller": "the seller",
   "dcr.theBuyer": "the buyer",

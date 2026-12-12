@@ -43,7 +43,7 @@ function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; re
           <span aria-hidden>·</span> {sum.count === 1 ? t("dcr.profile.review1") : t("dcr.profile.reviews", { n: sum.count })}
         </span>
       </p>
-      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((x) => t("dcr.profile.tagCount", { n: x.count, tag: x.label })).join(" · ")}</p>}
+      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((x) => t(x.count === 1 ? "dcr.profile.tagCount1" : "dcr.profile.tagCount", { n: x.count, tag: x.label })).join(" · ")}</p>}
       {words.length > 0 && (
         <ul className="space-y-2">
           {words.map((r) => (

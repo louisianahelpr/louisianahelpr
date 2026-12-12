@@ -37,6 +37,8 @@ const state = {
   sent: [] as string[],
   sendError: null as unknown,
   openUntil: null as string | null,
+  handedOver: false,
+  bothHere: true,
   title: "Oak rocking chair" as string | null,
   photoPath: null as string | null,
   noTalkRow: false,
@@ -78,6 +80,8 @@ vi.mock("@/lib/declutter/orderTalk", () => ({
     side: state.side,
     open: state.open,
     open_until: state.openUntil,
+    handed_over: state.handedOver,
+    both_here: state.bothHere,
     messages: [
       { id: "m1", mine: true, body: "Is Saturday ok?", created_at: "2026-10-29T10:00:00Z" },
       { id: "m2", mine: false, body: "Yes, after 9.", created_at: "2026-10-29T10:05:00Z" },
@@ -118,6 +122,8 @@ beforeEach(() => {
   state.sent = [];
   state.sendError = null;
   state.openUntil = null;
+  state.handedOver = false;
+  state.bothHere = true;
   state.title = "Oak rocking chair";
   state.photoPath = null;
   state.noTalkRow = false;
@@ -312,10 +318,29 @@ describe("D2-1: the paid-order chat", () => {
     state.open = false;
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     expect(await screen.findByText("Yes, after 9.")).toBeTruthy();
-    // DEC-514: closed before the handover (no end time), the pickup still goes ahead.
-    expect(screen.getByText(/This chat is closed\. Your pickup still goes ahead as booked\./)).toBeTruthy();
+    // DEC-514: closed while the order is still paid and both people are on it, the order still goes ahead.
+    expect(screen.getByText(/This chat is closed\. Your order still goes ahead as booked\./)).toBeTruthy();
     expect(screen.queryByLabelText("Message")).toBeNull();
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
+  });
+
+  it("DEC-514: a handed-over order with an open problem (no end time) says the chat ended, not that the order goes ahead", async () => {
+    state.open = false;
+    state.openUntil = null;
+    state.handedOver = true;
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    expect(await screen.findByText("Yes, after 9.")).toBeTruthy();
+    const ended = document.querySelector("[data-order-talk-ended]")!;
+    expect(ended.textContent).toContain("This chat has ended.");
+    expect(ended.textContent).not.toContain("goes ahead");
+  });
+
+  it("DEC-514: when the other person's account is gone nobody is coming, so it says the chat ended", async () => {
+    state.open = false;
+    state.bothHere = false;
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    expect(await screen.findByText("Yes, after 9.")).toBeTruthy();
+    expect(document.querySelector("[data-order-talk-ended]")!.textContent).not.toContain("goes ahead");
   });
 
   it("a link that is not an order id opens nothing", () => {

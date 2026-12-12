@@ -455,7 +455,7 @@ describe("Declutter screens", () => {
   // and checkout then had no pickup. The block follows the ways the seller ticked; an older item keeps "Pickup".
   // Owner mockup 11-01: the block's first line names the ways (a delivery-only item never says pickup), the second the times.
   // FTUD-65: a paid item always lists Helpr delivery, so the block is headed "Ways to get it" and never says pickup alone.
-  // @mutate src/components/declutter/ItemPickupBlock.tsx |   const heading = rows.some((r) => r.way === "delivery") ? t("pb.waysToGet") : plainHeading; |   const heading = t("pb.pickup");
+  // @mutate src/components/declutter/ItemPickupBlock.tsx |   const heading = rows.some((r) => r.way === "delivery" \|\| r.way === "ship") ? t("pb.waysToGet") : plainHeading; |   const heading = t("pb.pickup");
   // @mutate src/components/declutter/ItemPickupBlock.tsx |   const porch = ticked === null ? porchOk : ticked.includes("porch"); |   const porch = porchOk;
   // @mutate src/components/declutter/ItemPickupBlock.tsx |   const note = showAddressNote && rows.some((r) => r.way === "porch" \|\| r.way === "pickup_home") ? addressNote(free, isSeller, giver) : ""; |   const note = showAddressNote ? addressNote(free, isSeller, giver) : "";
   // @mutate src/components/declutter/ItemHandoverTimes.tsx |   if (!meetup) return { places, usual: !hasPlaces && ways === null ? "Pickup times" : null }; |   if (!meetup) return { places, usual: !hasPlaces ? "Pickup times" : null };

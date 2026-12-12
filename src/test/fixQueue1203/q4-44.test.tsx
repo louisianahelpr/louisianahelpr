@@ -213,7 +213,7 @@ describe("Q4-44", () => {
     wrap(block({ deliveryAlways: true }));
     await waitFor(() => expect(document.querySelector('[data-pickup-way="delivery"]')).not.toBeNull());
     // FTUD-65: the line names the flat price itself, under "Ways to get it"; no "Best for big items", no hours line.
-    // @mutate src/components/declutter/ItemPickupBlock.tsx | const heading = rows.some((r) => r.way === "delivery") ? t("pb.waysToGet") : plainHeading; | const heading = plainHeading;
+    // @mutate src/components/declutter/ItemPickupBlock.tsx | const heading = rows.some((r) => r.way === "delivery" \|\| r.way === "ship") ? t("pb.waysToGet") : plainHeading; | const heading = plainHeading;
     expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery: $5 to your door ($50 for large items)");
     expect(document.querySelector("#declutter-pickup")?.textContent).toBe("Ways to get it");
     expect(document.querySelector('[data-item-pickup-hours="delivery"]')).toBeNull();

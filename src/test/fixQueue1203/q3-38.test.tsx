@@ -30,7 +30,7 @@
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
- * @mutate src/lib/i18n/enDeclSell.ts | "if any item is large, at any distance. Tips | "for a 5-mile trip. Tips
+ * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payFlat": "The pay is the same for a short trip or a long one. | "ddv.payFlat": "The pay depends on the trip.
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
@@ -215,8 +215,9 @@ describe("Q3-38 copy", () => {
   });
 
   it("FTU-0988: the Deliver explainer says any distance, the unpaid drive and the location check, in both languages", () => {
-    expect(enDeclSell["ddv.payLarge"]).toMatch(/at any distance\./);
-    expect(esDeclSell["ddv.payLarge"]).toMatch(/a cualquier distancia\./);
+    // FTUD-115 (M1): "at any distance" left ddv.payLarge for its own line, ddv.payFlat, said up front.
+    expect(enDeclSell["ddv.payFlat"]).toMatch(/^The pay is the same for a short trip or a long one\./);
+    expect(esDeclSell["ddv.payFlat"]).toMatch(/^Se paga lo mismo por un viaje corto o uno largo\./);
     for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
       expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the photos at pickup and drop-off are checked at the address\./);
       expect(body).not.toMatch(/—/);

@@ -110,8 +110,10 @@ describe("F260q: Declutter Browse in Spanish", () => {
     render(<ConditionChip stars={5} />);
     expect(screen.getByText("Como nuevo")).toBeTruthy();
     const view = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
-    const keys = ["decl.item.about", "decl.item.category", "decl.item.size", "ip.porchPickup", "ip.buyerProtection", "ip.breadcrumb", "decl.item.save", "decl.item.share", "decl.item.bought", "decl.item.messageSeller", "decl.card.trades"];
+    const keys = ["decl.item.about", "decl.item.category", "decl.item.size", "ip.porchPickup", "ip.buyerProtection", "ip.breadcrumb", "decl.item.save", "decl.item.share", "decl.item.messageSeller", "decl.card.trades"];
     for (const k of keys) expect(view, k).toContain(`t("${k}")`);
+    // The "you bought this" notice moved into ItemBoughtNotice.tsx (perf 5d1679dae7), still from the dictionary.
+    expect(blankComments(readFileSync("src/components/declutter/ItemBoughtNotice.tsx", "utf8"))).toContain('t("decl.item.bought")');
     expect(view).toContain("t(`decl.cat.${it.category}` as MsgKey)");
     expect(view).not.toMatch(/>About this item<|>Free porch pickup|"Save this item"|"Share this item"/);
   });

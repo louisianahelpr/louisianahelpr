@@ -25,7 +25,7 @@ describe("FTUD sell form polish", () => {
     const parts = code("src/components/declutter/SellFormParts.tsx");
     expect(parts).toContain('placeholder={t("sf.priceHint")}');
     expect(parts).not.toContain('placeholder="0"');
-    expect(parts).toContain("placeholder:font-normal placeholder:text-muted-foreground/60");
+    expect(parts).toContain("placeholder:font-normal placeholder:text-muted-foreground"); // full muted ink (31367142a9: contrast), still light against the bold price
     expect(enSellForm["sf.priceHint"]).toBe("e.g. 25");
     expect(es["sf.priceHint"]).toBe("ej. 25");
   });

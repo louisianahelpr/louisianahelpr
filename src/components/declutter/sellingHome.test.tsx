@@ -113,9 +113,14 @@ describe("Declutter top 5 #2: Selling home", () => {
     const at = (s: string) => { const i = dash.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
     const chips = at("<StatusChips");
     expect(at("<SellingTodo")).toBeLessThan(chips);
-    for (const below of ["<SellingWeek />", "<ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />", "<AwayCard userId={userId} />"]) {
+    // FTUD-124: Shop sale and Away sit in the Tools group, drawn after the lists unless the seller has many listings
+    // (toolsAboveList: TOOLS_FIRST_AT and up), when it goes above them.
+    for (const below of ["<SellingWeek />", "{!toolsFirst && tools}"]) {
       expect(at(below), below).toBeGreaterThan(at("{!soldFirst && sold}"));
     }
+    expect(dash).toContain("const toolsFirst = toolsAboveList(listed);");
+    expect(at("<ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />")).toBeGreaterThan(at("const tools = only === null ?"));
+    expect(at("<AwayCard userId={userId} />")).toBeLessThan(at("{toolsFirst && tools}"));
   });
 
   it("draws the to-dos, the four numbers with their change, and a to-do opens its list", async () => {

@@ -80,7 +80,8 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(heads("/fees").groups).toEqual([["jobs", "Jobs"], ["declutter", "Declutter"]]);
     const fromDecl = heads("/fees?for=declutter");
     expect(fromDecl.groups).toEqual([["declutter", "Declutter"], ["jobs", "Jobs"]]);
-    expect(fromDecl.decl).toContain("5% of the item price plus 70 cents");
+    // OWN-10 (#5254): the fee is figured on the item price and any shipping or seller delivery charge.
+    expect(fromDecl.decl).toContain("5% of the item price and of any shipping or seller delivery charge, plus 70 cents");
     expect(fromDecl.decl).toContain("The seller receives the whole item price.");
     expect(esPublic["fees.jobsHead"]).toBe("Trabajos");
     expect(read("src/components/Footer.tsx")).toContain('to={fromDeclutter ? "/fees?for=declutter" : "/fees"}');

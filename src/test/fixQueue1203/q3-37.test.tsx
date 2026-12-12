@@ -80,6 +80,7 @@ vi.mock("@/components/declutter/useDeclutterOrigin", () => ({
   useDeclutterOrigin: () => ({ origin: st.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null }),
 }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => st.desktop }));
+vi.mock("@/lib/declutter/adminShipping", async (orig) => ({ ...(await orig<object>()), fetchOrderExtras: async () => ({}) })); // FTUD-H8: the shipment facts read (20261212024256)
 // DEC-576 review: a money decision's confirmation goes through the sanctioned confirmConsequential, not a bare toast.
 vi.mock("@/lib/toastPolicy", async (orig) => ({
   ...(await orig<typeof import("@/lib/toastPolicy")>()),

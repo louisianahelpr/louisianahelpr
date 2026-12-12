@@ -35,6 +35,9 @@ describe("Q2428 donate what doesn't sell: the server", () => {
     // admin_declutter_save_donation_partner: restated by Q2390 packet 11 (20261103055505, ERRCODE-only) with every line kept.
     for (const n of names) {
       if (n === "admin_declutter_save_donation_partner") expect(newestFunction(n).file >= FILE, n).toBe(true);
+      // Q5-31 (20261211230000) restated the trigger to name the haul-away in the receipt words; the receipt rules below
+      // are read from that newest body.
+      else if (n === "declutter_donation_job_completed") expect(newestFunction(n).file, n).toContain("20261211230000");
       else expect(newestFunction(n).file, n).toContain(FILE);
     }
     expect(names.length).toBeGreaterThan(5);

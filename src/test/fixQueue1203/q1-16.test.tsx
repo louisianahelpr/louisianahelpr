@@ -93,7 +93,8 @@ describe("Q1-16: Declutter item page", () => {
     // (4) The saver's notice: the newest declutter_price_drop_alert (20261203181503, FTU-1760) names the buyer's figure,
     // built from the server's own fee rule (declutter_buyer_fee_cents), never a restated formula. This packet adds no
     // second definition on top of it.
-    expect(DEFS.get("declutter_price_drop_alert")?.file).toContain("20261203181503");
+    // FTUD (20261212100000, free notices) restated it; the buyer's figure below is read from that newest body.
+    expect(DEFS.get("declutter_price_drop_alert")?.file).toContain("20261212100000");
     const alert = fnBody("declutter_price_drop_alert");
     expect(alert.length).toBeGreaterThan(800);
     expect(alert).toContain("format('\"%s\" dropped to %s.', NEW.title, public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents)))");

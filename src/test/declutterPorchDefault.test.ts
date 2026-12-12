@@ -31,7 +31,8 @@ const MIG = blankSqlComments(readFileSync(join(MIG_DIR, FILE), "utf8"));
 const DEFS = effectiveDefs(MIG_DIR);
 const body = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "");
 const flat = (s: string) => s.replace(/\s+/g, " ");
-const CART_UI = readFileSync(join(process.cwd(), "src/components/declutter/DeclutterTradeViews.tsx"), "utf8");
+// The pay step (porch first only when every line allows it) moved out of DeclutterTradeViews into DeclutterPayForSeller.
+const CART_UI = readFileSync(join(process.cwd(), "src/components/declutter/DeclutterPayForSeller.tsx"), "utf8");
 
 describe("Declutter porch default (row 101, 20261017055504)", () => {
   it("reads a real inventory (floors)", () => {
@@ -107,11 +108,24 @@ describe("Declutter porch default (row 101, 20261017055504)", () => {
     expect(sql).toContain("IF v_item.status = 'ended' THEN IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) OR (v_item.relist_count >= 3 AND v_item.listed_until IS NOT NULL AND v_item.listed_until <= now()) THEN RAISE EXCEPTION 'item_not_editable'");
     expect(sql).toContain("IF v_photos = 0 THEN UPDATE public.declutter_items SET status = 'draft', updated_at = now() WHERE id = p_item_id; RETURN 'draft';");
   });
+  // Q4-127 (20261211200200) restates the approval: still only from 'pending_seller_approval' (never listed).
+  const PENDING_APPROVAL_RESTATED = "20261211200200_q4_127_helpr_listings_get_handovers_on_approval.sql";
+  // FTUD-49/50 (20261212050000) restate declutter_reopen_listing: 'withdrawn' or 'rejected' (off sale, no open order)
+  // back to draft, as REOPEN did; and a four-round ENDED listing no haul-away holds back to a fresh draft (an ended
+  // item has no open order, as ENDED_PUT_BACK). Both publish again through declutter_publish_item.
+  const REOPEN_FTUD = "20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql";
+  const ENDED_FRESH = "UPDATE public.declutter_items SET status = 'draft', relist_count = 0, listed_until = NULL, round_nudged = NULL, updated_at = now() WHERE id = p_item_id;";
+  it("FTUD-49/50: the restated reopen takes only withdrawn, rejected or an unheld four-round ended row", () => {
+    const sql = flat(blankSqlComments(readFileSync(join(MIG_DIR, REOPEN_FTUD), "utf8")));
+    expect(sql).toContain("IF v_item.status = 'ended' THEN IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) OR NOT (v_item.relist_count >= 3 AND v_item.listed_until IS NOT NULL AND v_item.listed_until <= now()) THEN RAISE EXCEPTION 'item_not_editable'");
+    expect(sql).toContain("IF v_item.status NOT IN ('withdrawn', 'rejected') THEN RAISE EXCEPTION 'item_not_editable'");
+  });
   it("porch_ok is frozen once listed because no migration ever moves an item back to draft (lh-money-escrow review nit #4)", () => {
     let updates = 0;
     let fromPending = 0;
     let restatedReopen = 0;
     let endedPutBack = 0;
+    let ftudReopen = 0;
     const back: string[] = [];
     for (const f of readdirSync(MIG_DIR).filter((x: string) => x.endsWith(".sql")).sort()) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"));
@@ -121,11 +135,14 @@ describe("Declutter porch default (row 101, 20261017055504)", () => {
         if (f === REOPEN_RESTATED && flat(m[0]).trim() === REOPEN_UPDATE) { restatedReopen++; continue; }
         if ((f === PENDING_APPROVAL || f === EDIT_BEFORE_APPROVING) && /\bstatus\s*=\s*'pending_seller_approval'/i.test(m[2] ?? "")) { fromPending++; continue; }
         if (f === ENDED_PUT_BACK && flat(m[0]).trim() === REOPEN_UPDATE) { endedPutBack++; continue; }
+        if (f === PENDING_APPROVAL_RESTATED && /\bstatus\s*=\s*'pending_seller_approval'/i.test(m[2] ?? "")) { fromPending++; continue; }
+        if (f === REOPEN_FTUD && (flat(m[0]).trim() === REOPEN_UPDATE || flat(m[0]).trim() === ENDED_FRESH)) { ftudReopen++; continue; }
         back.push(`${f}: ${flat(m[0]).slice(0, 120)}`);
       }
     }
     expect(updates).toBeGreaterThan(20);
-    expect(fromPending).toBe(2); // exact: the approval UPDATE and the seller's take-over (two-way: a removed or third one fails)
+    expect(fromPending).toBe(3); // exact: the approval UPDATE, its Q4-127 restatement and the seller's take-over (two-way)
+    expect(ftudReopen).toBe(2); // exact: FTUD-49's fresh ended draft and FTUD-50's withdrawn/rejected reopen
     expect(restatedReopen).toBe(1); // exact: the restated reopen UPDATE
     expect(endedPutBack).toBe(1); // exact: the 0-photo ended put-back
     expect(back).toEqual([]);

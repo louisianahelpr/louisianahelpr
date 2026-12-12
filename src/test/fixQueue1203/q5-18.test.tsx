@@ -133,7 +133,8 @@ describe("Q5-18 Deliver tab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Vehicle saved.")).toBeInTheDocument();
     await screen.findByRole("switch", { name: "Online for deliveries" });
-    expect(screen.getByText(/A 5-mile trip \(seller to buyer\) pays you/)).toBeInTheDocument();
+    // OWN-5 / FTUD-115: the explainer's pay line is now the flat-pay one (the per-mile "5-mile trip" example is gone).
+    expect(screen.getByText(/The pay is the same for a short trip or a long one\./)).toBeInTheDocument();
   });
 
   it("FTU-1001: the no-car hint carries a way to Your vehicle", async () => {

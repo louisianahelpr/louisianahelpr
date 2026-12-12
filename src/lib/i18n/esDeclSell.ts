@@ -1050,7 +1050,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wh.useLocAgain": "Probar mi ubicación otra vez",
   "dsl.wh.addZip": "Agregar mi código postal",
   "dsl.don.pickerError": "No pudimos cargar las organizaciones benéficas cerca de usted.",
-  "dsl.don.savedCharity": "Guardado: {name}. Publique el trabajo de donación para reservarlo.",
+  "dsl.don.savedCharity": "Guardamos {name} como su organización benéfica. Publique el trabajo de donación para reservarlo.",
   "dsl.don.savedHelpr": "Guardado. El Helpr elige a dónde va.",
   "dsl.mgr.endTitle": "¿Quitar el acceso de {name}?",
   "dsl.mgr.endBody": "Después de esto, {name} no puede publicar, contestar ofertas ni escribirles a los compradores por usted. Las partes ya fijadas en ventas se siguen pagando.",

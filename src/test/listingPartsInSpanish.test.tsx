@@ -95,7 +95,8 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     show();
     expect(KEEP_UP_TITLE).toBe("Keep it up until it sells");
     expect(DROPS_SWITCH_LABEL).toBe("Lower the price each night if it doesn't sell");
-    expect(keepUpSettingLine(false)).toBe("It's up for 30 days at a time, up to 4 times (about 4 months). We'll remind you before each round ends.");
+    // FTUD-121..133: one plain line, as lp.life says it (30-day rounds, up to 3 more by itself, about 4 months).
+    expect(keepUpSettingLine(false)).toBe("It comes down after about 4 months if it hasn't sold. Until then it stays up, and we'll remind you a few days before it comes down.");
     expect(autoFreeExplainer(14)).toBe("If it hasn't sold by day 14, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day 14? It becomes free tonight.");
     expect(autoFreeSaved(7)).toBe("If it hasn't sold by day 7, it becomes free.");
     expect(screen.getByText("If it doesn't sell, make it free after")).toBeTruthy();

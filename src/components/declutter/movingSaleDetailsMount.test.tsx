@@ -89,7 +89,7 @@ describe("the moving sale mounts the sale details (Q2269)", () => {
     // Wait for the move-date read itself to answer, so "absent" is not just "not loaded yet".
     await waitFor(() => expect(qc.getQueryState(["declutter", "my-move-date", "u1"])?.status).toBe("success"));
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); // let the answer re-render
-    expect(screen.getByRole("heading", { name: /Your move/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Moving sale/ })).toBeInTheDocument(); // FTUD-222..232: the section is "Moving sale"
     expect(screen.queryByLabelText(/Sale name/)).toBeNull();
   });
 });

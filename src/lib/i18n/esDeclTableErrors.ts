@@ -5,7 +5,9 @@
  * reader whose Spanish has not loaded, get the table's English. Admin-only codes stay English (admins read English).
  * Guard: src/test/ftud1211/m9-spanish-words.test.ts.
  */
-export const esDeclTableErrors: Record<string, string> = {
+import type { enDeclTableErrors } from "./enDeclTableErrors";
+
+export const esDeclTableErrors: Record<keyof typeof enDeclTableErrors, string> = {
   // haulAwayErrors.ts
   "dha.haul_away_too_many": "Un retiro puede llevar hasta 10 artículos.",
   "dha.haul_away_job_not_found": "Ese trabajo ya no está abierto. Publique el retiro otra vez.",

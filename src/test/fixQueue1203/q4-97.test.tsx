@@ -36,6 +36,7 @@ const state = {
   hang: false,
 };
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn() }) }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchPhotos: async () => [] })); // FreeAsksToPick now reads each item's cover photo
 vi.mock("@/lib/declutter/wanted", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/wanted")>()),
   fetchWantedNear: async () => [POST],
@@ -181,7 +182,7 @@ describe("Q4-97 FTU-1311 Wanted and free asks in Spanish", () => {
 
   it("FTU-1311: Selling's free asks read Spanish", async () => {
     await inSpanish(async () => {
-      render(<MemoryRouter><FreeAsksToPick rows={[{ item_id: "f1", title: "Caja", asked: 2, first_pickup_at: null } as never]} /></MemoryRouter>);
+      render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><FreeAsksToPick rows={[{ item_id: "f1", title: "Caja", asked: 2, first_pickup_at: null } as never]} /></MemoryRouter></QueryClientProvider>);
       expect(screen.getByText("Cosas gratis para regalar")).toBeInTheDocument();
       expect(screen.getByText("Gratis · 2 pidieron")).toBeInTheDocument();
       expect(screen.getByText("Elegir")).toBeInTheDocument();

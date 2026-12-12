@@ -108,7 +108,7 @@ describe("Q5-15", () => {
     fireEvent.click(card);
     await waitFor(() => expect(screen.getByRole("radio", { name: /Habitat ReStore/ })).toHaveAttribute("aria-checked", "true"));
     S.chooseGate?.();
-    await waitFor(() => expect(S.toasts).toContain("Saved: Habitat ReStore. Post the donation job to book it."));
+    await waitFor(() => expect(S.toasts).toContain("Saved Habitat ReStore as your charity. Post the donation job to book it.")); // the charity name no longer ends a sentence (nameEndsSentenceOnce)
     for (const k of ["dsl.don.pickerError", "dsl.don.savedCharity", "dsl.don.savedHelpr"] as const) {
       expect(enDeclSell[k]).toBeTruthy();
       expect(esDeclSell[k as keyof typeof esDeclSell]).toBeTruthy();

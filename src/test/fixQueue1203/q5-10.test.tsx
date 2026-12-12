@@ -58,7 +58,7 @@ describe("Q5-10 offers", () => {
   it("DEC-115: Spanish carries the same line with no English", async () => {
     setLang("es");
     await ensureLangLoaded();
-    expect(t("dsl.tr.answerBy", { when: "X" })).toBe("Responda · X. No se cambia dinero.");
+    expect(t("dsl.tr.answerBy", { when: "X" })).toBe("Responda · X. No se paga dinero."); // FTUD-15x (dc719bf017) wording, also pinned in m9-spanish-words;
     expect(t("dp.deadlineBy", { when: "X" })).toBe("(antes del X)");
   });
 

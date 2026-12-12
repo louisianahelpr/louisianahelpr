@@ -100,7 +100,7 @@ describe("DEC-131: the checkout's time left counts down while the cart is open",
 
 describe("DEC-132: a refused Pay reads the cart again", () => {
   it("DEC-132 the checkout-gone refusals call invalidateTrades in Pay's catch", () => {
-    const src = read("src/components/declutter/DeclutterTradeViews.tsx");
+    const src = read("src/components/declutter/DeclutterPayForSeller.tsx"); // Pay moved out of DeclutterTradeViews
     const set = /const CHECKOUT_GONE = new Set\(\[([^\]]+)\]\)/.exec(read("src/components/declutter/payWindow.ts"))?.[1] ?? "";
     for (const code of ["cart_empty", "order_not_payable", "item_not_found", "not_in_cart", "handover_not_offered", "porch_unavailable"]) {
       expect(set).toContain(`"${code}"`);
@@ -116,7 +116,8 @@ describe("FTU-1156: with Declutter switched off, the finish-your-sales page", ()
     expect(finish).toMatch(/<CartView hideEmpty \/>/);
     expect(finish).toMatch(/<FinishBuyerOrders \/>/);
     expect(read("src/components/declutter/FinishBuyerOrders.tsx")).toMatch(/<PaidOrders side="buyer" views=\{trk\.views\} \/>/);
-    expect(views).toMatch(/if \(hideEmpty && waiting\.length === 0\) return <PaySettlingNotice s=\{settling\} \/>;/);
+    // The finish page also keeps the "a hold ran out" note (ranOutNote) beside the settling notice.
+    expect(views).toMatch(/if \(hideEmpty && waiting\.length === 0\) return <><PaySettlingNotice s=\{settling\} \/>\{ranOutNote\}<\/>;/);
     const page = read("src/pages/declutter/DeclutterPage.tsx");
     const gate = page.slice(page.indexOf("<DeclutterGate"), page.indexOf("</DeclutterGate>"));
     expect(gate).not.toMatch(/HandoverTalk/);

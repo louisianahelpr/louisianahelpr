@@ -10,7 +10,7 @@ import { addEnglish } from "./enRegistry";
 export const enDeclSellTabs = {
   // FTUD batch (12-12): drawn by first-screen files (DeclutterTabHeads, DeclutterDonate, wanted.ts), so here, not in enDeclSell.
   "dsl.don.pickerError": "We couldn't load charities near you.",
-  "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
+  "dsl.don.savedCharity": "Saved {name} as your charity. Post the donation job to book it.",
   "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
   "dsl.hidden.contact": "Contact us to find out why.",
   "dsl.hidden.paidStill": "Sales already paid for still need handing over.",

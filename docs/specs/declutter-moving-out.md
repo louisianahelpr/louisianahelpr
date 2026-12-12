@@ -20,8 +20,8 @@ move-out date. With a date, each draft is made by `declutter_create_move_drafts`
 listing. The room scan, the 5-step per-item form and `DeclutterMoveView` are retired, so M1, M3 and M4 below describe the old
 flow: photos go straight on each item, and prices are suggested as in Sell a bunch. The date, the banner, the sale name,
 "End the moving sale" and the moving-day links are unchanged and live in `DeclutterBunchMovingSale`. Nothing closes when the
-date passes (owner: reminders only). Still on the server, unused by the app: the photo tool's `room` mode and
-`declutter_assert_can_scan_room`.
+date passes (owner: reminders only). The photo tool's `room` mode is retired (DEC-329, 2026-12-12): it answers 410 and never
+calls the model. `declutter_assert_can_scan_room` stays in the database, unused.
 
 ## Built (lane declutter-moving-out, 2026-10-16)
 

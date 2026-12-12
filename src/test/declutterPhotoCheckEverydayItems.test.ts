@@ -18,7 +18,7 @@
  * @mutate supabase/functions/declutter-ai-draft/bannedRule.ts |  (a glass bottle with a stopper) |
  * @mutate supabase/functions/declutter-ai-draft/bannedRule.ts | or ammunition; alcohol; | alcohol;
  * @mutate supabase/functions/declutter-ai-draft/bannedRule.ts |  live animals; |
- * @mutate supabase/functions/declutter-ai-draft/index.ts | ${CATEGORY_RULE}\n${BANNED_RULE}` | ${CATEGORY_RULE}`
+ * @mutate supabase/functions/declutter-ai-draft/index.ts | ${NO_ITEM_RULE}\n${BANNED_RULE}` | ${NO_ITEM_RULE}`
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -97,8 +97,8 @@ describe("the Declutter photo check flags only what truly cannot be sold (owner 
   it("every Declutter prompt that judges an item carries this rule, and no other banned list", () => {
     const src = blankComments(readFileSync(join(ROOT, "supabase/functions/declutter-ai-draft/index.ts"), "utf8"));
     expect(src).toMatch(/import \{ BANNED_RULE \} from "\.\/bannedRule\.ts";/);
-    // ITEM_SYSTEM_PROMPT (draft, check, Wanted, Sell a bunch) and the moving-out room prompt.
-    expect((src.match(/\$\{BANNED_RULE\}`/g) ?? []).length).toBe(2);
+    // ITEM_SYSTEM_PROMPT (draft, check, Wanted, Sell a bunch); the moving-out room prompt was retired (DEC-329).
+    expect((src.match(/\$\{BANNED_RULE\}`/g) ?? []).length).toBe(1);
     expect(src).toMatch(/const ITEM_SYSTEM_PROMPT = `[^`]*\$\{BANNED_RULE\}`/);
     expect(src).not.toMatch(/cannot be sold:|If you are not sure, set it to true/);
   });

@@ -55,7 +55,8 @@ export function DeclutterRedeliver({ problemId, fault, strike, note, busy }: {
           e.preventDefault();
           setAsking(false);
           void (async () => {
-            if (!(await requireBiometric("Confirm this Declutter decision"))) return;
+            const ok = await requireBiometric("Confirm this Declutter decision");
+            if (!ok) return;
             redeliver.mutate();
           })();
         }}

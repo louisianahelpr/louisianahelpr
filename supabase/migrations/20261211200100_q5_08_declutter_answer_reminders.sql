@@ -99,14 +99,14 @@ BEGIN
   IF to_regclass('public.cron_work_expectations') IS NOT NULL THEN
     INSERT INTO public.cron_work_expectations (jobname, expected_max_gap, note, work_visibility, work_exempt_reason)
     VALUES ('declutter-answer-reminders', interval '3 hours',
-            'Declutter answer reminders: hourly at :23, tells whoever''s turn it is once when a cash offer or bundle ask has 12 hours or less left.',
+            'Declutter answer reminders: hourly at :27, tells whoever''s turn it is once when a cash offer or bundle ask has 12 hours or less left.',
             'exempt',
             'While no offer or bundle ask is inside its last 12 hours, a run that reminds nobody is the healthy state.')
     ON CONFLICT (jobname) DO UPDATE SET expected_max_gap = EXCLUDED.expected_max_gap, note = EXCLUDED.note,
       work_visibility = EXCLUDED.work_visibility, work_exempt_reason = EXCLUDED.work_exempt_reason;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    PERFORM cron.schedule('declutter-answer-reminders', '23 * * * *',
+    PERFORM cron.schedule('declutter-answer-reminders', '27 * * * *',  -- :27, not :23 (09:23 already started 10 jobs: cronStartsSpreadAcrossMinutes, 2026-12-12)
       $c$SELECT public.cron_record_work('declutter-answer-reminders', to_jsonb(public.declutter_answer_reminders()));$c$);
   END IF;
 END

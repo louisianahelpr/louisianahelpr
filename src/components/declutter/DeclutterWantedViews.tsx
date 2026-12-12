@@ -76,6 +76,7 @@ import { focusSheetItself } from "./focusSheetItself";
 import { Input } from "@/components/ui/input";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import "@/lib/i18n/enDeclPanels";
+import { formatName } from "@/lib/utils";
 
 const FORM_ID = "wanted-form";
 
@@ -318,7 +319,7 @@ function WantedReplies({ replies, quietWhenEmpty = false }: { replies: WantedRep
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <Link to={`/declutter/item/${r.item_id}`} className="link-standard flex min-h-11 items-center text-ds-15 font-semibold">{r.item_title}</Link>
               <span className="block text-ds-13 text-muted-foreground" data-wanted-reply-meta="">
-                {r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)}
+                {formatName(r.seller_name)}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)}
               </span>
             </span>
           </li>

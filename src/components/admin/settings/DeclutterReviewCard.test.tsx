@@ -42,7 +42,7 @@ describe("Declutter review card: Show test listings", () => {
   it("is off by default and asks without test listings, so they stay hidden", async () => {
     renderCard();
     expect(await screen.findByText(/Oak dresser/)).toBeTruthy();
-    const toggle = screen.getByRole("switch", { name: /show test listings/i });
+    const toggle = screen.getByRole("switch", { name: /show test accounts/i });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     const calls = rpc.mock.calls.filter(([fn]) => fn === "declutter_admin_pending_items");
     expect(calls.length).toBeGreaterThan(0);
@@ -53,7 +53,7 @@ describe("Declutter review card: Show test listings", () => {
   it("on, it asks for test listings too and shows them", async () => {
     renderCard();
     await screen.findByText(/Oak dresser/);
-    fireEvent.click(screen.getByRole("switch", { name: /show test listings/i }));
+    fireEvent.click(screen.getByRole("switch", { name: /show test accounts/i }));
     expect(await screen.findByText(/E2E-PRODAUDIT/)).toBeTruthy();
     await waitFor(() =>
       expect(rpc.mock.calls.some(([fn, args]) => fn === "declutter_admin_pending_items" && args?.p_include_test === true)).toBe(true),

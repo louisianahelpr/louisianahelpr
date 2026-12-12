@@ -14,6 +14,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { adminSaveMeetupSpot, fetchAllMeetupSpots, type MeetupKind, type MeetupSpotRow } from "@/lib/declutter/meetup";
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { AdminCard } from "../AdminViewShell";
+import { FindAddressButton } from "./FindAddressButton";
 import { NativeSelect } from "@/components/ui/select";
 
 type Draft = { id: string | null; parish: string; name: string; address: string; lat: string; lng: string; kind: MeetupKind; note: string; active: boolean };
@@ -50,6 +51,7 @@ function SpotForm({ draft, onDone }: { draft: Draft; onDone: () => void }) {
         <label className="space-y-1 text-xs font-medium">Parish<input className={INPUT} value={d.parish} maxLength={60} onChange={set("parish")} placeholder="East Baton Rouge" /></label>
         <label className="space-y-1 text-xs font-medium">Name<input className={INPUT} value={d.name} maxLength={80} onChange={set("name")} placeholder="BRPD Safe Exchange Zone" /></label>
         <label className="space-y-1 text-xs font-medium sm:col-span-2">Address<input className={INPUT} value={d.address} maxLength={200} onChange={set("address")} /></label>
+        <FindAddressButton address={d.address} onFound={(lat, lng) => setD({ ...d, lat, lng })} />
         <label className="space-y-1 text-xs font-medium">Latitude<input className={INPUT} inputMode="decimal" value={d.lat} onChange={set("lat")} placeholder="30.4515" /></label>
         <label className="space-y-1 text-xs font-medium">Longitude<input className={INPUT} inputMode="decimal" value={d.lng} onChange={set("lng")} placeholder="-91.1871" /></label>
         <label className="space-y-1 text-xs font-medium">Type
@@ -77,7 +79,7 @@ export function MeetupSpotsCard() {
   if (!on) return null;
   const rows = spots.data ?? [];
   return (
-    <AdminCard title="Declutter meetup spots" subtitle="Public places buyers and sellers can meet instead of a home. Buyers see active spots within 25 miles of the items.">
+    <AdminCard title="Safe meeting spots" subtitle="Public places buyers and sellers can meet instead of a home. Buyers see active spots within 25 miles of the items.">
       <div className="space-y-3" data-meetup-spots="">
         {spots.isError && <p className="text-sm" role="alert">The spots couldn't load. Refresh to try again.</p>}
         {!spots.isLoading && !spots.isError && rows.length === 0 && <p className="text-sm text-muted-foreground">No spots yet. Add the first one.</p>}

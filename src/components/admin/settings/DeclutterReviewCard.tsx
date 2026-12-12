@@ -130,13 +130,13 @@ export function DeclutterReviewCard({ showTest: shown, onShowTestChange }: { sho
   if (!on) return null;
   return (
     <AdminCard
-      title="Declutter: listings to review"
+      title="Listings to review"
       subtitle={showTest
         ? "Test accounts' listings are included."
         : "Listings the automatic check flagged or could not check. Everything else goes live when posted."}
       action={
         <label htmlFor="dcl-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-          Show test listings
+          Show test accounts
           <Switch id="dcl-show-test" checked={showTest} onCheckedChange={setShowTest} />
         </label>
       }

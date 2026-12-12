@@ -43,7 +43,7 @@ function HelprWorkingCard({ sample }: { sample: PreviewSample }) {
   return (
     // The shared sub-screen shell (shellConsistency), titled with the job: its back chevron is a move InertNavigation
     // turns into a note, like every other move here.
-    <AppPage title={sample.job.title} backTo="/admin?view=jobs">
+    <AppPage title={sample.job.title} backTo="/admin?view=previews">
       <div className="space-y-3 pb-56" data-preview-working-card="">
         <p className="text-ds-13 text-muted-foreground">Jobs › Working: the Helpr's card for this job</p>
         <ConfirmedSection app={app} job={job} userId={sample.userId} initialTracking={null} navigate={(to) => navigate(to)} />
@@ -246,7 +246,7 @@ export default function JobPreviewPage() {
         </InertNavigation>
       </QueryClientProvider>
       <PreviewErrorBoundary resetKey="controls">
-        <PreviewControls stage={stage} viewer={viewer} onStage={(s) => set({ stage: s })} onViewer={(v) => set({ viewer: v })} onLeave={() => navigate("/admin?view=jobs")} />
+        <PreviewControls stage={stage} viewer={viewer} onStage={(s) => set({ stage: s })} onViewer={(v) => set({ viewer: v })} onLeave={() => navigate("/admin?view=previews")} />
       </PreviewErrorBoundary>
     </PreviewBackend>
   );

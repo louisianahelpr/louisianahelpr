@@ -389,7 +389,7 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.
   if (!on && !(open.data?.length)) return null;
   return (
-    <AdminCard title="Declutter problems" subtitle={includeTest
+    <AdminCard title="Problems on paid sales" subtitle={includeTest
       ? "Reported problems on paid sales, test accounts' included. The money waits for your decision."
       : "Reported problems on paid sales. The money waits for your decision."}>
       {open.isError ? (

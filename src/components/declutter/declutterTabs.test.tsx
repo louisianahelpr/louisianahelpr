@@ -570,7 +570,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // @mutate src/components/declutter/DeclutterTabParts.tsx | sold.every((l) => l.price_cents === 0) ? t("dsl.givenTitle") | false ? t("dsl.givenTitle")
   // @mutate src/components/declutter/DeclutterCartWords.tsx |   return claimsOnly ? { title: t("dbuy.cart.claimed"), todoWords: t("dbuy.cart.toChoose") } : | return false ? { title: t("dbuy.cart.claimed"), todoWords: t("dbuy.cart.toChoose") } :
   // @mutate src/components/declutter/DeclutterCartWords.tsx |   if (allFree) { |   if (false) {
-  // @mutate src/lib/i18n/enDeclSell.ts |   "dsl.sw.free.body": "No strike for a free item. |   "dsl.sw.free.body": "You'll get a Declutter strike. No strike for a free item.
+  // @mutate src/lib/i18n/enDeclSellTabs.ts |   "dsl.sw.free.body": "No strike for a free item. |   "dsl.sw.free.body": "You'll get a Declutter strike. No strike for a free item.
   // @mutate src/components/declutter/DeclutterSalesWaiting.tsx | toast(kind === "paid" ? | toast(kind !== "never" ?
   it("DA-3/DA-4: a free claim reads as a give-away on Selling and on Buying, never as a sale", async () => {
     const FREE = { ...LINE, price_cents: 0, porch_ok: true };

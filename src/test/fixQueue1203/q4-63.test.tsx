@@ -130,7 +130,7 @@ describe("Q4-63", () => {
 
 /**
  * DEC-607 (ratchet): Declutter screens that print English words straight from JSX, outside t(), stay English when a
- * member picks Español. 43 files on 12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
+ * member picks Español. 43 files on 2026-12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
  * are clean); 0 on 12-11 (ShipOrderPanel and ShipToMe moved their words to enDeclShip/esDeclShip); 2 measured 12-10 on fx/Q4-97-1205 (FTU-1311 took the Wanted cards and I have this sheet off; the other eight were already clean on train/ftux-1203). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
  * and a new file with English-only JSX text fails.
  */

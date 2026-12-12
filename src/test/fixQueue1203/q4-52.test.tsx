@@ -33,6 +33,8 @@ import { esFree } from "@/lib/i18n/esFree";
 import { enFreeAsk } from "@/lib/i18n/enFreeAsk";
 import { esFreeAsk } from "@/lib/i18n/esFreeAsk";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { SHELL_EMPTY_HTML } from "@/lib/browseShellCards.mjs";
@@ -124,9 +126,13 @@ describe("Q4-52", () => {
     for (const gone of ["No replies from sellers yet.", "1 reply from a seller:", "replies from sellers:", "Any answer you already have", "Waiting on sellers near you to answer\""]) {
       expect(wanted).not.toContain(gone);
     }
-    expect(wanted).toContain("No offers from sellers yet.");
-    expect(wanted).toContain('"1 offer from a seller:"');
-    expect(wanted).toContain("Waiting on sellers near you to send an offer");
+    // Q4-97 moved the words to the dictionary: the screen shows the key, the key holds the words.
+    for (const [key, words] of [["dsl.wv.noOffers", "No offers from sellers yet."], ["dsl.wv.oneOffer", "1 offer from a seller:"],
+      ["dsl.wv.waitingSellers", "Waiting on sellers near you to send an offer"]] as const) {
+      expect(wanted).toContain(`t("${key}")`);
+      expect(enDeclSell[key]).toBe(words);
+      expect((esDeclSell as Record<string, string>)[key]).toBeTruthy();
+    }
     expect(enDeclBuy["dhs.ns.ifNotFree"]).toBe("If they don't, this pickup is cancelled. Nothing was charged.");
   });
 

@@ -385,9 +385,6 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bv.addPhotos": "Agregar fotos",
   "lp.bv.addMore": "Agregar más fotos",
   "lp.bv.privacy": "Sus fotos se envían sin datos de ubicación. Los compradores no ven nada hasta que publique.",
-  // FTUD-19: AI is optional on Sell several at once too.
-  "lp.bv.fillMyself": "Llenarlos yo mismo",
-  "lp.bv.fillMyselfLine": "¿Prefiere escribirlos usted? Cada foto se vuelve un artículo en blanco. Para hacer un artículo con varias fotos, arrastre una foto a ese artículo. No se manda nada para ordenar ni escribir.",
   "lp.bv.checkHead": "{step}. Revise cada artículo",
   "lp.bv.checkHeadN": "{step}. Revise cada artículo ({ready} de {total} listos)",
   "lp.bv.fixIt": "Corrija lo que hayamos hecho mal. Toque un artículo para abrirlo. Si dos artículos son lo mismo, únalos; si uno tiene dos cosas, sepárelo.",
@@ -422,6 +419,11 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bp.oneItem1": "Esto es un solo artículo",
   "lp.bp.oneItemN": "Todas son un solo artículo",
   "lp.bp.dropN": "No vender estas",
+  // OWN-9: Sell a bunch by hand ("Fill it in myself").
+  "lp.bp.byHand": "Toque las fotos de una sola cosa y luego toque Estas son un solo artículo. Haga lo mismo con las demás.",
+  "lp.bp.chosenOne": "Estas son un solo artículo",
+  "lp.bp.chooseAlt": "Elegir foto {n}",
+  "lp.bv.byHandPrivacy": "No se envía nada para ordenar sus fotos ni escribir sus publicaciones. Sus fotos empiezan a subirse mientras arma sus artículos, así publicar es rápido. Los compradores no ven nada hasta que publique.",
   "lp.br.open": "Abrir {name}",
   "lp.br.close": "Cerrar {name}",
   "lp.br.free": "Gratis",

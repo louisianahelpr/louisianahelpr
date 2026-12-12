@@ -26,8 +26,9 @@
 //
 // It lives in `_shared` (plain TS, no Deno imports at module scope) for the
 // same reason `tierNames.ts` and `proTiers.ts` do: the Deno edge runtime
-// cannot import `src/lib/...` through the `@/` alias, and instant-payout and
-// create-boost-payment are two of the gates that must agree with the UI.
+// cannot import `src/lib/...` through the `@/` alias, and create-boost-payment is
+// one of the gates that must agree with the UI. (Instant cash-out was a perk here
+// until 2026-12-11; the owner ended it: every payout goes to the bank.)
 // `src/lib/subscriptionTiers.ts` POPULATES TIER_PERKS from this matrix rather
 // than restating it, so there is one table, not two that a parity test hopes
 // to keep aligned.
@@ -44,7 +45,6 @@ export const TIER_ORDER: readonly TierId[] = ["free", "basic", "pro", "plus", "e
 
 /** The perks a gate can ask about. Adding one here forces a value on every tier. */
 export type TierPerkKey =
-  | "instantPayout"        // cash out before the standard payout schedule (3% fee)
   | "priorityPlacement"    // application floated higher in the poster's list
   | "earlyAccess"          // sees new jobs before free members
   | "advancedAnalytics"    // earnings trends, category breakdown, best hours
@@ -70,7 +70,6 @@ export type TierPerkKey =
  */
 export const TIER_PERK_MATRIX: Record<TierId, Record<TierPerkKey, boolean>> = {
   free: {
-    instantPayout: false,
     priorityPlacement: false,
     earlyAccess: false,
     advancedAnalytics: false,
@@ -85,7 +84,6 @@ export const TIER_PERK_MATRIX: Record<TierId, Record<TierPerkKey, boolean>> = {
     tierBadge: false,
   },
   basic: {
-    instantPayout: true,
     priorityPlacement: false,
     earlyAccess: true, // 5 min — see earlyAccess.ts
     advancedAnalytics: false,
@@ -100,7 +98,6 @@ export const TIER_PERK_MATRIX: Record<TierId, Record<TierPerkKey, boolean>> = {
     tierBadge: true,
   },
   pro: {
-    instantPayout: true,
     priorityPlacement: true,
     earlyAccess: true, // 10 min
     advancedAnalytics: true,
@@ -120,7 +117,6 @@ export const TIER_PERK_MATRIX: Record<TierId, Record<TierPerkKey, boolean>> = {
     // Elite: the Featured Crown Badge and Priority Support, plus a larger
     // monthly free-boost allowance than Pro's (MONTHLY_FREE_BOOSTS below).
     // Elite keeps all of them, so the ladder rule still holds.
-    instantPayout: true,
     priorityPlacement: true,
     earlyAccess: true, // 15 min
     advancedAnalytics: true,
@@ -138,7 +134,6 @@ export const TIER_PERK_MATRIX: Record<TierId, Record<TierPerkKey, boolean>> = {
     tierBadge: true,
   },
   elite: {
-    instantPayout: true,
     priorityPlacement: true,
     earlyAccess: true, // 20 min
     advancedAnalytics: true,

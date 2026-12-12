@@ -347,7 +347,8 @@ describe("TICK-1: where the answer comes from, and the words", () => {
     st.db.rows = [{ item_id: "i1" }];
     expect(await real.fetchSellerAttested("u1")).toBe(true);
     st.db.error = { message: "down" };
-    await expect(real.fetchSellerAttested("u1")).rejects.toEqual({ message: "down" });
+    // unwrap() throws the read's error as an Error carrying its message (queryReadsThrowThroughUnwrap).
+    await expect(real.fetchSellerAttested("u1")).rejects.toMatchObject({ message: "down" });
   });
 
   it("TICK-1: the line reads in English and Spanish with no em dash", () => {

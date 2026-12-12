@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclReview";
 
@@ -28,8 +29,8 @@ export function useBlockWaitingSales(open: boolean, otherId: string): BlockWaiti
       try {
         const { data, error } = await supabase.rpc("declutter_block_preview", { p_other: otherId });
         if (error) {
-          // PGRST202 while the web ships before db-deploy; anything else is logged. Either way the sheet stays quiet.
-          if (error.code !== "PGRST202") console.error("[BlockWaitingSales] preview failed:", error);
+          // Not deployed yet while the web ships before db-deploy; anything else is logged. Either way the sheet stays quiet.
+          if (!isMissingRpcNamed(error, "declutter_block_preview")) console.error("[BlockWaitingSales] preview failed:", error);
           return;
         }
         if (!cancelled) setRows((data ?? []) as BlockWaitingSale[]);

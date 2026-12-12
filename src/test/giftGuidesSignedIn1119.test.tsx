@@ -26,6 +26,7 @@ import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import { blankComments } from "./helpers/blankNonCode";
 
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => {

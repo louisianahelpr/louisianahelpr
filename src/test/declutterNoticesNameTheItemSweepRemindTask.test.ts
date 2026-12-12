@@ -150,13 +150,20 @@ describe("Declutter notices name the item: the sweep, the pickup email, the Help
     const runTime: string[] = [];
     for (const [fn, def] of DEFS) {
       if (fn === "declutter_notify" || fn === "declutter_notify_strict" || fn === "declutter_pickup_remind") continue;
+      // declutter_notify_rollup (Q4-64) only hands its caller's kind on, so its callers are read here like any other sender's.
+      if (fn === "declutter_notify_rollup") continue;
       const body = blankSqlComments(def.stmt);
-      for (const m of body.matchAll(/public\.declutter_notify(?:_strict)?\(/g)) {
+      for (const m of body.matchAll(/public\.declutter_notify(?:_strict|_rollup)?\(/g)) {
         const [, kindArg = "", title = ""] = topArgs(body, m.index! + m[0].length - 1);
         if (/^'(?:[^']|'')*'$/.test(title)) continue;
-        const kind = kindArg.replace(/^'|'$/g, "");
-        runTime.push(`${fn}: ${kind}`);
-        expect(kind.startsWith("declutter_") || kind === "job_match" || mapped.has(kind), `${fn} sends kind ${kindArg} with a run-time title`).toBe(true);
+        // A kind picked by a CASE (declutter_notify_manager, Q4-49) is checked answer by answer, the ELSE included.
+        const picked = /^CASE\b/i.test(kindArg) ? [...kindArg.matchAll(/\b(?:THEN|ELSE)\s+('\w+'|\S+)/gi)].map((x) => x[1]) : [kindArg];
+        expect(picked.length, `${fn}: no kind read from ${kindArg}`).toBeGreaterThan(0);
+        for (const one of picked) {
+          const kind = one.replace(/^'|'$/g, "");
+          runTime.push(`${fn}: ${kind}`);
+          expect(kind.startsWith("declutter_") || kind === "job_match" || mapped.has(kind), `${fn} sends kind ${one} with a run-time title`).toBe(true);
+        }
       }
     }
     expect(runTime.length).toBeGreaterThan(5);

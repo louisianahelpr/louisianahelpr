@@ -6,6 +6,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
@@ -40,7 +41,7 @@ export function AdminListingDialog({ itemId, open, onOpenChange }: { itemId: str
       <DialogContent>
         <DialogHero title={l ? l.title : "Reported listing"} />
         {q.isLoading && <DialogDescription>Loading the listing…</DialogDescription>}
-        {q.isError && <DialogDescription>This listing couldn't load. Close this and try again.</DialogDescription>}
+        {q.isError && <ErrorState variant="inline" title="This listing couldn't load" body="Check your connection, then try again." onRetry={() => void q.refetch()} />}
         {l && (
           <div className="space-y-3 text-ds-11" data-admin-listing={l.status}>
             <DialogDescription className="font-semibold">{adminListingBanner(l)}</DialogDescription>
@@ -51,7 +52,7 @@ export function AdminListingDialog({ itemId, open, onOpenChange }: { itemId: str
           </div>
         )}
         <DialogFooter>
-          <DialogSecondaryAction>Close</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={() => onOpenChange(false)}>Close</DialogSecondaryAction>
           {l && membersCanSee(l) && (
             <DialogPrimaryAction onClick={() => navigate(`/declutter/item/${itemId}`)}>Open Listing Page</DialogPrimaryAction>
           )}

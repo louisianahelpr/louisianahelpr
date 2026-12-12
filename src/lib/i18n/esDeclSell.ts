@@ -900,9 +900,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.don.receipt": "Recibe un comprobante en su pestaña Vendiendo",
   "dsl.haul.minNote": "Por qué ${n} por algo chico: es un solo viaje a cualquier distancia, con dos paradas (su casa y luego donde se deja). Puede cambiar el pago al publicarlo.",
   "dsl.don.savingPick": "Guardando su elección",
-  "dsl.haul.payingOpen": "Su pago para que se lo lleven sigue abierto. Termine de pagar en el trabajo, o espere más o menos una hora a que se cierre. Luego puede reservar otra vez o volver a ponerlo a la venta.",
+  "dsl.haul.payingOpen": "Su pago para que se lo lleven sigue abierto. Pague el trabajo, o espere más o menos una hora a que se cierre. Luego puede reservar otra vez o volver a ponerlo a la venta.",
   "dsl.haul.payingWait": "Su pago para que se lo lleven sigue abierto. Espere más o menos una hora a que se cierre, y luego puede reservar otra vez o volver a ponerlo a la venta.",
-  "dsl.haul.finishPaying": "Terminar de pagar",
+  "dsl.haul.finishPaying": "Pagar el trabajo",
   "dsl.free.firstPickup": "primera recogida {time}",
   "dsl.free.today": "hoy {time}",
   // Q4-97 FTU-1311 / DEC-419 / DEC-427: the Wanted cards, the I have this sheet and the free asks in the reader's language.

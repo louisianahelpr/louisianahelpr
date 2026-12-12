@@ -111,7 +111,7 @@ describe("Q3-20", () => {
     expect(unknownPaymentBody("no-reference")).toMatch(/Check the job or item you paid for/);
     const page = src("src/pages/post-job/PaymentSuccess.tsx");
     expect(page).toContain('resolvedJobId ? "See your posted jobs" : t("postJob.ret.jobIPosted")');
-    expect(page).toContain('{t("postJob.ret.boughtDeclutter")}');
+    expect(page).toContain(': t("postJob.ret.boughtDeclutter")}');
     expect(page).not.toContain("See your Declutter orders");
     const en = readFileSync("src/lib/i18n/enPostJob.ts", "utf8");
     expect(en).toContain('"postJob.ret.jobIPosted": "A job I posted",');

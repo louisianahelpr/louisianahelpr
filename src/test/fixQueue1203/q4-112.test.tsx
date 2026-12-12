@@ -7,7 +7,7 @@
  *
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |       {o.status === "open" && o.my_side === "seller" && o.awaiting === "buyer" && ( |       {false && o.status === "open" && o.my_side === "seller" && o.awaiting === "buyer" && (
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |     mutationFn: () => cancelSaverOffer(first.item_id, first.amount_cents), |     mutationFn: () => cancelSaverOffer(first.item_id, 0),
- * @mutate src/lib/i18n/esDeclOffers.ts |   "dof.sellerTakeBack": "Retirar mi precio", |   "dof.sellerTakeBack": "Take back my price",
+ * @mutate src/lib/i18n/esOfferCards.ts |   "dof.sellerTakeBack": "Retirar mi precio", |   "dof.sellerTakeBack": "Take back my price",
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -34,6 +34,8 @@ import { OffersSection } from "@/components/declutter/DeclutterOffersSection";
 import type { MyOffer } from "@/lib/declutter/api";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 
 const hours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 function offer(over: Partial<MyOffer>): MyOffer {
@@ -92,12 +94,12 @@ describe("DEC-089: the seller cancels an offer sent to savers", () => {
 
 describe("Q4-112: every new word has Spanish", () => {
   it("DEC-089 DEC-098: the dof.* take-back keys exist in English and Spanish, none the same", () => {
-    const keys = Object.keys(enDeclOffers).filter((k) => /^dof\.(sellerTakeBack|swd|saverCancel|sc)/.test(k));
+    const keys = Object.keys({ ...enDeclOffers, ...enOfferCards }).filter((k) => /^dof\.(sellerTakeBack|swd|saverCancel|sc)/.test(k));
     expect(keys.length).toBeGreaterThanOrEqual(11);
     for (const k of keys) {
-      const es = (esDeclOffers as Record<string, string>)[k];
+      const es = ({ ...esDeclOffers, ...esOfferCards } as Record<string, string>)[k];
       expect(es, k).toBeTruthy();
-      expect(es, k).not.toBe((enDeclOffers as Record<string, string>)[k]);
+      expect(es, k).not.toBe(({ ...enDeclOffers, ...enOfferCards } as Record<string, string>)[k]);
     }
   });
 });

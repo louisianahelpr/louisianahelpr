@@ -795,6 +795,7 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "ban_evasion_matches.user_id": { reason: "Q1324: ABOUT another person: the banned account a card, bank or name match points at, with that account's ban reason and date (GDPR Art. 15(4)); admin-only so a person cannot learn whether a name or card belongs to a banned account" },
   "ban_settlement_queue.user_id": { reason: "Q1324: the staff queue for an automatic ban's jobs; the ban itself is exported via user_bans and the profile" },
   "ban_settlement_queue.decided_by": { reason: "Q1324: the staff member who confirmed or lifted the ban" },
+  "bank_transfer_schedules.user_id": { reason: "OWN-8 (20261211192358): the server's list of Stripe accounts the hourly bank-transfer sweep set to manual payouts, so only those are set back to daily; server only (RLS on, no member grant), and the schedule is the person's own Stripe setting, shown in their Stripe dashboard" },
   "payout_schedule_freezes.helper_id": { reason: "Q1221: the server's queue of Stripe payout-schedule changes a payout hold makes; the hold itself is exported in payout_holds, and the schedule is the person's own Stripe setting, shown in their Stripe dashboard" },
   "payout_schedule_freezes.requested_by": { reason: "Q1221: the staff member who placed or released the hold" },
   "job_match_queue.send_email": { reason: "a boolean (send the parish email or not), not a person: matched by name only" },

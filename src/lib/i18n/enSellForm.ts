@@ -198,7 +198,7 @@ export const enSellForm = {
   "sf.sifm.pick": "Pick who helps you sell. It's your choice.",
   "sf.sifm.hire": "Hire a local Helpr",
   "sf.sifm.hireBody": "They come over, take the photos and write the listings in the app for you. You check each one and approve it before it goes on sale. You pay them a set price for their time and keep everything that sells.",
-  "sf.sifm.orBusiness": "Or ask a local business",
+  "sf.sifm.orBusiness": "Ask a local business",
   "sf.sifm.orBusinessBody": "Consignment, estate sale and cleanout businesses near you.",
   "sf.sifm.loadFailed": "We couldn't load businesses.",
   "sf.sifm.loading": "Loading businesses",

@@ -613,7 +613,8 @@ describe("V-216: a signed-in buyer's Make offer / Buy now sit on the phone's bot
     const bar = document.querySelector("[data-declutter-buybar]") as HTMLElement;
     expect(bar).not.toBeNull();
     expect(bar.getAttribute("data-sticky-action-bar")).toBe("fixed");
-    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["fixed", "inset-x-0", "bottom-0"]));
+    const barClasses = bar.className.split(/\s+/);
+    expect(barClasses).toEqual(expect.arrayContaining(["fixed", "inset-x-0", "bottom-0"]));
     // Portaled to <body>: not in the page's own flow, so it never waits at the end of a long page.
     expect(r.container.contains(bar)).toBe(false);
     expect(bar.parentElement).toBe(document.body);

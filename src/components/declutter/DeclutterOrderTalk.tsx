@@ -89,13 +89,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The chat for ?order_talk=<order id>; closing it takes the parameter off. */
 export function OrderTalkFromLink() {
+  const orderId = useSearchParams()[0].get("order_talk");
+  // Messages mounts this on every visit (DEC-463): with no chat asked for there is nothing to read, not even who you are.
+  return orderId && UUID.test(orderId) ? <OrderTalkForMember orderId={orderId} /> : null;
+}
+
+function OrderTalkForMember({ orderId }: { orderId: string }) {
   const [params, setParams] = useSearchParams();
   // Deep audit 1122 #3: signed out, the server refuses the chat, and the sheet said "We couldn't load this chat. Check
   // your connection" with no way to log in (and logged an error). A guest gets the page's "Log in to see your order"
   // card instead (DeclutterGuestBrowseJoin, at every width); the link comes back here after log in.
   const { user } = useCurrentUser();
-  const orderId = params.get("order_talk");
-  if (!user || !orderId || !UUID.test(orderId)) return null;
+  if (!user) return null;
   const close = () => {
     const next = new URLSearchParams(params);
     next.delete("order_talk");

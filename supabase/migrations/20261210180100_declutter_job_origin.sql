@@ -32,11 +32,13 @@ DECLARE
   v_buyer uuid;
   v_items jsonb;
 BEGIN
-  IF p_job_id IS NULL OR v_uid IS NULL THEN
+  IF p_job_id IS NULL THEN
     RETURN NULL;
   END IF;
 
-  SELECT j.customer_id, j.helper_id INTO v_poster, v_helper FROM public.jobs j WHERE j.id = p_job_id;
+  -- A caller with no uid matches no job, so it gets NULL below (an ownerless job's NULL poster must never equal a NULL uid).
+  SELECT j.customer_id, j.helper_id INTO v_poster, v_helper
+    FROM public.jobs j WHERE j.id = p_job_id AND v_uid IS NOT NULL;
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;

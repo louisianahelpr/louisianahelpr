@@ -44,6 +44,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import "@/lib/i18n/enDeclOffers";
+import "@/lib/i18n/enOfferCards";
 import "@/lib/i18n/enDeclTop5";
 import { isSaverOffer } from "@/lib/declutter/sellerTools";
 import { answerReturnFromState } from "@/lib/declutter/afterCard";

@@ -18,7 +18,7 @@ import { SectionHeading } from "./DeclutterTabHeads";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 import type { BuyerOrderView } from "./BuyingOrders";
 import { useLinkedOrder, useLinkedOrderOutcome } from "./useLinkedOrder";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";

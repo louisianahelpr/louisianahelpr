@@ -13,13 +13,13 @@
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {t.talk_order_id && t.my_line_status !== "paid" && <TradeTalkButton orderId={t.talk_order_id} />}\n |
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | {t.talk_order_id && t.my_line_status !== "paid" && | {t.talk_order_id &&
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |     next.set("order_talk", orderId); |     next.set("talk", orderId);
- * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.answerBy": "Answer · | "dsl.tr.answerBy": "Answer:
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | "dsl.tr.answerBy": "Answer · | "dsl.tr.answerBy": "Answer:
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | variant="outline" size="sm" data-trade-decline="" | variant="ghost" size="sm" data-trade-decline=""
  * Walk 3 DS3-2 (12-01): the seller's two answers ask first in the cash offer's sheet, with its words and 44px height.
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")} | disabled={act.isPending} onClick={() => act.mutate("accept")}>{tr("dsl.tr.accept")}
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | disabled={act.isPending} onClick={() => setAsking("decline")}>{tr("dsl.tr.decline")} | disabled={act.isPending} onClick={() => act.mutate("decline")}>{tr("dsl.tr.decline")}
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | <Button type="button" size="sm" className="btn-grad-primary" data-trade-accept="" | <Button type="button" className="btn-grad-primary" data-trade-accept=""
- * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.decline": "Say no", | "dsl.tr.decline": "Decline",
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | "dsl.tr.decline": "Say no", | "dsl.tr.decline": "Decline",
  * Audit 11-10 F360c: the accepted trade's link opens the cart's trade checkout (the one pickup step), not a reload.
  * Area 06 L8/L9 (11-18): a finished trade reads in the past; an ended trade sits below the ones still to answer.
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |   const done = t.status === "completed"; |   const done = false;

@@ -16,7 +16,7 @@
 --     in one transaction. Test offers (is_seed) tell nobody.
 --   trg_declutter_question_tells_manager: a new question on the seller's live item tells the manager (part
 --     'messages'), with the same block check as the seller's own "New question" notice. Test items tell nobody.
---   trg_declutter_order_paid_tells_manager: an order that turns 'paid' tells the manager (part 'pickups'). Test orders
+--   trg_declutter_orders_paid_tells_manager: an order that turns 'paid' tells the manager (part 'pickups'). Test orders
 --     tell nobody.
 -- The notices name the seller and the item, never the buyer (Wanted replies stay anonymous; the buyer's name is the
 -- seller's card's to show). They open /declutter?tab=selling, where the Managing card switches to the seller.
@@ -182,8 +182,10 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_order_paid_tells_manager() FROM PUBLIC, anon, authenticated;
 
-DROP TRIGGER IF EXISTS trg_declutter_order_paid_tells_manager ON public.declutter_orders;
-CREATE TRIGGER trg_declutter_order_paid_tells_manager
+-- Named to sort after trg_declutter_orders_a_notice_about, which records the order the notice is about (Postgres fires
+-- same-event row triggers in name order).
+DROP TRIGGER IF EXISTS trg_declutter_orders_paid_tells_manager ON public.declutter_orders;
+CREATE TRIGGER trg_declutter_orders_paid_tells_manager
   AFTER UPDATE OF status ON public.declutter_orders
   FOR EACH ROW
   WHEN (NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid' AND NOT NEW.is_seed)

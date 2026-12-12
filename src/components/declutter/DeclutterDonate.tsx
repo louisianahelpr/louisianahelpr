@@ -19,7 +19,7 @@ import { getLang, t } from "@/lib/i18n/language";
 import { shareFileNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** "Helpr's choice": no charity named, so the Helpr takes it to a donation center or the dump (no receipt). */
 const HELPR_CHOICE = "helpr";

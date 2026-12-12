@@ -396,9 +396,6 @@ export const enListingParts = {
   "lp.bv.addPhotos": "Add photos",
   "lp.bv.addMore": "Add more photos",
   "lp.bv.privacy": "Your photos are sent without location data. Buyers see nothing until you list.",
-  // FTUD-19: AI is optional on Sell several at once too.
-  "lp.bv.fillMyself": "Fill them in myself",
-  "lp.bv.fillMyselfLine": "Rather write them yourself? Each photo becomes a blank item. To make one item from several photos, drag a photo onto that item. Nothing is sent to be sorted or written.",
   "lp.bv.checkHead": "{step}. Check each item",
   "lp.bv.checkHeadN": "{step}. Check each item ({ready} of {total} ready)",
   "lp.bv.fixIt": "Fix anything we got wrong. Tap an item to open it. If two items are the same thing, merge them; if one holds two things, split it.",
@@ -433,6 +430,11 @@ export const enListingParts = {
   "lp.bp.oneItem1": "This is one item",
   "lp.bp.oneItemN": "These are one item",
   "lp.bp.dropN": "Don't sell these",
+  // OWN-9: Sell a bunch by hand ("Fill it in myself").
+  "lp.bp.byHand": "Tap the photos of one thing, then tap These are one item. Do the same with the rest.",
+  "lp.bp.chosenOne": "These are one item",
+  "lp.bp.chooseAlt": "Choose photo {n}",
+  "lp.bv.byHandPrivacy": "Nothing is sent to sort your photos or write your listings. Your photos start uploading while you make your items, so listing is quick. Buyers see nothing until you list.",
   "lp.br.open": "Open {name}",
   "lp.br.close": "Close {name}",
   "lp.br.free": "Free",

@@ -401,14 +401,9 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "When do I get paid?",
-        // WAS: "Same-day transfer to your bank if your payout account is set
-        // up." Instant Payout is a PAID membership feature — enforced
-        // server-side to Basic/Pro/Elite in
-        // supabase/functions/instant-payout/index.ts (`entitled`, 403
-        // `membership_required`) — and it charges a fee. A free Helpr reading
-        // the old sentence expected same-day money that does not exist for
-        // them, which is the worst possible thing to be wrong about on the
-        // "When do I get paid?" question.
+        // Bank only (owner 2026-12-11): every payout goes to the bank and takes a
+        // few business days; nobody is sold a faster way, and no line calls it
+        // free (src/test/noInstantCashOut.test.ts).
         // "standard payouts are always free" was false for the FIRST one:
         // `process-scheduled-payouts/index.ts:103-111` deducts a one-time
         // onboarding fee (`platform_settings.onboarding_fee_cents`) from a
@@ -416,8 +411,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // DB setting, so any figure typed into this file would be a hardcode
         // that can silently go stale, which is the whole defect class this
         // file's guards exist to stop. "The standard schedule" is now named:
-        // STANDARD_PAYOUT_WINDOW, the same constant InstantPayoutDialog and
-        // PayoutHistory interpolate.
+        // STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts).
         a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. ${SETUP_FEE_PHRASE.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE.slice(1)} comes out of your first payout, unless you already paid it on a job you posted.`,
       },
       {

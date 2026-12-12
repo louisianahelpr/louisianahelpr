@@ -5,11 +5,11 @@
  * The strike words follow the server (migration 20261102131745, lead 11-02): a poster's block is a strike only inside
  * 24 hours; a hired Helpr's block is their strike only inside 24 hours, the same as cancelling, and costs the poster
  * nothing.
- * @mutate src/components/BlockUserDialog.tsx | and it isn&rsquo;t a strike.</> | and a cancellation strike is still recorded.</>
+ * @mutate src/lib/i18n/enMessages.ts | and it isn’t a strike. | and a cancellation strike is still recorded.
  * @mutate src/components/BlockUserDialog.tsx |       setIsHelprOnAny(rows.some((r) => r.helper_id === user.id)); |       setIsHelprOnAny(false);
  *
  * @mutate src/components/BlockUserDialog.tsx | {hasJobs && jobs.length > 0 && ( | {false && (
- * @mutate src/components/BlockUserDialog.tsx | They can&apos;t apply to your jobs, offer you a job, or message you. | They won&apos;t be able to apply to your jobs or message you.
+ * @mutate src/lib/i18n/enMessages.ts | They can't apply to your jobs, offer you a job, or message you. | They won't be able to apply to your jobs or message you.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";

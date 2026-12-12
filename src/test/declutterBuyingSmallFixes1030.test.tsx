@@ -16,7 +16,7 @@
  * BUY-20: a failed delivery check never blames the payment page.
  * @mutate src/lib/declutter/delivery.ts | if (!isQuote(quote)) throw new Error("delivery_check_unavailable"); | if (!isQuote(quote)) throw new Error("payment_unavailable");
  * BUY-29: accepting a Wanted reply or a counter says what missing the 48 hours costs (declutter_deadline_sweep: source 'offer').
- * @mutate src/lib/i18n/enDeclOffers.ts | check out and pay, or you get a strike. Nothing is charged until you do. | check out and pay; nothing is charged until you do.
+ * @mutate src/lib/i18n/enOfferCards.ts | check out and pay, or you get a strike. Nothing is charged until you do. | check out and pay; nothing is charged until you do.
  * BUY-45: a truck owner isn't told to add a truck; there is no medium size; a failed payout isn't "on its way".
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>} | tr("ddv.noneCar")}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "failed":\n      return tl("ddw.v.payFailed"); |     case "failed":\n      return tl("ddw.v.payComing");
@@ -82,7 +82,7 @@ describe("the buying audit's small findings", () => {
   });
 
   it("BUY-29: accepting a reply warns about the strike", () => {
-    expect(code("src/lib/i18n/enDeclOffers.ts")).toContain("check out and pay, or you get a strike. Nothing is charged until you do.");
+    expect(code("src/lib/i18n/enOfferCards.ts")).toContain("check out and pay, or you get a strike. Nothing is charged until you do.");
     expect(code(`${D}DeclutterOffersSection.tsx`)).toContain('t("dof.buyB"');
   });
 

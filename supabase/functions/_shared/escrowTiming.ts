@@ -42,9 +42,8 @@ export const REVISION_AND_DISPUTE_WINDOW_HOURS = 72;
 /**
  * STANDARD PAY: the payout transfer fires this many days after the poster
  * APPROVES the work (owner 2026-10-23; the 3 days are Q202's card-dispute
- * buffer). The paid instant payout (instant-payout, _shared/instantPayoutFee.ts)
- * is unchanged: it moves money already SENT to a Helpr's Stripe balance to
- * their card in minutes.
+ * buffer). It is the ONLY way pay goes out (owner 2026-12-11): to the member's
+ * bank, and there is no faster paid option.
  */
 export const STANDARD_PAYOUT_DAYS_AFTER_APPROVAL = 3;
 

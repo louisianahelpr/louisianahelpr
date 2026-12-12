@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-10T22:32:53.178Z",
-  "guards": 5137,
-  "registered": 5124,
+  "generated": "2026-12-12T03:55:45.141Z",
+  "guards": 5176,
+  "registered": 5163,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -21,7 +21,6 @@
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
     "src/components/admin/adminTestMarkedRows.test.ts",
     "src/components/declutter/demandLine.test.tsx",
-    "src/components/declutter/setupFeeNamesTheAmount.test.ts",
     "src/lib/browseEmptyCopy.test.ts",
     "src/lib/disputeEvidencePhotos.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
@@ -30,6 +29,7 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/own-2.test.tsx",
     "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-10-1208.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
@@ -48,18 +48,18 @@
     "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
+    "src/test/fixQueue1203/q4-114.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
-    "src/test/fixQueue1203/q4-23.test.tsx",
     "src/test/fixQueue1203/q4-29-offline.test.tsx",
     "src/test/fixQueue1203/q4-31-home.test.tsx",
     "src/test/fixQueue1203/q4-40.test.tsx",
     "src/test/fixQueue1203/q4-52.test.tsx",
     "src/test/fixQueue1203/q4-62.test.tsx",
-    "src/test/fixQueue1203/q4-63.test.tsx",
-    "src/test/fixQueue1203/q4-65.test.tsx",
     "src/test/fixQueue1203/q4-72.test.tsx",
     "src/test/fixQueue1203/q4-73.test.tsx",
+    "src/test/fixQueue1203/q4-95.test.tsx",
+    "src/test/fixQueue1203/q4-98.test.ts",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
@@ -82,6 +82,13 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q3-07-places.test.tsx",
+      "why": [
+        "en (literal declared in this file) is both input and oracle",
+        "es (literal declared in this file) is both input and oracle"
       ]
     },
     {
@@ -112,6 +119,12 @@
       "file": "src/test/jobsAudit1121Mediums.test.tsx",
       "why": [
         "lines (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/noInstantCashOut.test.ts",
+      "why": [
+        "words (literal declared in this file) is both input and oracle"
       ]
     },
     {

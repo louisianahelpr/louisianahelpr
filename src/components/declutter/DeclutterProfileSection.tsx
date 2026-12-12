@@ -4,7 +4,8 @@
  * have for sale). By side: "From buyers" (about them as a seller) and "From sellers" (about them as a buyer), each
  * with the average, the count, the most-given quick tags and the three newest comments. No reviewer names: the
  * server's read never returns who wrote a review. No visible reviews, or a viewer without Declutter (the hidden
- * switch), renders nothing; a failed read says so with Try again. A "sold" count needs a server read first.
+ * switch), renders nothing; a failed read says so with Try again. Owner 12-10: "N sold" counts the items marked sold
+ * elsewhere too, and a "Sold" grid (SoldItemsGrid) lists those same items under it.
  */
 import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +14,12 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useFeature } from "@/hooks/useFeature";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchProfileReviews, fetchSellerSoldCount, reviewSummary, type ProfileReview } from "@/lib/declutter/profile";
+import { fetchProfileReviews, fetchSellerSoldCount, fetchSellerSoldItems, reviewSummary, SOLD_ITEMS_ALL, SOLD_ITEMS_FIRST, type ProfileReview } from "@/lib/declutter/profile";
+import { photoPublicUrl } from "@/lib/declutter/api";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { buyerPriceLabel } from "./BuyerPrice";
+import { FallbackImg } from "./FallbackImg";
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -85,6 +91,54 @@ function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; re
   );
 }
 
+const soldDate = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+
+/**
+ * Owner 12-10 ("all my sold things should show on my profile"): the seller's sold items, Declutter sales and items
+ * marked sold elsewhere, newest first, as small cards (photo, title, price, sold date) in SellingNowRow's grid and
+ * glass. Twelve at first (one read, twelve rows); "See all" reads the rest. `count` is the heading's "N sold", from
+ * the same server rows, so the two always agree. Not links: a sold listing's page is closed to buyers.
+ */
+function SoldItemsGrid({ userId, count }: { userId: string; count: number }) {
+  const [all, setAll] = useState(false);
+  const first = useQuery({ queryKey: ["declutter", "profile-sold-items", userId, SOLD_ITEMS_FIRST], queryFn: () => fetchSellerSoldItems(userId, SOLD_ITEMS_FIRST) });
+  const rest = useQuery({ queryKey: ["declutter", "profile-sold-items", userId, SOLD_ITEMS_ALL], queryFn: () => fetchSellerSoldItems(userId, SOLD_ITEMS_ALL), enabled: all });
+  // Loading, not deployed yet, or a failed read: the "N sold" line above still stands; the grid stays out.
+  const items = (all && rest.data) || first.data;
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="space-y-2" data-profile-sold-items="">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-ds-14 font-semibold text-foreground">{t("dcr.profile.soldTitle")}</h3>
+        {count > SOLD_ITEMS_FIRST && (
+          <Button type="button" variant="ghost" size="sm" className="px-1 text-ds-13 font-semibold" disabled={all && rest.isFetching} onClick={() => setAll((v) => !v)} data-profile-sold-all="">
+            {all ? t("dcr.profile.soldFewer") : t("dcr.profile.soldAll")}
+          </Button>
+        )}
+      </div>
+      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+        {items.map((it) => (
+          <li key={it.item_id} className="min-w-0 flex h-full items-center gap-2.5 rounded-2xl liquid-glass p-3" data-sold-item="">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
+              {it.cover_path ? (
+                <FallbackImg src={photoPublicUrl(it.cover_path)} alt="" loading="lazy" className="w-full h-full object-cover"
+                  fallback={<PhotoPlaceholder icon={categoryIcon(null)} seed={it.item_id} className="h-full w-full" />} />
+              ) : (
+                <PhotoPlaceholder icon={categoryIcon(null)} seed={it.item_id} className="h-full w-full" />
+              )}
+            </div>
+            <div className="min-w-0">
+              {typeof it.price_cents === "number" && <p className="text-ds-14 font-bold tabular-nums text-foreground">{buyerPriceLabel(it.price_cents)}</p>}
+              <p className="text-ds-13 line-clamp-2 [overflow-wrap:anywhere]" title={it.title ?? undefined}>{it.title}</p>
+              {it.sold_at && <p className="text-ds-12 text-muted-foreground">{t("dcr.profile.soldOn", { date: soldDate(it.sold_at) })}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function DeclutterProfileSection({ userId }: { userId: string }) {
   useLanguage();
   const on = useFeature("declutter");
@@ -125,6 +179,7 @@ export function DeclutterProfileSection({ userId }: { userId: string }) {
           <span className="text-muted-foreground"> · {t("dcr.profile.noneYet")}</span>
         </p>
       )}
+      {soldCount > 0 && <SoldItemsGrid userId={userId} count={soldCount} />}
       {all.length > 0 && (
         <div className="space-y-4 rounded-2xl liquid-glass p-card">
           <ReviewGroup title={t("dcr.profile.fromBuyers")} mark="From buyers" reviews={all.filter((r) => r.reviewer_side === "buyer")} />

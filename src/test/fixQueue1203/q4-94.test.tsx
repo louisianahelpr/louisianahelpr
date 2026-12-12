@@ -31,8 +31,8 @@ import { ShopsBrowseEnd } from "@/components/shops/ShopsBrowseParts";
 import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
 import { ShopHero } from "@/components/shops/ShopProfile";
 import { shopInitials } from "@/components/shops/ShopInitials";
-import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
-import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 import { enDeclTop5 } from "@/lib/i18n/enDeclTop5";
 import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
@@ -99,9 +99,9 @@ describe("Q4-94", () => {
     expect(offerChipWords({ status: "voided", my_side: "buyer", close_reason: "own_hold" })).toBe("You're getting this one");
     expect(offerChipWords({ status: "voided", my_side: "seller", close_reason: "own_hold" })).toBe("They're buying it");
     expect(offerChipWords({ status: "voided", my_side: "buyer", close_reason: "hold" })).toBe("On hold for another buyer");
-    expect(esDeclOffers["dof.st.voided.own_hold"]).toBeTruthy();
-    expect(esDeclOffers["dof.st.voidedSeller.own_hold"]).toBeTruthy();
-    expect(enDeclOffers["dof.st.voidedSeller.own_hold"]).toBe("They're buying it");
+    expect(esOfferCards["dof.st.voided.own_hold"]).toBeTruthy();
+    expect(esOfferCards["dof.st.voidedSeller.own_hold"]).toBeTruthy();
+    expect(enOfferCards["dof.st.voidedSeller.own_hold"]).toBe("They're buying it");
   });
 
   it("FTU-1193: a started shop sale says how many listings went down and why the rest didn't", () => {

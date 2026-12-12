@@ -7,7 +7,7 @@
  * (A3-26, the Wanted poster's step, is 0d275553a6 on the follow train: declutterWantedForm.test.tsx.)
  *
  * @mutate src/components/declutter/DeclutterSalesWaiting.tsx | t("dsl.sw.paid.line", { by: orderWhen(l.checkout_by) }) | t("dsl.sw.paid.line", { by: "soon" })
- * @mutate src/lib/i18n/enDeclSell.ts |   "dsl.sw.paid.line": "They have until {by} to pay. | "dsl.sw.paid.line": "They have until later to pay.
+ * @mutate src/lib/i18n/enDeclSellTabs.ts |   "dsl.sw.paid.line": "They have until {by} to pay. | "dsl.sw.paid.line": "They have until later to pay.
  * @mutate src/lib/declutter/timeLeft.ts |   return t("dp.byTime", { time: sameDay | return ((o: { time: string }) => o.time)({ time: sameDay
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) | text: t("free.pickWho")
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | {(t.side === "buyer" \|\| t.side === "seller") && <Suspense | {false && <Suspense

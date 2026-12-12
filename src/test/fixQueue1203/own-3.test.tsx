@@ -22,7 +22,7 @@
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   PERFORM public.declutter_refuse_rough_delivery(v_uid, p_seller_id, NULL); |
  */
 import { readFileSync } from "node:fs";
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -220,7 +220,9 @@ describe("FTU-0850: confirming before the first pickup", () => {
 
   it("FTU-0850: the porch photo step waits for the spot", async () => {
     wrap(<><AfterSpotConfirmed orderId="o1"><p>photo one</p></AfterSpotConfirmed><AfterSpotConfirmed orderId="o2"><p>photo two</p></AfterSpotConfirmed></>);
-    await waitFor(() => expect(screen.queryByText("photo one")).toBeNull());
+    // Both show until the reads land; then the unconfirmed spot's step goes (waitForElementToBeRemoved throws if it
+    // was never there, so this cannot pass on the first paint).
+    await waitForElementToBeRemoved(() => screen.queryByText("photo one"));
     expect(screen.getByText("photo two")).toBeInTheDocument();
     const view = blankComments(readFileSync("src/components/declutter/DeclutterHandoverViews.tsx", "utf8"));
     expect(view).toMatch(/<AfterSpotConfirmed orderId=\{order\.orderId\}><PorchPanel /);

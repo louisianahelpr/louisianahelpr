@@ -270,7 +270,7 @@ const feeds = new Map<string, Feed>();
 
 const INITIAL_LOAD_DELAY_MS = 800;
 /** DEC-459: how long a burst of read flips outside the loaded page waits before one count re-read. */
-export const UPDATE_RECOUNT_MS = 400;
+const UPDATE_RECOUNT_MS = 400;
 
 function openFeed(userId: string): Feed {
   setNotificationUser(userId);

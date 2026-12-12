@@ -7,7 +7,7 @@
  * src/test/pglite/q499TalkAlertsNameItem.pglite.mjs).
  *
  * @mutate src/components/mobileNav/useNavUnreadCount.ts | store.count = store.messages + shop + orders; | store.count = store.messages + shop;
- * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | unreadOrderTalks(rows).length | rows.length
+ * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | return unreadOrderTalks(await m.fetchMyOrderTalks()).length; | return (await m.fetchMyOrderTalks()).length;
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 
@@ -17,7 +17,8 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@supabase/supabase-js";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 

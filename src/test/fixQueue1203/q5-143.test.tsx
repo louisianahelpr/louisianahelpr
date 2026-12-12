@@ -123,7 +123,7 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // @mutate src/components/declutter/DeclutterHaulAway.tsx | {row.job_id ? ( | {false ? (
-  // Q4-81 DEC-540 (fix queue 12-03) reworded the line to name the job, and the link reads Finish paying.
+  // Q4-81 DEC-540 (fix queue 12-03) reworded the line to name the job; the link reads Pay for the job (12-11: the owner's "Finish paying should not even be a thing", unpaidJobsNeverShowInPost).
   it("FTU-1010: the open haul-away payment line links to the job when there is one", () => {
     const src = code("src/components/declutter/DeclutterHaulAway.tsx");
     const start = src.indexOf('data-haul-state="paying"');
@@ -135,8 +135,8 @@ describe("Q5-143 Declutter seller copy", () => {
     const row: HaulAwayRow = { item_id: "i1", title: "Oak rocking chair", description: "", delivery_size: "large", item_status: "live",
       state: "paying", eligible_at: null, job_id: "j9", pickup_group: "g", photo_paths: [], job_hold: null };
     render(<MemoryRouter><HaulAwayItemLine row={row} /></MemoryRouter>);
-    expect(screen.getByText(/Your haul-away checkout is still open\. Finish paying on the job/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Finish paying" }).getAttribute("href")).toBe("/jobs/j9");
+    expect(screen.getByText(/Your haul-away checkout is still open\. Pay for the job, or wait/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Pay for the job" }).getAttribute("href")).toBe("/jobs/j9");
     cleanup();
     render(<MemoryRouter><HaulAwayItemLine row={{ ...row, job_id: null }} /></MemoryRouter>);
     expect(screen.queryByRole("link")).toBeNull();

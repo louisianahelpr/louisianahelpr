@@ -3,7 +3,8 @@
  * Declutter sale, read through declutter_visible_reviews (the blind rule and the seed switch are applied
  * server-side; no order id and no reviewer). Their listings already show on the profile (SellingNowRow, board 40).
  * "N sold" comes from declutter_seller_sold_count (20261028202132): one number, the seller's handed-over items
- * priced above $0; no buyers, amounts or dates.
+ * priced above $0; no buyers, amounts or dates. Owner 12-10 (20261210211744): it counts the items marked "Sold
+ * elsewhere" too, and declutter_seller_sold_items lists the same items for the profile's "Sold" grid.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -28,6 +29,31 @@ export interface ProfileReview {
 /** The Declutter reviews about this member that the viewer may see now, newest first. */
 export async function fetchProfileReviews(userId: string): Promise<ProfileReview[]> {
   return ((unwrap(await supabase.rpc("declutter_visible_reviews", { p_user_id: userId })) ?? []) as unknown) as ProfileReview[];
+}
+
+/** One sold item on a profile: only what the listing already showed a stranger. Never a buyer, order or amount paid. */
+export interface SoldItem {
+  item_id: string;
+  title: string | null;
+  /** The listed price (not what the buyer paid); null for a sale whose listing is gone and had none. */
+  price_cents: number | null;
+  sold_at: string | null;
+  /** The listing's first photo, or null (an item marked sold elsewhere loses its photos then). */
+  cover_path: string | null;
+}
+
+/** The profile grid's first page: twelve; "See all" asks for up to SOLD_ITEMS_ALL. */
+export const SOLD_ITEMS_FIRST = 12;
+export const SOLD_ITEMS_ALL = 200;
+
+/**
+ * The seller's sold items, newest first (Declutter sales and items marked sold elsewhere), at most `limit`. Null until
+ * the read is deployed (PGRST202 naming it): the grid then simply does not show.
+ */
+export async function fetchSellerSoldItems(sellerId: string, limit: number = SOLD_ITEMS_FIRST): Promise<SoldItem[] | null> {
+  const res = await supabase.rpc("declutter_seller_sold_items", { p_seller_id: sellerId, p_limit: limit });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_seller_sold_items")) return null;
+  return ((rpcData(res, (e) => rpcErrorMessage("declutter_seller_sold_items", e)) ?? []) as unknown) as SoldItem[];
 }
 
 /**

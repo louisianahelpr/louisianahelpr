@@ -11,7 +11,7 @@
  * already answered, skips the poster alert for the listing that answered, and says "free", never "$0". Behaviour on a
  * database: src/test/pglite/q497WantedAlerts.pglite.mjs (ALL PASS applied 3x; 6 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             ) : mine.isError ? ( |             ) : false ? (
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             {mine.isError ? ( |             {false ? (
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const listFirst = !!post && mine.isSuccess && listings.length === 0; |   const listFirst = false;
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const gone = mine.isError && postGone(mine.error); |   const gone = false;
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | {t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })} | {t("dsl.wr.noneListed", { who: whoWords(who) })}
@@ -114,9 +114,10 @@ describe("Q4-97 I have this sheet", () => {
 
   it("DEC-419: the post closed (wanted_not_found): 'This post closed.' and the sheet closes", async () => {
     state.fail = new Error("wanted_not_found");
-    await openSheet();
+    const sheet = await openSheet();
     await waitFor(() => expect(toast).toHaveBeenCalledWith("This post closed."));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(sheet.isConnected).toBe(false));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("DEC-419 (folded): listings that can't answer this one are not 'Nothing listed yet?'", async () => {

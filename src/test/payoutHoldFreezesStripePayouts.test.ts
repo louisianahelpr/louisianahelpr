@@ -44,6 +44,8 @@ const FNS = join(ROOT, "supabase", "functions");
 const SCHEDULE_WRITERS: Record<string, number> = {
   // getOrCreateAccount: every new Connect account starts on `daily`.
   "supabase/functions/stripe-connect/index.ts": 1,
+  // OWN-8: bank_transfer_fee on sets manual, off sets daily again; it never touches a frozen account and records what it changed.
+  "supabase/functions/_shared/bankTransferSweep.ts": 2,
   // Q1221: pause (manual) and restore (the saved schedule), via payoutFreeze.ts.
   "supabase/functions/payout-hold-stripe-sync/index.ts": 1,
 };

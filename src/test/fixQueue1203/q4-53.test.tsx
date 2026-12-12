@@ -44,6 +44,8 @@ import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 import { enDeclErrors } from "@/lib/i18n/enDeclErrors";
 import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
 import { offerChipWords } from "@/components/declutter/DeclutterOffersSection";
@@ -164,7 +166,9 @@ describe("Q4-53", () => {
     expect(o("paused", "seller")).toBe("You paused it");
     expect(o(null)).toBe("Item went to someone else"); // older rows: the words they always had
     expect(offerChipWords({ status: "declined", my_side: "buyer", close_reason: null })).toBe("Declined");
-    for (const k of Object.keys(enDeclOffers).filter((k) => k.startsWith("dof.st.voided"))) expect(esDeclOffers[k as keyof typeof esDeclOffers], k).toBeTruthy();
+    const voidedKeys = Object.keys(enOfferCards).filter((k) => k.startsWith("dof.st.voided"));
+    expect(voidedKeys.length).toBeGreaterThan(8);
+    for (const k of voidedKeys) expect(esOfferCards[k as keyof typeof esOfferCards], k).toBeTruthy();
   });
 
   it("DEC-092: the seller's card names the buyer, asks before saying no, and says how to pick when all are ticked", async () => {

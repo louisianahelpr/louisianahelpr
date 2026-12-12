@@ -184,6 +184,10 @@ export const FEATURE_SWITCH_KEYS = [
   // 20261128005905. The web client asks for an embedded page only while useFeature("embedded_checkout") is on
   // (src/lib/payments/checkoutPage.ts); the server decides again for the verified caller (_shared/embeddedCheckout.ts).
   "embedded_checkout",
+  // OWN-8 (owner 2026-12-11): bank transfers free at $100 or more, $2.25 under (or wait until $100). Created OFF by
+  // 20261211192358 (the Terms need the owner's OK). The Money page's Send to my bank and its words read
+  // useFeature("bank_transfer_fee"); send-to-bank and the hourly sweep decide again per member on the server.
+  "bank_transfer_fee",
 ] as const;
 
 /**

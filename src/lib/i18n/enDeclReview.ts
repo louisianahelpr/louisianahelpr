@@ -74,6 +74,10 @@ export const enDeclReview = {
   "dcr.block.buyerWaiting": "\"{title}\" comes out of your cart. No strike.",
   // DEC-501 review: a free claim is waiting to be picked up, not paid for, and it is not a sale.
   "dcr.block.sellerWaitingFree": "\"{title}\" is waiting for {name} to pick it up. Blocking cancels it, and it counts as a Declutter strike for you.",
+  "dcr.profile.soldTitle": "Sold",
+  "dcr.profile.soldOn": "Sold {date}",
+  "dcr.profile.soldAll": "See all",
+  "dcr.profile.soldFewer": "Show fewer",
 } as const;
 
 addEnglish(enDeclReview);

@@ -5,7 +5,7 @@
  *
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
  * @mutate supabase/functions/_shared/connectGateSync.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
- * @mutate src/components/PayoutSetupForm.tsx | Declutter sales and deliveries go there once they're done. | Pay goes there when jobs are completed.
+ * @mutate src/components/PayoutSetupForm.tsx | Declutter sales and deliveries go there once they're done. Stripe then sends | Pay goes there when jobs are completed. Stripe then sends
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

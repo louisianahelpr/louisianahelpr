@@ -47,11 +47,16 @@ CREATE TABLE public.error_logs (severity text, message text, tags jsonb, context
 CREATE TABLE public.sent (user_id uuid, title text, body text);
 CREATE FUNCTION public.declutter_pickup_remind(p_user uuid, p_title text, p_body text, p_link text, p_other uuid)
 RETURNS void LANGUAGE sql AS $$ INSERT INTO public.sent VALUES (p_user, p_title, p_body) $$;
+-- 20261208010000 (Q4-18 DEC-163): the sweep records which order its notices are about; nothing here reads it back.
+CREATE FUNCTION public.declutter_notice_about(p int) RETURNS void LANGUAGE sql AS $$ SELECT NULL::void $$;
 -- 20261203175523 (Q1-06): the door place (DEC-159) and the quiet-porch staff alert (DEC-160) read these; their own
 -- proof is declutterDoorPlaceAndQuietPorch.pglite.mjs. Empty here: this proof reads the reminder windows only.
 ALTER TABLE public.declutter_orders ADD COLUMN buyer_id uuid, ADD COLUMN seller_id uuid, ADD COLUMN is_seed boolean DEFAULT false;
 ALTER TABLE public.declutter_bookings ADD COLUMN pickup_day date;
 CREATE TABLE public.declutter_order_porch_places (order_id int PRIMARY KEY, label text, address text);
+-- The door place line (20261208010000) reads that table; its sides are proven in declutterDoorPlaceAndQuietPorch.pglite.mjs.
+CREATE FUNCTION public.declutter_door_place_line(p_order int, p_to uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT pp.label FROM public.declutter_order_porch_places pp WHERE pp.order_id = p_order $$;
 CREATE TABLE public.declutter_handovers (order_id int PRIMARY KEY, set_out_at timestamptz, picked_up_at timestamptz,
   confirmed_at timestamptz, no_show_reported_at timestamptz, porch_quiet_alerted_at timestamptz);
 CREATE TABLE public.declutter_problems (order_id int, status text);

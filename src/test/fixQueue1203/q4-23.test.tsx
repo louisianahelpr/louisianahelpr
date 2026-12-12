@@ -81,6 +81,8 @@ import { enOffer } from "@/lib/i18n/enOffer";
 import { esOffer } from "@/lib/i18n/esOffer";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
@@ -378,9 +380,9 @@ describe("Q4-23 / Q4-53", () => {
     expect(enDeclOffers["dof.ba.intro"]).toContain("pay in that time or they go back up and you get a strike");
     expect(esDeclOffers["dof.ba.intro"]).toContain("recibe una falta");
     expect(enOffer["offer.atMost"]).toBe("That's the most you'd pay {phrase}. It can only go down: if the price drops, or if you check out more from this seller at the same time.");
-    expect(enDeclOffers["dof.atMost"]).toBe("That's the most you'd pay. It goes down if the price drops or you check out more from this seller together.");
+    expect(enOfferCards["dof.atMost"]).toBe("That's the most you'd pay. It goes down if the price drops or you check out more from this seller together.");
     expect(esOffer["offer.atMost"]).not.toContain("Como máximo");
-    expect(esDeclOffers["dof.atMost"]).not.toContain("Como máximo");
+    expect(esOfferCards["dof.atMost"]).not.toContain("Como máximo");
   });
 
   it("FTU-0981: each delivery-chat button names the two other people in it, and the paused live map adds no second button", () => {

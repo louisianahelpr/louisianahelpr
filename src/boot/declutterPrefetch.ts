@@ -52,6 +52,7 @@ export const FIRST_SCREEN_SWITCH_KEYS = [
   "ai_support_answers",
   "sponsor_25days",
   "embedded_checkout",
+  "bank_transfer_fee",
 ];
 export const DECLUTTER_PREFETCH_KEY = "__lhDeclutterPrefetch";
 

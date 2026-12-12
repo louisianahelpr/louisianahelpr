@@ -14,7 +14,7 @@ import { fetchPhotos } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
 import { ListingThumb } from "./ListingThumb";
 import { t, useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** Read only while the giver has a free listing up (anyFreeLive), as the row's "Requests (n)" read is. */
 export function useFreeAsksToPick(userId: string | null, anyFreeLive: boolean): FreeAskToPick[] {

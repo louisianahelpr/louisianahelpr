@@ -240,6 +240,12 @@
       "function": "public.rpc_hire_target_by_handle",
       "code": "not_signed_in",
       "reason": "Dropped on purpose, FTU-0201 (fix queue 12-03 Q4-29): owner 11-20 lets a guest start a post and sign up at its last step, and Find a Helpr already hands guests the same user id (find_helprs, anon). The function returns one id for a handle whose public page anon can already open; it writes nothing. Every other refusal stays for a signed-in caller (account_restricted, hire_self, hire_unavailable for a block or no page); the job itself still needs sign-up, the insert policy, the ban gate and the poster ID check at offer. Proof src/test/pglite/hireTargetGuests.pglite.mjs."
+    },
+    {
+      "migration": "20261211212901_declutter_shipping_live_labels.sql",
+      "function": "public.declutter_admin_request_return_label",
+      "code": "return_label_test_only",
+      "reason": "Dropped on purpose, OWN-10 live (owner 2026-12-11: everything for Declutter on for everyone): a return label now copies the outbound label's own mode (test or live) instead of refusing a live one, and the CHECK on shipping_return_labels allows both. A label with no known mode is still refused (return_label_unknown_mode); admin_only, invalid_note, not_a_shipped_order, return_not_allowed and not_delivered all stay."
     }
   ]
 }

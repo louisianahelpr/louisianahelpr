@@ -60,6 +60,6 @@ describe("F061: a sold item's card (SQL)", () => {
     const view = blankComments([readFileSync(resolve("src/components/declutter/DeclutterItemView.tsx"), "utf8"), readFileSync(resolve("src/components/declutter/declutterItemLazy.tsx"), "utf8"), readFileSync(resolve("src/components/declutter/useItemSellerReads.ts"), "utf8")].join("\n"));
     // 12-12: SoldItemCard is lazy (declutterItemLazy.tsx, from DeclutterItemRows), so the gone page wraps it in Suspense.
     expect(view).toContain("top={<Suspense fallback={null}><SoldItemCard itemId={itemId} /></Suspense>}");
-    expect(view).toMatch(/export const SoldItemCard = lazy\(\(\) => loadRows\(\)\.then\(\(m\) => \(\{ default: m\.SoldItemCard \}\)\)\);/);
+    expect(view).toMatch(/export const SoldItemCard = lazy\(\(\) => import\("\.\/DeclutterItemRows"\)\.then\(\(m\) => \(\{ default: m\.SoldItemCard \}\)\)\);/);
   });
 });

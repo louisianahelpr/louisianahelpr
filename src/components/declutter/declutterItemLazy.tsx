@@ -8,11 +8,10 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 
 // Q178 (critical-path budget, 12-12): the rows under the item (more from this seller, similar, newest, the sold card) load
 // after the first paint, so their code (and the profile-link and card helpers they pull in) is not on the cold path.
-const loadRows = () => import("./DeclutterItemRows");
-export const DeclutterItemRows = lazy(() => loadRows().then((m) => ({ default: m.DeclutterItemRows })));
-export const NewestItemsRow = lazy(() => loadRows().then((m) => ({ default: m.NewestItemsRow })));
-export const SimilarToGoneRow = lazy(() => loadRows().then((m) => ({ default: m.SimilarToGoneRow })));
-export const SoldItemCard = lazy(() => loadRows().then((m) => ({ default: m.SoldItemCard })));
+export const DeclutterItemRows = lazy(() => import("./DeclutterItemRows").then((m) => ({ default: m.DeclutterItemRows })));
+export const NewestItemsRow = lazy(() => import("./DeclutterItemRows").then((m) => ({ default: m.NewestItemsRow })));
+export const SimilarToGoneRow = lazy(() => import("./DeclutterItemRows").then((m) => ({ default: m.SimilarToGoneRow })));
+export const SoldItemCard = lazy(() => import("./DeclutterItemRows").then((m) => ({ default: m.SoldItemCard })));
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
 // loads when it shows, not on every buyer's and guest's cold item page.

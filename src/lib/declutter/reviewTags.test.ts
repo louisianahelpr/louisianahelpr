@@ -18,8 +18,10 @@ import { RETIRED_REVIEW_TAGS, REVIEW_TAGS, reviewTagLabel, topReviewTags } from 
 
 const DIR = path.resolve(__dirname, "../../../supabase/migrations");
 
+// One parse of every migration for the whole file: each parse is slow on the CI runner (a 20 s timeout, twice).
+let defsOnce: ReturnType<typeof effectiveDefs> | undefined;
 function serverTags(side: "buyer" | "seller", fn = "declutter_review_tags_offered"): string[] {
-  const def = effectiveDefs(DIR).get(fn);
+  const def = (defsOnce ??= effectiveDefs(DIR)).get(fn);
   expect(def, `${fn} is defined by a migration`).toBeTruthy();
   const body = blankSqlComments(def!.stmt);
   const m = body.match(new RegExp(`WHEN\\s+'${side}'\\s+THEN\\s+ARRAY\\[([^\\]]*)\\]`, "i"));

@@ -248,7 +248,7 @@ describe("(c) every listing draws PreviewPill, gated on the section's own previe
   });
 
   it("on the rail the mark is a line under the section's name, inside the label (beside it, the row ran past its padding)", () => {
-    expect(read("src/components/DesktopSidebarNav.tsx")).toMatch(/\{soon && <SoonPill variant="rail"[^}]*\}\s*(?:\{\s*\}\s*)?\{preview && <PreviewPill variant="rail" \/>\}\s*<\/span>/);
+    expect(read("src/components/DesktopSidebarNav.tsx")).toMatch(/\{soon && <SoonPill variant="rail"[^}]*\}\s*(?:\{\s*\}\s*)?\{preview && <PreviewPill variant="rail" \/>\}\s*(?:\{sub && " "\}\s*\{sub && \([\s\S]*?data-nav-sub[\s\S]*?\)\}\s*)?<\/span>/);
   });
 
   it("an admin's switch change re-asks which sections are open to everyone", () => {

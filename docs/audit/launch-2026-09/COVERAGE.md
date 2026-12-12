@@ -8,7 +8,7 @@ Generated from findings.jsonl as of its newest entry: 2026-11-05T02:21:25.579Z
 
 - **Lanes:** 46 total — **38 reported**, 1 ran without filing a report, **7 not started**
 - **Findings:** 0 open (0 open launch blockers), 357 fixed, 4 wontfix, 22 obsolete, 14 retracted, 32 duplicate, 429 filed all time — same fold and definitions as ROLLUP.md
-- **Surface:** 2444 auditable surfaces (1000 navigable, 1444 copy) per SURFACE.md
+- **Surface:** 2448 auditable surfaces (1003 navigable, 1445 copy) per SURFACE.md
 
 **A lane that filed nothing either found nothing or never ran, and those are
 very different.** `RAN — no report` means findings exist in the bus with no
@@ -63,20 +63,20 @@ lane report on disk — treat it as incomplete, not as covered.
 | — | `lh-mkt-instagram` | NOT STARTED | – | – | – |
 | — | `lh-mkt-orchestrator` | NOT STARTED | – | – | – |
 
-## Surface coverage — 2444 auditable surfaces, not 46 lanes
+## Surface coverage — 2448 auditable surfaces, not 46 lanes
 
 Routes are 3% of the surface. Coverage is measured against SURFACE.md classes,
 each naming the lane accountable for it.
 
 | Surface class | Count | Owning lane(s) | Status |
 |---|---:|---|---|
-| Routes (non-redirect) | 80 | `lh-route-walker` | COVERED |
+| Routes (non-redirect) | 81 | `lh-route-walker` | COVERED |
 | Redirect-only routes | 10 | `lh-route-walker` | COVERED |
 | `?tab=` variants | 35 | `lh-route-walker` · `lh-state-matrix` | COVERED |
 | `?view=` variants | 30 | `lh-route-walker` · `lh-state-matrix` | COVERED |
 | Overlay surfaces | 283 | `lh-state-matrix` · `lh-visual-critic` | COVERED |
-| Toast messages | 1383 | `lh-copy-content` | COVERED |
-| Multi-step flows — confirmed | 68 | `lh-e2e-journeys` | COVERED |
+| Toast messages | 1384 | `lh-copy-content` | COVERED |
+| Multi-step flows — confirmed | 70 | `lh-e2e-journeys` | COVERED |
 | Multi-step flows — probable | 42 | `lh-e2e-journeys` | COVERED |
 | Back/next navigation only | 73 | `lh-e2e-journeys` · `lh-state-matrix` | COVERED |
 | Forms (submittable) | 161 | `lh-input-boundary` | COVERED |

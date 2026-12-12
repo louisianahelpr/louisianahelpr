@@ -60,6 +60,7 @@ import { guestSaveHref } from "@/lib/declutter/guestSave";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { MapEmptyActions, NothingForSaleActions, WantedLink } from "./DeclutterBrowseWanted";
 import { placeForZip, withTypedZip, type TypedZipPlace } from "./declutterZipOrigin";
+import { townForSearch } from "./declutterTownPlace";
 import { toast } from "sonner";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
 import { readGuestPreview } from "@/lib/declutter/guestBootPrefetch";
@@ -298,15 +299,26 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     setMaxMiles(null);
   };
   // FTU-0717: "Show items near 70560" measures from that ZIP's area, nearest first, and clears the search words.
-  const nearZip = (z: string) => void placeForZip(z).then((place) => {
-    if (!place) return void toast.error(t("decl.zipNotFound"));
+  const nearPlace = (place: TypedZipPlace) => {
     setTypedZip(place);
     setFilters((f) => ({ ...f, sort: "closest" }));
     setQuery("");
+  };
+  const nearZip = (z: string) => void placeForZip(z).then((place) => {
+    if (!place) return void toast.error(t("decl.zipNotFound"));
+    nearPlace(place);
   }, (err: unknown) => {
     console.warn("[declutter] ZIP lookup failed", err);
     toast.error(t("decl.zipLookupFailed"));
   });
+  // FTUD-31/32: the ZIP or town box (above the grid and in Filters > Distance): a ZIP as above, a town Declutter has
+  // listings in measured from that town (declutterTownPlace.ts).
+  const goToPlace = (text: string) => {
+    if (/^\d{5}$/.test(text.trim())) return nearZip(text.trim());
+    const town = townForSearch(text, others);
+    if (!town) return void toast.error(t("decl.place.notFound"));
+    nearPlace(town);
+  };
   // A search or a filter that found nothing is never "Opens soon" (lead walkthrough 2026-10-28, shot 04): it says
   // nothing matched, with a way to clear it and the Wanted link.
   const searched = q !== "" || filterCount > 0;
@@ -320,6 +332,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const gridRows = rows.filter((r) => !freshIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
   const nearSearch = rows.length === 0 && q !== "" && !zipSearch ? closeSearch(query, others) : null;
+  // FTUD-31: a search that names a town ("New Iberia") finds no words in the listings; it is offered the town instead.
+  const townSearch = rows.length === 0 && q !== "" && !zipSearch ? townForSearch(query, others) : null;
   const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data).length > 0;
   // ONE gate for the list and its cover photos, so the cards arrive in one paint instead of the list first and its
   // photos in a second wave (oneLoadingGatePerScreen.test.ts). The photos query is disabled (never loading) when
@@ -410,7 +424,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       open={filtersOpen}
       onOpenChange={setFiltersOpen}
       anchorRef={filtersButtonRef}
-      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn })}
+      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn, onPlace: goToPlace })}
       filterCount={filterCount}
       shown={listLoading || preview ? null : forSaleCount(rows)}
       onClearAll={clearAll}
@@ -485,7 +499,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} /></>}
+        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (
@@ -513,6 +527,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                 {zipSearch && (
                   <Button type="button" variant="default" size="sm" className="rounded-full" data-testid="declutter-zip-near" onClick={() => nearZip(q)}>
                     {t("decl.zipNear", { zip: q })}
+                  </Button>
+                )}
+                {townSearch && (
+                  <Button type="button" variant="default" size="sm" className="rounded-full" data-testid="declutter-town-near" onClick={() => nearPlace(townSearch)}>
+                    {t("decl.zipNear", { zip: townSearch.zip })}
                   </Button>
                 )}
                 {nearFinds && (

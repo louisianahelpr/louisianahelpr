@@ -79,6 +79,23 @@ beforeEach(() => {
 });
 
 describe("board 117: Wanted near you and I have this", () => {
+  it("FTUD-246: posts in more than one category get a category filter; one category gets none", async () => {
+    state.near = [POST, { ...POST, id: "w3", what: "Couch", category: "furniture" }];
+    renderIt();
+    const group = await screen.findByRole("group", { name: "Filter by category" });
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    fireEvent.click(within(group).getByRole("button", { name: "Furniture" }));
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Couch")]);
+    fireEvent.click(within(group).getByRole("button", { name: "All" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("FTUD-246: one category, no filter row", async () => {
+    renderIt();
+    await screen.findAllByRole("listitem");
+    expect(screen.queryByRole("group", { name: "Filter by category" })).toBeNull();
+  });
+
   it("lists posts with First L., money-ink 'Up to' and miles; an answered one says so", async () => {
     renderIt();
     expect(await screen.findByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();

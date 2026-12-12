@@ -566,7 +566,7 @@ export function WantedView() {
           )}
           {origin.status === "none" && (origin.zipOnFile
             ? <Button type="button" variant="outline" size="sm" className="mt-2 ml-2 rounded-full" onClick={() => window.location.reload()}>{t("dsl.wh.tryAgain")}</Button>
-            : <Button asChild variant="outline" size="sm" className="mt-2 ml-2 rounded-full"><Link to="/profile/edit">{t("dsl.wh.addZip")}</Link></Button>)}
+            : <Button asChild variant="outline" size="sm" className="mt-2 ml-2 rounded-full"><Link to="/profile?tab=profile">{t("dsl.wh.addZip")}</Link></Button>)}
         </DeclutterNotice>
       )}
       {noPostsYet && nearSection}

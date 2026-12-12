@@ -444,7 +444,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </ul>
             {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
               <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
-                <p>{it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}</p>
+                <p>{t("ip.protected")}</p>
+                <p>{t("ip.protected2")}</p>
                 {/* FTU-0773 / V-210: the full answer is the Help center's Declutter section. */}
                 <Link to="/help#faq-declutter" data-item-protection-how="" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-2">
                   {t("ip.protectionHow")}
@@ -537,7 +538,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           )}
           {/* Owner 11-07: "Bundle and save" when the seller's bundle discount can apply here. */}
           {!isSeller && user && bundle && canAct && <BundleSaveBox summary={bundle} />}
-          {/* BUY-16 + F227/F319: a guest sees a small seller card ("Ann S.", rating, ID checked), no photo or link. */}
+          {/* BUY-16 + F227/F319: a guest sees a small seller card ("Ann S.", rating), no photo or link. */}
           {!user && <DeclutterGuestSeller itemId={it.id} free={free} />}
           {!isSeller && user && <DeclutterMovingSaleNote itemId={it.id} sellerId={it.seller_id} />}
 

@@ -18,6 +18,21 @@ const loadSheet = () => loadModule(() => import("./SaveSearchSheet"));
 const SaveSearchSheet = lazy(() => loadSheet().then((m) => (m ? { default: m.SaveSearchSheet } : untilReload())));
 
 /**
+ * FTUD-244: a guest's search gets the alert offer too, through sign-up and back to this same search.
+ */
+export function GuestAlertLink({ to }: { to: string }) {
+  const { t } = useLanguage();
+  return (
+    <Link to={`/signup?redirect=${encodeURIComponent(to)}`} data-testid="guest-search-alert"
+      className="inline-flex items-center gap-1.5 rounded-full min-h-[44px] border border-border px-4 font-sans font-semibold text-ds-13"
+      style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}>
+      <Bell className="w-4 h-4" aria-hidden />
+      {t("srch.guestAlert")}
+    </Link>
+  );
+}
+
+/**
  * The "Save this search" pill (board 91) and its sheet, for /search and the
  * section Browse screens. Renders nothing without a signed-in member.
  */

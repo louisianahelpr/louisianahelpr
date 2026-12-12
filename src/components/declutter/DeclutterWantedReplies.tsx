@@ -33,8 +33,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
 import { t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { useWantedAnswerLink } from "./useWantedAnswerLink";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enSellForm";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -290,6 +293,10 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
   const { t: tr } = useLanguage();
   const near = useQuery({ queryKey: ["declutter", "wanted-near", at?.lat, at?.lng], queryFn: () => fetchWantedNear(at!), enabled: !!at });
   const [replying, setReplying] = useState<WantedNear | null>(null);
+  // FTUD-246: a category filter once the posts near you span more than one category.
+  const [cat, setCat] = useState<string | null>(null);
+  const nearCats = [...new Set((near.data ?? []).map((w) => w.category).filter((c) => !!CATEGORY_LABEL[c]))];
+  const shownNear = (near.data ?? []).filter((w) => !cat || w.category === cat);
   // Audit 10-30 #5: the seller's alert opens I have this on that post, with their listing picked.
   const [params, setParams] = useSearchParams();
   const answerId = params.get("answer");
@@ -340,8 +347,19 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
           {tr("dsl.wh.nearNoneBody")}
         </DeclutterEmptyCard>
       ) : (
+      <>
+      {nearCats.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={tr("dsl.wr.catFilter")} data-wanted-near-cats="">
+          {[null, ...nearCats].map((c) => (
+            <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} data-wanted-near-cat={c ?? "all"}
+              className={`min-h-11 rounded-full border px-3 text-ds-13 font-semibold ${cat === c ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground"}`}>
+              {c === null ? tr("dsl.wr.allCats") : tr(`decl.cat.${c}` as MsgKey)}
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-near-list="">
-        {(near.data ?? []).map((w) => (
+        {shownNear.map((w) => (
           <li key={w.id} className="rounded-2xl border border-border bg-card px-4 py-3">
             {/* FTU-1320: the more button sits top right and the reply button drops to its own row, so the title keeps the width. */}
             <div className="flex items-start gap-x-3">
@@ -367,6 +385,7 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
           </li>
         ))}
       </ul>
+      </>
       )}
       <IHaveThisSheet post={replying} userId={userId} startItemId={startItemId} onClose={() => { setReplying(null); setStartItemId(null); }} />
     </section>

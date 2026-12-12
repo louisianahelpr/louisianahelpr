@@ -148,10 +148,10 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle.querySelector("[data-item-protection-chevron]")).not.toBeNull();
     fireEvent.click(toggle);
-    const words = screen.getByText(/never in cash/).textContent ?? "";
+    const words = screen.getByText(/never in cash/).closest("[data-item-protected-detail]")?.textContent ?? "";
     expect(words).toMatch(/hold the money until the sale is final/);
     expect(words).toMatch(/24 hours after pickup to report a problem/);
-    expect(words).toMatch(/you get your money back/);
+    expect(words).toMatch(/[Yy]ou get your money back/);
     expect(words).not.toMatch(/^Protected:/);
     expect(screen.getByRole("link", { name: "How buyer protection works" }).getAttribute("href")).toBe("/help#faq-declutter");
     // Spanish has every new word too.

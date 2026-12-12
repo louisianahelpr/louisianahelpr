@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Grid3x3 } from "lucide-react";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
@@ -20,6 +20,8 @@ interface PhotoLightboxProps {
   /** Per-photo alt text, same order as `photos` (owner 11-13: job photos open here, not in Safari). Missing or empty
    *  falls back to "Photo N". */
   alts?: readonly string[];
+  /** FTUD-252: when `photos` are phone-size copies, the originals (same order); a copy that fails to load swaps to it. */
+  fallbacks?: readonly string[];
 }
 
 type Mode = "single" | "grid";
@@ -44,7 +46,11 @@ const DOUBLE_TAP_MS = 280;
  *     a thumbnail wall. Tapping a thumb returns to single-image mode at
  *     that index.
  */
-export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInGridNonce, alts }: PhotoLightboxProps) {
+export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInGridNonce, alts, fallbacks }: PhotoLightboxProps) {
+  const swapToOriginal = (i: number) => (e: SyntheticEvent<HTMLImageElement>) => {
+    const original = fallbacks?.[i];
+    if (original && e.currentTarget.src !== original) e.currentTarget.src = original;
+  };
   const altFor = (i: number) => alts?.[i]?.trim() || `Photo ${i + 1}`;
   const [mode, setMode] = useState<Mode>("single");
   // When the caller requests a grid open (nonce changes), flip into
@@ -415,6 +421,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
           <img
             decoding="async"
             src={photoUrl}
+            onError={swapToOriginal(lightboxIndex)}
             alt={altFor(lightboxIndex)}
             className="max-h-[88vh] max-w-[92vw] object-contain rounded-ds-sm select-none"
             style={{
@@ -473,7 +480,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
                   aria-label={altFor(i)}
                   className={`shrink-0 w-10 h-10 rounded-md overflow-hidden transition-all ${i === lightboxIndex ? "ring-2 ring-white scale-105" : "opacity-60 hover:opacity-100"}`}
                 >
-                  <img loading="lazy" decoding="async" src={url} alt="" aria-hidden="true" className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={url} onError={swapToOriginal(i)} alt="" aria-hidden="true" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -507,6 +514,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
                   loading="lazy"
                   decoding="async"
                   src={url}
+                  onError={swapToOriginal(i)}
                   alt={altFor(i)}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                 />

@@ -2,8 +2,8 @@
 import type { enItemPage } from "./enItemPage";
 
 export const esItemPage: Record<keyof typeof enItemPage, string> = {
-  "ip.protected": "Usted paga en la app, nunca en efectivo, y guardamos el dinero hasta que la venta sea final. Tiene 24 horas después de recogerlo para reportar un problema. Si no es como se describió o el vendedor no aparece, le devolvemos su dinero.",
-  "ip.protectedPorch": "No hace falta verse: el vendedor se lo deja afuera. Usted paga en la app, nunca en efectivo, y guardamos el dinero hasta que la venta sea final. Tiene 24 horas después de recogerlo para reportar un problema. Si no es como se describió o el vendedor no aparece, le devolvemos su dinero.",
+  "ip.protected": "Pague en la app, nunca en efectivo. Guardamos el dinero hasta que la venta sea final.",
+  "ip.protected2": "Tiene 24 horas después de recogerlo para reportar un problema. ¿No es como se describió o el vendedor no aparece? Le devolvemos su dinero.",
   "ip.demand.offers": "{n} ofertas esta semana",
   "ip.demand.saves": "{n} personas guardaron esto",
   "ip.demand.views": "{n} vistas hoy",
@@ -38,6 +38,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.soldFor": "Vendido por {price}",
   "ip.paidPickupIn": "Lo que pagó, su recogida y sus mensajes están en",
   "ip.newSeller": "Vendedor nuevo",
+  "ip.emailConfirmed": "Correo confirmado",
   "ip.finishListing": "Terminar el anuncio",
   "ip.reviewIt": "Revisarlo",
   "ip.seeSale": "Ver la venta",

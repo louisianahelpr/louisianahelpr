@@ -36,6 +36,11 @@
       "permanent": false
     },
     {
+      "source": "/declutter/:id([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})",
+      "destination": "/declutter/item/:id",
+      "permanent": false
+    },
+    {
       "source": "/jobs/post",
       "destination": "/post-job",
       "permanent": false
@@ -351,8 +356,12 @@
       "destination": "/api/share?_og=shop&_id=:id"
     },
     {
-      "source": "/declutter/item/:id([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})",
+      "source": "/declutter/item/:id([^/]+)",
       "destination": "/api/share?_og=declutter&_id=:id"
+    },
+    {
+      "source": "/declutter/sell",
+      "destination": "/api/share?_og=page&_id=declutter/sell"
     },
     {
       "source": "/browse",

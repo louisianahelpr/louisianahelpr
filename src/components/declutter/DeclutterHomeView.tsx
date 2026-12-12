@@ -567,7 +567,8 @@ function DeclutterMemberHome() {
       />
     ),
   } : {
-    search: browse?.search ?? <SectionSearchBar noun="Declutter" home="/declutter" />,
+    // FTUD-245: on the Free tab the search opens Browse with Free already on (and kept), not all items.
+    search: browse?.search ?? <SectionSearchBar noun="Declutter" home={view === "free" ? "/declutter?free=1" : "/declutter"} />,
     mine: withSavedSearchesRow(mine, tr("decl.mine.savedSearches")),
     // F153 (owner UI audit 11-09: "Buying / Selling / Deliver / Wanted / Free tabs aren't visible. Show them (scrollable)
     // under the search bar"): the section's tabs, one sideways row under the search, then Browse's category chips.

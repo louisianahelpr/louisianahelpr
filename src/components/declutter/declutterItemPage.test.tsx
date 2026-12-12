@@ -260,8 +260,8 @@ describe("the photo-first Declutter item page", () => {
   // Owner 11-20 #5: the words sit behind "Buyer protection" in the one meta row, opened by a tap.
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
-  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")} | {t("ip.protectedPorch")}
-  it("F229: a paid listing says what protects the buyer; porch only where it is offered; none on a free item", async () => {
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <p>{t("ip.protected2")}</p> | <p />
+  it("F229 / FTUD-251: a paid listing says what protects the buyer in two short lines; none on a free item", async () => {
     const { unmount } = open();
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -269,13 +269,13 @@ describe("the photo-first Declutter item page", () => {
     expect(screen.queryByText(/never in cash/)).toBeNull();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
+    const box = document.querySelector("[data-item-protected-detail]")!;
+    expect([...box.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
+      "Pay in the app, never in cash. We hold the money until the sale is final.",
+      "You get 24 hours after pickup to report a problem. Not as described, or no seller? You get your money back.",
+    ]);
+    expect(box.textContent).not.toMatch(/No need to meet/);
     unmount();
-    state.item = { ...ITEM, porch_ok: false };
-    const second = open();
-    fireEvent.click(await screen.findByRole("button", { name: "Buyer protection" }));
-    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
-    second.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });

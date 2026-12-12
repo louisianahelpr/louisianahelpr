@@ -344,7 +344,7 @@ describe("Q1-03", () => {
     expect(card.textContent).toMatch(/Prices/);
     expect(card.textContent).toContain("Dana can't put a new listing up. You approve each one first.");
     expect(card.textContent).not.toMatch(/can't post anything/);
-    fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Change what .+ handles$/ } /* FTU-1221: dsl.mgr.changeParts names the manager */));
     const picker = document.querySelector("[data-manager-parts='change']") as HTMLElement;
     expect(within(picker).getAllByRole("checkbox").length).toBe(4);
     const prices = within(picker).getByText("Prices").closest("label")!.querySelector("[role='checkbox']") as HTMLElement;

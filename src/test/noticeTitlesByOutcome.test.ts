@@ -45,8 +45,13 @@ describe("11-10 notice wording", () => {
   it("F478/F480/F505: plain words", () => {
     expect(code("notify_poster_on_status_change")).not.toContain("steps in");
     expect((code("notify_poster_on_status_change").match(/our team reviews it and tells you what happens next/g) ?? []).length).toBe(2);
-    for (const fn of ["declutter_make_offer", "declutter_respond_offer", "declutter_wanted_reply"]) {
-      expect(code(fn)).toContain("send a different price within 48 hours");
+    // FTU-0875 (12-12): the offer notices use the offer card's words, "answer with a price"; Wanted replies keep F480's.
+    for (const [fn, words] of [
+      ["declutter_make_offer", "answer with a price within 48 hours"],
+      ["declutter_respond_offer", "answer with a price within 48 hours"],
+      ["declutter_wanted_reply", "send a different price within 48 hours"],
+    ] as const) {
+      expect(code(fn)).toContain(words);
       expect(code(fn)).not.toMatch(/counter (within|or decline)/);
     }
     expect(code("apply_job_denial_consequence")).not.toContain("shield absorbed");

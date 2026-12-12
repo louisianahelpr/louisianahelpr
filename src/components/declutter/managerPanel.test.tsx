@@ -147,8 +147,8 @@ describe("the seller's Managed by card", () => {
     mount();
     expect(screen.getByText("Managed by Dana")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Get help selling" })).toBeNull();
-    expect(screen.getByText(/20% of each sale · Send your drafts to you for an OK, Messages/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
+    expect(screen.getByText(/20% of each sale · Send your drafts to you for an OK, Questions and messages/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Change what .+ handles$/ } /* FTU-1221: dsl.mgr.changeParts names the manager */));
     fireEvent.click(screen.getByLabelText("Offers"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(st.parts).toEqual([["g1", { list: true, prices: false, offers: true, messages: true, pickups: false }]]));

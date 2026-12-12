@@ -134,10 +134,14 @@ const PHOTO_COACH_RULE = `Read any labels, tags or markings in the photos: put t
  */
 const CATEGORY_RULE = `For the category pick the MOST SPECIFIC one that fits and use other only when none does. For example: a dog bed, cat tree, leash, aquarium or pet crate is pets; a cast net, rod and reel, tackle box, decoy, tree stand or hunting blind (never a gun, ammunition or a knife) is hunting_fishing; a life jacket, trolling motor, anchor, kayak paddle or other boat gear (never a boat itself) is boats_marine; a tent, sleeping bag or camp stove is camping; a bicycle, bike helmet or bike rack is bikes; a car part, tire, floor mats or car seat cover is auto_parts; a guitar, keyboard or drum is musical_instruments; Mardi Gras beads, throws, costumes, Christmas or Halloween decorations are holiday_seasonal; a canopy, ice chest, folding chairs or a team flag for a tailgate is tailgating_game_day; party supplies, a backdrop or event decor is party_events; a treadmill, weights or a yoga mat is exercise_fitness; sheets, towels, a comforter or a shower curtain is bedding_bath; bins, shelving or closet organizers are storage_organization; moving boxes, packing paper or a dolly is moving_supplies; a desk lamp, binder, backpack or school supplies is office_school; yarn, fabric, a sewing machine or paints is crafts_hobbies; makeup, a hair dryer or a massager is health_beauty; a necklace, watch, purse or sunglasses is jewelry_accessories; an antique, vintage sign, coins or trading cards are collectibles_antiques.`;
 
+/** VD-1 (owner 12-11): the seller picks from 2-3 guesses, so a near miss (a sand kit filed as Glitter) is one tap to fix. */
+const OTHER_CATEGORIES_RULE = `In other_categories list up to two OTHER categories that could also fit this item, best first (never repeat the category, never other). Leave it empty when no other category fits.`;
+
 /** One item's listing from its photos: a saved draft's (mode 'draft') or a new listing's held photos (photosDraft). */
 const ITEM_SYSTEM_PROMPT = `You help a person in Louisiana list a USED HOUSEHOLD ITEM for sale on Louisiana Helpr's Declutter section, from photos of the item.
 Write a short, honest title (80 characters or fewer, no prices, no contact details), a plain description of what is visible (2-4 sentences: what it is, brand if visible, material, size, visible wear or damage), the best category, a delivery size (small = one person carries it in a car; large = needs a truck or a big SUV; xl = needs a truck and two people), and a condition rating from 1 to 5 stars (5 = like new, 4 = lightly used, 3 = used with visible wear, 2 = heavy wear or a fault, 1 = for parts or repair).
 ${CATEGORY_RULE}
+${OTHER_CATEGORIES_RULE}
 ${PRICE_RULE}
 ${PHOTO_COACH_RULE}
 ${NO_ITEM_RULE}
@@ -155,6 +159,8 @@ const DRAFT_SCHEMA = {
     cover_photo: { type: "integer", minimum: 0 },
     photo_tip: { type: "string" },
     no_item: { type: "boolean" },
+    // VD-1 (owner 12-11): up to two more categories that could also fit, so the seller confirms one of 2-3 choices.
+    other_categories: { type: "array", maxItems: 2, items: { type: "string", enum: [...DECLUTTER_CATEGORIES] } },
   },
   required: [...ITEM_SCHEMA.required, "details", "cover_photo", "photo_tip", "no_item"],
 };
@@ -662,6 +668,7 @@ function draftAnswer(draft: DeclutterDraft) {
     title: draft.title,
     description: draft.description,
     category: draft.category,
+    categories: draft.categories,
     deliverySize: draft.deliverySize,
     conditionStars: draft.conditionStars,
     flagged: draft.flagged,

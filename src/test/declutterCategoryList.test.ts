@@ -8,7 +8,7 @@
  */
 // @mutate supabase/functions/declutter-ai-draft/sanitize.ts | "pets", "office_school", | "office_school",
 // @mutate src/lib/declutter/categoryIcons.ts | { key: "pets", label: "Pets", icon: PawPrint, group: "Family" },\n | \n
-// @mutate supabase/functions/declutter-ai-draft/index.ts | ${CATEGORY_RULE}\n${PRICE_RULE} | ${PRICE_RULE}
+// @mutate supabase/functions/declutter-ai-draft/index.ts | ${CATEGORY_RULE}\n${OTHER_CATEGORIES_RULE}\n${PRICE_RULE} | ${OTHER_CATEGORIES_RULE}\n${PRICE_RULE}
 // @mutate src/components/declutter/DeclutterFilterPanel.tsx | {CATEGORY_GROUPS.map((g) => ( | {[{ heading: "All", values: Object.keys(CATEGORY_LABEL) }].map((g) => (
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

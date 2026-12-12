@@ -1261,6 +1261,8 @@ export interface AiDraft {
   title: string;
   description: string;
   category: string;
+  /** VD-1 (owner 12-11): the 2-3 categories the seller confirms one of, best first (starts with `category`). Absent from an older function. */
+  categories?: string[] | null;
   deliverySize: DeliverySize;
   conditionStars: number;
   flagged: boolean;

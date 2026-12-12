@@ -17815,6 +17815,18 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: number
       }
+      declutter_recent_sold: {
+        Args: {
+          p_category: string
+          p_condition_stars: number
+          p_lat: number
+          p_lng: number
+        }
+        Returns: {
+          price_cents: number
+          title: string
+        }[]
+      }
       declutter_refund_gift_split: {
         Args: { p_order_id: string; p_refund_cents: number }
         Returns: number

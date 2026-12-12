@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { ChipGroup } from "./DeclutterSellSteps";
 import PriceHint from "./DeclutterPriceHint";
+import RecentSold from "./DeclutterRecentSold";
 import { AiPriceLine } from "./SellAiDraft";
 import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { CategoryDrillDown } from "./CategoryDrillDown";
@@ -101,12 +102,17 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   priceExtras: ReactNode;
   problems?: Partial<Record<SummaryField, ReactNode>>;
 }) {
-  const { form, set, ai, hintAt, priceCents, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown } = s;
+  const { form, set, ai, hintAt, priceCents, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, categoryPicked, setCategoryPicked, conditionKnown, setConditionKnown } = s;
   useLanguage();
   const busy = ai.state.status === "busy";
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // VD-1 (owner 12-11): the photo tool's category is a guess until the seller picks or confirms one, and says so like
+  // the size row. When it gave more than one, the 2-3 choices sit under the row, one tap to confirm.
+  const catGuess = !!draft && !categoryPicked && form.category === draft.category;
+  const catChoices = catGuess ? [...new Set(draft.categories?.length ? draft.categories : [draft.category])].filter((k) => CATEGORY_LABEL[k]).slice(0, 3) : [];
+  const pickCategory = (v: string) => { set("category", v); setCategoryKnown(true); setCategoryPicked(true); setOpen(() => null); };
   // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
   const [selfFill, setSelfFill] = useState(false);
   const suggestOn = useFeature("suggest_category");
@@ -157,14 +163,27 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
             {/* FTU-0845 / V-226: every priced listing says it is free to list and how the money comes (worded true for sellers who already have a bank). */}
             {!form.free && <SellHowPaid />}
             {!form.free && <PriceHint category={form.category} conditionStars={form.conditionStars} place="near_you" at={hintAt} />}
+            {/* VD-3 (owner 12-11): a few real sales with their prices, beside the range. */}
+            {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />}
             {priceExtras}
           </>}
         >
           {!form.free && <SellPriceInput s={s} />}
         </Row>
-        <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={!categoryKnown}>
+        <Row
+          {...row("category")}
+          title={t("sell.category")}
+          value={`${CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category}${catGuess ? t("sf.catGuess") : ""}`}
+          empty={!categoryKnown}
+          extra={catChoices.length >= 2 && open !== "category" ? (
+            <div data-category-choices="">
+              <p className="pb-1.5 text-ds-13 text-muted-foreground">{t("sf.catPick")}</p>
+              <ChipGroup labelHidden label={t("sf.catPick")} options={catChoices.map((k) => ({ value: k, label: t(`decl.cat.${k}` as MsgKey) }))} value="" onChange={pickCategory} />
+            </div>
+          ) : undefined}
+        >
           {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={form.category} onChange={pickCategory} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>

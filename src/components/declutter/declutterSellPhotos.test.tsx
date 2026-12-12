@@ -1018,7 +1018,8 @@ describe("photo-first selling, one screen", () => {
     // What Claude wrote shows as the summary rows, each the seller's to edit in place.
     expect(rowValue("title")).toBe(DRAFT.title);
     expect(rowValue("description")).toBe(DRAFT.description);
-    expect(rowValue("category")).toBe("Furniture");
+    // VD-1 (owner 12-11): the photo tool's category is a guess until the seller picks or confirms one.
+    expect(rowValue("category")).toBe("Furniture, our guess");
     expect(rowValue("condition")).toBe("Lightly used");
     expect(rowValue("price")).toBe("$45");
     fireEvent.click(screen.getByRole("button", { name: "Edit title" }));

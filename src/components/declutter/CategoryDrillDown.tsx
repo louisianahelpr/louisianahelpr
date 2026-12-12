@@ -15,6 +15,7 @@ import { FieldClearButton } from "@/components/ui/FieldClearButton";
 import { Input } from "@/components/ui/input";
 import { ListRow } from "@/components/ui/ListRow";
 import { CATEGORY_GROUP_ICON, CATEGORY_LABEL, categoryIcon, type CategoryGroupHeading } from "@/lib/declutter/categoryIcons";
+import { categoryWordsMatch } from "@/lib/declutter/categoryWords";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enSellForm";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -60,7 +61,8 @@ export function CategoryDrillDown({ label, groups, value, onChange, labelHidden 
     return groups.flatMap((g) =>
       g.values
         // The English words always find it; a Spanish reader's own words too.
-        .filter((k) => words(`${CATEGORY_LABEL[k] ?? k} ${g.heading} ${catWords(k)} ${headingWords(g.heading)}`).includes(q))
+        // VD-2 (owner 12-11): everyday words too ("tissue box", "towel bar"), English and Spanish (categoryWords.ts).
+        .filter((k) => words(`${CATEGORY_LABEL[k] ?? k} ${g.heading} ${catWords(k)} ${headingWords(g.heading)}`).includes(q) || categoryWordsMatch(k, q))
         .map((k) => ({ key: k, heading: headingWords(g.heading) })),
     );
   }, [groups, q, lang]); // lang: the shown words change with the language

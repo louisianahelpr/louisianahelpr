@@ -3,7 +3,7 @@
  * items it's not a smooth scroll"). Prod had 400 live listings that day and the grid mounted all of them at once, so
  * every Browse re-render (save counts, watch list, ships, bundles, each heart tap) re-rendered ~400 cards mid-scroll.
  *
- * (a) 400 rows mount GRID_PAGE cards, plus one end marker;
+ * (a) a long list (ROWS) mounts GRID_PAGE cards, plus one end marker;
  * (b) the end marker coming within GROW_AHEAD_PX of the list's scroller mounts the next GRID_PAGE;
  * (c) Back to the same Browse address mounts as many as were shown (the restored scroll lands on the same card);
  * (d) with no IntersectionObserver every row shows (never a list cut short);
@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smooth scroll)", () => {
-  it("(a) 400 rows mount one page of cards and an end marker", () => {
+  it("(a) a long list mounts one page of cards and an end marker", () => {
     const { container } = grid();
     expect(GRID_PAGE).toBeGreaterThan(11);
     expect(GRID_PAGE).toBeLessThan(ROWS.length / 4);

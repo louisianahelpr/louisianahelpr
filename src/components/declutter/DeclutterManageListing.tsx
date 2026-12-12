@@ -51,7 +51,8 @@ import {
 } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
-import { buyerPriceLabel } from "./BuyerPrice";
+import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
+import { MANAGE_GROUP, ManageGroup, RowText } from "./ManageListingParts";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
 import { ItemDeliveryRow } from "./SellerDeliverySettings";
@@ -63,7 +64,6 @@ import { DeclutterOfferRules } from "./DeclutterOfferRules";
 import { DeclutterTradeRules } from "./DeclutterTradeRules";
 import { KeepUpRow } from "./KeepUpRow";
 import { FallbackImg } from "./FallbackImg";
-import { oneItemTotalDollars } from "./BuyerPrice";
 import "@/lib/i18n/enDeclutter";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
@@ -82,18 +82,6 @@ type View = "menu" | "price" | "sold" | "delete" | "edit";
 
 /** The grouped list's rows (Q2709): the shared flush ListRow; its non-button siblings wear the same tokens. */
 const ROW = LIST_ROW_FLUSH;
-const MANAGE_GROUP = "divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card";
-
-/** F336: one headed group of Manage listing rows; hidden when none of its rows render. */
-function ManageGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="space-y-1.5 [&:not(:has(li))]:hidden" data-manage-group={title}>
-      <h3 className="px-1 text-ds-13 font-semibold text-muted-foreground">{title}</h3>
-      <ul className={MANAGE_GROUP}>{children}</ul>
-    </section>
-  );
-}
-
 function useManageState(itemId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["declutter", "manage", itemId],
@@ -424,15 +412,6 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
       </span>
       <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(item.current_price_cents)}</span>
     </div>
-  );
-}
-
-function RowText({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
-  return (
-    <span className="flex-1 min-w-0">
-      <span id={id} className="block text-ds-15 font-semibold">{title}</span>
-      <span className="block text-ds-13 text-muted-foreground">{children}</span>
-    </span>
   );
 }
 

@@ -544,14 +544,11 @@ export function WantedView() {
   const [editing, setEditing] = useState<WantedPost | null>(null);
   const at = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
   useAnswerLinkWithoutArea(!underAge && !!user && origin.status !== "pending" && !at); // FTU-1325: no area, use the quick list
-
   // DEC-443: one gate. Until the area and your posts are in, one skeleton, not three status lines that push the page down in turn.
   if (!underAge && (origin.status === "pending" || mine.isLoading)) return <DeclutterTabBones />;
   // FTU-1328: with no posts of their own yet, the list of other people's asks comes first; once they have posts, today's order.
   const noPostsYet = !mine.isError && (mine.data ?? []).length === 0;
-  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id}
-    // V-225: "near you" says where it counts from ("Miles from 70501"), the line Browse and Free show.
-    where={<DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />} /> : null;
+  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id} where={<DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />} /> : null; // V-225: "Miles from 70501", as Browse and Free
   return (
     <div className="space-y-6" data-wanted-hub="">
       {!underAge && <WantedIntro />}

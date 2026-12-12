@@ -56,6 +56,31 @@
       "permanent": false
     },
     {
+      "source": "/sell",
+      "destination": "/declutter/sell",
+      "permanent": false
+    },
+    {
+      "source": "/garage-sale",
+      "destination": "/declutter",
+      "permanent": false
+    },
+    {
+      "source": "/yard-sale",
+      "destination": "/declutter",
+      "permanent": false
+    },
+    {
+      "source": "/marketplace",
+      "destination": "/declutter",
+      "permanent": false
+    },
+    {
+      "source": "/buy",
+      "destination": "/declutter",
+      "permanent": false
+    },
+    {
       "source": "/shop-small/:path*",
       "destination": "/gift-guides",
       "permanent": true

@@ -9,6 +9,9 @@ export const enDeclTop5 = {
   // #1 Offer to savers (20261120010630).
   "dt5.so.saved1": "1 person saved this.",
   "dt5.so.savedN": "{n} people saved this.",
+  // FTUD-15: no percent fits above the listing's lowest price.
+  "dt5.so.lowerAsk": "To send them a lower price, change your price or your lowest price first.",
+  "dt5.so.changePrice": "Change price",
   "dt5.so.send": "Send them an offer",
   "dt5.so.sent1": "Offer sent to 1 person. You can send another tomorrow.",
   "dt5.so.sentN": "Offer sent to {n} people. You can send another tomorrow.",
@@ -86,6 +89,12 @@ export const enDeclTop5 = {
   "dt5.sale.none": "Take a percent off all your listings for sale, for a few days. Prices go back by themselves.",
   "dt5.sale.start": "Start a sale",
   "dt5.sale.on": "{pct}% off everything until {when}.",
+  // FTUD-16: the running sale names how many listings it lowered; the sheet says it before Start.
+  "dt5.sale.onSome": "{pct}% off {n} listings until {when}.",
+  "dt5.sale.onOne": "{pct}% off 1 listing until {when}.",
+  "dt5.sale.previewSome": "This lowers {n} of your {m} listings. The rest are already at their lowest price.",
+  "dt5.sale.previewAll": "This lowers all {n} of your listings for sale.",
+  "dt5.sale.previewNone": "This wouldn't lower any of your listings: they're already at their lowest price. Change that in Manage listing first.",
   "dt5.sale.scheduled": "{pct}% off everything from {from} until {when}.",
   "dt5.sale.end": "End sale",
   "dt5.sale.cancel": "Cancel sale",

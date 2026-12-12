@@ -55,6 +55,16 @@ export function tradeableListings<T extends { id: string; status: string; curren
   return mine.filter((it) => it.status === "live" && it.current_price_cents > 0 && it.id !== excludeId);
 }
 
+/**
+ * FTUD-44: whether a listing can be traded: a trade is only ever a porch or home pickup (the server's
+ * declutter_item_free_pickup_ok). No ways saved (an older item) = every way. A ship-only or delivery-only listing can't.
+ */
+export function tradePickupReady(it: { handovers?: readonly string[] | null; porch_ok?: boolean | null }): boolean {
+  const ways = it.handovers;
+  if (ways === null || ways === undefined) return true;
+  return ways.includes("pickup_home") || (ways.includes("porch") && it.porch_ok !== false);
+}
+
 export type SwapAction = "accept" | "decline" | "withdraw";
 
 /** The seller accepts or declines; the buyer takes it back. Returns the new status. */

@@ -34,6 +34,10 @@ export const enDeclBuy = {
   "dbuy.card.paidMany": "One checkout for {n} items",
   "dbuy.card.paidOne": "Checkout",
   "dbuy.card.paidShared": "From the same seller: one pickup, one payment.",
+  // FTUD-13: each paid card names its seller; 2+ sellers are 2+ payments.
+  "dbuy.card.fromOne": "From {name}: 1 item",
+  "dbuy.card.fromMany": "From {name}: {n} items",
+  "dbuy.cart.multiSeller": "{n} sellers = {n} payments, each with its own small fee. Pay each one before its time runs out.",
   "dbuy.sum.items": "Seller's price ({n} items)",
   "dbuy.sum.item": "Seller's price",
   "dbuy.sum.discount": "Bundle discount",

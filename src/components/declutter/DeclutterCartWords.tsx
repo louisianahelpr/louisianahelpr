@@ -40,19 +40,31 @@ export function cartPriceColumnLabel(lineCount: number): string {
 }
 
 /** One seller's card: its heading, and (2+ items) what the items share. */
-function checkoutCardWords(allFree: boolean, count: number, trade: boolean): { heading: string; shared: string } {
+function checkoutCardWords(allFree: boolean, count: number, trade: boolean, sellerName: string | null): { heading: string; shared: string } {
   if (trade) {
     return { heading: count > 1 ? t("dbuy.card.tradeMany", { n: count }) : t("dbuy.card.tradeOne"), shared: t("dbuy.card.tradeShared") };
   }
   if (allFree) {
     return { heading: count > 1 ? t("dbuy.card.freeMany", { n: count }) : t("dbuy.card.freeOne"), shared: t("dbuy.card.freeShared") };
   }
+  // FTUD-13: a paid card names its seller ("From Ann S.: 2 items"), so two cards read as two sellers and two payments.
+  if (sellerName) {
+    return { heading: count > 1 ? t("dbuy.card.fromMany", { name: sellerName, n: count }) : t("dbuy.card.fromOne", { name: sellerName }), shared: t("dbuy.card.paidShared") };
+  }
   return { heading: count > 1 ? t("dbuy.card.paidMany", { n: count }) : t("dbuy.card.paidOne"), shared: t("dbuy.card.paidShared") };
 }
 
+/**
+ * FTUD-13: with paid items from 2+ sellers, the line under "Your cart" that says each seller is its own payment with its
+ * own fee (the buyer fee is charged per checkout), so paying one card is not read as paying for everything. Null otherwise.
+ */
+export function multiSellerNote(paidCheckouts: number): string | null {
+  return paidCheckouts >= 2 ? t("dbuy.cart.multiSeller", { n: paidCheckouts }) : null;
+}
+
 /** The heading of one seller's card in the cart, and (2+ items) the line saying what they share. */
-export function CheckoutCardHead({ allFree, count, trade = false }: { allFree: boolean; count: number; trade?: boolean }) {
-  const w = checkoutCardWords(allFree, count, trade);
+export function CheckoutCardHead({ allFree, count, trade = false, sellerName = null }: { allFree: boolean; count: number; trade?: boolean; sellerName?: string | null }) {
+  const w = checkoutCardWords(allFree, count, trade, sellerName);
   return (
     <>
       <h3 className="text-base font-semibold">{w.heading}</h3>

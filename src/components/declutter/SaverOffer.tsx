@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fetchManageState, fetchSaverOfferState, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchSaverFloors, saverOfferHasRoom } from "@/lib/declutter/sellerTools";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -40,7 +41,11 @@ export function saverOfferPriceLine(priceCents: number, pct: number): string {
  * discount fits. Null while loading, before the read is deployed, or with no row: the server still decides.
  */
 function useSaverFloor(itemId: string): number | null {
-  const q = useQuery({ queryKey: ["declutter", "manage", itemId], queryFn: () => fetchManageState(itemId) });
+  // FTUD-15: the saver floor (a lowest the seller never chose reads as none), the same rule the server's Send uses. Before
+  // that read is on prod (null), the Manage sheet's stored lowest, as before.
+  const saver = useQuery({ queryKey: ["declutter", "saver-floors", itemId], queryFn: () => fetchSaverFloors([itemId]) });
+  const q = useQuery({ queryKey: ["declutter", "manage", itemId], queryFn: () => fetchManageState(itemId), enabled: saver.data === null });
+  if (saver.data) return saver.data.get(itemId) ?? null;
   const d = q.data;
   return d && typeof d === "object" ? d.floor_price_cents : null;
 }
@@ -57,10 +62,20 @@ export function useSaverOfferData(userId: string, items: DeclutterItem[] | undef
     queryFn: () => fetchSaverOfferState(userId, ids),
     enabled: ids.length > 0,
   });
-  return { saves: state.data?.saves ?? null, sends: state.data?.sends ?? null, auto: state.data?.auto ?? null };
+  // FTUD-15: each listing's saver floor, so a row offers "Send them an offer" only where 10% or more can go.
+  const floors = useQuery({ queryKey: ["declutter", "saver-floors", ids.join(",")], queryFn: () => fetchSaverFloors(ids), enabled: ids.length > 0 });
+  return { saves: state.data?.saves ?? null, sends: state.data?.sends ?? null, auto: state.data?.auto ?? null, floors: floors.data ?? null };
 }
 
-export function SaverOfferLine({ item, saves, lastSend }: { item: DeclutterItem; saves: number; lastSend: { at: string; sent: number } | undefined }) {
+/**
+ * FTUD-15: `floors` is useSaverOfferData's map (null while loading or before the read is on prod: the button shows, as
+ * before). When no percent fits above the listing's saver floor the row says so and offers Change price (onChangePrice,
+ * the Manage sheet) instead of a Send that opens onto "no room for a discount".
+ */
+export function SaverOfferLine({ item, saves, lastSend, floors = null, onChangePrice }: {
+  item: DeclutterItem; saves: number; lastSend: { at: string; sent: number } | undefined;
+  floors?: Map<string, number | null> | null; onChangePrice?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   if (item.status !== "live" || item.current_price_cents < 200) return null;
   // Polish audit 11-27 #11: "Auto-offer new savers" left the row for the Manage sheet (AutoLikerOfferRow below, passed
@@ -73,6 +88,20 @@ export function SaverOfferLine({ item, saves, lastSend }: { item: DeclutterItem;
     );
   }
   if (saves < 1) return null;
+  if (floors && floors.has(item.id) && !saverOfferHasRoom(item.current_price_cents, floors.get(item.id) ?? null)) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-saver-offer-no-room-row="">
+        <p className="text-ds-13 text-muted-foreground">
+          {saves === 1 ? t("dt5.so.saved1") : t("dt5.so.savedN", { n: saves })} {t("dt5.so.lowerAsk")}
+        </p>
+        {onChangePrice && (
+          <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={onChangePrice} data-saver-offer-change-price="">
+            {t("dt5.so.changePrice")}
+          </Button>
+        )}
+      </div>
+    );
+  }
   return (
     <>
       {/* Post-merge check 11-20 #10: a real 44px button, not a 19px underlined link inside the line. */}

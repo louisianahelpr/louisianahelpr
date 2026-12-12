@@ -44,6 +44,8 @@ export const TRADE_RPC_ERROR_COPY = {
     invalid_trade_rules: TRADE_ERROR_COPY.invalid_trade_rules,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
+    // FTUD-44 (20261212030000): trades only on a listing with porch or home pickup.
+    trade_needs_pickup: TRADE_ERROR_COPY.trade_needs_pickup,
   },
   declutter_offer_swap: {
     ...MEMBER,

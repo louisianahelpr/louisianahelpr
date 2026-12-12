@@ -44,6 +44,8 @@ export const enSellForm = {
   "sf.tradesTitle": "Open to trades?",
   // FTUD-167: the switch says what you agree to (pickup only, no money, your item is held once you accept).
   "sf.tradesLine": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.",
+  // FTUD-44
+  "sf.tradesNeedPickup": "Trades are picked up from the porch or at home. Tick porch pickup to allow trades.",
   "sf.youGet": "You get if it sells today",
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",

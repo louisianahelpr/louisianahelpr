@@ -67,7 +67,7 @@ import { invalidateTrades } from "./declutterLightActions";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { trackFunnel } from "@/lib/declutter/funnel";
 import { groupCartLines } from "@/lib/declutter/tradeLine";
-import { cartLinePriceLabel, cartPriceColumnLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
+import { cartLinePriceLabel, cartPriceColumnLabel, cartSectionWords, CheckoutCardHead, isTradeLine, multiSellerNote } from "./DeclutterCartWords";
 export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
 import { CartThumb } from "./CartThumb";
@@ -557,10 +557,14 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
       {ranOut.length === 1 ? t("dbuy.co.ranOutOne", { title: ranOut[0].item_title }) : t("dbuy.co.ranOutMany", { n: ranOut.length })}
     </p>
   );
+  // FTUD-13: the paid checkouts (not free claims or trades), each its own payment with its own fee.
+  const multiNote = multiSellerNote(groups.filter(([, lines]) => !lines.every((l) => l.price_cents === 0) && !lines.some(isTradeLine)).length);
   if (hideEmpty && waiting.length === 0) return <><PaySettlingNotice s={settling} />{ranOutNote}</>;
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
       <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
+      {/* FTUD-13: 2+ paid checkouts are 2+ payments, each with its own fee; said once, under the heading. */}
+      {multiNote && <p className="text-ds-13 text-muted-foreground" data-cart-multi-seller="">{multiNote}</p>}
       {ranOutNote}
       <PaySettlingNotice s={settling} holdBy={waiting.length > 0 ? groups.map(([, lines]) => lines.every((l) => l.price_cents === 0) ? lines.map((l) => l.checkout_by).sort()[0] : payUntilOf(lines)).sort()[0] : undefined} />
       {waiting.length === 0 ? (
@@ -582,7 +586,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
               {/* Board 161: several items from one seller are one checkout, one pickup and ONE buyer fee on the total. */}
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}
-              <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} />
+              <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} sellerName={lines.find((l) => l.seller_name)?.seller_name ?? null} />
               {/* FTUD-315: the line prices are one item with its fee, or (2+ items, one fee on the total) the seller's
                   prices; the column says which, so the figure never changes meaning unlabeled as the cart grows. */}
               {!allFree && !trade && (

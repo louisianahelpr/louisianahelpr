@@ -17829,7 +17829,15 @@ export type Database = {
         Returns: number
       }
       declutter_seller_away_until: { Args: { p_seller_id: string }; Returns: string }
+      declutter_saver_offer_floors: {
+        Args: { p_item_ids: string[] }
+        Returns: { item_id: string; floor_cents: number | null }[]
+      }
       declutter_selling_home: { Args: never; Returns: Json }
+      declutter_shop_sale_preview: {
+        Args: { p_percent_off: number }
+        Returns: Json
+      }
       declutter_send_saver_offer: {
         Args: { p_amount_cents: number; p_item_id: string; p_percent_off: number }
         Returns: Json
@@ -20085,6 +20093,7 @@ export type Database = {
           premium_cents: number | null
           price_cents: number
           seller_id: string
+          seller_name: string | null
           source: string
           status: string
           total_cents: number | null

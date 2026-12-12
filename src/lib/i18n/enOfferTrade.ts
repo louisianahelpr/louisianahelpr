@@ -24,6 +24,12 @@ export const enOfferTrade = {
   "dp.sending": "Sending…",
   "dp.sendTrade": "Send trade offer",
   "dp.orOfferTrade": "Or offer a trade",
+  // FTUD-44: listings that can't be traded (no porch or home pickup), and the refusal naming the item.
+  "dp.tradeNotReadyHead": "Can't trade these yet",
+  "dp.tradeNotReadyWhy": "Trades are picked up from the porch or at home. Turn on porch pickup for this listing in Manage listing first.",
+  "dp.tradeNeedsPickup": "\"{title}\" isn't set up for porch or home pickup, so it can't be traded. Turn on porch pickup for it first.",
+  // FTUD-46: what protects each side.
+  "dp.tradeSafety": "How you're protected: each of you has 48 hours to choose a pickup. If the other person doesn't, the trade ends and your item goes back on sale. A handover can't be undone, so set both pickups for the same day and hand yours over when you get theirs.",
 } as const;
 
 addEnglish(enOfferTrade);

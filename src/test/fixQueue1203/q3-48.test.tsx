@@ -4,7 +4,7 @@
  *
  * @mutate src/components/declutter/BuyingOrders.tsx | if (v.facts.problem \|\| v.noShow \|\| v.facts.sellerConfirmed) out.add(id); | if (v.facts.problem \|\| v.noShow) out.add(id);
  * @mutate src/components/declutter/BuyingOrders.tsx | ((view.facts.rebook && orderStepAt(view.facts) === 0) \|\| view.facts.sellerConfirmed) | (view.facts.rebook && orderStepAt(view.facts) === 0)
- * @mutate src/components/declutter/BoughtWhatNext.tsx | primary={{ label: t("dbuy.wn.seeOrder"), acknowledge: true }} | primary={{ label: "Got it", acknowledge: true }}
+ * @mutate src/components/declutter/BoughtWhatNext.tsx | : { label: t("dbuy.wn.seeOrder"), acknowledge: true }} | : { label: "Got it", acknowledge: true }}
  * @mutate src/components/declutter/BoughtWhatNext.tsx | { key: "got", label: t("dbuy.wn.gotLabel"), detail: t("dbuy.wn.gotDetail"), state: "later" }, | { key: "got", label: "You confirm you got it", detail: "Then the seller is paid", state: "later" },
  * @mutate src/components/declutter/BoughtWhatNext.tsx |       return withAddress(booked\n        ? [go("dbuy.wn.porchGo" |       return (booked\n        ? [go("dbuy.wn.porchGo"
  * @mutate supabase/migrations/20261207235812_declutter_porch_paid_wait_for_out.sql | '. We''ll tell you when it''s out. Don''t go before then.' | ' · porch.'

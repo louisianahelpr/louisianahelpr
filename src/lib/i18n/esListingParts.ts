@@ -309,7 +309,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bc.writeAgain": "Escríbalo de nuevo",
   "lp.bc.writeAria": "{action}: {name}",
   "lp.bc.writing": "Escribiendo…",
-  "lp.bc.noWords": "Este aún no tiene texto. Toque Escribir mi publicación, o llénelo abajo.",
+  "lp.bc.noWords": "Este aún no tiene texto. Toque Escribir mi anuncio, o llénelo abajo.",
   "lp.bc.sameAs": "Puede que sea lo mismo que \"{name}\".",
   "lp.bc.mergeThem": "Unirlos",
   "lp.bc.flagged": "Puede que este artículo no esté permitido. Aún puede publicarlo. Sale ahora y, si nuestra revisión automática lo marca, lo quitamos y alguien de Louisiana Helpr lo revisa. Si las fotos muestran otra cosa, muévalas y luego toque Escríbalo de nuevo.",

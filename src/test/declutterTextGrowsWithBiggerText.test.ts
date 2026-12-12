@@ -1,6 +1,6 @@
 /**
  * FTUD-52 (Declutter first-time-user audit, 12-11): Bigger text (html.senior-mode, src/index.css) enlarges only the
- * text-ds-* scale. Declutter used Tailwind text-xs / text-sm (the same 11px / 13px) about 400 times across 88 files,
+ * text-ds-* scale. Declutter used Tailwind text-xs / text-sm (the same 11px / 13px) about 400 times across 88 files (measured 2026-12-11),
  * so refund rules, fees, errors and pickup steps stayed 11-13px with Bigger text on. Every Declutter screen now uses
  * text-ds-11 / text-ds-13 (identical at the normal size), so all of its words grow. Same guard as Shops
  * (src/test/shopsTextGrowsWithBiggerText.test.ts); this one keeps a new text-xs / text-sm out of Declutter.

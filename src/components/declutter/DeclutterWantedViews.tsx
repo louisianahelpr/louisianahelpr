@@ -431,7 +431,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2" data-wanted-post={post.id}>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
-          <p className="font-semibold truncate" title={post.what}>{post.what}</p>
+          <p className="font-semibold line-clamp-2 break-words" title={post.what}>{post.what}</p>
           <p className="text-sm text-muted-foreground">
             {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {t("dsl.wv.upToWithin", { price: formatPrice(post.max_price_cents), miles: post.radius_miles })}
             {/* A3-62 / F349: the card said "Open", "Open until Dec 10" and "29 days left" at once; now one "29 days left" here. */}
@@ -579,7 +579,7 @@ export function WantedView() {
             {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}
           </DeclutterEmptyCard>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-mine-list="">
             {(mine.data ?? []).map((w) => <WantedRow key={w.id} post={w} userId={user?.id ?? null} onEdit={setEditing} />)}
           </ul>
         )}

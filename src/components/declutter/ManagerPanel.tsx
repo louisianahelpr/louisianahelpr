@@ -35,7 +35,7 @@ import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enSellForm";
 import {
-  answerManageOffer, endManaging, fetchManagedOverview, grantParts, offerToManage, searchMembers,
+  answerManageOffer, endManaging, respondByWords, fetchManagedOverview, grantParts, offerToManage, searchMembers,
   setManagerParts, splitOf, useMyManagerGrants, useOrderManagerShares,
   type ManagerGrant, type ManagerPart, type ManagerParts, type MemberHit, type ShareType,
 } from "@/lib/declutter/managerMode";
@@ -216,6 +216,8 @@ export function managedByWords(g: Pick<ManagerGrant, "manager_first_name" | "can
 function ManagedBy({ g }: { g: ManagerGrant }) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
+  // DEC-562: End access and Take back ask first; getting access back means a new offer and a new yes.
+  const [ending, setEnding] = useState(false);
   const [parts, setParts] = useState<ManagerParts>(grantParts(g));
   const name = g.manager_first_name;
   const refresh = () => void qc.invalidateQueries({ queryKey: GRANTS_KEY });
@@ -226,8 +228,8 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
   });
   const end = useMutation({
     mutationFn: () => endManaging(g.id),
-    onSuccess: () => { toast(g.status === "offered" ? t("dsl.mgr.offerTakenBack") : t("dsl.mgr.ended", { name })); refresh(); },
-    onError: (e: unknown) => toast(userFacingError(e, t("dsl.mgr.doFailed"))),
+    onSuccess: () => { toast(g.status === "offered" ? t("dsl.mgr.offerTakenBack") : t("dsl.mgr.ended", { name })); setEnding(false); refresh(); },
+    onError: (e: unknown) => { setEnding(false); toast(userFacingError(e, t("dsl.mgr.doFailed"))); },
   });
   const on = heldParts(g).map(partLabel);
   // An older grant's Prices or Pickups gets a box too, so it can be seen and unticked.
@@ -250,12 +252,18 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
         </form>
       ) : (
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button variant="outline" className="rounded-full" disabled={end.isPending} onClick={() => end.mutate()}>
+          <Button variant="outline" className="rounded-full" disabled={end.isPending} onClick={() => setEnding(true)} data-manager-end="">
             {offered ? t("dsl.mgr.takeBack") : t("dsl.mgr.endAccess")}
           </Button>
           <Button className="rounded-full" onClick={() => setEditing(true)}>{t("dsl.mgr.changeParts")}</Button>
         </div>
       )}
+      <ConfirmSheet open={ending} pending={end.isPending} onConfirm={() => end.mutate()} onClose={() => setEnding(false)}
+        title={offered ? t("dsl.mgr.takeBackTitle", { name }) : t("dsl.mgr.endTitle", { name })}
+        confirmLabel={offered ? t("dsl.mgr.takeBack") : t("dsl.mgr.endAccess")} cancelLabel={t("dsl.mgr.confirmBack")}
+        testId="manager-end-confirm" plain>
+        {offered ? t("dsl.mgr.takeBackBody", { name }) : t("dsl.mgr.endBody", { name })}
+      </ConfirmSheet>
     </section>
   );
 }
@@ -334,14 +342,17 @@ function Managing({ g }: { g: ManagerGrant }) {
           // A failed read is an error screen (reported, with a retry), not plain text (errorSurfacesReport, Builder 187).
           <ErrorState variant="inline" title={t("dsl.mgr.loadFailed")} body={userFacingError(ov.error, t("dsl.mgr.tryMoment"))} onRetry={() => void ov.refetch()} />
         ) : (
-          <p className="mt-2 text-ds-14 text-muted-foreground">{t("dsl.mgr.loading")}</p>
+          <div className="mt-3 space-y-2" role="status" aria-label={t("dsl.mgr.loading")} data-managed-loading="">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-4 w-2/5" />
+          </div>
         )
       ) : (
         <div className="mt-3 space-y-2" data-managed-overview="">
           <NextStep value={waitingOffers > 0
             ? { who: "you", text: waitingOffers === 1 ? t("dsl.mgr.answerOffers1", { seller: g.seller_first_name }) : t("dsl.mgr.answerOffersN", { n: waitingOffers, seller: g.seller_first_name }),
                 by: o.offers.find((x) => x.awaiting === "seller")?.respond_by
-                  ? new Date(o.offers.find((x) => x.awaiting === "seller")!.respond_by).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })
+                  ? respondByWords(o.offers.find((x) => x.awaiting === "seller")!.respond_by, getLang())
                   : null }
             : openQuestions > 0
               ? { who: "you", text: openQuestions === 1 ? t("dsl.mgr.answerQs1", { seller: g.seller_first_name }) : t("dsl.mgr.answerQsN", { n: openQuestions, seller: g.seller_first_name }) }

@@ -31,6 +31,7 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/managerMode")>()),
   useMyManagerGrants: () => ({ data: st.grants }),
   useOrderManagerShares: () => ({ data: st.shares }),
+  useShareSales: () => ({ data: [] }),
   searchMembers: async () => [],
   fetchManagedOverview: async () => ({
     grant_id: "g2", seller_first_name: "Kaci",

@@ -111,7 +111,7 @@ afterEach(() => { cleanup(); calls.length = 0; });
 describe("Auto-offer new savers (Manage sheet row)", () => {
   it("shows on a live priced listing nobody saved yet, and Turn on sends the chosen percent", async () => {
     wrap(<AutoLikerOfferRow item={ITEM} pct={null} />);
-    expect(screen.getByText("Send a lower offer to people who save it: off.")).toBeTruthy();
+    expect(screen.getByText("Auto-offer to people who save it · Off")).toBeTruthy();
     // Inventory floor: the row and its button rendered.
     expect(document.querySelectorAll("[data-auto-liker-offer]").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
@@ -127,7 +127,7 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
 
   it("says the percent while on, and Turn off sends NULL", async () => {
     wrap(<><AutoLikerOfferRow item={ITEM} pct={15} /><SaverOfferLine item={ITEM} saves={2} lastSend={undefined} /></>);
-    expect(screen.getByText("Send a lower offer to people who save it: 15% off.")).toBeTruthy();
+    expect(screen.getByText("Auto-offer to people who save it · 15% off")).toBeTruthy();
     expect(screen.getByText("2 people saved this.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     const sheet = (await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='declutter-auto-liker-offer']"); expect(el).not.toBeNull(); return el as HTMLElement; }));
@@ -149,7 +149,7 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
 describe("audit 12-1 #36: the saver-offer sheets name the buyer's one price", () => {
   it("They see the fee-included offer and listing price; You get the offer price", () => {
     const line = saverOfferPriceLine(2500, 10);
-    expect(line).toBe(`They see ${buyerPriceLabel(2250)} (was ${buyerPriceLabel(2500)}). You get $22.50.`);
+    expect(line).toBe(`They see ${buyerPriceLabel(2250)} (was ${buyerPriceLabel(2500)}). That includes the buyer's fee. You get $22.50.`);
     expect(buyerPriceLabel(2250)).not.toBe("$22.50");
   });
 });

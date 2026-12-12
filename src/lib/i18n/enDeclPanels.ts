@@ -18,7 +18,8 @@ export const enDeclPanels = {
   "dp.dropThisEvening": "this evening at {time}",
   "dp.dropTomorrow": "tomorrow at {time}",
   "dp.dropDay": "{day} at {time}",
-  "dp.nextDrop": "Next possible drop: {price}, {when}",
+  "dp.nextDrop": "Price may drop to {price} {when}.",
+  "dp.orOffer": "Or make an offer now",
   "dp.dropRuleMine": "Each evening it can drop {pct}%, rounded down to a whole dollar. It never goes below your lowest price, and may stop sooner.",
   "dp.dropRule": "Each evening it can drop {pct}%, rounded down to a whole dollar, until it reaches a price the seller chose.",
 

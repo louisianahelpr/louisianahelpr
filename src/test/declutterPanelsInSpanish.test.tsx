@@ -91,7 +91,7 @@ describe("Declutter panels follow the member's language (F260q)", () => {
     await spanish();
     render(<PriceDropBanner lowestCents={4000} at={new Date(Date.now() + 2 * 86_400_000)} pct={10} />);
     // DEC-043: a buyer reads the drop fee included ($40 -> $42.70).
-    expect(screen.getByText(/^Próxima rebaja posible: \$42\.70,/)).toBeTruthy();
+    expect(screen.getByText(/^El precio puede bajar a \$42\.70 /)).toBeTruthy();
     expect(screen.getByText(/Cada tarde puede bajar cerca de un 10%/)).toBeTruthy();
     cleanup();
     render(<DeliveryPriceList quote={null} size="xl" />);

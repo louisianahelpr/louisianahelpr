@@ -106,10 +106,10 @@ describe("Q5-30", () => {
 
   it("DEC-378: away, week window and earnings words", () => {
     expect(enDeclTop5["dt5.away.go"]).toBe("Turn on away mode");
-    expect(enDeclTop5["dt5.home.window"]).toBe("Last 7 days compared with the week before.");
+    expect(enDeclTop5["dt5.home.window"]).toBe("Compared with the week before.");
     expect(enDeclTop5["dt5.home.earnings"]).toBe("Sold for");
     expect(esDeclTop5["dt5.away.go"]).toBe("Activar el modo ausente");
-    expect(esDeclTop5["dt5.home.window"]).toContain("comparados con la semana anterior");
+    expect(esDeclTop5["dt5.home.window"]).toBe("Comparado con la semana anterior.");
   });
 
   it("DEC-377: the settings entry names only sections that exist, and the index has a Meetup times chip", () => {

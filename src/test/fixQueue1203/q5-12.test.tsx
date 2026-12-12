@@ -79,13 +79,13 @@ describe("Q5-12", () => {
     expect(readFileSync(resolve(__dirname, "../../integrations/supabase/types.ts"), "utf8")).toMatch(/declutter_my_offers: \{\s+Args: never\s+Returns: \{\s+accepts_offers: boolean/);
   });
 
-  it("DEC-105: an open offer past its answer-by time has no Accept, no to-answer count, and reads 'Ran out of time'", async () => {
+  it("DEC-105: an open offer past its answer-by time has no Accept, no to-answer count, and reads 'Expired' (FTUD-243)", async () => {
     state.offers = [offer({ respond_by: hours(-1) })];
     show("buyer");
     await screen.findByText("Oak rocking chair", {}, { timeout: 3000 }).catch(() => null);
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: /closed offer/ }));
-    expect(screen.getByText("Ran out of time")).toBeTruthy();
+    expect(screen.getByText("Expired")).toBeTruthy();
     expect(document.querySelector("h2")?.textContent ?? "").not.toMatch(/to answer/);
   });
 

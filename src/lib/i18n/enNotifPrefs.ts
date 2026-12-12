@@ -50,7 +50,7 @@ export const enNotifPrefs = {
   "np.d.declutter_sales": "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.",
   "np.d.declutter_pickups": "Pickup and delivery times, reminders and updates.",
   "np.d.declutter_refunds": "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.",
-  "np.d.declutter_price_drops": "An item you watch got cheaper or free.",
+  "np.d.declutter_price_drops": "An item you saved got cheaper or free.",
   "np.d.declutter_wanted": "Your Wanted posts and saved Declutter searches.",
   "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
   "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",

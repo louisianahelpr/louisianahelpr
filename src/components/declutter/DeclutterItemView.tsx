@@ -466,7 +466,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
               </div>
             )}
             {drop && (
-              <PriceDropBanner lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} />
+              <PriceDropBanner lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller}
+                onMakeOffer={!!user && canAct && !preview && it.accepts_offers !== false && it.status === "live" ? () => setOfferAsk((n) => n + 1) : undefined} />
             )}
           </section>
 

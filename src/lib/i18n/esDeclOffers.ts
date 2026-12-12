@@ -10,10 +10,10 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.st.open": "En espera",
   "dof.st.accepted": "Aceptada",
   "dof.st.declined": "Rechazada",
-  "dof.st.expired": "Se acabó el tiempo",
+  "dof.st.expired": "Vencida",
   "dof.st.withdrawn": "Retirada",
   "dof.st.voided": "El artículo fue para otra persona",
-  "dof.st.lapsed": "Vencida",
+  "dof.st.lapsed": "No se pagó a tiempo",
 
   "dof.inCart": "En su carrito. Pague antes del {when}.",
   "dof.checkOut": "Pagar",

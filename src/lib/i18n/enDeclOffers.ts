@@ -14,10 +14,10 @@ export const enDeclOffers = {
   "dof.st.open": "Waiting",
   "dof.st.accepted": "Accepted",
   "dof.st.declined": "Declined",
-  "dof.st.expired": "Ran out of time",
+  "dof.st.expired": "Expired",
   "dof.st.withdrawn": "Taken back",
   "dof.st.voided": "Item went to someone else",
-  "dof.st.lapsed": "Expired",
+  "dof.st.lapsed": "Not paid in time",
 
   "dof.inCart": "In your cart. Check out by {when}.",
   "dof.checkOut": "Check out",

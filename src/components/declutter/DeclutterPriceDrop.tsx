@@ -1,12 +1,14 @@
 /**
  * Board 4's price-drop banner on a Declutter item: when the real nightly rule
  * (src/lib/declutter/priceDrop.ts) can next lower this listing, and the lowest
- * it could reach then. "Next possible drop", never "drops to": the seller's
+ * it could reach then. "may drop to", never "drops to": the seller's
  * stop is private, so only the server knows whether the drop happens. Not "as low as" either (deep audit
  * 2026-10-28 #19): that read as the item's lowest price, when it is only the next step.
  * Money tint, money ink (HELPR-DESIGN-SPEC v2 §1.1: rust is for money).
  * DEC-043 (deep audit 12-03): a buyer reads the drop in their one price, fee included (oneItemTotalDollars, the
  * figure the page shows above it: $23 -> "$24.85"); only the seller reads their own item price.
+ * FTUD-253: "Price may drop to $24.85 tomorrow at 7:00 PM." (still "may": the seller's stop is private), and a buyer
+ * who can make an offer is invited to one now instead of only waiting (onMakeOffer opens the same box as the page's).
  */
 import { ArrowDown } from "lucide-react";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -15,7 +17,7 @@ import { dropWhenLabel } from "@/lib/declutter/priceDrop";
 import "@/lib/i18n/enDeclPanels";
 import { useLanguage } from "@/lib/i18n/language";
 
-export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false }: { lowestCents: number; at: Date; pct?: number; mine?: boolean }) {
+export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false, onMakeOffer }: { lowestCents: number; at: Date; pct?: number; mine?: boolean; onMakeOffer?: () => void }) {
   const { t } = useLanguage();
   return (
     <div
@@ -32,6 +34,12 @@ export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false }: { lo
           {/* DEC-043: "rounded down to a whole dollar" is true only of the seller's price, so a buyer reads dp.dropRuleBuyer. */}
           {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })}
         </p>
+        {!mine && onMakeOffer && (
+          <button type="button" onClick={onMakeOffer} data-price-drop-offer=""
+            className="mt-1 inline-flex min-h-11 items-center text-ds-14 font-semibold underline underline-offset-2">
+            {t("dp.orOffer")}
+          </button>
+        )}
       </div>
     </div>
   );

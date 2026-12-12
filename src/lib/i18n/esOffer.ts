@@ -19,6 +19,7 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "offer.customPlaceholder": "Otra cantidad, de al menos {min}",
   "offer.youPayIfYes": "Usted paga si el vendedor acepta",
   "offer.inclFee": "con la tarifa",
+  "offer.dailyLimit": "Puede hacer hasta 3 ofertas al día por artículo.",
   "offer.help": "El vendedor tiene 48 horas para aceptar, decir que no o responder con otro precio. Si acepta, se le guarda 24 horas: pague en ese tiempo o vuelve a estar a la venta y usted recibe una falta (3 faltas pausan Declutter para usted). ¿No está listo? Toque Quitar en su carrito, sin falta. No se cobra nada hasta que pague.",
   "offer.send": "Enviar oferta",
   "offer.close": "Cancelar",

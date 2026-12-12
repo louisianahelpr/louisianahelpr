@@ -520,6 +520,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               ? offerProblem
               : t("offer.help")}
           </p>
+          {/* FTUD-254: the daily limit is said before Send (the server's B27 rule, 3 per buyer per item per 24 hours),
+              not only in the refusal once it is hit. */}
+          <p className="text-xs text-muted-foreground" data-offer-daily-limit="">{t("offer.dailyLimit")}</p>
           {/* Owner 11-07: ONE offer button, under the total. */}
           <Button
             type="submit"

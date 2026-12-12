@@ -45,7 +45,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.d.declutter_sales": "Ambos lados: plazos para pagar cuando compra, artículos vendidos y mensajes del pedido. Los recibos de venta y de pago siempre se envían por correo.",
   "np.d.declutter_pickups": "Horarios de recogida y entrega, recordatorios y novedades.",
   "np.d.declutter_refunds": "Solicitudes de reembolso, problemas reportados y faltas (avisos por no seguir las reglas). Los recibos de reembolso siempre se envían por correo.",
-  "np.d.declutter_price_drops": "Un artículo que sigue bajó de precio o quedó gratis.",
+  "np.d.declutter_price_drops": "Un artículo que guardó bajó de precio o quedó gratis.",
   "np.d.declutter_wanted": "Sus publicaciones de Busco y sus búsquedas guardadas de Declutter.",
   "np.d.admin_activity": "Anuncios, ofertas, ventas, trabajos y pedidos de Tiendas de los miembros. Siempre en su Buzón; push y correo apagados a menos que los active.",
   "np.d.shops_orders": "Pedidos nuevos, aceptados y listos, entregas, pagos, reembolsos y pedidos a la medida. Correos: pedidos nuevos, aceptados, listos, reembolsos y pagos a usted.",

@@ -65,12 +65,12 @@ describe("Q1-16: Declutter item page", () => {
     // (1) The price-drop line: the buyer's one price; the seller keeps their own item price.
     const at = new Date(Date.now() + 2 * 86_400_000);
     const buyer = render(<PriceDropBanner lowestCents={2300} at={at} pct={5} />);
-    expect(buyer.container.textContent).toMatch(/^Next possible drop: \$24\.85, /);
+    expect(buyer.container.textContent).toMatch(/^Price may drop to \$24\.85 /);
     // "rounded down to a whole dollar" is true only of the seller's price.
     expect(buyer.container.textContent).not.toMatch(/rounded down|whole dollar/);
     buyer.unmount();
     const seller = render(<PriceDropBanner lowestCents={2300} at={at} pct={5} mine />);
-    expect(seller.container.textContent).toMatch(/^Next possible drop: \$23, /);
+    expect(seller.container.textContent).toMatch(/^Price may drop to \$23 /);
     seller.unmount();
     expect(esDeclPanels["dp.dropRuleBuyer"]).toBeTruthy();
     expect(enDeclPanels["dp.dropRuleBuyer"]).not.toMatch(/whole dollar/);
@@ -104,10 +104,10 @@ describe("Q1-16: Declutter item page", () => {
     const live = { status: "live", sale_mode: "offers", live_at: "2026-10-10T12:00:00Z", last_price_drop_on: "2026-10-19" };
     const now = new Date("2026-10-20T15:00:00Z");
     // $1.05 at 5%: the step is $0, but the sweep's floor is at least $1 (declutter_items_current_price_cap), so the
-    // lowest it can reach is $1.00 ($1.75 to a buyer), never "Next possible drop: $0".
+    // lowest it can reach is $1.00 ($1.75 to a buyer), never "Price may drop to $0".
     expect(nextPriceDrop({ ...live, current_price_cents: 105 }, now)?.lowestCents).toBe(100);
     const banner = render(<PriceDropBanner lowestCents={100} at={new Date(now.getTime() + 86_400_000)} pct={5} />);
-    expect(banner.container.textContent).toMatch(/^Next possible drop: \$1\.75, /);
+    expect(banner.container.textContent).toMatch(/^Price may drop to \$1\.75 /);
     banner.unmount();
     // $1.00 can't drop at all: no line.
     expect(nextPriceDrop({ ...live, current_price_cents: 100 }, now)).toBeNull();

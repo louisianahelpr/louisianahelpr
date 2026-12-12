@@ -11,7 +11,8 @@
  * the list's scroller (further than useLoadPhotoAhead's LOAD_AHEAD_PX, so the next cards' photos still start early).
  * How many were shown is kept per Browse address for the visit, so Back from an item page finds the card it left from
  * (ScrollToTop restores the offset into a grid that is as long as before). With no IntersectionObserver every card
- * shows, as before. Guard: src/test/declutterGridGrowsByPage1212.test.tsx.
+ * shows, as before. The Free tab's near and farther grids use it too (12-12). Guard:
+ * src/test/declutterGridGrowsByPage1212.test.tsx.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
@@ -37,14 +38,17 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className }: {
+export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, memoryKey = "", testId }: {
   rows: T[];
   rowKey: (row: T) => string;
   renderRow: (row: T, index: number) => ReactNode;
   className: string;
+  /** Two grids on one address (Free's near + farther) each remember their own count. */
+  memoryKey?: string;
+  testId?: string;
 }) {
   const { pathname, search } = useLocation();
-  const address = `${pathname}${search}`;
+  const address = `${pathname}${search}#${memoryKey}`;
   const [shown, setShown] = useState(() => Math.max(GRID_PAGE, shownByAddress.get(address) ?? 0));
   const end = useRef<HTMLLIElement>(null);
   const more = rows.length > shown;
@@ -71,7 +75,7 @@ export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className }: 
     // `shown` re-arms the observer after each page, so an end still in reach grows again.
   }, [more, shown, rows.length, address]);
   return (
-    <ul className={className} data-growing-grid="" data-grid-shown={Math.min(shown, rows.length)}>
+    <ul className={className} data-testid={testId} data-growing-grid="" data-grid-shown={Math.min(shown, rows.length)}>
       {rows.slice(0, shown).map((row, index) => (
         <li key={rowKey(row)} className="min-w-0">{renderRow(row, index)}</li>
       ))}

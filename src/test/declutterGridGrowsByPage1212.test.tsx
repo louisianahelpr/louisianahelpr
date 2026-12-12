@@ -7,7 +7,8 @@
  * (b) the end marker coming within GROW_AHEAD_PX of the list's scroller mounts the next GRID_PAGE;
  * (c) Back to the same Browse address mounts as many as were shown (the restored scroll lands on the same card);
  * (d) with no IntersectionObserver every row shows (never a list cut short);
- * (e) Browse's grid goes through DeclutterGrowingGrid, never a bare map over every row.
+ * (e) Browse's grid goes through DeclutterGrowingGrid, never a bare map over every row;
+ * (f) the Free tab's near and farther grids go through it too, each remembering its own count.
  *
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       {rows.slice(0, shown).map((row, index) => ( |       {rows.map((row, index) => (
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |         const next = n + GRID_PAGE; |         const next = n;
@@ -15,6 +16,9 @@
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       setShown(rows.length); |       setShown(GRID_PAGE);
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` }, |       { root: null },
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
+ * @mutate src/components/declutter/DeclutterFreeView.tsx |       {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} | {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near.slice(0, 0)}
+ * @mutate src/components/declutter/DeclutterFreeView.tsx | memoryKey="free-far" | memoryKey="free-near"
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act } from "@testing-library/react";
@@ -101,5 +105,29 @@ describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smoot
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8"));
     expect(src).toMatch(/<DeclutterGrowingGrid\b[^>]*\brows=\{gridRows\}/);
     expect(src).not.toMatch(/gridRows\.map\(/);
+  });
+
+  it("(f) Free's near and farther grids grow by page too, each with its own remembered count", () => {
+    const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterFreeView.tsx"), "utf8"));
+    const grids = [...src.matchAll(/<DeclutterGrowingGrid\b(?:(?!\/>)[\s\S])*?\brows=\{(\w+)\}(?:(?!\/>)[\s\S])*\/>/g)];
+    expect(grids.length).toBeGreaterThan(1);
+    expect(grids.map((m) => m[1]).sort()).toEqual(["far", "near"]);
+    const keys = grids.map((m) => /memoryKey="([^"]+)"/.exec(m[0])?.[1]);
+    expect(new Set(keys).size).toBe(2);
+    expect(src).not.toMatch(/\b(near|far)\.map\(/);
+    // Two grids on one address keep separate counts.
+    const two = (path: string) =>
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <DeclutterGrowingGrid className="g" memoryKey="free-near" rows={ROWS} rowKey={(r) => r.id} renderRow={(r) => <a data-item-card="" data-near="" href="#">{r.id}</a>} />
+          <DeclutterGrowingGrid className="g" memoryKey="free-far" rows={ROWS} rowKey={(r) => `f${r.id}`} renderRow={(r) => <a data-item-card="" data-far="" href="#">{r.id}</a>} />
+        </MemoryRouter>,
+      );
+    const first = two("/declutter?tab=free");
+    nearEnd(); // grows the second (far) grid's observer only
+    first.unmount();
+    const { container } = two("/declutter?tab=free");
+    expect(container.querySelectorAll("[data-near]").length).toBe(GRID_PAGE);
+    expect(container.querySelectorAll("[data-far]").length).toBe(GRID_PAGE * 2);
   });
 });

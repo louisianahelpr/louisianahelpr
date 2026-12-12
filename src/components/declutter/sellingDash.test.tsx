@@ -86,6 +86,8 @@ const state = {
 // The tab row is the desktop website's since the Vinted header (owner 11-08): a phone opens Buying, Selling and the
 // rest from the photo's "My Declutter" (src/test/declutterHeaderVinted.test.tsx). These tests read the row.
 const screenMode = vi.hoisted(() => ({ desktop: true }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => screenMode.desktop }));
 // Desktop Browse opens its map by default; these tests never need it (no MapKit token read).
 beforeEach(() => { localStorage.setItem("helpr.declutterMapVisible", "0"); screenMode.desktop = true; });
@@ -162,6 +164,7 @@ const haul = vi.hoisted(() => ({ rows: [] as unknown[], deleted: [] as string[],
 vi.mock("@/lib/declutter/haulAway", () => ({
   fetchHaulAwayState: async () => haul.rows,
   oneTripGroup: () => [],
+  oneTripLeftOver: () => 0, // FTUD-21 (b36239967f): ready items past one trip's 10
   // Owner 2026-11-20: the opt-in read and filter (haul-away only when the seller asked); every row kept here.
   fetchHaulAwayOptIns: async () => new Set<string>(),
   offeredHaulAwayRows: <T,>(rows: T[]) => rows,

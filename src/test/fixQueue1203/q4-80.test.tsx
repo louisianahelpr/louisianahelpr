@@ -205,7 +205,7 @@ describe("Q4-80 away mode and the paused clock", () => {
     expect(clock).not.toMatch(/NEW\.live_at\s*:=/);
     expect(clock).not.toMatch(/security definer/i);
     const due = newestFunction("declutter_auto_free_due");
-    expect(due.file).toContain("20261211003000");
+    expect(due.file).toContain("20261212100000"); // FTUD-168..175 (b1d5a4f1a4) restated it after 20261211003000
     expect(flat(due.body)).toContain("COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(secs => i.paused_seconds) + make_interval(days => p.auto_free_days) <= now()");
     expect(flat(newestFunction("declutter_price_nudge_sweep").body)).toContain("AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()");
     const home = flat(newestFunction("declutter_selling_home").body);

@@ -67,7 +67,8 @@ describe("soldstates-5: the seller's 'The Helpr didn't come'", () => {
     // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only; audit 11-10 F508 (20261110205345)
     // restated it again with the shorter admin-look title only; fix queue Q1-18 (20261206151858) restated it with the
     // handed-over branch (DEC-196: no strike once the seller handed it over) and the pickup reminders (DEC-203).
-    expect(newestFunction("helpr_task_sweep").file).toContain("20261206151858");
+    // Q5-16 (b196ba5ba1, 20261211210100) restated it again.
+    expect(newestFunction("helpr_task_sweep").file).toContain("20261211210100");
     expect(sweep).toContain("AND NOT (t.source_kind = 'shop_delivery' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = t.source_id AND h.problem_at IS NOT NULL)) THEN");
     expect(sweep).toContain("PERFORM public.helpr_task_give_job_strike(t.helpr_id, 'delivery_no_show', t.id, 'The seller said");
   });

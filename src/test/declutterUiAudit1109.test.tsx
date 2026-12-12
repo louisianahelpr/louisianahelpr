@@ -123,7 +123,8 @@ describe("F130: /declutter/wanted/new opens the Wanted composer, never the 404",
 
 describe("F125: the selling choices read in plain words", () => {
   it("'Lowers 5% each evening', 'Lowest price: 50% of your asking price', and no 'nothing to do with price drops'", () => {
-    const r = render(<MemoryRouter><ListingChoiceFields draft={{ ...SELLER_DEFAULTS }} change={() => {}} /></MemoryRouter>);
+    // FTUD-85 (281be32842): price drops start off (SELLER_DEFAULTS.drops = false); these are the words once a seller turns them on.
+    const r = render(<MemoryRouter><ListingChoiceFields draft={{ ...SELLER_DEFAULTS, drops: true }} change={() => {}} /></MemoryRouter>);
     const text = r.container.textContent ?? "";
     expect(text).toContain("Lowers 5% each evening, never below your lowest price.");
     expect(r.container.querySelector("[data-floor-words]")?.textContent).toMatch(/^Lowest price: 50% of your asking price\./);

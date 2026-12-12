@@ -99,7 +99,10 @@ describe("audit 11-20 night quick Lows", () => {
     const down = readSource("src/components/declutter/DeclutterTakenDown.tsx");
     expect(down).toContain('t("dsl.hist.title")');
     expect(down).not.toContain('"Sold elsewhere."');
-    expect(readSource("src/components/declutter/DeclutterReopenListing.tsx")).toContain('t("dsl.hist.relist")');
+    // FTUD-48..57 (50b03c340b): Relist's words sit in REOPEN_WORDS (relist / fix / again) and the button reads them through t().
+    const reopen = readSource("src/components/declutter/DeclutterReopenListing.tsx");
+    expect(reopen).toContain('relist: { label: "dsl.hist.relist"');
+    expect(reopen).toContain("t(words.label)");
     expect(readSource("src/components/declutter/DeclutterSalesWaiting.tsx")).not.toContain('" · Trade"');
     expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Publicar de nuevo con fotos nuevas"');
     expect(readSource("src/components/declutter/DeclutterEndedSales.tsx")).not.toContain("Nothing was charged.");

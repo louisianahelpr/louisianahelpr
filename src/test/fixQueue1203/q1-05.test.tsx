@@ -165,7 +165,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
   });
 
   it("FTU-1760: the price-drop notice to a watcher says the price plus the buyer fee; the ledger keeps the item price", () => {
-    expect(defs.get("declutter_price_drop_alert")?.file).toContain("20261211210250"); // Q5-32 restated it
+    expect(defs.get("declutter_price_drop_alert")?.file).toContain("20261212100000"); // Q5-32 restated it (20261211210250); FTUD-168..175 (b1d5a4f1a4) again
     const f = def("declutter_price_drop_alert");
     expect(f).toContain(`public.declutter_price_text(${fee("NEW.current_price_cents")})`);
     expect(f).toContain("VALUES (NEW.id, w.user_id, NEW.current_price_cents)");

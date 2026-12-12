@@ -34,6 +34,8 @@
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { act, within, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -510,14 +512,15 @@ describe("Declutter location ask", () => {
       await screen.findByText("Oak Rocking Chair");
       expect(screen.queryByTestId("declutter-browse-bar")).toBeNull();
       // F153 (owner UI audit 11-09): the section tabs are back on a phone, one sideways row under the search bar,
-      // above the chips (they were only in My Declutter since 11-08). The gear stays in My Declutter.
+      // above the chips (they were only in My Declutter since 11-08). The gear is at the tab line's end (FTUD-188/190).
       const tabs = screen.getByTestId("section-tabs");
       expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("data-section-tab"))).toEqual(expect.arrayContaining(["browse", "buying", "selling", "deliver", "free"]));
       fireEvent.click(screen.getByRole("button", { name: "Search Declutter" }));
       const bar = screen.getByRole("search", { name: "Search Declutter" });
       expect(bar.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(within(bar).getByRole("button", { name: "Filters" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Declutter settings" })).toBeNull();
+      // FTUD-188/190 (cfb6ee012b): the gear moved out of My Declutter to the end of the phone's tab line.
+      expect(within(tabs).getByRole("button", { name: "Declutter settings" })).toBeInTheDocument();
       // No category chip row (owner 11-25): the grid follows the tabs.
       expect(container.querySelector("[data-chip-row]")).toBeNull();
       expect(tabs.compareDocumentPosition(screen.getByText("Oak Rocking Chair")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

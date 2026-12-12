@@ -255,7 +255,8 @@ describe("Q4-55 buying funnel", () => {
       { step: "payment_failed", detail: "some_new_code", events: 1, people: 1 },
     ];
     show(<DeclutterFunnelCard />);
-    expect(await screen.findByText("Declutter buyers, step by step (last 7 days)")).toBeTruthy();
+    // Q5-43 (25371a291c) shortened the card title to "Buyers, step by step".
+    expect(await screen.findByText("Buyers, step by step (last 7 days)")).toBeTruthy();
     await screen.findByText("Viewed an item");
     const rows = Array.from(document.querySelectorAll("[data-declutter-funnel] tbody tr")).map((tr) => Array.from(tr.querySelectorAll("td")).map((td) => td.textContent));
     expect(rows.map((r) => r[0])).toEqual([

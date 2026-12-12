@@ -13,13 +13,6 @@ export const enDeclVd2 = {
   "vd2.condWhat.1": "Does not work. For fixing or for parts.",
   "vd2.condWhatTitle": "What each condition means",
 
-  "vd2.saved.sold": "Sold",
-  "vd2.saved.ended": "No longer for sale",
-  "vd2.saved.seeSimilar": "See similar",
-  "vd2.saved.seeSimilarAria": "See items like {title}",
-
-  "vd2.offer.dailyLimit": "You can make {n} offers a day on this item.",
-
   "vd2.ot.safety": "Keep chats and payments on Helpr. The seller is paid 24 hours after the handover, and either of you can report a problem from the order.",
 
   "vd2.hiw.title": "How Declutter works",

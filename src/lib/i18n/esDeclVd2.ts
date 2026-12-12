@@ -9,13 +9,6 @@ export const esDeclVd2: Record<keyof typeof enDeclVd2, string> = {
   "vd2.condWhat.1": "No funciona. Para arreglar o para piezas.",
   "vd2.condWhatTitle": "Qué significa cada estado",
 
-  "vd2.saved.sold": "Vendido",
-  "vd2.saved.ended": "Ya no está a la venta",
-  "vd2.saved.seeSimilar": "Ver parecidos",
-  "vd2.saved.seeSimilarAria": "Ver artículos como {title}",
-
-  "vd2.offer.dailyLimit": "Puede hacer {n} ofertas al día en este artículo.",
-
   "vd2.ot.safety": "Mantenga los chats y los pagos en Helpr. Al vendedor se le paga 24 horas después de la entrega, y cualquiera de los dos puede reportar un problema desde el pedido.",
 
   "vd2.hiw.title": "Cómo funciona Declutter",

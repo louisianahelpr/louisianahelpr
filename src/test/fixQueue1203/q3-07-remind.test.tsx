@@ -46,7 +46,7 @@ function rule(order: PaidOrder): string {
 
 describe("FTU-1161: the no-show rule line fits the order", () => {
   it("a paid sale keeps the item price line", () => {
-    expect(rule(orderOf([line(2500, "buy")]))).toMatch(/you get the item price back and a strike/);
+    expect(rule(orderOf([line(2500, "buy")]))).toMatch(/you get the item price back and a Declutter strike/); // FTUD-173; declutter_report_no_show's second miss refunds the item price and strikes the buyer
   });
   it("a $0 free claim never promises an item price and names the 30 days", () => {
     const text = rule(orderOf([line(0, "buy")]));

@@ -258,7 +258,7 @@ describe("Q5-143 Declutter seller copy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByText("Yes, it comes with a pack of filters.")).toBeTruthy();
     expect(mocks.reply).toHaveBeenLastCalledWith("q1", "yes");
-    expect(screen.getByText("Written from your answer. Check it before you send.")).toBeTruthy();
+    expect(screen.getByText("Written from your answer. Check it before you post.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Post this answer" }));
     expect(onSend).toHaveBeenCalledWith("Yes, it comes with a pack of filters.");
     cleanup();

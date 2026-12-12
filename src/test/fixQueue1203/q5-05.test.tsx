@@ -79,14 +79,14 @@ describe("Q5-05 questions on the item page", () => {
     q.pending = false;
     q.questions = ASKED;
     render(wrap(<DeclutterQuestions itemId="i1" sellerId="s1" isSeller canAsk={false} closed />));
-    expect(await screen.findByText("Asked today · not answered")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · not answered")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Answer" })).toBeNull();
     expect(screen.queryByText(/waiting for/)).toBeNull();
     expect(screen.queryByText(/relist/)).toBeNull();
     cleanup();
     // A live listing is unchanged: the seller still gets Answer and "waiting for your answer".
     render(wrap(<DeclutterQuestions itemId="i1" sellerId="s1" isSeller canAsk={false} />));
-    expect(await screen.findByText("Asked today · waiting for your answer")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for your answer")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Answer" })).toBeInTheDocument();
     cleanup();
     // The item page passes closed for every over status and never for withdrawn (that one says "relist it to answer").

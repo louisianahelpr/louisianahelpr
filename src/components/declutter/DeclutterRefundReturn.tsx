@@ -176,7 +176,7 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
         <p className="text-sm">{r.return_day ? t("drt.bringToDay", { who, day: returnDayWords(r.return_day) }) : t("drt.bringTo", { who })}</p>
         {r.drop_off_address && <p className="text-sm" data-return-drop-address="">{t("drt.address")} <span className="font-medium">{r.drop_off_address}</span></p>}
         {early
-          ? <p className="text-ds-12 text-muted-foreground" data-return-drop-from="">{t("drt.dropFrom", { day: returnDayWords(r.return_day as string) })}</p>
+          ? <p className="text-ds-12 text-muted-foreground" data-return-drop-from="">{t("drt.dropFrom", { day: returnDayWords(r.return_day as string), who })}</p>
           : <p className="text-ds-12 text-muted-foreground" data-return-drop-where="">{t("drt.dropWhere", { who })}</p>}
         <label htmlFor={fileId} className="sr-only">{t("drt.photoLabel")}</label>
         <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={drop.isPending || early}

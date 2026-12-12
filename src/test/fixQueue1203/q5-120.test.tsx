@@ -170,7 +170,7 @@ describe("Q5-120: front door, Jobs settings, account-state screens", () => {
     expect(enCore["g.signUp"]).toBe(enCore["g.joinFree"]);
     expect((es as Record<string, string>)["g.signUp"]).toBe((es as Record<string, string>)["g.joinFree"]);
     expect(code("src/components/declutter/DeclutterGuest.tsx")).toContain('const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Join free" } as const;');
-    expect(enGuest["g.trades"]).toBe("Log in and list an item to offer a trade.");
+    expect(enGuest["g.trades"]).toBe("Swap one of your things for this, no money. Sign up and list an item to offer a trade.");
     expect(enReport["rep.signIn"]).toBe("Log in to continue.");
     expect(enPublic["pub.guest.notifyCta"]).toBe("Notify me when work lands");
   });

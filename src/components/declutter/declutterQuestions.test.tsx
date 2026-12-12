@@ -120,7 +120,7 @@ beforeEach(() => {
 
 async function openAnswerSheet() {
   renderIt({ isSeller: true, canAsk: false });
-  await screen.findByText("Asked today · waiting for your answer");
+  await screen.findByText("Asked by a neighbor today · waiting for your answer");
   fireEvent.click(screen.getByRole("button", { name: "Answer" }));
   return screen.findByRole("dialog");
 }
@@ -133,7 +133,7 @@ describe("board 162: public questions", () => {
     expect(cards.length).toBeGreaterThan(1);
     expect(within(cards[0]).getByText("Asked by a neighbor · today")).toBeInTheDocument();
     await waitFor(() => expect(within(cards[0]).getByText(/— Marie/)).toBeInTheDocument());
-    expect(within(cards[1]).getByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(within(cards[1]).getByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Ask about size, condition…")).toBeInTheDocument();
     expect(screen.getByText(/^Everyone can see questions and answers\./)).toBeInTheDocument();
     // D2-13: contact info is refused, not hidden.
@@ -167,17 +167,17 @@ describe("board 162: public questions", () => {
     cleanupAll();
     renderIt({ isSeller: false, canAsk: true });
     expect(await screen.findByText("Your question · today")).toBeInTheDocument();
-    expect(screen.getByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(screen.getByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
   });
 
   it("AUD31-15: the seller and a guest never ask which questions are theirs", async () => {
     mineState.ids = new Set(["q2"]);
     renderIt({ isSeller: true, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for your answer")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for your answer")).toBeInTheDocument();
     cleanupAll();
     mineState.user = null;
     renderIt({ isSeller: false, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 20));
     expect(mineState.calls).toBe(0);
     expect(screen.queryByText(/Your question/)).toBeNull();
@@ -200,7 +200,7 @@ describe("board 162: public questions", () => {
   it("no seller name: waits for 'the seller', never a pronoun", async () => {
     state.seller = { name: null, avatarUrl: null, joinedAt: null };
     renderIt({ isSeller: false, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for the seller")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for the seller")).toBeInTheDocument();
     expect(screen.queryByLabelText("Ask a question")).toBeNull();
   });
 
@@ -230,7 +230,7 @@ describe("board 162: public questions", () => {
 
   it("seller: Answer opens 'Answer publicly' with the question, and Post answer sends the answer", async () => {
     renderIt({ isSeller: true, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for your answer")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for your answer")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Answer" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Answer publicly")).toBeInTheDocument();

@@ -23,7 +23,7 @@ export const esReport: Record<keyof typeof enReport, string> = {
   "rep.failed": "No pudimos enviar su reporte. Inténtelo de nuevo.",
   "rep.signIn": "Inicie sesión para continuar.",
   "rep.copyFailed": "No se pudo copiar. Mantenga presionado el número para seleccionarlo.",
-  "rep.inQueue": "Su reporte está en la fila de confianza y seguridad. Un administrador revisa cada reporte y decide qué pasa con {noun}, y nunca se le dice a la otra persona quién la reportó.",
+  "rep.inQueue": "Lo recibimos. Nuestro equipo lee cada reporte y decide qué pasa con {noun}. No le diremos a la otra persona que fue usted.",
   "rep.notice": "Le enviaremos un aviso cuando lo hayamos revisado. Incluye este número de caso.",
   "rep.caseLabel": "Su número de caso",
   "rep.copyCase": "Copiar el número de caso {n}",

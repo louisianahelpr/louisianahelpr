@@ -35,6 +35,9 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 // A3-27: the order card's step line, loaded only with the chat (it reads the cards' queries).
+/** FTUD-260: the order chat's quick replies (enChatParts cp.ot.qr.*), common pickup lines. */
+const ORDER_TALK_QUICK = ["cp.ot.qr.onMyWay", "cp.ot.qr.running", "cp.ot.qr.here", "cp.ot.qr.stillGood"] as const satisfies readonly MsgKey[];
+
 /** FTU-0826 (fix queue Q3-43): messageScanner's English labels, each with its Spanish twin (enChatParts "cp.ot.leak.*"). */
 const LEAK_LABEL_KEYS: Readonly<Record<string, MsgKey>> = {
   "Phone number detected": "cp.ot.leak.phone",
@@ -156,7 +159,10 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
   const theOther = tr(other === "buyer" ? "cp.ot.theBuyer" : "cp.ot.theSeller");
   const open = !!t?.open;
   // AUD31-31: an ended chat is not titled as if it could still be sent to, and says when and why it ended.
-  const endedAt = !open && t?.open_until && new Date(t.open_until).getTime() <= Date.now() ? t.open_until : null;
+  // FTUD-259: a cancelled order (refunded, or the seller cancelled the line) never had a handover, so its chat says only
+  // "This chat has ended.", not "48 hours after the handover".
+  const cancelled = (talkRow?.stage ?? orderLine?.order_status) === "refunded" || orderLine?.status === "cancelled_by_seller";
+  const endedAt = !open && !cancelled && t?.open_until && new Date(t.open_until).getTime() <= Date.now() ? t.open_until : null;
   const formId = `order-talk-form-${orderId}`;
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -198,8 +204,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
               <p className="rounded-xl border border-border bg-card px-3 py-2 text-ds-13 text-foreground" data-order-talk-ended="">
                 {endedAt ? tr("cp.ot.endedAt", { when: when(endedAt) }) : tr("cp.ot.ended")}{tr("cp.ot.stillRead")}{" "}
                 {/* DEC-181: the card's Report a problem is gone by the time the chat ends (24 h after the handover, or a
-                    cancel), so the line points at the Help center, which is always there. */}
-                <Link to="/help" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link>
+                    cancel). FTUD-270: the line goes straight to Contact support (/support), not through the Help center. */}
+                <Link to="/support" className="link-standard font-semibold" data-order-talk-help="">{tr("cp.ot.helpLink")}</Link>
               </p>
             )}
             <ol className="space-y-2" aria-label={tr("cp.ot.messages")}>
@@ -230,6 +236,13 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
         {t && open && !talk.isError && (
           <form id={formId} className="shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-order-talk-composer="" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || photo) send.mutate(); }}>
             <label htmlFor={`order-talk-${orderId}`} className="sr-only">{tr("cp.ot.message")}</label>
+            {/* FTUD-260: one tap puts a common pickup line in the box; the sender can still edit it before Send. */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={tr("cp.ot.qr.label")} data-order-talk-quick="">
+              {ORDER_TALK_QUICK.map((k) => (
+                <Button key={k} type="button" variant="outline" size="sm" className="shrink-0 rounded-full px-3 text-ds-13"
+                  disabled={send.isPending} onClick={() => { setDraft(tr(k)); setRefusal(null); }}>{tr(k)}</Button>
+              ))}
+            </div>
             <Suspense fallback={null}><OrderTalkPhotoPicker file={photo} onChange={(f) => { setPhoto(f); setRefusal(null); }} disabled={send.isPending} /></Suspense>
             <div className="flex items-end gap-2">
               <Textarea id={`order-talk-${orderId}`} rows={1} className="min-h-11 max-h-32 flex-1 resize-none rounded-[22px] border border-input bg-background px-4 py-2.5 text-ds-14"

@@ -40,6 +40,7 @@ const state = {
   title: "Oak rocking chair" as string | null,
   photoPath: null as string | null,
   noTalkRow: false,
+  stage: undefined as string | undefined,
   cart: [] as Array<Record<string, unknown>>,
 };
 
@@ -83,7 +84,7 @@ vi.mock("@/lib/declutter/orderTalk", () => ({
       { id: "m2", mine: false, body: "Yes, after 9.", created_at: "2026-10-29T10:05:00Z" },
     ],
   }),
-  fetchMyOrderTalks: async () => state.noTalkRow ? [] : [{ order_id: ORDER, side: state.side, title: state.title, photo_path: state.photoPath, last_at: "2026-10-29T10:05:00Z", last_mine: false, open: state.open }],
+  fetchMyOrderTalks: async () => state.noTalkRow ? [] : [{ order_id: ORDER, side: state.side, title: state.title, photo_path: state.photoPath, last_at: "2026-10-29T10:05:00Z", last_mine: false, open: state.open, stage: state.stage }],
   // A same-origin path: FallbackImg (safePhotoSrc) draws only our own photo URLs.
   orderTalkPhotoUrl: (r: { photo_path?: string | null }) => (r.photo_path ? `/photos-test/${r.photo_path}` : null),
   sendOrderMessage: async (_id: string, body: string) => {
@@ -121,6 +122,7 @@ beforeEach(() => {
   state.title = "Oak rocking chair";
   state.photoPath = null;
   state.noTalkRow = false;
+  state.stage = undefined;
   state.cart = [];
   vi.mocked(toast.error).mockClear();
 });
@@ -222,13 +224,15 @@ describe("D2-1: the paid-order chat", () => {
   // Audit 11-10 F390 (banner half): the rules banner took three lines on every open; the inline note above now
   // warns about a phone or email as it is typed, so the banner says the two things in one short line.
   // DEC-167 (fix queue 12-03 Q3-15): admins read the chat once a problem is reported, so the line says so (still one banner).
-  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.", | "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
-  it("the rules banner is one short line: who can read it, and payment stays in the app", async () => {
+  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.", | "cp.ot.rule": "Only you two can read this.",
+  // FTUD-261: the line no longer says "Keep payment in the app" after paying; it adds the meetup tip.
+  it("the rules banner is one short line: who can read it, and a meetup safety tip", async () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     await screen.findByLabelText("Message");
     const rule = document.querySelector("[data-order-talk-rule]");
-    expect(rule?.textContent).toBe("Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.");
-    expect((rule?.textContent ?? "").length).toBeLessThan(104);
+    expect(rule?.textContent).toBe("Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.");
+    // FTUD-261: the meetup tip replaced "Keep payment in the app" (said after paying), so the line is 23 characters longer.
+    expect((rule?.textContent ?? "").length).toBeLessThan(128);
   });
 
   // FTU-1147 (fix queue 12-03 Q3-15 review): a seller's manager with the messages part reads the chat too.
@@ -239,7 +243,7 @@ describe("D2-1: the paid-order chat", () => {
       await screen.findByLabelText("Message");
       expect(labelState.helperSide).toBe("buyer");
       expect(document.querySelector("[data-order-talk-manager]")?.textContent).toBe(" Dana helps the seller and can read it.");
-      expect(document.querySelector("[data-order-talk-rule]")?.parentElement?.textContent).toContain("Keep payment in the app. Dana helps the seller and can read it.");
+      expect(document.querySelector("[data-order-talk-rule]")?.parentElement?.textContent).toContain("Pick a busy public place in daylight. Dana helps the seller and can read it.");
     } finally {
       labelState.helper = null;
     }
@@ -302,10 +306,36 @@ describe("D2-1: the paid-order chat", () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     expect(await screen.findByRole("heading", { name: "Your chat with the seller" })).toBeTruthy();
     const ended = document.querySelector("[data-order-talk-ended]")!;
-    expect(ended.textContent).toMatch(/^This chat ended .+, 48 hours after the handover\. You can still read it\. Something still wrong with this order\? Write to us from the Help center\.$/);
+    expect(ended.textContent).toMatch(/^This chat ended .+, 48 hours after the handover\. You can still read it\. Something still wrong with this order\? Write to us\.$/);
     // DEC-181: the card's Report a problem is gone once the chat ends; the line links the Help center instead.
-    expect(within(ended as HTMLElement).getByRole("link", { name: "Write to us from the Help center." }).getAttribute("href")).toBe("/help");
+    expect(within(ended as HTMLElement).getByRole("link", { name: "Write to us." }).getAttribute("href")).toBe("/support");
     expect(screen.queryByRole("heading", { name: "Message the seller" })).toBeNull();
+  });
+
+  // FTUD-259: a cancelled order never had a handover, so its ended chat must not say "48 hours after the handover".
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | const endedAt = !open && !cancelled && | const endedAt = !open &&
+  it("FTUD-259: a cancelled (refunded) order's ended chat just says it has ended", async () => {
+    state.open = false;
+    state.openUntil = "2026-10-29T12:00:00Z";
+    state.stage = "refunded";
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    expect(await screen.findByRole("heading", { name: "Your chat with the seller" })).toBeTruthy();
+    await waitFor(() => expect(document.querySelector("[data-order-talk-ended]")?.textContent).toMatch(/^This chat has ended\. You can still read it\./));
+    expect(document.querySelector("[data-order-talk-ended]")?.textContent).not.toMatch(/handover/);
+  });
+
+  // FTUD-260: pickup quick replies fill the box (the sender still taps Send), and an empty chat invites a first line.
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | onClick={() => { setDraft(tr(k)); setRefusal(null); }} | onClick={() => setRefusal(null)}
+  it("FTUD-260: an open chat offers pickup quick replies that fill the box, and a friendly empty line", async () => {
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    const box = (await screen.findByLabelText("Message")) as HTMLTextAreaElement;
+    const quick = document.querySelector("[data-order-talk-quick]") as HTMLElement;
+    expect(quick.getAttribute("aria-label")).toBe("Quick replies");
+    const labels = within(quick).getAllByRole("button").map((b) => b.textContent);
+    expect(labels).toEqual(["I'm on my way.", "Running about 10 minutes late, sorry.", "I'm here.", "Is this time still good for you?"]);
+    fireEvent.click(within(quick).getByRole("button", { name: "I'm here." }));
+    expect(box.value).toBe("I'm here.");
+    expect(state.sent).toEqual([]);
   });
 
   it("an ended chat keeps its history with no box and no Send", async () => {

@@ -11,7 +11,8 @@ export const enQuestions = {
   "dq.yourQuestion": "Your question",
   "dq.askedByNeighbor": "Asked by a neighbor",
   "dq.yourQuestionAsked": "Your question · asked",
-  "dq.asked": "Asked",
+  // FTUD-325: an unanswered question says a buyer asked it ("Asked by a neighbor today · waiting for Marie").
+  "dq.asked": "Asked by a neighbor",
   "dq.relistToAnswer": "relist it to answer",
   "dq.waitingForYou": "waiting for your answer",
   "dq.waitingFor": "waiting for {name}",
@@ -41,7 +42,7 @@ export const enQuestions = {
   "dq.ai.ask": "Or tap the answer and we'll write it for you.",
   "dq.ai.yes": "Yes",
   "dq.ai.no": "No",
-  "dq.ai.fromChoice": "Written from your answer. Check it before you send.",
+  "dq.ai.fromChoice": "Written from your answer. Check it before you post.",
   // FTU-1059 (fix queue 1203, Q4-44): the asker is told when the seller answers (bell, push, email), so the toast says so.
   "dq.questionPostedTold": "Question posted. We'll let you know when the seller answers.",
 } as const;

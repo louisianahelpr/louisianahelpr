@@ -28,7 +28,7 @@ export const enReport = {
   "rep.failed": "We couldn't send your report — please try again.",
   "rep.signIn": "Log in to continue.",
   "rep.copyFailed": "Couldn't copy — long-press the number to select it.",
-  "rep.inQueue": "Your report is in the trust & safety queue. An admin reviews every report and decides what happens to the {noun} — and the other person is never told who reported them.",
+  "rep.inQueue": "We got it. Our team reads every report and decides what happens to the {noun}. We won't tell the other person it was you.",
   "rep.notice": "We'll send you a notice when we've looked into it. It quotes this case number.",
   "rep.caseLabel": "Your case number",
   "rep.copyCase": "Copy case number {n}",

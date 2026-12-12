@@ -400,7 +400,7 @@ describe("Manage a listing (board 158)", () => {
   it("Mark sold elsewhere records a sale elsewhere, never a withdraw (A2-5)", async () => {
     sheet();
     fireEvent.click(await screen.findByText("Mark sold elsewhere"));
-    expect(screen.getByText(/keep it in your selling history/)).toBeTruthy();
+    expect(screen.getByText(/keep it, photos and all, in your selling history/)).toBeTruthy();
     expect(calls).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Mark sold" }));
     await waitFor(() => expect(calls).toEqual([["sold_elsewhere", "i1"]]));
@@ -506,7 +506,7 @@ describe("Manage listing in Spanish (F260q)", () => {
       openExtras();
       expect(await screen.findByText("Cómo llega a los compradores")).toBeTruthy();
       expect(screen.getByText("Marcar vendido en otro lado")).toBeTruthy();
-      expect(screen.getByText("Las fotos se borran. No se puede volver a poner a la venta.")).toBeTruthy();
+      expect(screen.getByText("Se guarda con sus fotos en su historial. No se puede volver a poner a la venta.")).toBeTruthy();
       expect(await screen.findByText(/^Ahora \$38/)).toBeTruthy();
       expect(await screen.findByText("Baja cada tarde, nunca menos de su precio más bajo.")).toBeTruthy();
       const text = document.body.textContent ?? "";

@@ -80,7 +80,12 @@ describe("FTUD-122: take down vs pause is spelled out", () => {
   it("rows say photos are deleted; take down offers Pause instead; the toast says new photos", () => {
     expect(enListingParts["lp.m.takeDownBody"]).toMatch(/Photos deleted, can't be undone/);
     expect(enListingParts["lp.m.soldBody"]).toMatch(/can't be put back on sale/);
-    expect(enListingParts["lp.m.soldWords"]).toMatch(/photos are deleted/);
+    // Owner 12-10 (api.ts markSoldElsewhere): a sold-elsewhere listing's photos STAY (the profile's Sold grid shows them).
+    for (const k of ["lp.m.soldBody", "lp.m.soldWords"] as const) {
+      expect(enListingParts[k]).not.toMatch(/delet/i);
+      expect(esListingParts[k]).not.toMatch(/borra/i);
+    }
+    expect(enListingParts["lp.m.soldWords"]).toMatch(/photos and all/);
     expect(enListingParts["lp.m.tDeleted"]).toMatch(/new photos/);
     expect(esListingParts["lp.m.tDeleted"]).toMatch(/fotos nuevas/);
     const src = code("src/components/declutter/DeclutterManageListing.tsx");

@@ -530,7 +530,6 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </Button>
         )}
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <p className="text-ds-11 text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
         <BunchByHandChoice on={byHand} disabled={blocked} onChange={setByHand} />
         {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} left={sorting.total > sorting.done ? sortTimeLeftLine(sorting.done, sorting.total) : null} />}
         {sorting && (

@@ -30,7 +30,7 @@ export function BunchByHandChoice({ on, disabled, onChange }: { on: boolean; dis
         <Checkbox checked={on} disabled={disabled} onCheckedChange={(v) => onChange(v === true)} />
         {t("sf.fillMyself")}
       </label>
-      <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t(on ? "lp.bv.byHandPrivacy" : "lp.bv.privacy")}</p>
+      <p className="text-ds-11 text-muted-foreground" data-bunch-privacy="">{t(on ? "lp.bv.byHandPrivacy" : "lp.bv.privacy")}</p>
     </>
   );
 }

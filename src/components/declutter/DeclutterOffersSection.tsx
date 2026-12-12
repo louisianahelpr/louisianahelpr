@@ -104,7 +104,7 @@ function counterProblem(o: Pick<MyOffer, "my_side" | "current_price_cents" | "am
   return null;
 }
 
-/** An ended offer's chip: dof.st.<status> (Waiting, Accepted, Declined, Ran out of time, Taken back, went to someone else). */
+/** An ended offer's chip: dof.st.<status> (Waiting, Accepted, Declined, Expired, Taken back, went to someone else). */
 const offerStatusWords = (status: MyOffer["status"]) => tr(`dof.st.${status}` as MsgKey);
 
 /**

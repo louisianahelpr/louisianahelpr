@@ -25,6 +25,7 @@ import { ShareListingRow, shareListing } from "./DeclutterShareCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { ListRow, LIST_ROW_FLUSH, LIST_ROW_TINT } from "@/components/ui/ListRow";
+import { LowerPriceWays } from "./LowerPriceWays";
 import {
   Sheet,
   SheetContent,
@@ -254,6 +255,8 @@ export function ManageListingSheet({
                 {pct.floorAsk}
               </div></li>
               )}
+              {/* FTUD-276: one explainer for every way to lower a price, folded so the group stays short. */}
+              <LowerPriceWays />
               </ManageGroup>
               )}
               <ManageGroup title={t("lp.m.gListing")}>

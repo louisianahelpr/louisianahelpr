@@ -106,6 +106,15 @@ export function dollarsToCents(v: string): number | null {
   return Math.round(Number(t) * 100);
 }
 
+/**
+ * FTUD-257: the most you'd pay, in whole dollars. Cents are dropped quietly ("29.99" -> $29, never more than typed)
+ * instead of refusing the post; the server still takes whole dollars only.
+ */
+export function wantedMaxCents(v: string): number | null {
+  const cents = dollarsToCents(v);
+  return cents === null ? null : Math.floor(cents / 100) * 100;
+}
+
 /** Latin letters with accents (Spanish, French, Louisiana words); the server's declutter_wanted_text_problem says the same. */
 const LETTER = "A-Za-zÀ-ÖØ-öø-ÿĀ-ſ";
 const WANTED_ALLOWED_CHAR = new RegExp(`[${LETTER}0-9 .,'’&()/#+"“”-]`);
@@ -156,7 +165,7 @@ export function wantedFormProblems(f: WantedForm): WantedFormProblems {
   const what = wantedWordsProblem(f.what);
   if (what) out.what = what;
   if (!f.category) out.category = "Pick a category.";
-  const cents = dollarsToCents(f.maxPrice);
+  const cents = wantedMaxCents(f.maxPrice);
   if (cents === null || cents < 100 || cents > 100_000 || cents % 100 !== 0) out.maxPrice = "Set your highest price in whole dollars, $1 to $1,000.";
   if (!WANTED_RADIUS_CHOICES.includes(f.radius)) out.radius = "Pick how far you'd go.";
   return out;
@@ -179,7 +188,7 @@ export function parseMatches(raw: unknown): WantedMatch[] {
  * p_public DEFAULT false (20261021031757) is left alone; this app is its only caller and always sends true.
  */
 export async function createWanted(f: WantedForm, at: { lat: number; lng: number }): Promise<string> {
-  const cents = dollarsToCents(f.maxPrice);
+  const cents = wantedMaxCents(f.maxPrice);
   const id = rpcData(
     await supabase.rpc("declutter_create_wanted", {
       p_what: f.what.trim(), p_category: f.category, p_max_price_cents: cents ?? 0, p_radius_miles: f.radius, p_lat: at.lat, p_lng: at.lng, p_public: true,
@@ -311,7 +320,7 @@ export function answerAfterListing(
 export async function updateWanted(id: string, f: WantedForm): Promise<string> {
   return rpcData(
     await supabase.rpc("declutter_update_wanted", {
-      p_wanted_id: id, p_what: f.what.trim(), p_category: f.category, p_max_price_cents: dollarsToCents(f.maxPrice) ?? 0, p_radius_miles: f.radius,
+      p_wanted_id: id, p_what: f.what.trim(), p_category: f.category, p_max_price_cents: wantedMaxCents(f.maxPrice) ?? 0, p_radius_miles: f.radius,
     }),
     (e) => rpcErrorMessage("declutter_update_wanted", e),
   ) as string;

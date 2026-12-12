@@ -18,7 +18,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.dropThisEvening": "esta tarde a las {time}",
   "dp.dropTomorrow": "mañana a las {time}",
   "dp.dropDay": "el {day} a las {time}",
-  "dp.nextDrop": "Próxima rebaja posible: {price}, {when}",
+  "dp.nextDrop": "El precio puede bajar a {price} {when}.",
+  "dp.orOffer": "O haga una oferta ahora",
   "dp.dropRuleMine": "Cada tarde puede bajar un {pct}%, redondeado a un dólar entero. Nunca baja de su precio más bajo y puede parar antes.",
   "dp.dropRule": "Cada tarde puede bajar un {pct}%, redondeado a un dólar entero, hasta llegar a un precio que eligió el vendedor.",
 

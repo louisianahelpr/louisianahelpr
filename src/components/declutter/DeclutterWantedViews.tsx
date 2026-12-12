@@ -52,7 +52,7 @@ import {
   checkWantedPhotos,
   closeWanted,
   createWanted,
-  dollarsToCents,
+  wantedMaxCents,
   fetchMyWanted,
   removeWanted,
   removeWantedPhoto,
@@ -105,7 +105,7 @@ function FieldProblem({ id, text }: { id: string; text?: string }) {
 
 /** What the most you'd pay comes to for the buyer (audit 10-30 #10): the fee is 5% + 70 cents, money.ts's own sum. */
 function feeLine(maxPrice: string): string | null {
-  const typed = dollarsToCents(maxPrice);
+  const typed = wantedMaxCents(maxPrice);
   const valid = typed !== null && typed >= 100 && typed <= 100_000 && typed % 100 === 0;
   // Polish audit 11-27 #2 (owner: "One price, fee included"; delete the Wanted example): until a price is typed there is
   // no line at all (it was "For example, a $30 item costs $32.20 with our fee.", Q2578's example).

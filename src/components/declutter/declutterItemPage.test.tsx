@@ -776,7 +776,7 @@ describe("the photo-first Declutter item page", () => {
     const first = open();
     // A row from before 20261028160637 (no drop_pct) keeps 5%, now to a whole dollar: $38 -> $36, which a buyer reads
     // fee included (DEC-043): $36 + $1.80 + 70c = $38.50.
-    const banner = await screen.findByText(/Next possible drop: \$38\.50, (this evening|tomorrow) at \d{1,2}:07 PM/);
+    const banner = await screen.findByText(/Price may drop to \$38\.50 (this evening|tomorrow) at \d{1,2}:07 PM/);
     expect(banner.closest("[data-price-drop]")).not.toBeNull();
     expect(screen.queryByText(/Drops to/)).toBeNull();
     expect(screen.getByText(/can drop about 5% until it reaches a price the seller chose/)).toBeInTheDocument();
@@ -784,7 +784,7 @@ describe("the photo-first Declutter item page", () => {
     // Owner 2026-10-28: the seller's own step is what the buyer is told.
     state.drop = { sale_mode: "offers", last_price_drop_on: null, drop_pct: 20 };
     const twenty = open();
-    expect(await screen.findByText(/Next possible drop: \$32\.20, (this evening|tomorrow)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Price may drop to \$32\.20 (this evening|tomorrow)/)).toBeInTheDocument();
     expect(screen.getByText(/can drop about 20%/)).toBeInTheDocument();
     twenty.unmount();
     // Drops off: no line at all.

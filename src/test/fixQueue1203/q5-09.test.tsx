@@ -64,7 +64,7 @@ describe("Q5-09 Manage listing and the seller panel", () => {
     off.unmount();
     drop.pct = 5;
     wrap(<SellerListingPanel item={base as never} coverUrl={null} />);
-    expect(await screen.findByText("Change the price, stop the price drops, pause it or take it down.")).toBeTruthy();
+    expect(await screen.findByText("Change the price, turn off price drops, pause it or take it down.")).toBeTruthy();
   });
 
   it("DEC-073: a paused free item has no 'new price' button and its note names only the photos", () => {

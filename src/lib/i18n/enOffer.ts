@@ -23,6 +23,7 @@ export const enOffer = {
   "offer.customPlaceholder": "Custom amount, at least {min}",
   "offer.youPayIfYes": "You pay if the seller says yes",
   "offer.inclFee": "incl. fee",
+  "offer.dailyLimit": "You can make up to 3 offers a day on one item.",
   "offer.help": "The seller has 48 hours to accept, say no or answer with another price. If they accept, it's held for you for 24 hours: check out in that time or it goes back up and you get a strike (3 strikes pause Declutter for you). Not ready? Tap Remove in your cart, no strike. Nothing is charged until you pay.",
   "offer.send": "Send offer",
   "offer.close": "Cancel",

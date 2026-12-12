@@ -256,7 +256,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.hidFree": "Oculto para los vecinos. Sus fotos se guardan.",
   "lp.m.hidPaid": "Oculto para los compradores. Sus fotos y precio se guardan.",
   "lp.m.lineFree": "Páuselo o retírelo.",
-  "lp.m.linePaid": "Cambie el precio, detenga las bajadas de precio, páuselo o retírelo.",
+  "lp.m.linePaid": "Cambie el precio, apague las bajadas de precio, páuselo o retírelo.",
   "lp.m.lineDropsOff": "Cambie el precio, active las bajadas de precio cada tarde, páuselo o retírelo.",
   "lp.m.linePlain": "Cambie el precio, páuselo o retírelo.",
   "lp.m.relisting": "Volviendo a ponerlo…",

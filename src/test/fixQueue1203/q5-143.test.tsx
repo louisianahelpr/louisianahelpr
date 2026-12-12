@@ -72,7 +72,7 @@ describe("Q5-143 Declutter seller copy", () => {
       "dsl.sw.toBePaid": "Buyer paying", // FTU-1206
       "dsl.w.within": "How far you'd go", // FTU-1318
       "dsl.w.posted": "Posted. We'll tell you when a seller sends an offer or a match is listed.", // FTU-1319
-      "dt5.sale.title": "Sale on all my listings", // FTU-1785
+      "dt5.sale.title": "Sale on all your listings", // FTU-1785, FTUD-338 ("your" voice)
       "dt5.away.confirm": "Pause my listings", // FTU-1785
       "dt5.away.paused": "Your listings are paused.", // FTU-1785
       "ip.sale": "Sale: {pct}% off until {when}", // FTU-1785: the buyer's line on the item
@@ -85,7 +85,7 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(en["dsl.haul.whereMany"]).toMatch(/^The Helpr's pick of a donation center/);
     expect(en["dsl.noOffersBody"]).toMatch(/^Buyers can offer less than your price, but never under half\./); // FTU-1219
     expect(en["dsl.noOffersBody"]).toContain("Turn off Accept offers");
-    expect(en["dsl.w.most"]).toContain("(whole dollars, up to $1,000)"); // FTU-1318
+    expect(en["dsl.w.most"]).toBe("Most you'd pay (up to $1,000)"); // FTU-1318; FTUD-257: cents round quietly, so no "whole dollars"
     expect(en["dsl.photos.labelWanted"]).toBe("Photos of what you want (optional, up to {n})");
     expect(en["dsl.w.posted"].split(/\s+/).length).toBeLessThan(16); // FTU-1319: readable before the toast goes
     // FTU-1785: no "shop" for Declutter listings in the seller tools.

@@ -237,6 +237,8 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
                 <p className="text-ds-13 text-muted-foreground" data-reply-meanwhile="">
                   {t("dsl.wr.meanwhile", { has: whoHas(who), price: formatPrice(item.current_price_cents) })}
                 </p>
+                {/* FTUD-254: the server's 10-a-day answer limit (reply_rate_limited), said before Send. */}
+                <p className="text-ds-13 text-muted-foreground" data-reply-daily-limit="">{t("dsl.wr.dailyLimit")}</p>
               </div>
             )}
             {mine.isSuccess && freeLeftOut && (

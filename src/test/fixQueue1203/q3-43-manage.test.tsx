@@ -84,8 +84,8 @@ describe("Manage listing regrouped (FTU-0853 FTU-1195 FTU-1776)", () => {
   });
 
   it("FTU-1195 FTU-1776: no 'savers' or 'stopped price' jargon in the renamed lines", async () => {
-    expect(t("dt5.ao.off")).toBe("Send a lower offer to people who save it: off.");
-    expect(t("dt5.ao.on", { pct: 10 })).toBe("Send a lower offer to people who save it: 10% off.");
+    expect(t("dt5.ao.off")).toBe("Auto-offer to people who save it · Off");
+    expect(t("dt5.ao.on", { pct: 10 })).toBe("Auto-offer to people who save it · 10% off");
     expect(t("dt5.home.savers1")).toBe("1 listing was saved: send those people an offer");
     sheet();
     fireEvent.click(await screen.findByRole("button", { name: /^Selling extras/ }));

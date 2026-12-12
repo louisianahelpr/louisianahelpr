@@ -9,6 +9,7 @@
  * helpr_task_dropoff_shows_at (owner 2026-10-27, issue #3684: at once for a Helpr with a finished delivery, else 2 hours
  * before the booked pickup or after Picked up; BUY-38). No pay or fee figure is shown here (members never see fee numbers).
  */
+import { Button } from "@/components/ui/button";
 import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Navigation } from "lucide-react";
@@ -28,6 +29,8 @@ const DeliveryRouteMap = lazy(() => import("./DeliveryRouteMap"));
 
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+/** FTU-1294: a drop-off or return time on a later day names the day, so it never reads as today. */
+const dayClock = (iso: string) => (new Date(iso).toDateString() === new Date().toDateString() ? clock(iso) : `${day(iso)}, ${clock(iso)}`);
 
 const PLACE_WORDS = {
   // A2-12: the seller never chooses porch or door for a Helpr pickup, so the route says both ("seller").
@@ -74,8 +77,8 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
               ? <>{t("ddw.route.pickWindow", { day: day(s.slot_start), from: clock(s.slot_start), to: clock(s.slot_end) })}</>
               // Audit 12-1 #204: a pickup with no window (already handed over) never reads as a drop-off.
               : pickup ? <>{t("ddw.route.pickAny")}</>
-              : s.kind === "return" ? <>{t("ddv.route.returnWhen", { time: clock(s.arrive_at) })}</>
-              : <>{t("ddw.route.dropAbout", { time: clock(s.arrive_at) })}</>}
+              : s.kind === "return" ? <>{t("ddv.route.returnWhen", { time: dayClock(s.arrive_at) })}</>
+              : <>{t("ddw.route.dropAbout", { time: dayClock(s.arrive_at) })}</>}
             {/* D3-9: whole miles rounded up, the same as the delivery's own "about N miles" (declutter_road_miles). */}
             {s.leg_miles > 0 && <span className="text-muted-foreground"> · {t(s.seq === 1 ? "ddw.route.legYou" : "ddw.route.legLast", { mi: Math.ceil(s.leg_miles) })}</span>}
           </p>
@@ -130,11 +133,12 @@ export function DeliveryRoute({ userId, where }: { userId: string; where: { lat:
       </Suspense>
       {maps && (
         <div className="space-y-1">
-          <a href={maps.href} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold">
-            <Navigation className="h-4 w-4" aria-hidden />
-            {t("ddw.route.openMaps")}
-          </a>
+          <Button asChild variant="outline" size="sm" className="rounded-full font-semibold">
+            <a href={maps.href} target="_blank" rel="noopener noreferrer">
+              <Navigation className="h-4 w-4" aria-hidden />
+              {t("ddw.route.openMaps")}
+            </a>
+          </Button>
           <p className="text-ds-12 text-muted-foreground">
             {t("ddw.route.spoken")} {maps.left_out > 0
               ? t(maps.count === 1 ? "ddw.route.opensNext1" : "ddw.route.opensNextN", { n: maps.count })

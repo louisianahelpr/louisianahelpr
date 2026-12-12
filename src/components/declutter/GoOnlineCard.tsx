@@ -14,6 +14,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchOnlineStatus, isOnline, setOnline } from "@/lib/helprTasks/online";
 import { endOnlineHandoff } from "@/lib/helprTasks/onlineHandoff";
 import { currentPosition } from "@/lib/declutter/position";
+import { useNow } from "@/hooks/useNow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
@@ -48,7 +49,8 @@ function Card({ userId, where, openProfile }: CardProps & { openProfile: () => v
   const status = useQuery({ queryKey: ONLINE_QUERY_KEY(userId), queryFn: () => fetchOnlineStatus(userId), meta: { persist: false } });
   const [hours, setHours] = useState<number>(4);
   const [miles, setMiles] = useState<number | null>(null);
-  const online = isOnline(status.data);
+  const now = useNow();
+  const online = isOnline(status.data, now);
   const radius = miles ?? status.data?.radius_miles ?? 15;
   // Deep audit #39: with no shared position and no area saved in the profile, the server refused
   // (location_needed) only AFTER the press. Now the card says so first, and the press asks for the

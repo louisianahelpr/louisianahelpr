@@ -52,7 +52,7 @@ describe("Q1695: /declutter's loading frame draws the page's own phone header ro
     const view = blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterBrowseView.tsx"), "utf8"));
     expect(view).toMatch(/search: \(\s*<SectionSearchBar /);
     expect(view).not.toMatch(/chips: /);
-    expect(blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterGuestHome.tsx"), "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
+    expect(blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterGuestHome.tsx"), "utf8"))).toContain('<GuestSectionSwitch at="declutter" />');
     expect(view).toMatch(/search=\{head\.search\}[^>]*tabs=\{head\.tabs\}/);
   });
 });

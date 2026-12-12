@@ -18,6 +18,7 @@
 import { loadModule } from "@/lib/loadModule";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { readRestorableRoute } from "@/lib/lastRoute";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 // The Supabase client is loaded, not imported: this module is on the boot path, and the client
 // (supabase-js, ~30 KB gz) is on its way off it (Q2705/Q2706, plan in Builder 3's 11-04 handoff).
@@ -63,18 +64,18 @@ export async function resolveNativeLaunchRoute(
 
   try {
     const m = await supabaseClient();
-    if (!m) return "/browse";
+    if (!m) return guestHomePath();
     const { data, error } = await m.supabase.auth.getSession();
     // A failed session lookup is treated the same as no session: fall
     // through to the guest route. ProtectedRoute will re-gate properly
     // once a real navigation happens, so a transient error here just
     // means a signed-in user briefly lands on /browse instead of the
     // dashboard — acceptable, and never a blank screen.
-    if (error) return "/browse";
+    if (error) return guestHomePath();
     const session = data.session;
 
-    // Guests → /browse (dashboard-style preview of open jobs).
-    if (!session?.user) return "/browse";
+    // Guests → the guest home: Declutter unless this device picked Jobs (owner 12-12, guestHomePath).
+    if (!session?.user) return guestHomePath();
 
     // Signed-in. Before falling back to the dashboard, honour where the user
     // actually was: on iOS the WKWebView content process gets jetsammed while
@@ -93,6 +94,6 @@ export async function resolveNativeLaunchRoute(
     // still reach /admin via the in-app nav.
     return "/home";
   } catch {
-    return "/browse";
+    return guestHomePath();
   }
 }

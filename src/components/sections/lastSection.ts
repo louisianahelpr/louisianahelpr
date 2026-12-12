@@ -1,7 +1,7 @@
 import { safeStorage } from "@/lib/safeStorage";
+import { EXPLORE_LAST_KEY as LAST_KEY } from "@/lib/guestHomePath";
 import type { SectionKey } from "./sectionsConfig";
 
-const LAST_KEY = "helpr_explore_last";
 /** A signed-out visitor's key: one per device (audit 11-21, P8). */
 const GUEST = "guest";
 

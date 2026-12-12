@@ -317,13 +317,14 @@ export interface ShareSale { order_id: string; items_cents: number; item_count: 
 
 export async function fetchShareSales(orderIds: string[]): Promise<ShareSale[]> {
   if (orderIds.length === 0) return [];
-  const { data, error } = await supabase.rpc("declutter_manager_share_sales", { p_order_ids: orderIds });
-  if (error) {
+  const res = await supabase.rpc("declutter_manager_share_sales", { p_order_ids: orderIds });
+  if (res.error) {
     // Its own words when it has them; otherwise the error itself, so the screen's error words read its code (never the raw message).
-    const words = rpcErrorMessage("declutter_manager_share_sales", error);
-    throw words ? new Error(words) : error;
+    // Both go through unwrap() so the retry policy keeps the HTTP status (Q1182).
+    const words = rpcErrorMessage("declutter_manager_share_sales", res.error);
+    unwrap(words ? { ...res, error: { ...res.error, message: words } } : res);
   }
-  return data ?? [];
+  return res.data ?? [];
 }
 
 /** The sales behind a list of shares; the share rows still show without it while it loads or if it fails. */

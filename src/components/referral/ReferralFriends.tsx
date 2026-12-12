@@ -3,6 +3,7 @@
 // status (referral_my_friends, 20261211235100) and a dated history: credits earned, cashed out, and removed
 // (referral_credit_removals). Nothing shows until there is a friend or a history line.
 
+import { unwrap } from "@/lib/supabaseResult";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
@@ -46,7 +47,8 @@ async function fetchFriends(): Promise<ReferralFriendRow[]> {
   if (res.error) {
     // Before 20261211235100 is deployed the list is simply not shown (no error to the member).
     if (isMissingRpcNamed(res.error, "referral_my_friends")) return [];
-    throw res.error;
+    // Through unwrap() so the retry policy keeps the HTTP status (Q1182).
+    unwrap(res as { data: unknown; error: { message: string } | null; status?: number });
   }
   return res.data ?? [];
 }
@@ -58,7 +60,7 @@ async function fetchRemovals(userId: string): Promise<RemovalRow[]> {
   if (res.error) {
     // 42P01: the table is not deployed yet; the history shows without removals rather than failing the page.
     if (res.error.code === "42P01" || res.error.code === "PGRST205") return [];
-    throw res.error;
+    unwrap(res as { data: unknown; error: { message: string } | null; status?: number });
   }
   return res.data ?? [];
 }

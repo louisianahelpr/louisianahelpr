@@ -5,12 +5,14 @@
  *
  * Built from the migrations (the NEWEST fan_out_push_on_notification) and the Notifications screen:
  *   1. The push fan-out skips the push past the member's number for the Louisiana day, for price drops and for the
- *      saved-search title only, and never drops the bell row (it RETURNs NEW).
+ *      saved-search title only, and never drops the bell row (it RETURNs NEW). Which notices are capped is the type
+ *      map's daily_max_columns ('*' = every title of the type), never a type named in the gate.
  *   2. Both columns are CHECKed to 1, 2, 5, 10, 20 (NULL = all) and sit in the deploy-lag list.
  *   3. The screen offers All, 1, 2, 5, 10, 20 for each and writes null for All; EN and ES words.
  *
  * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql |     IF v_sent_today >= v_daily_max THEN |     IF v_sent_today > v_daily_max THEN
- * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql |   ELSIF NEW.type = 'declutter_wanted' AND NEW.title = 'New item matches your saved search' THEN |   ELSIF NEW.type = 'declutter_wanted' THEN
+ * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql | jsonb_build_object('New item matches your saved search', 'saved_search_daily_max') | jsonb_build_object('*', 'saved_search_daily_max')
+ * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql |        AND (v_daily_any_title OR n.title = NEW.title) |        AND true
  * @mutate src/components/notificationPreferences/DailyMaxChoices.tsx | e.target.value === "all" ? null : Number(e.target.value) | Number(e.target.value)
  * @mutate src/components/notificationPreferences/deployLagColumns.ts |   ...DAILY_MAX_COLUMNS,\n] as const; | ] as const;
  */
@@ -35,8 +37,9 @@ describe("#16 most alerts a day: the server", () => {
 
   it("the newest fan-out reads each cap for its own kind and skips only the push past it, for the Louisiana day", () => {
     expect(body.length).toBeGreaterThan(1000);
-    expect(body).toContain("IF NEW.type = 'declutter_price_drops' THEN v_daily_max := prefs.price_drop_daily_max;");
-    expect(body).toContain("ELSIF NEW.type = 'declutter_wanted' AND NEW.title = 'New item matches your saved search' THEN v_daily_max := prefs.saved_search_daily_max;");
+    expect(body).toContain("SELECT COALESCE(m.daily_max_columns ->> NEW.title, m.daily_max_columns ->> '*'), (m.daily_max_columns ->> NEW.title) IS NULL INTO v_daily_col, v_daily_any_title FROM public.notification_type_pref_map m WHERE m.type = NEW.type;");
+    expect(body).toContain("EXECUTE format('SELECT ($1).%I', v_daily_col) INTO v_daily_max USING prefs;");
+    expect(body).toContain("AND (v_daily_any_title OR n.title = NEW.title)");
     expect(body).toContain("AND n.created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago');");
     expect(body).toContain("IF v_sent_today >= v_daily_max THEN RETURN NEW; END IF;");
     // The cap sits after the category switches and before the push is sent.
@@ -47,6 +50,9 @@ describe("#16 most alerts a day: the server", () => {
     const sql = flat(readFileSync(resolve(MIGRATIONS, "20261212055843_notice_daily_max_for_alerts.sql"), "utf8"));
     expect(sql).toContain("CHECK (saved_search_daily_max IS NULL OR saved_search_daily_max IN (1, 2, 5, 10, 20))");
     expect(sql).toContain("CHECK (price_drop_daily_max IS NULL OR price_drop_daily_max IN (1, 2, 5, 10, 20))");
+    // The map files every price drop, and only the saved-search title of declutter_wanted, under its cap.
+    expect(sql).toContain("SET daily_max_columns = jsonb_build_object('*', 'price_drop_daily_max') WHERE type = 'declutter_price_drops';");
+    expect(sql).toContain("SET daily_max_columns = jsonb_build_object('New item matches your saved search', 'saved_search_daily_max') WHERE type = 'declutter_wanted';");
     expect([...DAILY_MAX_CHOICES]).toEqual([1, 2, 5, 10, 20]);
   });
 });

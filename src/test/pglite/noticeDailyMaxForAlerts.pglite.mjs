@@ -23,9 +23,13 @@ const MUTANTS = {
   // the cap counts one too many (sends max + 1)
   offbyone: ["    IF v_sent_today >= v_daily_max THEN", "    IF v_sent_today > v_daily_max THEN"],
   // every declutter_wanted row is capped, Wanted replies included
-  allwanted: ["  ELSIF NEW.type = 'declutter_wanted' AND NEW.title = 'New item matches your saved search' THEN", "  ELSIF NEW.type = 'declutter_wanted' THEN"],
+  allwanted: ["jsonb_build_object('New item matches your saved search', 'saved_search_daily_max')", "jsonb_build_object('*', 'saved_search_daily_max')"],
   // the price-drop cap reads the saved-search column
-  wrongcol: ["    v_daily_max := prefs.price_drop_daily_max;", "    v_daily_max := prefs.saved_search_daily_max;"],
+  wrongcol: ["jsonb_build_object('*', 'price_drop_daily_max')", "jsonb_build_object('*', 'saved_search_daily_max')"],
+  // a per-title cap counts every notice of the type (a Wanted reply would use up the saved-search cap)
+  // a bad map column aborts the notification insert
+  nocatch: ["    EXCEPTION WHEN undefined_column THEN", "    EXCEPTION WHEN division_by_zero THEN"],
+  anytitle: ["       AND (v_daily_any_title OR n.title = NEW.title)", "       AND true"],
   // yesterday's alerts count against today
   noday: ["       AND n.created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago');", "       AND true;"],
 };
@@ -96,12 +100,21 @@ check("every capped alert still lands in the bell", (await q(`SELECT count(*)::i
 // Saved searches capped at 1; a Wanted reply (same kind, other title) is never capped; price-drop cap is separate.
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.pushes;`);
 await set("price_drop_daily_max = NULL, saved_search_daily_max = 1");
-await send("declutter_wanted", SAVED, 3);
 await send("declutter_wanted", "Someone has your Wanted item", 3);
+await send("declutter_wanted", SAVED, 3);
 await send("declutter_price_drops", "Price dropped", 2);
-check("saved searches capped at 1: 1 push", (await pushCount(SAVED)) === 1, String(await pushCount(SAVED)));
+check("saved searches capped at 1: 1 push (Wanted replies earlier today do not use it up)", (await pushCount(SAVED)) === 1, String(await pushCount(SAVED)));
 check("a Wanted reply is not a saved-search alert: all 3 push", (await pushCount("Someone has your Wanted item")) === 3, String(await pushCount("Someone has your Wanted item")));
 check("the saved-search cap leaves price drops alone: 2 push", (await pushCount("Price dropped")) === 2, String(await pushCount("Price dropped")));
+
+// A map row naming a column that does not exist never stops the bell row (no cap, a warning).
+if (MODE !== "skip") {
+  await db.exec(`DELETE FROM public.notifications; DELETE FROM public.pushes;
+    UPDATE public.notification_type_pref_map SET daily_max_columns = '{"*": "no_such_column"}' WHERE type = 'declutter_price_drops';`);
+  let threw = "";
+  try { await send("declutter_price_drops", "Price dropped", 2); } catch (e) { threw = String(e); }
+  check("a bad cap column: the bell rows land and both push", !threw && (await pushCount("Price dropped")) === 2, threw || String(await pushCount("Price dropped")));
+}
 
 // Only 1, 2, 5, 10, 20 or NULL.
 let refused = false;

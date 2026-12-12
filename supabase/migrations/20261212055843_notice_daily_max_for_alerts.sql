@@ -7,6 +7,15 @@
 -- Each is CHECKed to 1, 2, 5, 10 or 20. The member writes them on the Notifications screen through the table's existing
 -- own-row policies (no new grant, no new function the client can call).
 --
+-- Which notices a cap applies to lives in the type map, not in the push gate (the gate's rule,
+-- src/test/edge/declutterPushRouting.test.ts: no notice type is named inside fan_out_push_on_notification, so a later
+-- restatement cannot drop a rule it does not know about; the same shape as title_pref_columns). notification_type_pref_map
+-- gains daily_max_columns (jsonb): notice title -> the preference column holding its cap, or '*' -> the column for
+-- every title of that type. A '*' cap counts every notice of the type that day; a per-title cap counts that title only.
+--   declutter_price_drops: '*' -> price_drop_daily_max (every price-drop alert);
+--   declutter_wanted: 'New item matches your saved search' -> saved_search_daily_max (saved-search alerts only, never a
+--   Wanted reply).
+--
 -- fan_out_push_on_notification is restated VERBATIM from its newest definition (20261209214121_q4_61_test_push_checks_
 -- the_device.sql, matching pg_get_functiondef on prod 2026-12-12) except the lines marked "CHANGED 20261212055843":
 -- past the member's cap for the day the push is skipped. The bell row is never dropped. Grants restated
@@ -30,6 +39,19 @@ BEGIN
 END
 $$;
 
+ALTER TABLE public.notification_type_pref_map ADD COLUMN IF NOT EXISTS daily_max_columns jsonb;
+
+COMMENT ON COLUMN public.notification_type_pref_map.daily_max_columns IS
+  'Title (or ''*'' for every title) -> the notification_preferences column holding the member''s most pushes a day (read by fan_out_push_on_notification).';
+
+-- Same value each run (replay-safe). Both rows exist on prod (SELECT 2026-12-12).
+UPDATE public.notification_type_pref_map
+   SET daily_max_columns = jsonb_build_object('*', 'price_drop_daily_max')
+ WHERE type = 'declutter_price_drops';
+UPDATE public.notification_type_pref_map
+   SET daily_max_columns = jsonb_build_object('New item matches your saved search', 'saved_search_daily_max')
+ WHERE type = 'declutter_wanted';
+
 CREATE OR REPLACE FUNCTION public.fan_out_push_on_notification()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -47,6 +69,8 @@ DECLARE
   v_rem_col text;
   -- CHANGED 20261212055843 (Vinted vs Declutter 12-11 #16): the member's "most a day" for this kind of alert.
   v_daily_max smallint;
+  v_daily_col text;
+  v_daily_any_title boolean;
   v_sent_today integer;
 BEGIN
   SELECT * INTO prefs FROM public.notification_preferences WHERE user_id = NEW.user_id;
@@ -110,13 +134,23 @@ BEGIN
 
   -- CHANGED 20261212055843 (Vinted vs Declutter 12-11 #16): a member may cap saved-search alerts and price-drop
   -- alerts at 1, 2, 5, 10 or 20 pushes a day (NULL = all, the default). The bell row always lands; past the cap only
-  -- the push is skipped. "A day" is the Louisiana calendar day. Saved-search alerts are the declutter_wanted rows
-  -- titled 'New item matches your saved search' (deliver_saved_search_item_alerts); every declutter_price_drops row is
-  -- a price-drop alert. Counted on idx_notifications_user_type_created; this row itself is excluded.
-  IF NEW.type = 'declutter_price_drops' THEN
-    v_daily_max := prefs.price_drop_daily_max;
-  ELSIF NEW.type = 'declutter_wanted' AND NEW.title = 'New item matches your saved search' THEN
-    v_daily_max := prefs.saved_search_daily_max;
+  -- the push is skipped. "A day" is the Louisiana calendar day. Which notices are capped, and by which column, is the
+  -- type map's daily_max_columns (title -> column, or '*' -> column for every title of the type); no type is named
+  -- here. A '*' cap counts every notice of the type; a per-title cap counts that title only. Counted on
+  -- idx_notifications_user_type_created; this row itself is excluded.
+  SELECT COALESCE(m.daily_max_columns ->> NEW.title, m.daily_max_columns ->> '*'),
+         (m.daily_max_columns ->> NEW.title) IS NULL
+    INTO v_daily_col, v_daily_any_title
+    FROM public.notification_type_pref_map m
+   WHERE m.type = NEW.type;
+  IF v_daily_col IS NOT NULL THEN
+    -- A map row naming a column that does not exist must never stop the bell row landing: no cap, and say so.
+    BEGIN
+      EXECUTE format('SELECT ($1).%I', v_daily_col) INTO v_daily_max USING prefs;
+    EXCEPTION WHEN undefined_column THEN
+      RAISE WARNING 'fan_out_push_on_notification: daily_max_columns names % for type %, not a preference column; no cap applied (notification %)', v_daily_col, NEW.type, NEW.id;
+      v_daily_max := NULL;
+    END;
   END IF;
   IF v_daily_max IS NOT NULL THEN
     SELECT count(*) INTO v_sent_today
@@ -124,7 +158,7 @@ BEGIN
      WHERE n.user_id = NEW.user_id
        AND n.type = NEW.type
        AND n.id <> NEW.id
-       AND (NEW.type = 'declutter_price_drops' OR n.title = NEW.title)
+       AND (v_daily_any_title OR n.title = NEW.title)
        AND n.created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago');
     IF v_sent_today >= v_daily_max THEN
       RETURN NEW;

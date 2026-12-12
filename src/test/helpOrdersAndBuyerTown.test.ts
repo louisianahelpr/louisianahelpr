@@ -7,7 +7,8 @@
  * @mutate src/pages/info/helpCenter/HelpRecentOrders.tsx | &report=1`; | `;
  * @mutate src/pages/info/HelpCenter.tsx |           {!searching && user && <Suspense | {false && <Suspense
  * @mutate src/components/declutter/useLinkedOrder.ts |     const reportId = sp.get("report") === "1" ? sp.get("order") : null; |     const reportId = null as string \| null;
- * @mutate supabase/migrations/20261212054844_declutter_seller_checks_and_buyer_town.sql | r.status IS DISTINCT FROM 'failed') THEN | r.status IS NULL) THEN
+ * @mutate supabase/migrations/20261212054844_declutter_seller_checks_and_buyer_town.sql | r.status IS DISTINCT FROM 'failed') | r.status IS NULL)
+ * @mutate supabase/migrations/20261212054844_declutter_seller_checks_and_buyer_town.sql | h.failed_at IS NULL) THEN | h.failed_at IS NOT NULL) THEN
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |             {t.side === "seller" && <OrderTalkBuyerTown | {t.side !== "seller" && <OrderTalkBuyerTown
  */
 import { readFileSync } from "node:fs";
@@ -59,7 +60,7 @@ describe("#17 the buyer's town at the top of the order chat", () => {
     expect(body).toMatch(/v_paid IS NULL/);
     // Lead 12-12 (review note 8): paid AND not refunded. A refund after handover leaves the order handed_over.
     expect(body).toMatch(/v_status NOT IN \('paid', 'handed_over'\)/);
-    expect(body).toMatch(/declutter_refunds r WHERE r\.order_id = p_order_id AND r\.status IS DISTINCT FROM 'failed'\) THEN\s+RETURN NULL/);
+    expect(body).toMatch(/declutter_refunds r WHERE r\.order_id = p_order_id AND r\.status IS DISTINCT FROM 'failed'\)\s+OR EXISTS \(SELECT 1 FROM public\.declutter_hand_refunds h WHERE h\.order_id = p_order_id AND h\.failed_at IS NULL\) THEN\s+RETURN NULL/);
     expect(body).toMatch(/v_town ~ '\[0-9\]'/);
     expect(body).toMatch(/declutter_names_hidden\(v_uid, v_buyer\)/);
   });

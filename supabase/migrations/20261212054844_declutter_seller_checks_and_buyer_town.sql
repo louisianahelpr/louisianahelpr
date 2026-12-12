@@ -10,7 +10,8 @@
 -- 17. declutter_order_buyer_town(p_order_id): the buyer's town for the top of a new order chat, to the order's SELLER
 --    only, on a paid order that is not refunded (lead 12-12, review note 8): status 'paid' or 'handed_over', and no
 --    declutter_refunds row for it other than a failed one (a refund after handover leaves the order handed_over, so
---    the refund row is the only sign). The town is the part of the profile's place before the first comma, and only when it holds
+--    the refund row is the only sign), and no unfailed declutter_hand_refunds row (a refund made in Stripe by hand
+--    can be recorded with no declutter_refunds row). The town is the part of the profile's place before the first comma, and only when it holds
 --    no digit (a street number or zip is never shown). Never the address, zip, parish or coordinates. Nothing when a
 --    block or ban stands between the two.
 --
@@ -76,7 +77,8 @@ BEGIN
      OR v_status IS NULL OR v_status NOT IN ('paid', 'handed_over') THEN
     RETURN NULL;
   END IF;
-  IF EXISTS (SELECT 1 FROM public.declutter_refunds r WHERE r.order_id = p_order_id AND r.status IS DISTINCT FROM 'failed') THEN
+  IF EXISTS (SELECT 1 FROM public.declutter_refunds r WHERE r.order_id = p_order_id AND r.status IS DISTINCT FROM 'failed')
+     OR EXISTS (SELECT 1 FROM public.declutter_hand_refunds h WHERE h.order_id = p_order_id AND h.failed_at IS NULL) THEN
     RETURN NULL;
   END IF;
   IF public.declutter_names_hidden(v_uid, v_buyer) THEN

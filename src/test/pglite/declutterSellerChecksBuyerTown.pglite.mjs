@@ -25,6 +25,7 @@ const ok = (cond, msg) => { if (cond) { pass++; console.log(`PASS ${msg}`); } el
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [BUYER, SELLER, STRANGER] = [1, 2, 3].map(id);
 const [ORDER, UNPAID, REFUNDED, RETURNED, HANDED, KEPT] = [50, 51, 52, 53, 54, 55].map(id);
+const [BYHAND, HELD] = [56, 57].map(id);
 
 const db = new PGlite();
 await db.exec(`
@@ -37,6 +38,7 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, ban_stat
 CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, paid_at timestamptz, status text);
 CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, status text);
+CREATE TABLE public.declutter_hand_refunds (stripe_refund_id text PRIMARY KEY, order_id uuid, refund_row_id uuid, failed_at timestamptz);
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, seller_id uuid, status text);
 INSERT INTO auth.users VALUES ('${BUYER}', 'b@x.test', '5550001111', NULL), ('${SELLER}', 's@x.test', '5550002222', now()), ('${STRANGER}', 'z@x.test', NULL, NULL);
 INSERT INTO public.profiles (user_id, full_name, email_verified, location, zip_code, id_verification_status) VALUES
@@ -48,7 +50,10 @@ INSERT INTO public.declutter_orders VALUES ('${ORDER}', '${BUYER}', '${SELLER}',
   ('${REFUNDED}', '${BUYER}', '${SELLER}', now(), 'refunded'), ('${RETURNED}', '${BUYER}', '${SELLER}', now(), 'handed_over'),
   ('${HANDED}', '${BUYER}', '${SELLER}', now(), 'handed_over'), ('${KEPT}', '${BUYER}', '${SELLER}', now(), 'handed_over');
 -- A refund after handover (a refund request) leaves the order handed_over; only the refund row says so.
-INSERT INTO public.declutter_refunds (order_id, status) VALUES ('${RETURNED}', 'succeeded'), ('${KEPT}', 'failed');
+INSERT INTO public.declutter_refunds (order_id, status) VALUES ('${RETURNED}', 'succeeded'), ('${KEPT}', 'failed'), ('${HELD}', 'held_for_review');
+INSERT INTO public.declutter_orders VALUES ('${BYHAND}', '${BUYER}', '${SELLER}', now(), 'paid'), ('${HELD}', '${BUYER}', '${SELLER}', now(), 'paid');
+-- A refund made in Stripe by hand, recorded with no declutter_refunds row; a failed hand refund does not count.
+INSERT INTO public.declutter_hand_refunds VALUES ('re_1', '${BYHAND}', NULL, NULL), ('re_2', '${KEPT}', NULL, now());
 `);
 await db.exec(HIDDEN);
 if (!skip) {
@@ -90,7 +95,9 @@ ok((await town(SELLER, UNPAID)) === null, "an unpaid order gives no town");
 ok((await town(SELLER, REFUNDED)) === null, "a refunded order gives no town, though it was paid");
 ok((await town(SELLER, RETURNED)) === null, "a handed-over order with a refund after it gives no town");
 ok((await town(SELLER, HANDED)) === "Lafayette", "a handed-over order with no refund still shows the town");
-ok((await town(SELLER, KEPT)) === "Lafayette", "a failed refund attempt does not hide the town");
+ok((await town(SELLER, KEPT)) === "Lafayette", "a failed refund attempt (and a failed hand refund) does not hide the town");
+ok((await town(SELLER, BYHAND)) === null, "a refund recorded by hand, with no refund row, gives no town (authz review note 7)");
+ok((await town(SELLER, HELD)) === null, "a refund held for review already hides the town");
 await db.exec(`UPDATE public.profiles SET location = '12 Oak St, Lafayette' WHERE user_id = '${BUYER}'`);
 ok((await town(SELLER)) === null, "a place with a street number is never shown");
 await db.exec(`UPDATE public.profiles SET location = 'Lafayette, LA', ban_status = 'banned' WHERE user_id = '${BUYER}'`);

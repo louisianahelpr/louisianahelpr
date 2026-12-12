@@ -37,13 +37,17 @@ import { FreeRequestsForGiver } from "@/components/declutter/DeclutterFreeClaim"
 import { ReopenListingButton } from "@/components/declutter/DeclutterReopenListing";
 import { StrikeReasons } from "@/components/declutter/DeclutterTabHeads";
 import { deleteRefusalView, readDeleteRefusal } from "@/lib/deleteRefusal";
-import { DECLUTTER_WHY_MESSAGES } from "../../../supabase/functions/_shared/accountPurge";
 import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 import { toast } from "sonner";
+
+// accountPurge reads Deno.env and imports Stripe from esm.sh, so it loads by path (as q4-128 does): the app
+// tsconfig never compiles a Deno file.
+const PURGE = new URL("../../../supabase/functions/_shared/accountPurge.ts", import.meta.url).pathname;
+const { DECLUTTER_WHY_MESSAGES } = (await import(/* @vite-ignore */ PURGE)) as { DECLUTTER_WHY_MESSAGES: Record<string, string> };
 
 const ROOT = resolve(__dirname, "../../..");
 const src = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));

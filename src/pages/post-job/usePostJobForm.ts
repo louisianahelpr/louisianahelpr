@@ -772,6 +772,8 @@ export function usePostJobForm() {
     // D4-7: the haul-away's items once its pre-fill loaded; Details says it is the haul-away.
     haulAwayItemIds,
     haulAwayDonation,
+    // DEC-558: a job added from a Declutter order; Details says where it came from (DeclutterOrderLine).
+    declutterOrderId,
     // Q2471 #3: "Book <Helpr> again" (rebook + offerTo + bookAgain) opens at When and where once its copy lands.
     prefillOpensWhen: prefillOpensWhen(searchParams),
     entryPanel,

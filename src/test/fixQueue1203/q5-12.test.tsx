@@ -39,7 +39,8 @@ import { useTradeOffersToAnswer } from "@/components/declutter/DeclutterTradeOff
 import { declutterTodo, offerLive } from "@/lib/declutter/tabs";
 import type { MyOffer } from "@/lib/declutter/api";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
-import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 
 const hours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
 const offer = (over: Partial<MyOffer>): MyOffer => ({
@@ -149,11 +150,11 @@ describe("Q5-12", () => {
   });
 
   it("DEC-453: the close-Wanted ask no longer says closing is what the Wanted card avoids; both languages, same {vars}", () => {
-    expect(enDeclOffers["dof.cwBody"]).toContain("safer to close it once you've paid");
-    expect(esDeclOffers["dof.cwBody"]).toContain("más seguro cerrarla cuando haya pagado");
+    expect(enOfferCards["dof.cwBody"]).toContain("safer to close it once you've paid");
+    expect(esOfferCards["dof.cwBody"]).toContain("más seguro cerrarla cuando haya pagado");
     for (const k of ["dof.cwBody", "dof.keepBundle", "dof.st.letGo.buyer", "dof.st.tookDown.seller"] as const) {
-      expect([...esDeclOffers[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()).toEqual([...enDeclOffers[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort());
+      expect([...esOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()).toEqual([...enOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort());
     }
-    expect(Object.values(enDeclOffers).join(" ")).not.toMatch(/—/);
+    expect(Object.values({ ...enDeclOffers, ...enOfferCards }).join(" ")).not.toMatch(/—/);
   });
 });

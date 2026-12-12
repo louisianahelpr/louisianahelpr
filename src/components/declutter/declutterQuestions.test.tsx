@@ -293,8 +293,9 @@ describe("board 162: public questions", () => {
     try {
       fireEvent.click(within(sheet).getByRole("button", { name: "Post this answer" }));
       const call = vi.mocked(toast).mock.calls.find((c) => c[0] === "Posting your answer in a few seconds.");
-      const opts = call?.[1] as { action: { onClick: () => void } };
-      act(() => opts.action.onClick());
+      const action = call?.[1]?.action;
+      if (!action || typeof action !== "object" || !("onClick" in action)) throw new Error("the posting toast has no Undo action");
+      act(() => action.onClick({} as React.MouseEvent<HTMLButtonElement>));
       vi.advanceTimersByTime(UNDO_POST_MS * 2);
     } finally {
       vi.useRealTimers();

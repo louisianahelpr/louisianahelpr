@@ -78,6 +78,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
   // Shown only once there is something to show: no loading or error frame
   // for a section most profiles never have (its absence is the empty state).
   if (!on || !sale.data) return null;
+  const saleData = sale.data; // a const the Share tap closes over (the closure loses the narrowing on sale.data)
   const cover = new Map<string, string>();
   for (const p of photos.data ?? []) if (!cover.has(p.item_id)) cover.set(p.item_id, p.storage_path);
   const items = all ? sale.data.items : sale.data.items.slice(0, SHOWN);
@@ -140,7 +141,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: sale.data.saleName ?? wordInLang("dms.title", "Moving sale"), text: movingSaleShareText(sale.data.saleName, sale.data.moveOutOn), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
+          onClick={() => void shareNative({ title: saleData.saleName ?? wordInLang("dms.title", "Moving sale"), text: movingSaleShareText(saleData.saleName, saleData.moveOutOn), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
           {wordInLang("dms.share", "Share sale")}

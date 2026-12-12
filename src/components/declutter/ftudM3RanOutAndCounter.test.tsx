@@ -32,8 +32,8 @@ import { CartView, OffersSection } from "./DeclutterTradeViews";
 import { RAN_OUT_SHOWN_MS, ranOutLines } from "./payWindow";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
-import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
-import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 
 const show = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
@@ -81,8 +81,8 @@ describe("FTUD-135: the counter card shows the buyer's first offer", () => {
     show(<OffersSection side="buyer" />);
     await waitFor(() => expect(document.querySelector("[data-offer-you-offered]")?.textContent).toBe("You offered $26.95"));
     expect(state.lastAsked).toEqual(["o1"]);
-    expect(esDeclOffers["dof.youOffered"]).toBe("Usted ofreció {amount}");
-    expect(enDeclOffers["dof.youOffered"]).toBe("You offered {amount}");
+    expect(esOfferCards["dof.youOffered"]).toBe("Usted ofreció {amount}");
+    expect(enOfferCards["dof.youOffered"]).toBe("You offered {amount}");
   });
 
   it("FTUD-135 says nothing on the buyer's own offer, on a seller's row, or with no earlier price", async () => {

@@ -54,7 +54,7 @@ export const enDeclSellTabs = {
   "dsl.tr.accept": "Accept",
   "dsl.tr.acceptQ": "Trade your {give} for their {get}?",
   "dsl.tr.acceptQPlain": "Accept this trade?",
-  "dsl.tr.acceptBody": "No money changes hands. You choose how you'll pick up their item in your cart within 48 hours. If they don't choose their pickup in time, the trade ends and your item goes back on sale. A handover can't be undone, so set both pickups for the same day and hand yours over when you get theirs.",
+  "dsl.tr.acceptBody": "No money changes hands. You choose how you'll pick up their item within 48 hours. If they don't choose their pickup in time, the trade ends and your item goes back on sale. A handover can't be undone, so set both pickups for the same day and hand yours over when you get theirs.",
   "dsl.tr.declineQ": "Say no to this trade?",
   "dsl.tr.declineBody": "The buyer is told. Nothing changes hands.",
   "dsl.tr.takeBack": "Take it back",

@@ -56,6 +56,9 @@ vi.mock("@/hooks/useReferralData", () => ({
   useReferralData: () => ({ data: h.referral, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 vi.mock("@/components/referral/EnterReferralCodeCard", () => ({ EnterReferralCodeCard: () => null }));
+// FTUD-194 (M12): the card now lists friends and a dated history (rpc referral_my_friends, referral_credit_removals);
+// that list has its own tests, so here it is stubbed and this file reaches no Supabase.
+vi.mock("@/components/referral/ReferralFriends", () => ({ ReferralFriends: () => null }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 
 import { SellPorchPlaces } from "@/components/declutter/SellPorchPlaces";

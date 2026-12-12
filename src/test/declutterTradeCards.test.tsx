@@ -5,7 +5,7 @@
  * Server: src/test/declutterTrades.test.ts, src/test/pglite/declutterTrades.pglite.mjs.
  *
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {open && t.my_side === "seller" && ( |       {open && (
- * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {open && t.my_side === "buyer" && ( |       {t.my_side === "buyer" && (
+ * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {open && t.my_side === "buyer" && (\n        <Button type="button" variant="outline" data-trade-withdraw="" |       {t.my_side === "buyer" && (\n        <Button type="button" variant="outline" data-trade-withdraw=""
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {t.status === "accepted" && t.my_line_status === "in_cart" && ( |       {t.status === "accepted" && (
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |   return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open" && new Date(t.respond_by).getTime() > now).length; |   return 0;
  * @mutate src/components/declutter/DeclutterMineViews.tsx | + bundleAsks + tradeAsks + freeAsks.length; | + bundleAsks + freeAsks.length;
@@ -162,8 +162,14 @@ describe("Declutter trade cards (slice 3)", () => {
 
   it("the buyer takes back an open offer and can't answer it; a closed one says what became of it", async () => {
     state.rows = [row({})];
+    const sheet = (id: string) => document.querySelector<HTMLElement>(`[data-confirm-sheet="${id}"]`)!;
     const { unmount } = show("buyer");
     fireEvent.click(await screen.findByRole("button", { name: "Take it back" }));
+    // 5de17214d1 (Q-batch offers polish, "trade and bundle Take it back ask first"): a confirm sheet, nothing sent yet.
+    await waitFor(() => expect(sheet("withdraw-trade")).not.toBeNull());
+    expect(within(sheet("withdraw-trade")).getByText("Take back your trade offer?")).toBeTruthy();
+    expect(state.sent).toEqual([]);
+    fireEvent.click(within(sheet("withdraw-trade")).getByRole("button", { name: "Take it back" }));
     await waitFor(() => expect(state.sent).toEqual([["t1", "withdraw"]]));
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
     unmount();

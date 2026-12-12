@@ -12,6 +12,7 @@ import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { ConditionMeanings } from "./ConditionMeanings";
+import { titleSaysWorn } from "@/lib/declutter/conditionLabels";
 import { ChipGroup } from "./DeclutterSellSteps";
 import PriceHint from "./DeclutterPriceHint";
 import RecentSold from "./DeclutterRecentSold";
@@ -201,6 +202,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={conditionKnown ? String(form.conditionStars) : ""} onChange={(v) => { set("conditionStars", Number(v)); setConditionKnown(true); }} />
           <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
         </Row>
+        {conditionKnown && form.conditionStars === 5 && titleSaysWorn(form.title) && <p className="text-ds-13 text-muted-foreground" data-sell-cond-clash="">{t("sell.condClash")}</p>}
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
         <SellTradesRow s={s} />
         {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.

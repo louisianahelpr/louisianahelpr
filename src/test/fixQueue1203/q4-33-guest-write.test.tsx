@@ -129,7 +129,7 @@ const signupHead = () => screen.queryByRole("heading", { name: "Create your free
 describe("Q4-33 DEC-322", () => {
   it("DEC-322: a guest with only a photo taps 'Sign up and we'll write it' and goes to sign-up, with no title, price or size asked", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(kept()?.photos.length).toBe(1));
     expect(screen.queryByRole("button", { name: "Sign up to post" })).toBeNull();
@@ -143,7 +143,7 @@ describe("Q4-33 DEC-322", () => {
 
   it("DEC-322 control: with no photo a guest is still asked for one first", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     const marked = await screen.findAllByTestId("sell-form-problem");
     expect(marked[0].getAttribute("data-problem-at")).toBe("photos");
@@ -152,7 +152,7 @@ describe("Q4-33 DEC-322", () => {
 
   it("DEC-322: a guest who typed only a title signs up; back signed in, the writer fills the price and details and keeps their title", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
@@ -174,7 +174,7 @@ describe("Q4-33 DEC-322", () => {
 
   it("DEC-322: a guest with a photo is never told to fill in the details by hand; the note says sign-up writes it", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
     expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();

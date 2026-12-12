@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/useSellBack.ts | hasInAppHistory(key) ? navigate(-1) : navigate("/declutter?tab=selling") | navigate("/declutter?tab=selling")
  * @mutate src/components/declutter/SellOneScreen.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={goBack} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
  * @mutate src/components/help/HelpEntryPanel.tsx |           {onDeclutter && ( |           {false && (
- * @mutate src/components/declutter/SellOneScreen.tsx |           {problemAt("photos")}\n          {/* "Sell it for me" | {/* "Sell it for me"
+ * @mutate src/components/declutter/SellOneScreen.tsx |           {problemAt("photos")}\n        </section> |         </section>
  * @mutate src/lib/i18n/enDeclDeliver.ts | "ddw.add.moveBody2": "Post a quick job, and a local Helpr | "ddw.add.moveBody2": "Book a local Helpr, and a local Helpr
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | <Button key={k} asChild variant="outline" | <Button key={k} asChild variant="ghost"
  * @mutate src/components/declutter/StopActions.tsx |     if (now < new Date(slotStart).getTime() - PICKUP_OPENS_MIN_BEFORE * 60_000) return null;\n    return <p | return null; if (now) return <p

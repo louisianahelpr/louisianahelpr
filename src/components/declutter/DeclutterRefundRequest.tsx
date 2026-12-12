@@ -81,12 +81,14 @@ const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
-export function DeclutterRefundPanel({ orderId, who, problemOpen = false }: {
+export function DeclutterRefundPanel({ orderId, who, problemOpen = false, tookBack = false }: {
   orderId: string;
   /** The other person by first name, or "the buyer" / "the seller". */
   who: string;
   /** DEC-235: a problem is already open on the order, so the report-other form is not offered again. */
   problemOpen?: boolean;
+  /** DEC-259: this member took back their own report on the order; the server refuses a new one (problem_taken_back). */
+  tookBack?: boolean;
 }) {
   useLanguage(); // DEC-230: redraws in the member's language
   const view = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId) });
@@ -98,7 +100,7 @@ export function DeclutterRefundPanel({ orderId, who, problemOpen = false }: {
   if (!v.handed_over) return null;
   return (
     <div className="space-y-2" data-refund-request="">
-      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemOpen={problemOpen} /> : <DeclutterRefundSeller v={v} who={who} />}
+      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemOpen={problemOpen} tookBack={tookBack} /> : <DeclutterRefundSeller v={v} who={who} />}
     </div>
   );
 }
@@ -139,7 +141,7 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   return <p className="text-ds-13" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
-function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; who: string; problemOpen: boolean }) {
+function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequestView; who: string; problemOpen: boolean; tookBack: boolean }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
   // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
@@ -188,7 +190,8 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
   // DEC-235 (fix queue 12-03 Q4-54): a refund covers three reasons only. "I felt unsafe" or anything else is reported
   // with the problem form (its safety help included) whenever the server takes a buyer's report (can_report), not only
   // after the seller says no. Not while a problem is already open (the card passes problemOpen).
-  const reportOther = v.can_report && !problemOpen ? <ReportOther orderId={v.order_id} /> : null;
+  const canReport = v.can_report && !tookBack;
+  const reportOther = canReport && !problemOpen ? <ReportOther orderId={v.order_id} /> : null;
   if (!r) {
     if (!v.can_ask) return reportOther;
     if (!open) {
@@ -310,11 +313,11 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
       return (
         <div className="space-y-2">
           <p className="text-ds-13">
-            {t("drf.saidNo", { who: cap(who) })}{v.can_report && r.report_until ? ` ${t("drf.reportBy", { when: at(r.report_until) })}` : ""}
+            {t("drf.saidNo", { who: cap(who) })}{canReport && r.report_until ? ` ${t("drf.reportBy", { when: at(r.report_until) })}` : ""}
           </p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
           {/* DEC-250: one tap asks us to decide, with the request's own reason, words and photos. */}
-          {v.can_report && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />}
+          {canReport && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />}
         </div>
       );
     case "to_admin":

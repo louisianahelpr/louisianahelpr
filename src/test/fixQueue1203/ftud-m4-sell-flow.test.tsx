@@ -107,7 +107,8 @@ describe("FTUD-90: More ways to sell for guests, naming moving", () => {
     const one = code("src/components/declutter/SellOneScreen.tsx");
     expect(one).not.toMatch(/!s\.keptWork\.restored && !s\.isGuest && \(/);
     expect(one).toMatch(/data-sell-more-ways=""/);
-    expect(enT["sf.moreWays"]).toBe("Moving out, several things, or free? More ways to sell");
+    expect(enT["sf.moreWays"]).toBe("More ways to sell");
+    expect(enT["sf.moreWaysSub"]).toBe("Several things, moving out, or giving it away");
     expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toMatch(/\(movingOut \|\| !user\) && <Link data-sell-choice="move"/);
   });
 });

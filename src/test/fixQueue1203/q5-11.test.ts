@@ -46,7 +46,7 @@ describe("Q5-11", () => {
     expect(bundle).toContain("onClick={() => setAskingBack(true)}");
     expect(bundle).toContain('testId="bundle-take-back-confirm"');
     for (const [en, es] of [[enDeclSell, esDeclSell], [enDeclOffers, esDeclOffers]] as const) {
-      const keys = Object.keys(en).filter((k) => /takeBackQ|takeBackBody|\.keepIt$/.test(k));
+      const keys = Object.keys(en).filter((k) => /(?:takeBackQ|takeBackBody|\.keepIt$)/.test(k));
       expect(keys.length).toBeGreaterThanOrEqual(3);
       for (const k of keys) expect((es as Record<string, string>)[k]).toBeTruthy();
     }

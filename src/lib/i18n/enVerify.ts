@@ -13,6 +13,7 @@ export const enVerify = {
   "verify.whileWait": "While you wait",
   "verify.browseJobs": "Browse jobs near you",
   "verify.startPost": "Post a job", // audit 11-30 Low #63: the site's words (was "Start a job post")
+  "verify.backToItem": "Back to the item",
   "verify.browseDeclutter": "Browse Declutter",
   // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post or listing is kept only in this browser.
   "verify.keptPostHere": "Your job post is saved in this browser. After you tap the link, come back to this page and we’ll open it for you.",

@@ -72,6 +72,9 @@ const SignupPending = () => {
   const keptHere = peekSignupResume();
   // FTU-0166: the job this sign-up started from (the same reads the resend's confirm link uses).
   const pendingJob = peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search);
+  // FTUD-5 (12-11): the Declutter item this sign-up started from (Buy now / Make offer / Ask). Its page opens for a
+  // guest, so "Back to the item" leads the while-you-wait row instead of job links, and "Start a post" steps aside.
+  const pendingItem = peekSignupRedirectItem() ?? confirmLinkItem(location.search);
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))
@@ -508,9 +511,10 @@ const SignupPending = () => {
           <p className="text-ds-13 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>{tv("verify.whileWait")}</p>
           {/* V-073 (audit 12-3): small buttons in one row, so they don't outweigh the real step (open your email). */}
           <div className="flex flex-wrap justify-center gap-2" data-pending-while-row="">
+            {pendingItem && <Button asChild variant="primary" size="sm" data-pending-back-to-item=""><Link to={`/declutter/item/${pendingItem}`}>{tv("verify.backToItem")}</Link></Button>}
             <Button asChild variant="outline" size="sm"><Link to="/browse">{tv("verify.browseJobs")}</Link></Button>
-            {/* FTU-1694: a guest whose post is kept here is not offered a fresh one. */}
-            {!keptHere && <Button asChild variant="outline" size="sm"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>}
+            {/* FTU-1694: a guest whose post is kept here is not offered a fresh one. FTUD-5: nor one who came to buy. */}
+            {!keptHere && !pendingItem && <Button asChild variant="outline" size="sm"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>}
             <Button asChild variant="outline" size="sm"><Link to="/declutter">{tv("verify.browseDeclutter")}</Link></Button>
           </div>
         </nav>

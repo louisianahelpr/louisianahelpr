@@ -27,6 +27,23 @@ export const REVIEW_TAGS = {
 
 const LABEL: Record<string, string> = Object.fromEntries([...REVIEW_TAGS.buyer, ...REVIEW_TAGS.seller]);
 
+/**
+ * DEC-512 / FTU-0439 / FTU-0823: the chips that fit how the item changed hands. The server list stays as it is
+ * (a saved review keeps any tag it has); only what the sheet offers changes.
+ * "Easy pickup" and "Showed up on time" need a pickup or meetup (not a delivery or a shipment); "Fair price" needs a price;
+ * "Paid fast" is never offered (checkout takes payment before the seller sees the sale).
+ */
+const NOT_A_PICKUP: ReadonlySet<string> = new Set(["ship", "delivery", "seller_delivery"]);
+export function reviewTagChoices(side: "buyer" | "seller", opts: { free: boolean; handover: string | null }): (readonly [string, string])[] {
+  const away = !!opts.handover && NOT_A_PICKUP.has(opts.handover);
+  return REVIEW_TAGS[side].filter(([tag]) => {
+    if (tag === "paid_fast") return false;
+    if (tag === "fair_price") return !opts.free;
+    if (tag === "easy_pickup" || tag === "on_time") return !away;
+    return true;
+  });
+}
+
 /** The words for a tag a reviewer on `side` chose; unknown tags have none (never shown raw). */
 export function reviewTagLabel(tag: string): string | null {
   return LABEL[tag] ? t(`dcr.tag.${tag}` as MsgKey) : null;

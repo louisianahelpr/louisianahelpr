@@ -29,6 +29,7 @@ export function DeclutterOfferRules({
   priceCents,
   acceptsOffers,
   floorCents,
+  floorReady = true,
   rowClassName,
 }: {
   itemId: string;
@@ -36,6 +37,8 @@ export function DeclutterOfferRules({
   /** declutter_items.accepts_offers; undefined (before the column is live) reads as on, the column's default. */
   acceptsOffers: boolean | undefined;
   floorCents: number | null;
+  /** DEC-380: false until the manage state has landed, so "Not set" never flashes before the real floor. */
+  floorReady?: boolean;
   rowClassName: string;
 }) {
   const qc = useQueryClient();
@@ -85,7 +88,7 @@ export function DeclutterOfferRules({
       {/* Area 06 M9 (11-18): a set lowest price shows once, on Change price ("Now $40 · lowest $30"); this row is only
           the way to set a first one. */}
       {/* DEC-078: also when the lowest price is not below the price (drops off saves lowest = price), so it can be set. */}
-      {on && !floorUsable && (
+      {on && floorReady && !floorUsable && (
         <li className={`${rowClassName} flex-wrap`} data-offer-floor="">
           <span className="flex-1 min-w-0">
             <span className="block text-ds-15 font-semibold">{t("lp.or.floor")}</span>

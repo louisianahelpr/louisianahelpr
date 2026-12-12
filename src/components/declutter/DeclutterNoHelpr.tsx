@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { uploadTaskPhoto } from "@/lib/helprTasks/api";
 import { Link } from "react-router-dom";
+import { useNow } from "@/hooks/useNow";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchSetupHelpr, setupKindsFor } from "@/lib/declutter/setupHelpr";
@@ -83,6 +84,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
   useLanguage();
   const report = useQuery({ queryKey: ["helpr-tasks", "no-show", taskId], queryFn: () => fetchHelprNoShowReport(taskId) });
   const [asking, setAsking] = useState(false);
+  const now = useNow();
   const send = useMutation({
     mutationFn: () => reportHelprNoShow(orderId),
     onSettled: () => setAsking(false),
@@ -102,7 +104,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
       </p>
     );
   }
-  if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
+  if (now < new Date(slotStart).getTime() + 15 * 60_000) return null;
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={send.isPending} onClick={() => setAsking(true)}>
@@ -162,6 +164,8 @@ export function HelprNoShowAnswer({ taskId, sourceKind, userId }: { taskId: stri
       <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
         {t("ddw.nh.wasThere")}
       </Button>
+      {/* FTU-1003: a Helpr who really missed it has an answer too. */}
+      <p className="text-ds-13 text-muted-foreground" data-helpr-missed-it="">{t("ddw.nh.missedIt")}</p>
     </div>
   );
 }

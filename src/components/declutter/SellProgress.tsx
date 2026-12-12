@@ -24,7 +24,6 @@ export type PostStepKey = "sf.ps.adding" | "sf.ps.uploading" | "sf.ps.retrying" 
 /** The progress row's step from the posting step's KEY (F260q: never its words, which may be Spanish). */
 export function postStepOf(key: PostStepKey | null): ProgressStep {
   if (!key || key === "sf.ps.adding" || key === "sf.ps.uploading" || key === "sf.ps.retrying") return "photos";
-  if (key === "sf.ps.puttingUp") return "live";
   return "checking";
 }
 

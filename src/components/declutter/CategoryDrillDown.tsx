@@ -39,6 +39,8 @@ interface Props {
   onChange: (category: string) => void;
   /** Polish audit 11-27 #121: the label stays the group's name but is not drawn (Sell's row heading already says it). */
   labelHidden?: boolean;
+  /** FTU-0860: "suggest one below" only where a Suggest a category link is shown under the picker (and the switch is on). */
+  suggestBelow?: boolean;
 }
 
 /** Lower-case, no accents or punctuation, so "toys & games" finds "Toys and games" and "jardin" finds "jardín". */
@@ -46,7 +48,7 @@ function words(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-export function CategoryDrillDown({ label, groups, value, onChange, labelHidden = false }: Props) {
+export function CategoryDrillDown({ label, groups, value, onChange, labelHidden = false, suggestBelow = true }: Props) {
   const searchId = useId();
   const lang = useLanguage();
   const [query, setQuery] = useState("");
@@ -119,7 +121,7 @@ export function CategoryDrillDown({ label, groups, value, onChange, labelHidden 
             <ul aria-label={t("sf.catMatches")}>{matches.map((m) => leaf(m.key, m.heading))}</ul>
           ) : (
             <p className="px-3 py-3 text-ds-14 text-muted-foreground" role="status">
-              {t("sf.catNoMatch", { q: query.trim() })}
+              {t(suggestBelow ? "sf.catNoMatch" : "sf.catNoMatchPlain", { q: query.trim() })}
             </p>
           )
         ) : openGroup ? (

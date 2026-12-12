@@ -66,6 +66,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const [need, setNeed] = useState(false);
   // DEC-530: "Not this one" asks first; the listing and its photos are removed and the Helpr is told.
   const [asking, setAsking] = useState<ListedForMe | null>(null);
+  // DEC-554: "Remove all" asks once, then removes each one (a Helpr can send up to 100).
+  const [askingAll, setAskingAll] = useState(false);
   const listed = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
   const rows = listed.data ?? [];
   const times = useApprovePickupTimes(userId);
@@ -83,7 +85,9 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       const up = out.filter((r) => r.status);
       for (const r of up) void requestAiCheckWithRetry(r.item_id);
       const stuck = out.filter((r) => r.error);
-      if (up.length) toast(up.length === 1 ? t("lfs.ap.approvedOne") : t("lfs.ap.approvedN", { n: up.length }));
+      // DEC-561: an item the photo check holds is not "on sale now" yet.
+      const heldForCheck = up.length === 1 && up[0].status === "pending_review";
+      if (up.length) toast(heldForCheck ? t("lfs.ap.approvedCheck") : up.length === 1 ? t("lfs.ap.approvedOne") : t("lfs.ap.approvedN", { n: up.length }));
       setWhy(Object.fromEntries(stuck.map((r) => [r.item_id, waitingWhy(r)])));
       if (stuck.length) toast(stuck.length === 1 ? waitingWhy(stuck[0]) : t("lfs.ap.someWaiting", { n: stuck.length }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -108,11 +112,18 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
     onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.removeFailed")),
   });
 
+  const declineAll = useMutation({
+    mutationFn: async (ids: string[]) => { for (const id of ids) await declineListedForMe(id); },
+    onSuccess: () => toast(t("lfs.ap.removedAll")),
+    onSettled: () => { setAskingAll(false); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
+    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.removeFailed")),
+  });
+
   // DEC-537: a failed read used to hide the card, though the seller was just told listings wait for her OK.
   if (listed.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void listed.refetch()} />;
   if (rows.length === 0) return null;
   const who = rows[0].helpr_first_name || t("lfs.ap.yourHelpr");
-  const busy = approve.isPending || decline.isPending || edit.isPending || tax.checking;
+  const busy = approve.isPending || decline.isPending || declineAll.isPending || edit.isPending || tax.checking;
   const canApprove = times.ready && !times.problem;
   const tryApprove = async (ids: string[]) => {
     if (!(await tax.confirm())) {
@@ -176,6 +187,15 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
           {t("lfs.ap.approveAll", { n: rows.length })}
         </Button>
       )}
+      {rows.length > 1 && (
+        <Button variant="ghost" className="mt-1 w-full rounded-full" disabled={busy} onClick={() => setAskingAll(true)} data-listed-decline-all="">
+          {t("lfs.ap.declineAll", { n: rows.length })}
+        </Button>
+      )}
+      <ConfirmSheet open={askingAll} title={t("lfs.ap.declineAllQ", { n: rows.length })} confirmLabel={t("lfs.ap.declineAllConfirm", { n: rows.length })} pending={declineAll.isPending} destructive plain
+        testId="listed-decline-all" onConfirm={() => declineAll.mutate(rows.map((r) => r.item_id))} onClose={() => setAskingAll(false)}>
+        {t("lfs.ap.declineAllBody", { who })}
+      </ConfirmSheet>
       <ConfirmSheet open={!!asking} title={t("lfs.ap.removeQ", { title: asking?.title ?? "" })} confirmLabel={t("lfs.ap.removeConfirm")} pending={decline.isPending} destructive plain
         testId="listed-decline" onConfirm={() => asking && decline.mutate(asking.item_id)} onClose={() => setAsking(null)}>
         {t("lfs.ap.removeBody", { who: asking?.helpr_first_name || who })}

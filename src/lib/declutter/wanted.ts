@@ -13,6 +13,7 @@ import { DECLUTTER_PHOTO_BUCKET, invokeAiBody, rpcData } from "@/lib/declutter/a
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { report } from "@/lib/errorLogger";
+import { t } from "@/lib/i18n/language";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 
 /** The distances a wanted post can reach (W5; the Browse choices without "any"). */
@@ -110,6 +111,23 @@ const LETTER = "A-Za-zÀ-ÖØ-öø-ÿĀ-ſ";
 const WANTED_ALLOWED_CHAR = new RegExp(`[${LETTER}0-9 .,'’&()/#+"“”-]`);
 const WANTED_LINK = new RegExp(`[${LETTER}]\\.[${LETTER}]`);
 
+/** Postgres 'english' stop words, measured with plainto_tsquery in PGlite (the server drops them), so a post made only of these has no searchable word. */
+const WANTED_STOP_WORDS = new Set([
+  "i", "me", "my", "myself", "we", "our", "ours", "ourselves", "you", "your",
+  "yours", "yourself", "yourselves", "he", "him", "his", "himself", "she", "her", "hers",
+  "herself", "it", "its", "itself", "they", "them", "their", "theirs", "themselves", "what",
+  "which", "who", "whom", "this", "that", "these", "those", "am", "is", "are",
+  "was", "were", "be", "been", "being", "have", "has", "had", "having", "do",
+  "does", "did", "doing", "a", "an", "the", "and", "but", "if", "or",
+  "because", "as", "until", "while", "of", "at", "by", "for", "with", "about",
+  "against", "between", "into", "through", "during", "before", "after", "above", "below", "to",
+  "from", "up", "down", "in", "out", "on", "off", "over", "under", "again",
+  "further", "then", "once", "here", "there", "when", "where", "why", "how", "all",
+  "any", "both", "each", "few", "more", "most", "other", "some", "such", "no",
+  "nor", "not", "only", "own", "same", "so", "than", "too", "very", "s",
+  "t", "can", "will", "just", "don", "should", "now",
+]);
+
 function wantedWordsProblem(raw: string): string | null {
   const what = raw.trim().replace(/\s+/g, " ");
   if (what.length < 3 || what.length > 60) return "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".";
@@ -119,6 +137,10 @@ function wantedWordsProblem(raw: string): string | null {
   if (WANTED_LINK.test(what)) return "Leave out web addresses, or put a space after the dot.";
   if (what.replace(/[^0-9]/g, "").length >= 7 || /(\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[^a-z0-9]*){4,}/i.test(what)) {
     return "Leave out phone numbers.";
+  }
+  // DEC-436: the server refuses a post with no searchable word ("the one", "and the"); said here, under the field.
+  if (!what.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).some((w) => w.length > 0 && !WANTED_STOP_WORDS.has(w))) {
+    return t("dsl.w.nameTheItem");
   }
   return null;
 }

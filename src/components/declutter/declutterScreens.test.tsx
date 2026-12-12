@@ -259,7 +259,7 @@ async function toStep5() {
   await screen.findByText(/^\d+ of 12/);
   for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
   fireEvent.click(await screen.findByRole("button", { name: "Save and continue" }));
-  await screen.findByRole("heading", { name: "Ready to list?" });
+  await screen.findByRole("heading", { name: "Ready to post?" });
 }
 
 // The tabs and the agreed-sales view are lazy since train 13 (B74/B77): load their code once up front, so a cold CI
@@ -578,7 +578,7 @@ describe("Declutter controls are the shared ones", () => {
     state.photos = [1, 2, 3].map((n) => ({ id: `p${n}`, item_id: "i1", storage_path: `u1/declutter/i1/${n}.jpg`, position: n }));
     const sell = at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
     await toStep5();
-    await screen.findByRole("button", { name: "List it" });
+    await screen.findByRole("button", { name: "Post it" });
     check();
     sell.unmount();
     // A buyer's Ask, and the seller's Answer.
@@ -611,7 +611,7 @@ describe("Declutter controls are the shared ones", () => {
     expect(screen.queryByRole("checkbox", { name: "Helpr delivery" })).toBeNull();
     expect(screen.queryByText(/Pickup at your door/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
-    await screen.findByRole("heading", { name: "Ready to list?" });
+    await screen.findByRole("heading", { name: "Ready to post?" });
     // Owner 2026-10-28 "make these checks 1": exactly one box.
     const boxes = screen.getAllByRole("checkbox");
     expect(boxes.length).toBe(1);
@@ -623,11 +623,11 @@ describe("Declutter controls are the shared ones", () => {
       expect(name).toMatch(fact);
     }
     // Untick: List it refuses and lists nothing; one tick lists, attesting all four.
-    fireEvent.click(screen.getByRole("button", { name: "List it" }));
-    await screen.findByRole("heading", { name: "Ready to list?" });
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
+    await screen.findByRole("heading", { name: "Ready to post?" });
     expect(api.attestItem).not.toHaveBeenCalled();
     fireEvent.click(boxes[0]);
-    fireEvent.click(screen.getByRole("button", { name: "List it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(api.attestItem).toHaveBeenCalledWith("i1"));
     await waitFor(() => expect(api.publishItem).toHaveBeenCalledWith("i1"));
   });
@@ -653,7 +653,7 @@ describe("Declutter controls are the shared ones", () => {
   // how long it stays up (enListingParts).
   // @mutate src/components/declutter/DeclutterSellView.tsx | text-muted-foreground">{tr("sf.ds.stepOf", { step: shownStep, total: totalSteps })}</span> | text-muted-foreground">{shownStep} of {totalSteps}</span>
   // @mutate src/components/declutter/DeclutterSellView.tsx | : tr("sf.ds.saveContinue")) : tr("sf.ds.continue")} | : tr("sf.ds.saveContinue")) : "Continue"}
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} /> | <StepHead title="Ready to list?" sub={tr("sf.ds.readySub")} />
+  // @mutate src/components/declutter/DeclutterSellView.tsx | <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} /> | <StepHead title="Ready to post?" sub={tr("sf.ds.readySub")} />
   // @mutate src/components/declutter/DeclutterSellView.tsx | <ReviewRow title={tr("sf.ds.photos")} | <ReviewRow title="Photos"
   // @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.ds.giveFree")}\n |       Give it away free\n
   // @mutate src/components/declutter/SellFormParts.tsx | text-foreground">{t("sf.wy.timesHead")}</h3> | text-foreground">Your usual pickup times</h3>
@@ -681,11 +681,11 @@ describe("Declutter controls are the shared ones", () => {
       expect(screen.getByRole("heading", { name: "Sus horas habituales de recogida" })).toBeInTheDocument();
       expect(document.querySelector("[data-sell-address-note]")!.textContent).toMatch(/^Privada\./);
       fireEvent.click(await screen.findByRole("button", { name: "Guardar y continuar" }));
-      await screen.findByRole("heading", { name: "¿Listo para anunciar?" });
+      await screen.findByRole("heading", { name: "¿Listo para publicar?" });
       expect(document.querySelector('[data-review-row="Fotos"]')!.textContent).toMatch(/1 foto · la primera es la portada/);
       expect(document.querySelector('[data-review-row="Cuánto tiempo sigue anunciado"]')!.textContent).toMatch(/30 días\. Si no se ha vendido/);
-      expect(screen.getByRole("button", { name: "Anunciarlo" })).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/Ready to list|of 5|Save and continue|the first is the cover/);
+      expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/Ready to post|of 5|Save and continue|the first is the cover/);
     } finally {
       __resetLangForTests();
     }

@@ -22,6 +22,7 @@ import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { useStatusFilter, type StatusBoxDef } from "@/components/sections/StatusBoxes";
 import { isListingsRow, myItemsQuery, PAST_LISTING } from "./myItemsQuery";
+import { isHauledAway, useHauledIds } from "./hauledAway";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { OffersSection } from "./DeclutterOffersSection";
 import { PaidOrders } from "./DeclutterTabParts";
@@ -99,10 +100,11 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   const mine = useQuery(myItemsQuery(userId));
   // NIGHT-SELL-Sellinglist-2: the rows Your listings shows (everything but history), so "Listed · n" opens n rows.
   // Deep audit 11-22 #49: a sold item is its sale card, so it is not counted here as well (isListingsRow).
-  const listed = (mine.data ?? []).filter((i) => isListingsRow(i)).length;
+  const hauledIds = useHauledIds(userId); // DEC-556: a hauled-away item is history, not a listing
+  const listed = (mine.data ?? []).filter((i) => isListingsRow(i) && !isHauledAway(i, hauledIds)).length;
   // Owner 2026-10-28 (shots 48-49): a taken-down listing keeps its history here, with Relist; A2-5: so does one
   // marked sold elsewhere (no Relist: it was sold).
-  const takenDown = (mine.data ?? []).filter((i) => PAST_LISTING.has(i.status)); // Q4-65 FTU-1189: rejected/removed too
+  const takenDown = (mine.data ?? []).filter((i) => PAST_LISTING.has(i.status)).concat((mine.data ?? []).filter((i) => isHauledAway(i, hauledIds))); // Q4-65 FTU-1189: rejected/removed too
   // A2-20: and every sale that ended without a handover (no-show, ran out, called off) from the last 30 days.
   const ended = useEndedSales();
   const history = takenDown.length + ended.length;

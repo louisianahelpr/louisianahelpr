@@ -15,6 +15,10 @@ export const enSuggest = {
   "sug.send": "Send suggestion",
   // Fix queue 1203 Q4-56 (FTU-1233).
   "sug.thanks": "Thanks, we'll look at your suggestion. Pick \"Something else\" for now.",
+  // Fix queue 1203 Q5-25 (DEC-323): Declutter's catch-all is "Other".
+  "sug.bodyDeclutter": "Tell us what's missing and we'll look at adding it for everyone. You can pick Other and post right now.",
+  "sug.placeholderDeclutter": "e.g. Fishing gear",
+  "sug.thanksDeclutter": "Thanks, we'll look at your suggestion. Pick Other for now.",
 } as const;
 
 addEnglish(enSuggest);

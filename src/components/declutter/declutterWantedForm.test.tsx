@@ -163,10 +163,10 @@ describe("the Wanted hub", () => {
     expect(within(card as HTMLElement).getByText("2 offers from sellers:")).toBeInTheDocument();
     const first = card.querySelector('[data-wanted-reply="o1"]')!;
     // DEC-415 (owner 12-09, one price): a $25 offer reads at the buyer's one fee-included price, $26.95.
-    expect(first.textContent).toBe("Red bike · Sam G. · $26.95 · Waiting for you");
+    expect(first.textContent).toBe("Red bikeSam G. · $26.95 · Waiting for you");
     expect(within(first as HTMLElement).getByRole("link", { name: "Red bike" })).toHaveAttribute("href", "/declutter/item/i1");
     expect(card.querySelector('[data-wanted-reply="o2"]')!.textContent).toContain("Declined");
-    expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
   });
 
   it("your post shows its photos with Remove, and Add a photo while it has fewer than 3", async () => {
@@ -310,12 +310,12 @@ describe("the Wanted hub", () => {
   // "Close this post" though the real step is checking out (closing then left it unpaid); the post's end date was nowhere.
   it("A3-77: a reply says answer by when, an accepted one says check out by when, and the post says open until", async () => {
     const due = "2026-11-03T20:00:00Z";
-    const words = new Date(due).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const words = "Tue 2 PM"; // Q5-33 FTU-0728: Central time, no ":00", whatever zone the device is in
     const in20 = new Date(Date.now() + 20.5 * 86_400_000).toISOString();
     mine.rows = [{ ...POST, expires_at: in20, replies: [{ ...POST.replies[0], respond_by: due }] }];
     open();
     const card = (await screen.findByText("Red bike")).closest("li[data-wanted-post]") as HTMLElement;
-    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $26.95 · Answer by ${words}`);
+    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bikeSam G. · $26.95 · Answer by ${words}`);
     expect(within(card).getByText(`Next: answer Sam G.'s $26.95 offer · by ${words}`)).toBeInTheDocument();
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
@@ -326,7 +326,7 @@ describe("the Wanted hub", () => {
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: due, paid: false }] }];
     open();
     expect(await screen.findByText(`Next: check out by ${words}: choose pickup or delivery and pay`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(screen.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
     expect(screen.queryByText(/Close this post/)).toBeNull();
     cleanup();
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: null, paid: true }] }];
@@ -375,8 +375,10 @@ describe("the Wanted hub", () => {
   it("a post with no replies says so", async () => {
     mine.rows = [{ ...POST, replies: [] }];
     open();
-    expect(await screen.findByText("No offers from sellers yet.")).toBeInTheDocument();
-    expect(screen.getByText("Nothing for sale matches at or under your price right now.")).toBeInTheDocument();
+    // Q5-33 FTU-1315: the step line says it once; no two more grey "nothing yet" lines under it.
+    expect(await screen.findByText(/Waiting on sellers near you/)).toBeInTheDocument();
+    expect(screen.queryByText("No offers from sellers yet.")).toBeNull();
+    expect(screen.queryByText("Nothing for sale matches at or under your price right now.")).toBeNull();
   });
 
   it("A3-62: with a seller's reply and no other match, it says \"No other listings match yet.\", never \"Nothing for sale matches\"", async () => {

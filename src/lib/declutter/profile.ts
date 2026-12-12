@@ -19,6 +19,8 @@ export interface ProfileReview {
   comment: string | null;
   created_at: string;
   tags: string[] | null;
+  /** DEC-509: the viewer wrote this review (declutter_visible_reviews, 20261212010000). */
+  mine?: boolean;
 }
 
 /** The Declutter reviews about this member that the viewer may see now, newest first. */

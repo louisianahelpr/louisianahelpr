@@ -70,6 +70,7 @@ import {
   fetchMyVehicle,
   fetchOpenCount,
   fetchOpenTasks,
+  fetchRouteSuggestions,
   fetchTaskView,
   releaseTask,
   type MyTask,
@@ -492,6 +493,9 @@ function DeliverViewBody() {
   const counts = useQuery({ queryKey: ["helpr-tasks", "open-count"], queryFn: fetchOpenCount, enabled: !!userId });
   // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (a failed read only hides the line).
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
+  // FTU-1296: the two reasons the server refuses a new delivery, said once above the list (Accept goes off on the cards).
+  // Shares the "my route" suggestions read with RouteSuggestions; a failed read only hides the release notice.
+  const capRead = useQuery({ queryKey: ["helpr-tasks", "suggest", null], queryFn: () => fetchRouteSuggestions(null), enabled: !!userId && !!vehicle.data?.has_car, meta: { persist: false } });
   const locate = useMutation({
     mutationFn: currentPosition,
     onSuccess: (p) => setWhere(p),
@@ -505,6 +509,9 @@ function DeliverViewBody() {
   const intro = <DeliverExplainer />;
   // Q2351: who may deliver is a designed answer (helpr_task_assert_helpr), never an error screen.
   const notYet = deliverNotYet(open.error) ?? deliverNotYet(mine.error);
+  const notPickedUp = myList.filter((t) => t.status === "accepted").length;
+  const takeBlock: "too_many_taken" | "too_many_releases" | null =
+    notPickedUp >= 2 || capRead.data?.reason === "too_many_taken" ? "too_many_taken" : capRead.data?.reason === "too_many_releases" ? "too_many_releases" : null;
   const inHand = myList.some((t) => t.status === "accepted" || t.status === "picked_up" || t.status === "delivered");
   // DEC-198: a Helpr who may not take new deliveries (3 Declutter strikes, say) still finishes the ones in hand: the
   // notice then stands only in place of "Deliveries you can take" (the server still takes every step on those).
@@ -578,7 +585,10 @@ function DeliverViewBody() {
         ) : openList.length === 0 ? (
           <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{busyRows.length > 0 ? tr(vehicle.data?.has_truck ? "ddw.q518.noneBusyFar" : "ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>}</DeclutterEmptyCard>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
+          <>
+            {takeBlock && <p className="text-sm font-semibold" role="status" data-take-blocked={takeBlock}>{takeBlock === "too_many_taken" ? tr("ddw.q519.tooManyTaken") : tr("ddw.sug.tooManyReleases")}</p>}
+            <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} blocked={takeBlock !== null} />)}</ul>
+          </>
         )}
       </section>
       {!inHand && showMine && yourDeliveries}

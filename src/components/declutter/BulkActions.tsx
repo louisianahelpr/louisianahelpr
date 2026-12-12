@@ -117,6 +117,8 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
   const chosen = items.filter((i) => picked.has(i.id) && bulkPickable(i));
   const live = chosen.filter((i) => i.status === "live").map((i) => i.id);
   const paused = chosen.filter((i) => i.status === "paused").map((i) => i.id);
+  // DEC-374: a free listing has no price to cut, so with only free ones ticked the button would only ever refuse.
+  const allFree = chosen.length > 0 && chosen.every((i) => i.current_price_cents <= 0);
   const finish = (done: number, total: number, failedIds: string[] = [], firstError: unknown = null) => {
     const failed = failedIds.length;
     toast(failed > 0 ? `${t("dt5.bulk.doneN", { n: done, total })} ${t("dt5.bulk.failedWhy", { n: failed, why: declutterErrorMessage(firstError) })}` : t("dt5.bulk.doneN", { n: done, total }));
@@ -153,11 +155,11 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
     // VERIFY 11-20 (low): on dark, bg-card with shadow-sm had no edge, so the list seemed to run under "2 selected". The
     // bar floats over the list, so it wears the elevated surface (--popover: the sheet tone, lifted on dark, the card
     // tone on light) and the sheet rung of the elevation ladder, with its border.
-    <div className="sticky bottom-2 z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
+    <div className="sticky bottom-safe-nav z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
       <HideSectionCreateFab />
       <p className="text-ds-13 font-semibold">{chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking("discount")} data-bulk-action="discount">{t("dt5.bulk.discount")}</Button>
+        {!allFree && <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking("discount")} data-bulk-action="discount">{t("dt5.bulk.discount")}</Button>}
         {live.length > 0 && <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking("pause")} data-bulk-action="pause">{t("dt5.bulk.pause")}</Button>}
         {paused.length > 0 && <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking("resume")} data-bulk-action="resume">{t("dt5.bulk.resume")}</Button>}
         <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking("sold")} data-bulk-action="sold">{t("dt5.bulk.sold")}</Button>

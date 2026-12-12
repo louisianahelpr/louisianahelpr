@@ -173,7 +173,7 @@ async function listNow() {
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
   fireEvent.change(row("i2").querySelector("input[aria-label='Price ($)']")!, { target: { value: "15" } });
   fireEvent.click(document.getElementById("bunch-tax")!);
-  const list = await screen.findByRole("button", { name: "List 3 items" });
+  const list = await screen.findByRole("button", { name: "Post 3 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
 }
@@ -522,7 +522,7 @@ describe("the moving sale is this page with an optional date", () => {
 
   it("the date is on the moving page only, is optional, reaches the listing, and a past one stops it beside the field", async () => {
     await open(true);
-    expect(screen.getByRole("heading", { level: 1, name: "Moving out sale" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Moving sale" })).toBeTruthy();
     expect(document.querySelector("[data-bunch-move]")).toBeTruthy();
     await listNow();
     await waitFor(() => expect(state.listed).toHaveLength(1));
@@ -538,7 +538,7 @@ describe("the moving sale is this page with an optional date", () => {
     expect(document.activeElement).toBe(document.getElementById("bunch-move-date"));
     expect(state.listed).toEqual([]);
     fireEvent.change(document.getElementById("bunch-move-date")!, { target: { value: "2026-11-14" } });
-    fireEvent.click(screen.getByRole("button", { name: "List 3 items" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post 3 items" }));
     await waitFor(() => expect(state.listed).toHaveLength(1));
     expect(state.listed[0].choices?.moveOutOn).toBe("2026-11-14");
     expect(await screen.findByRole("link", { name: "See your sale" })).toBeTruthy();
@@ -548,7 +548,7 @@ describe("the moving sale is this page with an optional date", () => {
   it("the plain page has no date; a seller with a sale adds to it on its date, and can end it", async () => {
     await open(false);
     expect(document.querySelector("[data-bunch-move]")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "Sell a bunch" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Several at once" })).toBeTruthy();
     cleanup();
 
     state.moveOutOn = "2026-11-20";

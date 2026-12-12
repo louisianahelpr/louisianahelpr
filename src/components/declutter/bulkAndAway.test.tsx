@@ -153,12 +153,12 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
     a.unmount();
   });
 
-  it("away: the card offers Go away, and while away says until when with I'm back; the public page shows the date", async () => {
+  it("away: the card offers Turn on away mode, and while away says until when with I'm back; the public page shows the date", async () => {
     calls.away = null;
     const a = wrap(<AwayCard userId="u1" />);
     // 11-20 #13: it holds its place while it loads (the card's own floor), never pops in.
     expect(a.container.querySelector('[data-shop-tool-bones="away"]')).not.toBeNull();
-    expect(await screen.findByText("Go away")).toBeTruthy();
+    expect(await screen.findByText("Turn on away mode")).toBeTruthy();
     a.unmount();
     calls.away = { back_on: "2026-11-30" };
     const b = wrap(<AwayCard userId="u1" />);

@@ -32,6 +32,10 @@ interface OrderTalkView {
   open: boolean;
   /** When it ends; null while it has no end yet (not handed over, or a problem or refund request is open). */
   open_until: string | null;
+  /** DEC-514 (20261212020000): the order is past paid. Absent before deploy. */
+  handed_over?: boolean;
+  /** DEC-514: neither the buyer's nor the seller's account is gone. Absent before deploy. */
+  both_here?: boolean;
   messages: OrderTalkMessage[];
 }
 

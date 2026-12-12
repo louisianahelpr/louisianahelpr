@@ -115,11 +115,13 @@ export function noCityInAddress(): string {
  */
 export type FormProblemCode = "name" | "writerNote" | "price" | "floor" | "dropPct" | "address" | "city";
 
-export function formProblemCode(f: FormState): FormProblemCode | null {
+export function formProblemCode(f: FormState, titleTyped = false): FormProblemCode | null {
   if (f.title.trim().length < 3) return "name";
   // Audit 11-10 F326: a title that is the photo writer's note ("Item photo unclear - please retake photos") never posts.
   // Client-only (the server has no such rule); it routes to the title row (SellOneScreen postProblems).
-  if (WRITER_WARNING_RE.test(f.title)) return "writerNote";
+  // DEC-326: only a title the writer wrote and the seller left alone is held to this. A title the seller typed
+  // ("Blackout curtains - too dark for nursery") is theirs and posts.
+  if (!titleTyped && WRITER_WARNING_RE.test(f.title)) return "writerNote";
   const price = dollarsToCents(f.price);
   const floor = dollarsToCents(f.floor);
   if (!f.free && (price === null || price < 100 || price > 100_000)) return "price";
@@ -146,10 +148,14 @@ export const formProblemWords = (code: FormProblemCode, free = false): string =>
   tr(code === "address" && free ? "sf.fp.addressFree" : (`sf.fp.${code}` as MsgKey));
 
 /** What is wrong with the form, in the member's words, or null. */
-export function formProblem(f: FormState): string | null {
-  const code = formProblemCode(f);
+export function formProblem(f: FormState, titleTyped = false): string | null {
+  const code = formProblemCode(f, titleTyped);
   return code ? formProblemWords(code, f.free) : null;
 }
+
+/** DEC-326: true when the title in the box is the seller's own words, not what the photo writer last wrote. */
+export const titleIsSellers = (title: string, writerTitle: string | undefined): boolean =>
+  title.trim() !== "" && title !== writerTitle;
 
 /** What blocks leaving a step, in the same words as formProblem (the server's checks). */
 export function sellStepProblem(step: number, f: FormState, photoTotal: number): string | null {

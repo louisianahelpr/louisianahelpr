@@ -8,6 +8,7 @@
  * first and Pay waits for another choice. Any refusal the server still sends (expired meanwhile, set aside for another
  * order, not funded) is shown here in its own words, never as "Something went wrong".
  */
+import type { QueryClient } from "@tanstack/react-query";
 import type { SpendableGift } from "@/hooks/useSpendableGiftCards";
 import { formatPrice } from "@/lib/declutter/distance";
 import { formatShortDate } from "@/lib/format";
@@ -47,6 +48,18 @@ export function giftsForCheckout(cards: SpendableGift[], now = Date.now()): Spen
   // The read already drops expired gifts; checked again here so a gift that expired while the screen sat open is
   // never offered (the redeem refuses it: "This gift has expired").
   return cards.filter((c) => c.claimed && c.amountCents > 0 && (!c.expiresAt || new Date(c.expiresAt).getTime() > now));
+}
+
+/** FTU-0789: the gift to apply until the buyer chooses: the one that expires first, skipping any the server refused or that would leave under $0.50 on the card. */
+export function soonestUsableGift(gifts: SpendableGift[], refused: Record<string, string>, payCents: number): SpendableGift | null {
+  const at = (g: SpendableGift) => (g.expiresAt ? new Date(g.expiresAt).getTime() : Infinity);
+  return [...gifts].filter((g) => !(g.id in refused) && !giftSplit(payCents, g.amountCents).cardPartTooSmall).sort((a, b) => at(a) - at(b))[0] ?? null;
+}
+
+/** DEC-154: a gift spent here moves the balance Profile > Gift cards shows too, not only the count and the picker. */
+export function invalidateGiftBalances(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+  void qc.invalidateQueries({ queryKey: ["gift-cards-received"] });
 }
 
 /** A refusal about the gift itself (not "a card payment is already open"): the gift is marked unavailable here. */
@@ -100,7 +113,7 @@ export function giftSplitWords(split: GiftSplit | null): string {
   return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
-export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null }: {
+export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null, holding = false }: {
   /** giftsForCheckout(...): the picker is not drawn without one. */
   gifts: SpendableGift[];
   /** Gifts the server refused in this checkout, with its words: shown unavailable, never picked again. */
@@ -114,8 +127,11 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   error: string | null;
   /** DEC-123: the gift already set aside on this buyer's open order (offered first, picked); null with none. */
   setAside?: SpendableGift | null;
+  /** DEC-147: the spendable read is pending and a gift is cached; keep the picker's place so Pay does not jump. */
+  holding?: boolean;
 }) {
   useLanguage();
+  if (holding && gifts.length === 0) return <div className="h-[88px] animate-pulse rounded-2xl border border-border bg-muted" data-gift-loading="" aria-hidden="true" />;
   if (gifts.length === 0 && !error) return null;
   const usable = gifts.filter((g) => !(g.id in refused));
   const retired = gifts.filter((g) => g.id in refused);

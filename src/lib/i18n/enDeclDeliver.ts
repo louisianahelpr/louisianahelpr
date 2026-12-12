@@ -70,6 +70,7 @@ export const enDeclDeliver = {
   "ddw.route.pickWindow": "Pick up {day}, {from} to {to}",
   "ddw.route.pickAny": "Pick up any time now",
   "ddw.route.dropAbout": "Drop off about {time}, any time after the pickup",
+  "ddw.route.dropAboutDay": "Drop off {day} about {time}, any time after the pickup",
   "ddw.route.legYou": "about {mi} mi from you",
   "ddw.route.legLast": "about {mi} mi from the last stop",
   "ddw.route.late": "You may be late for this pickup time.",
@@ -99,7 +100,8 @@ export const enDeclDeliver = {
   "ddw.sug.adding": "Adding…",
   "ddw.sug.add": "Add to my route",
   "ddw.sug.tooMany": "Pick up one of your deliveries to see more on your way.",
-  "ddw.sug.tooManyReleases": "You backed out of 3 deliveries this week. You can take new ones again in a few days.",
+  "ddw.sug.tooManyReleases": "You backed out of or missed 3 deliveries this week. You can take new ones again in a few days.",
+  "ddw.q519.tooManyTaken": "Pick up one of your deliveries before you take another.",
   "ddw.sug.title": "On your way",
   "ddw.addresses": "The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.",
   "ddw.on.on": "You're online. New deliveries near you are sent to you as a notification.",
@@ -141,8 +143,8 @@ export const enDeclDeliver = {
   "ddw.open.paidWhen": "Paid when the buyer confirms it arrived, or 24 hours after you leave it. Take a photo at the pickup and at the drop-off.",
   "ddw.open.pickupTime": "Pickup time",
   "ddw.open.accept": "Accept delivery",
-  "ddw.open.hideWays": "Hide deliveries on the way",
-  "ddw.open.ways": "Deliveries on the way",
+  "ddw.open.hideWays": "Hide more on your way",
+  "ddw.open.ways": "Show more on your way",
   "ddw.step.booked": "Booked",
   "ddw.step.picked": "Picked up",
   "ddw.step.delivered": "Delivered",
@@ -365,6 +367,9 @@ export const enDeclDeliver = {
   "ddw.hr.errAlready": "You already rated this delivery.",
   "ddw.hr.errNotYet": "You can rate the delivery once you tap I got it.",
   "ddw.hr.errClosed": "Ratings close 14 days after the delivery.",
+  // FTU-1000 / FTU-1280: location is off at the drop-off, or on the way back to the seller.
+  "ddw.step.locDropoff": "Turn on location so we can confirm you're at the drop-off address.",
+  "ddw.step.locSeller": "Turn on location so we can confirm you're at the seller's address.",
   // DEC-195 (owner 12-11): the fallback is a meetup when the seller only meets up.
   // Q5-18 (fix queue 12-11): FTU-1285 / FTU-1286 / FTU-1293 / FTU-1001.
   "ddw.q518.endCancelled": "Cancelled. The sale was cancelled, so you don't need to go, and there's no pay.",
@@ -373,6 +378,7 @@ export const enDeclDeliver = {
   "ddw.q518.noneBusy": "None you can take right now. Busy areas below show where deliveries are waiting. Some need a truck or are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.noneBusyFar": "None you can take right now. Busy areas below show where deliveries are waiting. Some are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.toVehicle": "Go to Your vehicle",
+  "ddw.nh.missedIt": "Didn't make it? You don't have to answer. If there's no answer by then, the delivery goes to another Helpr and you get a strike.",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;
 

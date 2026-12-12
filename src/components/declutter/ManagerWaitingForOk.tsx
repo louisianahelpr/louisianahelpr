@@ -46,7 +46,8 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
       await times.saveIfNeeded();
       return approveManagerDraft(id, { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true });
     },
-    onSuccess: () => { toast(t("lfs.ap.approvedOne")); done(); },
+    // DEC-561: declutter_manager_approve returns { result: "live" | "pending_review" }; a held one is not on sale yet.
+    onSuccess: (out) => { toast(t((out as { result?: unknown } | null)?.result === "pending_review" ? "lfs.ap.approvedCheck" : "lfs.ap.approvedOne")); done(); },
     onError: (e: unknown) => toast(userFacingError(e, t("lfs.mw.approveFailed"))),
   });
   const sendBack = useMutation({

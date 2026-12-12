@@ -88,7 +88,7 @@ const MetricCell = ({ cell, className }: { cell: Cell; className?: string }) => 
         {/* Olive, not grey (spec v2 rebuild, audit 2026-10-21); the rating
             star is filled, the one star the spec allows a person. */}
         <cell.icon
-          className="w-3.5 h-3.5 shrink-0"
+          className="w-4 h-4 shrink-0"
           style={{
             color: cell.selected ? "hsl(var(--parchment))" : "hsl(var(--bark))",
             ...(cell.key === "rating" && cell.value !== "New" ? { fill: "currentColor" } : {}),
@@ -102,7 +102,7 @@ const MetricCell = ({ cell, className }: { cell: Cell; className?: string }) => 
         </span>
       </span>
       <span
-        className="font-sans text-ds-11 leading-snug text-left"
+        className="font-sans text-sm leading-snug text-left"
         style={{
           color: cell.selected
             ? // Full parchment, not 0.85: on the gradient the 11px label
@@ -124,7 +124,8 @@ const MetricCell = ({ cell, className }: { cell: Cell; className?: string }) => 
   if (!interactive) {
     return (
       <div
-        className={cn(METRIC_CELL_FRAME, "bg-muted", className)}
+        className={cn(METRIC_CELL_FRAME, className)}
+        data-plain-stat=""
       >
         {body}
       </div>

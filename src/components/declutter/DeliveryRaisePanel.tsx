@@ -18,6 +18,7 @@ import { raiseCardFeeCents, RAISE_MIN_CENTS } from "@/lib/declutter/raiseFee";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { useFeature } from "@/hooks/useFeature";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
@@ -113,12 +114,13 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
             <label htmlFor={`raise-${orderId}`} className="block text-sm font-semibold">{tr("ddw.raise.add")}</label>
             <div className="flex h-[52px] items-center gap-1 rounded-[14px] border border-border bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
               <span className={money} aria-hidden>$</span>
-              <input
+              <Input
+                look="bare"
                 id={`raise-${orderId}`}
                 inputMode="numeric"
                 value={dollars}
                 onChange={(e) => setDollars(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
-                className="w-full bg-transparent text-ds-15 font-semibold tabular-nums text-[hsl(var(--accent-ink))] outline-none focus-visible:outline-none focus-visible:ring-0"
+                className="text-ds-15 font-semibold tabular-nums text-[hsl(var(--accent-ink))] focus-visible:ring-0"
               />
             </div>
             <p className="text-ds-12 text-muted-foreground">

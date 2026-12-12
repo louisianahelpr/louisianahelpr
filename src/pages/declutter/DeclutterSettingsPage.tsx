@@ -54,11 +54,11 @@ export function MeetSpotsHiddenNote({ userId }: { userId: string }) {
 }
 
 /** The page's index (F346): each name is the English aria-label of a section on this page; INDEX_LABEL holds its words in the reader's language. */
-const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const;
+const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Meetup times", "Listing defaults", "Notifications"] as const;
 /** Area 06b L6: Meet spots is headed by its own h2 (aria-labelledby), so its index chip finds it by its test id. */
-const INDEX_TARGET: Partial<Record<(typeof SETTINGS_INDEX)[number], string>> = { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" };
+const INDEX_TARGET: Partial<Record<(typeof SETTINGS_INDEX)[number], string>> = { "Meet spots": '[data-testid="sell-meetup-spots"]', "Meetup times": "[data-meetup-times-card]", "Pickup places": "[data-porch-places-card]" };
 /** Audit 11-20 night Low 6: what each chip says, and the aria-label of its section, in the reader's language. */
-const INDEX_LABEL: Record<(typeof SETTINGS_INDEX)[number], MsgKey> = { "Pickup places": "lp.pp.title", "Meet spots": "lp.ms.title", "Listing defaults": "dset.defaults", "Notifications": "dset.notifications" };
+const INDEX_LABEL: Record<(typeof SETTINGS_INDEX)[number], MsgKey> = { "Pickup places": "lp.pp.title", "Meet spots": "lp.ms.title", "Meetup times": "dsl.mt.title", "Listing defaults": "dset.defaults", "Notifications": "dset.notifications" };
 
 /**
  * ONE SETTLED PAINT (Q169; prod-audit 43691657529 on 2026-11-15 page-settle): each card read its own data and grew when it landed
@@ -126,6 +126,9 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   const location = useLocation();
   // FTU-1229: opened from the Sell form's Change (?from=sell), Back goes back to the listing (kept on the device).
   const backTo = new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
+  // DEC-377: the Meetup times card shows only when a meetup is offered, so its index chip does too.
+  const settingsDefaults = useQuery({ queryKey: ["declutter", "seller-defaults", user.id], queryFn: () => fetchSellerDefaults(user.id) });
+  const meetupOffered = (settingsDefaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup");
   if (!ready) return <DeclutterSettingsSkeleton />;
   return (
     <AppPage title={t("dset.title")} backTo={backTo} onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
@@ -142,7 +145,7 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
               after "Jump to:". */}
           <nav aria-label={t("dset.onThisPage")} className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" data-settings-index="">
             <span className="shrink-0 text-ds-14 text-muted-foreground" aria-hidden>{t("dset.jumpTo")}</span>
-            {SETTINGS_INDEX.map((name) => (
+            {SETTINGS_INDEX.filter((name) => name !== "Meetup times" || meetupOffered).map((name) => (
               <Button key={name} variant="link" size="inlineTap" data-settings-index-chip=""
                 className="shrink-0 text-ds-14 font-semibold tracking-normal"
                 onClick={() => document.querySelector(INDEX_TARGET[name] ?? `section[aria-label="${t(INDEX_LABEL[name])}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t(INDEX_LABEL[name])}</Button>

@@ -185,7 +185,7 @@ export const enDeclutter = {
   "decl.mv.bk.cancelled": "Cancelled",
   "decl.mv.noneBought": "Nothing bought yet.",
   "decl.mv.ordersFailed": "We couldn't load your orders.",
-  "decl.mv.noneBoughtBody": "When a seller accepts your offer, or you tap Buy, the item comes here. Buy now holds it 30 minutes; an accepted offer gives you 24 hours to check out.",
+  "decl.mv.noneBoughtBody": "When a seller accepts your offer, or you tap Buy now, the item comes here. Buy now holds it 30 minutes; an accepted offer gives you 24 hours to check out.",
   "decl.mv.ended": "Ended",
   "decl.mv.toAnswer": "To answer",
   "decl.mv.listings": "Listings",
@@ -196,9 +196,9 @@ export const enDeclutter = {
   "decl.mv.nothingActive": "Nothing in progress.",
   "decl.hv.moreWays": "More ways to sell",
   "decl.hv.sellOne": "Sell an item",
-  "decl.hv.otherWays": "Free, a bunch, or moving out?",
-  "decl.hv.ways": "A bunch at once, free, or get help selling",
-  "decl.hv.waysMoving": "A bunch at once, a moving out sale, free, or get help selling",
+  "decl.hv.otherWays": "Free, several at once, or moving?",
+  "decl.hv.ways": "Several at once, free, or get help selling",
+  "decl.hv.waysMoving": "Several at once, a moving sale, free, or get help selling",
   "decl.hv.deliver": "Deliver for pay",
   "decl.hv.deliverSub": "Carry Declutter items for buyers near you",
   "decl.hv.settings": "Declutter settings",
@@ -206,7 +206,7 @@ export const enDeclutter = {
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",
-  "decl.sl.haulCancelled": "Haul-away cancelled. The item is off sale.",
+  "decl.sl.haulCancelled": "Haul-away cancelled. It stays off sale until it has a photo.",
   "decl.sl.takenDown": "Taken down.",
   "decl.sl.loadFail": "We couldn't load your listings.",
   "decl.sl.yours": "Your listings",
@@ -369,6 +369,8 @@ export const enDeclutter = {
   // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
   "decl.buy.offerOnHold": "Your {amount} offer is on hold. If they don't check out in time, it opens again.",
   "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
+  "decl.addHelpr.postLine": "For your Declutter purchase. Check the details, then set the pay. Add your own address on When and where; the seller's address is never shared.",
+  "decl.addHelpr.postLineMove": "For your Declutter purchase. Check the details, then set the pay. Add where it's going on When and where; the seller's address is never shared.",
 } as const;
 
 addEnglish(enDeclutter);

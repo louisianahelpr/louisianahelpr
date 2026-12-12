@@ -40,6 +40,7 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ot.rule": "Solo ustedes dos pueden leer esto. Si se reporta un problema, nuestro equipo también lo lee. Hagan el pago en la app.",
   "cp.ot.openUntil": " Está abierto hasta {when}.",
   "cp.ot.endedAt": "Este chat terminó {when}, 48 horas después de la entrega.",
+  "cp.ot.shutBooked": "Este chat está cerrado. Su pedido sigue en pie como se agendó.",
   "cp.ot.ended": "Este chat terminó.",
   "cp.ot.stillRead": " Todavía puede leerlo. ¿Algo sigue mal con este pedido?",
   "cp.ot.none": "Todavía no hay mensajes.",

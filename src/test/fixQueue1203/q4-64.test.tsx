@@ -120,7 +120,7 @@ describe("Q4-64: free items", () => {
   it("DEC-347: the listing-rounds, price-nudge and auto-free sweeps roll a run's notices into one summary per seller", () => {
     const flat = (name: string) => blankSqlComments(newestFunction(name).body).replace(/\s+/g, " ");
     const rounds = flat("declutter_listing_rounds_sweep");
-    for (const title of ["'Your listing goes back up soon'", "'Back up for another 30 days'", "'Your listing came down'"]) {
+    for (const title of ["'Your listing renews soon'", "'Back up for another 30 days'", "'Your listing came down'"]) {
       expect(rounds, title).toMatch(new RegExp(`declutter_notify_rollup\\([a-z_.]+, 'info', (CASE WHEN v_left > 0 THEN )?${title}`));
     }
     expect(rounds).not.toMatch(/PERFORM public\.declutter_notify\(/);

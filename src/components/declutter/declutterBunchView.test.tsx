@@ -117,7 +117,7 @@ afterEach(cleanup);
 
 // The page is a lazy chunk: under a loaded machine its first import took over the default second (measured 2026-10-30).
 const openRows = () => document.querySelectorAll<HTMLElement>('[data-bunch-expand][aria-expanded="false"]').forEach((b) => fireEvent.click(b));
-const pageHeading = () => screen.findByRole("heading", { level: 1, name: "Sell a bunch" }, { timeout: 15_000 });
+const pageHeading = () => screen.findByRole("heading", { level: 1, name: "Several at once" }, { timeout: 15_000 });
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -160,7 +160,7 @@ describe("Sell a bunch", () => {
     expect(screen.getByRole("heading", { name: "3. Check each item (2 of 2 ready)" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
     expect(await screen.findByText("Tick the box under the four statements before you list these items.")).toBeTruthy();
@@ -233,8 +233,8 @@ describe("Sell a bunch", () => {
     // LEAD-BUNCH-DRAFT-KEEP: the chooser reads the work kept on this device (a query), so it needs a client.
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><DeclutterSellChooser /></MemoryRouter></QueryClientProvider>);
-    // Owner pick 5 (11-08): the bunch flow's card reads "Several at once".
-    expect(screen.getByRole("link", { name: /Several at once/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
+    // Owner pick 5 (11-08): the bunch flow's card reads "Sell a bunch".
+    expect(screen.getByRole("link", { name: /Sell a bunch/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
   });
 });
 
@@ -253,7 +253,7 @@ describe("Sell a bunch in Spanish (F260q)", () => {
     setLang("es");
     await ensureLangLoaded();
     renderPage();
-    expect(await screen.findByRole("heading", { level: 1, name: "Vender varios" }, { timeout: 15_000 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Varios a la vez" }, { timeout: 15_000 })).toBeTruthy();
     expect(document.body.textContent).toContain("1. Dónde recogen los compradores");
     const files = ["a", "b", "c"].map((k) => new File([k], `${k}.jpg`, { type: "image/jpeg" }));
     fireEvent.change(document.getElementById("bunch-files")!, { target: { files } });

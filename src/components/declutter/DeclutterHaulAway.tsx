@@ -6,6 +6,7 @@
  * Hidden unless the 'declutter_haul_away' switch is on for the member; the
  * server refuses without it too.
  */
+import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Truck } from "lucide-react";
@@ -146,8 +147,10 @@ export function HaulAwayItemActions({
  * sale or off sale), so its status says to relist it first (Q2261), only when the seller asked for a haul-away on
  * it (owner 2026-11-20: `optedIn`; a row My listings kept is already one the seller asked for or booked).
  */
-export function HaulAwayItemLine({ row, itemStatus, optedIn = false }: { row: HaulAwayRow | undefined; itemStatus?: string; optedIn?: boolean }) {
+export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: { row: HaulAwayRow | undefined; itemId?: string; itemStatus?: string; optedIn?: boolean }) {
   if (!row) {
+    // DEC-556: an off-sale ('ended') item can still be opted in (the server accepts it); Manage only opens for live and paused.
+    if (itemStatus === "ended" && itemId) return <ul><HaulAwayOptInRow itemId={itemId} rowClassName="flex items-center gap-3 pl-[68px] pt-2" /></ul>;
     if (itemStatus !== "paused" || !optedIn) return null;
     return (
       <p className="text-xs text-muted-foreground" data-haul-state="paused">

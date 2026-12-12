@@ -146,6 +146,8 @@ export const enDeclBrowse = {
   // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
   "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
   "decl.fv.giveAway": "Give something away",
+  "decl.fv.asksOne": "Someone asked for one of your free items. Pick who gets it in Selling.",
+  "decl.fv.asksMany": "{n} of your free items have asks. Pick who gets them in Selling.",
   "decl.fv.farther": "Farther away",
   // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
   "decl.mf.addZip": "Add your ZIP",

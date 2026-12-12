@@ -23,13 +23,15 @@
  * blocks, never as dead buttons; the server refuses both anyway.
  */
 import { useState } from "react";
+import { useFeature } from "@/hooks/useFeature";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
+import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { photoPublicUrl, type DeliverySize } from "@/lib/declutter/api";
-import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice } from "@/lib/declutter/distance";
 import { ChipGroup, ReviewRow, StepHead, dropRunTime } from "./DeclutterSellSteps";
 import { KeepUpSwitch } from "./KeepUpRow";
 import { AutoFreeRow } from "./AutoFreeRow";
@@ -39,6 +41,7 @@ import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { pickupWindowsProblem } from "./DeclutterPickupTimes";
 import PriceHint from "./DeclutterPriceHint";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
+import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { handoverSummary, wayTitle } from "./SellHandoverChoices";
 import { priceCanPost, sellStepProblem } from "./sellForm";
@@ -67,6 +70,7 @@ function SellSteps({ itemId }: { itemId: string }) {
   const navigate = useNavigate();
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
   const s = useSellFlowState(itemId);
+  const suggestOn = useFeature("suggest_category");
   const { user, underAge, item, photos, form, set, saving, uploading, held, setHeld, aiAsk, ai, keepUp, savedWays, windows, photoCount, priceCents, floorCents, hintAt } = s;
   // Audit #45: Continue is always a live button, so what a step still needs is said once it is tapped, beside it,
   // not printed in advance under a button that looks ready (it read as a disabled future step).
@@ -93,11 +97,24 @@ function SellSteps({ itemId }: { itemId: string }) {
       </AppPage>
     );
   }
-  if (itemId && item.data && item.data.status !== "draft") {
+  // DEC-325: no empty form while the draft loads, and no form at all for a draft that is gone or isn't this seller's.
+  if (item.isLoading || s.priv.isLoading) return <DeclutterSellSkeleton />;
+  if ((item.isSuccess && !item.data) || (s.priv.isSuccess && !s.priv.data)) {
     return (
       <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
-        <DeclutterNotice title={tr("sf.ds.alreadyListed")}>
-          <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>
+        <DeclutterNotice title={tr("sf.ds.draftGone")}>
+          <Link to="/declutter?tab=selling" className="underline">{tr("sf.ds.draftGoneLink")}</Link>
+        </DeclutterNotice>
+      </AppPage>
+    );
+  }
+  if (itemId && item.data && item.data.status !== "draft") {
+    // DEC-325: "already listed" only for a listing that is up or was sold; a withdrawn or rejected one was taken down.
+    const takenDown = item.data.status === "withdrawn" || item.data.status === "rejected";
+    return (
+      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
+        <DeclutterNotice title={tr(takenDown ? "sf.ds.takenDown" : "sf.ds.alreadyListed")}>
+          {!takenDown && <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>}
         </DeclutterNotice>
       </AppPage>
     );
@@ -165,7 +182,7 @@ function SellSteps({ itemId }: { itemId: string }) {
             <FieldLabel htmlFor="sell-title" text={tr("sf.ds.title")} />
             <Input look="card" id="sell-title" maxLength={80} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder={tr("sf.ds.titlePh")} />
           </div>
-          <CategoryDrillDown label={tr("sf.ds.category")} groups={CATEGORY_GROUPS} value={form.category} onChange={(v) => set("category", v)} />
+          <CategoryDrillDown label={tr("sf.ds.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={form.category} onChange={(v) => set("category", v)} />
           {/* I1 (Q1836 a): same link as the one-screen form (SellSummaryCard). */}
           <SuggestCategory area="declutter" />
           <ChipGroup label={tr("sf.ds.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: tr(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />
@@ -204,14 +221,9 @@ function SellSteps({ itemId }: { itemId: string }) {
       {step === 5 && (
         <section className="space-y-4" aria-labelledby="sell-step">
           <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} />
-          <div className="rounded-[20px] border border-border bg-card p-4 space-y-2" data-sell-preview="">
-            {photos.data?.[0] && (
-              <img src={photoPublicUrl(photos.data[0].storage_path)} alt="" className="aspect-[16/10] w-full rounded-2xl object-cover bg-photo-empty" />
-            )}
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="min-w-0 truncate text-ds-17 font-bold text-foreground">{form.title.trim()}</p>
-              {(form.free || priceCents) && <p className="shrink-0 text-ds-17 font-bold text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(form.free ? 0 : (priceCents as number))}</p>}
-            </div>
+          <div className="space-y-2">
+            {/* DEC-324: the buyer's one price, fee included, the same card the one screen shows. */}
+            <BuyerPreviewCard src={photos.data?.[0] ? photoPublicUrl(photos.data[0].storage_path) : null} title={form.title.trim()} cents={form.free ? 0 : priceCents} category={form.category} />
             <p className="text-ds-13 text-muted-foreground">
               {[CONDITION_LABEL[form.conditionStars] ? tr(`decl.cond.${form.conditionStars}` as MsgKey) : "", CATEGORY_LABEL[form.category] ? tr(`decl.cat.${form.category}` as MsgKey) : "", form.areaLabel.trim()].filter(Boolean).join(" · ")}
             </p>

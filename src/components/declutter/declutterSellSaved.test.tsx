@@ -138,7 +138,7 @@ async function startAndEdit() {
   open();
   await screen.findByRole("heading", { name: "Show it off" });
   addPhotos("a.jpg", "b.jpg");
-  await screen.findByText("We wrote your listing. Check it before you post");
+  await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Grandma's dresser" } });
   await waitFor(() => expect(savedMeta()?.form.title).toBe("Grandma's dresser"));
@@ -197,7 +197,7 @@ describe("a new listing is kept on this device", () => {
     await screen.findByText("We kept your listing from last time.");
     fireEvent.click(screen.getByRole("button", { name: "Write my listing" }));
     await waitFor(() => expect(h.aiCalls).toBe(2));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(rowValue("title")).toBe("Grandma's dresser");
   });
 
@@ -353,7 +353,7 @@ describe("a new listing is kept on this device", () => {
   it("LEAD-BUNCH-DROPS-IGNORED: a kept listing posts with the drops choice in Settings now, not the one it was kept with", async () => {
     h.defaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 78, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
     await startAndEdit();
-    await waitFor(() => expect(settingsValue("drops")).toMatch(/^5% each evening, lowest \$\d+$/));
+    await waitFor(() => expect(settingsValue("drops")).toMatch(/^Lowers 5% each evening until it sells, never below \$\d+$/));
     cleanup();
     // Settings: drops off. Then back to the kept listing.
     h.defaults = { keepUp: true, drops: false, dropPct: 5, floorPct: 78, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };

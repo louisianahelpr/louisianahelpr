@@ -181,9 +181,9 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     // DEC-315: how long it stays up is said after Pickup.
     expect(rows.slice(-5)).toEqual(["description", "pickup", "stays", "drops", "free"]);
     const labels = [...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent);
-    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "Make it free"]);
-    expect(settingsValue("drops")).toBe("5% each evening, lowest $23");
-    expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
+    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "If it doesn't sell"]);
+    expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23");
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");
     expect(change.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings?from=sell"]]);
     const text = document.body.textContent ?? "";
@@ -199,8 +199,8 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     expect(screen.queryByRole("switch", { name: /Lower the price over time/ })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     expect(document.querySelector("[data-auto-free]")).toBeNull();
-    await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $23"));
-    expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
+    await waitFor(() => expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23"));
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     // FTU-1229: Change carries ?from=sell so Settings' Back returns to the listing.
     expect(screen.getByRole("link", { name: "Change your selling settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
     expect(document.getElementById("sell-tax")).not.toBeNull();
@@ -292,8 +292,8 @@ describe("a new listing starts from the seller's remembered choices", () => {
     remembered.value = { keepUp: false, drops: true, dropPct: 15, floorPct: 60, freeAfterDays: 14, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
     await addPhotoAndWait();
-    await waitFor(() => expect(settingsValue("drops")).toBe("15% each evening, lowest $27"));
-    expect(settingsValue("free")).toBe("After 14 days");
+    await waitFor(() => expect(settingsValue("drops")).toBe("Lowers 15% each evening until it sells, never below $27"));
+    expect(settingsValue("free")).toBe("Free after 14 days");
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(api.setHandovers).toHaveBeenCalledWith(NEW_ID, ["porch", "meetup"]));

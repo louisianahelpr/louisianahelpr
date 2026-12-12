@@ -18634,6 +18634,15 @@ export type Database = {
         Args: { p_user: string }
         Returns: string
       }
+      declutter_manager_share_sales: {
+        Args: { p_order_ids: string[] }
+        Returns: {
+          first_title: string
+          item_count: number
+          items_cents: number
+          order_id: string
+        }[]
+      }
       declutter_manager_grant_for: {
         Args: { p_perm: string; p_seller: string }
         Returns: {
@@ -20848,6 +20857,7 @@ export type Database = {
           comment: string
           created_at: string
           id: string
+          mine: boolean
           reviewer_side: string
           stars: number
           tags: string[]

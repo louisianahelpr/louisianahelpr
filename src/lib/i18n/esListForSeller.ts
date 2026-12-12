@@ -67,6 +67,7 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   // Fix queue 1203 Q4-56 (FTU-1233).
   "lfs.ap.notYet": "Todavía no se pudo publicar. Ábralo para terminarlo.",
   "lfs.ap.approvedOne": "Aprobado. Ya está a la venta.",
+  "lfs.ap.approvedCheck": "Aprobado. Estamos revisando las fotos rápido. Sale a la venta en cuanto termine.",
   "lfs.ap.approvedN": "Aprobado. {n} publicaciones ya están a la venta.",
   "lfs.ap.removed": "Quitado. No saldrá a la venta.",
   "lfs.ap.removeFailed": "No pudimos quitarlo. Intente de nuevo.",
@@ -94,4 +95,9 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.mw.send": "Enviar",
   "lfs.rv.edit": "Editar",
   "lfs.rv.editAria": "Editar {what}",
+  "lfs.ap.declineAll": "Quitar las {n}",
+  "lfs.ap.declineAllQ": "¿No vender ninguna de estas {n}?",
+  "lfs.ap.declineAllBody": "Se quitan las publicaciones y sus fotos, y se le avisa a {who}.",
+  "lfs.ap.declineAllConfirm": "Quitar las {n}",
+  "lfs.ap.removedAll": "Quitadas. Ninguna saldrá a la venta.",
 };

@@ -695,7 +695,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     state.freeCounts = new Map([["i2", 2]]);
     at("/declutter?tab=selling");
     await screen.findAllByText("Free chair");
-    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2");
+    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2#free-requests");
     expect(screen.queryByRole("link", { name: /^Requests \(0\)/ })).toBeNull();
     expect(document.querySelectorAll("[data-free-request-count]").length).toBe(1);
     // Audit 12-1 #54: the pill has its own line under the title, never in the row's right-hand actions beside it.
@@ -893,7 +893,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     await screen.findByRole("heading", { name: /^Your listings/ });
     const row = document.querySelector("[data-selling-sell]")!;
     expect(within(row as HTMLElement).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
-    expect(within(row as HTMLElement).getByRole("link", { name: "Free, a bunch, or moving out?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
+    expect(within(row as HTMLElement).getByRole("link", { name: "Free, several at once, or moving?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
   });
 
   // LEAD-SELLING-NO-SELL-BTN-PHONE (owner 2026-10-31): on a phone the + covers it, so the row is off below sm (640px)

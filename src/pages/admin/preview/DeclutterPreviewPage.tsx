@@ -211,7 +211,7 @@ export default function DeclutterPreviewPage() {
   if (!sample) return null;
   const label = DECLUTTER_PREVIEW_STAGES.find((s) => s.key === stage)?.label ?? stage;
   return (
-    <AppPage title={`Declutter preview: ${label}, ${side === "buyer" ? "buyer" : "seller"}`} backTo="/admin?tab=settings">
+    <AppPage title={`Declutter preview: ${label}, ${side === "buyer" ? "buyer" : "seller"}`} backTo="/admin?view=declutter">
       {/* The backend wraps everything the page draws, the controls too, and stays in place until the route unmounts. */}
       <PreviewBackend sample={sample}>
         <InertNavigation>

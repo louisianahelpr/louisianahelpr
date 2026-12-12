@@ -58,7 +58,7 @@ export const enListForSeller = {
   "lfs.takenOverTitle": "A listing you wrote",
   "lfs.st.taken_over": "{name} took this one over to edit it.",
   // DEC-537 / FTU-1183 / FTU-1240 (fix queue 12-03, Q3-37): one approval step, the box first.
-  "lfs.ap.title": "Waiting for your OK",
+  "lfs.ap.title": "Waiting for your approval",
   "lfs.ap.statementsTitle": "Before anything goes on sale",
   "lfs.ap.tickFirst": "Tick the box above to approve.",
   "lfs.ap.loadFailed": "We couldn't load listings waiting for you.",
@@ -72,6 +72,7 @@ export const enListForSeller = {
   // Fix queue 1203 Q4-56 (FTU-1233): the rest of the approval cards and the review rows, in both languages.
   "lfs.ap.notYet": "It couldn't go up yet. Open it to finish it.",
   "lfs.ap.approvedOne": "Approved. It's on sale now.",
+  "lfs.ap.approvedCheck": "Approved. We're giving the photos a quick check. It goes on sale right after.",
   "lfs.ap.approvedN": "Approved. {n} listings are on sale now.",
   "lfs.ap.removed": "Removed. It won't go on sale.",
   "lfs.ap.removeFailed": "We couldn't remove that. Try again.",
@@ -99,6 +100,11 @@ export const enListForSeller = {
   "lfs.mw.send": "Send",
   "lfs.rv.edit": "Edit",
   "lfs.rv.editAria": "Edit {what}",
+  "lfs.ap.declineAll": "Remove all {n}",
+  "lfs.ap.declineAllQ": "Don't sell any of these {n}?",
+  "lfs.ap.declineAllBody": "The listings and their photos are removed and {who} is told.",
+  "lfs.ap.declineAllConfirm": "Remove all {n}",
+  "lfs.ap.removedAll": "Removed. None of them will go on sale.",
 } as const;
 
 addEnglish(enListForSeller);

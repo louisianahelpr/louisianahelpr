@@ -2291,7 +2291,9 @@ describe("Q2106 S5: paying with a gift card", () => {
     show(<CartView />);
     const group = await screen.findByRole("radiogroup", { name: "Gift card" });
     expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Use my $5 gift card", "Pay by card only"]);
-    expect(within(group).getByRole("radio", { name: "Pay by card only" })).toBeChecked();
+    // FTU-0789: the buyer's gift is applied until they choose "Pay by card only".
+    expect(within(group).getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+    expect(within(group).getByRole("radio", { name: "Pay by card only" })).not.toBeChecked();
     fireEvent.click(within(group).getByRole("radio", { name: "Use my $5 gift card" }));
     expect(screen.getByText("$5 from your gift card, $3.05 on your card.")).toBeTruthy();
     // Lead money review 11-07: the summary takes the gift's part off and ends with what goes on the card.

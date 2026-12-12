@@ -26,7 +26,7 @@ import { fetchBothReviewed, fetchIReviewed, fetchMyHandover, leaveReview } from 
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { rememberReviewed, rememberedReviewed } from "./useFoldableSales";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { REVIEW_TAGS, reviewTagLabel } from "@/lib/declutter/reviewTags";
+import { reviewTagChoices, reviewTagLabel } from "@/lib/declutter/reviewTags";
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, type RefundRequestView } from "@/lib/declutter/refundRequests";
 import { clearReviewPrompt, reviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
 import { focusSheetItself } from "./focusSheetItself";
@@ -76,7 +76,7 @@ function linkedToReview(orderId: string): boolean {
 const REFUND_STILL_OPEN: ReadonlySet<string> = new Set(["open", "offered"]);
 const refundStillOpen = (v: RefundRequestView | undefined) => !!v?.request && REFUND_STILL_OPEN.has(v.request.status);
 
-export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false, problemOpen = false }: {
+export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false, problemOpen = false, free = false, handover: way = null }: {
   orderId: string;
   side: "buyer" | "seller";
   userId: string;
@@ -84,6 +84,10 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   refundPanel?: boolean;
   /** An open problem on this order (BUY-31). */
   problemOpen?: boolean;
+  /** DEC-512: no items were paid for (a free claim), so no price chip and "getting this" wording. */
+  free?: boolean;
+  /** DEC-512: how the order changes hands, so the chips fit it. */
+  handover?: string | null;
 }) {
   useLanguage();
   // Audit 11-10 F376: while the buyer's 24 hours to check it run, the refund ask or "Report a problem" is the main move
@@ -116,7 +120,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   // DEC-505: once the other side has reviewed too, both reviews are already up (declutter_visible_reviews), so the sent
   // line says so instead of naming a later day.
   const both = useQuery({ queryKey: ["declutter", "both-reviewed", orderId], queryFn: () => fetchBothReviewed(orderId), enabled: sent && !closed });
-  const { otherId, name, avatarUrl, who } = useOrderOtherPerson(orderId, userId, side);
+  const { otherId, name, avatarUrl, who, loaded } = useOrderOtherPerson(orderId, userId, side);
   const send = useMutation({
     mutationFn: (args: { stars: number; comment: string | null; tags: string[] }) => leaveReview(orderId, args.stars, args.comment, args.tags),
     onSuccess: (r) => {
@@ -141,6 +145,10 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
     if (open || sent) clearReviewPrompt(orderId);
   }, [open, sent, orderId]);
 
+  // DEC-511: the other person deleted their account (the read has answered and found nobody): nobody would read it.
+  if (!sent && !closed && loaded && !otherId) {
+    return <p className="text-sm text-muted-foreground" data-review-gone="">{t("dcr.gone")}</p>;
+  }
   if (sent) {
     const words = closed || both.data === true ? t("dcr.up") : showsOn ? t("dcr.sent", { date: dayWords(showsOn), who }) : t("dcr.sentNoDate", { who });
     return <p className="text-sm text-muted-foreground" data-review-sent="">{words}</p>;
@@ -173,7 +181,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
           <div className="flex flex-col items-center gap-3 pt-1 text-center">
             {otherId && <UserAvatar userId={otherId} src={avatarUrl} name={name ?? who} pixelSize={56} className="h-14 w-14" />}
             <p className="text-ds-20 font-bold leading-snug [overflow-wrap:anywhere]">
-              {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })}
+              {t(free ? (side === "buyer" ? "dcr.howGetting" : "dcr.howGiving") : side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })}
             </p>
             <StarRow value={stars} onChange={setStars} label={t("dcr.stars")} />
             {/* DEC-505: what the stars mean, then the word for the pick. */}
@@ -193,7 +201,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
           </div>
           {/* Board 163: quick tags, this side's fixed list, on the shared ToggleChip (Q2709); a long phrase may wrap. */}
           <div role="group" aria-label={t("dcr.tags")} className="flex flex-wrap justify-center gap-2 pt-4" data-review-tags="">
-            {REVIEW_TAGS[side].map(([tag, label]) => {
+            {reviewTagChoices(side, { free, handover: way }).map(([tag, label]) => {
               // DEC-503: the tag in the reader's language.
               const on = tags.includes(tag);
               return (

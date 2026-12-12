@@ -69,6 +69,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Haul-away refunded", "Retiro reembolsado"],
   ["Donation receipt", "Recibo de donación"],
   ["Your listing goes back up soon", "Su anuncio vuelve a publicarse pronto"],
+  ["Your listing renews soon", "Su anuncio se renueva pronto"],
+  ["Your listings renew soon", "Sus anuncios se renuevan pronto"],
   ["Your listing comes down soon", "Su anuncio se retira pronto"],
   ["Back up for another 30 days", "Publicado otros 30 días"],
   ["Your listing came down", "Su anuncio se retiró"],
@@ -574,6 +576,22 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" continues today at {time}.', '"{q}" sigue hoy a las {time}.'],
   ['"{q}" is saved. Pick up where you left off whenever you\'re ready.', '"{q}" está guardado. Siga donde lo dejó cuando quiera.'],
   ['"{q}" hasn\'t sold in 2 weeks. You can book a Helpr to take it to donation or the dump from My listings.', '"{q}" no se ha vendido en 2 semanas. Puede contratar a un Helpr para llevarlo a donar o a la basura desde Mis anuncios.'],
+  ['"{q}" hasn\'t sold in 2 weeks. You can book a Helpr to take it to donation or the dump from the Selling tab.', '"{q}" no se ha vendido en 2 semanas. Puede contratar a un Helpr para llevarlo a donar o a la basura desde la pestaña Vendiendo.'],
+  // Q5-31 review (DEC-399 DEC-410 DEC-486 DEC-566 FTU-1214 FTU-1004): the bodies this packet wrote or reworded.
+  ['{name} moved their pickup for "{q}" to {date}, {any}.', '{name} cambió su recogida de "{q}" para el {date} a las {any}.'],
+  ['"{q}" went to someone else. Thanks for asking. Here are other free things near you.', '"{q}" se lo llevó otra persona. Gracias por preguntar. Aquí hay otras cosas gratis cerca de usted.'],
+  ['"{q}" hasn\'t sold yet. On {longdate} it renews for another 30 days on its own ({n} more renewal after this). A lower price can help it sell.', '"{q}" todavía no se ha vendido. El {longdate} se renueva solo por otros 30 días ({n} renovación más después). Un precio más bajo puede ayudar a venderlo.'],
+  ['"{q}" hasn\'t sold yet. On {longdate} it renews for another 30 days on its own ({n} more renewals after this). A lower price can help it sell.', '"{q}" todavía no se ha vendido. El {longdate} se renueva solo por otros 30 días ({n} renovaciones más después). Un precio más bajo puede ayudar a venderlo.'],
+  ['No one has claimed "{q}" yet. On {longdate} it renews for another 30 days on its own ({n} more renewal after this).', 'Nadie ha pedido "{q}" todavía. El {longdate} se renueva solo por otros 30 días ({n} renovación más después).'],
+  ['No one has claimed "{q}" yet. On {longdate} it renews for another 30 days on its own ({n} more renewals after this).', 'Nadie ha pedido "{q}" todavía. El {longdate} se renueva solo por otros 30 días ({n} renovaciones más después).'],
+  ['{n} of your listings haven\'t sold yet. Each one renews for another 30 days on its own. Open Selling to see them.', '{n} de sus anuncios todavía no se han vendido. Cada uno se renueva solo por otros 30 días. Abra Vendiendo para verlos.'],
+  ['{n} of your items haven\'t sold in 2 weeks. You can book a Helpr to take them to donation or the dump from the Selling tab.', '{n} de sus artículos no se han vendido en 2 semanas. Puede contratar a un Helpr para llevarlos a donar o a la basura desde la pestaña Vendiendo.'],
+  ['Your haul-away job was cancelled and nothing was charged, so "{q}" is back on sale. If it is gone, take it down in the Selling tab.', 'Su trabajo de retiro se canceló y no se cobró nada, así que "{q}" vuelve a estar a la venta. Si ya no lo tiene, retírelo en la pestaña Vendiendo.'],
+  ['Your haul-away job was cancelled, so "{q}" is back on sale. If it is gone, take it down in the Selling tab.', 'Su trabajo de retiro se canceló, así que "{q}" vuelve a estar a la venta. Si ya no lo tiene, retírelo en la pestaña Vendiendo.'],
+  ['Your haul-away job was refunded in full, so "{q}" is back on sale. If it is gone, take it down in the Selling tab.', 'Su trabajo de retiro se reembolsó por completo, así que "{q}" vuelve a estar a la venta. Si ya no lo tiene, retírelo en la pestaña Vendiendo.'],
+  ['Your haul-away for "{q}" didn\'t go ahead, so it is back on sale. If it is gone, take it down in the Selling tab.', 'Su retiro de "{q}" no se hizo, así que vuelve a estar a la venta. Si ya no lo tiene, retírelo en la pestaña Vendiendo.'],
+  ['Your Helpr took "{q}" to {place}. Your donation receipt is in the Selling tab.', 'Su Helpr llevó "{q}" a {place}. Su recibo de donación está en la pestaña Vendiendo.'],
+  ['Your Helpr took {n} items to {place}. Your donation receipts are in the Selling tab.', 'Su Helpr llevó {n} artículos a {place}. Sus recibos de donación están en la pestaña Vendiendo.'],
   ['{name} tipped you for a completed job. Thanks for the great work!', '{name} le dio una propina por un trabajo terminado. ¡Gracias por el buen trabajo!'],
   ['{name} hasn\'t checked in for "{q}". Open the job to message them or report a no-show.', '{name} no ha marcado su llegada a "{q}". Abra el trabajo para escribirle o reportar que no llegó.'],
   ['{name} confirmed they\'re committed to "{q}". Tap to confirm your side too.', '{name} confirmó que se compromete con "{q}". Toque para confirmar de su lado también.'],
@@ -885,6 +903,9 @@ const MONTHS: Record<string, string> = {
   Jul: "jul", Aug: "ago", Sep: "sept", Oct: "oct", Nov: "nov", Dec: "dic",
 };
 const DAYS: Record<string, string> = { Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb", Sun: "dom" };
+const FULL_DAYS: Record<string, string> = {
+  Monday: "lunes", Tuesday: "martes", Wednesday: "miércoles", Thursday: "jueves", Friday: "viernes", Saturday: "sábado", Sunday: "domingo",
+};
 const DATE_RE = "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2}";
 // SHO-191 (12-03): a Shops ready date as Postgres writes it, to_char(d, 'FMMonth FMDD'): "December 10" -> "10 de diciembre".
 const FULL_MONTHS: Record<string, string> = {
@@ -902,6 +923,8 @@ const TOKEN_RE: Record<string, string> = {
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
   ref: "([0-9a-f]{8})",
+  // Q5-31 review: the listing-rounds sweep's day, to_char(d, 'FMDay, Mon FMDD'): "Saturday, Dec 12" -> "sábado 12 dic".
+  longdate: "((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2})",
 
   // Q4-08 review: a deadline's weekday ("Thu", re-written "jue") and a second clock time in one notice.
   wd: `(${Object.keys(DAYS).join("|")})`, time2: "(\\d{1,2}:\\d{2} [AP]M)",
@@ -963,6 +986,10 @@ export function noticeInSpanish(text: string): string {
     tokens.forEach((tok, i) => {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
       if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
+      if (tok === "longdate") {
+        const ld = m[i + 1].match(/^(\w+), (\w{3}) (\d{1,2})$/);
+        vals[tok] = ld ? `${FULL_DAYS[ld[1]] ?? ld[1]} ${ld[3]} ${MONTHS[ld[2]] ?? ld[2]}` : m[i + 1];
+      }
       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
       if (tok === "win") vals[tok] = m[i + 1].replace(/^\w{3}/, (d) => DAYS[d] ?? d);
     });

@@ -43,6 +43,7 @@ vi.mock("@/lib/declutter/api", () => ({
 vi.mock("@/lib/declutter/movingSale", () => ({
   fetchSellerMovingSale: async () => sale,
   louisianaToday: () => "2026-10-20",
+  movingSaleShareText: (name: string | null, moveOutOn: string) => `${name ?? "Moving sale"}: moving sale through ${moveOutOn}`,
   movingSaleWhen: (start: string | null) => (start ? "Oct 30 – Nov 1 · 2 items for sale" : "Moving out Nov 1. 2 items for sale."),
 }));
 
@@ -80,7 +81,7 @@ describe("board 164: the moving sale, as a buyer sees it", () => {
     expect(list.nextElementSibling?.textContent).toBe("Sofa, 3 seat");
     fireEvent.click(screen.getByRole("button", { name: "Share sale" }));
     // FTU-0228 (fix queue 1203): the shared link says it came from Declutter, so a phone opens the page on For sale.
-    await waitFor(() => expect(shared).toEqual([expect.objectContaining({ url: "https://louisianahelpr.com/user/s1?from=declutter" })]));
+    await waitFor(() => expect(shared).toEqual([expect.objectContaining({ url: "https://louisianahelpr.com/user/s1?from=declutter", text: expect.stringContaining("moving sale through") })]));
   });
 
   it("items in different areas: no area in the line", async () => {

@@ -24,7 +24,7 @@ import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
-import { formProblemCode, formProblemWords, problemRow } from "./sellForm";
+import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
 import { dropsValue, makeFreeValue, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
 import { SellFreeNote, SellOffersToggle, SellTaxBox } from "./SellFormParts";
 import { SellProgress } from "./SellProgress";
@@ -68,7 +68,8 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   if (s.isGuest && s.photoTotal >= 1) return out;
   // formProblem says the first thing wrong; each answered in turn, so all of them are marked at once (audit posting 1030 #19).
   let probe = writing ? { ...s.form, title: s.form.title.trim() || "Being written", price: s.form.price || "100", floor: s.form.floor || "1" } : s.form;
-  for (let code = formProblemCode(probe); code; code = formProblemCode(probe)) {
+  const typed = titleIsSellers(s.form.title, s.ai.memory.current?.base.title);
+  for (let code = formProblemCode(probe, typed); code; code = formProblemCode(probe, typed)) {
     // The row keys off the code, never the words (F260q: Spanish words would all land on Settings).
     // A first sale asks the address in its own Pickup box (FirstSalePickup), so the address and city are marked there.
     const row = problemRow(code);

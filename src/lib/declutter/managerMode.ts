@@ -126,7 +126,7 @@ export async function fetchWaitingDrafts(sellerId: string): Promise<WaitingDraft
     .eq("seller_id", sellerId).eq("status", "waiting").order("submitted_at", { ascending: true }));
   const rows = (subs ?? []) as { item_id: string; submitted_at: string }[];
   if (rows.length === 0) return [];
-  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents").in("id", rows.map((r) => r.item_id)));
+  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents, status").in("id", rows.map((r) => r.item_id)).eq("status", "draft"));
   const byId = new Map(((items ?? []) as { id: string; title: string; price_cents: number }[]).map((i) => [i.id, i]));
   return rows.flatMap((r) => {
     const i = byId.get(r.item_id);
@@ -305,6 +305,27 @@ export async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
 export function useOrderManagerShares(enabled = true) {
   const on = useFeature("declutter_manager") && enabled;
   return useQuery({ queryKey: ["declutter-manager-shares"], queryFn: fetchOrderManagerShares, enabled: on, staleTime: 60_000 });
+}
+
+/** DEC-565: an offer's answer-by time as "Sat 3:00 PM" in Louisiana time, the buyer's clock, wherever the manager is. */
+export function respondByWords(iso: string, lang: string): string {
+  return new Date(iso).toLocaleString(lang === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+}
+
+/** DEC-557: what a manager share was a share of: the sale's items total and its first item's title. */
+export interface ShareSale { order_id: string; items_cents: number; item_count: number; first_title: string | null }
+
+export async function fetchShareSales(orderIds: string[]): Promise<ShareSale[]> {
+  if (orderIds.length === 0) return [];
+  const { data, error } = await supabase.rpc("declutter_manager_share_sales", { p_order_ids: orderIds });
+  if (error) throw new Error(rpcErrorMessage("declutter_manager_share_sales", error));
+  return data ?? [];
+}
+
+/** The sales behind a list of shares; the share rows still show without it while it loads or if it fails. */
+export function useShareSales(orderIds: string[]) {
+  const key = [...orderIds].sort();
+  return useQuery({ queryKey: ["declutter-manager-share-sales", key], queryFn: () => fetchShareSales(key), enabled: key.length > 0, staleTime: 60_000 });
 }
 
 /** The manager's cents of one sale: the payout once it exists, else the locked terms over these items. */

@@ -116,7 +116,7 @@ describe("Sell a bunch saves the app id the stager hands it", () => {
     given.ids = [];
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/declutter/sell?mode=bunch"]}><DeclutterSellPage /></MemoryRouter></QueryClientProvider>);
-    await screen.findByRole("heading", { level: 1, name: "Sell a bunch" }, { timeout: 15_000 });
+    await screen.findByRole("heading", { level: 1, name: "Several at once" }, { timeout: 15_000 });
     fireEvent.change(document.getElementById("bunch-files")!, { target: { files: ["a", "b", "c"].map((k) => new File([k], `${k}.jpg`, { type: "image/jpeg" })) } });
     await waitFor(() => expect(document.querySelectorAll("[data-bunch-item]")).toHaveLength(2));
     document.querySelectorAll<HTMLElement>('[data-bunch-expand][aria-expanded="false"]').forEach((b) => fireEvent.click(b));
@@ -128,7 +128,7 @@ describe("Sell a bunch saves the app id the stager hands it", () => {
     expect(given.ids).toHaveLength(2);
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "2 Main St, Baton Rouge" } });
     fireEvent.click(document.getElementById("bunch-tax")!);
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
     await waitFor(() => expect(calls.listed).toHaveLength(1));

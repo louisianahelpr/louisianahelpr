@@ -100,10 +100,11 @@ describe("POST-H3: a finished list-it-for-me job leads to the poster's listings"
     expect(SELL_FOR_ME_LISTINGS_PATH).toBe("/declutter?tab=selling");
   });
 
-  it("the job tells the Helpr how the photos reach the seller: the job chat", () => {
+  it("the job tells the Helpr the photos go into each listing in the app (DEC-555: not the job chat)", () => {
     const d = buildSellForMePrefill().description;
     expect(d).toContain(SELL_FOR_ME_PHOTO_LINE);
-    expect(SELL_FOR_ME_PHOTO_LINE).toMatch(/job chat/);
+    expect(SELL_FOR_ME_PHOTO_LINE).toBe("Add the photos to each listing in the app.");
+    expect(d).not.toMatch(/job chat/);
     expect(d.length).toBeLessThan(1000);
   });
 

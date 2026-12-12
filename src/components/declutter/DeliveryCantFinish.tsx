@@ -110,7 +110,9 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
       await markReturned(taskId, uploaded.current.path, where);
     },
     onSuccess: () => { setPhoto(null); done(); },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => toast.error(err instanceof Error && err.message === "location_required"
+      ? t("ddw.step.locSeller")
+      : declutterErrorMessage(err)),
   });
   // FTU-1262: which strike "My vehicle, or I can't finish" would be (a failed read only leaves the count out).
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });

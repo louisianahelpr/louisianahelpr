@@ -149,7 +149,7 @@ export default function OnboardingPreviewPage() {
         </InertNavigation>
       </QueryClientProvider>
       <PreviewErrorBoundary resetKey="controls">
-        <Controls stage={stage} onStage={(s) => setParams({ stage: s }, { replace: true })} onLeave={() => navigate("/admin?view=reports")} />
+        <Controls stage={stage} onStage={(s) => setParams({ stage: s }, { replace: true })} onLeave={() => navigate("/admin?view=previews")} />
       </PreviewErrorBoundary>
     </PreviewBackend>
   );

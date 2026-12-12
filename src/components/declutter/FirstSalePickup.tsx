@@ -107,7 +107,7 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
   if (!anyNeeded(needs)) return null;
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-sell-row="pickup" data-first-sale="" aria-labelledby="first-sale-head">
-      <h2 id="first-sale-head" className="text-base font-semibold text-foreground">{tr("sf.fs.head")}</h2>
+      <h2 id="first-sale-head" className="text-ds-15 font-semibold text-foreground">{tr("sf.fs.head")}</h2>
       {needs.pickup && (
         <div className="space-y-2" data-first-sale-address="">
           <label htmlFor="first-sale-address" className="block text-ds-14 font-semibold text-foreground">{tr("sf.fs.address")}</label>
@@ -129,6 +129,8 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
         <div className="space-y-1" data-first-sale-porch="">
           {/* The address box above already says only the buyer who pays sees it, so the short line is used there. */}
           <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeansSaved")}</p>
+          {/* DEC-339: a newcomer is told a Helpr may come for delivery (a free listing has no delivery). */}
+          <p className="text-ds-14 text-foreground" data-first-sale-helpr="">{tr("sf.fs.helprMay")}</p>
           <p className="text-ds-14 text-foreground">
             {tr("sf.fs.safeSpotAsk")}{" "}
             <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">

@@ -180,7 +180,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   }
   if (mine.isLoading) return <ListingsSkeleton />;
   const searching = search.trim().length > 0;
-  const all = (mine.data ?? []).filter((i) => isListingsRow(i, searching));
+  const all = (mine.data ?? []).filter((i) => isListingsRow(i, searching) && !(i.status === "ended" && haulById.get(i.id)?.state === "hauled")); // DEC-556: hauled away = history
   const list = searching ? all.filter((i) => matchesListingSearch(i, search)) : all;
   if (all.length === 0) {
     // Area 06 M15 (11-18): a seller with past listings (taken down, sold, ended) is not new here; "You haven't listed
@@ -254,7 +254,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           // Audit 12-1 #54: a free listing's "Requests (n)" pill squeezed the title to "S…"; one-control rows give it its own line.
           const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;
           const requestsPill = asks > 0 ? (
-            <Button asChild variant="outline" size="sm"><Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to={`/declutter/item/${item.id}#free-requests`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link></Button>
           ) : null;
           return (
           <li key={item.id} className="space-y-2 px-4 py-3" data-listing-row="">
@@ -333,7 +333,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               )}
             </div>
             {oneControl && !picking && requestsPill && <div className="pl-[68px]" data-free-request-line="">{requestsPill}</div>}
-            {haulOn && !picking && <HaulAwayItemLine row={haulById.get(item.id)} itemStatus={item.status} optedIn={!!haul.data?.optedIn.has(item.id)} />}
+            {haulOn && !picking && <HaulAwayItemLine row={haulById.get(item.id)} itemId={item.id} itemStatus={item.status} optedIn={!!haul.data?.optedIn.has(item.id)} />}
             {!picking && <SaverOfferLine item={item} saves={saverOffers.saves?.get(item.id) ?? 0} lastSend={saverOffers.sends?.get(item.id)} />}
           </li>
           );

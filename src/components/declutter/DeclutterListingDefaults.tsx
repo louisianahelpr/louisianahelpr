@@ -162,7 +162,9 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
       // FTUD-28: with delivery-only listings, the toast says what the seller picked for them, not "now pickup".
       const chosen = stopped && affectedList.length > 0 && offChoice ? t(`lp.ld.savedOff.${offChoice}`) : null;
       toast(chosen ?? (stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved")));
-      qc.setQueryData(["declutter", "seller-defaults", userId], draft);
+      // DEC-371: show the saved choices at once, then read the stored row back.
+      qc.setQueryData<SellerDefaults>(["declutter", "seller-defaults", userId], draft);
+      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
       setEdits({});
       if (bundleDirty) {
         qc.setQueryData(bundleRuleKey(userId), bundlePick ?? null);

@@ -75,7 +75,7 @@ describe("DEC-517: the manager invite opens the Accept / Decline card", () => {
   it("DEC-517: the invite links Selling, old ?tab=managing notices move to it, and the app reads an old link as Selling", () => {
     const fn = def("declutter_manager_offer");
     expect(fn.length).toBeGreaterThan(1000);
-    expect(defs.get("declutter_manager_offer")?.file).toContain("20261203174219");
+    expect(defs.get("declutter_manager_offer")?.file).toContain("20261211210050"); // Q5-29 restated it
     expect(fn).toContain("'/declutter?tab=selling', v_uid);");
     expect(fn).not.toContain("tab=managing");
     expect(sql(MANAGER)).toContain("UPDATE public.notifications SET link = '/declutter?tab=selling' WHERE link = '/declutter?tab=managing';");
@@ -132,7 +132,7 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
 // @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
 describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the buyer's price", () => {
-  const FIX = "20261203181503";
+  // FIX (20261203181503) was the buyer-fee packet; later restatements are pinned by file below.
   const fee = (x: string) => `${x} + public.declutter_buyer_fee_cents(${x})`;
 
   it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
@@ -161,7 +161,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
   });
 
   it("FTU-1760: the price-drop notice to a watcher says the price plus the buyer fee; the ledger keeps the item price", () => {
-    expect(defs.get("declutter_price_drop_alert")?.file).toContain(FIX);
+    expect(defs.get("declutter_price_drop_alert")?.file).toContain("20261211210250"); // Q5-32 restated it
     const f = def("declutter_price_drop_alert");
     expect(f).toContain(`public.declutter_price_text(${fee("NEW.current_price_cents")})`);
     expect(f).toContain("VALUES (NEW.id, w.user_id, NEW.current_price_cents)");

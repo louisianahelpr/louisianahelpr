@@ -96,7 +96,7 @@ describe("fix queue 12-03 Q1-07", () => {
     expect(defs.get("helpr_task_view")?.file).toBe("20261209210500_task_view_end_reason.sql");
     expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
     // helpr_task_cant_finish was restated after this packet by Q1-24 (SHO-252, the Shops branch), every Q1-07 line kept.
-    expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql");
+    expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it
   });
 
   it("DEC-195: a Helpr-delivery buyer is never 'paid_buyer', so declutter_item_address never gives them the seller's address", () => {

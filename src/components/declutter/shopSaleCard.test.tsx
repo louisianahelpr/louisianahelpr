@@ -51,7 +51,9 @@ describe("Declutter top 5 #4: shop-wide sale", () => {
     // Q5-09 DEC-368 (20261211200000): apply writes whole dollars; FTUD-16 (20261212030000): a lowest the seller never
     // chose does not stop it. The rest stay as 20261120014036 made them.
     expect(newestFunction("declutter_shop_sale_apply").file).toContain("20261212030000");
-    for (const n of ["declutter_shop_sale_restore", "declutter_start_shop_sale", "declutter_end_shop_sale", "declutter_shop_sale_sweep"]) {
+    // Q5-30 (20261211210200) restates the sweep (its notices); the rest stay as 20261120014036 made them.
+    expect(newestFunction("declutter_shop_sale_sweep").file).toContain("20261211210200");
+    for (const n of ["declutter_shop_sale_restore", "declutter_start_shop_sale", "declutter_end_shop_sale"]) {
       expect(newestFunction(n).file, n).toContain("20261120014036");
     }
     const apply = flat(newestFunction("declutter_shop_sale_apply").body);

@@ -1,5 +1,5 @@
 -- FTUD-H7 (Declutter first-time-user findings 12-11): listing lifecycle and free picks.
---   declutter_pick_free_request (20261211230000, Q5-31): FTUD-48 a pick less than 2 hours before the asked pickup time
+--   declutter_pick_free_request (20261211235500, FTUD-309, which restated 20261211230000): FTUD-48 a pick less than 2 hours before the asked pickup time
 --     is refused (request_time_too_soon), so the asker is never picked minutes before a time they then can't cancel.
 --   declutter_reopen_listing (20261103044956): FTUD-50 a 'rejected' listing goes back to her draft with its photos
 --     ("Fix and send again"); 'removed' still never does. FTUD-49 a listing the four-round rule ended (no haul-away
@@ -181,10 +181,12 @@ BEGIN
        WHERE id = v_order;
       INSERT INTO public.declutter_handovers (order_id, code) VALUES (v_order, public.declutter_new_handover_code())
       ON CONFLICT (order_id) DO NOTHING;
+      -- CHANGED FTUD-309: names porch or door, says "in Buying" (not "in your order"), and opens this order.
       PERFORM public.declutter_notify(v_req.requester_id, 'payment', 'It''s yours',
-        format('"%s" is yours. Pickup is %s; the address is in your order. Nothing is charged.', v_title,
+        format('"%s" is yours. %s %s; the address is in Buying. Nothing is charged.', v_title,
+               CASE WHEN v_handover = 'porch' THEN 'Porch pickup is' ELSE 'Pickup at their door is' END,
                replace(to_char(v_req.pickup_at AT TIME ZONE 'America/Chicago', 'Dy, Mon FMDD, FMHH12:MI AM'), ':00 ', ' ')),  -- CHANGED Q5-31 (DEC-405)
-        '/declutter?view=cart', v_uid);
+        format('/declutter?tab=buying&order=%s', v_order), v_uid);
       RETURN v_line;
     EXCEPTION WHEN SQLSTATE 'LHFP1' THEN
       v_line := NULL;

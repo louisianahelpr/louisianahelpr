@@ -160,7 +160,7 @@ describe("Q4-46 to-dos", () => {
   });
 });
 
-const Q455 = "20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql";
+// Q455 was 20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql; Q5-16 (20261211210100) restated it since.
 
 describe("Q4-46 SQL: the newest definitions", () => {
   const FIX = "20261209171446_q4_46_declutter_refund_reads_and_notices.sql";
@@ -191,7 +191,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-256: the problem notice names the recipient's side and asks them to add theirs", () => {
-    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     const f = def("declutter_report_problem");
     expect(f).toContain("'A problem was reported on your purchase'");
     expect(f).toContain("Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.");
@@ -264,7 +264,7 @@ describe("Q4-46 server notices in Spanish", () => {
 
   it("DEC-256: the problem notice's titles and both sides' bodies read in Spanish, for every item wording", () => {
     const f = def("declutter_report_problem");
-    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     expect(f).toContain(`'The %s reported a problem with %s. ${tail}'`);
     expect(noticeInSpanish("A problem was reported on your sale")).toBe("Se reportó un problema con su venta");
     expect(noticeInSpanish("A problem was reported on your purchase")).toBe("Se reportó un problema con su compra");

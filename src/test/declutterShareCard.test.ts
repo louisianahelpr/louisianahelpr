@@ -57,7 +57,7 @@ describe("Q2426: the Declutter item link card (SQL)", () => {
     // F061 (20261109194234) restates the photo path (+ a sold item's cover); the other two stay in 20261027194426.
     expect(newestFunction("declutter_item_link_visible").file).toContain("20261027194426");
     // Q5-05 (20261211190100) restates the card to add `pickup`.
-    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190100");
+    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190300");
     expect(newestFunction("declutter_public_photo_path").file).toContain("20261109194234");
     expect(names.length).toBeGreaterThan(2);
     const rule = code("declutter_item_link_visible");

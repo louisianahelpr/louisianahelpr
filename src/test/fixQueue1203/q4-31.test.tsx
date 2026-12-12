@@ -231,7 +231,7 @@ describe("fix queue 12-03 Q4-31", () => {
   it("DEC-471: a shop delivery's chat notice goes to the buyer and the shop as shops_messages", () => {
     const f = flat("helpr_task_send_message");
     // Q4-99 (20261211190100) restates it after Q4-31 (chat alerts name the item); the shop-delivery routing stays.
-    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
+    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql"); // FTUD M8 restated it
     expect(f).toContain("CASE WHEN t.source_kind = 'shop_delivery' AND v_to IS DISTINCT FROM t.helpr_id THEN 'shops_messages' ELSE 'declutter_sales' END");
   });
 

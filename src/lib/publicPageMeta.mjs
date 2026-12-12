@@ -164,6 +164,14 @@ export const PUBLIC_PAGE_META = {
     ogTitle: "Fees on Louisiana Helpr",
     ogDescription: "Posting a job is free. Helprs see their pay before they apply.",
   },
+  // VD2 item 5 (owner 12-12): the short How Declutter works page (DeclutterHowItWorks); fees from money.ts's rule.
+  "/declutter/how-it-works": {
+    title: "How Declutter works — Helpr",
+    description: "List it free, hand it over, get paid. No seller fees. The buyer pays 5% plus 70 cents per checkout and has 24 hours after the handover to report a problem.",
+    canonical: `${SITE_ORIGIN}/declutter/how-it-works`,
+    ogTitle: "How Declutter works on Louisiana Helpr",
+    ogDescription: "List it free, hand it over, get paid. No seller fees, and buyers have 24 hours to check the item.",
+  },
   "/safety": {
     title: "Safety — Helpr",
     description: "How Louisiana Helpr keeps members safe: Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve.",

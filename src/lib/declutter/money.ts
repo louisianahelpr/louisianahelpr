@@ -49,6 +49,13 @@ export function minOfferCents(currentPriceCents: number): number {
   return Math.max(100, Math.ceil(currentPriceCents / 2));
 }
 
+/**
+ * VD2 item 3 (owner 12-12): how many offers one buyer may make on one item in 24 hours, the server's B27 rule in
+ * declutter_make_offer (offer_rate_limited). The offer sheet says it up front. src/test/vd2Items1to5.test.tsx reads
+ * the live definition of declutter_make_offer and fails if the two ever differ.
+ */
+export const OFFERS_PER_ITEM_PER_DAY = 3;
+
 /** The offer sheet's quick chips (owner 11-07, Vinted review): "10% off" and "20% off" the current price. */
 export const OFFER_CHIP_PERCENTS = [10, 20] as const;
 

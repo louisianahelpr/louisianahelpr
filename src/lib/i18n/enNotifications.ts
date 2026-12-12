@@ -27,6 +27,8 @@ export const enNotifications = {
   "notif.fold.hide": "Hide the other updates",
   "notif.fold.more": "{n} more on this job",
   "notif.fold.moreUnread": "{n} more on this job ({unread} unread)",
+  "notif.fold.similar": "{n} more like this",
+  "notif.fold.similarUnread": "{n} more like this ({unread} unread)",
   "notif.toastNew": "New notification",
   "notif.view": "View",
   "notif.postAgain": "Post again",

@@ -28720,6 +28720,19 @@
       "status": "no-placeholder",
       "note": "no loading placeholder at any settled stage (0 wave(s) of data released)",
       "requests": 0
+    },
+    {
+      "url": "/declutter/how-it-works",
+      "persona": "anon",
+      "base": "http://127.0.0.1:4733",
+      "stage": {
+        "waves": 0,
+        "ended": "empty"
+      },
+      "finalUrl": "/declutter/how-it-works",
+      "status": "no-placeholder",
+      "note": "no loading placeholder at any settled stage (0 wave(s) of data released)",
+      "requests": 0
     }
   ],
   "merged": [
@@ -28800,6 +28813,14 @@
         "anon /gift-guides/printables/coloring-books",
         "anon /gift-guides/printables/gift-tags",
         "anon /gift-guides/printables/banners"
+      ],
+      "replaced": []
+    },
+    {
+      "at": "2026-12-12T08:05:48.454Z",
+      "base": "http://127.0.0.1:4733",
+      "surfaces": [
+        "anon /declutter/how-it-works"
       ],
       "replaced": []
     }

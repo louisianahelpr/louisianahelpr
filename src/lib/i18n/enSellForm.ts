@@ -268,6 +268,10 @@ export const enSellForm = {
   "sf.fs.porchMeansSaved": "Porch pickup: put it out at your pickup address during your pickup times. The buyer has already paid. Only the buyer who pays gets the address.",
   "sf.sizeGuess": ", our guess",
   "sf.sizeExplain": "Buyers can also choose Helpr delivery. A driver picks it up during your pickup times. Size sets the delivery price ($5 small, $50 large).",
+  "sf.catGuess": ", our guess",
+  "sf.soldHead": "Recently sold near you",
+  "sf.soldBasis": "Declutter sales in the same category and condition, with the price each one sold for.",
+  "sf.catPick": "Pick the one that fits best",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Cover",
   "sf.ph.group": "Photos",

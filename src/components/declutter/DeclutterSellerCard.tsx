@@ -7,7 +7,7 @@
  * card opens the seller's profile. Messages open after checkout, so there is
  * no "Message seller" here; questions go in the public Questions below.
  */
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Star } from "lucide-react";
@@ -19,6 +19,9 @@ import { formatName } from "@/lib/utils";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
+
+// Vinted vs Declutter part 2 #9: the checks row loads on its own (item page budget, Q178); see SellerChecksRow.tsx.
+const SellerChecksRow = lazy(() => import("./SellerChecksRow"));
 
 /** `noun`: who the card is about, for its accessible name (the job page reuses this card for the poster). */
 export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, action = null, seeLabel }: {
@@ -106,6 +109,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
               </span>
             )}
             {joined && <span className="block text-ds-11 text-muted-foreground">{joined}</span>}
+            {noun === "seller" && <Suspense fallback={null}><SellerChecksRow sellerId={sellerId} /></Suspense>}
             {extra}
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

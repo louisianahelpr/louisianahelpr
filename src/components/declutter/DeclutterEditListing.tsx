@@ -28,6 +28,7 @@ import {
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { report } from "@/lib/errorLogger";
 import { FULL_LISTING_COPY, DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
+import { ConditionMeanings } from "./ConditionMeanings";
 import { CATEGORY_GROUPS, CONDITION_LABEL, SIZE_LABEL, TaxByPosting, TaxStatementsCheck } from "./declutterUi";
 import { useTaxTick } from "./useTaxTick";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -178,6 +179,7 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
       {/* I1 (Q1836 a): same link as the sell forms. */}
       <SuggestCategory area="declutter" />
       <ChipGroup label={t("lp.ed.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : String(n) }))} value={String(condition)} onChange={(v) => setCondition(Number(v))} />
+      <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
       <ChipGroup label={t("lp.ed.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}` as MsgKey) }))} value={size} onChange={(v) => setSize(v as DeliverySize)} />
       {/* DEC-352: a failed ways read says so, with a retry; Save waits until the ways are known. */}
       {saved.isError

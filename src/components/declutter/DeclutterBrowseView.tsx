@@ -31,6 +31,7 @@ import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLa
 import { shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { nearestFirst } from "@/lib/declutter/distance";
+import { fetchBumpedUntil, withBumps } from "@/lib/declutter/bump";
 import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
@@ -71,6 +72,8 @@ import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
+import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExtrasLazy";
+import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
 import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
 
@@ -258,12 +261,14 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // The pins are read only while a map is on screen.
   const pins = useQuery({ queryKey: ["declutter", "map-pins"], queryFn: fetchMapPins, enabled: mapShown && others.length > 0 });
 
+  const bumps = useQuery({ queryKey: ["declutter", "bumped"], queryFn: () => fetchBumpedUntil(), enabled: others.length > 0, staleTime: 60_000 });
   const now = new Date();
   const outlook = new Map(others.map((i) => [i.id, dropOutlook(i, drops.data?.get(i.id), now)]));
   const showDrops = [...outlook.values()].some((o) => o.planned);
   // F205: a tie (one spot, one live_at) keeps the first answer's order when the full list replaces it, so nothing moves.
   const firstOrder = useMemo(() => (capped ? new Map(capped.items.map((it, n) => [String(it.id), n])) : undefined), [capped]);
-  const nearest = nearestFirst(others, from, from ? maxMiles : null, firstOrder);
+  // VD-10 Bump: the running bumps, their own read; a failed read shows the list unbumped (never empty).
+  const nearest = nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null, firstOrder);
   const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data, itemShips.data);
   const q = query.trim().toLowerCase();
   // Audit 1110 F311: a zip code in the search box finds no listing (location lives in Filters > Distance), and a search
@@ -306,7 +311,12 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const freshRows = newThisWeek(rows.map((r) => r.item), userId, Date.now());
   const showFresh = !searched && !preview && !hadPreview && filters.sort === NO_FILTERS.sort && freshRows.length > 0; // DEC-023: a price or Newest sort has no row above it
   const freshIds = new Set(showFresh ? freshRows.map((i) => i.id) : []);
-  const gridRows = rows.filter((r) => !freshIds.has(r.item.id));
+  // Vinted vs Declutter part 2 #10: "Because you looked at <category>" under it, from the categories looked at on this
+  // device or hearted; cut from the same rows, and its cards leave the grid too (no listing twice).
+  const [looked] = useState(readLookedCategories);
+  const lookedRow = !searched && !preview && !hadPreview ? becauseYouLooked(rows.map((r) => r.item), looked, watching.data ?? new Set<string>(), userId, freshIds) : null;
+  const rowIds = new Set([...freshIds, ...(lookedRow?.items.map((i) => i.id) ?? [])]);
+  const gridRows = rows.filter((r) => !rowIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
   const nearSearch = rows.length === 0 && q !== "" && !zipSearch ? closeSearch(query, others) : null;
   // FTUD-31: a search that names a town ("New Iberia") finds no words in the listings; it is offered the town instead.
@@ -463,6 +473,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     );
     const list = (
       <div className={rows.length === 0 ? "flex min-h-0 min-w-0 flex-1 flex-col gap-4" : "min-w-0 space-y-4"}>
+        {q !== "" && !preview && <Suspense fallback={null}><DeclutterSearchSuggest query={query} titles={nearest.map((r) => r.item.title)} onPick={setQuery} /></Suspense>}
         {/* Owner 11-14 (Depop/Vinted audit item 7): a phone search shows the query and a Filter | Sort bar over the grid.
             DEC-018: in one tight block (the query, its count and a compact Save on one row, the chips, then the bar), so
             the first card is not pushed under five 44px rows at 375. */}
@@ -473,7 +484,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
               {saveSearch(true)}
             </div>
             {chips}
-            <DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
+            <DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== ""} onFilters={(section) => { setFiltersOpen(true); if (section) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-filter-section="${section}"]`)?.scrollIntoView({ block: "start" }))); }} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
           </div>
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
@@ -542,10 +553,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : (
           <>
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
+          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
           {showFresh && <AllItemsHeading />}
           <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
             {gridRows.map(({ item, miles }, index) => (
-              <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh ? firstRowN : 0))}</li>
+              <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}</li>
             ))}
           </ul>
           </>

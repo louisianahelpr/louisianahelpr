@@ -24,6 +24,7 @@
  */
 import { useState } from "react";
 import { useFeature } from "@/hooks/useFeature";
+import { ConditionMeanings } from "./ConditionMeanings";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -40,6 +41,7 @@ import { CategoryDrillDown } from "./CategoryDrillDown";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { pickupWindowsProblem } from "./DeclutterPickupTimes";
 import PriceHint from "./DeclutterPriceHint";
+import RecentSold from "./DeclutterRecentSold";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { SellAiDraftPanel } from "./SellAiDraft";
@@ -186,6 +188,7 @@ function SellSteps({ itemId }: { itemId: string }) {
           {/* I1 (Q1836 a): same link as the one-screen form (SellSummaryCard). */}
           <SuggestCategory area="declutter" />
           <ChipGroup label={tr("sf.ds.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: tr(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />
+          <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
           <ChipGroup label={tr("sf.ds.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: tr(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => set("deliverySize", v as DeliverySize)} />
           <div className="space-y-2">
             <FieldLabel htmlFor="sell-desc" text={tr("sf.ds.anythingElse")} extra={tr("sf.ds.optional")} />
@@ -208,6 +211,8 @@ function SellSteps({ itemId }: { itemId: string }) {
             place="near_you"
             at={hintAt}
           />}
+          {/* VD-3 (owner 12-11): a few real sales with their prices, beside the range. */}
+          {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />}
         </section>
       )}
 

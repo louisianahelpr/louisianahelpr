@@ -19,7 +19,7 @@
  * @mutate src/pages/info/Fees.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} | <PublicHeaderPage title={t("fees.title")}
  * @mutate src/pages/info/SmsOptIn.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} | <PublicHeaderPage title={SMS_OPT_IN_TITLE}
  * @mutate src/pages/info/NotFound.tsx |     <PublicLayout phoneAppChrome> |     <PublicLayout>
- * @mutate src/hooks/useAppShellViewport.ts | "/support", "/fees", "/safety", "/sms-opt-in"]; | "/support"];
+ * @mutate src/hooks/useAppShellViewport.ts | "/support", "/fees", "/safety", "/sms-opt-in", "/declutter/how-it-works"]; | "/support", "/declutter/how-it-works"];
  * @mutate src/pages/info/NotFound.tsx |         <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body=""> |         <div className="w-full max-w-[440px] flex flex-col items-center text-center rounded-3xl border p-6" data-not-found-body="">
  * @mutate src/pages/info/Legal.tsx |   if (!isWebDesktop) {\n    const statusBarCap |   if (isNativePlatform) {\n    const statusBarCap
  */

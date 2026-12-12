@@ -152,6 +152,11 @@ export const enFrontDoor = {
   "fd.help.title": "Help center",
   "fd.help.faq": "Frequently asked questions",
   "fd.help.search": "Search help",
+  // Vinted vs Declutter part 2 #6 (owner 12-12): a member's last 3 Declutter orders lead Help.
+  "fd.help.orders": "Your recent orders",
+  "fd.help.ordersBody": "A problem with one? Tap it to report it.",
+  "fd.help.orderReport": "Report a problem",
+  "fd.help.orderMore": "{title} and {n} more",
   "fd.help.closeSearch": "Close search",
   "fd.help.common": "Common problems",
   "fd.help.oneQuestion": "1 question",

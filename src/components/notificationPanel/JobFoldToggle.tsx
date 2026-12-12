@@ -11,7 +11,7 @@ import "@/lib/i18n/enNotifications";
  * notice without saying so. A tap opens or closes the fold; it never opens
  * the row's job (the row's own tap does that).
  */
-export function JobFoldToggle({ more, open, onToggle, jobsPosted = false }: { more: Notification[]; open: boolean; onToggle: () => void; jobsPosted?: boolean }) {
+export function JobFoldToggle({ more, open, onToggle, jobsPosted = false, similar = false }: { more: Notification[]; open: boolean; onToggle: () => void; jobsPosted?: boolean; similar?: boolean }) {
   // Audit 12-1 #47: the words follow the member's language ("1 más de este trabajo (1 sin leer)").
   const { t } = useLanguage();
   if (more.length === 0) return null;
@@ -21,6 +21,9 @@ export function JobFoldToggle({ more, open, onToggle, jobsPosted = false }: { mo
     ? t("notif.fold.hide")
     : jobsPosted
       ? t("notif.fold.showAllJobs", { n: more.length })
+      // Vinted vs Declutter 12-11 #13: repeats of one Declutter notice about one item.
+      : similar
+      ? unread > 0 ? t("notif.fold.similarUnread", { n: more.length, unread }) : t("notif.fold.similar", { n: more.length })
       : unread > 0
       ? t("notif.fold.moreUnread", { n: more.length, unread })
       : t("notif.fold.more", { n: more.length });

@@ -26,8 +26,10 @@ import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUr
 import { talkTime } from "@/lib/declutter/talkTime";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
 import { FallbackImg } from "./FallbackImg";
+import { OrderTalkBuyerTown } from "./OrderTalkBuyerTown";
 import { focusSheetItself } from "./focusSheetItself";
 import { useMarkTalkRead } from "./useMarkTalkRead";
+import { OrderTalkSafetyNote } from "./OrderTalkSafetyNote";
 import { Textarea } from "@/components/ui/textarea";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
@@ -106,10 +108,10 @@ function OrderTalkForMember({ orderId }: { orderId: string }) {
     next.delete("order_talk");
     setParams(next, { replace: true });
   };
-  return <OrderTalkSheet orderId={orderId} onClose={close} />;
+  return <OrderTalkSheet orderId={orderId} onClose={close} me={user.id} />;
 }
 
-function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => void }) {
+function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: () => void; me: string }) {
   const webDesktop = useIsWebDesktop();
   const qc = useQueryClient();
   const key = ["declutter", "order-talk", orderId] as const;
@@ -192,6 +194,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
           <p className="mt-2 text-ds-14 text-muted-foreground">{tr("cp.ot.loading")}</p>
         ) : (
           <div className="mt-2 space-y-3">
+            {/* Vinted vs Declutter part 2 #17: the seller sees the buyer's town first (town only, never the address). */}
+            {t.side === "seller" && <OrderTalkBuyerTown orderId={orderId} />}
             {/* A3-27 (audit 11-01): the same next step the order card shows, with its one button. */}
             {(t.side === "buyer" || t.side === "seller") && <Suspense fallback={null}><OrderTalkStep orderId={orderId} side={t.side} /></Suspense>}
             {/* Audit 11-10 F360e: from Messages there was no way back to the order itself; the order's own tab link
@@ -240,6 +244,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
         </div>
         {t && open && !talk.isError && (
           <form id={formId} className="shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-order-talk-composer="" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || photo) send.mutate(); }}>
+            {/* VD2 item 4 (owner 12-12): the Messages safety reminder, closable, right above the box. */}
+            <OrderTalkSafetyNote userId={me} />
             <label htmlFor={`order-talk-${orderId}`} className="sr-only">{tr("cp.ot.message")}</label>
             {/* FTUD-260: one tap puts a common pickup line in the box; the sender can still edit it before Send. */}
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={tr("cp.ot.qr.label")} data-order-talk-quick="">

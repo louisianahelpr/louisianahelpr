@@ -59,6 +59,7 @@ import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
 import { recordItemView } from "@/lib/declutter/itemViews";
+import { useNoteLookedCategory } from "./useNoteLookedCategory";
 import { ItemViewsCount } from "./ItemViewsCount";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
@@ -73,6 +74,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
 import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
+import { KidsSafetyLine } from "./KidsSafetyLine";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 
@@ -148,6 +150,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const viewable = !!item.data && !ownListing && (item.data.status === "live" || item.data.status === "reserved");
   const signedIn = !!user;
   useEffect(() => (viewable ? recordItemView(itemId, signedIn) : undefined), [viewable, itemId, signedIn]);
+  // Vinted vs Declutter part 2 #10: the look counts toward Browse's "Because you looked at <category>" (on this device).
+  useNoteLookedCategory(viewable ? item.data?.category ?? null : null, itemId);
   // Owner 11-07: everything below the item (the seller's badges, "More from this seller", "Similar items") is read
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);
@@ -417,6 +421,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 </li>
               )}
             </ul>
+            {/* Vinted vs Declutter 12-11 #8: the one-line protection words show by default up by the price; the tap still
+                opens the full words and the Help link. Never a line under Buy or Pay (owner rule Q2633). */}
+            {it.current_price_cents > 0 && !isSeller && !boughtByMe && (
+              <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p>
+            )}
             {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
               <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
                 <p>{t("ip.protected")}</p>
@@ -535,6 +544,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <Detail label={t("decl.item.category")}>{categoryName}</Detail>
               <Detail label={t("decl.item.size")}>{SIZE_LABEL[it.delivery_size] ? t(`decl.size.${it.delivery_size}` as MsgKey) : null}</Detail>
             </dl>
+            {/* VD-8: a short safety line on kids and toy listings; blocks nothing. */}
+            <KidsSafetyLine category={it.category} seller={false} />
           </section>
 
           {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" buyer={!isSeller} />}

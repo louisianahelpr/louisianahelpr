@@ -39,6 +39,7 @@ import {
   rememberBundleWaitsOnCard,
   bundleCheckoutTotalCents,
   bundleItemChip,
+  bundleProgressWords,
   bundleTotalCents,
   buyerStatusWords,
   fetchBundleRequests,
@@ -175,6 +176,10 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
         {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
         <p className="text-ds-13 text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
+      {/* Vinted vs Declutter 12-11 #12: how close the pick is to the seller's bundle deal, on top. */}
+      {bundleProgressWords(pickedItems.length, rulePct) && (
+        <p className="text-sm font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rulePct)}</p>
+      )}
       <ul className="divide-y divide-border">
         {choices.map((c) => (
           <li key={c.id}>
@@ -187,6 +192,13 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           </li>
         ))}
       </ul>
+      {/* #12: a running total of what is picked (fee in, before any bundle deal), at the bottom of the list. */}
+      {pickedItems.length > 0 && (
+        <p className="flex items-center justify-between text-sm" data-bundle-running-total="" aria-live="polite">
+          <span className="text-muted-foreground">{t(rulePct ? "dof.ba.totalBeforeDeal" : "dof.ba.total", { n: pickedItems.length })}</span>
+          <span className="font-semibold tabular-nums">{formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))}</span>
+        </p>
+      )}
       {/* FTU-0769: no card saved, so the seller could never accept: ask for one first, then come back to this ask. */}
       {needCard && card.none && (
         <BundleCardStep

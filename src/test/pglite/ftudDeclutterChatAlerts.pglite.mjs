@@ -12,7 +12,7 @@
  * World: q499TalkAlertsNameItem.pglite.mjs's (copied), plus stubs for the push gate (net.http_post records the pushes).
  */
 import os from "node:os";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { installClock, newestFunction, onFixedClock, setClock } from "./lib/fixedClock.mjs";
 import { setupStatements, liveItemSql, CARDS_SQL, USERS, FEE_F1_FILE, SLICE4_FILE, NO_QR_FILE } from "../../../scripts/declutter/slice3Harness.mjs";
 
@@ -259,6 +259,13 @@ await db.exec(`INSERT INTO public.notification_type_pref_map VALUES ('declutter_
   CREATE OR REPLACE TRIGGER trg_fan_out_push_test AFTER INSERT ON public.notifications FOR EACH ROW EXECUTE FUNCTION public.fan_out_push_on_notification();`);
 // 20261212072719 moves the chat-title rule out of the gate into the type map (title_pref_columns); applied 3x on top.
 if (!skip) {
+  // The real chain: main's 20261212055843 (the daily cap, type map daily_max_columns) runs before 20261212072719,
+  // which restates its fan-out with the cap kept (the newest body reads daily_max_columns).
+  const capFile = readdirSync(MIG_DIR).find((f) => f.endsWith("_notice_daily_max_for_alerts.sql"));
+  if (capFile) {
+    const r = await run(readFileSync(`${MIG_DIR}${capFile}`, "utf8"));
+    ok(!r?.error, `${capFile} applies first${r?.error ? `: ${r.error}` : ""}`);
+  }
   const sql = readFileSync(process.env.TYPE_MAP_MIGRATION_PATH ?? `${MIG_DIR}20261212072719_declutter_chat_push_switch_in_type_map.sql`, "utf8");
   for (let i = 0; i < 3; i++) {
     const r = await run(sql);

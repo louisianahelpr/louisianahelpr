@@ -11,9 +11,17 @@
 -- Buying & selling. Type, link, bell, email and texts are unchanged (the email side is
 -- _shared/notificationTypes.ts declutterChatEmailPrefCol).
 --
+-- The function is restated VERBATIM from its newest definition on main, 20261212055843_notice_daily_max_for_alerts.sql
+-- (Vinted vs Declutter #16: the daily cap read from the map's daily_max_columns, with its bad-column WARNING), and only
+-- the category lookup is CHANGED (20261212072719). (Its two "Vinted vs Declutter #16" comments say "Vinted comparison" here:
+-- the gate's text names no Declutter type or word, ftudDeclutterChatAlerts.pglite.mjs section 6.) This file sorts after 20261212055843, so it is the definition that
+-- wins: it must keep both the daily cap and the title routing (guards: src/test/noticeDailyMaxForAlerts.test.tsx and
+-- src/test/edge/declutterPushRouting.test.ts).
+--
 -- REPLAY-SAFETY: ADD COLUMN IF NOT EXISTS; the UPDATE sets the same value each run (no row before 20261028162048
 -- seeds declutter_sales means it touches nothing there); CREATE OR REPLACE for the function. Applied 3x in PGlite.
--- Proof: src/test/pglite/ftudDeclutterChatAlerts.pglite.mjs (section 6 runs this file on top of 20261212015807).
+-- Proof: src/test/pglite/ftudDeclutterChatAlerts.pglite.mjs (section 6 runs this file on top of 20261212015807) and
+-- src/test/pglite/noticeDailyMaxForAlerts.pglite.mjs (the daily cap, read from this file as the newest definition).
 
 ALTER TABLE public.notification_type_pref_map ADD COLUMN IF NOT EXISTS title_pref_columns jsonb;
 
@@ -43,6 +51,11 @@ DECLARE
   v_rem_kind text;
   v_rem_always boolean;
   v_rem_col text;
+  -- CHANGED 20261212055843 (Vinted comparison 12-11 #16): the member's "most a day" for this kind of alert.
+  v_daily_max smallint;
+  v_daily_col text;
+  v_daily_any_title boolean;
+  v_sent_today integer;
 BEGIN
   SELECT * INTO prefs FROM public.notification_preferences WHERE user_id = NEW.user_id;
 
@@ -102,6 +115,39 @@ BEGIN
       IF pref_value IS NOT TRUE THEN
         RETURN NEW;
       END IF;
+    END IF;
+  END IF;
+
+  -- CHANGED 20261212055843 (Vinted comparison 12-11 #16): a member may cap saved-search alerts and price-drop
+  -- alerts at 1, 2, 5, 10 or 20 pushes a day (NULL = all, the default). The bell row always lands; past the cap only
+  -- the push is skipped. "A day" is the Louisiana calendar day. Which notices are capped, and by which column, is the
+  -- type map's daily_max_columns (title -> column, or '*' -> column for every title of the type); no type is named
+  -- here. A '*' cap counts every notice of the type; a per-title cap counts that title only. Counted on
+  -- idx_notifications_user_type_created; this row itself is excluded.
+  SELECT COALESCE(m.daily_max_columns ->> NEW.title, m.daily_max_columns ->> '*'),
+         (m.daily_max_columns ->> NEW.title) IS NULL
+    INTO v_daily_col, v_daily_any_title
+    FROM public.notification_type_pref_map m
+   WHERE m.type = NEW.type;
+  IF v_daily_col IS NOT NULL THEN
+    -- A map row naming a column that does not exist must never stop the bell row landing: no cap, and say so.
+    BEGIN
+      EXECUTE format('SELECT ($1).%I', v_daily_col) INTO v_daily_max USING prefs;
+    EXCEPTION WHEN undefined_column THEN
+      RAISE WARNING 'fan_out_push_on_notification: daily_max_columns names % for type %, not a preference column; no cap applied (notification %)', v_daily_col, NEW.type, NEW.id;
+      v_daily_max := NULL;
+    END;
+  END IF;
+  IF v_daily_max IS NOT NULL THEN
+    SELECT count(*) INTO v_sent_today
+      FROM public.notifications n
+     WHERE n.user_id = NEW.user_id
+       AND n.type = NEW.type
+       AND n.id <> NEW.id
+       AND (v_daily_any_title OR n.title = NEW.title)
+       AND n.created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago');
+    IF v_sent_today >= v_daily_max THEN
+      RETURN NEW;
     END IF;
   END IF;
 

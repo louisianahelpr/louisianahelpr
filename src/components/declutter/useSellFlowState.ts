@@ -10,6 +10,7 @@
  * (20261031160546), attaches the photos already up (uploading only one that did not go up yet), then runs the same list path a draft's "List it" runs: saveDetails, then setPickupWindows and attestItem side
  * by side, then publishItem, then requestAiCheckWithRetry right after (LEAD-POST-SLOW). The server path is the same either way.
  */
+import { moveShipGuess } from "@/lib/declutter/shipOptions";
 import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -309,6 +310,8 @@ export function useSellFlowState(urlItemId: string | null) {
   // FTU-0839: the category and condition likewise. EMPTY's "Other" / "Used, some wear" are starting values, not answers:
   // a row counts as answered once the AI answered it (and stays answered after) or the seller picked one.
   const [categoryKnown, setCategoryKnown] = useState(false);
+  // VD-1 (owner 12-11): like the size, the photo tool's category reads "our guess" until the seller picks or confirms one.
+  const [categoryPicked, setCategoryPicked] = useState(false);
   const [conditionKnown, setConditionKnown] = useState(false);
   useEffect(() => {
     if (ai.state.status !== "done") return;
@@ -716,6 +719,8 @@ export function useSellFlowState(urlItemId: string | null) {
       // row on (it starts from Settings > Listing defaults; OFF unless turned on). After it is up, not awaited.
       // FTUD-44: never asks for trades on a listing with no porch pickup (the server refuses it: trade_needs_pickup).
       if (!urlItemId && !form.free) void notBlocking(() => tradesOnIfChosen(id, tradesWanted && savedWays.includes("porch")), "trades");
+      // VD-4: the photo draft's box guess goes with the new listing to its Ship it row.
+      moveShipGuess(id);
       void keptWork.finish();
       if (!urlItemId) void prefs.rememberChoices(keepUpWanted, autoFreeWanted);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -788,7 +793,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStep = postStepAt ? tr(postStepAt.key, { n: postStepAt.n ?? 0, total: postStepAt.total ?? 0 }) : null;
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
-    saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, priv, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
+    saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, categoryPicked, setCategoryPicked, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, priv, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
     tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     shipBox, setShipBox, shipTicked, setShipTicked, newListing: !urlItemId,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,

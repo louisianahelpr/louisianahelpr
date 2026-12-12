@@ -67,7 +67,8 @@ describe("FTU-0851: after posting, sharing leads", () => {
     withQuery(<ListedWhatNext />, { pathname: "/declutter", search: "?tab=selling", state: { justListed: { itemId: "rev1", status: "pending_review" } } });
     await screen.findByTestId("what-next-sheet");
     expect(screen.queryByRole("button", { name: "Share to Facebook" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "List another item" })).toBeNull();
+    // VD-6 (owner 12-11): "List another item" shows for a listing held for a check too.
+    expect(screen.getByRole("button", { name: "List another item" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/declutter/item/rev1?preview=buyer"));
   });

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-12T03:55:45.141Z",
-  "guards": 5176,
-  "registered": 5163,
+  "generated": "2026-12-12T09:09:14.921Z",
+  "guards": 5178,
+  "registered": 5165,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -137,6 +137,12 @@
       "file": "src/test/sponsorPastDays1201.test.tsx",
       "why": [
         "lines (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/termsMatchRealPrices1211.test.ts",
+      "why": [
+        "all (literal declared in this file) is both input and oracle"
       ]
     }
   ],

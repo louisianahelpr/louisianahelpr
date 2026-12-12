@@ -104,6 +104,8 @@ export interface DeclutterItem {
   accepts_offers?: boolean;
   /** Trades (20261106163703): the listing takes one of the buyer's own listings in trade ("Trades OK"). Absent = off. */
   accepts_trades?: boolean;
+  /** VD-10 Bump (20261212044505): shows first in Browse and search while this is in the future. Absent/null = not bumped. */
+  bumped_until?: string | null;
   /** The ways the seller ticked (20261028235247); read only on the seller's own list (fetchMyItems). */
   handovers?: SellerHandover[] | null;
 }
@@ -1306,6 +1308,8 @@ export interface AiDraft {
   title: string;
   description: string;
   category: string;
+  /** VD-1 (owner 12-11): the 2-3 categories the seller confirms one of, best first (starts with `category`). Absent from an older function. */
+  categories?: string[] | null;
   deliverySize: DeliverySize;
   conditionStars: number;
   flagged: boolean;
@@ -1324,6 +1328,9 @@ export interface AiDraft {
   photoTip?: string | null;
   /** Audit 11-10 F326: the photos showed no sellable item; the form fills nothing from this answer. Absent from an older function. */
   noItem?: boolean | null;
+  /** VD-4: the mailing box Claude would pick (null = none) and the piece count; absent from an older function. */
+  shipBox?: "envelope" | "small_box" | "medium_box" | "large_box" | null;
+  pieces?: number | null;
 }
 
 /** Where the fair-price hint looks, sent so the server can ground Claude's price in our sold prices. */

@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterPriceDrop.tsx | {!mine && onMakeOffer && ( | {false && onMakeOffer && (
  * @mutate src/lib/declutter/wanted.ts | return cents === null ? null : Math.floor(cents / 100) * 100; | return cents;
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <LowerPriceWays />\n | \n
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | data-offer-daily-limit="">{t("offer.dailyLimit")} | data-offer-daily-limit="">
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | data-offer-daily-limit="">{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })} | data-offer-daily-limit="">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-reply-daily-limit="">{t("dsl.wr.dailyLimit")} | data-reply-daily-limit="">
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,8 +30,8 @@ import { enNotifPrefs } from "@/lib/i18n/enNotifPrefs";
 import { esNotifPrefs } from "@/lib/i18n/esNotifPrefs";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
-import { enOffer } from "@/lib/i18n/enOffer";
-import { esOffer } from "@/lib/i18n/esOffer";
+import { enItemPage } from "@/lib/i18n/enItemPage";
+import { esItemPage } from "@/lib/i18n/esItemPage";
 import { enDeclPanels } from "@/lib/i18n/enDeclPanels";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
 import { __resetLangForTests } from "@/lib/i18n/language";
@@ -86,11 +86,13 @@ describe("FTUD-253 price-drop banner invites an offer", () => {
 
 describe("FTUD-254 limits said ahead of time", () => {
   it("the offer box and the Wanted answer sheet say the daily limit before Send", () => {
-    expect(enOffer["offer.dailyLimit"]).toBe("You can make up to 3 offers a day on one item.");
-    expect(esOffer["offer.dailyLimit"]).toMatch(/3 ofertas/);
+    // Merged with main's VD2 item 3 (12-12): one daily-limit line, main's (the number from OFFERS_PER_ITEM_PER_DAY, its
+    // words in the item page's strings so the cold item page loads no extra string file, Q178).
+    expect(enItemPage["vd2.offer.dailyLimit"].replace("{n}", "3")).toBe("You can make 3 offers a day on this item.");
+    expect(esItemPage["vd2.offer.dailyLimit"].replace("{n}", "3")).toMatch(/3 ofertas/);
     expect(enDeclSell["dsl.wr.dailyLimit"]).toBe("You can answer up to 10 Wanted posts a day.");
     expect(esDeclSell["dsl.wr.dailyLimit"]).toMatch(/10/);
-    expect(src("src/components/declutter/DeclutterOfferPanel.tsx")).toContain('{t("offer.dailyLimit")}');
+    expect(src("src/components/declutter/DeclutterOfferPanel.tsx")).toContain('{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}');
     expect(src("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('{t("dsl.wr.dailyLimit")}');
   });
 });

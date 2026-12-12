@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1403,
-    "files": 415,
-    "rendering": 1329,
+    "calls": 1404,
+    "files": 416,
+    "rendering": 1330,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 49,
       "errorToast": 15,
       "successToast": 9,
       "toast": 312,
-      "toast.error": 905,
+      "toast.error": 906,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 352,
       "template": 77,
-      "dynamic": 1034,
+      "dynamic": 1035,
       "jsx": 0
     }
   },
@@ -980,7 +980,7 @@
     },
     {
       "file": "src/components/NotificationPreferences.tsx",
-      "line": 229,
+      "line": 230,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1007,7 +1007,7 @@
     },
     {
       "file": "src/components/NotificationPreferences.tsx",
-      "line": 252,
+      "line": 253,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6241,6 +6241,16 @@
       "renders": true
     },
     {
+      "file": "src/components/declutter/BumpRow.tsx",
+      "line": 50,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/declutter/BundleCardStep.tsx",
       "line": 52,
       "kind": "toast.error",
@@ -6370,7 +6380,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 285,
+      "line": 290,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6380,7 +6390,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 289,
+      "line": 294,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6390,7 +6400,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 296,
+      "line": 301,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6400,7 +6410,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 131,
+      "line": 132,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6427,7 +6437,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 137,
+      "line": 138,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6473,7 +6483,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 253,
+      "line": 265,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6581,7 +6591,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 260,
+      "line": 272,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6627,7 +6637,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 340,
+      "line": 352,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6654,7 +6664,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 341,
+      "line": 353,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7056,7 +7066,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterEditListing.tsx",
-      "line": 130,
+      "line": 131,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7083,7 +7093,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterEditListing.tsx",
-      "line": 133,
+      "line": 134,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7468,7 +7478,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterManageListing.tsx",
-      "line": 107,
+      "line": 108,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7478,7 +7488,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterManageListing.tsx",
-      "line": 111,
+      "line": 112,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8160,7 +8170,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 128,
+      "line": 131,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8170,7 +8180,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 394,
+      "line": 397,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8180,7 +8190,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 401,
+      "line": 404,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8190,7 +8200,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 409,
+      "line": 412,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8200,7 +8210,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 433,
+      "line": 436,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8245,7 +8255,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPayForSeller.tsx",
-      "line": 439,
+      "line": 442,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12286,7 +12296,7 @@
     },
     {
       "file": "src/components/declutter/ShipItRow.tsx",
-      "line": 38,
+      "line": 41,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12340,7 +12350,7 @@
     },
     {
       "file": "src/components/declutter/ShipItRow.tsx",
-      "line": 41,
+      "line": 45,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12769,7 +12779,7 @@
     },
     {
       "file": "src/components/declutter/useLinkedOrder.ts",
-      "line": 111,
+      "line": 118,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12800,7 +12810,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 421,
+      "line": 424,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12810,7 +12820,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 426,
+      "line": 429,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12837,7 +12847,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 453,
+      "line": 456,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12864,7 +12874,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 496,
+      "line": 499,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12874,7 +12884,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 500,
+      "line": 503,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12884,7 +12894,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 516,
+      "line": 519,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12894,7 +12904,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 606,
+      "line": 609,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12921,7 +12931,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 637,
+      "line": 640,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12931,7 +12941,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 652,
+      "line": 655,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12958,7 +12968,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 667,
+      "line": 670,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12985,7 +12995,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 732,
+      "line": 737,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13039,7 +13049,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 744,
+      "line": 749,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13049,7 +13059,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 758,
+      "line": 763,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13076,7 +13086,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 762,
+      "line": 767,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

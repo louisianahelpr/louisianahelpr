@@ -7,7 +7,7 @@
  * cards leave the grid below (so no listing is on the page twice, and the count stays the whole list), and its cards
  * are the grid's own card (same render: heart, photo tag, price), at the grid's column width.
  *
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !freshIds.has(r.item.id)); |   const gridRows = rows;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !rowIds.has(r.item.id)); |   const gridRows = rows;
  * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh; |   return others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |             {card(it, n)} |             <a data-item-card="" href={`/declutter/item/${it.id}`}>{it.title}</a>
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">
@@ -140,14 +140,16 @@ describe("New this week never lists an item twice (owner 11-21)", () => {
   });
 
   it("one new listing (the live lamp case): no one-card row, the grid shows it once", async () => {
-    state.live = [card(1, 0.5), ...[5, 6, 7, 8].map((n) => card(n, 10 + n))];
+    // Eight older listings, so the grid-size rule alone would let a row show: only the minimum keeps it away
+    // (vacuity 12-12: with four older ones the minimum's mutation stayed green).
+    state.live = [card(1, 0.5), ...[5, 6, 7, 8, 9, 10, 11, 12].map((n) => card(n, 10 + n))];
     state.desktop = true;
     browse("me");
-    await waitFor(() => expect(itemHrefs().length).toBe(5));
+    await waitFor(() => expect(itemHrefs().length).toBe(9));
     await settleRow();
     expect(document.querySelector("[data-new-this-week]")).toBeNull();
-    expect(new Set(itemHrefs()).size).toBe(5);
-    expect(header?.count).toBe(5);
+    expect(new Set(itemHrefs()).size).toBe(9);
+    expect(header?.count).toBe(9);
     expect(NEW_THIS_WEEK_MIN).toBeGreaterThan(2);
   });
 

@@ -265,12 +265,15 @@ describe("the photo-first Declutter item page", () => {
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
   // @mutate src/components/declutter/DeclutterItemView.tsx | <p>{t("ip.protected2")}</p> | <p />
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p> | null
   it("F229 / FTUD-251: a paid listing says what protects the buyer in two short lines; none on a free item", async () => {
     const { unmount } = open();
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.closest("[data-item-meta]")).not.toBeNull();
     expect(screen.queryByText(/never in cash/)).toBeNull();
+    // Vinted vs Declutter 12-11 #8: the one-line protection words show by default, up by the price (not under Buy).
+    expect(screen.getByText("Pay in the app. If it isn't as described, you get your money back.")).toHaveAttribute("data-item-protected-line");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     const box = document.querySelector("[data-item-protected-detail]")!;
@@ -284,6 +287,7 @@ describe("the photo-first Declutter item page", () => {
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });
     expect(screen.queryByText(/never in cash/)).toBeNull();
+    expect(document.querySelector("[data-item-protected-line]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Buyer protection" })).toBeNull();
   });
 

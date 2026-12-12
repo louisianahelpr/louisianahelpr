@@ -21,6 +21,23 @@ import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
+import "@/lib/i18n/enDeclVd2";
+
+/**
+ * VD2 item 2 (owner 12-12): a saved item that sold keeps its row (photo, title) with a Sold band and "See similar",
+ * as Vinted does, instead of only a grey "No longer for sale". null = still for sale or on hold (no band).
+ */
+export function savedEndKind(status: string): "sold" | "ended" | null {
+  if (status === "live" || status === "reserved") return null;
+  return status === "sold" || status === "completed" || status === "sold_elsewhere" ? "sold" : "ended";
+}
+
+/** "See similar": Browse filtered to the item's category (browseFilters.ts reads ?cat=), or all of Browse. */
+export function seeSimilarHref(category: string | null | undefined): string {
+  return category ? `/declutter?cat=${encodeURIComponent(category)}` : "/declutter";
+}
 
 /** What a watched item's row says under its title. */
 export function watchedLine(item: Pick<DeclutterItem, "status" | "current_price_cents">, heldByMe = false): string {
@@ -40,6 +57,7 @@ export function goneLine(n: number): string | null {
 
 
 export function WatchingList() {
+  const { t } = useLanguage();
   const { user } = useCurrentUser();
   const userId = user?.id ?? "";
   const { mutate: toggleWatch } = useWatchToggle(userId);
@@ -97,27 +115,46 @@ export function WatchingList() {
       <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Saved")}</h2>
       {rows.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
-          {rows.map((item) => (
-            <li key={item.id} className="flex items-center">
-              <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-3 pl-4" data-watching-row="">
-                <ListingThumb row path={covers.get(item.id)} category={item.category} />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
-                  <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
-                </span>
-              </Link>
-              <RoundIconButton aria-label={wordInLang("ip.unsave", "Remove from saved")} data-watching-unsave="" onClick={() => toggleWatch({ id: item.id, on: false })}>
-                <Heart className="h-4 w-4 text-[hsl(var(--burnt-sienna))]" fill="currentColor" aria-hidden />
-              </RoundIconButton>
-            </li>
-          ))}
+          {rows.map((item) => {
+            const end = savedEndKind(item.status);
+            return (
+              <li key={item.id} className="flex items-center" data-watching-end={end ?? undefined}>
+                <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-3 pl-4" data-watching-row="">
+                  <span className="relative shrink-0 overflow-hidden rounded-xl">
+                    <ListingThumb row path={covers.get(item.id)} category={item.category} />
+                    {end && (
+                      <span className={`absolute inset-x-0 bottom-0 px-1 py-0.5 text-center text-ds-11 font-semibold ${end === "sold" ? "bg-foreground text-background" : "bg-muted text-foreground"}`} data-watching-band={end}>
+                        {t(end === "sold" ? "vd2.saved.sold" : "vd2.saved.ended")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
+                    {!end && <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>}
+                  </span>
+                </Link>
+                {end && (
+                  <Link to={seeSimilarHref(item.category)} className="link-standard ml-2 inline-flex min-h-11 shrink-0 items-center text-ds-14 font-semibold"
+                    aria-label={t("vd2.saved.seeSimilarAria", { title: item.title })} data-watching-similar="">
+                    {t("vd2.saved.seeSimilar")}
+                  </Link>
+                )}
+                <RoundIconButton aria-label={wordInLang("ip.unsave", "Remove from saved")} data-watching-unsave="" onClick={() => toggleWatch({ id: item.id, on: false })}>
+                  <Heart className="h-4 w-4 text-[hsl(var(--burnt-sienna))]" fill="currentColor" aria-hidden />
+                </RoundIconButton>
+              </li>
+            );
+          })}
         </ul>
       )}
       {goneRows.data && goneRows.data.length > 0 ? (
         <WatchingGoneRows rows={goneRows.data.filter((g) => list.includes(g.item_id))} onRemove={(ids) => ids.forEach((id) => toggleWatch({ id, on: false }))} />
       ) : gone && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-watching-gone="">
-          <p className="text-ds-13 text-muted-foreground">{gone}</p>
+          <p className="text-ds-13 text-muted-foreground">
+            {gone}{" "}
+            <Link to={seeSimilarHref(null)} className="link-standard font-semibold" data-watching-gone-similar="">{t("vd2.saved.seeSimilar")}</Link>
+          </p>
           <Button type="button" variant="link" size="sm" className="px-1 text-ds-13 font-semibold" data-watching-gone-clear="" onClick={() => goneIds.forEach((id) => toggleWatch({ id, on: false }))}>
             {goneIds.length === 1 ? wordInLang("ip.goneClearOne", "Remove it") : wordInLang("ip.goneClearMany", "Remove them")}
           </Button>

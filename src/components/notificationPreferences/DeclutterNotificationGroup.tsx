@@ -15,7 +15,10 @@ import { t } from "@/lib/i18n/language";
  * Wanted is off for them. Its own component
  * so the switch reads happen only where the group can show.
  */
-export function DeclutterNotificationGroup({ renderRow, off }: { renderRow: (row: Row) => ReactNode; off: number }) {
+export function DeclutterNotificationGroup({ renderRow, off, dailyMax = null }: { renderRow: (row: Row) => ReactNode; off: number;
+  /** #16: the "most a day" choices, once their columns are deployed. */
+  dailyMax?: ReactNode;
+}) {
   const declutterOn = useFeature("declutter");
   // Declutter settings' Notifications row links here with ?show=declutter: open at this group, not the top of the screen,
   // and follow it while the rows above it load (Q2566; the logic lives in useShowFollowScroll since FTU-0487).
@@ -24,6 +27,7 @@ export function DeclutterNotificationGroup({ renderRow, off }: { renderRow: (row
   return (
     <NotificationGroupSection group="declutter" label={t("np.dc.title")} off={off} description={t("np.dc.body")} headerRef={heading} testId="declutter-notification-group">
       {declutterRows.map((r) => renderRow(r))}
+      {dailyMax}
     </NotificationGroupSection>
   );
 }

@@ -19,7 +19,6 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "offer.customPlaceholder": "Otra cantidad, de al menos {min}",
   "offer.youPayIfYes": "Usted paga si el vendedor acepta",
   "offer.inclFee": "con la tarifa",
-  "offer.dailyLimit": "Puede hacer hasta 3 ofertas al día por artículo.",
   "offer.help": "El vendedor tiene 48 horas para responder. No se cobra nada hasta que pague. Si acepta, pague dentro de 24 horas o recibe una falta.",
   "offer.send": "Enviar oferta",
   "offer.close": "Cancelar",

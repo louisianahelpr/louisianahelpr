@@ -401,6 +401,10 @@
       "destination": "/api/share?_og=page&_id=declutter"
     },
     {
+      "source": "/declutter/how-it-works",
+      "destination": "/api/share?_og=page&_id=declutter/how-it-works"
+    },
+    {
       "source": "/help",
       "destination": "/api/share?_og=page&_id=help"
     },
@@ -671,6 +675,10 @@
     },
     {
       "source": "/declutter/settings",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/declutter/how-it-works",
       "destination": "/index.html"
     },
     {

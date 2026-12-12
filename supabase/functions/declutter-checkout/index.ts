@@ -51,6 +51,13 @@
  *                attempt id keys the page. The webhook marks it paid
  *                (metadata kind declutter_delivery_tip).
  *
+ *   bump { item_id, days, bump_attempt_id }  VD-10 (owner 2026-12-11, "$1 a day or $5 for 7 days"): the SELLER
+ *                pays to move their live listing to the top of Browse. declutter_bump_start AS THE SELLER decides the
+ *                price from the days in SQL (1 -> $1, 7 -> $5; never the request's number), then a platform charge
+ *                page for exactly that amount (nobody else is paid). Real money in live mode (owner 2026-12-11
+ *                11:35 PM, "Yes, charge real money"); a test account pays in test mode. The webhook (metadata kind
+ *                declutter_bump) marks it paid once and extends bumped_until (declutter_bump_paid).
+ *
  *   seller_delivery_quote { seller_id, address? }  The seller delivers
  *                (20261027153244, switch 'declutter_seller_delivery'): with an
  *                address, it is geocoded HERE and stored exactly as for Helpr
@@ -1244,6 +1251,112 @@ async function deliveryTip(body: Record<string, unknown>, user: { id: string; em
   return json({ ...answer, tip_id: tip.tip_id });
 }
 
+type BumpStart = { bump_id: string; amount_cents: number; days: number; title: string; status: string; stripe_session_id: string | null };
+
+/** VD-10: the seller bumps their own live listing (see the header). The amount is SQL's, never the request's. */
+async function bump(body: Record<string, unknown>, user: { id: string; email?: string }, asSeller: Db, admin: Db) {
+  const itemId = typeof body.item_id === "string" && UUID_RE.test(body.item_id) ? body.item_id : "";
+  if (!itemId) return json({ error: "item_not_found" }, 404);
+  const days = body.days === 1 || body.days === 7 ? body.days : null;
+  const attemptId = typeof body.bump_attempt_id === "string" && UUID_RE.test(body.bump_attempt_id) ? body.bump_attempt_id : "";
+  if (days === null || !attemptId) return json({ error: "invalid_bump_days" }, 400);
+  // The Stripe mode is the caller's own (a test account pays in test mode, everyone else in live). Bumps charge real
+  // money (owner 2026-12-11 11:35 PM, "Yes, charge real money"); the amount is still SQL's, never the request's.
+  const mode = await stripeModeForParties(admin, [user.id], { caller: user.id });
+  const { data, error } = await asSeller.rpc("declutter_bump_start", { p_item_id: itemId, p_days: days, p_attempt_id: attemptId });
+  if (error?.code === "PGRST202") return json({ error: "bump_unavailable" }, 503);
+  if (error) return rpcRefusal(error);
+  const row = (Array.isArray(data) ? data[0] : data) as BumpStart | undefined;
+  if (!row?.bump_id || !Number.isInteger(row.amount_cents) || row.amount_cents <= 0 || row.days !== days) {
+    console.error(`[declutter-checkout] bump for item ${itemId} came back without its row`);
+    return json({ error: TRY_AGAIN }, 500);
+  }
+  if (row.status === "paid") return json({ error: "bump_already_paid" }, 409);
+  const stripe = new Stripe(stripeSecretKeyFor(mode), { apiVersion: "2025-08-27.basil" });
+  const surface = await checkoutSurface(admin, user, body, mode);
+  if (row.stripe_session_id) {
+    // A retry of the same tap: that page while it is open, never a second one. Read in the page's own mode.
+    const pageMode = sessionIdMode(row.stripe_session_id);
+    const pageStripe = pageMode && pageMode !== mode ? new Stripe(stripeSecretKeyFor(pageMode), { apiVersion: "2025-08-27.basil" }) : stripe;
+    let prior: Stripe.Checkout.Session;
+    try {
+      prior = await pageStripe.checkout.sessions.retrieve(row.stripe_session_id);
+    } catch (e) {
+      console.error(`[declutter-checkout] bump ${row.bump_id}: prior page read failed: ${caughtMessage(e)}`);
+      return json({ error: TRY_AGAIN }, 500);
+    }
+    if (prior.status === "complete") return json({ error: "bump_already_paid" }, 409);
+    if (prior.status === "open") {
+      const again = pageServes(prior, surface) ? pageAnswer(prior, surface) : null;
+      if (again) return json({ ...again, bump_id: row.bump_id });
+      // An open page of the other kind (lh-money-escrow review #1): closed first, so it can never be paid beside the
+      // next attempt's page. A refused close is read again: paid only when complete.
+      try {
+        await pageStripe.checkout.sessions.expire(row.stripe_session_id);
+      } catch (e) {
+        // Paid meanwhile, or a Stripe error: logged, and a re-read decides (as the delivery tip).
+        console.log(JSON.stringify({ event: "declutter_bump_page_expire_refused", session: row.stripe_session_id, detail: String(e).slice(0, 200) }));
+        const reread = await pageStripe.checkout.sessions.retrieve(row.stripe_session_id);
+        if (reread.status === "complete") return json({ error: "bump_already_paid" }, 409);
+        return json({ error: TRY_AGAIN }, 503);
+      }
+    }
+    return json({ error: "bump_page_closed" }, 409);
+  }
+  let bumpPayer: string | undefined;
+  try {
+    bumpPayer = (await storedStripeCustomer(admin, user.id, mode)) ?? undefined;
+  } catch (e) {
+    // The page asks for the email instead: the stored customer only pre-fills it.
+    console.error(`[declutter-checkout] bump: stored customer read failed: ${caughtMessage(e)}`);
+  }
+  const meta = { kind: "declutter_bump", bump_id: row.bump_id, item_id: itemId, seller_id: user.id, days: String(row.days), amount_cents: String(row.amount_cents) };
+  const session = await withStoredWalletCustomer(admin, stripe, user, mode, bumpPayer, (payer, walletRetry) => stripe.checkout.sessions.create({
+    ...(payer ? { customer: payer } : { customer_email: user.email }),
+    mode: "payment",
+    // Card only, so Stripe's Link wallet stays off this page as on the other card-only Declutter pages.
+    wallet_options: { link: { display: "never" } },
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        tax_behavior: "exclusive",
+        // Advertising placement, not taxed (the job boost's tax code).
+        product_data: { name: row.days === 1 ? "Bump, 1 day" : "Bump, 7 days", description: `Moves "${row.title}" to the top of Declutter.`, tax_code: NONTAXABLE_TAX_CODE },
+        unit_amount: row.amount_cents,
+      },
+    }],
+    // Card (Apple Pay and Google Pay ride on card) only, as the job boost (Q2084).
+    payment_method_types: ["card"],
+    adaptive_pricing: { enabled: false },
+    // The repo's one 3D Secure rule (threeDSecureOnLargeCharges): a $1 or $5 bump is far below it, so this is "automatic".
+    payment_method_options: threeDSecureOptions(row.amount_cents),
+    payment_intent_data: { metadata: meta },
+    metadata: meta,
+    ...surfaceRedirects(surface, {
+      success_url: buildRedirectUrl("/declutter?view=selling&bumped=1", isNativeRequest(body)),
+      cancel_url: buildRedirectUrl("/declutter?view=selling", isNativeRequest(body)),
+    }, buildRedirectUrl("/declutter?view=selling&bumped=1", false)),
+  }, { idempotencyKey: `declutter-bump-${row.bump_id}-c${row.amount_cents}${surfaceKeySuffix(surface)}${isNativeRequest(body) ? ":app" : ""}${walletRetry ? ":new-wallet" : ""}` }));
+  const { data: attached, error: attachErr } = await admin.rpc("declutter_bump_attach", { p_bump_id: row.bump_id, p_session_id: session.id });
+  if (attachErr) {
+    // Not recorded: the page stays open and a retry of this tap replays it (same key) and records it.
+    console.error(`[declutter-checkout] bump ${row.bump_id}: page not recorded: ${attachErr.message}`);
+    return json({ error: TRY_AGAIN }, 500);
+  }
+  if (attached !== true) {
+    // The row holds another page: this one must not stay payable.
+    await expirePage(stripe, session.id);
+    return json({ error: TRY_AGAIN }, 409);
+  }
+  const answer = pageAnswer(session, surface);
+  if (!answer) {
+    await expirePage(stripe, session.id);
+    return json({ error: TRY_AGAIN }, 500);
+  }
+  return json({ ...answer, bump_id: row.bump_id });
+}
+
 /** An ISO time string the database can read, or null. */
 function isoTime(v: unknown): string | null {
   if (typeof v !== "string" || v.length > 40 || Number.isNaN(Date.parse(v))) return null;
@@ -1390,9 +1503,9 @@ serve(async (req) => {
 
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-    // Paying for an item, raising a pay offer and tipping are commitments: the
+    // Paying for an item, raising a pay offer, tipping and paying for a Bump are commitments: the
     // caller must have accepted the current Terms (_shared/requireCurrentTerms.ts).
-    if (body.action === "pay" || body.action === "raise_pay" || body.action === "delivery_tip") {
+    if (body.action === "pay" || body.action === "raise_pay" || body.action === "delivery_tip" || body.action === "bump") {
       const staleTerms = await refuseStaleTerms(admin, user, corsHeaders);
       if (staleTerms) return staleTerms;
     }
@@ -1403,6 +1516,7 @@ serve(async (req) => {
     if (body.action === "seller_delivery_quote") return await sellerDeliveryQuote(body, user, asMember, admin);
     if (body.action === "delivery_tip") return await deliveryTip(body, user, asMember, admin);
     if (body.action === "remove_line") return await removeLine(body, user, asMember, admin);
+    if (body.action === "bump") return await bump(body, user, asMember, admin);
     return json({ error: "invalid_action" }, 400);
   } catch (error) {
     if (error instanceof StripeModeRefused) return stripeModeRefusedResponse(error, corsHeaders);

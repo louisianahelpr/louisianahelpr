@@ -18,7 +18,7 @@ import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
 import { deepLinkPersonLead } from "@/components/messages/DeepLinkPersonNotice";
 import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
 import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
-import { ORDER_TALKS_UNREAD_EVENT, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
+import { ORDER_TALKS_UNREAD_EVENT, orderTalksToDo, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import {
   coerceInboxFilter,
@@ -160,10 +160,14 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // Audit 1122 #138: an unread order chat counts, and lists under Unread, like an unread job thread.
   const orderTalkUnread = unreadOrderTalks(orderTalks.data ?? []);
   const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + orderTalkUnread.length;
+  // Vinted vs Declutter 12-11 #11: order chats whose next step is the member's (a reply owed, or a sale to hand over).
+  const orderTalkTodo = orderTalksToDo(orderTalks.data ?? []);
   const chips: { value: InboxFilter; label: string }[] = [
     { value: "all", label: t("msg.filterAll") },
     // The real unread-thread count, or no number at all (never "· 0").
     { value: "unread", label: unread > 0 ? t("msg.filterUnreadN", { n: unread }) : t("msg.filterUnread") },
+    // #11: "To do" only for a member who has order chats; the count of the ones waiting on them, or no number.
+    ...(hasOrderTalks || section === "todo" ? [{ value: "todo" as const, label: orderTalkTodo.length > 0 ? t("msg.filterTodoN", { n: orderTalkTodo.length }) : t("msg.filterTodo") }] : []),
     // Area 08 H2: the section chips in the app language (the nav's own words: Trabajos, Declutter, Tiendas, Casas).
     ...chipTabs.map((k) => ({ value: k, label: SECTION_CHIP_KEY[k] ? t(SECTION_CHIP_KEY[k]) : sectionByKey(k).label })),
     // Archived (owner-approved polish 2026-11-20): the archive as the last chip, the way back to a hidden thread.
@@ -175,7 +179,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   );
 
   let empty: SectionEmpty | null = null;
-  if (section !== "all" && section !== "unread" && section !== "archived" && section !== "jobs") {
+  if (section !== "all" && section !== "unread" && section !== "todo" && section !== "archived" && section !== "jobs") {
     const def = sectionByKey(section);
     const copy = SECTION_INBOX_EMPTY[section];
     // A closed section only has a chip while it holds threads, so its chip never shows an empty list.
@@ -202,6 +206,10 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     empty = { icon: MailCheck, title: t("msg.noUnread"), body: t("msg.noUnreadBody"), action: { label: t("msg.seeAll"), to: "/messages" } };
     if (shopUnread > 0) empty.Lead = ShopTalkUnreadLead;
   }
+  // #11: nothing waiting on the member says so and goes back to All.
+  if (section === "todo" && orderTalkTodo.length === 0) {
+    empty = { icon: MailCheck, title: t("msg.todoNone"), body: t("msg.todoNoneBody"), action: { label: t("msg.seeAll"), to: "/messages" } };
+  }
   // S2-016: shop chats sit above the threads under All (every one) and Unread (unread ones), as the Shops chip lists
   // them; with no threads they take the inbox's empty state's place.
   const sectionLead =
@@ -220,10 +228,12 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   const orderTalkInbox: OrderTalkInbox | null =
     section === "all" || section === "declutter"
       ? { rows: orderTalks.data ?? [], pending: orderTalks.isPending, error: orderTalks.isError ? orderTalks.error : null, reload: () => void orderTalks.refetch() }
+      : section === "todo" && orderTalkTodo.length > 0
+        ? { rows: orderTalkTodo, pending: false, error: null, reload: () => void orderTalks.refetch() }
       : section === "unread" && orderTalkUnread.length > 0
         ? { rows: orderTalkUnread, pending: false, error: null, reload: () => void orderTalks.refetch() }
         // SHO-385: an open order chat (?order_talk=) keeps its sheet mounted under Unread after it is read.
-        : section === "unread" && params.get("order_talk")
+        : (section === "unread" || section === "todo") && params.get("order_talk")
           ? { rows: [], pending: false, error: null, reload: () => void orderTalks.refetch() }
           : null;
   const talkSheet = shopsOn && section !== "homes" && params.get("talk")

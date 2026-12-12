@@ -2179,6 +2179,11 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     sale_not_found: DC.sale_not_found,
   },
+  // VD-3 (20261212044559): the recent sold examples under the sell form price.
+  declutter_recent_sold: {
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+  },
   // Declutter top 5 #5 (20261120015456): bulk discount and away mode.
   declutter_bulk_discount: {
     account_restricted: DC.account_restricted,

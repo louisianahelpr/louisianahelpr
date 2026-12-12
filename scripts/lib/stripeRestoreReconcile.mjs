@@ -169,6 +169,7 @@ export const NOT_MATCHED = {
   "stuck_payment_stripe_checks.payment_intent_id": "the session's PaymentIntent as stuck-payment-check last read it, for the alert text only; jobs.stripe_payment_intent_id is the matched record",
   "job_checkout_nudges.stripe_session_id": "checkout nudge (20261025170841): the expired Checkout Session that triggered the one notice, kept for the notice trail; it never took money, nothing to restore",
   "jobs.stripe_session_id": "a Checkout Session; its PaymentIntent is matched through jobs.stripe_payment_intent_id",
+  "declutter_bumps.stripe_session_id": "VD-10 Bump ($1/$5 seller boost): the Checkout Session; the table keeps no PaymentIntent id, so its PaymentIntent (metadata kind declutter_bump, bump_id) is listed by unlinkableReason, never graded missing",
   "job_card_holds.payment_intent_id": "card hold at posting (Q2399, 20261027185146): an authorization holds no captured money; once captured, the same PaymentIntent is jobs.stripe_payment_intent_id, the matched record",
   "job_card_holds.stripe_customer_id": "card hold at posting (Q2399): the poster's Stripe customer the saved card belongs to; customer linkage, not a money movement",
   "job_card_holds.stripe_mode": "card hold at posting (Q2399): the Stripe mode (live/test) of the hold, not a Stripe id",
@@ -252,6 +253,7 @@ export function unlinkableReason(pi) {
   if (pi?.id && Object.hasOwn(KNOWN_ONE_OFF_PIS, pi.id)) return KNOWN_ONE_OFF_PIS[pi.id];
   if (pi?.invoice) return "subscription invoice (reconciled by subscription-reconciliation)";
   if (md.kind === "job_boost") return "job boost (create-boost-payment records no PaymentIntent id)";
+  if (md.kind === "declutter_bump") return "Declutter bump (declutter-checkout records only declutter_bumps.stripe_session_id; find it by metadata.bump_id)";
   if (md.kind === "background_check") return "background-check fee (create-bgc-payment records no PaymentIntent id)";
   if (md.kind === "onboarding_fee") return "onboarding fee (pay-onboarding-fee records only profiles.onboarding_fee_paid)";
   // TEST balance top-ups: metadata since Q425; the description matches the ones made before it.

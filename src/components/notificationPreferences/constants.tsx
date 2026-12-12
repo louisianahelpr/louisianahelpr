@@ -54,6 +54,9 @@ export const defaultPrefs: Prefs = {
   remind_job_visit: true,
   quiet_start: null,
   quiet_end: null,
+  // #16: no daily cap until the member picks one.
+  saved_search_daily_max: null,
+  price_drop_daily_max: null,
 };
 
 // Coerce a Postgres `time` column (e.g. "22:00:00") to the `HH:MM`

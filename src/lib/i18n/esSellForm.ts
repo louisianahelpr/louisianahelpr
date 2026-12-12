@@ -247,6 +247,10 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.porchMeansSaved": "Recogida en el porche: sáquelo en su dirección de recogida durante sus horarios de recogida. El comprador ya pagó. Solo el comprador que paga recibe la dirección.",
   "sf.sizeGuess": ", calculado por nosotros",
   "sf.sizeExplain": "Los compradores también pueden elegir la entrega con Helpr. Un conductor lo recoge en sus horas de recogida. El tamaño fija el precio de la entrega ($5 pequeño, $50 grande).",
+  "sf.catGuess": ", calculado por nosotros",
+  "sf.soldHead": "Vendidos hace poco cerca de usted",
+  "sf.soldBasis": "Artículos vendidos en Declutter de la misma categoría y estado, con el precio por el que se vendió cada uno.",
+  "sf.catPick": "Elige la que mejor encaja",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Portada",
   "sf.ph.group": "Fotos",

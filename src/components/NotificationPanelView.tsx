@@ -15,8 +15,9 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverPortal, PopoverAnchor, 
 import { AnchoredPanelHeader, AnchoredPanelSegmented, screenPanelContentClass, screenPanelContentProps } from "@/components/ui/anchoredPanel";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import type { Notification, Filter } from "@/components/notificationPanel/types";
-import { timeAgo, foldByJob, JOBS_POSTED_HREF, plainNoticeWords, plainNoticeTitle } from "@/components/notificationPanel/notificationPanelHelpers";
+import { timeAgo, foldByJob, declutterNoticeItemId, JOBS_POSTED_HREF, plainNoticeWords, plainNoticeTitle } from "@/components/notificationPanel/notificationPanelHelpers";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
+import { useNotificationItemPhotos } from "@/components/notificationPanel/useNotificationItemPhotos";
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
 import { NotificationLoadFailed, NotificationListLoading, NotificationListEmpty } from "@/components/notificationPanel/NotificationListStates";
 import { DaySection } from "@/components/notificationPanel/DaySection";
@@ -75,6 +76,8 @@ export function NotificationPanelView({
 }: NotificationPanelModel) {
   // Owner 11-08 (Declutter's slim bar): the bell is also the way to Messages; its badge counts both.
   const messagesUnread = useBellMessagesUnread(withMessages);
+  // Vinted vs Declutter 12-11 #13: the item photo on each Declutter notice about one item (one read for the list).
+  const itemPhotos = useNotificationItemPhotos(notifications);
   // F260q (owner 11-11): the panel's own words in the member's language (enNotifications.ts / esNotifications.ts).
   const { t, lang } = useLanguage();
   // F260q (owner 11-11): the server writes notices in English; Spanish readers see the known shapes re-written (noticeEs.ts).
@@ -240,7 +243,7 @@ export function NotificationPanelView({
                       Before framer has loaded (see useFramerMotion) the
                       same rows render as plain divs, unwrapped. */}
                   {(() => {
-                    const renderRow = (n: Notification, more: Notification[] = [], jobsPosted = false) => {
+                    const renderRow = (n: Notification, more: Notification[] = [], jobsPosted = false, similar = false) => {
                       /* A row only DRESSES as a control when a tap on it does
                          something (see `isActionable`). When it doesn't, every
                          part of the promise comes off together — the role, the
@@ -279,7 +282,7 @@ export function NotificationPanelView({
                       };
                       const body = (
                         <div className="flex gap-3">
-                          <NotificationLeading n={n} face={n.actor_id ? faces.get(n.actor_id) : undefined} />
+                          <NotificationLeading n={n} face={n.actor_id ? faces.get(n.actor_id) : undefined} photo={itemPhotos.get(declutterNoticeItemId(n) ?? "")} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <p
@@ -343,7 +346,7 @@ export function NotificationPanelView({
                               // The payout pill is an entry point to payout setup: shown only while setup is offered (PayoutSetupPillGate).
                               return action?.label === SET_UP_PAYOUTS_LABEL ? <PayoutSetupPillGate>{pills}</PayoutSetupPillGate> : pills;
                             })()}
-                            <JobFoldToggle more={more} jobsPosted={jobsPosted} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
+                            <JobFoldToggle more={more} jobsPosted={jobsPosted} similar={similar} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
                           </div>
                         </div>
                       );
@@ -365,7 +368,7 @@ export function NotificationPanelView({
                         </div>
                       );
                     };
-                    const rows = foldByJob(group.items, group.key).flatMap(({ n, more, jobsPosted }) => [renderRow(n, more, jobsPosted), ...(openFolds.has(n.id) ? more.map((m) => renderRow(m)) : [])]);
+                    const rows = foldByJob(group.items, group.key).flatMap(({ n, more, jobsPosted, similar }) => [renderRow(n, more, jobsPosted, similar), ...(openFolds.has(n.id) ? more.map((m) => renderRow(m)) : [])]);
                     return framer ? (
                       <framer.AnimatePresence initial={false}>{rows}</framer.AnimatePresence>
                     ) : (

@@ -430,7 +430,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
       expect(p?.className).toContain("text-ds-13");
       expect(p?.className).toContain("text-muted-foreground");
       expect(p?.querySelectorAll("button").length).toBe(0);
-      expect(p?.querySelector("a")?.getAttribute("href")).toBe("/help#faq-declutter");
+      expect(p?.querySelector("a")?.getAttribute("href")).toBe("/declutter/how-it-works"); // VD2 item 5 (owner 12-12): the short How it works page, was the Help FAQ.
       v.unmount();
     }
     sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);

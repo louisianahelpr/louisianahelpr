@@ -16,6 +16,7 @@ import { DISTANCE_CHOICES } from "@/lib/declutter/distance";
 import { CATEGORY_GROUPS, CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { OTHER_WAYS, SORT_LABEL, priceRangeSwapped, type DeclutterFilters, type DeclutterSort, type OtherWay } from "@/lib/declutter/browseFilters";
 import { HANDOVER_TITLE } from "./handoverCopy";
+import { ConditionMeanings } from "./ConditionMeanings";
 import { CONDITION_LABEL } from "./declutterUi";
 import { DeclutterPlaceBox } from "./DeclutterMilesFrom";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
@@ -209,16 +210,20 @@ export function declutterFilterSections({
       more: true,
       active: filters.conditions.length > 0,
       content: (
-        <Row>
-          {[5, 4, 3, 2, 1].map((n) => {
-            const on = filters.conditions.includes(n);
-            return (
-              <Chip key={n} on={on} onClick={() => onChange({ ...filters, conditions: on ? filters.conditions.filter((c) => c !== n) : [...filters.conditions, n] })}>
-                {CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : n}
-              </Chip>
-            );
-          })}
-        </Row>
+        // VD2 item 1 (owner 12-12): one line under the chips says what each condition means.
+        <div className="space-y-3">
+          <Row>
+            {[5, 4, 3, 2, 1].map((n) => {
+              const on = filters.conditions.includes(n);
+              return (
+                <Chip key={n} on={on} onClick={() => onChange({ ...filters, conditions: on ? filters.conditions.filter((c) => c !== n) : [...filters.conditions, n] })}>
+                  {CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : n}
+                </Chip>
+              );
+            })}
+          </Row>
+          <ConditionMeanings />
+        </div>
       ),
     },
     {

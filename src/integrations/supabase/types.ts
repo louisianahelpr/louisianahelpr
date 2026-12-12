@@ -2420,6 +2420,48 @@ export type Database = {
           },
         ]
       }
+      declutter_bumps: {
+        Row: {
+          amount_cents: number
+          attempt_id: string
+          bumped_until: string | null
+          created_at: string
+          days: number
+          id: string
+          item_id: string | null
+          paid_at: string | null
+          seller_id: string
+          status: string
+          stripe_session_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          attempt_id: string
+          bumped_until?: string | null
+          created_at?: string
+          days: number
+          id?: string
+          item_id?: string | null
+          paid_at?: string | null
+          seller_id: string
+          status?: string
+          stripe_session_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          attempt_id?: string
+          bumped_until?: string | null
+          created_at?: string
+          days?: number
+          id?: string
+          item_id?: string | null
+          paid_at?: string | null
+          seller_id?: string
+          status?: string
+          stripe_session_id?: string | null
+        }
+        Relationships: []
+      }
       declutter_items: {
         Row: {
           accepts_trades: boolean
@@ -2428,6 +2470,7 @@ export type Database = {
           area_label: string
           area_lat: number
           area_lng: number
+          bumped_until: string | null
           category: string
           condition_stars: number
           created_at: string
@@ -2469,6 +2512,7 @@ export type Database = {
           area_label: string
           area_lat: number
           area_lng: number
+          bumped_until?: string | null
           category: string
           condition_stars: number
           created_at?: string
@@ -2510,6 +2554,7 @@ export type Database = {
           area_label?: string
           area_lat?: number
           area_lng?: number
+          bumped_until?: string | null
           category?: string
           condition_stars?: number
           created_at?: string
@@ -10190,6 +10235,7 @@ export type Database = {
           messages: boolean
           new_offers: boolean
           payments: boolean
+          price_drop_daily_max: number | null
           promotions: boolean
           push_enabled: boolean
           quiet_end: string | null
@@ -10204,6 +10250,7 @@ export type Database = {
           reviews: boolean
           saved_helper_availability: boolean
           saved_searches_paused: boolean
+          saved_search_daily_max: number | null
           shops_messages: boolean
           shops_orders: boolean
           giveaway_reminders: boolean
@@ -10265,6 +10312,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10279,6 +10327,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean
@@ -10340,6 +10389,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10354,6 +10404,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean
@@ -10370,18 +10421,21 @@ export type Database = {
       }
       notification_type_pref_map: {
         Row: {
+          daily_max_columns: Json | null
           description: string | null
           pref_column: string | null
           title_pref_columns: Json | null
           type: string
         }
         Insert: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           title_pref_columns?: Json | null
           type: string
         }
         Update: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           title_pref_columns?: Json | null
@@ -17881,6 +17935,38 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: number
       }
+      declutter_bump_attach: {
+        Args: { p_bump_id: string; p_session_id: string }
+        Returns: boolean
+      }
+      declutter_bump_paid: {
+        Args: { p_amount_cents: number; p_bump_id: string; p_session_id: string }
+        Returns: Json
+      }
+      declutter_bump_price_cents: { Args: { p_days: number }; Returns: number }
+      declutter_bump_start: {
+        Args: { p_attempt_id: string; p_days: number; p_item_id: string }
+        Returns: {
+          amount_cents: number
+          bump_id: string
+          days: number
+          status: string
+          stripe_session_id: string
+          title: string
+        }[]
+      }
+      declutter_recent_sold: {
+        Args: {
+          p_category: string
+          p_condition_stars: number
+          p_lat: number
+          p_lng: number
+        }
+        Returns: {
+          price_cents: number
+          title: string
+        }[]
+      }
       declutter_refund_gift_split: {
         Args: { p_order_id: string; p_refund_cents: number }
         Returns: number
@@ -18782,6 +18868,8 @@ export type Database = {
         Returns: string
       }
       declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
+      declutter_order_buyer_town: { Args: { p_order_id: string }; Returns: string }
+      declutter_seller_checks: { Args: { p_seller_id: string }; Returns: Json }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {

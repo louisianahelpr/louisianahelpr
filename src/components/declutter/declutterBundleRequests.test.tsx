@@ -35,6 +35,11 @@ vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
   requestBundle: async (ids: string[]) => { h.asked.push(ids); return "r-new"; },
   withdrawBundle: async () => undefined,
 }));
+// Vinted vs Declutter #12: the seller's "Buy 2+, get 10% off" (the item page reads the same key).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/bundle")>()),
+  fetchBundleRule: async () => 10,
+}));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 // FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
 vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
@@ -140,7 +145,13 @@ describe("Q2268 bundle requests", () => {
     expect(screen.queryByRole("checkbox", { name: "Free box" })).toBeNull();
     expect(screen.queryByRole("checkbox", { name: "Sold chair" })).toBeNull();
     expect(screen.getByRole("button", { name: "Pick 2 or more" })).toBeDisabled();
+    // Vinted vs Declutter #12: how far from the seller's deal on top, and a running total that follows the ticks.
+    expect(await screen.findByText("Add 1 more to get 10% off")).toBeTruthy();
+    const total = () => document.querySelector("[data-bundle-running-total]")?.textContent ?? "";
+    expect(total()).toMatch(/^Total for 1, before the deal\$/);
     fireEvent.click(screen.getByRole("checkbox", { name: "Rug" }));
+    expect(screen.getByText("This seller's deal: 10% off 2 or more")).toBeTruthy();
+    expect(total()).toMatch(/^Total for 2, before the deal\$/);
     fireEvent.click(screen.getByRole("button", { name: /Ask for these 2/ }));
     await waitFor(() => expect(h.asked).toEqual([["i1", "i2"]]));
   });

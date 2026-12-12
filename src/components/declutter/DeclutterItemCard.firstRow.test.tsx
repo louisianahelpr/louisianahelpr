@@ -75,6 +75,7 @@ describe("Declutter's card photos", () => {
     expect(src).toContain("firstRow={slot < firstRowN}");
     // DEC-008 (Q4-93): a "New this week" card (inRow) is above the fold only in the first row; the scroller's rest is off to the right.
     expect(src).toContain("aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))}");
-    expect(src).toContain("{cardOf(item, miles, index + (showFresh ? firstRowN : 0))}");
+    // VD2 #10: a "Because you looked at" row above the grid takes the first row too, so the grid starts after it.
+    expect(src).toContain("{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}");
   });
 });

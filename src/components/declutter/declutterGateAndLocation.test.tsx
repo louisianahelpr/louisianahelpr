@@ -37,6 +37,11 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
+// VD2 item 9: the seller card reads the seller's account checks; none here, so the card is unchanged.
+vi.mock("@/lib/declutter/sellerChecks", async (orig) => ({ ...(await orig<object>()), fetchSellerChecks: async () => null }));
+// VD2 item 10: an item page counts a look on this device; here it would give a later Browse test a "Because you looked
+// at" row repeating the same listings, so no look is counted.
+vi.mock("@/lib/declutter/lookedCategoriesStore", async (orig) => ({ ...(await orig<object>()), noteLookedCategory: () => {} }));
 import { act, within, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

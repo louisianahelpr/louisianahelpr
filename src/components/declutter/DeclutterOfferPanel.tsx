@@ -21,7 +21,7 @@ import { noDeliveryWay, totalPhrase, type NoDeliveryWay } from "@/lib/declutter/
 import { deliveryPriceCents } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { refusedForItemState } from "@/lib/declutter/itemStateRefusal";
-import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
+import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, OFFERS_PER_ITEM_PER_DAY, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
 import { BuyerTotal } from "./BuyerTotal";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { openExternalUrl } from "@/lib/openExternalUrl";
@@ -526,9 +526,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               ? offerProblem
               : t("offer.help")}
           </p>
-          {/* FTUD-254: the daily limit is said before Send (the server's B27 rule, 3 per buyer per item per 24 hours),
-              not only in the refusal once it is hit. */}
-          <p className="text-ds-11 text-muted-foreground" data-offer-daily-limit="">{t("offer.dailyLimit")}</p>
+          {/* VD2 item 3 (owner 12-12): the server's daily limit (B27), said before the buyer is turned away. */}
+          <p className="text-ds-12 text-muted-foreground" data-offer-daily-limit="">{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}</p>
           {/* Owner 11-07: ONE offer button, under the total. */}
           <Button
             type="submit"

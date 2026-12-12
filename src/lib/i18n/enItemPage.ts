@@ -38,6 +38,7 @@ export const enItemPage = {
   "ip.memberSince": "Member since {date}",
   // Owner 11-20 (item page polish #5): the one meta row under the condition chip.
   "ip.buyerProtection": "Buyer protection",
+  "ip.protectedShort": "Pay in the app. If it isn't as described, you get your money back.",
   "ip.porchPickup": "Porch pickup",
   "ip.breadcrumb": "Where this item is in Declutter",
   // Fix queue 1203 Q4-17 (FTU-0773, V-210, DEC-049, DEC-050, DEC-057, V-214).
@@ -126,6 +127,12 @@ export const enItemPage = {
   "ip.rows.prev": "Previous items",
   "ip.rows.next": "Next items",
   "ip.leaveReview": "Leave a review",
+  // Vinted vs Declutter part 2 #9 (owner 12-12): the seller's real account checks, never the ID check.
+  "ip.check.email": "Email checked",
+  "ip.check.phone": "Phone checked",
+  "ip.checksLabel": "Account checks",
+  // VD2 item 3 (owner 12-12): the offer sheet's daily limit. Here so the item page loads no extra string file (Q178).
+  "vd2.offer.dailyLimit": "You can make {n} offers a day on this item.",
 } as const;
 
 addEnglish(enItemPage);

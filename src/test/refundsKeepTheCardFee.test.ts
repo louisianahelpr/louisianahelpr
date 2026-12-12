@@ -402,6 +402,9 @@ const TS_MONEY_TOUCHES: string[] = [
   // FTU-0070 (fix queue 12-03 Q3-05): Get started's buying step COUNTS the member's own paid Declutter orders (head-only,
   // id) to tick itself; no money column, no write.
   'src/pages/home/homeDashboard/GetStartedGuide.tsx: .from("declutter_orders").select("id", head).eq("buyer_id", id).not("paid_at", "is", null)) > 0 : false',
+  // Vinted vs Declutter part 2 #6 (Help starts from your orders): READS the member's own last 3 paid orders (id, paid_at;
+  // RLS own rows) to link each to Report a problem; no amount or fee column, no write.
+  'src/pages/info/helpCenter/HelpRecentOrders.tsx: .from("declutter_orders").select("id, paid_at").eq("buyer_id", userId).not("paid_at", "is", null) .order("paid_at", { ascending: false }).limit(3), ) ?? []) as { id: string }[]',
   // Board 177 Receipts: READS the buyer's own paid orders (total and date) to list what left their card; no fee column, no write.
   // DB-13 (audit 2026-10-30): also the order's item, delivery, shipping and tax amounts for the receipt's lines; still no fee column.
   'src/pages/profile/Receipts.tsx: .from("declutter_orders") .select("id, status, total_cents, paid_at, items_cents, premium_cents, delivery_cents, shipping_cents, tax_cents") .eq("buyer_id", uid!) .not("paid_at", "is", null), ) ?? []) as PaidOrderRow[], })',
@@ -817,6 +820,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // with no payment intent, summing its pending/succeeded/settled-by-hand declutter_refunds (a payment recorded after
       // the order closed). Still writes nothing; decides no amount or fee. PGlite: declutterRefundedCentsLatePay.pglite.mjs.
       declutter_my_refunded_cents: "20261209171446_q4_46_declutter_refund_reads_and_notices.sql c8a0c32530d0c094", // DEC-233 (fix queue 12-03 Q4-46): a read; also counts a gift-only order's refund; records none
+      // Vinted vs Declutter part 2 #17 (20261212054844, reviewed at the land of #5262): the buyer's town for the top of the
+      // SELLER's new order chat. STABLE (no write allowed), SELECTs only: declutter_refunds and declutter_hand_refunds are
+      // read in an EXISTS solely to HIDE the town once any refund is pending or done; it returns text, never an amount,
+      // records no refund and decides no fee.
+      declutter_order_buyer_town: "20261212054844_declutter_seller_checks_and_buyer_town.sql 70e7e7158b8bd044",
       // Q1928 gap 1 (20261102065446, lead PASS 067e16c1a5): the admin's read of a member's Declutter fee debts (names
       // declutter_refunds only to label each debt's reason) and the admin waiver, which clears a debt's REMAINING
       // amount under consume_fee_debt's lock. Neither records a refund nor decides a refund amount or fee.

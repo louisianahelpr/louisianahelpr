@@ -4,9 +4,9 @@
  * the NEWEST migration that defines each function (newestFunction). PGlite proof:
  * src/test/pglite/declutterSoldItemCard.pglite.mjs (31 pass; NEW_MIGRATION=skip red).
  *
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |        SELECT i.status IN ('sold', 'completed') |        SELECT i.status IN ('sold', 'completed', 'withdrawn')
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |   RETURN jsonb_build_object(\n    'title', v_title, |   RETURN jsonb_build_object(\n    'title', v_title, 'seller_id', (SELECT seller_id FROM public.declutter_items WHERE id = p_item_id),
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id) |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id AND r.status = 'pending')
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |        SELECT i.status IN ('sold', 'completed', 'sold_elsewhere') |        SELECT i.status IN ('sold', 'completed', 'sold_elsewhere', 'withdrawn')
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |   RETURN jsonb_build_object(\n    'title', v_title, |   RETURN jsonb_build_object(\n    'title', v_title, 'seller_id', (SELECT seller_id FROM public.declutter_items WHERE id = p_item_id),
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id) |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id AND r.status = 'pending')
  * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql | REVOKE ALL ON FUNCTION public.declutter_item_sold_visible(uuid) FROM PUBLIC, anon, authenticated; | GRANT EXECUTE ON FUNCTION public.declutter_item_sold_visible(uuid) TO anon;
  */
 import { readFileSync } from "node:fs";

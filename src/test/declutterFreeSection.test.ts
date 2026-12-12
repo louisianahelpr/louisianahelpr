@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx | (free ? <FreeClaimPanel item={it} /> : <OfferPanel item={it} userId={user.id} askSignal={offerAsk} footer={deliveredLine} />) | <OfferPanel item={it} userId={user.id} askSignal={offerAsk} />
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               {allFree ? ( |               {false ? (
  * @mutate src/lib/declutter/distance.ts |   return cents === 0 ? "Free" : formatPrice(cents); |   return formatPrice(cents);
- * @mutate src/lib/declutter/browseFilters.ts |     if (f.freeOnly && item.current_price_cents !== 0) return false; |
+ * @mutate src/lib/declutter/browseFilters.ts |     if (freeOnly && item.current_price_cents !== 0) return false; |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

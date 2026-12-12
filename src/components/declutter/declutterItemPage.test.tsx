@@ -1051,7 +1051,7 @@ describe("the photo-first Declutter item page", () => {
   // Deep audit 11-22 #19: a failed load said "No longer available" with no Try again; a buyer from a Facebook link
   // during a short hiccup was told the item was gone. A failed read says it couldn't load, with Try again that reads
   // again; an item that is really gone keeps "No longer available".
-  // @mutate src/components/declutter/DeclutterItemView.tsx | onRetry={item.isError ? () => void item.refetch() : undefined} | onRetry={undefined}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()} | detail={declutterErrorMessage(item.error)} onRetry={undefined}
   it("#19: a failed load says we couldn't load it, with Try again; never No longer available", async () => {
     state.item = { ...ITEM };
     state.itemFails = true;

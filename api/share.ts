@@ -264,6 +264,8 @@ export function appArgumentFor(url: string): string {
     const path = new URL(url).pathname.replace(/\/+$/, "");
     return path ? `helpr://${path}` : "helpr://";
   } catch {
+    // meta.url is built by this file from SITE_ORIGIN, so this never fires; if it did, the home-screen argument the
+    // shell already carries is the right answer (the banner still opens the app).
     return "helpr://";
   }
 }

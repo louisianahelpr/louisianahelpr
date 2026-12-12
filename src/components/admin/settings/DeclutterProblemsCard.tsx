@@ -29,6 +29,7 @@ import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
 import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
 import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
+import { useAuthReady } from "@/hooks/useAuthReady";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -132,6 +133,9 @@ function SidePhoto({ path, alt }: { path: string; alt: string }) {
 
 function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?: (sellerId: string, sellerName: string | null) => void }) {
   const qc = useQueryClient();
+  // DEC-599: the server refuses a decision on a sale the admin bought or sold, so the card says so instead of offering buttons.
+  const { user } = useAuthReady();
+  const mine = !!user?.id && (user.id === row.detail?.buyer_id || user.id === row.detail?.seller_id);
   // FTUD-62 / FTUD-63: tracking and delivery proof on a shipped order, and the seller's manager with their share.
   const extras = useOrderExtras([row.order_id]);
   const x = extras.data?.[row.order_id];
@@ -277,6 +281,9 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           <ProblemTalk problemId={row.id} />
         </div>
       </details>
+      {mine ? (
+        <p className="text-ds-13 font-medium" data-own-sale="">This is your own sale. Another admin must decide it.</p>
+      ) : (<>
       {reporter ? (
         <fieldset className="space-y-1">
           <legend className="text-ds-11 font-medium">Was the report true?</legend>
@@ -395,6 +402,7 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           </Button>
         </div>
       )}
+      </>)}
     </li>
   );
 }

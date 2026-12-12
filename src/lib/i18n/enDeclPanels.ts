@@ -22,6 +22,7 @@ export const enDeclPanels = {
   "dp.dropRuleMine": "Each evening it can drop {pct}%, rounded down to a whole dollar. It never goes below your lowest price, and may stop sooner.",
   "dp.dropRule": "Each evening it can drop {pct}%, rounded down to a whole dollar, until it reaches a price the seller chose.",
 
+  "dp.hintGuide": "No nearby sales to compare yet. A garage-sale rule of thumb: used things usually sell for about a quarter to a third of what they cost new.",
   "dp.hintAria": "Recent sale prices",
   "dp.hintNearYou": "Most items like this sold for {range} near you",
   "dp.hintInArea": "Most items like this sold for {range} in this area",

@@ -34,6 +34,7 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
   const [note, setNote] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const [askEnd, setAskEnd] = useState(false);
+  const [naming, setNaming] = useState(false);
 
   // A seller with a sale adds to it, on its date.
   const prefilled = useRef(false);
@@ -66,12 +67,14 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-move" data-bunch-move="">
       <h2 id="bunch-move" className="text-base font-semibold">{t("lp.mv.head")}</h2>
       <div className="min-w-0">
-        <label className="block text-sm font-medium" htmlFor="bunch-move-date">{t("lp.mv.date")} <span className="font-normal text-muted-foreground">{t("lp.mv.optional")}</span></label>
+        {/* FTUD-91: the date is the one required question on the moving sale page (no "(optional)", no "No date" warning). */}
+        <label className="block text-sm font-medium" htmlFor="bunch-move-date">{t("lp.mv.date")}</label>
         <DatePickerField id="bunch-move-date" value={date} min={today} onChange={setDate} placeholder={t("lp.mv.pick")} />
       </div>
-      <p className="text-xs text-muted-foreground">{t("lp.mv.how")}</p>
-      {/* DEC-327: on the moving sale, a blank date is said plainly: these won't be a sale. */}
-      {!date && <p className="text-sm font-semibold text-foreground" data-bunch-move-no-date="">{t("lp.mv.noDate")}</p>}
+      {/* FTUD-91: one line for what the date does, instead of "ends" here and "nothing is taken down" there. */}
+      {date && !moveDateProblem(date, today) && (
+        <p className="text-xs text-muted-foreground" data-bunch-move-after="">{t("lp.mv.after", { date: formatMoveDate(date, getLang() === "es") })}</p>
+      )}
       {problem && <p className="text-xs text-destructive-ink" role="status" data-bunch-move-problem="">{problem}</p>}
       {current && date && date !== current && !problem && (
         <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={changing} onClick={() => void change(date)}>
@@ -80,10 +83,15 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
       )}
       {current && <MovingSaleDetails userId={userId} moveOutOn={current} today={today} />}
       {/* DEC-327: no sale yet, so the name can be set now; it is saved right after the first List. */}
-      {!current && myDate.isSuccess && first && (
+      {/* FTUD-91: the name and start date are folded under "Add a name (optional)". */}
+      {!current && myDate.isSuccess && first && (naming || first.name.trim() !== "" ? (
         <FirstMovingSaleDetails name={first.name} setName={first.setName} startsOn={first.startsOn} setStartsOn={first.setStartsOn}
           moveOutOn={date || null} today={today} />
-      )}
+      ) : (
+        <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-bunch-move-add-name="" onClick={() => setNaming(true)}>
+          {t("lp.mv.addName")}
+        </Button>
+      ))}
       {/* Area 06b L9: hiring help and hauling away moved below the photo step (BunchMovingDayHelp); End the sale stays. */}
       {current && (
         <div className="flex flex-wrap gap-2">

@@ -154,7 +154,7 @@ describe("Q4-80 Manage listing", () => {
     cleanup();
     st.dropPct = 0;
     sheet();
-    const sw = await screen.findByRole("switch", { name: "Lower the price over time" });
+    const sw = await screen.findByRole("switch", { name: "Lower the price each night if it doesn't sell" });
     await screen.findByText("Off: you listed it without price drops");
     expect((sw as HTMLButtonElement).disabled).toBe(false);
   });

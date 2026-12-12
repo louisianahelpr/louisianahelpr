@@ -21,7 +21,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, PickupTimesQuickChoice, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
 import { SELL_INPUT } from "./SellFormParts";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
@@ -141,6 +141,8 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
       )}
       {needs.times && (
         <div className="space-y-3" data-first-sale-times="">
+          {/* FTUD-86: asked as a choice, not left at a silent every-evening start. */}
+          <PickupTimesQuickChoice windows={windows} picked={picked} onPick={(ws) => pickTimes(() => ws)} />
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="min-w-0 flex-1 text-ds-14 text-foreground">
               <span className="font-semibold" data-first-sale-times-label="">{tr(picked ? "sf.fs.times" : "sf.fs.timesNone")}</span> <span data-first-sale-times-line="">{daysAndHours(windows)}</span>

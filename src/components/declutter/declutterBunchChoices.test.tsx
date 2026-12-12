@@ -123,7 +123,7 @@ async function listIt() {
 
 describe("Sell a bunch: listing choices", () => {
   // LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops start OFF until the seller turns them on.
-  // @mutate src/components/declutter/BunchChoices.tsx | keepUp: SELLER_DEFAULTS.keepUp, drops: false, | keepUp: SELLER_DEFAULTS.keepUp, drops: SELLER_DEFAULTS.drops,
+  // @mutate src/components/declutter/BunchChoices.tsx | keepUp: SELLER_DEFAULTS.keepUp, drops: false, | keepUp: SELLER_DEFAULTS.keepUp, drops: true,
   it("nothing saved: drops start OFF and Keep it up ON, and they reach the listing and are remembered", async () => {
     await open();
     await waitFor(() => expect(isOn(switchOf(KEEP))).toBe(true));
@@ -205,7 +205,7 @@ describe("Sell a bunch: listing choices", () => {
     expect(card.textContent).not.toMatch(/Uses your settings|Price drops: |Pickup at /);
     expect(screen.queryByText(/Tick every way that works for you/)).toBeNull();
     // LEAD-BUNCH-PCT-LABEL: the drops choice can still be switched for this bunch, in its row.
-    expect(within(card).getAllByRole("switch").map((sw) => sw.getAttribute("aria-label"))).toEqual(["Lower the price over time for this bunch"]);
+    expect(within(card).getAllByRole("switch").map((sw) => sw.getAttribute("aria-label"))).toEqual(["Lower the price each night if it doesn't sell for this bunch"]);
     fireEvent.click(switchOf(DROPS));
     expect(value("drops")).toBe("15% each evening, lowest 70% of each price");
     fireEvent.click(switchOf(DROPS));

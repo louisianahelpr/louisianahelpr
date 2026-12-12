@@ -90,8 +90,11 @@ function Row({ field, title, value, empty, open, onToggle, busy, children, extra
   );
 }
 
-export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold }: {
+export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold, selfFill: selfFillProp, onSelfFill }: {
   s: SellFlow;
+  /** FTUD-88: the guest's "Fill it in myself" choice, held by the screen so its Post button says "Sign up to post". */
+  selfFill?: boolean;
+  onSelfFill?: () => void;
   /** DEC-320: before any photo, only the heading, one line and "Fill it in myself" (onOpen shows the rows). */
   fold?: { onOpen: () => void } | null;
   /** The seller's settings as rows below Details (owner 2026-11-01: "included with the posting info"): SellingSettingsRows. */
@@ -108,7 +111,9 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
   // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
-  const [selfFill, setSelfFill] = useState(false);
+  const [selfFillOwn, setSelfFillOwn] = useState(false);
+  const selfFill = selfFillProp ?? selfFillOwn;
+  const setSelfFill = () => { setSelfFillOwn(true); onSelfFill?.(); };
   const suggestOn = useFeature("suggest_category");
   const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
@@ -127,11 +132,12 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
       {heading}
-      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(true); setOpen(() => "title"); }} /> : (
+      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(); setOpen(() => "title"); }} /> : (
       <p className="text-ds-14 text-muted-foreground">
         {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
             Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
-        {s.isGuest ? t("sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {/* FTUD-88: a guest who chose "Fill it in myself" is told to fill each line, not that we write it. */}
+        {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
       </p>
       )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>

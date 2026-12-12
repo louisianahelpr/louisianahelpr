@@ -69,9 +69,10 @@ export function useSellerDefaultsPrefill(
       setForm((f) => ({ ...f, drops: row.drops, dropPct: row.dropPct }));
       setWays(() => row.handovers);
     } else {
-      setForm((f) => ({ ...f, drops: SELLER_DEFAULTS.drops }));
+      // FTUD-85: a first listing starts with drops off; a seller whose last listing dropped keeps that choice.
+      setForm((f) => ({ ...f, drops: last.data?.dropPct ? true : SELLER_DEFAULTS.drops }));
     }
-  }, [userId, saved.isFetched, saved.isError, saved.data, last.isFetched, last.isError, setForm, setWays, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
+  }, [userId, saved.isFetched, saved.isError, saved.data, last.isFetched, last.isError, last.data, setForm, setWays, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
 
   // A kept listing: the saved row's drop choices, keep-up and free-after replace the kept ones, once, after the restore.
   const keptApplied = useRef(false);

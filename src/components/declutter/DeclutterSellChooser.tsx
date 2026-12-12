@@ -118,7 +118,9 @@ export default function DeclutterSellChooser() {
                   heading, so no colon. */}
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">{t("dsc.moreWays")}</span>
               {/* FTU-1236 (fix queue 12-03 Q3-43): each row has a line saying what it is; the Wanted row says it's for buying. */}
-              {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
+              {/* FTUD-90: a guest is shown the moving sale too (the switch reads false signed out; the move screen asks them to
+                  sign up, and every move call checks the switch on the server). */}
+              {(movingOut || !user) && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
               <button type="button" data-sell-choice="helpr" onClick={() => setGettingHelp(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={helpLine} /></button>
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>

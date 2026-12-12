@@ -22,6 +22,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.dropRuleMine": "Cada tarde puede bajar un {pct}%, redondeado a un dólar entero. Nunca baja de su precio más bajo y puede parar antes.",
   "dp.dropRule": "Cada tarde puede bajar un {pct}%, redondeado a un dólar entero, hasta llegar a un precio que eligió el vendedor.",
 
+  "dp.hintGuide": "Todavía no hay ventas cerca para comparar. Una regla de venta de garaje: las cosas usadas suelen venderse por entre una cuarta y una tercera parte de lo que costaron nuevas.",
   "dp.hintAria": "Precios de ventas recientes",
   "dp.hintNearYou": "La mayoría de los artículos como este se vendieron por {range} cerca de usted",
   "dp.hintInArea": "La mayoría de los artículos como este se vendieron por {range} en esta zona",

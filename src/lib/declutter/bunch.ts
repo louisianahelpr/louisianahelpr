@@ -670,6 +670,11 @@ export function sortProgressLine(done: number, total: number, found: number): st
   return `${so} ${timeLeft(((total - done) * AI_CHECK_GAP_MS) / 1000)}`;
 }
 
+/** FTUD-94: "About N minutes left." while photos are read, from the calls still to make (one per AI_CHECK_GAP_MS). */
+export function sortTimeLeftLine(done: number, total: number): string {
+  return timeLeft((Math.max(0, total - done) * AI_CHECK_GAP_MS) / 1000);
+}
+
 /** Listing, in the seller's terms. A run's steps are every item made ready, then every item listed. */
 export function listingProgressLine(done: number, total: number, names: readonly string[]): string {
   const n = Math.max(1, total / 2);

@@ -35,7 +35,7 @@ import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type Sel
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
 import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
+  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, sortTimeLeftLine, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
   type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
 } from "@/lib/declutter/bunch";
 import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
@@ -173,6 +173,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const ready = bunchListable(items);
   // F337 (audit 11-10): a pile of photos not sorted yet is not an item; "0 of 1 ready" with no item shown read as a contradiction.
   const sortedCount = items.filter((it) => !it.notSorted).length;
+  const pileCount = items.length - sortedCount;
   const savedWays = ways.filter((w) => w !== "delivery" && (w !== "seller_delivery" || sellerDeliveryOpen));
   const busy = !!sorting || !!listing || listingDrafts || tax.checking;
   const blocked = busy;
@@ -254,6 +255,21 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     setSortNote(null);
     setUndo(null);
     setItems((its) => its.filter((it) => it.key !== key));
+    await sortPhotos(batch);
+  }
+
+  /** FTUD-93: every pile of unsorted photos, sorted again in one run (the top note's "Sort them all again"). */
+  async function onSortAllAgain() {
+    const piles = items.filter((it) => it.notSorted);
+    if (piles.length === 0) return;
+    const keys = new Set(piles.map((it) => it.key));
+    const batch = piles.flatMap((pile) => pile.photoKeys.flatMap((k) => {
+      const file = files.get(k);
+      return file ? [{ key: k, file }] : [];
+    }));
+    setSortNote(null);
+    setUndo(null);
+    setItems((its) => its.filter((it) => !keys.has(it.key)));
     await sortPhotos(batch);
   }
 
@@ -376,16 +392,18 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   async function onListAll(only?: BunchItem) {
     setProblem(null);
     const toList = only ? [only] : ready;
+    const dateAsked = !!moveDate || (moving && movingOpen);
     const p = placeProblem
       ?? (savedWays.length === 0 ? t("lp.bv.tickWay") : null)
-      ?? (moveDate ? moveDateProblem(moveDate, today) : null)
+      // FTUD-91: on the moving sale page the move-out date is the one required question.
+      ?? (dateAsked ? moveDateProblem(moveDate, today) : null)
       ?? (!(await tax.confirm()) ? t("lp.bv.tickBox") : null)
       ?? (only ? bunchItemProblem(only) : null)
       ?? (toList.length === 0 ? t("lp.bv.noneReady") : null);
     if (p) {
       setProblem(p);
       // Beside the thing it's about, so the seller isn't left hunting up the page.
-      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
+      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : dateAsked && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
       const show = () => (at ? document.getElementById(at) : null);
       if (show()) show()!.focus(); else requestAnimationFrame(() => show()?.focus()); // the tax box may only now be drawn
       return;
@@ -506,12 +524,21 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         )}
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
         <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
-        {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} />}
+        {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} left={sorting.total > sorting.done ? sortTimeLeftLine(sorting.done, sorting.total) : null} />}
         {sorting && (
           <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
             ready={adding?.ready ?? 0} total={adding?.total ?? 0} />
         )}
-        {sortNote && <p className="text-sm text-foreground" role="alert" data-bunch-note="">{sortNote}</p>}
+        {/* FTUD-93: the one place a sorting failure is said, with one button for every pile; the pile cards below keep
+            only their photos and buttons while it shows. */}
+        {sortNote && (
+          <div className="space-y-2" data-bunch-note-box="">
+            <p className="text-sm text-foreground" role="alert" data-bunch-note="">{sortNote}</p>
+            {pileCount > 1 && (
+              <Button type="button" size="sm" className="rounded-full" disabled={busy} data-bunch-sort-all="" onClick={() => void onSortAllAgain()}>{t("lp.bv.sortAllAgain")}</Button>
+            )}
+          </div>
+        )}
       </BunchSection>
       )}
       {/* Area 06b L9: moving-day help after the photo step, not before step 1. */}
@@ -531,6 +558,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
                 item={it}
                 urls={thumbs}
                 busy={busy}
+                showReason={!sortNote}
                 onSortAgain={() => void onSortAgain(it.key)}
                 onOneItem={() => { setOpenRows((m) => new Map(m).set(it.key, true)); setItems((its) => editBunchItem(its, it.key, { notSorted: false, sortReason: undefined })); }}
                 onDrop={() => regroup((its) => dropItem(its, it.key), t(it.photoKeys.length === 1 ? "lp.bv.removedPhotos1" : "lp.bv.removedPhotosN", { n: it.photoKeys.length }))}

@@ -167,7 +167,7 @@ describe("Manage a listing (board 158)", () => {
   it("shows only the rows the server can do, with the real price and lowest price", async () => {
     sheet();
     expect(await screen.findByText("Now $38 · lowest $30")).toBeTruthy();
-    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Take down"]) {
+    for (const t of ["Change price or lowest price", "Lower the price each night if it doesn't sell", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
     expect(screen.getByText("Hide it without losing it. Open offers close.")).toBeTruthy();
@@ -193,7 +193,7 @@ describe("Manage a listing (board 158)", () => {
     await screen.findByText("Now $38 · lowest $30");
     const price = screen.getByRole("region", { name: "Price" });
     const listing = screen.getByRole("region", { name: "Listing" });
-    for (const t of ["Change price or lowest price", "Lower the price over time"]) expect(within(price).getByText(t)).toBeTruthy();
+    for (const t of ["Change price or lowest price", "Lower the price each night if it doesn't sell"]) expect(within(price).getByText(t)).toBeTruthy();
     for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
@@ -221,7 +221,7 @@ describe("Manage a listing (board 158)", () => {
     await waitFor(() => expect(stateReads.n).toBeGreaterThan(0));
     await act(async () => {});
     expect(screen.queryByText("Change price or lowest price")).toBeNull();
-    expect(screen.queryByText("Lower the price over time")).toBeNull();
+    expect(screen.queryByText("Lower the price each night if it doesn't sell")).toBeNull();
     expect(screen.queryByText("Pause listing")).toBeNull();
     expect(screen.getByText("Take down")).toBeTruthy();
   });
@@ -289,7 +289,7 @@ describe("Manage a listing (board 158)", () => {
     autoFree = "not_deployed";
     const readsBefore = autoFreeReads.n;
     sheetAll();
-    expect(await screen.findByText("Lower the price over time")).toBeTruthy();
+    expect(await screen.findByText("Lower the price each night if it doesn't sell")).toBeTruthy();
     // Wait for the auto-free DATA ("not_deployed" resolved and React settled), then assert the absence.
     await waitFor(() => expect(autoFreeReads.n).toBeGreaterThan(readsBefore));
     await act(async () => {});
@@ -312,24 +312,24 @@ describe("Manage a listing (board 158)", () => {
     b.unmount();
     keepUp = "not_deployed";
     sheetAll();
-    expect(await screen.findByText("Lower the price over time")).toBeTruthy();
+    expect(await screen.findByText("Lower the price each night if it doesn't sell")).toBeTruthy();
     // The keep-up read is cached from the first two sheets; wait for this sheet's own read to answer not_deployed.
     await waitFor(() => {
-      expect(screen.getByText("Lower the price over time")).toBeTruthy();
+      expect(screen.getByText("Lower the price each night if it doesn't sell")).toBeTruthy();
       expect(screen.queryByText("Keep it up until it sells")).toBeNull();
     });
     keepUp = false;
   });
 
   // Audit DC-5: one label, one direction. Manage said "Stop price drops" (on = stopped) while the sell form said
-  // "Lower the price over time" (on = drops). Now both say the form's words and on = it drops.
+  // "Lower the price each night if it doesn't sell" (on = drops). Now both say the form's words and on = it drops.
   // @mutate src/components/declutter/DeclutterManageListing.tsx |                   checked={!stopped} |                   checked={stopped}
   // @mutate src/components/declutter/DeclutterManageListing.tsx |                 <RowText title={t("lp.dropsSwitch")} id="manage-drops"> |                 <RowText title="Stop price drops" id="manage-drops">
   // @mutate src/components/declutter/SellFormParts.tsx | <span className="block text-ds-15 font-semibold text-foreground">{t("lp.dropsSwitch")}</span> | <span className="block text-ds-15 font-semibold text-foreground">Lower the price?</span>
   it("the drops switch has the sell form's name and on = it drops; off turns them off, on turns them back on (DC-5)", async () => {
     const { DROPS_SWITCH_LABEL } = await import("./sellForm");
     const SellFormParts = await import("./SellFormParts");
-    expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
+    expect(DROPS_SWITCH_LABEL).toBe("Lower the price each night if it doesn't sell");
     // The sell form's own switch reads the same constant (source check: the form needs the whole sell state to render).
     const { readFileSync } = await import("node:fs");
     const { blankComments } = await import("@/test/helpers/blankNonCode");
@@ -363,7 +363,7 @@ describe("Manage a listing (board 158)", () => {
     dropPct.value = 0;
     sheet();
     expect(await screen.findByText("Off: you listed it without price drops")).toBeTruthy();
-    const sw = screen.getByRole("switch", { name: "Lower the price over time" });
+    const sw = screen.getByRole("switch", { name: "Lower the price each night if it doesn't sell" });
     expect(sw).toHaveAttribute("aria-checked", "false");
   });
 

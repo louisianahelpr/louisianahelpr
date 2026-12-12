@@ -30,6 +30,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.notPosted": "Aún no se publicó: {problem} Corrija lo marcado arriba y luego publique.",
   "sf.stillWriting": "Todavía estamos escribiendo su anuncio. Revíselo cuando termine y luego publíquelo.",
   "sf.dontPostYet": "No publicar todavía",
+  "sf.postItNow": "Publicarlo ahora",
   "sf.posting": "Publicando su anuncio…",
   "sf.yourItem": "Su artículo",
   "sf.keepOpen": "Mantenga esta página abierta.",
@@ -153,7 +154,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.saving": "Guardando su recogida…",
   "sf.fs.loadFailed": "No pudimos cargar sus ajustes de venta.",
   "sf.fs.loadFailedBody": "Revise su conexión e intente de nuevo.",
-  "sf.moreWays": "¿Varias cosas, o lo va a regalar? Más formas de vender",
+  "sf.moreWays": "¿Se muda, tiene varias cosas o lo regala? Más formas de vender",
   "sf.moreWaysFree": "¿Varias cosas? Más formas de regalar",
   "sf.gu.cta": "Regístrese para publicar",
   "sf.gu.head": "Cree su cuenta gratis para publicar",
@@ -232,6 +233,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // Fix queue 12-03 Q4-33 (DEC-322)
   "sf.gu.ctaWrite": "Regístrese y nosotros lo escribimos",
   // Q4-33 review (DEC-322)
+  "sf.gu.selfNote": "Llene cada línea. Puede publicar después de registrarse, es rápido.",
   "sf.gu.aiNote2": "Agregue sus fotos y regístrese. Nosotros escribimos el resto con ellas, y puede cambiar lo que quiera antes de publicar.",
   // V-229 (audit 12-03)
   "sf.taxWhy": "Por qué preguntamos",

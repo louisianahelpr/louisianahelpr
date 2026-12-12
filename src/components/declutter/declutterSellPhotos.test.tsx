@@ -948,7 +948,7 @@ describe("photo-first selling, one screen", () => {
 
   // Audit DC-1: the one-screen form still said "these go up when you save on step 4" and "change anything on the
   // next steps" (there are no steps). The class: nothing on the one screen talks about steps.
-  // @mutate src/components/declutter/SellOneScreen.tsx | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} /> | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} free={form.free} />
+  // @mutate src/components/declutter/SellOneScreen.tsx | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} free={form.free} onSkip={ai.skip} />
   // @mutate src/lib/i18n/enSellForm.ts | "sf.photoCount": "{n} of {max} photos", | "sf.photoCount": "{n} of {max} photos · these go up when you save on step 4",
   // Area 06 L13 (11-18): "2 of 12 photos. Hold and drag to reorder."
   // @mutate src/lib/i18n/enSellForm.ts | "sf.dragReorder": ". Hold and drag to reorder.", | "sf.dragReorder": ". Hold and drag to reorder on step 2.",

@@ -48,7 +48,7 @@ describe("a listing that can't drop says nothing about drops", () => {
 
 describe("the form can't be misread as never-drop", () => {
   it("names the switch plainly and says what will be saved", () => {
-    expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
+    expect(DROPS_SWITCH_LABEL).toBe("Lower the price each night if it doesn't sell");
     // The Price drops row before Post (owner 2026-11-01: "5% each evening, lowest $8", or "Off").
     expect(dropsValue(form({}))).toBe("Lowers 5% each evening until it sells, never below $35");
     expect(dropsValue(form({ drops: false }))).toBe("Off");

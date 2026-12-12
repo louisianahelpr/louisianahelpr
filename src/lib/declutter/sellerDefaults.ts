@@ -33,8 +33,9 @@ export interface SellerDefaults {
   acceptsTrades?: boolean;
 }
 
-/** No saved row: keep it up ON, drops ON at 5% a night down to half the price, never free, porch pickup. */
-export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
+/** No saved row: keep it up ON, drops OFF (FTUD-85: a first listing and Sell several at once start without them; the
+ * seller turns them on with a plain yes/no, then 5% a night down to half the price), never free, porch pickup. */
+export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
 
 interface Row {
   keep_up: boolean;

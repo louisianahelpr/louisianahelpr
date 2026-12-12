@@ -552,10 +552,13 @@ describe("Q4-33 / Q4-64 copy (both languages, no em dashes)", () => {
     expect(t("lp.mv.noDate")).toBe("No date: these go up as regular listings.");
   });
 
-  it("DEC-327 (part): the moving sale says plainly that a blank date means ordinary listings", async () => {
+  // FTUD-91 (12-11): the date is now required on the moving sale page, so the blank-date warning is gone.
+  it("DEC-327 (part), FTUD-91: no blank-date warning; the date is the one required question", async () => {
     h.user = { id: "u3" };
     wrap(<BunchMovingSale userId="u3" date="" setDate={() => {}} today="2026-12-03" />);
-    expect(await screen.findByText("No date: these go up as regular listings.")).toBeInTheDocument();
+    await screen.findByText("Move-out date");
+    expect(screen.queryByText("No date: these go up as regular listings.")).toBeNull();
+    expect(screen.queryByText("(optional)")).toBeNull();
     cleanup();
     wrap(<BunchMovingSale userId="u3" date="2026-12-20" setDate={() => {}} today="2026-12-03" />);
     await screen.findByText("Move-out date");

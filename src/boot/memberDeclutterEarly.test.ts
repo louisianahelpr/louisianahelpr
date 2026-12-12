@@ -307,7 +307,7 @@ describe("the skeleton's boxes are Browse's (no jump when Browse replaces the dr
     // lg the 110px block as before.
     // First launch 12-03: the row is underline tabs over a hairline at y58 like Jobs' (no -mt-2, review 12-03), "+ Sell" 44px.
     expect(sk).toMatch(/<div className="flex items-center justify-between gap-3 border-b border-border\/60" aria-hidden data-declutter-switch-bones="">\s*<div className="flex h-11 items-center gap-5 \[\.senior-mode_&\]:h-12">\s*(<Skeleton className="h-4 w-\d+ shrink-0 rounded-ds-md" \/>\s*){2}<\/div>\s*<Skeleton className="h-11 w-\d+ shrink-0 rounded-full" \/>/);
-    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" />');
     expect(sk).toContain('<div className="h-[52px] space-y-1.5 px-0.5 pt-2 lg:h-[110px]">');
     // F153: a member's tab bones (SectionTabs' 44px row over its 1px rule); a guest's switch-row bones instead.
     expect(sk).toMatch(/\{\(guestJoin \|\| hasPersistedAuthToken\(\)\) && <DeclutterPhoneTabBones \/>\}/);

@@ -5,13 +5,11 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * same lines without pulling the sections-open query into the eager bundle. GuestIntro (the page's) wraps it.
  */
 export const GUEST_INTRO_EN = {
-  lead: "Hire help, find work, or buy and sell in Louisiana.",
+  /** Owner 12-12: the one line both guest tabs open with. */
+  lead: "Louisiana’s local marketplace.",
   leadJobsOnly: "Hire help or find work in Louisiana.",
-  /** FTUD-221: on Declutter the bold line says what this page is (used things for sale), not jobs. */
-  leadDeclutter: "Used things for sale from Louisiana neighbors.",
   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
 } as const;
 
 /**
@@ -26,28 +24,24 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
    *  too since visual check 12-03 (it said the price line over zero jobs). */
   hidePriceLine?: boolean;
 }) {
-  const lead = at === "declutter"
-    ? wordInLang("pub.guest.intro.leadDeclutter", GUEST_INTRO_EN.leadDeclutter)
-    : jobsOnly
+  const lead = jobsOnly && at === "jobs"
     ? wordInLang("pub.guest.intro.leadJobsOnly", GUEST_INTRO_EN.leadJobsOnly)
     : wordInLang("pub.guest.intro.lead", GUEST_INTRO_EN.lead);
+  // Owner 12-12: Declutter is the one line, no second ("Used things for sale. Buy now or make an offer." left).
+  const second = at === "jobs";
   if (desktop) {
-    const line = at === "jobs"
-      ? wordInLang("pub.guest.intro.jobsDesk", GUEST_INTRO_EN.jobsDesk)
-      : wordInLang("pub.guest.intro.declutter", GUEST_INTRO_EN.declutter);
+    const line = wordInLang("pub.guest.intro.jobsDesk", GUEST_INTRO_EN.jobsDesk);
     return (
       <p data-guest-intro="" className={`${inGapColumn ? "" : "mb-3 "}text-ds-15 text-muted-foreground`}>
-        <span className="font-semibold text-foreground">{lead}</span> {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line}
+        <span className="font-semibold text-foreground">{lead}</span>{second && <> {hidePriceLine ? <span className="invisible">{line}</span> : line}</>}
       </p>
     );
   }
-  const line = at === "jobs"
-    ? wordInLang("pub.guest.intro.jobs", GUEST_INTRO_EN.jobs)
-    : wordInLang("pub.guest.intro.declutter", GUEST_INTRO_EN.declutter);
+  const line = wordInLang("pub.guest.intro.jobs", GUEST_INTRO_EN.jobs);
   return (
     <div data-guest-intro="" className={inGapColumn ? "pt-1 -mb-2" : "py-2"}>
       <p className="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">{lead}</p>
-      <p className={`text-ds-13 text-muted-foreground [text-wrap:pretty]${hidePriceLine && at === "jobs" ? " invisible" : ""}`}>{line}</p>
+      {second && <p className={`text-ds-13 text-muted-foreground [text-wrap:pretty]${hidePriceLine ? " invisible" : ""}`}>{line}</p>}
     </div>
   );
 }

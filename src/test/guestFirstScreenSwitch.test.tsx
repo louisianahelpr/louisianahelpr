@@ -5,11 +5,11 @@
  *
  * First launch 12-03 (owner: "the chips for jobs and declutter take up too much space"): the switch is underline tabs,
  * the members' SectionTabs look: page links with aria-current (no pressed chips, no FilterChips), at y58 on both screens (no -mt-2: review 12-03),
- * with the section's "+ add" button in its `end` slot ("+ Post a job" on Jobs, "+ Sell" on Declutter).
+ * Owner 12-12: the row is the two tabs only; "+ Post a job" / "+ Sell" is the round floating "+" (SectionCreateFab).
  *
- * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />} |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <div>{guestSell(true)}</div>
- * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !open?.has("declutter")) { |   if (open) {
+ * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" />} |
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" /> | <div />
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |   if (at !== "declutter" && !open?.has("declutter")) return null; |   if (open) return null;
  * @mutate src/components/sections/GuestSectionSwitch.tsx |               aria-current={sel ? "page" : undefined} |               aria-pressed={sel}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -26,10 +26,10 @@ import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 function Where() {
   return <span data-testid="where">{useLocation().pathname}</span>;
 }
-function show(at: "jobs" | "declutter", end?: React.ReactNode) {
+function show(at: "jobs" | "declutter") {
   render(
     <MemoryRouter initialEntries={[at === "jobs" ? "/browse" : "/declutter"]}>
-      <GuestSectionSwitch at={at} end={end} />
+      <GuestSectionSwitch at={at} />
       <Routes><Route path="*" element={<Where />} /></Routes>
     </MemoryRouter>,
   );
@@ -68,33 +68,28 @@ describe("a guest's first screen is labelled and reaches Declutter (M13, tabs si
     expect(document.querySelector("[data-guest-section-switch]")!.className).toMatch(/\bborder-b\b/);
   });
 
-  it("the end slot sits at the row's end", () => {
-    show("jobs", <a href="/post-job" data-testid="end">+ Post a job</a>);
+  it("owner 12-12: the row is the two tabs and nothing else (no add button at its end)", () => {
+    show("jobs");
     const row = document.querySelector("[data-guest-section-switch]")!;
-    expect(row.lastElementChild!.contains(screen.getByTestId("end"))).toBe(true);
-    expect(row.lastElementChild!.className).toMatch(/\bml-auto\b/);
+    expect(row.children).toHaveLength(1);
+    expect(row.querySelector("a[href='/post-job'], a[href='/declutter/sell']")).toBeNull();
   });
 
-  it("no tabs while Declutter is not open to everyone; the end button alone, or nothing", () => {
+  it("no tabs while Declutter is not open to everyone: nothing", () => {
     state.open = new Set();
     show("jobs");
     expect(tabs()).toHaveLength(0);
-    expect(document.querySelector("[data-guest-section-end-only]")).toBeNull();
-    cleanup();
-    show("jobs", <span data-testid="end">+</span>);
-    expect(tabs()).toHaveLength(0);
-    expect(document.querySelector("[data-guest-section-end-only]")!.className).not.toMatch(/\bborder-b\b/);
-    expect(screen.getByTestId("end")).toBeTruthy();
+    expect(document.querySelector("[data-guest-section-switch]")).toBeNull();
     cleanup();
     state.open = null;
     show("jobs");
     expect(tabs()).toHaveLength(0);
   });
 
-  it("both guest screens draw it, with no margin of its own, with their add button at the end; no FilterChips", () => {
+  it("both guest screens draw it, with no margin of its own and no add button in it; no FilterChips", () => {
     const jobs = blankComments(readFileSync("src/pages/home/DashboardGuest.tsx", "utf8"));
-    expect(jobs).toContain('<GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />');
-    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
+    expect(jobs).toContain('<GuestSectionSwitch at="jobs" />');
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterGuestHome.tsx", "utf8"))).toContain('<GuestSectionSwitch at="declutter" />');
     expect(readFileSync("src/components/sections/GuestSectionSwitch.tsx", "utf8")).not.toMatch(/FilterChips|aria-pressed/);
   });
 });

@@ -76,25 +76,37 @@ describe("resolveNativeLaunchRoute", () => {
       expect(await resolveNativeLaunchRoute("/")).toBe("/home");
     });
 
-    it("guest (no session) → /browse", async () => {
+    // Owner 12-12: a guest opens on Declutter unless this device tapped the Jobs tab before (guestHomePath).
+    it("guest (no session) → /declutter", async () => {
+      localStorage.clear();
+      getSessionMock.mockResolvedValue({ data: { session: null } });
+      expect(await resolveNativeLaunchRoute("/")).toBe("/declutter");
+    });
+
+    it("guest who picked Jobs before (helpr_explore_last:guest = jobs) → /browse", async () => {
+      localStorage.setItem("helpr_explore_last:guest", "jobs");
       getSessionMock.mockResolvedValue({ data: { session: null } });
       expect(await resolveNativeLaunchRoute("/")).toBe("/browse");
+      localStorage.clear();
     });
 
-    it("guest at empty path '' → /browse", async () => {
+    it("guest at empty path '' → /declutter", async () => {
+      localStorage.clear();
       getSessionMock.mockResolvedValue({ data: { session: null } });
-      expect(await resolveNativeLaunchRoute("")).toBe("/browse");
+      expect(await resolveNativeLaunchRoute("")).toBe("/declutter");
     });
 
-    it("getSession throw → fail-safe to /browse", async () => {
+    it("getSession throw → fail-safe to the guest home (/declutter)", async () => {
+      localStorage.clear();
       getSessionMock.mockRejectedValue(new Error("auth subsystem down"));
-      expect(await resolveNativeLaunchRoute("/")).toBe("/browse");
+      expect(await resolveNativeLaunchRoute("/")).toBe("/declutter");
     });
 
-    it("getSession returns malformed shape → fail-safe to /browse", async () => {
+    it("getSession returns malformed shape → fail-safe to the guest home (/declutter)", async () => {
       // No data field at all — defensive null-coalescing should send guest path
+      localStorage.clear();
       getSessionMock.mockResolvedValue({ data: { session: undefined } });
-      expect(await resolveNativeLaunchRoute("/")).toBe("/browse");
+      expect(await resolveNativeLaunchRoute("/")).toBe("/declutter");
     });
   });
 
@@ -148,11 +160,11 @@ describe("resolveNativeLaunchRoute", () => {
       expect(await resolveNativeLaunchRoute("/")).toBe("/home");
     });
 
-    it("never restores for a guest — a signed-out device gets /browse", async () => {
+    it("never restores for a guest — a signed-out device gets the guest home (/declutter)", async () => {
       // Guards the hand-off case: user A's last screen must not greet user B.
       getSessionMock.mockResolvedValue({ data: { session: null } });
       remember("/messages");
-      expect(await resolveNativeLaunchRoute("/")).toBe("/browse");
+      expect(await resolveNativeLaunchRoute("/")).toBe("/declutter");
     });
 
     it("does not override a deep link — non-root paths still bail early", async () => {
@@ -164,7 +176,7 @@ describe("resolveNativeLaunchRoute", () => {
 });
 
 // A signed-out device must never be greeted by the last user's screen.
-// @mutate src/lib/nativeLaunchRoute.ts | if (!session?.user) return "/browse"; | if (false) return "/browse";
+// @mutate src/lib/nativeLaunchRoute.ts | if (!session?.user) return guestHomePath(); | if (false) return guestHomePath();
 // The 3-minute freshness window: 30 minutes restored a deep screen on a
 // deliberate launch (owner: opened the app fresh, landed on Gift Cards).
 // @mutate src/lib/lastRoute.ts | const RESTORE_WINDOW_MS = 3 * 60 * 1000; // 3 minutes | const RESTORE_WINDOW_MS = 30 * 60 * 1000; // 3 minutes

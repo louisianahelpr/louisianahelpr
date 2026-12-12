@@ -31,7 +31,8 @@ export default function Explore() {
   const target = open.find((s) => s.key === last) ?? open[0] ?? sectionByKey("jobs");
   // F071 (owner 11-09: guests may VIEW /explore, /helprs and /search; only actions are gated): a guest opens the
   // public face of a section: Jobs is the guest job board (/browse), Declutter is open to guests as it is.
-  if (!user) return <Navigate replace to={last === "declutter" ? "/declutter" : "/browse"} />;
+  // Owner 12-12: Declutter first unless this device picked Jobs (guestHomePath).
+  if (!user) return <Navigate replace to={last === "jobs" ? "/browse" : "/declutter"} />;
   if (user && !switchesSettled) return null;
   return <Navigate replace to={target.path} />;
 }

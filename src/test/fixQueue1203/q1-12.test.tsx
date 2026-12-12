@@ -184,7 +184,7 @@ describe("Q1-12", () => {
     expect(hrefs()).not.toContain("/home");
     expect(hrefs()).toContain("/");
     // The guest-title row keeps its own choice ("/" on phone web, /browse in the app).
-    expect(code("src/components/sections/AppTopBar.tsx")).toContain('to={backHome ? "/" : "/browse"}');
+    expect(code("src/components/sections/AppTopBar.tsx")).toContain('to={backHome ? "/" : guestHomePath()}');
   });
 
   it("FTU-1088 / FTU-1468: /25days and /sponsor carry the dock and the rail for a member, and their links go home in the app", () => {

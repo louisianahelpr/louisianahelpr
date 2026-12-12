@@ -17,7 +17,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { registerErrorToastAction } from "@/lib/toastPolicy";
+import { errorToastHook } from "@/lib/toastPolicy";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
@@ -516,6 +516,24 @@ function signInAgainAction(message: unknown) {
       window.location.assign(signInAgainUrl(window.location.pathname + window.location.search));
     },
   };
+}
+type ErrorToastAction = { label: string; onClick: () => void };
+/** FTUD-287: resolvers that give a failure toast its own button by its words ("sign in again" -> Sign in). */
+const errorActions: Array<(message: unknown) => ErrorToastAction | null> = [];
+
+export function registerErrorToastAction(resolve: (message: unknown) => ErrorToastAction | null): void {
+  if (!errorActions.includes(resolve)) errorActions.push(resolve);
+  errorToastHook.add = withErrorAction;
+}
+
+/** A failure toast's options with a registered button added; a toast that brings its own action is left as it is. */
+export function withErrorAction(message: unknown, given?: unknown): unknown {
+  if (typeof given === "object" && given !== null && (given as { action?: unknown }).action) return given;
+  for (const resolve of errorActions) {
+    const action = resolve(message);
+    if (action) return { ...(typeof given === "object" && given !== null ? given : {}), action };
+  }
+  return given;
 }
 registerErrorToastAction(signInAgainAction);
 

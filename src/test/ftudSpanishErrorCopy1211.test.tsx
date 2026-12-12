@@ -19,7 +19,7 @@
  * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn't work on our end. Try again in a minute."; | const GENERIC = "Couldn't do that just now. Check your connection and try again.";
  * @mutate src/lib/declutter/errors.ts | for (const [re, code, english] of CHECK_COPY) if (name && re.test(name)) return inLang(code, english); |
  * @mutate src/lib/declutter/errors.ts | registerErrorToastAction(signInAgainAction); |
- * @mutate src/lib/toastPolicy.ts |       const data = withErrorAction(message, given); |       const data = given;
+ * @mutate src/lib/toastPolicy.ts |       const data = errorToastHook.add ? errorToastHook.add(message, given) : given; |       const data = given;
  * @mutate src/components/payments/EmbeddedCheckoutSheet.tsx |   useCloseOnBack(true, onClose); |
  * @mutate src/components/payments/EmbeddedCheckoutSheet.tsx | title={wordInLang("dck.ec.title", "Pay securely")} | title="Pay securely"
  */
@@ -41,8 +41,8 @@ import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
 import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
 import { esCheckoutLang } from "@/lib/i18n/esCheckoutLang";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
-import { declutterErrorMessage, signInAgainUrl } from "@/lib/declutter/errors";
-import { applyToastPolicy, withErrorAction } from "@/lib/toastPolicy";
+import { declutterErrorMessage, signInAgainUrl, withErrorAction } from "@/lib/declutter/errors";
+import { applyToastPolicy } from "@/lib/toastPolicy";
 import EmbeddedCheckoutSheet from "@/components/payments/EmbeddedCheckoutSheet";
 
 afterEach(() => {

@@ -49,6 +49,8 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
   fetchAutoFreeDays: async () => h.autoFree,
@@ -369,7 +371,7 @@ describe("Q4-23 / Q4-53", () => {
   });
 
   it("DEC-084 + DEC-096: the offer words say a missed checkout is a strike and say plainly what 'at most' means (English and Spanish)", () => {
-    expect(enOffer["offer.help"]).toContain("check out in that time or it goes back up and you get a strike");
+    expect(enOffer["offer.help"]).toContain("check out within 24 hours or you get a strike");
     expect(enOffer["osw.checkout"]).toBe("You have 24 hours to check out (or it's a strike):");
     expect(esOffer["offer.help"]).toContain("recibe una falta");
     expect(esOffer["osw.checkout"]).toContain("falta");

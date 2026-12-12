@@ -56,12 +56,12 @@ describe("Q5-35 Wanted posts", () => {
     fireEvent.keyDown(more, { key: "Enter" });
     expect(await screen.findByText("Report this post")).toBeTruthy();
     fireEvent.click(await screen.findByText("Block this person"));
-    expect(await screen.findByText(/we can't block from here/)).toBeTruthy();
+    expect(await screen.findByText(/block them from that job's page instead/)).toBeTruthy();
   });
 
   it("DEC-445 FTU-0726 FTU-1322: the Block text says plainly what happens with a shared job", () => {
     const body = t("dsl.wr.blockBody");
-    expect(body).toContain("If you two have a Helpr job going, we can't block from here. Open that job to block them there.");
+    expect(body).toContain("If you two share a job, block them from that job's page instead.");
     expect(body).not.toContain("this stops and nothing changes");
   });
 

@@ -46,7 +46,7 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const chosen = picked ?? offered[0];
  * Slice 5 (Helpr delivery, rows 29-30): offered while Declutter is open, priced by the server.
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchOk={lines.every((l) => l.porch_ok !== false)} onBack= | porchOk={true} onBack=
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView hideEmpty />\n      <FinishBuyerOrders />\n      <SalesWaiting /> |       <FinishBuyerOrders />\n      <SalesWaiting />
@@ -1354,7 +1354,7 @@ describe("Declutter slice 3 screens", () => {
 
   // Q2709 packet 17 (lead 11-04): Pay moved onto the shared Button; a second tap while the pay request is out must not
   // start a second checkout. Pay turns off ("Opening…") the moment it is tapped.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 | disabled={held \|\| !!tradeFirst \|\| offered.length === 0
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 | disabled={held \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0
   it("a double tap on Pay starts one checkout, not two", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1995,7 +1995,8 @@ describe("Declutter slice 3 screens", () => {
     expect(await screen.findByLabelText(/Porch pickup/)).toBeChecked();
     state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Mirror", price_cents: 400, porch_ok: false }];
     await qc.invalidateQueries();
-    await screen.findByRole("button", { name: "Pay $8.05" });
+    // FTUD-79: with 2 paid lines Pay waits for the bundle discount read, then can be pressed.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
     await waitFor(() => expect(state.paid).toEqual([{ sellerId: "s2", handover: "pickup_home" }]));
   });
@@ -2353,7 +2354,9 @@ describe("Q2106 S5: paying with a gift card", () => {
     show(<CartView />);
     fireEvent.click(await screen.findByRole("radio", { name: "Use my $7.80 gift card" }));
     expect(screen.getByText(/Your gift card covers all but \$0\.25, and a card payment has to be at least \$0\.50\./)).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $0.25" })).toBeDisabled());
+    // FTUD-80: the button shows the full total, never "Pay $0.25" beside an $8.05 bill; it waits for another choice.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeDisabled());
+    expect(screen.queryByRole("button", { name: "Pay $0.25" })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Pay by card only" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
   });

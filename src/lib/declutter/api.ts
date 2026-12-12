@@ -1929,6 +1929,18 @@ export async function fetchMyOffers(): Promise<MyOffer[]> {
   return (rpcData(await supabase.rpc("declutter_my_offers"), (e) => rpcErrorMessage("declutter_my_offers", e)) ?? []) as MyOffer[];
 }
 
+/**
+ * FTUD-135: the buyer's own last price on an offer (their first offer, or their last counter), read from the offer's
+ * events (both sides may read them, 20261014210518). The counter card shows it next to the seller's counter, so the
+ * buyer sees "You offered $27" beside "their counter". Null when there is none (or it was pruned).
+ */
+export async function fetchMyLastOfferCents(offerId: string): Promise<number | null> {
+  const row = unwrap(await supabase.from("declutter_offer_events").select("amount_cents")
+    .eq("offer_id", offerId).eq("actor_side", "buyer").in("action", ["offer", "counter"]).not("amount_cents", "is", null)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle()) as { amount_cents: number | null } | null;
+  return row?.amount_cents ?? null;
+}
+
 export { fetchMyCart } from "@/lib/declutter/myReads";
 
 /** Brand + last 4 of the member's saved card (row 36), or null. Never the Stripe ids. */

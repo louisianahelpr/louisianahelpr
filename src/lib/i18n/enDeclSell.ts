@@ -939,7 +939,7 @@ export const enDeclSell = {
   "dsl.wr.blockPerson": "Block this person",
   "dsl.wr.blocked": "Blocked. You won't see each other's Wanted posts.",
   "dsl.wr.blockTitle": "Block this person?",
-  "dsl.wr.blockBody": "You won't see each other's Wanted posts, and you can't buy from or message each other. If you two have a Helpr job going, we can't block from here. Open that job to block them there.",
+  "dsl.wr.blockBody": "You won't see each other's Wanted posts, and you can't buy from or message each other. If you two share a job, block them from that job's page instead.",
   "dsl.wr.them": "them",
   "dsl.wr.theyHave": "They have",
   "dsl.wr.nameHas": "{who} has",

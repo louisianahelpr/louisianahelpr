@@ -20,6 +20,9 @@ export type PayForSellerProps = {
   ways?: Handover[] | null;
   /** Q2427: the bundle discount on the paid items (0 when none); totalCents is already after it. */
   discountCents?: number;
+  /** FTUD-79: the bundle discount is still loading or failed to load (bundleDiscountWait): Pay waits, with a retry. */
+  discountWait?: "loading" | "failed" | null;
+  onDiscountRetry?: () => void;
   /** B110: an item of this checkout, to read the seller's pickup times (declutter_item_pickup_windows). */
   itemId?: string | null;
   /** A3-53: every item of this checkout, to mark the size the delivery is priced at before any quote. Shipping S3: and to ask whether all of them can ship. */

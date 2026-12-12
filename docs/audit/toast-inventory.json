@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1392,
+    "calls": 1393,
     "files": 413,
-    "rendering": 1318,
+    "rendering": 1319,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 308,
+      "toast": 309,
       "toast.error": 899,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 353,
       "template": 80,
-      "dynamic": 1019,
+      "dynamic": 1020,
       "jsx": 0
     }
   },
@@ -6269,7 +6269,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 121,
+      "line": 131,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6296,7 +6296,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 127,
+      "line": 137,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6342,7 +6342,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 236,
+      "line": 253,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6450,7 +6450,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 243,
+      "line": 260,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6496,7 +6496,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 318,
+      "line": 340,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6523,7 +6523,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
-      "line": 319,
+      "line": 341,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7780,7 +7780,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 219,
+      "line": 228,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7790,7 +7790,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 220,
+      "line": 229,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7800,7 +7800,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 228,
+      "line": 237,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7850,7 +7850,17 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 242,
+      "line": 250,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dof.goCheckoutHint\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterOffersSection.tsx",
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7904,7 +7914,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 469,
+      "line": 490,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7914,7 +7924,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 470,
+      "line": 491,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

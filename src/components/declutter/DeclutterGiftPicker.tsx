@@ -43,6 +43,14 @@ export function giftSplit(payCents: number, giftCents: number): GiftSplit {
   };
 }
 
+/**
+ * FTUD-80: what the Pay button shows. A gift that would leave under $0.50 on the card cannot be used (Pay waits on
+ * another choice), so the button shows the full total, never "Pay $0.30" beside a $25.30 total.
+ */
+export function payButtonCents(split: GiftSplit | null, payCents: number): number {
+  return split && !split.cardPartTooSmall ? split.onCardCents : payCents;
+}
+
 /** The gifts this buyer can spend here: claimed by them, with something on them. */
 export function giftsForCheckout(cards: SpendableGift[], now = Date.now()): SpendableGift[] {
   // The read already drops expired gifts; checked again here so a gift that expired while the screen sat open is

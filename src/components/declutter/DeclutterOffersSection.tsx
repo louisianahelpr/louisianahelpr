@@ -5,12 +5,12 @@
  */
 import { NextStep } from "@/components/ui/NextStep";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { noDeliveryWay, totalPhrase } from "@/lib/declutter/pickupWords";
-import { cancelSaverOffer, fetchItemHandovers, fetchMyCart, fetchMyOffers, respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
+import { cancelSaverOffer, fetchItemHandovers, fetchMyCart, fetchMyLastOfferCents, fetchMyOffers, respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
 import { offerBucket, underChip } from "@/lib/declutter/buyingBucket";
 import { offerLive } from "@/lib/declutter/tabs";
 import { acceptedOutcome, offerPastDue } from "@/lib/declutter/offerAcceptedOutcome";
@@ -123,6 +123,15 @@ export function offerChipWords(o: Pick<MyOffer, "status" | "my_side" | "close_re
 const noop = () => {};
 
 /**
+ * FTUD-137: where a buyer's Accept goes next: the checkout of the seller whose cart line now holds this item (the same
+ * link AcceptedOfferNext's Check out uses), or Buying when the line is not in the cart read yet.
+ */
+export function checkoutLinkAfterAccept(cart: readonly Pick<CartLine, "item_id" | "my_side" | "status" | "seller_id">[] | undefined, itemId: string): string {
+  const line = (cart ?? []).find((l) => l.item_id === itemId && l.my_side === "buyer" && l.status === "in_cart" && l.seller_id);
+  return line ? `/declutter?tab=buying&checkout=${encodeURIComponent(line.seller_id as string)}` : "/declutter?tab=buying";
+}
+
+/**
  * Audit 11-10 F359: an accepted offer said only "Accepted" on both sides. Its line in the cart (the cart read and key
  * the item page uses) says what is next: the buyer checks out by the line's deadline, the seller waits on the payment.
  * Nothing while the cart read is out or the line has moved on (paid: the order card says the rest).
@@ -171,7 +180,7 @@ function OfferStatusChip({ o }: { o: MyOffer }) {
 }
 
 function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: boolean; closed?: boolean }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient(), navigate = useNavigate();
   const { t } = useLanguage();
   // Q2660: the offer a notice opened scrolls into view and takes focus, once.
   const rowRef = useRef<HTMLLIElement>(null);
@@ -233,6 +242,13 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       );
       invalidateTrades(qc);
       if (res === "accepted" && wantedId) setAskClose(true);
+      // FTUD-137: a buyer who accepts goes straight to checkout (24 hours to pay); with the Wanted question open, the
+      // question stays and the toast carries the way there.
+      if (res === "accepted" && o.my_side === "buyer") {
+        void qc.fetchQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, staleTime: 0 })
+          .then((cart) => checkoutLinkAfterAccept(cart, o.item_id), () => "/declutter?tab=buying")
+          .then((to) => (wantedId ? toast(t("dof.goCheckoutHint"), { action: { label: t("dof.checkOut"), onClick: () => navigate(to) } }) : navigate(to)));
+      }
     },
     onError: (err, v) => {
       if (o.my_side === "buyer" && v.action === "accept" && String((err as { message?: unknown } | null)?.message ?? "").trim() === "card_required") {
@@ -259,6 +275,10 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
   const rule = useQuery({ queryKey: ["declutter", "bundle-rule", self?.id], queryFn: () => fetchBundleRule(self?.id as string), enabled: myTurn && o.my_side === "seller" && !!self?.id });
   const bundlePct = typeof rule.data === "number" && rule.data > 0 ? rule.data : null;
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", o.item_id], queryFn: () => fetchItemHandovers(o.item_id), enabled: myTurn && o.my_side === "buyer" });
+  // FTUD-135: a seller's counter shows what the buyer offered first ("You offered $27"), read from the offer's events.
+  const theirCounter = o.my_side === "buyer" && o.awaiting === "buyer" && !wantedReply && !saverOffer;
+  const myLast = useQuery({ queryKey: ["declutter", "my-last-offer", o.offer_id, o.counter_count], queryFn: () => fetchMyLastOfferCents(o.offer_id), enabled: theirCounter && o.status === "open" });
+  const youOffered = theirCounter && typeof myLast.data === "number" && myLast.data !== o.amount_cents ? myLast.data : null;
   return (
     // Boards 68-70: the offer as a card (Declutter has no pre-purchase chat): the amount in money ink with who set it,
     // the asking price, whose turn it is, and what the answer means in money, from the real rules. Audit 11-10 F359a: a
@@ -283,6 +303,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           <p className="text-ds-12 text-muted-foreground">
             {o.awaiting === o.my_side ? (o.my_side === "seller" ? t("dof.theirOffer") : wantedReply ? t("dof.theirPrice") : saverOffer ? t("dt5.so.cardTag") : t("dof.theirCounter")) : o.my_side === "buyer" ? t("dof.yourOffer") : t("dof.yourPrice")}
           </p>
+          {youOffered !== null && <p className="text-ds-12 text-muted-foreground tabular-nums" data-offer-you-offered="">{t("dof.youOffered", { amount: shownFor("buyer", youOffered) })}</p>}
         </div>
       </div>
       {(o.status !== "open" || pastDue) && (

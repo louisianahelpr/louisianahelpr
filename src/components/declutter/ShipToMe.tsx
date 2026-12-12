@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/nativeSelect";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { fetchShipRates, type ShipQuote } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";

@@ -4,8 +4,8 @@
  * every use carries an accessible label (aria-label, an id a <label htmlFor> names, or a wrapping <label>/<Field>).
  * The hand-made count itself is pinned by noNewHandMadeControls (selects 29 -> 0 on 11-04).
  *
- * @mutate src/components/ui/select.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
- * @mutate src/components/ui/select.tsx |         FIELD_SURFACE_CLS,\n        "pr-9 | "rounded-md border px-3 pr-9
+ * @mutate src/components/ui/nativeSelect.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
+ * @mutate src/components/ui/nativeSelect.tsx |         FIELD_SURFACE_CLS,\n        "pr-9 | "rounded-md border px-3 pr-9
  * @mutate src/components/rentals/RentPanel.tsx | <NativeSelect aria-label="How often" | <NativeSelect
  */
 import { describe, it, expect } from "vitest";

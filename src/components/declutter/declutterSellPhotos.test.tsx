@@ -701,7 +701,7 @@ describe("photo-first selling, one screen", () => {
   // Train 11-18: on the one screen area 06b L12 hid the title; deep audit 11-22 #12 (owner rule: the back arrow sits
   // beside the title, never alone) paints it again at every width, as a giveaway always did (F341).
   // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle hidesTitle narrow>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr("sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr("sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
+  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
   it("r2 #12: the saved draft's steps keep their \"Sell an item\" title on a phone (the one screen too: 11-22 #12)", async () => {
     const first = open();
     const title = await screen.findByRole("heading", { name: "Sell an item", level: 1 });

@@ -101,6 +101,10 @@ export const enItemPage = {
   "ip.paidCheckAgain": "Check again",
   "ip.mapRegion": "Map of items for sale",
   "ip.deliverTo": "Deliver to",
+  // Vinted vs Declutter part 2 #9 (owner 12-12): the seller's real account checks, never the ID check.
+  "ip.check.email": "Email checked",
+  "ip.check.phone": "Phone checked",
+  "ip.checksLabel": "Account checks",
 } as const;
 
 addEnglish(enItemPage);

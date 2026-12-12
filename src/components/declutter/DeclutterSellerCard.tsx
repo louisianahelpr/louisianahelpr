@@ -17,6 +17,7 @@ import { fetchSellerCard, fetchSellerPickupCount, fetchSellerRating, fetchSeller
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { formatName } from "@/lib/utils";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
+import { fetchSellerChecks, sellerChecksLine } from "@/lib/declutter/sellerBadges";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 
@@ -46,6 +47,16 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
     enabled: noun === "seller",
   });
   const pickupCount = noun === "seller" ? pickups.data ?? 0 : 0;
+  // Vinted vs Declutter part 2 #9 (owner 12-12): a quiet row of the checks the account really has ("Email checked ·
+  // Phone checked"), from declutter_seller_checks. Declutter only; nothing while loading, on a failed read, or when the
+  // account has no check. Never the ID check (owner: ID is only at offer or hire, never in Declutter).
+  const checks = useQuery({
+    queryKey: ["declutter", "seller-checks", sellerId],
+    queryFn: () => fetchSellerChecks(sellerId),
+    enabled: noun === "seller",
+    staleTime: 5 * 60_000,
+  });
+  const checksLine = noun === "seller" ? sellerChecksLine(checks.data) : null;
   const top = topReviewTags(tagLists.data ?? []);
   const loading = card.isLoading || stats.isLoading;
   const reviews = stats.data?.count ?? 0;
@@ -102,6 +113,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
               <span data-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>
             )}
             {joined && <span className="block text-xs text-muted-foreground">{joined}</span>}
+            {checksLine && <span data-seller-checks="" className="block truncate text-xs text-muted-foreground">{checksLine}</span>}
             {extra}
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -18720,6 +18720,8 @@ export type Database = {
         Returns: string
       }
       declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
+      declutter_order_buyer_town: { Args: { p_order_id: string }; Returns: string }
+      declutter_seller_checks: { Args: { p_seller_id: string }; Returns: Json }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {

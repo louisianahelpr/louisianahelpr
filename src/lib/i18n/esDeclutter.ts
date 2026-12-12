@@ -73,6 +73,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.filters": "Filtros",
 
   "decl.newThisWeek": "Nuevo esta semana",
+  "decl.lookedAt": "Porque viste {category}",
+  "decl.suggest": "Prueba",
   "decl.cantFind": "¿No lo encuentra?",
   "decl.askFor": "Pida “{what}”",
   "decl.postWanted": "Publique lo que busca",

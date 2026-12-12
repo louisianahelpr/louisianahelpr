@@ -141,6 +141,10 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.title": "Ayuda", // "Centro de ayuda" truncated in the 375 title row
   "fd.help.faq": "Preguntas frecuentes",
   "fd.help.search": "Buscar en la ayuda",
+  "fd.help.orders": "Tus pedidos recientes",
+  "fd.help.ordersBody": "¿Un problema con uno? Tócalo para reportarlo.",
+  "fd.help.orderReport": "Reportar un problema",
+  "fd.help.orderMore": "{title} y {n} más",
   "fd.help.closeSearch": "Cerrar la búsqueda",
   "fd.help.common": "Problemas comunes",
   "fd.help.oneQuestion": "1 pregunta",

@@ -71,6 +71,8 @@ import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
+import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExtrasLazy";
+import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
@@ -308,7 +310,12 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const freshRows = newThisWeek(rows.map((r) => r.item), userId, Date.now());
   const showFresh = !searched && !preview && !hadPreview && freshRows.length > 0;
   const freshIds = new Set(showFresh ? freshRows.map((i) => i.id) : []);
-  const gridRows = rows.filter((r) => !freshIds.has(r.item.id));
+  // Vinted vs Declutter part 2 #10: "Because you looked at <category>" under it, from the categories looked at on this
+  // device or hearted; cut from the same rows, and its cards leave the grid too (no listing twice).
+  const [looked] = useState(readLookedCategories);
+  const lookedRow = !searched && !preview && !hadPreview ? becauseYouLooked(rows.map((r) => r.item), looked, watching.data ?? new Set<string>(), userId, freshIds) : null;
+  const rowIds = new Set([...freshIds, ...(lookedRow?.items.map((i) => i.id) ?? [])]);
+  const gridRows = rows.filter((r) => !rowIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
   const nearSearch = rows.length === 0 && q !== "" && !zipSearch ? closeSearch(query, others) : null;
   const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data).length > 0;
@@ -455,6 +462,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     );
     const list = (
       <div className={rows.length === 0 ? "flex min-h-0 min-w-0 flex-1 flex-col gap-4" : "min-w-0 space-y-4"}>
+        {q !== "" && !preview && <Suspense fallback={null}><DeclutterSearchSuggest query={query} titles={nearest.map((i) => i.title)} onPick={setQuery} /></Suspense>}
         {/* Owner 11-14 (Depop/Vinted audit item 7): a phone search shows the query and a Filter | Sort bar over the grid.
             DEC-018: in one tight block (the query, its count and a compact Save on one row, the chips, then the bar), so
             the first card is not pushed under five 44px rows at 375. */}
@@ -522,9 +530,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : (
           <>
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
+          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
           <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
             {gridRows.map(({ item, miles }, index) => (
-              <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh ? firstRowN : 0))}</li>
+              <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}</li>
             ))}
           </ul>
           </>

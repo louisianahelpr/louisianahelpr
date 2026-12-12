@@ -53,6 +53,8 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMyCard: async () => { h.cardReads++; return h.card; },
   startCardSave: async () => { h.startCardSave++; return "https://checkout.stripe.test/card"; },
 }));
+// Vinted vs Declutter #12: BundleAsk reads the seller's bundle percent; none here.
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundleRequest")>()),
   fetchBundleRequests: async () => h.bundleRows,

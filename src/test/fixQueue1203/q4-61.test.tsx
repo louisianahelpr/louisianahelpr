@@ -29,7 +29,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],\n |
  * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |
  * @mutate src/lib/authSignOut.ts |     if (userId && push && options.scope === "global") await push.revokePushDevices("none");\n |
- * @mutate supabase/migrations/20261209214121_q4_61_test_push_checks_the_device.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
+ * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
  * @mutate src/components/notificationPreferences/useSendTestPush.ts |       if (devices > 0 && !pushHeld) { |       if (devices > 0) {
  */
 import { readFileSync } from "node:fs";
@@ -340,7 +340,8 @@ describe("JOB-608: Log out everywhere and a password reset stop the other device
 describe("JOB-611: Send a test says when the push was held back", () => {
   it("JOB-611: the test row skips the unrelated category switch in the fan-out", () => {
     const fn = newest("fan_out_push_on_notification");
-    expect(fn.file).toBe(migration("_q4_61_test_push_checks_the_device.sql"));
+    // Restated verbatim (this block unchanged) by the daily-max migration (Vinted vs Declutter #16).
+    expect(fn.file).toBe(migration("_notice_daily_max_for_alerts.sql"));
     expect(fn.body).toMatch(/ELSIF NEW\.type = 'info' AND NEW\.title = 'Test from Helpr' THEN\s+NULL;/);
   });
 

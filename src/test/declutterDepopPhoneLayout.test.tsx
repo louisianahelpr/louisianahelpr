@@ -161,7 +161,7 @@ describe("B. The phone search results page (Depop/Vinted item 7)", () => {
     const block = src.indexOf("{phoneResults ? (");
     expect(block).toBeGreaterThan(0);
     expect(src.indexOf("<DeclutterResultsHead query={query}", block)).toBeGreaterThan(block);
-    const bar = src.indexOf("<DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)}", block);
+    const bar = src.indexOf("<DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== \"\"} onFilters={(section) => { setFiltersOpen(true);", block);
     expect(bar).toBeGreaterThan(0);
     expect(src.indexOf('{itemsPhase === "offline-empty" ? (', bar)).toBeGreaterThan(bar);
     expect(src).toContain("onSort={(sort) => setFilters((f) => ({ ...f, sort }))}");

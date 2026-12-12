@@ -94,6 +94,6 @@ describe("job notices show the face of the member who caused them (Q2037)", () =
     const model = blankComments(readFileSync(join(REPO, "src/components/NotificationPanel.tsx"), "utf8"));
     const src = blankComments(readFileSync(join(REPO, "src/components/NotificationPanelView.tsx"), "utf8"));
     expect(model).toMatch(/const faces = useNotificationFaces\(notifications\);/);
-    expect(src).toMatch(/<NotificationLeading n=\{n\} face=\{n\.actor_id \? faces\.get\(n\.actor_id\) : undefined\} \/>/);
+    expect(src).toMatch(/<NotificationLeading n=\{n\} face=\{n\.actor_id \? faces\.get\(n\.actor_id\) : undefined\} photo=/);
   });
 });

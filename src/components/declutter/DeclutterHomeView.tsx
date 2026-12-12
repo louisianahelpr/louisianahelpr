@@ -59,7 +59,7 @@ import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
-import { withTabHints } from "./declutterTabRow";
+import { tabSwitchParams, withTabHints } from "./declutterTabRow";
 import { DeclutterMemberIntro } from "./DeclutterMemberIntro";
 import { OLD_DECLUTTER_VIEWS, oldDeclutterView, tabFromOldTabLink, type DeclutterTab, type DeclutterTodo, type OldDeclutterView } from "@/lib/declutter/tabs";
 import { OldOffersLinkHint } from "./OldOffersLinkHint";

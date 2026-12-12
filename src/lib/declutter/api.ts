@@ -103,6 +103,8 @@ export interface DeclutterItem {
   accepts_offers?: boolean;
   /** Trades (20261106163703): the listing takes one of the buyer's own listings in trade ("Trades OK"). Absent = off. */
   accepts_trades?: boolean;
+  /** VD-10 Bump (20261212044505): shows first in Browse and search while this is in the future. Absent/null = not bumped. */
+  bumped_until?: string | null;
   /** The ways the seller ticked (20261028235247); read only on the seller's own list (fetchMyItems). */
   handovers?: SellerHandover[] | null;
 }

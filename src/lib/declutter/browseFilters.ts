@@ -76,6 +76,8 @@ interface BrowseItem {
   accepts_trades?: boolean;
   live_at: string | null;
   created_at: string;
+  /** VD-10 Bump: shows first while this is in the future. */
+  bumped_until?: string | null;
 }
 
 /** The Louisiana calendar day an instant falls on. */
@@ -265,13 +267,28 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
     if (f.dropsOnly && !dropOutlook(item, drops?.get(item.id), now).planned) return false;
     return true;
   });
-  if (f.sort === "price_low") return heldLast([...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents));
-  if (f.sort === "price_high") return heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents));
+  if (f.sort === "price_low") return bumpedFirst(heldLast([...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents)), now);
+  if (f.sort === "price_high") return bumpedFirst(heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents)), now);
   if (f.sort === "newest") {
     const at = (i: BrowseItem) => new Date(i.live_at ?? i.created_at).getTime() || 0;
-    return heldLast(byWordRank([...kept].sort((a, b) => at(b.item) - at(a.item)), query));
+    return bumpedFirst(heldLast(byWordRank([...kept].sort((a, b) => at(b.item) - at(a.item)), query)), now);
   }
-  return heldLast(byWordRank(kept, query));
+  return bumpedFirst(heldLast(byWordRank(kept, query)), now);
+}
+
+/**
+ * VD-10 Bump (owner 2026-12-11): a listing whose paid bump is still running (bumped_until in the future) and that is
+ * for sale goes to the top of every sort and of search results, keeping the chosen order among bumped and among the
+ * rest (Array.sort is stable). An item on hold stays after the ones for sale, bumped or not.
+ */
+function bumpedFirst<T extends BrowseItem>(rows: { item: T; miles: number | null }[], now: Date) {
+  const nowMs = now.getTime();
+  const on = (i: BrowseItem) => {
+    if (i.status === "reserved" || !i.bumped_until) return 0;
+    const at = new Date(i.bumped_until).getTime();
+    return Number.isFinite(at) && at > nowMs ? 1 : 0;
+  };
+  return [...rows].sort((a, b) => on(b.item) - on(a.item));
 }
 
 /**

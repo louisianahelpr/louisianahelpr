@@ -1,8 +1,8 @@
 /**
  * DEC-022 (Q5-01 review): /search asks the database with an filter, and the database does not ignore accents. The
  * filter must still reach "Cuna de niño" for "nino" or "niño", and "Café table" for "cafe", WITHOUT matching everything:
- * the page reads only the newest 20 rows, so 25 newer listings that do not match sit ahead of the real ones.
- * The mock database applies the imatch regexes (case-insensitive, accents differ), newest first, 20 rows.
+ * the page reads only the newest 20 rows (2026-12-11), so 25 newer listings that do not match sit ahead of the real ones.
+ * The mock database applies the imatch regexes (case-insensitive, accents differ), newest first, 20 rows (2026-12-11).
  *
  * @mutate src/lib/declutter/searchMatch.ts |     const loose = trimmed.replace(/[aeioucny]/g, (ch) => `[${ch}${ACCENTED[ch]}]`); |     const loose = trimmed.replace(/[aeioucny]/g, "_");
  */

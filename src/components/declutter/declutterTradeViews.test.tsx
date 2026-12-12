@@ -1081,7 +1081,7 @@ describe("Declutter slice 3 screens", () => {
   // A2-8 (audit 2 B2-4): a buyer could not take an item out of the cart. Each line has Remove; it asks in the app first.
   // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <RemoveFromCart line={l} sellerId={l.seller_id} | {false && <RemoveFromCart line={l} sellerId={l.seller_id}
   // @mutate src/components/declutter/DeclutterCartRemove.tsx |     mutationFn: () => removeCartItem(line.line_id), |     mutationFn: async () => "removed" as const,
-  // FTUD-314: taking one of 2 paid items out says the bundle discount goes too; with 3 it stays, so no such line.
+  // FTUD-314 (2026-12-11): taking one of 2 paid items out says the bundle discount goes too; with 3 it stays, so no such line.
   // @mutate src/components/declutter/DeclutterCartRemove.tsx | const dropsBundle = !trade && !!sellerId && paidCount === 2 | const dropsBundle = false
   it("FTUD-314: removing one of 2 items from a bundle seller says the bundle discount goes away", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",

@@ -83,7 +83,7 @@ if (!skip) {
   const sql = read("20261212001030_ftud_280_281_declutter_review_tags_and_reply.sql");
   for (let i = 0; i < 3; i++) await db.exec(sql);
   check("migration applies 3x", true);
-  // land/ftud-1211: Q5-39's 20261212010000 restates both functions after this one, and 20261212020404 puts FTUD-280/281's
+  // land/ftud-1211 (2026-12-11): Q5-39's 20261212010000 restates both functions after this one, and 20261212020404 puts FTUD-280/281's
   // lines back on top of it. Apply the real order, each 3x, so this proof reads the newest definitions.
   // FINAL_MIGRATION=skip stops after 20261212010000 (RED: the tag check and the reply in the list are gone).
   for (let i = 0; i < 3; i++) await db.exec(read("20261212010000_declutter_q5_39_review_mine_and_other_side_gone.sql"));

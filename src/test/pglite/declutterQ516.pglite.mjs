@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for 20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice (fix queue Q5-16).
- *   DEC-398  trades ($0 lines with swap_id) do not count toward "up to 3 free items": declutter_request_free and the
+ *   DEC-398  trades ($0 lines with swap_id) do not count toward "up to 3 free items" (2026-12-11): declutter_request_free and the
  *            reopen trigger's count.
  *   DEC-587  a Declutter problem alert opens '/admin?view=declutter' (declutter_withdraw_problem, run for real).
  *

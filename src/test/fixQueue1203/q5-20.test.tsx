@@ -5,7 +5,8 @@
  * @mutate src/components/declutter/StopActions.tsx | if (!slotStart \|\| now < | if (!slotStart \|\| Date.now() <
  * @mutate src/components/declutter/GoOnlineCard.tsx | isOnline(status.data, now) | isOnline(status.data)
  * @mutate src/lib/i18n/enDeclDeliver.ts | "You backed out of or missed 3 | "You backed out of 3
- * @mutate src/components/declutter/DeliveryRoute.tsx | "ddw.route.dropAbout", { time: dayClock( | "ddw.route.dropAbout", { time: clock(
+ * @mutate src/components/declutter/DeliveryRoute.tsx | today ? "ddw.route.dropAbout" : "ddw.route.dropAboutDay" | today ? "ddw.route.dropAbout" : "ddw.route.dropAbout"
+ * @mutate src/lib/i18n/enDeclDeliver.ts | the delivery goes to another Helpr and you get a strike | tap Back out above and you get a strike
  * @mutate src/components/declutter/DeliveryRoute.tsx | <Button asChild variant="outline" | <a data-x variant="outline"
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx | look="bare" | data-x="1"
  * @mutate docs/specs/declutter-seller-delivery.md | paid_order_not_cancellable | refunds
@@ -41,8 +42,10 @@ describe("DEC-219 time-gated controls tick", () => {
 });
 
 describe("FTU-1003 Helpr who missed it", () => {
-  it("FTU-1003: the no-show answer says to Back out, in both languages", () => {
-    expect(enDeclDeliver["ddw.nh.missedIt"]).toMatch(/Back out/);
+  it("FTU-1003: the no-show answer matches the report flow (no Back out button exists then)", () => {
+    expect(enDeclDeliver["ddw.nh.missedIt"]).toMatch(/another Helpr/);
+    expect(enDeclDeliver["ddw.nh.missedIt"]).not.toMatch(/Back out/);
+    expect(esDeclDeliver["ddw.nh.missedIt"]).not.toMatch(/Retirarme/);
     expect(esDeclDeliver["ddw.nh.missedIt"]).toBeTruthy();
     expect(read(dir + "DeclutterNoHelpr.tsx")).toContain('t("ddw.nh.missedIt")');
   });
@@ -80,8 +83,12 @@ describe("DEC-228 + FTU-1294 shared controls and drop-off day", () => {
   });
   it("FTU-1294: drop-off and return times name the day when not today", () => {
     const r = read(dir + "DeliveryRoute.tsx");
-    expect(r).toContain('"ddw.route.dropAbout", { time: dayClock(s.arrive_at) }');
-    expect(r).toContain('"ddv.route.returnWhen", { time: dayClock(s.arrive_at) }');
+    expect(r).toContain('whenText("drop", s.arrive_at)');
+    expect(r).toContain('whenText("return", s.arrive_at)');
+    expect(r).toContain('"ddw.route.dropAboutDay"');
+    expect(r).toContain('"ddv.route.returnWhenDay"');
+    expect(enDeclDeliver["ddw.route.dropAboutDay"]).toContain("{day}");
+    expect(esDeclDeliver["ddw.route.dropAboutDay"]).toContain("{day}");
   });
 });
 

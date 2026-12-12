@@ -59,6 +59,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.route.pickWindow": "Recoger el {day}, de {from} a {to}",
   "ddw.route.pickAny": "Recoger en cualquier momento",
   "ddw.route.dropAbout": "Entregar a eso de las {time}, en cualquier momento después de la recogida",
+  "ddw.route.dropAboutDay": "Entregar el {day} a eso de las {time}, en cualquier momento después de la recogida",
   "ddw.route.legYou": "a unas {mi} millas de usted",
   "ddw.route.legLast": "a unas {mi} millas de la parada anterior",
   "ddw.route.late": "Puede que llegue tarde a esta hora de recogida.",
@@ -357,6 +358,6 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q518.noneBusy": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas necesitan una camioneta o quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
   "ddw.q518.noneBusyFar": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
   "ddw.q518.toVehicle": "Ir a Su vehículo",
-  "ddw.nh.missedIt": "¿No pudo llegar? Toque Retirarme arriba: otro Helpr puede tomarla, y cuenta como una falta.",
+  "ddw.nh.missedIt": "¿No pudo llegar? No tiene que responder. Si no hay respuesta para entonces, la entrega pasa a otro Helpr y usted recibe una falta.",
   "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
 };

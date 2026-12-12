@@ -268,6 +268,8 @@ export const enDeclSell = {
   "dset.title": "Declutter settings",
   "dset.leaveQ": "Leave without saving?",
   "dset.leaveBody": "Your changes to listing defaults aren't saved yet.",
+  // FTUD-187: Back asks for any half-typed form on the page, not only Listing defaults.
+  "dset.leaveBodyAny": "Something you typed on this page isn't saved yet.",
   "dset.leave": "Leave",
   "dset.keepEditing": "Keep editing",
   "dset.selling": "Selling",
@@ -884,6 +886,8 @@ export const enDeclSell = {
   "dsl.mt.loading": "Loading…",
   "dsl.mt.none": "None yet",
   "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your safe meeting spots with no times of its own.",
+  // FTUD-186: with no pickup place saved, porch pickup uses these same times.
+  "dsl.mt.porchToo": "With no pickup place saved, these are also your porch pickup hours. Add a pickup place above to give porch pickup its own hours.",
   "dsl.mt.saving": "Saving…",
   "dsl.mt.save": "Save times",
   "dsl.mgr.yourManager": "your manager",

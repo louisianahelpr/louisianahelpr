@@ -193,6 +193,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ld.savedStop1": "Valores iniciales guardados. 1 publicación ya no ofrece su entrega. Si esa era su única forma, los compradores la recogen.",
   "lp.ld.savedStopN": "Valores iniciales guardados. {n} publicaciones ya no ofrecen su entrega. Las que no tenían otra forma ahora son para recoger.",
   "lp.ld.intro": "Se llenan solos en cada artículo nuevo. Los artículos ya publicados se quedan como están, a menos que una opción de abajo diga que cambia todas sus publicaciones.",
+  "lp.ld.allHead": "Para todas sus publicaciones, también las que ya están a la venta",
   "lp.ld.waysHead": "Cómo los compradores pueden obtenerlo",
   "lp.ld.deliverOff": "Sus publicaciones dejan de ofrecer entrega; los pedidos ya hechos se mantienen.",
   "lp.ld.save": "Guardar",

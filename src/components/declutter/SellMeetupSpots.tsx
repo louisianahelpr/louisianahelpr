@@ -22,6 +22,7 @@ import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { PLACE_CARD_EDGE } from "./SellPorchPlaces";
+import { useReportUnsaved } from "./settingsUnsaved";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclSell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -37,6 +38,8 @@ function SpotForm({ initial, onDone }: { initial: Draft; onDone: () => void }) {
   const qc = useQueryClient();
   const uid = useId();
   const [d, setD] = useState(initial);
+  // FTUD-187: a half-typed spot holds Declutter settings' Back.
+  useReportUnsaved("meet-spot", JSON.stringify(d) !== JSON.stringify(initial));
   const place = useExactAddressPoint();
   const [problem, setProblem] = useState<string | null>(null);
   const save = useMutation({
@@ -110,10 +113,11 @@ function SpotRow({ spot }: { spot: MyMeetupSpot }) {
 /** M6: how many suggested spots show before "Show more". */
 const SPOTS_SHOWN = 3;
 
-export function SellMeetupSpots() {
+/** `startAdding` (FTUD-185): opened from the first listing's "Choose a safe meeting spot", the add form is already open. */
+export function SellMeetupSpots({ startAdding = false }: { startAdding?: boolean } = {}) {
   const q = useQuery({ queryKey: MY_MEETUP_SPOTS_KEY, queryFn: fetchMyMeetupSpots });
   const sug = useQuery({ queryKey: ["declutter", "meetup-suggestions"], queryFn: fetchMeetupSuggestions, staleTime: 10 * 60_000 });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(startAdding ? { name: "", address: "", area: "", windows: START_HOURS } : null);
   const [moreSpots, setMoreSpots] = useState(false);
   const { user, profile } = useCurrentUser();
   // V-242: the page asked for meet spots while Safe meeting spot was not ticked. Same query key as Listing defaults and

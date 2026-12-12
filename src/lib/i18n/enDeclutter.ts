@@ -210,6 +210,8 @@ export const enDeclutter = {
   "decl.sl.takenDown": "Taken down.",
   "decl.sl.loadFail": "We couldn't load your listings.",
   "decl.sl.yours": "Your listings",
+  // FTUD-191: the for-sale count moved from beside the tab name into this heading.
+  "decl.sl.yoursN": "Your listings · {n} for sale",
   "decl.sl.emptyNow": "Nothing for sale right now.",
   "decl.sl.empty": "You haven't listed anything yet.",
   // Owner 11-13: Selling's search finds nothing among the seller's own listings (never a jump to Browse).

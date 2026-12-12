@@ -220,7 +220,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   }
   return (
     <section className="space-y-3" aria-label={t("decl.sl.yours")}>
-      <BulkHeading title={t("decl.sl.yours")} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>} />
+      <BulkHeading title={searching ? t("decl.sl.yours") : t("decl.sl.yoursN", { n: liveListingCount(all) })} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>} />
       {/* Deep audit 11-22 #53: what the search found, right under the search box (the rest of the tab steps aside). */}
       {searching && <p role="status" className="text-ds-13 text-muted-foreground" data-selling-search-count="">
         {t(list.length === 1 ? "decl.sl.matchOne" : "decl.sl.matchMany", { n: list.length, q: search.trim() })}</p>}
@@ -546,7 +546,7 @@ function DeclutterMemberHome() {
         end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>}
         value={view}
         onChange={goTab}
-        tabs={tabDefs}
+        tabs={tabDefs} showHint
       />
     ),
   } : {
@@ -558,7 +558,7 @@ function DeclutterMemberHome() {
     // Owner 11-14 (Depop/Vinted item 5): on Browse the chips slide away while the grid scrolls down (ScrollAway.tsx).
     // The tabs stay pinned, as on Jobs (M14, owner 11-16: "keep tabs pinned"), so a tab switch never needs a scroll up.
     // Owner 11-25: no category chips under the tabs any more (they are in Filters).
-    tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} />,
+    tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />, // FTUD-188/190: gear + tab line
   };
   // Owner pick 4 (11-08, design audit B #12): no "+ Sell" pill on a screen with its own main button (Wanted's "Post what
   // you're looking for", Deliver's vehicle form): two filled primaries competed there, and the pill covered "I have a truck".

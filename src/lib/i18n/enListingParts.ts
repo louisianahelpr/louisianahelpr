@@ -200,6 +200,8 @@ export const enListingParts = {
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery. If that was its only way, buyers pick it up instead.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery. Any with no other way are now pickup.",
   "lp.ld.intro": "These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.",
+  // FTUD-189: the bundle discount sits under its own heading, apart from the new-item defaults.
+  "lp.ld.allHead": "For all your listings, also ones already for sale",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
   "lp.ld.save": "Save",

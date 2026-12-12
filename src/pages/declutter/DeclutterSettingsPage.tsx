@@ -16,6 +16,9 @@ import { DeclutterGate } from "@/components/declutter/declutterUi";
 import { MeetupTimesCard } from "@/components/declutter/MeetupTimesCard";
 import { SellPorchPlaces } from "@/components/declutter/SellPorchPlaces";
 import { SellMeetupSpots } from "@/components/declutter/SellMeetupSpots";
+import { AwayCard } from "@/components/declutter/AwayMode";
+import { SettingsUnsavedProvider, useUnsavedForms } from "@/components/declutter/settingsUnsaved";
+import { fetchMyAway } from "@/lib/declutter/api";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeature } from "@/hooks/useFeature";
@@ -31,6 +34,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enListingParts";
+import "@/lib/i18n/enDeclTop5";
 
 /**
  * FTU-0868: a seller could add meet spots buyers never see, because the Safe meeting spot tick sat at the bottom of
@@ -54,11 +58,13 @@ export function MeetSpotsHiddenNote({ userId }: { userId: string }) {
 }
 
 /** The page's index (F346): each name is the English aria-label of a section on this page; INDEX_LABEL holds its words in the reader's language. */
-const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Meetup times", "Listing defaults", "Notifications"] as const;
+// FTUD-185: Listing defaults ("How buyers can get it") comes first; it decides whether meet spots and meetup times matter.
+// FTUD-188: Away mode has its own row here too (it was only on the Selling tab).
+const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const;
 /** Area 06b L6: Meet spots is headed by its own h2 (aria-labelledby), so its index chip finds it by its test id. */
 const INDEX_TARGET: Partial<Record<(typeof SETTINGS_INDEX)[number], string>> = { "Meet spots": '[data-testid="sell-meetup-spots"]', "Meetup times": "[data-meetup-times-card]", "Pickup places": "[data-porch-places-card]" };
 /** Audit 11-20 night Low 6: what each chip says, and the aria-label of its section, in the reader's language. */
-const INDEX_LABEL: Record<(typeof SETTINGS_INDEX)[number], MsgKey> = { "Pickup places": "lp.pp.title", "Meet spots": "lp.ms.title", "Meetup times": "dsl.mt.title", "Listing defaults": "dset.defaults", "Notifications": "dset.notifications" };
+const INDEX_LABEL: Record<(typeof SETTINGS_INDEX)[number], MsgKey> = { "Pickup places": "lp.pp.title", "Meet spots": "lp.ms.title", "Meetup times": "dsl.mt.title", "Listing defaults": "dset.defaults", "Away mode": "dt5.away.title", "Notifications": "dset.notifications" };
 
 /**
  * ONE SETTLED PAINT (Q169; prod-audit 43691657529 on 2026-11-15 page-settle): each card read its own data and grew when it landed
@@ -72,7 +78,7 @@ const INDEX_LABEL: Record<(typeof SETTINGS_INDEX)[number], MsgKey> = { "Pickup p
 function useSettingsReadsSettled(userId: string): boolean {
   const bundleOn = useFeature("declutter");
   const deliveryOn = useFeature("declutter_seller_delivery");
-  const [places, defaults, windows, spots, suggestions, items, bundle] = useQueries({
+  const [places, defaults, windows, spots, suggestions, items, bundle, away] = useQueries({
     queries: [
       { queryKey: MY_PORCH_PLACES_KEY, queryFn: fetchMyPorchPlaces },
       { queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) },
@@ -81,6 +87,8 @@ function useSettingsReadsSettled(userId: string): boolean {
       { queryKey: ["declutter", "meetup-suggestions"], queryFn: fetchMeetupSuggestions, staleTime: 10 * 60_000 },
       myItemsQuery(userId),
       { queryKey: ["declutter", "bundle-rule", userId], queryFn: () => fetchBundleRule(userId), enabled: bundleOn },
+      // FTUD-188: Away mode's own read and key (AwayCard), so its row paints with the rest.
+      { queryKey: ["declutter", "away", userId], queryFn: () => fetchMyAway(userId) },
     ],
   });
   // Reads that depend on another, enabled in the same render the cards enable them: the last listing's area while no
@@ -97,7 +105,7 @@ function useSettingsReadsSettled(userId: string): boolean {
   const settled = (q: { status: string }, asked = true) => !asked || q.status !== "pending";
   const primary = settled(places) && settled(defaults);
   const secondary = settled(windows) && settled(spots) && settled(suggestions) && settled(items)
-    && settled(bundle, bundleOn) && settled(last, noPlaces) && settled(delivery, delivers);
+    && settled(bundle, bundleOn) && settled(away) && settled(last, noPlaces) && settled(delivery, delivers);
   return useArrivalGate(primary, secondary);
 }
 
@@ -121,17 +129,28 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
   // Walk 3 DS3-16 (12-1): Back with an unsaved Listing defaults change asks first (it left and the change was lost,
   // with only a toast after the fact). Shops' "Edit my shop" asks the same way.
   const [unsaved, setUnsaved] = useState(false);
+  // FTUD-187: and so does a half-typed pickup place, meet spot, delivery or meetup times form.
+  const [formsUnsaved, reportUnsaved] = useUnsavedForms();
+  const anyUnsaved = unsaved || formsUnsaved;
   const [confirmLeave, setConfirmLeave] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   // FTU-1229: opened from the Sell form's Change (?from=sell), Back goes back to the listing (kept on the device).
-  const backTo = new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
+  const params = new URLSearchParams(location.search);
+  const backTo = params.get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";
+  // FTUD-185: "Choose a safe meeting spot" (FirstSalePickup) opens with Safe meeting spot ticked and the spot form open.
+  const addMeetSpot = params.get("focus") === "meetup";
   // DEC-377: the Meetup times card shows only when a meetup is offered, so its index chip does too.
   const settingsDefaults = useQuery({ queryKey: ["declutter", "seller-defaults", user.id], queryFn: () => fetchSellerDefaults(user.id) });
   const meetupOffered = (settingsDefaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup");
+  // FTUD-185: Meet spots show only when Safe meeting spot is ticked (or spots are already saved, with the note saying why
+  // buyers don't see them), not as a hunt for a tick further down.
+  const mySpots = useQuery({ queryKey: MY_MEETUP_SPOTS_KEY, queryFn: fetchMyMeetupSpots });
+  const showSpots = meetupOffered || addMeetSpot || (Array.isArray(mySpots.data) && mySpots.data.length > 0);
   if (!ready) return <DeclutterSettingsSkeleton />;
   return (
-    <AppPage title={t("dset.title")} backTo={backTo} onBack={unsaved ? () => setConfirmLeave(true) : undefined}>
+    <AppPage title={t("dset.title")} backTo={backTo} onBack={anyUnsaved ? () => setConfirmLeave(true) : undefined}>
+      <SettingsUnsavedProvider value={reportUnsaved}>
       <div className="space-y-section pb-6" data-testid="declutter-settings">
         {/* Q2574 (audit 1102a): Browse's gear opens this page, and a buyer met only seller setup (places, meet spots,
             listing defaults) with Notifications, the one part for them, below a long scroll. The seller block says it
@@ -145,23 +164,25 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
               after "Jump to:". */}
           <nav aria-label={t("dset.onThisPage")} className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" data-settings-index="">
             <span className="shrink-0 text-ds-14 text-muted-foreground" aria-hidden>{t("dset.jumpTo")}</span>
-            {SETTINGS_INDEX.filter((name) => name !== "Meetup times" || meetupOffered).map((name) => (
+            {SETTINGS_INDEX.filter((name) => (name !== "Meetup times" || meetupOffered) && (name !== "Meet spots" || showSpots)).map((name) => (
               <Button key={name} variant="link" size="inlineTap" data-settings-index-chip=""
                 className="shrink-0 text-ds-14 font-semibold tracking-normal"
                 onClick={() => document.querySelector(INDEX_TARGET[name] ?? `section[aria-label="${t(INDEX_LABEL[name])}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t(INDEX_LABEL[name])}</Button>
             ))}
           </nav>
           <div className="space-y-section">
-            <SellPorchPlaces card />
-            {/* B110 (owner 11-01): the seller's own public meet spots, for buyers choosing Meet up. */}
-            <SellMeetupSpots />
-            <MeetSpotsHiddenNote userId={user.id} />
-            {/* Lead's call 2026-10-31: the usual times are only for meetups, so they show only when a meetup is offered. */}
-            <MeetupTimesCard userId={user.id} />
             <section className="space-y-2" aria-label={t("dset.defaults")}>
               <SectionHeading title={t("dset.defaults")} />
-              <ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} />
+              <ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} tickMeetup={addMeetSpot} />
             </section>
+            <SellPorchPlaces card />
+            {/* B110 (owner 11-01): the seller's own public meet spots, for buyers choosing Meet up. */}
+            {showSpots && <SellMeetupSpots startAdding={addMeetSpot} />}
+            {showSpots && <MeetSpotsHiddenNote userId={user.id} />}
+            {/* Lead's call 2026-10-31: the usual times are only for meetups, so they show only when a meetup is offered. */}
+            <MeetupTimesCard userId={user.id} />
+            {/* FTUD-188: Away mode, findable from settings as well as the Selling tab. */}
+            <AwayCard userId={user.id} />
           </div>
         </section>
         {/* LEAD-BUNDLE-DROPDOWN / LEAD-DELIVER-TWICE (owner 2026-10-31): the bundle discount is a row in Listing defaults
@@ -183,9 +204,10 @@ function DeclutterSettingsBody({ user }: { user: { id: string } }) {
           </Link>
         </section>
       </div>
+      </SettingsUnsavedProvider>
       <ConfirmSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-settings" plain
         onConfirm={() => { setConfirmLeave(false); if (hasInAppHistory(location.key)) navigate(-1); else navigate(backTo); }}>
-        {t("dset.leaveBody")}
+        {t(unsaved && !formsUnsaved ? "dset.leaveBody" : "dset.leaveBodyAny")}
       </ConfirmSheet>
     </AppPage>
   );

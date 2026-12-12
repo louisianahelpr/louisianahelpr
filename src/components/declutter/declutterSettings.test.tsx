@@ -75,7 +75,7 @@ vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
 });
 // One mock of the module (a second vi.mock of the same path replaces the first). LEAD-OFFERS-CHOICE: fetchMyItems is
 // the listings the "for all my listings" row counts (none here, so it stays hidden).
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => state.windows, fetchMyItems: async () => [] }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => state.windows, fetchMyItems: async () => [], fetchMyAway: async () => null }));
 // B110: the seller's own meet spots card reads its list and the suggestions (none here).
 vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/meetup")>()), fetchMyMeetupSpots: async () => [], fetchMeetupSuggestions: async () => [] }));
 // F344: the last listing's area, the one a new listing uses while no place is saved (useSavedPickup's read).
@@ -227,11 +227,13 @@ describe("Declutter settings", () => {
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx |           <SectionHeading title={t("dset.selling")} /> |           {null}
   // Audit 11-10 F346: the pointer line became a short index whose links reach each section, Notifications included.
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | document.querySelector(INDEX_TARGET[name] ?? `section[aria-label="${t(INDEX_LABEL[name])}"]`)?.scrollIntoView | document.querySelector(`[data-none="${name}"]`)?.scrollIntoView
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults"] as const;
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults"] as const;
   // Area 06b L6: Meet spots has its chip too, and it reaches the Meet spots card.
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults", "Notifications"] as const;
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meetup times", "Away mode", "Notifications"] as const;
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" } | { "Pickup places": "[data-porch-places-card]" }
   it("Q2574: the seller setup is headed Selling and points a buyer to the notifications", async () => {
+    // FTUD-185: Meet spots (and its chip) show only while a meetup is offered.
+    state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
     await screen.findByRole("button", { name: "Add a pickup address" });
     const selling = screen.getByRole("region", { name: "Selling" });
@@ -257,6 +259,7 @@ describe("Declutter settings", () => {
     setLang("es");
     await ensureLangLoaded();
     try {
+      state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
       open();
       await waitFor(() => expect(document.querySelector("[data-settings-index]")).not.toBeNull());
       expect(screen.getByRole("heading", { level: 1, name: "Ajustes de Declutter" })).toBeInTheDocument();
@@ -288,12 +291,13 @@ describe("Declutter settings", () => {
     }
   });
 
-  it("pickup places have their own card, first on the page so a seller finds them", async () => {
+  it("pickup places have their own card, right after How buyers can get it (Listing defaults, FTUD-185)", async () => {
+    state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
     await screen.findByRole("button", { name: "Add a pickup address" });
     const card = screen.getByRole("region", { name: "Your pickup addresses" });
-    expect(card.previousElementSibling).toBeNull();
-    // B110: the seller's own meet spots come next, then the listing defaults.
+    expect(card.previousElementSibling).toBe(screen.getByRole("region", { name: "Listing defaults" }));
+    // B110: the seller's own meet spots come next.
     expect(card.nextElementSibling).toBe(await screen.findByRole("region", { name: "Safe meeting spots" }));
     expect(card.tagName).toBe("SECTION");
   });

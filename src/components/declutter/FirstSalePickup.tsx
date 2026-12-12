@@ -133,7 +133,7 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
           <p className="text-ds-14 text-foreground" data-first-sale-helpr="">{tr("sf.fs.helprMay")}</p>
           <p className="text-ds-14 text-foreground">
             {tr("sf.fs.safeSpotAsk")}{" "}
-            <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
+            <Link to="/declutter/settings?from=sell&focus=meetup" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
               {tr("sf.fs.safeSpotLink")}
             </Link>
           </p>

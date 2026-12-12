@@ -574,7 +574,8 @@ describe("finding places, and their edges in dark", () => {
   it("the Selling row names them and they come first in settings", () => {
     expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Pickup places, meet spots, listing defaults, bundle discount, notifications");
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(0);
-    expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeLessThan(PAGE().indexOf("<ListingDefaultsCard"));
+    // FTUD-185: How buyers can get it (Listing defaults) comes first; pickup places right after it.
+    expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(PAGE().indexOf("<ListingDefaultsCard"));
   });
 
   it("place rows, the place form and way tiles force their edge in dark, over the !important in index.css T2", async () => {

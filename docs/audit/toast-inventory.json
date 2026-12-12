@@ -1,10 +1,10 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1384,
+    "calls": 1383,
     "files": 413,
     "rendering": 1308,
-    "suppressedByPolicy": 76,
+    "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
@@ -13,13 +13,13 @@
       "toast.error": 896,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 83,
+      "toast.success": 82,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
       "literal": 359,
       "template": 80,
-      "dynamic": 1005,
+      "dynamic": 1004,
       "jsx": 0
     }
   },
@@ -7659,7 +7659,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 208,
+      "line": 209,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7669,7 +7669,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7679,7 +7679,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7729,7 +7729,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 231,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7739,7 +7739,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 450,
+      "line": 451,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7749,7 +7749,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 451,
+      "line": 452,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14915,16 +14915,6 @@
         ]
       },
       "renders": true
-    },
-    {
-      "file": "src/components/profile/earningsTab/SendToBankDialog.tsx",
-      "line": 67,
-      "kind": "toast.success",
-      "title": {
-        "form": "dynamic",
-        "text": "t(\"mny.bt.sent\", { amount: formatCents(quote.net_cents) })"
-      },
-      "renders": false
     },
     {
       "file": "src/components/profile/earningsTab/usePayoutsCsvExport.ts",

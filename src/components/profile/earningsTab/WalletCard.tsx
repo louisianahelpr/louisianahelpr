@@ -81,6 +81,7 @@ export function WalletCard({
 }: WalletCardProps) {
   const { t } = useLanguage();
   const [sendOpen, setSendOpen] = useState(false);
+  const [sentCents, setSentCents] = useState<number | null>(null);
   return (
     <div className="rounded-2xl liquid-glass p-card">
       <div className="flex items-center justify-between mb-3">
@@ -185,8 +186,20 @@ export function WalletCard({
           )}
           {sendOpen && (
             <Suspense fallback={null}>
-              <SendToBankDialog open={sendOpen} onOpenChange={setSendOpen} onSent={onRefresh} />
+              <SendToBankDialog
+                open={sendOpen}
+                onOpenChange={setSendOpen}
+                onSent={(cents) => {
+                  if (typeof cents === "number") setSentCents(cents);
+                  onRefresh();
+                }}
+              />
             </Suspense>
+          )}
+          {sentCents !== null && (
+            <p role="status" className="mt-2 text-ds-13 font-semibold" data-wallet-bank-sent="">
+              {t("mny.bt.sent", { amount: formatCents(sentCents) })}
+            </p>
           )}
         </div>
       )}

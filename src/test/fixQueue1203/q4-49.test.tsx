@@ -131,7 +131,7 @@ describe("Q4-49 server fixes (newest definitions)", () => {
       expect(offerUpd).toContain(`OLD.${col} IS DISTINCT FROM NEW.${col}`);
     }
     // The free-pick path inserts the order as 'paid': the notice fires on insert too.
-    expect(trigger("trg_declutter_order_paid_tells_manager_insert").text).toMatch(/AFTER INSERT ON public\.declutter_orders\s+FOR EACH ROW\s+WHEN \(NEW\.status = 'paid' AND NOT NEW\.is_seed\)/);
+    expect(trigger("trg_declutter_orders_paid_tells_manager_insert").text).toMatch(/AFTER INSERT ON public\.declutter_orders\s+FOR EACH ROW\s+WHEN \(NEW\.status = 'paid' AND NOT NEW\.is_seed\)/);
     expect(fn("declutter_order_paid_tells_manager").text).toContain("g.manager_id = auth.uid()");
     // A free item or $0 trade is not a sale: its own words, no "sale" or "paid".
     const paidFn = fn("declutter_order_paid_tells_manager").text;
@@ -145,7 +145,7 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");
     expect(trigger("trg_declutter_question_tells_manager").text).toMatch(/AFTER INSERT ON public\.declutter_questions/);
     expect(fn("declutter_question_tells_manager").text).toContain("declutter_notify_manager(v_item.seller_id, 'messages'");
-    expect(trigger("trg_declutter_order_paid_tells_manager").text).toMatch(/WHEN \(NEW\.status = 'paid' AND OLD\.status IS DISTINCT FROM 'paid' AND NOT NEW\.is_seed\)/);
+    expect(trigger("trg_declutter_orders_paid_tells_manager").text).toMatch(/WHEN \(NEW\.status = 'paid' AND OLD\.status IS DISTINCT FROM 'paid' AND NOT NEW\.is_seed\)/);
     expect(fn("declutter_order_paid_tells_manager").text).toContain("declutter_notify_manager(NEW.seller_id, 'pickups'");
   });
 

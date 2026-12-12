@@ -176,7 +176,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.sifm.pick": "Elija quién le ayuda a vender. Usted decide.",
   "sf.sifm.hire": "Contratar a un Helpr local",
   "sf.sifm.hireBody": "Vienen a su casa, toman las fotos y escriben los anuncios en la app por usted. Usted revisa cada uno y lo aprueba antes de que salga a la venta. Les paga un precio fijo por su tiempo y se queda con todo lo que se venda.",
-  "sf.sifm.orBusiness": "O pregunte a un negocio local",
+  "sf.sifm.orBusiness": "Pregunte a un negocio local",
   "sf.sifm.orBusinessBody": "Negocios de consignación, ventas de patrimonio y limpieza cerca de usted.",
   "sf.sifm.loadFailed": "No pudimos cargar los negocios.",
   "sf.sifm.loading": "Cargando negocios",

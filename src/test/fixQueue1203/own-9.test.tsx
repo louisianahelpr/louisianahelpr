@@ -117,7 +117,7 @@ describe("OWN-9: Sell a bunch by hand", () => {
     expect(pile()!.querySelectorAll("[data-bunch-pick]")).toHaveLength(3);
     choose([0, 1, 2]);
     fireEvent.click(within(pile()!).getByRole("button", { name: "These are one item" }));
-    await waitFor(() => expect(pile()).toBeNull());
+    expect(pile()).toBeNull();
     expect(items()).toHaveLength(2);
 
     // Blank, every field the seller's; Write my listing is offered, and nothing is written until it is tapped.

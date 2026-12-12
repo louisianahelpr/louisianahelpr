@@ -119,7 +119,8 @@ const MUST_PAGE = [
   /Money reconciliation (found|ran degraded)/,
   /Subscription reconciliation (found|ran degraded)/,
   /Banned identity attempted to re-verify/,
-  /Instant-payout fee NOT collected/,
+  // "Instant-payout fee NOT collected" left with OWN-7 (owner 2026-12-11, bank-only payouts): instant-payout creates no
+  // payout and takes no fee, so no call site can raise it.
   /Cancellation-fee payout not sent/,
   /Cancelled bank-payment job — the poster's gift card was NOT returned/,
 ];

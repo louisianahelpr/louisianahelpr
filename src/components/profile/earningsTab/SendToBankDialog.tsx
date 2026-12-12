@@ -32,7 +32,7 @@ const REFUSAL_KEYS: Record<string, MsgKey> = {
  * $100 or more) and exactly what reaches the bank. The server works the fee out
  * again from the live balance and refuses if it changed since this quote.
  */
-function SendToBankDialog({ open, onOpenChange, onSent }: { open: boolean; onOpenChange: (o: boolean) => void; onSent: () => void }) {
+function SendToBankDialog({ open, onOpenChange, onSent }: { open: boolean; onOpenChange: (o: boolean) => void; onSent: (sentCents?: number) => void }) {
   const { t } = useLanguage();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -64,9 +64,10 @@ function SendToBankDialog({ open, onOpenChange, onSent }: { open: boolean; onOpe
       onSent();
       return;
     }
-    toast.success(t("mny.bt.sent", { amount: formatCents(quote.net_cents) }));
+    // Said on the wallet card itself (WalletCard's data-wallet-bank-sent line): a success toast is a no-op app-wide
+    // (src/lib/toastPolicy.ts), so the member would see nothing.
     onOpenChange(false);
-    onSent();
+    onSent(quote.net_cents);
   };
 
   const free = quote ? quote.fee_cents === 0 : false;

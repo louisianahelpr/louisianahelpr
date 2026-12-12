@@ -18,7 +18,7 @@
  */
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -190,7 +190,7 @@ describe("OWN-6: the deliveries on the Jobs list", () => {
     await waitFor(() => expect(group()).toBeTruthy());
     state.open = [];
     act(() => invalidateTasks(qc));
-    await waitFor(() => expect(group()).toBeNull());
+    await waitForElementToBeRemoved(() => group());
   });
 
   it("shows three, then a link to the rest; no pay figure until the setup fee is known", async () => {

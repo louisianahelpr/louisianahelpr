@@ -2449,6 +2449,7 @@ export type Database = {
           relist_count: number
           round_nudged: number | null
           sale_mode: string
+          search_tsv: unknown | null
           seller_hidden: boolean
           seller_id: string
           ship_preset: string | null
@@ -2488,6 +2489,7 @@ export type Database = {
           relist_count?: number
           round_nudged?: number | null
           sale_mode?: string
+          search_tsv?: never
           seller_hidden?: boolean
           seller_id: string
           ship_preset?: string | null
@@ -2527,6 +2529,7 @@ export type Database = {
           relist_count?: number
           round_nudged?: number | null
           sale_mode?: string
+          search_tsv?: never
           seller_hidden?: boolean
           seller_id?: string
           ship_preset?: string | null

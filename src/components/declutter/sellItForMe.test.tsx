@@ -235,7 +235,7 @@ describe("Sell it for me: B, ask a local business", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
-    expect(screen.queryByText("Or ask a local business")).toBeNull();
+    expect(screen.queryByText("Ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);
     fireEvent.click(screen.getByTestId("sell-for-me-hire-helpr"));
     fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));

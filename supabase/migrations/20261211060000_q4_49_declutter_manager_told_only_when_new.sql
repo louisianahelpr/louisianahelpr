@@ -80,15 +80,19 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_order_paid_tells_manager() FROM PUBLIC, anon, authenticated;
 
+-- Named trg_declutter_orders_paid_* so it sorts AFTER trg_declutter_orders_a_notice_about (same-event row triggers fire
+-- in name order; declutterNoticesNameTheItem.test.ts). The older trg_declutter_order_paid_* names are dropped.
 DROP TRIGGER IF EXISTS trg_declutter_order_paid_tells_manager ON public.declutter_orders;
-CREATE TRIGGER trg_declutter_order_paid_tells_manager
+DROP TRIGGER IF EXISTS trg_declutter_orders_paid_tells_manager ON public.declutter_orders;
+CREATE TRIGGER trg_declutter_orders_paid_tells_manager
   AFTER UPDATE OF status ON public.declutter_orders
   FOR EACH ROW
   WHEN (NEW.status = 'paid' AND OLD.status IS DISTINCT FROM 'paid' AND NOT NEW.is_seed)
   EXECUTE FUNCTION public.declutter_order_paid_tells_manager();
 
 DROP TRIGGER IF EXISTS trg_declutter_order_paid_tells_manager_insert ON public.declutter_orders;
-CREATE TRIGGER trg_declutter_order_paid_tells_manager_insert
+DROP TRIGGER IF EXISTS trg_declutter_orders_paid_tells_manager_insert ON public.declutter_orders;
+CREATE TRIGGER trg_declutter_orders_paid_tells_manager_insert
   AFTER INSERT ON public.declutter_orders
   FOR EACH ROW
   WHEN (NEW.status = 'paid' AND NOT NEW.is_seed)

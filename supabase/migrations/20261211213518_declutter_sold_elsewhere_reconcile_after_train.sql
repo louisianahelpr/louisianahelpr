@@ -4,7 +4,7 @@
 -- the profile). db-deploy's --include-all would apply q4_53 AFTER 20261210225145 on prod, so prod would lose the owner's
 -- change while a fresh replay keeps it (scripts/check-out-of-order-restatements.mjs).
 -- This file restates 20261210225145's definition verbatim, with the newest timestamp, so both prod and a replay end on
--- it. That body already carries q4_53's one change (close_reason = 'sold' on the offers it voids, guarded by the column).
+-- it. That body already carries q4_53's one change (close_reason = 'sold' on the offers it voids, set in the voiding UPDATE).
 -- MONEY: none. AUTHZ: grants restated as they were. REPLAY-SAFE: CREATE OR REPLACE; grants restated.
 
 CREATE OR REPLACE FUNCTION public.declutter_mark_sold_elsewhere(p_item_id uuid)
@@ -42,14 +42,10 @@ BEGIN
   END IF;
 
   -- CHANGED (carried from the train's 20261209210000, DEC-085): the offers it closes say why (close_reason 'sold'),
-  -- where that column exists; plpgsql plans only the branch it runs, so this is safe before the column does.
-  IF EXISTS (SELECT 1 FROM information_schema.columns
-              WHERE table_schema = 'public' AND table_name = 'declutter_offers' AND column_name = 'close_reason') THEN
-    UPDATE public.declutter_offers SET close_reason = 'sold' WHERE item_id = p_item_id AND status = 'open';
-  END IF;
+  -- in the same UPDATE that voids them (the column is added by 20261209210000, earlier in this same deploy).
   FOR r IN
     UPDATE public.declutter_offers
-       SET status = 'voided', closed_at = now(), updated_at = now()
+       SET status = 'voided', close_reason = 'sold', closed_at = now(), updated_at = now()
      WHERE item_id = p_item_id AND status = 'open'
     RETURNING id, buyer_id
   LOOP

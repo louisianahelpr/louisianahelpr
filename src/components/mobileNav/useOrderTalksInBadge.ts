@@ -5,6 +5,10 @@ import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifi
 import { ORDER_TALKS_UNREAD_EVENT, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { getFront, getFrontServer, subscribeFront } from "./useShopTalksInBadge";
 import { stores } from "./navUnreadStore";
+import { loadModule } from "@/lib/loadModule";
+
+/** Lazy: the order chat code stays off the first-paint path. */
+const orderTalkModule = () => loadModule(() => import("@/lib/declutter/orderTalk"));
 
 /**
  * DEC-464 (Declutter audit 12-03): unread Declutter order chats count in the Messages badge and the app-icon badge,
@@ -21,8 +25,12 @@ function sharedOrderUnread(userId: string, bell: number | null, front: number, f
   const key = `${bell ?? "-"}:${front}`;
   const prev = reads.get(userId);
   if (!force && prev && prev.key === key) return prev.promise;
-  // Lazy: the order chat code stays off the first-paint path.
-  const promise = import("@/lib/declutter/orderTalk").then((m) => m.fetchMyOrderTalks()).then((rows) => unreadOrderTalks(rows).length);
+  // The module alone, then the read (no read inside Vite's import() wrapper; null while a recovery reload runs).
+  const promise = (async () => {
+    const m = await orderTalkModule();
+    if (!m) throw new Error("order chat code unavailable");
+    return unreadOrderTalks(await m.fetchMyOrderTalks()).length;
+  })();
   const entry = { key, promise };
   reads.set(userId, entry);
   promise.catch(() => { if (reads.get(userId) === entry) reads.delete(userId); });

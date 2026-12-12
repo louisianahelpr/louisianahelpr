@@ -50,7 +50,7 @@ describe("free items give no strike for the 48 hours (DA-12)", () => {
     expect(take.slice(take.indexOf("Reserved for you: check out"))).toMatch(/counts as a strike/);
     // Area 05 #1 (11-18): the cart hold's words are the dictionary's (dbuy.confirmBy / dbuy.checkOutBy), for Spanish.
     const files: [string, string, RegExp][] = [
-      ["src/lib/i18n/enDeclBuy.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{by\}\. If you don't, you get a strike/],
+      ["src/lib/i18n/enDeclBuy.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{by\}\. If you don't, you get a Declutter strike/],
       // DEC-090: the item page's hold words moved to enDeclOffers (dof.yo.freeBy / dof.yo.checkoutBy), for Spanish.
       ["src/lib/i18n/enDeclOffers.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{when\}\. If you don't, you get a strike/],
     ];

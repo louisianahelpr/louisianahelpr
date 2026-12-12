@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |    WHERE i.seller_id = v_uid AND p.haul_away_opt_in; |    WHERE p.haul_away_opt_in;
  * @mutate supabase/migrations/20261211230400_q5_40_move_reminder_addons_settle_waiting_draft.sql |            AND public.declutter_haul_away_opted_in(i.id)); |            AND true);
  * @mutate src/lib/declutter/haulAwayParam.ts |   return rows.filter((r) => LINKED_STATES.has(r.state) \|\| optedIn.has(r.item_id)); |   return rows;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       const rows = lib.offeredHaulAwayRows(all, optedIn); |       const rows = all;
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |       const rows = lib.offeredHaulAwayRows(all, optedIn); |       const rows = all;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -169,7 +169,7 @@ describe("DEC-431: no known area", () => {
   it("DEC-431 no ZIP at all gets a link to the profile", async () => {
     origin.value = { status: "none", zipOnFile: false };
     open();
-    expect(await screen.findByRole("link", { name: "Add my ZIP code" })).toHaveAttribute("href", "/profile/edit");
+    expect(await screen.findByRole("link", { name: "Add my ZIP code" })).toHaveAttribute("href", "/profile?tab=profile"); // FTUD L7: the profile tab itself
   });
 
   it("DEC-431 a seller's alert link still reads the post and listing with no area", async () => {

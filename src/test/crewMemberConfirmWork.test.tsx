@@ -17,6 +17,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const toastSuccess = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: (...a: unknown[]) => toastSuccess(...a), error: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), rpc: vi.fn() } }));
+// The confirmation renders through toastPolicy's captured success; read it at that seam (in the full module graph
+// toastPolicy can hold the package's own toast.success rather than this file's sonner stub).
+vi.mock("@/lib/toastPolicy", async (orig) => ({ ...(await orig<typeof import("@/lib/toastPolicy")>()), confirmConsequential: (m: unknown, d?: unknown) => toastSuccess(m, d) }));
 vi.mock("@/lib/haptics", () => ({ hapticSuccess: vi.fn(), hapticError: vi.fn(), hapticMedium: vi.fn(), hapticLight: vi.fn(), hapticWarning: vi.fn() }));
 
 const { GroupJobHelpers } = await import("@/components/GroupJobHelpers");

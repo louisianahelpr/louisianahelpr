@@ -26,6 +26,7 @@ const st = vi.hoisted(() => ({ items: [] as Array<Record<string, unknown>>, orig
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchItemShips: async () => new Set<string>(), // FTUD-3: the Can ship read (none ships here)
   fetchLiveItems: async () => st.items,
   fetchPhotos: async () => [],
   fetchDropStates: async () => new Map(),
@@ -124,8 +125,12 @@ describe("Q5-02 Browse", () => {
     expect(await screen.findByText("Nothing for sale within 5 mi.")).toBeTruthy();
     expect(screen.getByText("Try a bigger distance.")).toBeTruthy();
     expect(screen.queryByText("Try fewer filters.")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Widen to \d+ mi$/ }));
-    await waitFor(() => expect(screen.queryByText("Nothing for sale within 5 mi.")).toBeNull());
+    const widen = screen.getByRole("button", { name: /^Widen to \d+ mi$/ });
+    const wider = /\d+/.exec(widen.textContent ?? "")![0];
+    fireEvent.click(widen);
+    // Wait for the wider answer, then the 5 mi words are gone (waitForEmptyIsVacuous).
+    expect(await screen.findByText(`Nothing for sale within ${wider} mi.`)).toBeTruthy();
+    expect(screen.queryByText("Nothing for sale within 5 mi.")).toBeNull();
   });
 
   it("DEC-451 and FTU-0736/1084: the no-words Wanted link opens the form; own listings get a pointer to Selling", async () => {

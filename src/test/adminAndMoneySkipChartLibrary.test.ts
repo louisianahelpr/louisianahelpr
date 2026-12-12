@@ -14,7 +14,7 @@
  * @mutate src/components/profile/EarningsTab.tsx | import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate"; | import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";\nimport { EarningsBreakdownCharts as _C } from "@/components/profile/EarningsBreakdownCharts";
  * @mutate src/components/profile/EarningsTab.tsx | import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate"; | import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";\nimport { PayoutCelebration as _P } from "@/components/wallet/PayoutCelebration";
  * @mutate src/components/profile/EarningsTab.tsx |           {celebrate && ( |           {true && (
- * @mutate src/components/admin/KpiSparkline.tsx |     t[i] = (sign(s0) + sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) \|\| 0; |     t[i] = p;
+ * @mutate src/components/admin/KpiSparkline.tsx |     t[i] = (Math.sign(s0) + Math.sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) \|\| 0; |     t[i] = p;
  * @mutate src/pages/profile/ProfileTabPanels.tsx |     if (moneyFor) prefetchEarningsReads(qc, moneyFor); |     void moneyFor;
  * @mutate src/components/profile/earningsTab/useEarningsData.ts |   void qc.prefetchQuery(stripePayoutsQuery(helperId)); |   void helperId;
  * @mutate src/components/profile/earningsTab/useEarningsData.ts | useQuery<StripePayoutData>(stripePayoutsQuery(helperId)) | useQuery<StripePayoutData>({ ...stripePayoutsQuery(helperId), queryKey: ["stripe-payouts-other", helperId] })

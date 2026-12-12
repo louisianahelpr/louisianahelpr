@@ -32,8 +32,8 @@ describe("Declutter: take back my report", () => {
   it("reads the definitions (floors)", () => {
     expect(readers.length).toBeGreaterThan(20);
     expect(flat("declutter_withdraw_problem").length).toBeGreaterThan(1500);
-    expect(DEFS.get("declutter_withdraw_problem")?.file).toMatch(/20261109224952_notices_card_fee_and_our_team\.sql$/); // Part 3 F193 wording restatement (was 20261103221614); T9 ends a no-show report; LEAD-TAKENBACK-LINK: tab link; Q2390 p36: PT404 only
-    expect(DEFS.get("declutter_report_problem")?.file).toMatch(/20261209205500_q4_55_declutter_admin_problem_and_review_reads\.sql$/); // BUY-30: restated, its notice names the item; Q2390 p37: PT404 only; DEC-256 (Q4-46): the notice names the recipient's side; DEC-257 (Q4-55): a safety report's admin notice says SAFETY
+    expect(DEFS.get("declutter_withdraw_problem")?.file).toMatch(/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice\.sql$/); // Q5-16 DEC-587: admin link only; Part 3 F193 wording restatement (was 20261103221614); T9 ends a no-show report; LEAD-TAKENBACK-LINK: tab link; Q2390 p36: PT404 only
+    expect(DEFS.get("declutter_report_problem")?.file).toMatch(/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice\.sql$/); // Q5-16 DEC-587: admin link only; BUY-30: restated, its notice names the item; Q2390 p37: PT404 only; DEC-256 (Q4-46): the notice names the recipient's side; DEC-257 (Q4-55): a safety report's admin notice says SAFETY
   });
 
   it("no reader treats a not-decided problem as open (status <> 'decided' / NOT IN ('decided'))", () => {

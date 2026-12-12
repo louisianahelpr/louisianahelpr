@@ -22,7 +22,8 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only. (declutter_ask_refund only)
       // DEC-256 (Q4-46, 20261209171446) restated declutter_report_problem: the notice names the recipient's side.
       // DEC-257 (Q4-55, 20261209205500) restated it again: a safety report's admin notice says SAFETY.
-      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261209205500");
+      // DEC-587 (Q5-16, 20261211210100) restated it again: the admin alert opens the Declutter queue (/admin?view=declutter).
+      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261211210100");
       expect(flat(n).length, n).toBeGreaterThan(1500);
     }
   });
@@ -37,8 +38,10 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       "CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, format('The %s reported a problem with %s. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', v_side, public.declutter_order_items_named(o.id)), '/declutter?tab=' || CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid);");
   });
 
+  // The retired member links were /declutter?view=...; the admin queue's /admin?view=declutter is current (DEC-587).
   it("no ?view= link left in either", () => {
-    expect(flat("declutter_ask_refund")).not.toContain("?view=");
-    expect(flat("declutter_report_problem")).not.toContain("?view=");
+    expect(flat("declutter_ask_refund")).not.toContain("/declutter?view=");
+    expect(flat("declutter_report_problem")).not.toContain("/declutter?view=");
+    expect(flat("declutter_report_problem")).toContain("'/admin?view=declutter'");
   });
 });

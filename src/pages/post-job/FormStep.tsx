@@ -16,7 +16,7 @@ import { zipBlocks } from "./zipCheck";
 // note at the render site — `formatPrice` rounds to whole dollars, which
 // silently understated every total whose fee carried cents.
 import { formatPriceExact } from "@/lib/format";
-import type { usePostJobForm } from "./usePostJobForm";
+import type { FormStepProps } from "./formStepProps";
 import { PLACEHOLDER_BLOCK, blockerWords, detailsBlocker } from "./detailsBlocker";
 import { focusFirstPlaceholder } from "./focusFirstPlaceholder";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -38,10 +38,6 @@ import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
 import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
-
-interface FormStepProps {
-  form: ReturnType<typeof usePostJobForm>;
-}
 
 /**
  * STEP 1: the Post-a-Task form. Composes the three section components

@@ -6,7 +6,7 @@
  * @mutate src/components/sections/MySectionSheet.tsx | {i.caption && <span | {false && <span
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey) | tr(l.labelKey)
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
- * @mutate src/components/declutter/DeclutterHomeView.tsx |         {!returning && <SellingHowSteps />}\n |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |         {!returning && <SellingHowSteps />}\n |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())) | import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro }))
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | !(view && !cancelled) && <div data-order-talk-row=""> | <div data-order-talk-row="">

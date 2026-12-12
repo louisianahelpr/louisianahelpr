@@ -25,6 +25,8 @@ const state = { rows: [] as unknown[], talk: [] as unknown[], kase: null as unkn
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
+// FTUD (20261212024256): the card also reads declutter_admin_order_extras; none here (no shipment, no manager share).
+vi.mock("@/components/admin/settings/DeclutterShipmentFacts", async (orig) => ({ ...(await orig<object>()), useOrderExtras: () => ({ data: {} }) }));
 vi.mock("@/lib/helprTasks/photoUrl", () => ({ taskPhotoUrl: async (p: string) => `https://signed.test/${p}` }));
 vi.mock("@/lib/declutter/handover", () => ({
   fetchOpenProblemsWithDetail: async () => state.rows,

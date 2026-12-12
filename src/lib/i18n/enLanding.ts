@@ -101,7 +101,7 @@ export const enLanding = {
   "landing.porchPickup": "Porch pickup",
   "landing.free": "Free",
   "landing.priceDropped": "Price dropped, was",
-  "landing.appleFailed": "Apple sign-in didn't finish. Try again, or create an account with your email.",
+  "landing.appleFailed": "Apple sign-in didn’t finish. Try again, or create an account with your email.",
 } as const;
 
 addEnglish(enLanding);

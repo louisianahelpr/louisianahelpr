@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // FTUD-193 (fix lane M12, 12-11): "Referral bonus removed" became versions for the member's own refunded order
+  // (buyer / seller) and a friend's ("on hold"); each new insert links the same /profile?tab=referral as the old one.
+  "20261211235100_ftud_m12_referral_removed_words_friends_and_paid_out_stands.sql::referral_unsettle_for",
   // JOB-542 (fix queue 12-03 Q4-61): a job chat is no longer emailed per message; the first unread reminder (15 min)
   // emails it instead, so the sweep now posts to send-notification-email with the same chat link its bell row writes.
   "20261209214117_q4_61_message_alerts_follow_the_chat.sql::sweep_unread_message_reminders",

@@ -9,7 +9,7 @@
  * scroll; the condition chip and ONE icon row (Buyer protection, place + porch pickup, listed) replace three stacked
  * lines; titles show in smart title case (displayTitle, display only).
  */
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircleQuestion, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -20,17 +20,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { seedItemFromBrowse, seedPhotosFromBrowse } from "./itemSeedFromBrowse";
 import { DeclutterItemSkeleton, DeclutterItemUnavailable, isItemId } from "./DeclutterSkeletons";
-import {
-  fetchItem,
-  fetchItemDropState,
-  fetchManageState,
-  fetchMySales,
-  fetchMyItemReview,
-  fetchPhotos,
-  fetchSoldItemCard,
-  fetchWatching,
-  photoPublicUrl,
-} from "@/lib/declutter/api";
+import { fetchItem, fetchPhotos, fetchSoldItemCard, fetchWatching, photoPublicUrl } from "@/lib/declutter/api";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, milesBetween, milesLabel } from "@/lib/declutter/distance";
@@ -44,7 +34,6 @@ import {
   sellerStatusLabel,
 } from "./declutterUi";
 import { isFreeItem } from "./freeItem";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
@@ -53,7 +42,9 @@ import { Detail } from "./DeclutterItemDetail";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
-import { DeclutterItemRows, NewestItemsRow, SimilarToGoneRow, SoldItemCard, goneCategoryWords } from "./DeclutterItemRows";
+import { goneCategoryWords } from "@/lib/declutter/goneCategoryWords";
+import { AdminTakeDownLazy, DeclutterItemRows, DeclutterQuestions, DemandLine, FreeClaimPanel, FreeGiverPicked, FreeRequestsForGiver, ItemBoughtNotice, ItemOrderProblemLink, ItemTradeOffers, NewestItemsRow, OfferTradeButton, SellerListingPanel, SimilarToGoneRow, SoldItemCard } from "./declutterItemLazy";
+import { useItemSellerReads } from "./useItemSellerReads";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
@@ -84,39 +75,6 @@ import "@/lib/i18n/enItemPage";
 import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-// B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
-// loads when it shows, not on every buyer's and guest's cold item page.
-// Below the photos and price: the questions list and a past buyer's own notice load after the first screen (critical-path
-// budget 12-12; the FTUD batch had put /declutter/item/:id 10 KB over).
-const DeclutterQuestions = lazy(() => import("./DeclutterQuestions").then((m) => ({ default: m.DeclutterQuestions })));
-const ItemBoughtNotice = lazy(() => import("./ItemBoughtNotice").then((m) => ({ default: m.ItemBoughtNotice })));
-const ItemOrderProblemLink = lazy(() => import("./ItemBoughtNotice").then((m) => ({ default: m.ItemOrderProblemLink })));
-const SellerListingPanel = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.SellerListingPanel })));
-// Off the critical path (Q178: the item page went 400 -> 441 KB gz with it eager). The button shows only after its own
-// "open to trades" read answers, so loading its chunk alongside that read adds no visible wait.
-const ItemTradeOffers = lazy(() => import("./DeclutterTradeOffers").then((m) => ({ default: m.ItemTradeOffers })));
-const OfferTradeButton = lazy(() => import("./DeclutterOfferTrade").then((m) => ({ default: m.OfferTradeButton })));
-// Q178 (Builder 2, 11-11): the free-item panels (DeclutterFreeClaim.tsx, 26 KB source) load only on a free listing, not on
-// every paid item page. The claim panel holds its place with a bone of its own height while its chunk arrives.
-// Q178 (11-20): the "In demand" / shop-sale line (#4779) loads on use. It waits on its own read after the page is up and
-// draws nothing below its thresholds, so it never needed to ride the item page's first chunk.
-const DemandLine = lazy(() => import("./DemandLine").then((m) => ({ default: m.DemandLine })));
-// DEC-590: the admin's take-down (a dialog with a reason) loads only for an admin viewing someone else's listing.
-const AdminTakeDownLazy = lazy(() => import("@/components/admin/adminReports/DeclutterTakeDown").then((m) => ({ default: m.AdminItemTakeDown })));
-const FreeClaimPanelLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeClaimPanel })));
-const FreeRequestsForGiverLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeRequestsForGiver })));
-function FreeClaimPanel({ item }: { item: DeclutterItem }) {
-  return (
-    <Suspense fallback={<div className="rounded-2xl border border-border bg-card p-4 space-y-2" aria-hidden="true"><Skeleton className="h-11 w-full rounded-full" /><Skeleton className="h-4 w-2/3" /></div>}>
-      <FreeClaimPanelLazy item={item} />
-    </Suspense>
-  );
-}
-function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
-  return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
-}
-// FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
-const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user, isAdmin } = useCurrentUser();
@@ -166,30 +124,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // Audit 1110 F359e: the owner's listing in an accepted trade said "Someone is buying it"; it says what it is traded
   // for, as the Selling row does (lead 11-08). Read only for the owner of a reserved or sold listing.
   const tradedFor = useTradedFor(isSeller && ["reserved", "sold", "completed"].includes(item.data?.status ?? "") ? user?.id ?? null : null);
-  // A failed read hides the drop line (nothing is promised); the item itself still shows.
-  const dropState = useQuery({
-    queryKey: ["declutter", "item-drop", itemId],
-    queryFn: () => fetchItemDropState(itemId),
-    enabled: validId && item.data?.status === "live",
-  });
-  // Board 158: the seller who stopped the drops is never told "Could drop" (same key as the Manage sheet).
-  const sellerDrops = useQuery({
-    queryKey: ["declutter", "manage", itemId],
-    queryFn: () => fetchManageState(itemId),
-    enabled: isSeller && item.data?.status === "live",
-  });
-  // DEC-050: the seller's own sold listing says what it sold for (the paid cart line), not its list price.
-  const sales = useQuery({
-    queryKey: ["declutter", "sales", user?.id],
-    queryFn: () => fetchMySales(user!.id),
-    enabled: !!user && isSeller && (item.data?.status === "sold" || item.data?.status === "completed"),
-  });
-  const review = useQuery({
-    queryKey: ["declutter", "my-review", itemId],
-    queryFn: () => fetchMyItemReview(itemId),
-    // FTUD-169: a held listing (pending_review) reads it too, to say whether the photo check flagged it or didn't finish.
-    enabled: isSeller && (item.data?.status === "rejected" || item.data?.status === "removed" || item.data?.status === "pending_review"),
-  });
+  const { dropState, sellerDrops, sales, review } = useItemSellerReads(itemId, validId, isSeller, user, item);
   // DEC-518 review: the seller's own ended listing asks whether it can go back on sale (no haul-away holds it).
   const endedPutBack = useEndedPutBack(user?.id, isSeller && item.data?.status === "ended");
   // Owner mockup 11-01: "12+ more items · check out together" folded into the seller card (the same reads as before).
@@ -224,14 +159,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
   // Audit 11-10 F316: a malformed link never asks the server for anything (the sold-card RPC answered a 400 for
   // "abc") and says the link is broken, not that the item sold.
-  if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+  if (!validId) return <DeclutterItemUnavailable notFound more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;
   // One gate for the item and its photos: the gallery paints once, never a placeholder that pops into a photo.
   if (item.isLoading || photos.isLoading) return <DeclutterItemSkeleton />;
   if (item.isError || !item.data) {
     // Deep audit 11-22 #19: a failed read is "couldn't load" with Try again, never "No longer available".
     if (item.isError) {
       return <DeclutterItemUnavailable detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()}
-        more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+        more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;
     }
     const known = goneCard.isSuccess;
     const sold = known ? goneCard.data : null;
@@ -240,8 +175,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
       title={!known ? undefined : sold ? wordInLang("ip.gone.soldTitle", "This sold.") : wordInLang("ip.gone.downTitle", "This was taken down.")}
       detail={!known ? undefined : sold ? wordInLang("ip.gone.soldBody", "Someone bought it. Here are similar things for sale.") : wordInLang("ip.gone.downBody", "It's not for sale anymore.")}
       onward={sold?.category && catWords ? { to: `/declutter?cat=${encodeURIComponent(sold.category)}`, label: wordInLang("ip.gone.seeMoreCat", `See more ${catWords}`, { cat: catWords }) } : undefined}
-      top={<SoldItemCard itemId={itemId} />}
-      more={sold?.category ? <SimilarToGoneRow category={sold.category} itemId={itemId} viewerId={user?.id ?? null} /> : known ? <NewestItemsRow viewerId={user?.id ?? null} /> : null} />;
+      top={<Suspense fallback={null}><SoldItemCard itemId={itemId} /></Suspense>}
+      more={<Suspense fallback={null}>{sold?.category ? <SimilarToGoneRow category={sold.category} itemId={itemId} viewerId={user?.id ?? null} /> : (known ? <NewestItemsRow viewerId={user?.id ?? null} /> : null)}</Suspense>} />;
   }
   const it = item.data;
   // Owner 11-20 #7: the title as shown (smart title case); the stored title and its share text are the seller's own.
@@ -638,7 +573,9 @@ export default function ItemView({ itemId }: { itemId: string }) {
       {!isSeller && (
         <div id="declutter-more-from-seller" data-item-rows-mount="" className="mt-8 scroll-mt-20">
           {afterPaint ? (
-            <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+            <Suspense fallback={<div className="min-h-48" aria-hidden="true" />}>
+              <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+            </Suspense>
           ) : (
             <div className="min-h-48" aria-hidden="true" />
           )}

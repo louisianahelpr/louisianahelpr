@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/lib/declutter/handover", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/handover")>()),
   fetchOrderProblem: async () => state.problem,
@@ -153,7 +154,9 @@ describe("FTU-0825: pickup day, porch day, slot picker and meetup in Spanish", (
     wrap(<PorchDayPanel orderId="o1" side="buyer" booking={null} fallback={null} />);
     expect(await screen.findByText("Elija un día de recogida")).toBeTruthy();
     expect(screen.getByText(/Al vendedor no le quedan días de recogida/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reservar este día" })).toBeTruthy();
+    // With no day left to pick there is nothing to book, so the panel draws no Book button; its words are Spanish.
+    expect(screen.queryByRole("button", { name: "Reservar este día" })).toBeNull();
+    expect(esDeclPanels["dpk.book"]).toBe("Reservar este día");
     cleanup();
     state.meetup = { spot_name: "Police station", spot_address: "1 Main St", spot_lat: 30, spot_lng: -91, buyer_here_at: null, seller_here_at: null };
     wrap(<MeetupPanel orderId="o1" side="buyer" slotStart={new Date(Date.now() + 10 * 60_000).toISOString()} />);

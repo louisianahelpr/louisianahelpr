@@ -46,7 +46,7 @@ describe("Q5-40", () => {
     expect(src).toContain('className="text-base font-semibold leading-snug');
     expect(src).not.toContain("text-ds-22");
     expect(src).not.toContain("photos.isLoading");
-    expect(src).toContain("movingSaleShareText(sale.data.saleName, sale.data.moveOutOn)");
+    expect(src).toContain("movingSaleShareText(saleData.saleName, saleData.moveOutOn)");
     expect(movingSaleWhen("2026-12-05", "2026-12-12", 8, "2026-12-01")).toBe("Moving sale through Dec 12 (move-out day) · 8 items for sale");
     expect(movingSaleShareText("Lexi's big move", "2026-12-12")).toBe("Lexi's big move: moving sale through Dec 12 on Louisiana Helpr");
     expect(movingSaleShareText(null, "2026-12-12")).toBe("Moving sale: moving sale through Dec 12 on Louisiana Helpr");
@@ -77,7 +77,7 @@ describe("Q5-40", () => {
 
   it("DEC-552: the stuck haul-away message says what happens, not that a person will clear it", () => {
     const m = HAUL_AWAY_CLIENT_ERROR_COPY.haul_away_job_stuck;
-    expect(m).toBe("This haul-away's card payment didn't go through. Try again tomorrow and it will come off, or finish paying in your posted jobs.");
+    expect(m).toBe("This haul-away's card payment didn't go through. Try again tomorrow and it will come off.");
     expect(m).not.toMatch(/we've been told/i);
   });
 
@@ -123,7 +123,8 @@ describe("Q5-40", () => {
   it("DEC-553: the move reminders name moving-day help and the haul-away and open the moving-sale screen (new migration; PGlite proves it)", () => {
     const sql = read("supabase/migrations/20261211230400_q5_40_move_reminder_addons_settle_waiting_draft.sql");
     const add = "Take down what''s left, book a Helpr for moving day, or have a Helpr haul away what didn''t sell.";
-    expect(sql.split(add).length - 1).toBe(2);
+    // c2869c11b9: haul-away is opt-in (owner 2026-11-20), so only the opted-in branch names it.
+    expect(sql.split(add).length - 1).toBe(1);
     expect(sql).toContain("'/declutter/sell?mode=moving'");
     expect(sql).not.toContain("/declutter?tab=selling");
     expect(sql).not.toContain("mode=bunch&move=1");

@@ -5,7 +5,7 @@
  * @mutate src/components/declutter/myItemsQuery.ts | new Set(["reserved", "sold", "completed"]) | new Set(["sold", "completed"])
  * @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]) | new Set(["withdrawn", "sold_elsewhere"])
  * @mutate src/components/declutter/DeclutterTakenDown.tsx | : item.status === "removed" ? t("dsl.hist.removed") | : false ? t("dsl.hist.removed")
- * @mutate src/components/declutter/DeclutterHomeView.tsx |  destructive={asking?.status === "draft"} |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |  destructive={asking?.status === "draft"} |
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <span className="block text-ds-13 text-muted-foreground">{t("lp.m.takeDownBody")}</span> |
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |      SET price_cents = greatest(price_cents, p_price_cents), |      SET
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     OR EXISTS (SELECT 1 FROM public.declutter_item_price_drops d WHERE d.item_id = p_item_id) |

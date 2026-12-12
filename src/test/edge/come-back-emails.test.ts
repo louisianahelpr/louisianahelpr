@@ -105,7 +105,8 @@ describe("come-back-emails: claimed first, one email per claim, never twice", ()
     expect(rendered.map((e) => e.props.step)).toEqual([1, 1, 2]);
     expect(rendered[0].props.fullName).toBe("Pat Smith");
     expect(String(rendered[0].props.unsubscribeUrl)).toContain(encodeURIComponent("pat@gmail.com"));
-    expect(String(rendered[0].props.appUrl)).toMatch(/\/home$/);
+    // FTUD-199 (ca2ccc5334): the button opens Declutter (COME_BACK_PATH), not /home.
+    expect(String(rendered[0].props.appUrl)).toMatch(/\/declutter$/);
     // Nothing released: the claim row is what stops a second email.
     expect(releases()).toEqual([]);
     // Each queued email stamps its claim's queued_at and message_id.

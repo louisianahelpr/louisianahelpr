@@ -20,7 +20,7 @@
  * @mutate scripts/audit/pressProdSafety.mjs | Array.isArray(chain) && chain.length ? chain.join( | false ? chain.join(
  * @mutate scripts/audit/pressProdSafety.mjs | /^Notifications(?: and messages)?(?:, [^\u203a]*? unread)? \u203a /; | /^Notifications \u203a /;
  * @mutate scripts/audit/pressProdSafety.mjs | /^Notifications(?: and messages)?(?:, [^\u203a]*? unread)? \u203a /; | /^Notifications(?:, [^\u203a]*? unread)? \u203a /;
- * @mutate scripts/audit/pressProdSafety.mjs | \|suggest a reply\|check twilio\|health alerts)\b/i; | \|suggest a reply)\b/i;
+ * @mutate scripts/audit/pressProdSafety.mjs | \|suggest a reply\|check twilio\|health alerts\|lift the hold\|let the sale go on)\b/i; | \|suggest a reply\|lift the hold\|let the sale go on)\b/i;
  * @mutate scripts/audit/press-every-control.mjs | \|watch\|unwatch\|notify me)\b/i; | \|watch\|unwatch)\b/i;
  * @mutate scripts/audit/press-every-control.mjs | connect (?:google\|apple)\|watch\|unwatch\|notify me)\b/i; | connect (?:google\|apple)\|notify me)\b/i;
  * @mutate scripts/audit/press-every-control.mjs |   if (rpc) return !(READ_RPC_RX.test(rpc[1]) \|\| isDeclaredReadRpcPath(path)); |   if (rpc) return !READ_RPC_RX.test(rpc[1]);

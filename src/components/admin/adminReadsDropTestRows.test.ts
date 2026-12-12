@@ -41,6 +41,7 @@ const DROPS = /withoutTestRows\(|withoutTestPeople\(|fetchSeedUserIds\(|realUser
 
 /** Files that read but cannot put a test account's row on a real admin screen, and why. */
 const NO_TEST_ROWS: Record<string, string> = {
+  [`${A}settings/DeclutterCheckHoldPrompt.tsx`]: "FTUD-59: reads the payout_holds of the ONE seller whose sale the admin is deciding (eq helper_id); it lists no members, so there is no test row to drop",
   [`${A}adminAnalytics/SectionFunnel.tsx`]: "admin_section_funnel drops is_seed members on the server (20261021091636)",
   [`${A}settings/DeclutterFunnelCard.tsx`]: "declutter_funnel_counts leaves test members out on the server (is_test_member, 20261108203450); the funnel writers never record a test listing or order",
   [`${A}dashboard/AppSignInsCard.tsx`]: "admin_app_signins_week leaves test and seed members out on the server (is_test_member, 20261120150247; PGlite appInstalls.pglite.mjs)",

@@ -150,7 +150,7 @@ describe("the item's join panel does not repeat the bar at desktop width (lead 1
     state.desktop = false;
     const join = panel();
     expect(within(join).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
-      "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1",
+      "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1%3Fdo%3Doffer", // DEC-109: Make an offer comes back to the offer sheet
       "/signup?redirect=%2Fdeclutter%2Fitem%2Fi1",
       "/login?redirect=%2Fdeclutter%2Fitem%2Fi1&reason=buy", // FTU-0161: Log in names buying
       "/",

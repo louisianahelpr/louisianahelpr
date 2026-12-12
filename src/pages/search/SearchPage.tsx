@@ -417,7 +417,7 @@ export default function SearchPage() {
     // L005 (landing audit 11-09): a cold-opened link had no in-app entry behind it, so back went to about:blank.
     <AppPage title={t("srch.title")} onBack={() => (hasInAppHistory() ? navigate(-1) : navigate("/", { replace: true }))}>
       {/* Audit 11-21 (P15): at 1440 a row ran 1152px with its price far right. The results keep a 768px reading column
-          (max-w-3xl), left-aligned under the title. */}
+          (max-w-3xl), centred since Q5-03 (V-091). */}
       <div
         className="space-y-4 pb-6 max-w-3xl mx-auto" data-testid="search-page"
         // FTU-0215: tapping a result remembers the words, since most people never press Enter.

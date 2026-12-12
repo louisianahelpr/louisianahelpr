@@ -50,7 +50,7 @@ describe("F402: a guest's order link says the order is behind a log in", () => {
 
   it("FTUD-237: the plain Buying tab says what you're buying (EN + ES)", () => {
     show("/declutter?tab=buying");
-    expect(screen.getByText("Log in to see what you're buying")).toBeInTheDocument();
+    expect(screen.getByText("Log in to see what you’re buying")).toBeInTheDocument();
     expect(screen.queryByText("Log in to see your order")).toBeNull();
     expect(esGuest["g.want.buying"]).toBe("Inicie sesión para ver lo que está comprando");
   });

@@ -87,7 +87,7 @@ describe("FTUD-241: away mode", () => {
 
 describe("FTUD-242: the wallet's owed line", () => {
   it("names a refund or label, not an instant payout, and has no em dash", () => {
-    expect(enMoneyPages["mny.w.owed"]).toBe("{amount} owed from a refund or label. It comes out of your next payout.");
+    expect(enMoneyPages["mny.w.owed"]).toBe("Your balance is short {amount}. It comes out of your next payment.");
     for (const s of [enMoneyPages["mny.w.owed"], esMoneyPages["mny.w.owed"]]) {
       expect(s).not.toMatch(/instant|instantáneo/i);
       expect(s).not.toContain("—");

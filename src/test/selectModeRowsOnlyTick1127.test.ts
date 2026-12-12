@@ -3,9 +3,9 @@
  * the saver-offer line) beside the new checkbox. Now a tickable row in Select mode shows only the checkbox, photo,
  * title and price; the bottom bulk bar acts on it, and the row's own actions come back on Done.
  *
- * @mutate src/components/declutter/DeclutterHomeView.tsx |           const picking = bulk.selecting && bulkPickable(item); |           const picking = false;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |               {!picking && (\n              <div className={oneControl | {(\n              <div className={oneControl
- * @mutate src/components/declutter/DeclutterHomeView.tsx |             {!picking && <SaverOfferLine | {<SaverOfferLine
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |           const picking = bulk.selecting && bulkPickable(item); |           const picking = false;
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |               {!picking && (\n              <div className={oneControl | {(\n              <div className={oneControl
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |             {!picking && <SaverOfferLine | {<SaverOfferLine
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

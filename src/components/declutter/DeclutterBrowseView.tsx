@@ -28,9 +28,9 @@ import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemShips, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
 import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
-import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
+import { shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
+import { nearestFirst } from "@/lib/declutter/distance";
 import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
@@ -50,7 +50,6 @@ import { DeclutterResultsBar, DeclutterResultsHead } from "./DeclutterResultsBar
 import { DeclutterFilterSheet } from "./DeclutterBrowseBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
-import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { useFillHeight } from "./useMapFillHeight";
 import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
@@ -78,38 +77,8 @@ import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
 
-/** What Browse hands the tabs row: the desktop end cluster and count, or the phone's search row under the tabs. */
-export interface DeclutterBrowseHeader {
-  end?: ReactNode;
-  count?: number;
-  /** A phone's open search takes the row, so only the selected tab stays beside it. */
-  onlySelected?: boolean;
-  /** Phone (owner 11-08, the Vinted header): Browse's own search bar, with Filters inside it, in the top bar. */
-  search?: ReactNode;
-}
-
-/** What the page hands Browse's section screen: the row under the bar, and on a phone the bar's search and "My …". */
-export interface DeclutterChrome {
-  tabs: ReactNode;
-  search?: ReactNode;
-  mine?: SectionMineMenu;
-}
-
-/** Persisted like Jobs' "helpr.jobsMapVisible", default ON (the split view is the desktop layout). */
-const MAP_KEY = "helpr.declutterMapVisible";
-// NIGHT-BUYINGrealma-1: the phone's List or Map choice is kept too (it was plain state, so a reload went back to List).
-const PHONE_VIEW_KEY = "helpr.declutterPhoneView";
-
-/** The hearts' numbers and, from the same read, which cards are "In demand" (Declutter top 5 #3, owner 11-19). */
-async function readSaves(ids: string[], mine: Set<string>) {
-  const inDemand = new Set<string>();
-  return { counts: await fetchSaveCounts(ids, inDemand), mine, inDemand };
-}
-
-/** The next DISTANCE_CHOICES step above `miles`; null = "Any distance". */
-function widerMiles(miles: number): number | null {
-  return DISTANCE_CHOICES.find((m): m is number => m !== null && m > miles) ?? null;
-}
+import { MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
+export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowseParts";
 
 const BROWSE_URL_WAIT_MS = 300;
 /** Q2705 (11-07): the longest a guest's full list waits for the preview's first photos (see DeclutterBrowse). */

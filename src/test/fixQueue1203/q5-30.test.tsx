@@ -49,7 +49,7 @@ const keep = (on: boolean, round: KeepUp["round"] = null) => ({ itemId: "i1", st
 describe("Q5-30", () => {
   it("DEC-372 + FTU-0866 + FTU-1210: with Keep it up off the line is the off rule and names the round end; on says it renews", () => {
     wrap(<KeepUpSwitch keep={keep(false, { listedUntil: "2026-12-29T18:00:00Z", round: 2 })} rowClassName="r" as="div" />);
-    expect(screen.getByText(/up for 30 days at a time, up to 4 times/)).toBeInTheDocument();
+    expect(screen.getByText(/comes down after about 4 months/)).toBeInTheDocument(); // FTUD-121..133: the off rule in plain words
     expect(screen.queryByText(/It renews every 30 days/)).toBeNull();
     expect(screen.getByText(/This round ends .* \(round 2 of 4\)\./)).toBeInTheDocument();
   });

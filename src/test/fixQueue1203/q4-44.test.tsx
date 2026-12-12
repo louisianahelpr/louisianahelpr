@@ -101,7 +101,7 @@ describe("Q4-44", () => {
   it("DEC-012: every old ?view= link and ?tab=deliver shows a signed-out member the log-in card for it", () => {
     const want: Record<string, string> = {
       // FTUD-237: the Buying tab says what you're buying, not "your order".
-      cart: "Log in to see what you're buying", bought: "Log in to see what you're buying", buying: "Log in to see what you're buying",
+      cart: "Log in to see what you’re buying", bought: "Log in to see what you’re buying", buying: "Log in to see what you’re buying",
       sales: "Log in to see your sales", mine: "Log in to see your sales", selling: "Log in to see your sales",
       offers: "Log in to see your offer", deliver: "Log in to see your deliveries",
     };

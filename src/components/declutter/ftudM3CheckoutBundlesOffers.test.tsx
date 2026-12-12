@@ -11,7 +11,7 @@
  *
  * @mutate src/components/declutter/useBundleDiscount.ts |   return failed ? "failed" : pending ? "loading" : null; |   return null;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   return split && !split.cardPartTooSmall ? split.onCardCents : payCents; |   return split ? split.onCardCents : payCents;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| | disabled={held \|\| opening \|\| !!tradeFirst \|\|
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| | disabled={held \|\| opening \|\| !!tradeFirst \|\|
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |       if (n < 0 && ids?.length !== 0) { rememberBundleWaitsOnCard(r.id); setWaitCard(true); }\n |
  * @mutate src/lib/declutter/bundleRequest.ts |   return percent && percent > 0 && itemCount >= BUNDLE_MIN_ITEMS ? t("dof.bq.beforeDiscount", { pct: percent }) : ""; |   return "";
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |   return line ? `/declutter?tab=buying&checkout=${encodeURIComponent(line.seller_id as string)}` : "/declutter?tab=buying"; |   return "/declutter?tab=buying";

@@ -20,7 +20,7 @@ import { report } from "@/lib/errorLogger";
 export default function LandingAppleButton({ label = "Continue with Apple" }: { label?: string }) {
   const [busy, setBusy] = useState(false);
   const es = useGuestSpanish(); // FTU-0054
-  const failedText = es?.["landing.appleFailed"] ?? "Apple sign-in didn't finish. Try again, or create an account with your email.";
+  const failedText = es?.["landing.appleFailed"] ?? "Apple sign-in didn’t finish. Try again, or create an account with your email.";
   if (!SOCIAL_SIGN_IN_ENABLED) return null;
   const go = async () => {
     setBusy(true);

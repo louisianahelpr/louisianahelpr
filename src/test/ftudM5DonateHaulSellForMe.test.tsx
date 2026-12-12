@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/haulAwayLink.ts |   return haulAwayItemsSum(sizes) < HAUL_AWAY_MIN_SUGGEST; |   return false;
  * @mutate src/components/declutter/DeclutterDonate.tsx |   const shownId = choose.isPending ? choose.variables ?? null : chosenId; |   const shownId = chosenId;
  * @mutate src/lib/declutter/haulAway.ts |       w.refused, |
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       {haulOn && searching && <DonationReceipts />} |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |       {haulOn && searching && <DonationReceipts />} |
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |           {isSellForMeJob(job.category) && <SellForMeListingsWaiting job={job} />} |
  * @mutate src/components/declutter/DeclutterDonate.tsx | block whitespace-pre-line [overflow-wrap:anywhere] | block [overflow-wrap:anywhere]
  * @mutate src/lib/declutter/sellForMe.ts |     photo: "Agregue las fotos a cada anuncio en la app.", |     photo: "Envíe las fotos por el chat.",

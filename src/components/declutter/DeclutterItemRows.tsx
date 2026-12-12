@@ -19,7 +19,7 @@ import { fetchCategoryItems, fetchNewestItems, fetchPhotos, fetchSellerItems, fe
 import { listingPhotoUrl } from "@/lib/profileLink/api";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
-import { CATEGORY_LABEL, categoryIcon } from "@/lib/declutter/categoryIcons";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { milesBetween } from "@/lib/declutter/distance";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -90,11 +90,8 @@ export function SimilarToGoneRow({ category, itemId, viewerId }: { category: str
   return <div className="mt-6" data-gone-similar=""><Row title={wordInLang("ip.rows.similar", "More from this category")} items={rows} cover={cover} from={null} /></div>;
 }
 
-/** FTUD-139: a category key in the reader's words ("kitchen" -> "Kitchen"), or null for an unknown key. */
-export function goneCategoryWords(category: string | null | undefined): string | null {
-  if (!category || !CATEGORY_LABEL[category]) return null;
-  return wordInLang(`decl.cat.${category}`, CATEGORY_LABEL[category]);
-}
+// FTUD-139: goneCategoryWords lives on its own, so the item page's gone state reads it without loading these rows.
+export { goneCategoryWords } from "@/lib/declutter/goneCategoryWords";
 
 /** The rows nearest `from` first (items with no usable point last, in their order). */
 export function nearestOf(rows: DeclutterItem[], from: { lat: number; lng: number }): DeclutterItem[] {

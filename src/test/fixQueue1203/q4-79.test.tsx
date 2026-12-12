@@ -51,6 +51,7 @@ vi.mock("@/lib/declutter/api", async (importOriginal) => ({
 vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));
 vi.mock("@/components/declutter/DeclutterTabHeads", () => ({
   StrikeCount: ({ userId }: { userId: string }) => <div data-strike-card={userId}>strikes</div>,
+  SellerHiddenNotice: () => null,
 }));
 vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main>,

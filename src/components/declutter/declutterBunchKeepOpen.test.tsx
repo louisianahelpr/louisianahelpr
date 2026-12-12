@@ -162,7 +162,7 @@ describe("going back during a run", () => {
     render(<QueryClientProvider client={qc}><MemoryRouter><BunchFlow /></MemoryRouter></QueryClientProvider>);
     // Back on the screen: photos and items come in again, as the store would bring them.
     fireEvent.change(document.getElementById("bunch-files")!, { target: { files: ["a", "b"].map((k) => new File([k], `${k}.jpg`, { type: "image/jpeg" })) } });
-    const again = await screen.findByRole("button", { name: /^Listing…$/ });
+    const again = await screen.findByRole("button", { name: /^Posting…$/ });
     expect((again as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(again);
     await new Promise((r) => setTimeout(r, 20));
@@ -170,7 +170,7 @@ describe("going back during a run", () => {
 
     await act(async () => { finish([{ key: "i0", title: "Thing 0", status: "live" }]); });
     expect(await screen.findByText(/1 for sale/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Listing…$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Posting…$/ })).toBeNull();
   });
 
   it("a second start is refused while one is going, and allowed once it ends", async () => {

@@ -3,7 +3,7 @@
  * nothing showed until the first batch was sorted ("like it's not even accepting the pictures").
  * @mutate src/components/declutter/DeclutterBunchIntake.tsx | aria-label={t("sf.pg.photosSorting")} | aria-label="Photos being sorted"
  * @mutate src/components/declutter/DeclutterBunchIntake.tsx |                 {url && <FallbackImg | {false && <FallbackImg
- * @mutate src/components/declutter/DeclutterBunchView.tsx |         {sorting && (\n          <BunchIntake |         {false && (\n          <BunchIntake
+ * @mutate src/components/declutter/DeclutterBunchPhotosStep.tsx |         {sorting && (\n          <BunchIntake |         {false && (\n          <BunchIntake
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

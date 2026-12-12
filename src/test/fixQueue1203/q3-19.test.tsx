@@ -463,8 +463,8 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   it("FTU-1761: the giver's pick books the asked time even when the asker has a checkout with them waiting on its payment page", () => {
     const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_pick_free_request");
     // Restated by Q4-53 (20261209210000, DEC-085), Q5-31 (20261211230000) and FTUD-309 (20261211235500, the
-    // "It's yours" notice only).
-    expect(def?.file).toMatch(/_ftud_309_free_yours_opens_the_order\.sql$/);
+    // "It's yours" notice only) and FTUD H7 (20261212050000, the 2-hour pick lead).
+    expect(def?.file).toMatch(/_ftud_h7_free_pick_lead_listing_lifecycle\.sql$/);
     const body = blankSqlComments(def?.stmt ?? "");
     // The confirmed-time path is still there and still books the time.
     expect(body).toMatch(/INSERT INTO public\.declutter_bookings/);

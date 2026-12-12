@@ -21,7 +21,7 @@
  * @mutate src/lib/declutter/soldPayout.ts | return t(wait.sellerSaid ? "decl.pay.after48" : "decl.pay.after24"); | return t("decl.pay.after24");
  * @mutate src/components/declutter/useSoldPayouts.ts |   const needsBank = !!profile && !setupPaused && !payoutAccountReady(profile); |   const needsBank = false;
  * @mutate src/components/declutter/useSoldPayouts.ts | (q.data?.seller_confirmed_at ? [q.data.order_id] : []) | ([] as string[])
- * @mutate src/components/declutter/DeclutterHomeView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
  * @mutate src/hooks/useStartPayoutSetup.ts | return_url: getMoneyReturnUrl(), | return_url: window.location.href,
  * @mutate src/components/AwardGateDialog.tsx | return_url: getMoneyReturnUrl(), collect | return_url: window.location.href, collect
  * @mutate src/lib/authRedirects.ts | const MONEY_PATH = "/profile?tab=earnings"; | const MONEY_PATH = "/jobs";

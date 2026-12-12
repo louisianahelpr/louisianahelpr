@@ -15,6 +15,7 @@ import {
   dollarsToCents,
   parseMatches,
   wantedFormProblems,
+  wantedMaxCents,
   type WantedForm,
 } from "./wanted";
 
@@ -66,8 +67,10 @@ describe("wantedFormProblem (W8, mirrors declutter_create_wanted)", () => {
   it("needs a category, a price from $1 to $1,000 and a listed distance", () => {
     expect(wantedFormProblem(form({ category: "" }))).toMatch(/category/);
     expect(wantedFormProblem(form({ maxPrice: "0.50" }))).toMatch(/whole dollars/);
-    expect(wantedFormProblem(form({ maxPrice: "1000.01" }))).toMatch(/whole dollars/);
-    expect(wantedFormProblem(form({ maxPrice: "79.50" }))).toMatch(/whole dollars/);
+    expect(wantedFormProblem(form({ maxPrice: "1001" }))).toMatch(/whole dollars/);
+    // FTUD-257: cents are dropped quietly ("79.50" -> $79), never refused.
+    expect(wantedFormProblem(form({ maxPrice: "79.50" }))).toBeNull();
+    expect(wantedMaxCents("79.50")).toBe(7900);
     expect(wantedFormProblem(form({ radius: 7 as unknown as 10 }))).toMatch(/how far/);
   });
 });

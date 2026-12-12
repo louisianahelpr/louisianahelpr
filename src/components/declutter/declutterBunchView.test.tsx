@@ -244,7 +244,7 @@ describe("Sell a bunch", () => {
 // @mutate src/components/declutter/DeclutterBunchView.tsx |       <SellerPayoutPrompt /> |       <p>Sell a bunch</p><SellerPayoutPrompt />
 // F260q: the page's own words in Spanish (enListingParts lp.bv.*): title, steps, photo words, the sort note.
 // @mutate src/components/declutter/DeclutterBunchView.tsx | title={t("lp.bv.whereHead")} | title="1. Where buyers pick up"
-// @mutate src/components/declutter/DeclutterBunchView.tsx | {photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")} | {photos.length > 0 ? "Add more photos" : t("lp.bv.addPhotos")}
+// @mutate src/components/declutter/DeclutterBunchPhotosStep.tsx | {photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")} | {photos.length > 0 ? "Add more photos" : t("lp.bv.addPhotos")}
 // @mutate src/components/declutter/DeclutterBunchView.tsx | const pageTitle = moving ? t("lp.bv.moveTitle") : t("lp.bv.title"); | const pageTitle = moving ? t("lp.bv.moveTitle") : "Sell a bunch";
 // @mutate src/components/declutter/DeclutterBunchView.tsx |             {t("lp.bv.fixIt")}\n |             Fix anything we got wrong.\n
 describe("Sell a bunch in Spanish (F260q)", () => {

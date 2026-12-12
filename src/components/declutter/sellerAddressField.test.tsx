@@ -114,7 +114,7 @@ describe("a pickup place's address", () => {
     await waitFor(() => expect(addressBox().value).toBe("123 Main St, Baton Rouge, LA 70808"));
     pressSave();
     await waitFor(() => expect(saved()).toHaveLength(1));
-    expect(saved()[0]).toMatchObject({ p_address: "123 Main St, Baton Rouge, LA 70808", p_area: "Baton Rouge", p_lat: 30.4512, p_lng: -91.1546, p_weekdays: [6] });
+    expect(saved()[0]).toMatchObject({ p_address: "123 Main St, Baton Rouge, LA 70808", p_area: "Baton Rouge", p_lat: 30.4512, p_lng: -91.1546, p_weekdays: [0, 1, 2, 3, 4, 5, 6] }); // FTU-0865: a new place starts every day 5-8 PM
     // The pick carried the point, so nothing else was asked.
     expect(h.lookup).not.toHaveBeenCalled();
   });

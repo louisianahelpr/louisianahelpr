@@ -3,7 +3,7 @@
  * must clear Pay's "Opening…" state. The hook runs its callback on exactly that event, and the checkout uses it.
  *
  * @mutate src/hooks/usePageRestored.ts |       if (e.persisted) latest.current(); |       if (!e.persisted) latest.current();
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   usePageRestored(() => { setOpening(false); invalidateTrades(qc); |   usePageRestored(() => { invalidateTrades(qc);
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   usePageRestored(() => { setOpening(false); invalidateTrades(qc); |   usePageRestored(() => { invalidateTrades(qc);
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

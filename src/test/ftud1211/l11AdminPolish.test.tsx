@@ -43,7 +43,8 @@ describe("FTUD admin polish", () => {
     expect(nav).toContain('{ id: "payouts", label: "Payout batches"');
     expect(src("src/components/admin/settings/DeclutterFlaggedSalesCard.tsx")).toContain("see Payout batches.");
     expect(src("src/components/admin/settings/DeclutterFlaggedSalesCard.tsx")).not.toContain("see Payouts.");
-    expect(src("src/components/admin/settings/DeclutterProblemsCard.tsx")).toContain("Lift it in Payout batches, Other payout holds");
+    // FTUD-59: the Problems card's check-hold note became CheckHoldPrompt, which lifts the hold itself; its fallback names the page.
+    expect(src("src/components/admin/settings/DeclutterCheckHoldPrompt.tsx")).toContain("Look for them in Payout batches, Other payout holds.");
   });
 
   it("FTUD-304: the claim error doesn't name a vendor the admin never sees", () => {

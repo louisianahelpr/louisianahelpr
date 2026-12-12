@@ -64,6 +64,8 @@ function readRpc(name: string, body: Record<string, unknown>, s: DeclutterPrevie
     // F356 follow-up (20261112004253): the trade cards name no trader in the samples.
     case "declutter_my_trade_buyer_names": return [];
     case "declutter_my_bundle_buyer_names": return [];
+    // FTUD-H3 (20261212030000): the saver-offer floors; no sample listing has a lowest price, so none.
+    case "declutter_saver_offer_floors": return [];
     // The order cards' batch read (20261115185143): no batched rows, so every card asks its per-order read, which the
     // sample answers below and in s.reads exactly as before the batch.
     case "declutter_my_order_cards": return [];
@@ -106,6 +108,8 @@ function tableRows(table: string, s: DeclutterPreviewSample): unknown[] | undefi
     case "declutter_saver_offer_sends": return [];
     // Auto-offer new savers (owner 11-25, 20261126002822): no sample seller has the auto-offer on.
     case "declutter_auto_liker_offers": return [];
+    // FTUD-135 (12-11): the buyer's own last price on a countered offer; the samples carry none, so the card shows no "You offered".
+    case "declutter_offer_events": return [];
     default: return undefined;
   }
 }

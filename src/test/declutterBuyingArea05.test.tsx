@@ -22,7 +22,7 @@
  * #12 the custom offer field has a "$" and an invalid amount is marked (#5 and #11 are guarded in
  * declutterOrderCardDuringRefund.test.tsx and declutterOfferActionsShared.test.ts).
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>} | data-porch-one-address="">{t("ppk.afterPay")}</p>}
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |                   free={itemsTotalCents === 0} forDelivery | forDelivery
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |                   free={itemsTotalCents === 0} forDelivery | forDelivery
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <HideSectionCreateFab />\n          <BrowseEmptyState |           <BrowseEmptyState
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | <span className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title="" | <span className="block truncate text-ds-15 font-semibold" data-free-ask-title=""
  * @mutate src/pages/admin/preview/messagesPreviewSamples.ts |       declutter_my_order_talks: stage === "inbox" ? declutterOrderTalks(ago) : [], |       declutter_my_order_talks: [],

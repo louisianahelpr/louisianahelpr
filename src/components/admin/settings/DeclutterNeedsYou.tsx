@@ -48,7 +48,7 @@ export function DeclutterNeedsYou({ includeTest = false }: { includeTest?: boole
             return (
               <li key={r.key}>
                 <button type="button" onClick={() => go(r.anchor)}
-                  className="rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  className="ctl-tint rounded-full border border-border px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {n} {n === 1 ? r.one : r.many}
                 </button>
               </li>

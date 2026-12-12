@@ -118,10 +118,10 @@ function OrderPreview({ p, ask, busy, confirmLabel, onConfirm, onCancel }: {
   );
 }
 
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+function Field({ htmlFor, label, children }: { htmlFor: string; label: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-ds-12 font-medium">{label}</label>
+      <label htmlFor={htmlFor} className="block text-ds-12 font-medium">{label}</label>
       {children}
     </div>
   );
@@ -340,10 +340,10 @@ function RecordClaim({ initialOrderId = "" }: { initialOrderId?: string }) {
     <section className="space-y-2" data-testid="ship-claim-record">
       <h3 className="text-ds-14 font-semibold">Record a carrier claim</h3>
       <p className="text-ds-12 text-muted-foreground">For a shipped order refunded as lost or broken in the mail, once the carrier pays the claim. Pick one from the list above, or paste its order id.</p>
-      <Field id="dcl-claim-order" label="Order id"><Input id="dcl-claim-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
-      <Field id="dcl-claim-ref" label="Claim number"><Input id="dcl-claim-ref" placeholder="From the carrier" value={claimRef} maxLength={200} onChange={(e) => setClaimRef(e.target.value)} /></Field>
-      <Field id="dcl-claim-amount" label="Amount the claim paid"><Input id="dcl-claim-amount" placeholder="Like 24.50" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setPreview(null); }} /></Field>
-      <Field id="dcl-claim-note" label="What the claim was for"><Textarea id="dcl-claim-note" placeholder="Like: lamp broken in the mail" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
+      <Field htmlFor="dcl-claim-order" label="Order id"><Input id="dcl-claim-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
+      <Field htmlFor="dcl-claim-ref" label="Claim number"><Input id="dcl-claim-ref" placeholder="From the carrier" value={claimRef} maxLength={200} onChange={(e) => setClaimRef(e.target.value)} /></Field>
+      <Field htmlFor="dcl-claim-amount" label="Amount the claim paid"><Input id="dcl-claim-amount" placeholder="Like 24.50" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setPreview(null); }} /></Field>
+      <Field htmlFor="dcl-claim-note" label="What the claim was for"><Textarea id="dcl-claim-note" placeholder="Like: lamp broken in the mail" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
       {preview && cents != null ? (
         <OrderPreview p={preview} busy={saving} ask={`Record a ${formatPrice(cents)} claim on this order? It first pays what the seller owes on it; the rest is sent to them by hand.`}
           confirmLabel={`Record ${formatPrice(cents)}`} onConfirm={() => void record()} onCancel={() => setPreview(null)} />
@@ -400,8 +400,8 @@ function ReturnLabelRequest() {
     <section className="space-y-2" data-testid="return-label-request">
       <h3 className="text-ds-14 font-semibold">Request a return label</h3>
       <p className="text-ds-12 text-muted-foreground">For a delivered order refunded as damaged or not as described. The seller pays for the label; the buyer prints it from their order.</p>
-      <Field id="dcl-return-order" label="Order id for the return"><Input id="dcl-return-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
-      <Field id="dcl-return-note" label="Why the item should come back"><Textarea id="dcl-return-note" placeholder="Like: not as described" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
+      <Field htmlFor="dcl-return-order" label="Order id for the return"><Input id="dcl-return-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
+      <Field htmlFor="dcl-return-note" label="Why the item should come back"><Textarea id="dcl-return-note" placeholder="Like: not as described" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
       {preview ? (
         <OrderPreview p={preview} busy={saving} ask="Ask for a return label on this order? The seller pays for the label, and the buyer is told when it's ready to print."
           confirmLabel="Yes, ask for the label" onConfirm={() => void ask()} onCancel={() => setPreview(null)} />

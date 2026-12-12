@@ -14,12 +14,14 @@ const EMPTY = { ready: false, views: new Map(), checkouts: 0, ended: [], counts:
 
 vi.mock("./BuyingOrders", () => ({ useBuyingTracker: () => trk.value, bucketChips: () => [], EndedLine: () => null }));
 vi.mock("./DeclutterTradeViews", () => ({ CartView: () => null, OffersSection: () => null, PaidOrders: () => null, SectionHeading: () => null }));
+vi.mock("./DeclutterTabParts", async (orig) => ({ ...(await orig<typeof import("@/components/declutter/DeclutterTabParts")>()), PaidOrders: () => null, SectionHeading: () => null }));
+vi.mock("./DeclutterOffersSection", () => ({ OffersSection: () => null }));
 vi.mock("./DeclutterPickupDayCard", () => ({ PickupDayCard: () => null }));
 vi.mock("./DeclutterSkeletons", () => ({ DeclutterTabBones: () => <p>bones</p> }));
 vi.mock("./DeclutterPaySettling", () => ({ usePaySettling: () => ({ settling: false }) }));
 vi.mock("./DeclutterFreeClaim", () => ({ FreePauseLine: () => null, MyFreeAsks: () => null, useMyFreeAsks: () => ({ data: [] }) }));
 vi.mock("./DeclutterWatching", () => ({ WatchingList: () => <p>saved</p> }));
-vi.mock("./DeclutterBundleRequests", () => ({ BundleRequestsSection: () => null }));
+vi.mock("./DeclutterBundleRequests", () => ({ BundleRequestsSection: () => null, useBuyerBundleAskCount: () => 0 }));
 vi.mock("./DeclutterTradeOffers", () => ({ TradeOffersSection: () => null }));
 vi.mock("./useMyTrades", () => ({ useMyTrades: () => ({ isLoading: false, data: [] }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));

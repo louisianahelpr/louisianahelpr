@@ -76,7 +76,7 @@ export function SellPriceInput({ s }: { s: SellFlow }) {
           // FTUD-225: an empty box with a light hint, never a big "$0" that reads as a price.
           placeholder={t("sf.priceHint")}
           style={{ width: `${Math.max(1, form.price.length || t("sf.priceHint").length) + 0.5}ch` }}
-          className="max-w-[7ch] bg-transparent text-left text-ds-40 font-bold tabular-nums outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+          className="max-w-[7ch] bg-transparent text-left text-ds-40 font-bold tabular-nums outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground"
         />
       </div>
       <StepperButton label={t("sf.raise")} disabled={(priceCents ?? 0) >= 100_000} onClick={() => set("price", centsToDollars(Math.min(100_000, (priceCents ?? 0) + 100)))}>+</StepperButton>

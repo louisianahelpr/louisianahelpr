@@ -8,6 +8,7 @@
  * Nothing listed that fits: "List it now" opens the shared sell flow, which answers this post once the new listing
  * is live (quickListHref / answerAfterListing, owner 2026-10-30).
  */
+import { ToggleChip } from "@/components/ui/ToggleChip";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -351,10 +352,9 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       {nearCats.length > 1 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={tr("dsl.wr.catFilter")} data-wanted-near-cats="">
           {[null, ...nearCats].map((c) => (
-            <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} data-wanted-near-cat={c ?? "all"}
-              className={`min-h-11 rounded-full border px-3 text-ds-13 font-semibold ${cat === c ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground"}`}>
+            <ToggleChip key={c ?? "all"} pressed={cat === c} onClick={() => setCat(c)} data-wanted-near-cat={c ?? "all"}>
               {c === null ? tr("dsl.wr.allCats") : tr(`decl.cat.${c}` as MsgKey)}
-            </button>
+            </ToggleChip>
           ))}
         </div>
       )}

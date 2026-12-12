@@ -43,11 +43,13 @@ vi.mock("@/components/declutter/BuyingOrders", async (orig) => ({
   useBuyingTracker: () => db.trk,
 }));
 vi.mock("@/components/declutter/DeclutterTradeViews", () => ({ CartView: () => null, OffersSection: () => null, PaidOrders: () => null, SectionHeading: () => null }));
+vi.mock("@/components/declutter/DeclutterTabParts", async (orig) => ({ ...(await orig<typeof import("@/components/declutter/DeclutterTabParts")>()), PaidOrders: () => null, SectionHeading: () => null }));
+vi.mock("@/components/declutter/DeclutterOffersSection", () => ({ OffersSection: () => null }));
 vi.mock("@/components/declutter/DeclutterPickupDayCard", () => ({ PickupDayCard: () => null }));
 vi.mock("@/components/declutter/DeclutterPaySettling", () => ({ usePaySettling: () => ({ settling: false }) }));
 vi.mock("@/components/declutter/DeclutterFreeClaim", () => ({ FreePauseLine: () => null, MyFreeAsks: () => null, useMyFreeAsks: () => ({ data: [] }) }));
 vi.mock("@/components/declutter/DeclutterWatching", () => ({ WatchingList: () => null }));
-vi.mock("@/components/declutter/DeclutterBundleRequests", () => ({ BundleRequestsSection: () => null }));
+vi.mock("@/components/declutter/DeclutterBundleRequests", () => ({ BundleRequestsSection: () => null, useBuyerBundleAskCount: () => 0 }));
 vi.mock("@/components/declutter/DeclutterTradeOffers", () => ({ TradeOffersSection: () => null }));
 vi.mock("@/components/declutter/useMyTrades", () => ({ useMyTrades: () => ({ isLoading: false, data: [] }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "b1" } }) }));

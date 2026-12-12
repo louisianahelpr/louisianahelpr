@@ -59,6 +59,7 @@ vi.mock("@/lib/declutter/trades", async (orig) => ({
   fetchAcceptsTrades: async () => false,
 }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/hooks/useFeature", () => ({
   useFeature: (k: string) => state.switches[k] ?? false,
@@ -272,7 +273,8 @@ describe("one shared first-step card", () => {
     expect(chooser.match(/<ChoiceCard\b/g)?.length ?? 0).toBeGreaterThan(5);
     // Owner pick 5 (11-08): the only hand-written controls are the "More ways" text links, each in the one tertiary
     // link style (MORE_LINK), never a hand-drawn card.
-    const plain = [...chooser.matchAll(/<(button|Link)\b/g)].map((m) => chooser.slice(m.index, m.index! + 220));
+    // The "not allowed" help link sits inside a sentence (an inline text link, not a way to sell), so it is not one.
+    const plain = [...chooser.matchAll(/<(button|Link)\b/g)].map((m) => chooser.slice(m.index, m.index! + 220)).filter((tag) => !/^<Link to=\{NOT_ALLOWED_HELP_PATH\}/.test(tag));
     expect(plain.length).toBeGreaterThan(2);
     for (const tag of plain) expect(tag).toMatch(/className=\{MORE_LINK\}/);
     expect(entry).toMatch(/const startCard = [^\n]*\n\s*<ChoiceCard\b/);

@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261031182255_declutter_handovers_guard_fails_closed.sql |   IF NEW.porch_ok IS DISTINCT FROM OLD.porch_ok AND OLD.status <> 'draft'\n     AND NOT (OLD.porch_ok IS FALSE AND NEW.porch_ok IS TRUE)\n     AND NOT (OLD.status = 'live' AND COALESCE(current_setting('declutter.editing_listing', true), '') = OLD.id::text) THEN |   IF false THEN
  * @mutate supabase/migrations/20261031182255_declutter_handovers_guard_fails_closed.sql | AND NOT (OLD.status = 'live' AND COALESCE(current_setting('declutter.editing_listing', true), '') = OLD.id::text) THEN\n    RAISE EXCEPTION 'item_not_editable' USING ERRCODE = '22023',\n      HINT = 'Porch | AND NOT (OLD.status = 'live' AND current_setting('declutter.editing_listing', true) = OLD.id::text) THEN\n    RAISE EXCEPTION 'item_not_editable' USING ERRCODE = '22023',\n      HINT = 'Porch
  * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql | IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) | IF false
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | const order: Handover[] = ([...(porchOk ? ["porch" as const] : []), "pickup_home", | const order: Handover[] = (["pickup_home", "porch",
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | const order: Handover[] = ([...(porchOk ? ["porch" as const] : []), "pickup_home", | const order: Handover[] = (["pickup_home", "porch",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

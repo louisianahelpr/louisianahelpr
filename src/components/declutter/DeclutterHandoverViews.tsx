@@ -92,10 +92,9 @@ import { useOrderControlScroll } from "./orderControlScroll";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclBuy";
+import { PAID_GRID } from "./paidGrid";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
 
-/** Deep audit 11-22 #46: the sale cards, one column on a phone and two from lg (each card a reading width, F407). */
-export const PAID_GRID = "grid gap-3 lg:grid-cols-2 lg:items-start";
 /** The F409 reserve: card-height rows for the first cards, half as many rows where they sit two to a row (lg). */
 export const paidRowsReserve = (cards: number) => ({ "--paid-rows": cards, "--paid-rows-lg": Math.ceil(cards / 2) }) as CSSProperties;
 

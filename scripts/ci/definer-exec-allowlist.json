@@ -854,7 +854,20 @@
     "admin_wish_link_request_dismiss(uuid)": "reviewed 2026-11-21 (Q14): gift lists links to create (20261121221514, owner 2026-11-21 \"we see the list, create the links if we don't have it\"; lh-authz-rls + lh-silent-failure review, trailers on the commit). Raises not_authorized unless has_role(auth.uid(),'admin'); marks the request dismissed and writes an admin_audit_log row.",
     "gift_wish_list_claim(text, text)": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Signed out by design: stores the SHA-256 of a 64-hex token for a SNAPSHOT (user_id NULL) only, once per snapshot, only within 60 seconds of it being made; never an account's row. Returns only true/false. Proof: src/test/pglite/giftWishListDelete.pglite.mjs.",
     "gift_wish_list_unshare(text, text)": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Signed out by design: deletes a SNAPSHOT (user_id NULL) only when the presented token's hash matches its claim; never an account's row. Returns only true/false.",
-    "gift_wish_list_delete()": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Raises not_authenticated without auth.uid(); deletes only the caller's own row (user_id = auth.uid()). Returns only true/false."
+    "gift_wish_list_delete()": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Raises not_authenticated without auth.uid(); deletes only the caller's own row (user_id = auth.uid()). Returns only true/false.",
+    "declutter_admin_claimable_orders(boolean)": "client",
+    "declutter_admin_end_manager_grant(uuid, text)": "client",
+    "declutter_admin_member_managers(uuid)": "client",
+    "declutter_admin_order_extras(uuid[])": "client",
+    "declutter_admin_shipping_trouble(boolean)": "client",
+    "declutter_manager_share_sales(uuid[])": "client",
+    "declutter_my_fee_debts()": "client",
+    "declutter_my_watch_gone()": "client",
+    "declutter_reply_to_review(uuid, text)": "client",
+    "declutter_saver_offer_floors(uuid[])": "client",
+    "declutter_shop_sale_preview(integer)": "client",
+    "declutter_stop_my_seller_delivery_to(text)": "client",
+    "referral_my_friends()": "client"
   },
   "unscoped": {
     "sbs_public_featured()": "reviewed 2026-11-20 (Q14): Small Business Saturday Featured local (20261120152039); deliberately reads no caller and answers the same for anon and members. Returns only APPROVED listings (name, town, category, https link, deal, has_logo), never contact_email, never a test address's row.",

@@ -1098,7 +1098,7 @@ describe("the photo-first Declutter item page", () => {
 
   // Audit 11-10 F316: /declutter/item/abc said "No longer available. It sold..." and asked the sold-card RPC with
   // "abc" (a 400 from the database). A malformed id asks the server for nothing and says the link is broken.
-  // @mutate src/components/declutter/DeclutterItemView.tsx |   if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;\n | \n
+  // @mutate src/components/declutter/DeclutterItemView.tsx |   if (!validId) return <DeclutterItemUnavailable notFound more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;\n | \n
   it("F316: a mistyped item link says the link may be broken, titles the tab Item not found, and reads nothing", async () => {
     state.item = null;
     state.sold = { title: "Oak rocking chair", photo_id: null };
@@ -1114,7 +1114,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F061 (lead rule 11-09): a SOLD item shows its cover greyed, its title and "Sold" (declutter_sold_item_card).
-  // @mutate src/components/declutter/DeclutterItemView.tsx |       top={<SoldItemCard itemId={itemId} />} |       top={null}
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       top={<Suspense fallback={null}><SoldItemCard itemId={itemId} /></Suspense>} |       top={null}
   it("F061: a sold item shows its greyed cover, its title and Sold above the notice", async () => {
     state.item = null;
     state.sold = { title: "Oak rocking chair", photo_id: "11111111-2222-4333-8444-555555555555" };
@@ -1128,7 +1128,7 @@ describe("the photo-first Declutter item page", () => {
 
   // FTUD-139 (12-11): an old link to a sold item said only "No longer available" and showed random new items. It says
   // it sold, shows other items from the same category, and offers "See more <category>".
-  // @mutate src/components/declutter/DeclutterItemView.tsx |       more={sold?.category ? <SimilarToGoneRow | more={false ? <SimilarToGoneRow
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       more={<Suspense fallback={null}>{sold?.category ? <SimilarToGoneRow | more={<Suspense fallback={null}>{false ? <SimilarToGoneRow
   // @mutate src/components/declutter/DeclutterItemView.tsx | sold ? wordInLang("ip.gone.soldTitle", "This sold.") | false ? wordInLang("ip.gone.soldTitle", "This sold.")
   it("FTUD-139: a sold item says it sold, shows Similar items from its category and See more <category>", async () => {
     state.item = null;

@@ -7,7 +7,7 @@
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   SELECT (SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')\n       + (SELECT | SELECT (SELECT 0)\n       + (SELECT
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |  WHERE p.user_id = v_uid AND p.free_blocked_until > now(); |  WHERE false;
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF (NEW.status <> 'live' OR NEW.current_price_cents <> 0)\n |   IF (NEW.status <> 'live')\n
- * @mutate src/components/declutter/DeclutterHomeView.tsx | data-free-request-count="">{t("decl.sl.requests", { n: asks })} | data-free-request-count="">View
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | data-free-request-count="">{t("decl.sl.requests", { n: asks })} | data-free-request-count="">View
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <MyFreeAsks />\n | \n
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <FreePauseLine />\n | \n
  * @mutate src/pages/info/legal/TermsSection.tsx | if you don’t set it up in time, the item goes back up and you get no strike. | the usual strike rules apply if you don’t confirm.
@@ -37,7 +37,7 @@ describe("free items are asked for, not grabbed", () => {
 
   it("the 3-at-a-time cap counts asks too, and the 30-day pause refuses with a date", () => {
     const ask = body("declutter_request_free");
-    const rules = ["(SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')", "c.price_cents = 0 AND c.status = 'in_cart'", "o.paid_with = 'free'"];
+    const rules = ["(SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')", "c.price_cents = 0 AND c.swap_id IS NULL AND c.status = 'in_cart'", "o.paid_with = 'free'"];
     expect(rules.length).toBeGreaterThan(2);
     for (const r of rules) expect(ask).toContain(r);
     expect(ask).toContain("p.user_id = v_uid AND p.free_blocked_until > now()");
@@ -54,7 +54,7 @@ describe("free items are asked for, not grabbed", () => {
 
   it("the screens: Requests (n) on a free Selling row, the member's asks and pause in Buying, and the Terms say how it works", () => {
     const src = (f: string) => blankComments(readFileSync(f, "utf8"));
-    const selling = src("src/components/declutter/DeclutterHomeView.tsx");
+    const selling = src("src/components/declutter/DeclutterMyListingsView.tsx"); // the Selling list moved out of DeclutterHomeView (fork D split)
     // Audit 12-1 #54: the count is read once per row (asks) and the pill sits on its own line under the title.
     expect(selling).toContain('const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;');
     expect(selling).toContain("const requestsPill = asks > 0 ?");

@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx | {t("decl.card.wasPrice", { price: buyerPriceLabel(item.price_cents) })} | {t("decl.card.wasPrice", { price: "" })}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |     : lang === "es" ? | : lang === "xx" ?
  * @mutate src/components/sections/AppTopBar.tsx |   return w && w !== add.labelKey ? w : add.label; |   return add.label;
- * @mutate src/components/declutter/DeclutterHomeView.tsx | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{t("decl.hv.sellOne")}</SectionActionPill> | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{t("decl.hv.sellOne")}</SectionActionPill> | <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

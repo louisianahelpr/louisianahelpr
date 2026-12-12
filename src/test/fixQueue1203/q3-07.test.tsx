@@ -37,7 +37,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     photos: { data: [] }, held: [], setHeld: () => {}, uploading: 0, photoTotal: 1, photoCount: 1, failedHeld: 0,
     form: { title: "SEED oak rocking chair", description: "", category: "other", conditionStars: 3, deliverySize: "small", price: "20", floor: "", drops: false, dropPct: 5, free: false, areaLabel: "Lafayette", pickupAddress: "12 Oak St, Lafayette, LA" },
     set: () => {}, setForm: () => {}, priceCents: 2000, floorCents: null, hintAt: null,
-    aiAsk: null, ai: { state: st.ai === "done" ? { status: "done", draft: null } : { status: st.ai }, run: () => {} },
+    aiAsk: null, ai: { state: st.ai === "done" ? { status: "done", draft: null } : { status: st.ai }, run: () => {}, memory: { current: null } },
     savedWays: ["porch"], windows: [], autoFreeWanted: null, keepUpWanted: true, attested: true, setAttested: () => {}, tax: { attested: true, setAttested: () => {}, askBox: true, checking: false, confirm: async () => true },
     sizeKnown: true, sizePicked: false, setSizePicked: () => {},
     categoryKnown: st.categoryKnown, setCategoryKnown: () => {}, conditionKnown: st.conditionKnown, setConditionKnown: () => {},
@@ -157,11 +157,11 @@ describe("Q3-07 sell screen", () => {
     const line = row("price").querySelector("[data-sell-how-paid]");
     expect(line?.textContent).toBe(enSellForm["sf.howPaid"]);
     expect(enSellForm["sf.howPaid"]).toMatch(/^Free to list/);
-    expect(enSellForm["sf.howPaid"]).toMatch(/If your bank isn't set up yet, we ask for it after your first sale\./);
+    expect(enSellForm["sf.howPaid"]).toMatch(/If your bank isn't set up yet, we ask for it after your first sale[.:]/);
     // Returning sellers with a bank see this too, so it never says everyone still has to add one.
     expect(enSellForm["sf.howPaid"]).not.toMatch(/You add your bank/);
     expect(enSellForm["sf.howPaid"]).toMatch(/about a day after the buyer has the item\.$/);
-    expect(esSellForm["sf.howPaid"]).toMatch(/Si todavía no agregó su banco, se lo pedimos después de su primera venta\./);
+    expect(esSellForm["sf.howPaid"]).toMatch(/Si todavía no agregó su banco, se lo pedimos después de su primera venta[.:]/);
     expect(esSellForm["sf.howPaid"]).not.toMatch(/Usted agrega su banco/);
     // F328: no fee named on the sell form.
     expect(enSellForm["sf.howPaid"]).not.toMatch(/fee|%/i);
@@ -203,11 +203,11 @@ describe("Q3-07 selling settings", () => {
   });
 
   it("FTU-1161: the booking rule says what a strike does, and the seller's no-show line names the strike", () => {
-    expect(enDeclBuy["dbk.remind"]).toMatch(/3 strikes pause Declutter for you, and each one goes away after a year\./);
+    expect(enDeclBuy["dbk.remind"]).toMatch(/3 Declutter strikes pause Declutter for you, and each one goes away after a year\./);
     // The money half: the existing rule (dhs.ns.secondPaid), told before the buyer books. No fee is named.
-    expect(enDeclBuy["dbk.remind"]).toMatch(/Miss that too and the sale is cancelled: you get the item price back and a strike\./);
+    expect(enDeclBuy["dbk.remind"]).toMatch(/Miss that too and the sale is cancelled: you get the item price back and a Declutter strike\./);
     expect(enDeclBuy["dbk.remind"]).not.toMatch(/\$|fee/i);
-    expect(esDeclPanels["dbk.remind"]).toMatch(/se cancela la venta: recibe de vuelta el precio del artículo y una falta\./);
+    expect(esDeclPanels["dbk.remind"]).toMatch(/se cancela la venta: recibe de vuelta el precio del artículo y una falta de Declutter\./);
     expect(enDeclBuy["dhs.ns.againstSeller"]).toBe("If the seller missed it, the strike goes to them, not you.");
     expect(esDeclPanels["dbk.remind"]).toMatch(/Con 3 faltas se pausa Declutter/);
   });

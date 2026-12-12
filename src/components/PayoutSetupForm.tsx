@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
+import { PayoutStatusBones } from "./PayoutStatusBones";
 import {
   CheckCircle, AlertCircle, Loader2, Trash2, Building2, CreditCard, ExternalLink, RefreshCw,
 } from "lucide-react";
@@ -286,21 +287,7 @@ export function PayoutSetupForm({ onSettled }: {
   if (statusLoading) {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div
-          className="h-16 rounded-ds-md motion-safe:animate-pulse"
-          style={{
-            background: "var(--surface-premium)",
-            border: "0.5px solid hsl(var(--olivewood) / 0.10)",
-            boxShadow: "var(--elev-inset-gloss)",
-          }}
-        />
-        <div
-          className="h-10 rounded-ds-md motion-safe:animate-pulse"
-          style={{
-            background: "var(--surface-premium)",
-            border: "0.5px solid hsl(var(--olivewood) / 0.08)",
-          }}
-        />
+        <PayoutStatusBones />
         {!methodsLoading && methods.length > 0 && (
           <div className="space-y-2">
             {methods.map((m) => (

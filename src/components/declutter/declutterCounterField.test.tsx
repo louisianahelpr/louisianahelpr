@@ -151,12 +151,12 @@ describe("counter-offer field: a shown label and a $ (deep audit #47)", () => {
 });
 
 // NIGHT-SELL-offers,sale-4: "Answer with a price" took any number and said nothing; the box wasn't focused.
-// @mutate src/components/declutter/DeclutterOffersSection.tsx |   const serverMin = o.my_side === "buyer" ? Math.max(100, Math.ceil(o.current_price_cents / 2)) : 100; |   const serverMin = 100;
+// @mutate src/components/declutter/offerCounterRange.ts |   const serverMin = o.my_side === "buyer" ? Math.max(100, Math.ceil(o.current_price_cents / 2)) : 100; |   const serverMin = 100;
 // Audit 11-10 F355: the seller's counter sits above the buyer's offer, the buyer's below the seller's counter.
-// @mutate src/components/declutter/DeclutterOffersSection.tsx | Math.max(serverMin, o.amount_cents + 1)) : serverMin; | serverMin) : serverMin;
-// @mutate src/components/declutter/DeclutterOffersSection.tsx | Math.min(serverMax, o.amount_cents - 1)) : serverMax; | serverMax) : serverMax;
-// @mutate src/components/declutter/DeclutterOffersSection.tsx |   if (o.my_side === "seller" && cents <= o.amount_cents && cents >= 100) return |   if (o.my_side === "seller" && cents === o.amount_cents) return
-// @mutate src/components/declutter/DeclutterOffersSection.tsx |   if (o.my_side === "buyer" && cents >= o.amount_cents && cents <= o.current_price_cents) return |   if (o.my_side === "buyer" && cents === o.amount_cents) return
+// @mutate src/components/declutter/offerCounterRange.ts | Math.max(serverMin, o.amount_cents + 1)) : serverMin; | serverMin) : serverMin;
+// @mutate src/components/declutter/offerCounterRange.ts | Math.min(serverMax, o.amount_cents - 1)) : serverMax; | serverMax) : serverMax;
+// @mutate src/components/declutter/offerCounterRange.ts |   if (o.my_side === "seller" && cents <= o.amount_cents && cents >= 100) return |   if (o.my_side === "seller" && cents === o.amount_cents) return
+// @mutate src/components/declutter/offerCounterRange.ts |   if (o.my_side === "buyer" && cents >= o.amount_cents && cents <= o.current_price_cents) return |   if (o.my_side === "buyer" && cents === o.amount_cents) return
 // @mutate src/components/declutter/DeclutterOffersSection.tsx | disabled={act.isPending \|\| !counterCents \|\| !!counterBad}> | disabled={act.isPending \|\| !counterCents}>
 // @mutate src/components/declutter/DeclutterOffersSection.tsx |   useEffect(() => { if (countering) counterBox.current?.focus(); }, [countering]); |   useEffect(() => {}, [countering]);
 describe("the counter box says its range and refuses a price outside it (NIGHT-SELL-offers,sale-4)", () => {
@@ -174,7 +174,7 @@ describe("the counter box says its range and refuses a price outside it (NIGHT-S
     // reads in whole dollars (the exact check still refuses $22).
     // @mutate src/components/declutter/DeclutterOffersSection.tsx |     if (!countering && !counter) setCounter(counterExample(o) ?? ""); |     void counter;
     // @mutate src/components/declutter/DeclutterOffersSection.tsx |       {myTurn && !countering && ( |       {myTurn && (
-    // @mutate src/components/declutter/DeclutterOffersSection.tsx |   return minW <= maxW ? { min: formatPrice(minW), max: formatPrice(maxW) } | return true ? { min: formatPrice(min), max: formatPrice(max) }
+    // @mutate src/components/declutter/offerCounterRange.ts |   return minW <= maxW ? { min: formatPrice(minW), max: formatPrice(maxW) } | return true ? { min: formatPrice(min), max: formatPrice(max) }
     expect((input as HTMLInputElement).value).toBe("34");
     expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();

@@ -78,7 +78,7 @@ vi.mock("@/integrations/supabase/client", () => {
     // F356 follow-up: declutter_my_trade_buyer_names (20261112004253).
     rpc: async (fn: string) => { supa.rpcs.push(fn); return { data: supa.names, error: null }; },
     // FTUD-164: the offered item's photo URL (photoPublicUrl).
-    storage: { from: (bucket: string) => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn.test/${bucket}/${p}` } }) }) },
+    storage: { from: (bucket: string) => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://unit-test.invalid/storage/v1/object/public/${bucket}/${p}` } }) }) },
   } };
 });
 
@@ -164,6 +164,11 @@ describe("Declutter trade cards (slice 3)", () => {
     state.rows = [row({})];
     const { unmount } = show("buyer");
     fireEvent.click(await screen.findByRole("button", { name: "Take it back" }));
+    // DEC-110: it asks first.
+    const sheet = (id: string) => document.querySelector<HTMLElement>(`[data-confirm-sheet="${id}"]`)!;
+    await waitFor(() => expect(sheet("withdraw-trade")).not.toBeNull());
+    expect(state.sent).toEqual([]);
+    fireEvent.click(within(sheet("withdraw-trade")).getByRole("button", { name: "Take it back" }));
     await waitFor(() => expect(state.sent).toEqual([["t1", "withdraw"]]));
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
     unmount();

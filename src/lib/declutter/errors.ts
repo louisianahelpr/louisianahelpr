@@ -17,7 +17,8 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { errorToastHook } from "@/lib/toastPolicy";
+import { toast } from "sonner";
+import type { ErrorActionToast } from "@/lib/toastPolicy";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
@@ -523,7 +524,8 @@ const errorActions: Array<(message: unknown) => ErrorToastAction | null> = [];
 
 export function registerErrorToastAction(resolve: (message: unknown) => ErrorToastAction | null): void {
   if (!errorActions.includes(resolve)) errorActions.push(resolve);
-  errorToastHook.add = withErrorAction;
+  // A test that mocks sonner without toast has nothing to hook.
+  if (toast) (toast as ErrorActionToast).addAction = withErrorAction;
 }
 
 /** A failure toast's options with a registered button added; a toast that brings its own action is left as it is. */

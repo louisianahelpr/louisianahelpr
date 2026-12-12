@@ -9,7 +9,7 @@
  * @mutate src/pages/search/SearchPage.tsx | max-w-3xl mx-auto" data-testid="search-page" | max-w-3xl" data-testid="search-page"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -77,7 +77,7 @@ describe("Q5-03", () => {
     mount("/search");
     const recent = await screen.findByRole("region", { name: "Recent searches" });
     fireEvent.click(within(recent).getByRole("button", { name: "Clear" }));
-    await waitFor(() => expect(screen.queryByRole("region", { name: "Recent searches" })).toBeNull());
+    expect(screen.queryByRole("region", { name: "Recent searches" })).toBeNull();
     expect(localStorage.getItem(SEARCH_HISTORY_KEY)).toBeNull();
   });
 

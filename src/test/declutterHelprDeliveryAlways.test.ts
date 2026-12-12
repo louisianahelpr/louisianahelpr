@@ -10,7 +10,7 @@
  * @mutate supabase/migrations/20261212040000_declutter_louisiana_checks_us_ship_only.sql |      AND NOT (p_handover = 'delivery' AND s.all_paid)\n |
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (handover === "delivery" && allPaid) return false; |
  * @mutate src/lib/declutter/handovers.ts |   return (paid && way === "delivery") \|\| ways === null \|\| ways.includes(way); |   return ways === null \|\| ways.includes(way);
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | wayAllowed(ways, "delivery", true) | wayAllowed(ways, "delivery")
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | wayAllowed(ways, "delivery", true) | wayAllowed(ways, "delivery")
  * @mutate src/components/declutter/SellHandoverChoices.tsx | .filter((w) => w !== "delivery"); | ;
  */
 import { readFileSync } from "node:fs";

@@ -65,7 +65,7 @@ describe("the Deliver tab explains itself", () => {
       "You can have 2 deliveries taken and not yet picked up at a time. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.",
     ]);
     // FTUD-115: flat pay, said up front with the unpaid drive to the pickup (outside the fold).
-    // @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | <p className="text-sm text-muted-foreground" data-deliver-pay-flat="">{t("ddv.payFlat")}</p> | 
+    // @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | <p className="text-ds-13 text-muted-foreground" data-deliver-pay-flat="">{t("ddv.payFlat")}</p> | 
     expect(how.contains(container.querySelector("[data-deliver-pay-flat]"))).toBe(false);
     expect(container.querySelector("[data-deliver-pay-flat]")?.textContent).toBe("The pay is the same for a short trip or a long one. Your drive to the pickup isn't paid, so check the miles on each card.");
   });

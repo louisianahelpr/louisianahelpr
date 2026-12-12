@@ -34,10 +34,7 @@ import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
-import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, sortTimeLeftLine, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
-  type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
-} from "@/lib/declutter/bunch";
+import { addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress } from "@/lib/declutter/bunch";
 import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
 import { moveRunningSale, saveFirstSale } from "./bunchSaleSave";
 import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
@@ -49,7 +46,7 @@ import { useWhereFolded } from "./bunchWhereFold";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
-import { BunchByHandChoice, BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
+import { BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
 import { HaulAwayAllOptIn } from "./HaulAwayAllOptIn";
 import { BunchResults } from "./DeclutterBunchResults";
@@ -61,13 +58,11 @@ import { useBunchStartingPlace } from "./useBunchStartingPlace";
 import { BunchBar, type BunchUndo } from "./DeclutterBunchBar";
 import { BunchListStep } from "./DeclutterBunchListStep";
 import { BunchSection } from "./DeclutterBunchSection";
+import { BunchPhotosStep } from "./DeclutterBunchPhotosStep";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useSortingThumbs } from "./useBunchThumbs";
 import { useBunchStager } from "./useBunchStager";
 import { useTaxTick } from "./useTaxTick";
-import { BunchIntake } from "./DeclutterBunchIntake";
-import { ReadingPhotos } from "./SellProgress";
-import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -517,36 +512,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       {/* Polish audit 11-27 #130: "1. Add photos" with no step 2 read as unfinished; a step number shows only once the
           steps after it do (the address step or the items to check). */}
       {!allListed && (
-      <BunchSection id="bunch-photos" title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : t("lp.bv.photosHead", { step: firstStep })}>
-        {/* FTUD-229: the grouping tip is the one thing to do right here, so it reads at body size, not the smallest grey. */}
-        <p className="text-ds-14 text-foreground" data-bunch-tip="">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
-        <HiddenFileInput ref={fileRef} accept="image/*" multiple id="bunch-files" aria-label={t("lp.bv.addPhotos")} disabled={blocked} onChange={(e) => void onPhotos(e.target.files)} />
-        {blocked ? (
-          <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
-        ) : (
-          // FTU-1246: before any photo, Add photos is the page's main action: full width and filled.
-          <Button asChild variant={photos.length > 0 ? "outline" : "default"} size={photos.length > 0 ? "sm" : "default"} className={photos.length > 0 ? "cursor-pointer" : "w-full cursor-pointer"}>
-            <label htmlFor="bunch-files">{photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")}</label>
-          </Button>
-        )}
-        {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <BunchByHandChoice on={byHand} disabled={blocked} onChange={setByHand} />
-        {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} left={sorting.total > sorting.done ? sortTimeLeftLine(sorting.done, sorting.total) : null} />}
-        {sorting && (
-          <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
-            ready={adding?.ready ?? 0} total={adding?.total ?? 0} />
-        )}
-        {/* FTUD-93: the one place a sorting failure is said, with one button for every pile; the pile cards below keep
-            only their photos and buttons while it shows. */}
-        {sortNote && (
-          <div className="space-y-2" data-bunch-note-box="">
-            <p className="text-ds-13 text-foreground" role="alert" data-bunch-note="">{sortNote}</p>
-            {pileCount > 1 && (
-              <Button type="button" size="sm" className="rounded-full" disabled={busy} data-bunch-sort-all="" onClick={() => void onSortAllAgain()}>{t("lp.bv.sortAllAgain")}</Button>
-            )}
-          </div>
-        )}
-      </BunchSection>
+        <BunchPhotosStep firstStep={firstStep} items={items} photos={photos} blocked={blocked} fileRef={fileRef} onPhotos={onPhotos} byHand={byHand} setByHand={setByHand}
+          sorting={sorting} adding={adding} found={found} thumbs={thumbs} sortNote={sortNote} pileCount={pileCount} busy={busy} onSortAllAgain={onSortAllAgain} />
       )}
       {items.length > 0 && (
         <BunchSection id="bunch-check" title={sortedCount > 0 ? t("lp.bv.checkHeadN", { step: firstStep + 1, ready: ready.length, total: sortedCount }) : t("lp.bv.checkHead", { step: firstStep + 1 })}>

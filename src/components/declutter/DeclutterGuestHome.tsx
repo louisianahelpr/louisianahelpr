@@ -58,7 +58,7 @@ export function GuestTitleRowSell() {
   return (
     <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center pl-1 text-ds-15 font-semibold">
       <span className="inline-flex items-center gap-0.5 rounded-full bg-primary py-1 pl-2 pr-3 text-primary-foreground" data-guest-sell-pill="">
-        <Plus aria-hidden className="h-3.5 w-3.5" strokeWidth={2.75} />{t("decl.hv.sell")}
+        <Plus aria-hidden className="h-3.5 w-3.5" />{t("decl.hv.sell")}
       </span>
     </Link>
   );

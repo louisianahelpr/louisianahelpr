@@ -196,7 +196,7 @@ describe("Declutter trades, client (slice 2)", () => {
     expect(src("src/components/declutter/DeclutterListingDefaults.tsx")).toMatch(/change\(\{ acceptsTrades: v === true \}\)/);
     expect(src("src/components/declutter/DeclutterManageListing.tsx")).toMatch(/<DeclutterTradeRules itemId=\{item\.id\}/);
     expect(src("src/components/declutter/DeclutterItemView.tsx")).toMatch(/canAct && user && !free && it\.status === "live" && <Suspense fallback=\{null\}><OfferTradeButton/);
-    expect(src("src/components/declutter/useSellFlowState.ts")).toMatch(/tradesOnIfChosen\(id, tradesWanted\)/);
+    expect(src("src/components/declutter/useSellFlowState.ts")).toMatch(/tradesOnIfChosen\(id, tradesWanted && savedWays\.includes\("porch"\)\)/);
     // A save that leaves the choice out (Sell a bunch) never turns trades off.
     expect(src("src/lib/declutter/sellerDefaults.ts")).toMatch(/d\.acceptsTrades === undefined \? \{\} : \{ accepts_trades: d\.acceptsTrades \}/);
   });

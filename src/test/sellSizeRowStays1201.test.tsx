@@ -92,7 +92,7 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
   });
 
   it("FTUD-87: the open Size row tells the seller about Helpr delivery and why size sets its price", () => {
-    // @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && <p className="text-sm text-muted-foreground" data-size-explainer=""> | {false && <p className="text-sm text-muted-foreground" data-size-explainer="">
+    // @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && <p className="text-ds-13 text-muted-foreground" data-size-explainer=""> | {false && <p className="text-ds-13 text-muted-foreground" data-size-explainer="">
     const { container } = render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>

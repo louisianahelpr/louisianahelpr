@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterMeetup.tsx |     default: return wordInLang("decl.mk.seller", "Seller's spot · public place"); |     default: return wordInLang("decl.mk.other", "Public place · Louisiana Helpr checked");
  * @mutate src/components/declutter/handoverCopy.ts |   meetup: "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.", |   meetup: "Meet at a public place Louisiana Helpr checked, like a police safe exchange spot. No address is shared.",
  * @mutate src/components/declutter/DeclutterMeetup.tsx | {spots.every((s) => s.kind !== "seller") | {true
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchPlaces.places.find((p) => p.chosen)?.windows : spotHours.data; | porchPlaces.places.find((p) => p.chosen)?.windows : null;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | porchPlaces.places.find((p) => p.chosen)?.windows : spotHours.data; | porchPlaces.places.find((p) => p.chosen)?.windows : null;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -77,7 +77,7 @@ describe("SellMeetupSpots", () => {
     wrap(<SellMeetupSpots />);
     fireEvent.click(await screen.findByRole("button", { name: "Remove Walmart parking lot" }));
     fireEvent.click(await screen.findByRole("button", { name: "Keep it" }));
-    await waitFor(() => expect(screen.queryByText("Remove Walmart parking lot?")).toBeNull());
+    expect(screen.queryByText("Remove Walmart parking lot?")).toBeNull();
     expect(screen.getByText("Walmart parking lot")).toBeInTheDocument();
     expect(h.rpc.mock.calls.some((c) => c[0] === "declutter_remove_my_meetup_spot")).toBe(false);
   });
@@ -118,7 +118,7 @@ describe("checkout: a seller's spot", () => {
     expect(container.textContent!.match(/checked/g)?.length).toBe(1);
     expect(HANDOVER_WORDS.meetup).not.toMatch(/public place Louisiana Helpr checked/);
     unmount();
-    const src = readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8");
+    const src = readFileSync("src/components/declutter/DeclutterPayForSeller.tsx", "utf8"); // moved out of DeclutterTradeViews
     expect(src).toContain('porchPlaces.places.find((p) => p.chosen)?.windows : spotHours.data;');
   });
 });

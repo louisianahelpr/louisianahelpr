@@ -222,6 +222,8 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "sql:declutter_alert_held_listing#1": "an admin alert that listings are held for review (Q1-05, 20261203191654): returns before any insert unless the listing is NOT is_seed AND NOT public.is_test_subject(seller_id), and the listings it names pass the same test",
   "sql:declutter_hold_unchecked_listings#1": "an admin alert that a sold listing was never checked: the insert is skipped when the seller is a test account (IF NOT public.is_test_subject(r.seller_id), 20261031152545)",
   "sql:referral_unsettle_for#1": "a notice to the member whose own unredeemed referral credit was removed (Q2838, 20261130030445); its only caller, the declutter_refunds trigger, runs it only for a handed-over order with NOT is_seed (and items_cents > 0, buyer not the seller), so a seed order never reaches the insert",
+  "sql:referral_unsettle_for#2": "FTUD-193 (20261211235100): the seller's version of #1, same function and same only caller (the declutter_refunds trigger, NOT is_seed orders only), so a seed order never reaches it",
+  "sql:referral_unsettle_for#3": "FTUD-193 (20261211235100): the referrer's \"on hold\" notice when a referred friend's order is refunded; same only caller as #1 (the declutter_refunds trigger, NOT is_seed orders only), so a seed order never reaches it",
   "sql:shops_mark_pickup_address_refused#1":"a notice to the shop's own owner that their pickup address was turned down (20261110205854): the owner of the shop being written, no counterpart",
   "ts:supabase/functions/admin-update-email/index.ts#1": "own email updated by an admin",
   "ts:supabase/functions/admin-support-reply/index.ts#1": "an admin's answer to the member's own support ticket",

@@ -32,7 +32,7 @@ export function CheckHoldPrompt({ sellerId, sellerName, onDone }: { sellerId: st
   if (state.isError) {
     return (
       <div className="rounded-xl border border-border p-3 text-ds-13" role="alert" data-check-hold-prompt="">
-        <p>Couldn't check {who}'s payout hold. Look for them in Payouts, Other payout holds.</p>
+        <p>Couldn't check {who}'s payout hold. Look for them in Payout batches, Other payout holds.</p>
         <Button size="sm" variant="outline" className="mt-2" onClick={() => void state.refetch()}>Try again</Button>
       </div>
     );
@@ -71,8 +71,8 @@ export function CheckHoldPrompt({ sellerId, sellerName, onDone }: { sellerId: st
           : `They still have ${others} ${others === 1 ? "sale" : "sales"} waiting on a check, below. You can lift it now or after you decide ${others === 1 ? "it" : "them"}.`}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={busy} onClick={() => void lift()}>{busy ? "Lifting…" : "Lift the hold"}</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={onDone}>Keep it on</Button>
+        <Button size="sm" disabled={busy} onClick={() => void lift()}>{busy ? "Lifting…" : "Lift the hold"}</Button>
       </div>
     </div>
   );

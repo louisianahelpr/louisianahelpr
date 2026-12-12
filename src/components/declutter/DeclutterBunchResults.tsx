@@ -101,7 +101,7 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onListMore}>{t("lp.rs.listMore")}</Button>
         {shareable && (
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-bunch-share=""
-            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: `${getPublicOrigin()}${memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER })}` })}>
+            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: getPublicOrigin() + memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER }) })}>
             {inSale ? t("lp.rs.shareSale") : t("lp.rs.shareListings")}
           </Button>
         )}
@@ -116,8 +116,8 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
 }
 
 /**
- * FTUD-232: the heading leads with the live count ("2 listings are up"), never a bare "What happened". Nothing live yet
- * but some being checked: "Almost there: being checked". Nothing listed at all: "These didn't list".
+ * FTUD-232: the heading leads with the live count (2 listings are up), never a bare what-happened line.
+ * Nothing live yet but some being checked: almost there, being checked. Nothing listed at all: these didn't list.
  */
 export function resultsHeading(live: number, review: number): string {
   if (live > 0) return live === 1 ? t("lp.rs.headUp1") : t("lp.rs.headUp", { n: live });

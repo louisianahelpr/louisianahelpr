@@ -83,8 +83,9 @@ describe("a saved Declutter search keeps Free, porch, drops and condition (BUY-1
     const opened = browseStateFromParams(new URLSearchParams(resultsPath(ROW).split("?")[1]));
     expect(opened.filters).toMatchObject({ category: "furniture", freeOnly: true, porchOnly: true, dropsOnly: true, conditions: [4, 5] });
     expect(resultsPath({ ...ROW, free_only: false, porch_only: false, drops_only: false, conditions: [] })).not.toMatch(/free=|porch=|drops=|cond=/);
-    expect(filterWords(ROW)).toEqual(["Furniture", "free", "porch pickup", "price drops", "4 or 5 stars"]);
-    expect(filterWords({ ...ROW, conditions: [3, 4, 5] })).toContain("3, 4 or 5 stars");
+    // DEC-036 (Q5-03): the row names the conditions in Filters' own words, best first.
+    expect(filterWords(ROW)).toEqual(["Furniture", "free", "porch pickup", "price drops", "Like new or Lightly used"]);
+    expect(filterWords({ ...ROW, conditions: [3, 4, 5] })).toContain("Like new, Lightly used or Used, some wear");
   });
 
   it("Free (or any of them) makes it another search", () => {

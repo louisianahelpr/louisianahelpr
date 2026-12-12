@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import { fetchMyOffers } from "@/lib/declutter/api";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
-import { CartView, OffersSection, PaidOrders, SectionHeading } from "./DeclutterTradeViews";
+import { lazy, Suspense } from "react";
+import { PaidOrders, SectionHeading } from "./DeclutterTabParts";
+import { OffersSection } from "./DeclutterOffersSection";
 import { bucketChips, EndedLine, pickupDayHeld, useBuyingTracker } from "./BuyingOrders";
 import { fetchMyEndedLineStrikes } from "@/lib/declutter/strikes";
 import { PickupDayCard } from "./DeclutterPickupDayCard";
@@ -33,6 +35,10 @@ import { useMyTrades } from "./useMyTrades";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+
+// Q178 (critical-path budget, 12-12): the cart (checkout, delivery, meetup, porch and address search, ~45 KB gz with
+// what it pulls) shows only while a checkout waits to be paid, so it loads then, not with every Buying tab.
+const CartView = lazy(() => import("./DeclutterTradeViews").then((m) => ({ default: m.CartView })));
 
 const BUCKET_KEYS = ORDER_BUCKETS.map((b) => b.key);
 
@@ -119,7 +125,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           {t("decl.mv.noneBoughtHow")}
         </DeclutterEmptyCard>
       )}
-      {showCart && <CartView />}
+      {showCart && <Suspense fallback={<DeclutterTabBones />}><CartView /></Suspense>}
       {/* Audit 11-10 F374: the chip on narrows the offers and trade offers too (buyingBucket), not only the orders. */}
       {offers.has && offers.toAnswer && <OffersSection side="buyer" only={only} />}
       {/* Q2268: the buyer's asks for several items, and what the seller answered. */}

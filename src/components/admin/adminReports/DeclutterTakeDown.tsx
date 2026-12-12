@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { takeDownListing } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 
 export function DeclutterTakeDown({ itemId, reportId, title, onDone, label = "Take It Down" }: {
   itemId: string;
@@ -30,6 +31,8 @@ export function DeclutterTakeDown({ itemId, reportId, title, onDone, label = "Ta
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // Opened from the Declutter item page too (an admin there): Back closes this dialog, not the page (C2).
+  useCloseOnBack(open, () => { if (!busy) setOpen(false); });
   const submit = async () => {
     setBusy(true);
     try {

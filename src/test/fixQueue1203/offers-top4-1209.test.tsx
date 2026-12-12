@@ -50,6 +50,13 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchItemHandovers: async () => [],
   respondOffer: async () => (state.respond ? state.respond() : "accepted"),
   startCardSave: async () => "https://checkout.stripe.test/setup",
+  // FTUD-135: the counter card's "You offered $X" read.
+  fetchMyLastOfferCents: async () => null,
+}));
+// FTUD-15: the saver-floor read answers "not deployed" (null), so the sheet reads the stored lowest (fetchManageState above).
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/sellerTools")>()),
+  fetchSaverFloors: async () => null,
 }));
 vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: async () => undefined }));
 

@@ -242,7 +242,8 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
       expect(v, `DeclutterHome reads useFeatureStatus("${k}")`).not.toBeNull();
       expect(gate![1]).toContain(`${v![1]}.settled`);
     }
-    expect(src).toMatch(/\n {2}if \(!tabsReady\) return <DeclutterHomeSkeleton \/>;/);
+    // DEC-039: the skeleton is the bones of the tab the link opens (tab={view}).
+    expect(src).toMatch(/\n {2}if \(!tabsReady\) return <DeclutterHomeSkeleton tab=\{view\} \/>;/);
     // Browse (its own file since it lays out like Jobs' Browse, owner 2026-10-28): one gate for where-you-are AND
     // the items; no half-painted list. The cards' hearts (the watchlist read, 2026-10-19) join the same gate.
     const browse = read("components/declutter/DeclutterBrowseView.tsx");

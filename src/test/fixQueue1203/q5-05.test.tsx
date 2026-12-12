@@ -15,7 +15,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { ensureOgShellSnapshot } from "../helpers/ogShellSnapshot";
@@ -106,7 +106,7 @@ describe("Q5-05 questions on the item page", () => {
     ];
     render(wrap(<QuestionsToAnswer userId="u1" />));
     expect(await screen.findByText("Is the shade included?")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText("Still have the cushion?")).toBeNull());
+    expect(screen.queryByText("Still have the cushion?")).toBeNull();
     cleanup();
   });
 

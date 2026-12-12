@@ -32,9 +32,18 @@ CREATE INDEX IF NOT EXISTS referral_credit_removals_user_idx ON public.referral_
 ALTER TABLE public.referral_credit_removals ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS referral_credit_removals_read_own ON public.referral_credit_removals;
 CREATE POLICY referral_credit_removals_read_own ON public.referral_credit_removals
-  FOR SELECT TO authenticated USING (user_id = auth.uid());
+  FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
 REVOKE ALL ON public.referral_credit_removals FROM anon;
 GRANT SELECT ON public.referral_credit_removals TO authenticated;
+
+-- Q807: an account whose email is unconfirmed cannot write the new table either.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;
 
 CREATE OR REPLACE FUNCTION public.referral_unsettle_for(p_a uuid, p_b uuid)
 RETURNS void

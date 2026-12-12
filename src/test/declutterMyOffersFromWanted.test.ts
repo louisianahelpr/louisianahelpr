@@ -36,7 +36,7 @@ const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 describe("D4-3: declutter_my_offers says which offers answer a Wanted post", () => {
   it("reads the newest definition (BUY-29's migration)", () => {
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(newestFunction("declutter_my_offers").file).toContain("20261210233000"); // restated with the block/ban rule, then (Q4-53 DEC-085) with close_reason
+    expect(newestFunction("declutter_my_offers").file).toContain("20261211120000"); // restated with the block/ban rule, then (Q4-53 DEC-085) with close_reason, then (Q5-12, 20261211120000) with accepts_offers
   });
 
   it("from_wanted is a yes/no from wanted_id; the id leaves only as open_wanted_id, the poster's own open post", () => {

@@ -20,7 +20,7 @@
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | data-defaults-all-listings="" | data-x=""
  * @mutate src/components/sections/SectionTabs.tsx | if (!selectedHint) return row; | return row;
  * @mutate src/components/sections/SectionTabs.tsx | text-white">{o.count}</span> | text-white" />
- * @mutate src/components/declutter/DeclutterHomeView.tsx | title={searching ? t("decl.sl.yours") : t("decl.sl.yoursN", { n: liveListingCount(all) })} | title={t("decl.sl.yours")}
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | title={searching ? t("decl.sl.yours") : t("decl.sl.yoursN", { n: liveListingCount(all) })} | title={t("decl.sl.yours")}
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";

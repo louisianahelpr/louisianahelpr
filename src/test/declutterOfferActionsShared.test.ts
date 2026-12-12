@@ -43,7 +43,16 @@ function actionsRow(): { cls: string; kids: Btn[] } | null {
   let found: { cls: string; kids: Btn[] } | null = null;
   const visit = (n: ts.Node) => {
     if (ts.isJsxElement(n) && attrsOf(n.openingElement)["data-offer-actions"] !== undefined) {
-      const kids = n.children.filter(ts.isJsxElement).map((k) => ({
+      // DEC-101: Counter sits inside `{cond && (<Button ...>)}` (hidden when the seller turned offers off), so a child
+      // that is `cond && <element>` counts as that element.
+      const unwrap = (c: ts.Node): ts.JsxElement | null => {
+        if (ts.isJsxElement(c)) return c;
+        if (ts.isParenthesizedExpression(c)) return unwrap(c.expression);
+        if (ts.isJsxExpression(c) && c.expression) return unwrap(c.expression);
+        if (ts.isBinaryExpression(c) && c.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return unwrap(c.right);
+        return null;
+      };
+      const kids = n.children.map(unwrap).filter((k): k is ts.JsxElement => k !== null).map((k) => ({
         tag: k.openingElement.tagName.getText(sf),
         attrs: attrsOf(k.openingElement),
         text: k.children.map((c) => c.getText(sf)).join("").trim(),

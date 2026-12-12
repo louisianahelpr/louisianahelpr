@@ -56,10 +56,10 @@ describe("Q5-26", () => {
     expect(m["dsc.bunch"]).toBe("Sell a bunch");
     expect(m["dsc.kept.move"]).toBe("Moving sale");
     expect(m["lp.bv.moveTitle"]).toBe("Moving sale");
-    expect(m["sf.continueBunch"]).toBe("Continue your bunch");
+    expect(m["sf.continueBunch"]).toBe("Continue your items from last time"); // Q5-28 DEC-342: one name per way to sell
     expect(m["decl.hv.ways"]).toBe("Sell a bunch, give away free, or get help selling");
     expect(m["decl.hv.otherWays"]).toBe("Sell a bunch, give away, or a moving sale?");
-    expect(m["dsc.kept.oneLine"]).toBe("The item you started.");
+    expect(m["dsc.kept.oneLine"]).toBe("Your one item."); // Q5-28
     expect(m["sf.ds.listIt"]).toBe("Post it");
     expect(m["lp.b.listN"]).toBe("Post {n} items");
     expect(m["lfs.ap.title"]).toBe("Waiting for your approval");

@@ -40,7 +40,9 @@ const STATUS_KEY: Readonly<Record<FriendStatus, MsgKey>> = {
 };
 
 async function fetchFriends(): Promise<ReferralFriendRow[]> {
-  const res = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: ReferralFriendRow[] | null; error: unknown }>)("referral_my_friends");
+  // Not in the generated types until 20261211235100 is deployed; the call names the RPC literally (missingRpcIsNamed).
+  const client = supabase as unknown as { rpc: (fn: string) => Promise<{ data: ReferralFriendRow[] | null; error: unknown }> };
+  const res = await client.rpc("referral_my_friends");
   if (res.error) {
     // Before 20261211235100 is deployed the list is simply not shown (no error to the member).
     if (isMissingRpcNamed(res.error, "referral_my_friends")) return [];

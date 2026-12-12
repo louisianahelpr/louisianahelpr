@@ -40,6 +40,7 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) =>
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchItemShips: async () => new Set<string>(), // FTUD-3: the Can ship read (none ships here)
   fetchLiveItems: async () => (state.liveWait ? state.liveWait : state.live),
   fetchPhotos: async () => [],
   fetchDropStates: async () => new Map(),

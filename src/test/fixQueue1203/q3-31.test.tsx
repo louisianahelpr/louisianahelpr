@@ -82,9 +82,9 @@ describe("Q3-31", () => {
     wrap(<FirstSalePickup s={s} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
     const box = document.querySelector("[data-first-sale-porch]") as HTMLElement;
     // The address box already says only the buyer who pays sees it, so the porch line does not say it twice.
-    expect(box.textContent).toBe("Porch pickup: put it out at this address during your pickup times. The buyer has already paid.Rather meet in a public place? Choose a safe meeting spot");
+    expect(box.textContent).toBe("Porch pickup: put it out at this address during your pickup times. The buyer has already paid.A buyer can also send a local Helpr to pick it up and deliver it.Rather meet in a public place? Choose a safe meeting spot");
     const link = within(box).getByRole("link", { name: "Choose a safe meeting spot" });
-    expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell");
+    expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell&focus=meetup"); // FTUD-185..191: opens on the meetup spot
     // Normal text, not the muted 13px line it used to hide in.
     expect(box.querySelector("p")!.className).toContain("text-foreground");
     // Porch pickup is said once: the defaults line no longer repeats it, and "Declutter settings" is a link.

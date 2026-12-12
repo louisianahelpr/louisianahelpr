@@ -6,7 +6,7 @@
  * Wired into checkout: DeclutterTradeViews (Helpr delivery) and SellerDeliveryChoice (seller delivery).
  *
  * @mutate src/components/declutter/DropoffAddressField.tsx |     if (line.length >= 5) onPicked(line); |     void line;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |           <DropoffAddressField id={addressId} value={address} |           <input id={addressId} value={address}
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |           <DropoffAddressField id={addressId} value={address} |           <input id={addressId} value={address}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

@@ -197,7 +197,7 @@ describe("Q3-39", () => {
     render(wrap(<MoneyRecordRows showPayouts earned />));
     expect(titles()).toEqual([
       "Payout historyEach bank payout and what it carried", "ReceiptsWhat you paid, amounts owed and tax forms",
-      "Gift cardsSend one, or use one sent to you", "ReferralsYour code and $5 credits",
+      "Gift cardsSend one, or use one sent to you", "ReferralsYour code and $5 cash bonuses",
     ]);
     expect(read("src/components/profile/EarningsTab.tsx")).toContain("<MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} earned />");
     const { esMoneyPages } = await import("@/lib/i18n/esMoneyPages");

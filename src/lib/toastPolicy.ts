@@ -158,10 +158,10 @@ export function failureToastDuration(message: unknown, data?: unknown): number {
 }
 
 /**
- * FTUD-287: errors.ts fills this in (withErrorAction) so a failure toast gets its own button by its words ("sign in
- * again" -> Sign in). Only the hook lives here: this module is on every page's boot path (critical-path budget).
+ * FTUD-287: errors.ts sets toast.addAction (withErrorAction) so a failure toast gets its own button by its words ("sign
+ * in again" -> Sign in). Only the call lives here: this module is on every page's boot path (critical-path budget).
  */
-export const errorToastHook: { add?: (message: unknown, given?: unknown) => unknown } = {};
+export type ErrorActionToast = typeof toast & { addAction?: (message: unknown, given?: unknown) => unknown };
 
 /** The wrappers already applied, so a second applyToastPolicy (hot reload) does not wrap twice. */
 const readableWrapped = new WeakSet<object>();
@@ -191,7 +191,7 @@ export function applyToastPolicy() {
   // FTU-1613: failures stay long enough to read (failureToastDuration). Only a payload with no duration of its own.
   const readableLong = <T extends typeof toast.error>(real: T): T =>
     ((message: unknown, given?: unknown) => {
-      const data = errorToastHook.add ? errorToastHook.add(message, given) : given;
+      const data = (toast as ErrorActionToast).addAction?.(message, given) ?? given;
       const opts = typeof data === "object" && data !== null ? (data as { duration?: unknown }) : {};
       const withTime = opts.duration === undefined ? { ...opts, duration: failureToastDuration(message, data) } : data;
       return (real as (m: unknown, d?: unknown) => string | number)(message, withTime);

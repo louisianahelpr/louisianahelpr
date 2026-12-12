@@ -7,6 +7,9 @@
  * src/pages/admin/preview/declutterPreviewReads.test.ts.
  */
 export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
+  // FTUD batch 12-11: the admin shipping and manager reads, share sales, watch-gone, the sale preview and saver floors.
+  "declutter_admin_claimable_orders", "declutter_admin_member_managers", "declutter_admin_order_extras", "declutter_admin_shipping_trouble",
+  "declutter_manager_share_sales", "declutter_my_watch_gone", "declutter_shop_sale_preview",
   "declutter_admin_flagged_sales", "declutter_admin_open_problems", "declutter_admin_orders", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
   "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
@@ -29,7 +32,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_my_seller_delivery", "declutter_my_trade_buyer_names", "declutter_my_unconfirmed_spots", "declutter_my_bundle_buyer_names", "declutter_my_ship_label", "declutter_my_ship_tracking", "declutter_my_wanted",
   "declutter_no_helpr_choice", "declutter_order_other_first_name", "declutter_order_pickup_windows", "declutter_order_place", "declutter_order_problem",
   "declutter_order_talk_helper", "declutter_order_talk_view", "declutter_porch_days", "declutter_price_hint", "declutter_refund_request_view",
-  "declutter_seller_can_ship", "declutter_ship_options_state", "declutter_seller_delivery_booking", "declutter_seller_delivery_offer",
+  "declutter_seller_can_ship", "declutter_saver_offer_floors", "declutter_ship_options_state", "declutter_seller_delivery_booking", "declutter_seller_delivery_offer",
   "declutter_seller_item_private", "declutter_seller_moving_sale", "declutter_seller_on_time_handovers", "declutter_seller_pickup_count", "declutter_seller_porch_places", "declutter_seller_away_until", "declutter_selling_home",
   "declutter_seller_sold_count", "declutter_seller_sold_items", "declutter_setup_helpr", "declutter_sold_item_card", "declutter_visible_reviews", "declutter_wanted_browse", "declutter_wanted_for_answer",
   "get_public_profile_stats", "get_safe_profiles", "get_user_last_active", "helpr_my_delivery_strikes", "helpr_my_route", "helpr_my_tasks", "helpr_route_suggestions",

@@ -59,11 +59,20 @@ export interface MemberManagerGrant {
 type AdminRpc = "declutter_admin_order_extras" | "declutter_admin_shipping_trouble" | "declutter_admin_claimable_orders"
   | "declutter_admin_member_managers" | "declutter_admin_end_manager_grant";
 
+/** Each not-deployed check names its RPC literally (missingRpcIsNamed). */
+const NOT_DEPLOYED: Record<AdminRpc, (e: unknown) => boolean> = {
+  declutter_admin_order_extras: (e) => isMissingRpcNamed(e, "declutter_admin_order_extras"),
+  declutter_admin_shipping_trouble: (e) => isMissingRpcNamed(e, "declutter_admin_shipping_trouble"),
+  declutter_admin_claimable_orders: (e) => isMissingRpcNamed(e, "declutter_admin_claimable_orders"),
+  declutter_admin_member_managers: (e) => isMissingRpcNamed(e, "declutter_admin_member_managers"),
+  declutter_admin_end_manager_grant: (e) => isMissingRpcNamed(e, "declutter_admin_end_manager_grant"),
+};
+
 type AdminCopy = NonNullable<Awaited<ReturnType<typeof loadAdminRpcErrorCopy>>>;
 /** Each caller names its RPC literally in `words` too, so rpcErrorCopyCoverage sees every call site read its copy. */
 async function read<T>(name: AdminRpc, res: { data: unknown; error: { message: string } | null },
   words: (admin: AdminCopy, e: unknown) => string | null): Promise<T[] | null> {
-  if (res.error && isMissingRpcNamed(res.error, name)) return null;
+  if (res.error && NOT_DEPLOYED[name](res.error)) return null;
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return (rpcData(res, (e) => (admin ? words(admin, e) : null)) ?? []) as T[];
 }

@@ -159,7 +159,7 @@ export const enScreens = {
   "signup.referralAsk": "Have a referral code?",
   "signup.referral": "Referral code",
   "signup.referralExample": "e.g. FUHNW3",
-  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase. The $5 goes to your bank once you've sold something or been hired.",
+  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase. The $5 goes to your bank once you’ve sold something or been hired.",
 
   // Sign up (the page: step titles, checks, messages)
   "signup.firstNameToast": "Add your first name.",

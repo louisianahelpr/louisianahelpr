@@ -49,7 +49,7 @@ export default function Fees() {
   );
   return (
     <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
-      <div className="space-y-6">{declutterFirst ? [declutter, jobs] : [jobs, declutter]}</div>
+      <div className="space-y-section">{declutterFirst ? [declutter, jobs] : [jobs, declutter]}</div>
     </PublicHeaderPage>
   );
 }

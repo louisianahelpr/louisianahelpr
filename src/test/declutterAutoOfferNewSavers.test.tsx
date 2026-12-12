@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
  * Audit 12-1 #36: both sheets' "They see" line is the buyer's fee-included price for the offer and the listing.
  * @mutate src/components/declutter/SaverOffer.tsx | t("dt5.so.theySee", { price: buyerPriceLabel(offer), was: buyerPriceLabel(priceCents) }) | t("dt5.so.theySee", { price: formatPrice(offer), was: formatPrice(priceCents) })
- * @mutate src/components/declutter/DeclutterHomeView.tsx |           autoOffer={managing.status === "live" && managing.current_price_cents >= 200 |           autoOffer={false && managing.current_price_cents >= 200
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |           autoOffer={managing.status === "live" && managing.current_price_cents >= 200 |           autoOffer={false && managing.current_price_cents >= 200
  * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |      OR public.declutter_seller_out(v_item.seller_id)\n |
  * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |   EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'declutter_auto_offer_new_saver: | EXCEPTION WHEN division_by_zero THEN\n    RAISE WARNING 'declutter_auto_offer_new_saver:
  */

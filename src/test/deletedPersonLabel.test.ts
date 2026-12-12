@@ -42,6 +42,8 @@ describe("one label for a deleted person", () => {
     const files = walk(SRC);
     expect(files.length, "walked too few src files").toBeGreaterThan(500);
     const bad = /["'`](Former Helpr|Former member|Deleted user|Deleted account|Account deleted)["'`]/;
+    // FTUD-366: the English dictionary's acct.goneName must spell it (dictionaries import nothing but the registry,
+    // designAuditR2); ftudL12AccountReferral.test.tsx pins it equal to FORMER_MEMBER_LABEL. That one line only.
     const hits = files
       .filter((f) => !f.endsWith(join("lib", "deletedPerson.ts")))
       .flatMap((f) =>
@@ -49,6 +51,7 @@ describe("one label for a deleted person", () => {
           .split("\n")
           .map((l, i) => ({ l, i }))
           .filter(({ l }) => !/^\s*(\/\/|\*)/.test(l) && bad.test(l))
+          .filter(({ l }) => !(f.endsWith(join("lib", "i18n", "enAccount.ts")) && /^\s*"acct\.goneName":/.test(l)))
           .map(({ i }) => `${relative(SRC, f)}:${i + 1}`),
       );
     expect(hits).toEqual([]);

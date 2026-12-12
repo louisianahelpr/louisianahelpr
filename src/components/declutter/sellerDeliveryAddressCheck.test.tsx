@@ -17,7 +17,7 @@
  * again. Both boxes now carry what the buyer typed in this checkout (it still has to be checked / priced).
  * @mutate src/components/declutter/SellerDeliveryChoice.tsx |   const [address, setAddress] = useState(checked ?? typed); |   const [address, setAddress] = useState(checked ?? "");
  * @mutate src/components/declutter/SellerDeliveryChoice.tsx | onTyped={(typed) => { setAddress(typed); onTyped?.(typed); | onTyped={(typed) => { setAddress(typed);
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |           typed={address} onTyped={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); }} |
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |           typed={address} onTyped={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); }} |
  */
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";

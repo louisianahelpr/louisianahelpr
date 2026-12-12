@@ -22,6 +22,8 @@ const state = { live: [] as unknown[], desktop: false };
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
+  // FTUD-3: Browse's "Can ship" read (declutter_items.ship_preset).
+  fetchItemShips: async () => new Set<string>(),
   fetchLiveItems: async () => state.live,
   fetchPhotos: async () => [],
   fetchDropStates: async () => new Map(),

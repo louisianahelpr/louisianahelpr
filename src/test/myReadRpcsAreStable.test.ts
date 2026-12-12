@@ -32,6 +32,7 @@ const MY_WRITERS = [
   "declutter_remove_my_meetup_spot",
   "declutter_save_my_meetup_spot",
   "declutter_stop_my_seller_delivery",
+  "declutter_stop_my_seller_delivery_to",
   "record_my_signup_source",
   "rpc_ensure_my_handle",
   "rpc_set_my_handle",

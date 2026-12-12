@@ -161,7 +161,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then 20261109224952 (Part 3 F193): restated from LIVE, wording only; porch rule unchanged.
     // Then 20261117041858: every candidate query leaves seed orders out; porch rule unchanged.
     // Then 20261203191532 (fix queue 12-03 Q1-06, DEC-158): step (b) closes as nobody's fault when no time was open; porch rule unchanged.
-    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261203191532_declutter_no_open_times_no_strike.sql");
+    // Then 20261211210100 (Q5-16, DEC-587): restated verbatim, only the admin alert's link; porch rule unchanged.
+    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql");
     // porch: both the query and the re-check under the lock
     expect(sw.split("(o2.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);
     expect(sw.split("(o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);

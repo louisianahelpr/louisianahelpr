@@ -68,8 +68,11 @@ describe("Declutter manager mode: the manager payout kind", () => {
     ];
     expect(train.length).toBeGreaterThan(3);
     for (const [b, hunk] of train) expect(b).toContain(hunk);
-    // Q4-31 (20261203231748) restated settle alone after the list's file; it may never be OLDER than the list's.
-    expect(DEFS.get("admin_payout_settle_by_hand")!.file >= DEFS.get("admin_payouts_held_for_review")!.file).toBe(true);
+    // Q4-31 (20261203231748) restated settle alone after the list's file. Q5-24 (DEC-301, 20261211220200) then
+    // restated the LIST alone, adding only order_id + items to Declutter rows (no kind changes), so the list may be the
+    // newer one now. Neither may be older than the file that put the trains' hunks in both (20261203162815); the hunks
+    // above and the two-way kind match below hold whichever of the two is newer.
+    for (const fn of ["admin_payout_settle_by_hand", "admin_payouts_held_for_review"]) expect(DEFS.get(fn)!.file >= "20261203162815", fn).toBe(true);
     // Q4-31 review: restated apart, the two kind lists still have to match. Every kind the list returns is a kind
     // settle takes (its p_kind branches plus v_payout IN (...)), and the other way round; and v_payout names exactly
     // the kinds the list reads from a *_payouts table.

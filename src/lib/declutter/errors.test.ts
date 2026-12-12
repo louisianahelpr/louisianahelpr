@@ -20,7 +20,7 @@ import {
   declutterErrorMessage,
 } from "./errors";
 
-const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+const GENERIC = "That didn't work on our end. Try again in a minute.";
 
 describe("the copy tables", () => {
   const all = { ...DECLUTTER_ERROR_COPY, ...DECLUTTER_CLIENT_ERROR_COPY };
@@ -139,7 +139,7 @@ describe("declutterErrorMessage fallbacks and priority", () => {
 
   it("any other check_violation hides the developer text and says what to check", () => {
     const out = declutterErrorMessage({ message: 'new row violates check constraint "declutter_items_title_check"', code: "23514" });
-    expect(out).toBe("Check the details: the title needs 3 to 80 characters and each field must be filled in.");
+    expect(out).toBe("Check the title. It needs 3 to 80 characters.");
     expect(out).not.toContain("declutter_items_title_check");
   });
 

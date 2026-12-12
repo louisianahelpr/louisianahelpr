@@ -104,7 +104,8 @@ describe("Q5-09 Manage listing and the seller panel", () => {
   it("FTU-0877: Mark sold is a destructive action and says it can't be undone", async () => {
     sheet(base);
     fireEvent.click(await screen.findByText("Mark sold elsewhere"));
-    expect(await screen.findByText(/This can't be undone\./)).toBeTruthy();
+    // FTUD-121/122 (64985c8177) reworded it: "it can't be put back on sale" is the can't-be-undone line now.
+    expect(await screen.findByText(/it can't be put back on sale\./)).toBeTruthy();
     const go = screen.getByRole("button", { name: t("lp.m.markSold") });
     expect(go.className).toMatch(/destructive/);
   });

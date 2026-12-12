@@ -10,8 +10,8 @@
  * @mutate src/lib/declutter/priceNudge.ts |   return Number.isFinite(live) && now - live >= PRICE_NUDGE_DAYS * 86_400_000; |   return Number.isFinite(live);
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |   return items.filter((item) => (!serverIds \|\| serverIds.includes(item.id)) && priceNudgeDue(item, dropOutlook(item, dropStates.get(item.id)).planned)); |   return items.filter((item) => (!serverIds \|\| serverIds.includes(item.id)) && priceNudgeDue(item, false));
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents)); |   const [price, setPrice] = useState(centsToDollars(item.current_price_cents));
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />} |
- * @mutate src/components/declutter/DeclutterHomeView.tsx |   usePriceNudgeLink(mine.data, openNudge);\n |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />} |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |   usePriceNudgeLink(mine.data, openNudge);\n |
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

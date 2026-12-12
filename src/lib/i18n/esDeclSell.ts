@@ -905,7 +905,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.don.costMany": "Donar es gratis. Usted le paga al Helpr ${n} por recogerlos y dejarlos, como cualquier trabajo. El dinero se guarda hasta que se apruebe el trabajo. Al reservarlo, salen de la venta.",
   "dsl.haul.capMoreOne": "Un retiro lleva hasta 10 artículos, así que este lleva 10. El que queda aparece aquí cuando este esté reservado, para que reserve otro.",
   "dsl.haul.capMore": "Un retiro lleva hasta 10 artículos, así que este lleva 10. Los otros {n} aparecen aquí cuando este esté reservado, para que reserve otro.",
-  "dsl.don.noneNear": "Todavía no hay organizaciones benéficas asociadas cerca de usted, así que por ahora no hay recibo de donación.",
+  "dsl.don.noneNear": "Todavía no hay organizaciones benéficas asociadas cerca de usted, así que por ahora no hay comprobante de donación.",
   "dsl.don.choose": "Elija a dónde va",
   "dsl.don.helpr": "Lo elige el Helpr",
   "dsl.don.helprSub": "Un centro de donación, o el basurero si no lo aceptan. Sin comprobante.",

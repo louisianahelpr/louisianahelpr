@@ -71,7 +71,7 @@ describe("Sell a bunch: where buyers pick up starts from the last listing", () =
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><AfterSavedPickup><BunchFlow /></AfterSavedPickup></MemoryRouter></QueryClientProvider>);
     // Polish audit 11-27 #130: the photo step is the only step shown, so it has no lone "1." (steps number once more show).
-    // @mutate src/components/declutter/DeclutterBunchView.tsx | title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : | title={
+    // @mutate src/components/declutter/DeclutterBunchPhotosStep.tsx | title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : | title={
     await screen.findByRole("heading", { name: "Add photos" });
     expect(screen.queryByRole("heading", { name: /^1\. / })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();

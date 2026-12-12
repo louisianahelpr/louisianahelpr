@@ -25,7 +25,9 @@ const RECAP = /className="[^"]*\bmax-w-(?:xl|[2-7]xl)\b[^"]*\bmx-auto\b[^"]*"|cl
 // The three admin stage previews' controls (11-02): a fixed panel floating over the real page, not its column.
 const EXEMPT = new Set([
   "posts/BulkDismissBar.tsx:39",
-  "admin/preview/DeclutterPreviewPage.tsx:142",
+  "admin/preview/DeclutterPreviewPage.tsx:136",
+  // Q5-03 (V-091, 12-11): /search keeps its 768px reading column (audit 11-21 P15) and centres it on purpose.
+  "search/SearchPage.tsx:422",
   "admin/preview/JobPreviewPage.tsx:174",
   "admin/preview/MessagesPreviewPage.tsx:163",
 ]);

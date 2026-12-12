@@ -7,7 +7,7 @@
  * pay page also saves the card for later offers. Only an offer asks for a card,
  * because it is charged later. Moved out of DeclutterTradeViews.tsx unchanged (component size limit).
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -27,7 +27,6 @@ import { oneItemTotalDollars } from "./BuyerPrice";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { afterCardFromState, cardCancelledFromState, offerAmountFromState, rememberAfterCard, type AfterCardAction } from "@/lib/declutter/afterCard";
 import { DeclutterNotice } from "./declutterUi";
-import { OfferSentWhatNext } from "./OfferSentWhatNext";
 import { readOfferOutcome, type OfferOutcome } from "@/lib/declutter/offerOutcome";
 import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { HoldChecking, myHoldOn, myOpenOfferOn, ReservedForYou, YourOfferBox } from "./DeclutterYourOffer";
@@ -39,6 +38,10 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enOffer";
 import "@/lib/i18n/enDeclutter";
+
+// Q178 (critical-path budget, 12-12): the "What next" sheet after an offer (and the dialog code under it, ~16 KB gz)
+// loads once an offer is sent, not with every cold item page.
+const OfferSentWhatNext = lazy(() => import("./OfferSentWhatNext").then((m) => ({ default: m.OfferSentWhatNext })));
 
 /**
  * Row 36, as the step INSIDE an offer (owner, 2026-10-19; owner 11-07: offers
@@ -237,6 +240,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           : null;
   // Board 79: the offer just sent, for the "What next" sheet (replaces the toast).
   const [sentCents, setSentCents] = useState<number | null>(null);
+  // Mounted from the first sent offer on, so the sheet still animates closed and hands focus back.
+  const [sheetLoaded, setSheetLoaded] = useState(false);
+  if (sentCents !== null && !sheetLoaded) setSheetLoaded(true);
   // DEC-082: what really happened to it (the seller's automatic answers can accept or counter at once).
   const [sentOutcome, setSentOutcome] = useState<OfferOutcome>({ kind: "sent" });
   const toCheckout = checkoutLinkFor(item.seller_id);
@@ -547,11 +553,15 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       {checkingCard && (
         <p role="status" className="text-ds-13 text-muted-foreground">{slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")}</p>
       )}
-      <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
-        onClose={() => setSentCents(null)}
-        onBrowse={() => { setSentCents(null); navigate("/declutter"); }}
-        onCheckout={() => { setSentCents(null); navigate(toCheckout); }}
-        onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }} />
+      {sheetLoaded && (
+        <Suspense fallback={null}>
+          <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
+            onClose={() => setSentCents(null)}
+            onBrowse={() => { setSentCents(null); navigate("/declutter"); }}
+            onCheckout={() => { setSentCents(null); navigate(toCheckout); }}
+            onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }} />
+        </Suspense>
+      )}
     </section>
   );
 }

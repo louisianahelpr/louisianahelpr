@@ -5,7 +5,7 @@
  * (234, 235, 236, 237, 313, 314 are pinned where their screens are already tested: declutterHandoverViews,
  * declutterCheckoutSummary / declutterTradeViews, feesAndSafetyPages, declutterGuestOrderLink.)
  *
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |             : chosen === "porch" ? t("dbuy.co.paidPorch") |             : false ? t("dbuy.co.paidPorch")
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |             : chosen === "porch" ? t("dbuy.co.paidPorch") |             : false ? t("dbuy.co.paidPorch")
  * @mutate src/components/declutter/DeclutterPaySettling.tsx |     settling: !settled && !(gaveUp && sellerId === null), |     settling: !settled && !(slow && sellerId === null),
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   if (readFailed && gifts.length === 0) { |   if (false) {
  */

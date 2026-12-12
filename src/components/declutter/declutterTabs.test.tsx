@@ -14,7 +14,7 @@
  * which tab each order lands on.
  *
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |   const only = asked && trk.counts[asked] > 0 ? asked : null; |   const only = asked;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |             <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}> |             <SectionActionPill className="mt-3 hidden" aria-hidden onClick={() => navigate(sectionByKey("declutter").add.path)}>
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |             <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}> |             <SectionActionPill className="mt-3 hidden" aria-hidden onClick={() => navigate(sectionByKey("declutter").add.path)}>
  * @mutate src/components/declutter/DeclutterHomeView.tsx | {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></> | {view === "buying" ? <WantedView />
  * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("offers") && <OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive \|\| only === null} />} |       {show("offers") && null}
  * @mutate src/components/declutter/DeclutterMineViews.tsx |   const show = (g: SellingGroup) => only === null \|\| only === g; |   const show = (_g: SellingGroup) => true;
@@ -35,7 +35,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return sellerWaiting > 0 && buyerWaiting === 0 ? "selling" : "buying"; |   return "buying";
  * @mutate src/lib/declutter/tabs.ts |     selling: sellerOffers + salesOpen, |     selling: sellerOffers,
  * @mutate src/components/declutter/DeclutterHomeView.tsx |     if (!fromView \|\| !tabsReady) return; |     return;
- * @mutate src/components/declutter/DeclutterHomeView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -319,7 +319,7 @@ const BEFORE_ACTIONS = {
     { role: "button", name: /^Delete\b/ },
     // Board 158: a live listing's "Take down" lives in its Manage sheet (Delete listing / Mark sold elsewhere).
     // D4-12: the row's button names its item.
-    // @mutate src/components/declutter/DeclutterHomeView.tsx | aria-label={t("decl.sl.manageAria", { title: item.title })} | aria-label="Manage"
+    // @mutate src/components/declutter/DeclutterMyListingsView.tsx | aria-label={t("decl.sl.manageAria", { title: item.title })} | aria-label="Manage"
     { role: "button", name: /^Manage .+/ },
     // Moving out sale (with Sell a bunch and Sell it for me) is a choice in the sell chooser now, reached from this one
     // row (owner 2026-10-30; src/components/declutter/declutterSellChooser.test.tsx).
@@ -680,7 +680,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // was an open free ask read "Nothing bought yet. When a seller accepts your offer..." above "Free items you asked
   // for", and a live free listing nobody had asked for showed a "Requests (0)" button.
   // @mutate src/components/declutter/DeclutterBuyingViews.tsx | && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading | && !settling.settling && !buyerTrades.isLoading
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | const requestsPill = asks > 0 ? ( | const requestsPill = item.current_price_cents === 0 ? (
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | const requestsPill = asks > 0 ? ( | const requestsPill = item.current_price_cents === 0 ? (
   it("Q2693 Q2694: an open free ask is not 'Nothing bought yet', and a free listing shows Requests only once someone asked", async () => {
     state.freeAsks = [{ id: "fr1", item_id: "i9", status: "open", created_at: "2026-11-01", declutter_items: { title: "Free lamp" } }];
     const buying = at("/declutter?tab=buying");

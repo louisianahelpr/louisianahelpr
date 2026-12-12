@@ -95,7 +95,7 @@ describe("FTUD moderation", () => {
   });
 
   it("FTUD-327: a taken-down listing doesn't claim there was a report", () => {
-    expect(enDeclutter["decl.help.removed"]).toBe("Taken down by Louisiana Helpr. The reason is below.");
+    expect(enDeclutter["decl.help.removed"]).toBe("Taken down by Louisiana Helpr. The reason is below. A removed listing can't come back."); // FTUD H7 (50b03c340b) added the last sentence
     expect(enDeclutter["dsl.hist.removed"]).toBe("Taken down by Louisiana Helpr. Open it to see why.");
     expect(esDeclutter["decl.help.removed"]).not.toMatch(/reporte/);
     expect(esDeclutter["dsl.hist.removed"]).not.toMatch(/reporte/);

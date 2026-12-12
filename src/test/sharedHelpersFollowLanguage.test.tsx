@@ -26,6 +26,12 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: 
 vi.mock("@/components/profile/DeleteAccountReauth", () => ({
   useDeleteReauth: () => ({ fields: null, ready: true, confirm: async () => true }),
 }));
+// The dialog counts the member's live listings for its Away mode hint (DeleteAccountDialog): none here.
+vi.mock("@/integrations/supabase/client", async (orig) => {
+  const real = (await orig<typeof import("@/integrations/supabase/client")>()).supabase;
+  const count = { select: () => count, eq: () => count, then: (ok: (v: unknown) => unknown) => Promise.resolve({ count: 0, error: null }).then(ok) };
+  return { supabase: new Proxy(real, { get: (t, k) => (k === "from" ? () => count : Reflect.get(t, k)) }) };
+});
 
 import { setLang, ensureLangLoaded, __resetLangForTests, t } from "@/lib/i18n/language";
 import { en } from "@/lib/i18n/en";

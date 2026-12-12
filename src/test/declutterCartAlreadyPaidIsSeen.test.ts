@@ -5,7 +5,7 @@
  * the bare toast() callable (or error/warning).
  *
  * Read from source, comments blanked: the exact call site in DeclutterTradeViews.tsx.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |               toast(t("dbuy.co.alreadyPaid")); |               toast.success(t("dbuy.co.alreadyPaid"));
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |               toast(t("dbuy.co.alreadyPaid")); |               toast.success(t("dbuy.co.alreadyPaid"));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

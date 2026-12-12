@@ -26,6 +26,7 @@ const TITLES: Record<string, number> = {
   "src/components/declutter/DeclutterSellSteps.tsx": 1,
   // One-time setup (Builder 33, 2026-10-30): its one step title (When buyers can come); F124 (11-09) dropped the other two.
   "src/components/declutter/SellerSetup.tsx": 1,
+  "src/components/declutter/FirstSalePickup.tsx": 1, // DEC-336 (12-11): the first sale's pickup head matches the sell form's tax head (text-ds-15)
   "src/components/declutter/SellSummaryCard.tsx": 1, // DEC-320: one "Your listing" heading, shared by the open and folded card
   "src/components/declutter/SellingNowRow.tsx": 1,
   // The profile eyebrow beside Selling now (#61, 2026-10-28): same style as SellingNowRow.

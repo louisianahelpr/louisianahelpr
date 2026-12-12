@@ -69,7 +69,7 @@ import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
-import type { MsgKey } from "@/lib/i18n/en";
+import { handoverWays } from "./manageListingWays";
 import { focusSheetItself } from "./focusSheetItself";
 import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
 import { DropPctChips, PauseConfirm, PutBackOnSale, ShopSaleNote, useDropChoice, useOnSaleSince } from "./ManageListingParts";
@@ -392,16 +392,6 @@ export function ManageListingSheet({
       </ConfirmSheet>
     </Sheet>
   );
-}
-
-const WAY_ORDER = ["porch", "meetup", "seller_delivery", "delivery"] as const;
-
-/** FTU-1212: the ways the seller ticked, in checkout's order and words ("Porch pickup", "Meet at a safe spot"). */
-function handoverWays(item: DeclutterItem, read?: readonly string[] | null): string[] {
-  const have = item.handovers ?? read;
-  const ways = WAY_ORDER.filter((w) => have?.includes(w));
-  if (ways.length) return ways.map((w) => t(`ho.title.${w}` as MsgKey));
-  return item.porch_ok !== false ? [t("ho.title.porch")] : [];
 }
 
 function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: string | null }) {

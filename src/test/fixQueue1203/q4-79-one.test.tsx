@@ -160,7 +160,7 @@ describe("Q4-79 DEC-305: the one-item screen sends each photo once", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     // Both copies are up and kept with the work, under the one id they went up with.
     await waitFor(() => expect(Object.keys(savedMeta()?.staged ?? {})).toHaveLength(2));
     expect(h.staged).toHaveLength(2);

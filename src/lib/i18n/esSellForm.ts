@@ -13,7 +13,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.startFree": "Empezar un anuncio gratis",
   "sf.continueDraft": "Seguir con mi borrador",
   "sf.showItOff": "Muéstrelo",
-  "sf.photosSubOne": "Agregue de 1 a 3 fotos (hasta {max}). Escribimos el anuncio a partir de ellas.",
+  "sf.photosSubOne": "Agregue al menos 1 foto, hasta {max}. Escribimos el anuncio a partir de ellas.",
   "sf.photosSub": "Agregue al menos {n} fotos, hasta {max}. Escribimos el anuncio a partir de ellas.",
   "sf.addPhotoOne": "Agregue al menos 1 foto.",
   "sf.addPhotos": "Agregue al menos {n} fotos.",
@@ -157,10 +157,10 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.moreWaysFree": "¿Varias cosas? Más formas de regalar",
   "sf.gu.cta": "Regístrese para publicar",
   "sf.gu.head": "Cree su cuenta gratis para publicar",
-  "sf.gu.body": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
+  "sf.gu.body": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta. Después agregue su dirección de recogida, marque una casilla y publique.",
   "sf.gu.create": "Crear cuenta gratis",
   "sf.gu.logIn": "Ya tengo una cuenta",
-  "sf.gu.photosSub": "Agregue hasta {max} fotos. Se quedan en este dispositivo hasta que publique.",
+  "sf.gu.photosSub": "Agregue al menos 1 foto, hasta {max}. Se quedan en este dispositivo hasta que publique.",
   "sf.gu.aiNote": "Por ahora, llene los detalles usted. Cuando tenga una cuenta, podemos escribirlos a partir de sus fotos.",
   "sf.gu.back": "Aquí está su anuncio, listo para publicar.",
   "sf.continueBunch": "Siga con sus artículos de la vez pasada",
@@ -228,7 +228,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.settingsAsk": "Cambie sus ajustes de venta cuando quiera en",
   "sf.fs.settingsLink": "los ajustes de Declutter",
   // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874)
-  "sf.gu.body2": "Su anuncio está guardado en este navegador. Regístrese y confirme su correo, y luego vuelva aquí en este mismo navegador para publicarlo.",
+  "sf.gu.body2": "Su anuncio está guardado en este navegador. Regístrese y confirme su correo, y luego vuelva aquí en este mismo navegador. Después agregue su dirección de recogida, marque una casilla y publique.",
   // Fix queue 12-03 Q4-33 (DEC-322)
   "sf.gu.ctaWrite": "Regístrese y nosotros lo escribimos",
   // Q4-33 review (DEC-322)
@@ -303,4 +303,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "gh.subBusiness": "Contrate a un Helpr local o pregunte a un negocio local.",
   "gh.businessMoney": "Cada uno pone su propio precio, así que pida primero una cotización.",
   "gh.friendLoadFailed": "No pudimos cargar esto.",
+  "sf.fs.helprMay": "Un comprador también puede enviar a un Helpr local a recogerlo y entregarlo.",
+  "sf.catNoMatchPlain": "Ninguna categoría coincide con \"{q}\". Elija Otro en Más.",
 };

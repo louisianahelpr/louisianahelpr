@@ -18,7 +18,7 @@ export const enSellForm = {
   "sf.startFree": "Start a free listing",
   "sf.continueDraft": "Continue my draft",
   "sf.showItOff": "Show it off",
-  "sf.photosSubOne": "Add 1 to 3 photos (up to {max}). We write the listing from them.",
+  "sf.photosSubOne": "Add at least 1 photo, up to {max}. We write the listing from them.",
   "sf.photosSub": "Add at least {n} photos, up to {max}. We write the listing from them.",
   "sf.addPhotoOne": "Add at least 1 photo.",
   "sf.addPhotos": "Add at least {n} photos.",
@@ -166,10 +166,10 @@ export const enSellForm = {
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).
   "sf.gu.cta": "Sign up to post",
   "sf.gu.head": "Create your free account to post",
-  "sf.gu.body": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
+  "sf.gu.body": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back. Then add your pickup address, tick one box, and post.",
   "sf.gu.create": "Create free account",
   "sf.gu.logIn": "I already have an account",
-  "sf.gu.photosSub": "Add up to {max} photos. They stay on this device until you post.",
+  "sf.gu.photosSub": "Add at least 1 photo, up to {max}. They stay on this device until you post.",
   "sf.gu.aiNote": "Fill in the details yourself for now. Once you have an account, we can write them from your photos.",
   "sf.gu.back": "Your listing is here, ready to post.",
   "sf.continueBunch": "Continue your items from last time",
@@ -246,7 +246,7 @@ export const enSellForm = {
   "sf.fs.settingsAsk": "Change your selling settings any time in",
   "sf.fs.settingsLink": "Declutter settings",
   // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874): saved in THIS browser, and the guest comes back in it
-  "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser to post it.",
+  "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser. Then add your pickup address, tick one box, and post.",
   // Fix queue 12-03 Q4-33 (DEC-322): a guest with photos and nothing typed signs up and the writer fills it in
   "sf.gu.ctaWrite": "Sign up and we'll write it",
   // Q4-33 review (DEC-322): the guest note no longer says to fill it in by hand; it matches "Sign up and we'll write it"
@@ -324,6 +324,9 @@ export const enSellForm = {
   "gh.subBusiness": "Hire a local Helpr or ask a local business.",
   "gh.businessMoney": "Each one sets its own price, so ask for a quote first.",
   "gh.friendLoadFailed": "We couldn't load this.",
+  // Fix queue 1203 Q5-25 (DEC-339, FTU-0860).
+  "sf.fs.helprMay": "A buyer can also send a local Helpr to pick it up and deliver it.",
+  "sf.catNoMatchPlain": "No category matches \"{q}\". Choose Other under More.",
 } as const;
 
 addEnglish(enSellForm);

@@ -178,7 +178,7 @@ async function sellOneItem(): Promise<{ screens: Screen[]; actions: string[] }> 
     } else {
       fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
       actions.push("pick a photo");
-      await screen.findByText("We wrote your listing. Check it before you post");
+      await screen.findByText("We wrote your listing. Check it before you post.");
       const address = document.getElementById("first-sale-address") as HTMLInputElement | null;
       if (address) {
         fireEvent.change(address, { target: { value: "1 Main St, Baton Rouge, LA" } });
@@ -245,7 +245,7 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     // A seller who takes every day off cannot post: the box says so.
     for (const d of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]) fireEvent.click(screen.getByRole("button", { name: d }));
     fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.change(document.getElementById("first-sale-address")!, { target: { value: "1 Main St, Baton Rouge, LA" } });
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));

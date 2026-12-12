@@ -707,7 +707,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dad.useLocationAria": "Estoy en esta dirección, usar mi ubicación",
   "dad.finding": "Buscándolo…",
   "dad.atAddress": "Estoy en esta dirección",
-  "dad.placeholder": "Empiece a escribir y elija su dirección",
+  "dad.placeholder": "Escriba su dirección",
   "dad.laOnly": "Helpr funciona solo en Louisiana. Elija una dirección de Louisiana.",
   "dms.notDeployed": "Los nombres de venta todavía no están disponibles. Intente más tarde.",
   "dms.savedNone": "Guardado. Se ve cuando sus artículos estén publicados.",

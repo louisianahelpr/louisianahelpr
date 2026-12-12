@@ -153,7 +153,7 @@ async function postFromWanted() {
   open(ENTRY);
   await screen.findByRole("heading", { name: "Show it off" });
   fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
-  await screen.findByText("We wrote your listing. Check it before you post");
+  await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(document.getElementById("sell-tax")!);
   fireEvent.click(screen.getByRole("button", { name: "Post it" }));
   await waitFor(() => expect(state.calls).toContain("publish"));

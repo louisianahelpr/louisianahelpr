@@ -735,7 +735,7 @@ export const enDeclSell = {
   "dad.useLocationAria": "I'm at this address, use my location",
   "dad.finding": "Finding you…",
   "dad.atAddress": "I'm at this address",
-  "dad.placeholder": "Start typing, then pick your address",
+  "dad.placeholder": "Type your address",
   "dad.laOnly": "Helpr works in Louisiana only. Pick a Louisiana address.",
   "dms.notDeployed": "Sale names aren't available yet. Try again later.",
   "dms.savedNone": "Saved. It shows once your items are listed.",

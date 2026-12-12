@@ -6,7 +6,7 @@
  *  - the pickup-times editor's "+ Add another time on {day}" (DeclutterPickupTimes), keeping its sage ink and icon row.
  * The hand-made ratchet lost both files' entries in the same commit.
  *
- * @mutate src/components/declutter/DeclutterPorchDay.tsx | <InlineTextButton className="text-sm font-semibold underline underline-offset-2" | <button type="button" className="min-h-11 text-sm font-semibold underline underline-offset-2"
+ * @mutate src/components/declutter/DeclutterPorchDay.tsx | <InlineTextButton className="text-ds-13 font-semibold underline underline-offset-2" | <button type="button" className="min-h-11 text-ds-13 font-semibold underline underline-offset-2"
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx | <InlineTextButton className="inline-flex items-center gap-1 text-ds-13 | <button type="button" className="inline-flex items-center gap-1 text-ds-13
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx | gap-1 text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" data-add-time-on | gap-1 text-ds-13 font-semibold" data-add-time-on
  */

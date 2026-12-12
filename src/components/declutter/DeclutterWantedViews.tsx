@@ -100,7 +100,7 @@ type FieldsProps = {
 /** Audit 10-30 #18, #22: a field's problem sits beside it, and the field points at it for a screen reader. */
 function FieldProblem({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
-  return <p id={id} className="text-sm text-destructive-ink" role="alert">{text}</p>;
+  return <p id={id} className="text-ds-13 text-destructive-ink" role="alert">{text}</p>;
 }
 
 /** What the most you'd pay comes to for the buyer (audit 10-30 #10): the fee is 5% + 70 cents, money.ts's own sum. */
@@ -325,7 +325,7 @@ function WantedReplies({ replies, quietWhenEmpty = false }: { replies: WantedRep
         ))}
       </ul>
       {first && <NextStep className="!text-ds-14" value={{ who: "you", text: t("dsl.wv.answerOffer", { name: first.seller_name, price: oneItemTotalDollars(first.amount_cents), time: byWords(first.respond_by!) }) }} />}
-      {answerTarget && <Link to={`/declutter?tab=buying&offer=${answerTarget.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">{t("dsl.wv.answerInBuying")}</Link>}
+      {answerTarget && <Link to={`/declutter?tab=buying&offer=${answerTarget.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold">{t("dsl.wv.answerInBuying")}</Link>}
     </div>
   );
 }
@@ -437,7 +437,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
           <p className="font-semibold line-clamp-2 break-words" title={post.what}>{post.what}</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-ds-13 text-muted-foreground">
             {/* FTUD-17: the budget in the same fee-included figure the replies and matches below show ($30 -> "up to $32.20
                 with fee"), so a $32.20 reply never looks like it ignored a "$30" budget. */}
             {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {wantedBudgetLine(post.max_price_cents, post.radius_miles)}
@@ -446,7 +446,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
           </p>
         </div>
         {post.status !== "open" && (
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium" data-status={post.status}>
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-ds-11 font-medium" data-status={post.status}>
             {t(STATUS_WORDS[post.status])}
           </span>
         )}
@@ -467,7 +467,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
             <ul className="space-y-1">
               {matches.map((m) => (
                 <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
+                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-ds-13" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
                     {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}
                   </Link>
                 </li>
@@ -477,7 +477,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         )
       )}
       {payBy && (
-        <Link to={`/declutter?tab=buying&offer=${payBy.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-pay-by="">{t("dsl.wv.checkOut")}</Link>
+        <Link to={`/declutter?tab=buying&offer=${payBy.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-wanted-pay-by="">{t("dsl.wv.checkOut")}</Link>
       )}
       {post.status === "open" ? (
         <div className="flex flex-wrap gap-2">

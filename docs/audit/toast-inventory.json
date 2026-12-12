@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1390,
+    "calls": 1391,
     "files": 412,
-    "rendering": 1316,
+    "rendering": 1317,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
       "toast": 308,
-      "toast.error": 897,
+      "toast.error": 898,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 353,
       "template": 80,
-      "dynamic": 1017,
+      "dynamic": 1018,
       "jsx": 0
     }
   },
@@ -6249,7 +6249,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 302,
+      "line": 308,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6259,11 +6259,21 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 308,
+      "line": 312,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "t(\"decl.zipLookupFailed\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterBrowseView.tsx",
+      "line": 319,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"decl.place.notFound\")"
       },
       "renders": true
     },
@@ -20068,7 +20078,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 218,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20106,7 +20116,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 224,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20116,7 +20126,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 232,
+      "line": 235,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20147,7 +20157,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 293,
+      "line": 296,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",

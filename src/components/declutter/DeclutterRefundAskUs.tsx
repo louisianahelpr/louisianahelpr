@@ -28,8 +28,8 @@ export function DeclutterRefundAskUs({ requestId, who, onDone }: { requestId: st
   });
   return (
     <div className="space-y-2" data-refund-ask-us="">
-      <label htmlFor={`${id}-add`} className="block text-sm font-medium">{t("drf.askUsAdd")}</label>
-      <Textarea id={`${id}-add`} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" maxLength={NOTE_MAX} rows={2}
+      <label htmlFor={`${id}-add`} className="block text-ds-13 font-medium">{t("drf.askUsAdd")}</label>
+      <Textarea id={`${id}-add`} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13" maxLength={NOTE_MAX} rows={2}
         value={note} onChange={(e) => setNote(e.target.value)} disabled={ask.isPending} />
       <Button type="button" variant="primary" size="sm" disabled={ask.isPending} onClick={() => setConfirming(true)}>{t("drf.askUs")}</Button>
       <ConfirmSheet

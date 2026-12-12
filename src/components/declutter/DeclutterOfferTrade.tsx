@@ -111,8 +111,8 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
           </p>
           {/* FTUD-46: what keeps each side safe in a trade, before anyone sends one. */}
           <p className="mt-2 text-ds-13 text-muted-foreground" data-offer-trade-safety="">{t("dp.tradeSafety")}</p>
-          {mine.isLoading && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("dp.loadingListings")}</p>}
-          {mine.isError && <p role="alert" className="mt-3 text-sm text-destructive-ink">{declutterErrorMessage(mine.error)}</p>}
+          {mine.isLoading && <p role="status" className="mt-3 text-ds-13 text-muted-foreground">{t("dp.loadingListings")}</p>}
+          {mine.isError && <p role="alert" className="mt-3 text-ds-13 text-destructive-ink">{declutterErrorMessage(mine.error)}</p>}
           {nothingToTrade && (
             <p className="mt-3 text-ds-14" data-offer-trade-empty="">
               {t("dp.noListings")} {t("dp.listAnItem")} {t("dp.first")}

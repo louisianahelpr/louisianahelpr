@@ -50,7 +50,7 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-done" data-bunch-results="">
       <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{resultsHeading(live, review)}</h2>
       {failed.length > 0 && (
-        <ul className="space-y-2 text-sm" data-bunch-failed="">
+        <ul className="space-y-2 text-ds-13" data-bunch-failed="">
           {failed.map((f) => (
             <li key={f.key}>
               <span className="font-semibold">{f.title || t("lp.rs.anItem")}</span> {t("lp.rs.notListed")} {declutterErrorMessage(f.error)}{" "}
@@ -66,11 +66,11 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
       )}
       {listed.length > 0 && (
         <>
-          <p className="text-sm" data-bunch-listed="">
+          <p className="text-ds-13" data-bunch-listed="">
             {[live > 0 ? t("lp.rs.forSale", { n: live }) : null, review > 0 ? t("lp.rs.checking", { n: review }) : null].filter(Boolean).join(", ")}.
             {review > 0 ? ` ${beingChecked()}` : ""}
           </p>
-          <ul className="space-y-1 text-sm" data-bunch-listed-items="">
+          <ul className="space-y-1 text-ds-13" data-bunch-listed-items="">
             {listed.map((r) => (
               <li key={r.key} className="break-words">
                 {r.id ? <Link className="underline" to={`/declutter/item/${r.id}`}>{r.title}</Link> : r.title}
@@ -81,17 +81,17 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
         </>
       )}
       {keepUpFailed > 0 && (
-        <p className="text-sm" data-bunch-keepup-failed="">
+        <p className="text-ds-13" data-bunch-keepup-failed="">
           {keepUpFailed === 1 ? t("lp.rs.keepUp1") : t("lp.rs.keepUpN", { n: keepUpFailed })}
         </p>
       )}
       {offersFailed > 0 && (
-        <p className="text-sm" data-bunch-offers-failed="">
+        <p className="text-ds-13" data-bunch-offers-failed="">
           {offersFailed === 1 ? t("lp.rs.offers1") : t("lp.rs.offersN", { n: offersFailed })}
         </p>
       )}
       {tradesFailed > 0 && (
-        <p className="text-sm" data-bunch-trades-failed="">
+        <p className="text-ds-13" data-bunch-trades-failed="">
           {tradesFailed === 1 ? t("lp.rs.trades1") : t("lp.rs.tradesN", { n: tradesFailed })}
         </p>
       )}

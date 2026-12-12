@@ -231,7 +231,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
     : body);
   // In settings a row holds the place, as its neighbours do, so Your delivery and Bundle discount are not pushed down from nothing.
   if (mine.isLoading) {
-    return card ? inCard(<><span className="block text-sm font-semibold">{t("lp.pp.title")}</span><span className="block text-xs text-muted-foreground">{t("lp.f.loading")}</span></>) : null;
+    return card ? inCard(<><span className="block text-ds-13 font-semibold">{t("lp.pp.title")}</span><span className="block text-ds-11 text-muted-foreground">{t("lp.f.loading")}</span></>) : null;
   }
   if (mine.isError) return inCard(<ErrorState variant="inline" title={t("lp.pp.loadFail")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />);
   const places = mine.data ?? [];

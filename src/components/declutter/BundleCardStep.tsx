@@ -33,8 +33,8 @@ export function BundleCardStep({ body, itemId, bundleIds, offerId, note, onRetur
   const [opening, setOpening] = useState(false);
   return (
     <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2" role="group" aria-label={t("dof.card.add")} data-bundle-card-step="">
-      {note && <p className="text-sm text-foreground" role="status">{note}</p>}
-      <p className="text-sm">{body}</p>
+      {note && <p className="text-ds-13 text-foreground" role="status">{note}</p>}
+      <p className="text-ds-13">{body}</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <Button
           type="button"

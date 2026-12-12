@@ -71,13 +71,13 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, tax, listSte
       <h2 id="bunch-drafts" className="text-base font-semibold">{t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")}</h2>
       {drafts.length > 0 && (
         <>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-ds-11 text-muted-foreground">
             {t(drafts.length === 1 ? "lp.dr.have1" : "lp.dr.haveN", { n: drafts.length })}{" "}
             {t("lp.dr.together")}{tax.askBox && ` ${t(listStepShown ? "lp.dr.oneTickBelow" : "lp.dr.oneTick")}`}
           </p>
           <ul className="space-y-1" data-bunch-drafts-list="">
             {drafts.map((d) => (
-              <li key={d.id} className="flex min-h-11 items-center gap-3 text-sm">
+              <li key={d.id} className="flex min-h-11 items-center gap-3 text-ds-13">
                 {noPhotos(d.id) ? (
                   <>
                     <span className="min-w-0 flex-1 break-words">{d.title}</span>
@@ -93,14 +93,14 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, tax, listSte
             ))}
           </ul>
           {!tax.askBox ? <TaxByPosting /> : !listStepShown && <TaxStatementsCheck id="bunch-drafts-tax" checked={tax.attested} onChange={tax.setAttested} />}
-          {problem && <p className="text-sm text-destructive-ink" role="alert">{problem}</p>}
+          {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
           <Button type="button" variant="outline" className="rounded-full" disabled={busy || going.length === 0} onClick={() => void listAll()}>
             {progress ? t("lp.dr.listing", { at: Math.min(progress.done + 1, progress.total), n: progress.total }) : going.length === drafts.length ? t("lp.dr.listAll") : going.length === 1 ? t("lp.dr.list1") : t("lp.dr.listN", { n: going.length })}
           </Button>
         </>
       )}
       {results && (
-        <div className="space-y-1 text-sm" data-bunch-drafts-done="">
+        <div className="space-y-1 text-ds-13" data-bunch-drafts-done="">
           {listed > 0 && <p>{t("lp.dr.listed", { n: listed })}</p>}
           {failed.map((f, i) => (
             <p key={i}><span className="font-semibold">{f.title}</span> {t("lp.rs.notListed")} {declutterErrorMessage((f.outcome as { error: unknown }).error)}</p>

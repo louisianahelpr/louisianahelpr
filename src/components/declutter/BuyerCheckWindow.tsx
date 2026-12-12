@@ -32,7 +32,7 @@ export function BuyerCheckWindow({ orderId }: { orderId: string }) {
   if (!endsAt) return null;
   return (
     <div ref={box} className="space-y-2 border-t border-border pt-3" data-check-window="">
-      <p className="text-sm font-semibold">{t("drf.check.until", { when: orderWhen(endsAt) })}</p>
+      <p className="text-ds-13 font-semibold">{t("drf.check.until", { when: orderWhen(endsAt) })}</p>
       <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p>
       <ProblemForm orderId={orderId} side="buyer" stage="handover" />
     </div>

@@ -21,7 +21,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
 
 /**
  * F360a (owner 11-11 ~2:10 PM): the buyer says what would make it right, for an item problem (a no-show, a delivery
@@ -77,24 +77,24 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (!open) return trigger ? <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} onClick={() => setOpen(true)}>{triggerLabel ?? t("dpf.report")}</Button> : null;
+  if (!open) return trigger ? <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} onClick={() => setOpen(true)}>{triggerLabel ?? t("dpf.report")}</Button> : null;
   return (
     // basis-full: opened from the seller card's row of text buttons, the form takes the whole row.
     <div ref={formRef} className="w-full basis-full space-y-2 rounded-xl border border-border p-3">
       {/* F388: the floating "+ Sell" pill sat on the photos row next to Send; it steps aside while the form is open. */}
       <HideSectionCreateFab />
       {/* BUY-35: the shared pick-one list, as Jobs' dispute and Declutter's refund use. */}
-      <p className="text-xs font-medium" aria-hidden="true">{t("dpf.whatWrong")}</p>
+      <p className="text-ds-11 font-medium" aria-hidden="true">{t("dpf.whatWrong")}</p>
       <RadioCardList label={t("dpf.whatWrong")} value={reason ?? ""} onChange={(r) => setReason(r as ProblemReason)}
         options={shown.map(([r]) => ({ value: r, label: reasonWords(r) }))} />
       {noShow && <p className="text-ds-12 text-muted-foreground" data-problem-use-no-show="">{t(noShow === "porch" ? "dpf.useNotPutOut" : "dpf.useNoShow")}</p>}
       {reason === "safety" && <SafetyHelp orderId={orderId} />}
       {asksWants && (<>
-        <p className="text-xs font-medium" aria-hidden="true">{t("dpf.makeRight")}</p>
+        <p className="text-ds-11 font-medium" aria-hidden="true">{t("dpf.makeRight")}</p>
         <RadioCardList label={t("dpf.makeRight")} value={wants ?? ""} onChange={(w) => setWants(w as ProblemWants)}
           options={PROBLEM_WANTS.map(([w]) => ({ value: w, label: wantWords(w) }))} />
       </>)}
-      <label htmlFor={`dcl-note-${orderId}`} className="block text-xs font-medium">{t("dpf.tellUs")}</label>
+      <label htmlFor={`dcl-note-${orderId}`} className="block text-ds-11 font-medium">{t("dpf.tellUs")}</label>
       <Textarea id={`dcl-note-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)}
         placeholder={t(side === "seller" ? "dpf.placeholder.seller" : "dpf.placeholder")} />
       {/* BUY-35: one letter isn't a report; the same floor as Jobs' dispute (and said, so Send isn't dark for no reason). */}
@@ -107,8 +107,8 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       <p className="text-ds-12 text-muted-foreground" data-problem-after="">{t("dpf.after")}</p>
       {/* F388: one main button; "Not now" is the quiet way out, not a second button the same size. */}
       <div className="flex flex-col items-start gap-1">
-        <Button type="button" variant="primary" size="sm" className="w-full text-sm font-semibold sm:w-auto" disabled={send.isPending || !reason || note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}</Button>
-        <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold" onClick={() => setOpen(false)}>{t("dpf.notNow")}</Button>
+        <Button type="button" variant="primary" size="sm" className="w-full text-ds-13 font-semibold sm:w-auto" disabled={send.isPending || !reason || note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}</Button>
+        <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold" onClick={() => setOpen(false)}>{t("dpf.notNow")}</Button>
       </div>
     </div>
   );

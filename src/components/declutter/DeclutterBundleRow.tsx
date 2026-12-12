@@ -71,7 +71,7 @@ export function BundleLine({ summary }: { summary: BundleSummary }) {
   const how = t(summary.free ? "dof.bl.howFree" : summary.pickup ? "dof.bl.howPickup" : "dof.bl.howPay");
   const n = `${summary.count}${summary.capped ? "+" : ""}`;
   return (
-    <span data-bundle-line="" className="block text-xs font-semibold text-primary">
+    <span data-bundle-line="" className="block text-ds-11 font-semibold text-primary">
       {t(summary.count === 1 && !summary.capped ? "dof.bl.moreItem" : "dof.bl.moreItems", { n })} · {how}
       {summary.offer ? <span data-bundle-offer="">. {summary.offer}</span> : null}
     </span>
@@ -96,14 +96,14 @@ export function BundleSaveBox({ summary }: { summary: BundleSummary }) {
         {t("dof.bs.head")}
       </h2>
       {/* FTU-0778 / FTU-1057: the one simple rule (Buy now on each joins one checkout), then how the ask differs. */}
-      <p className="text-sm text-foreground">
+      <p className="text-ds-13 text-foreground">
         {capitalFirst(t(summary.pickup ? "dof.bs.body" : "dof.bs.bodyNoPickup", { offer: summary.offer, name: summary.firstName }))}
       </p>
-      <p className="text-sm text-muted-foreground">{t("dof.bs.ask", { name: summary.firstName })}</p>
+      <p className="text-ds-13 text-muted-foreground">{t("dof.bs.ask", { name: summary.firstName })}</p>
       <ListRow
         data-bundle-save-go=""
         onClick={() => document.getElementById("declutter-more-from-seller")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-        className="min-h-11 w-auto justify-start px-0 text-sm font-semibold text-primary"
+        className="min-h-11 w-auto justify-start px-0 text-ds-13 font-semibold text-primary"
       >
         {t("dof.bs.see", { name: summary.firstName })}
       </ListRow>
@@ -118,7 +118,7 @@ export function DeclutterBundleRow({ item, viewerId }: { item: DeclutterItem; vi
     <ListRow
       data-bundle-row=""
       onClick={() => document.getElementById("declutter-more-from-seller")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-      className="min-h-[48px] justify-start gap-3 rounded-[20px] border border-dashed border-border px-4 py-3 text-sm"
+      className="min-h-[48px] justify-start gap-3 rounded-[20px] border border-dashed border-border px-4 py-3 text-ds-13"
     >
       <Layers className="h-5 w-5 shrink-0 text-primary" aria-hidden />
       <span className="min-w-0">

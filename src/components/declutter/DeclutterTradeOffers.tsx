@@ -96,7 +96,7 @@ function Pair({ t }: { t: MyTrade }) {
   // FTUD-164: only the seller judges an offered item; the buyer offered their own.
   const facts = t.my_side === "seller" && get ? offeredFacts(get, give) : null;
   return (
-    <ul className="divide-y divide-border text-sm" data-trade-pair="">
+    <ul className="divide-y divide-border text-ds-13" data-trade-pair="">
       <li className="flex min-h-11 items-center gap-3 py-2">
         <span className="shrink-0 text-muted-foreground">{done ? tr("dsl.tr.youGave") : tr("dsl.tr.youGive")}</span>
         <span className="min-w-0 flex-1 break-words font-semibold">{give?.title ?? tr("dsl.tr.anItem")}</span>
@@ -148,7 +148,7 @@ function TradeCard({ t }: { t: MyTrade }) {
   });
   return (
     <li data-trade-card={t.id} data-trade-status={t.status} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <p className="flex items-start gap-2 text-sm">
+      <p className="flex items-start gap-2 text-ds-13">
         <ArrowLeftRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
         <span>
           <span className="font-semibold">{t.my_side === "seller" ? tr("dsl.tr.offer") : tr("dsl.tr.yourOffer")}</span>

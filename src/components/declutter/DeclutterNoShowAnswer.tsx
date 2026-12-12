@@ -74,10 +74,10 @@ export function NoShowAnswer({ orderId, side, delivery, free, porch = false }: {
       </p>
       {/* DEC-185 (Q4-95, small call S7): saying nothing is the honest choice for a seller who missed it. */}
       <p className="text-ds-13 text-muted-foreground" data-no-show-missed="">{t(free ? "dns.missedFree" : "dns.missedPaid", { when: when(by) })}</p>
-      <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
+      <label htmlFor={noteId} className="block text-ds-11 font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={answer.isPending} />
-      {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
+      {failed && <p role="alert" className="text-ds-13 text-destructive-ink">{failed}</p>}
       {/* DEC-254: a dark answer button says why. */}
       {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
       <Button type="button" size="md" className="w-full rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
@@ -139,7 +139,7 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
   // window's end less 15 minutes (noShowFrom), and until then the card says how long the seller has to put it out.
   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) {
     const waitLine = porchBuyer && porchWindowEnd && handover.data && !handover.data.set_out_at && !handover.data.no_show_reported_at && !handover.data.seller_confirmed_at;
-    return waitLine ? <p className="text-sm text-muted-foreground" data-porch-window-wait="">{t("dns.porchSellerUntil", { when: orderWhen(porchWindowEnd) })}</p> : null;
+    return waitLine ? <p className="text-ds-13 text-muted-foreground" data-porch-window-wait="">{t("dns.porchSellerUntil", { when: orderWhen(porchWindowEnd) })}</p> : null;
   }
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
   if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
@@ -149,14 +149,14 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
     // DEC-171 (Q4-78 review): once the photo day is over the server takes no photo any more, so "post the porch photo" is
     // not something the seller can do; the card's own line says the day has passed.
     if (photoDayOver) return null;
-    return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
+    return handover.data ? <p className="text-ds-13 text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
   }
   // FTU-1146 (fix queue 12-03): once the porch photo is up the server refuses a buyer's no-show (seller_set_out), so the
   // button goes; before it, nobody meets on a porch pickup, so it says what went wrong: it wasn't put out.
   if (porchBuyer && handover.data?.set_out_at) return null;
   return (
     <div>
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
         {t(porchBuyer ? "dns.notPutOut" : "dns.theyDidntShow")}
       </Button>
       <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} porch={porchBuyer} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />

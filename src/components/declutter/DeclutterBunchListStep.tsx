@@ -77,27 +77,27 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
             {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />}
             </>
           ) : (<>
-          <h3 className="text-sm font-semibold">{t("lp.b.usualHead")}</h3>
-          <p className="text-xs text-muted-foreground">{t("lp.b.usualBody")}</p>
+          <h3 className="text-ds-13 font-semibold">{t("lp.b.usualHead")}</h3>
+          <p className="text-ds-11 text-muted-foreground">{t("lp.b.usualBody")}</p>
           {savedWindows.isError ? (
             <ErrorState variant="inline" title={t("lp.b.timesFail")} body={declutterErrorMessage(savedWindows.error)} onRetry={() => void savedWindows.refetch()} />
           ) : savedWindows.isSuccess ? (
             <PickupTimesEditor windows={windows} setWindows={setWindows} />
           ) : (
-            <p className="text-sm text-muted-foreground" role="status">{t("lp.b.timesLoading")}</p>
+            <p className="text-ds-13 text-muted-foreground" role="status">{t("lp.b.timesLoading")}</p>
           )}
           <BunchChoicesCard c={choices} anyPriced={items.some((it) => !it.free)} />
-          <h3 className="pt-2 text-sm font-semibold">{t("lp.b.howHead")}</h3>
+          <h3 className="pt-2 text-ds-13 font-semibold">{t("lp.b.howHead")}</h3>
           <SellHandoverChoices ways={ways} setWays={setWays} free={false} sellerDeliveryOpen={sellerDeliveryOpen} pickupDays={windows.map((w) => w.weekday)} />
           </>)}
-          {items.some((it) => it.free) && <p className="text-xs text-muted-foreground" data-bunch-free-note="">{t("lp.b.freeNote")}</p>}
+          {items.some((it) => it.free) && <p className="text-ds-11 text-muted-foreground" data-bunch-free-note="">{t("lp.b.freeNote")}</p>}
           {/* TICK-1 (owner 12-11): asked on a seller's first listing only; after that, the one line by List. */}
           {tax.askBox ? (<>
-            <h3 className="pt-2 text-sm font-semibold">{t("lp.b.confirmHead")}</h3>
-            <p className="text-xs text-muted-foreground">{t("lp.b.taxNote")}</p>
+            <h3 className="pt-2 text-ds-13 font-semibold">{t("lp.b.confirmHead")}</h3>
+            <p className="text-ds-11 text-muted-foreground">{t("lp.b.taxNote")}</p>
             <TaxStatementsCheck id="bunch-tax" checked={tax.attested} onChange={tax.setAttested} free={items.every((it) => it.free) && !pricedDraftsOffered} />
           </>) : <TaxByPosting />}
-          {problem && <p className="text-sm text-destructive-ink" role="alert" data-bunch-problem-list="">{problem}</p>}
+          {problem && <p className="text-ds-13 text-destructive-ink" role="alert" data-bunch-problem-list="">{problem}</p>}
           {/* Owner 2026-11-01: each item's progress while the run works (Uploading photos -> Checking -> Live). */}
           {listing && listingProgress && (
             <SellProgress title={t(readyCount === 1 ? "lp.b.listing1" : "lp.b.listingN", { n: readyCount })}
@@ -107,12 +107,12 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
             {listing ? t("lp.b.listingBtn") : t(readyCount === 1 ? "lp.b.list1" : "lp.b.listN", { n: readyCount })}
           </Button>
           {listing && photoProgress && (
-            <p className="text-sm text-muted-foreground" role="status" aria-live="polite" data-bunch-photo-progress="">
+            <p className="text-ds-13 text-muted-foreground" role="status" aria-live="polite" data-bunch-photo-progress="">
               {t("lp.b.photo", { i: photoProgress.photo, of: photoProgress.of })}{photoProgress.itemName ? ` (${photoProgress.itemName})` : ""}.{photoProgress.retrying ? ` ${t("lp.b.retry")}` : ""}
             </p>
           )}
           {/* One line (owner 2026-11-01): how long, honestly (audit finding 3: never "a few seconds each"), and to stay. */}
-          <p className="text-xs text-muted-foreground" data-bunch-time="">{bunchTimeLine(readyCount)}</p>
+          <p className="text-ds-11 text-muted-foreground" data-bunch-time="">{bunchTimeLine(readyCount)}</p>
       </BunchSection>
     </>
   );

@@ -4,7 +4,7 @@
  * lp.bv.intro). An English member reads the old words, word for word.
  *
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | className="text-base font-semibold">{t("lp.mv.head")}</h2> | className="text-base font-semibold">Your move</h2>
- * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <p className="text-sm text-muted-foreground">{t("lp.mv.help")}</p> | <p className="text-sm text-muted-foreground">Need a hand carrying things out? Hire a Helpr for the job.</p>
+ * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <p className="text-ds-13 text-muted-foreground">{t("lp.mv.help")}</p> | <p className="text-ds-13 text-muted-foreground">Need a hand carrying things out? Hire a Helpr for the job.</p>
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | (moving ? t("lp.mv.intro") : t("lp.bv.intro")) | (moving ? "Moving? List everything at once." : t("lp.bv.intro"))
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | if (live > 0) return live === 1 ? t("lp.rs.headUp1") : t("lp.rs.headUp", { n: live }); | if (live > 0) return live === 1 ? "1 listing is up" : t("lp.rs.headUp", { n: live });
  * @mutate src/components/declutter/DeclutterBunchResults.tsx | onClick={onListMore}>{t("lp.rs.listMore")}</Button> | onClick={onListMore}>List more</Button>

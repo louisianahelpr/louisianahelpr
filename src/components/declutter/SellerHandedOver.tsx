@@ -35,10 +35,10 @@ export function SellerHandedOver({ taskId, orderId, who, handedOverAt, pickupAt 
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (handedOverAt) return <p className="text-sm" data-handed-over="">{t("dsl.ho.said", { time: clock(handedOverAt) })}</p>;
+  if (handedOverAt) return <p className="text-ds-13" data-handed-over="">{t("dsl.ho.said", { time: clock(handedOverAt) })}</p>;
   return (
     <>
-      <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} onClick={() => setAsk(true)}>
+      <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={handed.isPending} onClick={() => setAsk(true)}>
         {t("dsl.ho.button")}
       </Button>
       {/* BUY-42: until it is handed over, the seller may move the Helpr's pickup once. */}

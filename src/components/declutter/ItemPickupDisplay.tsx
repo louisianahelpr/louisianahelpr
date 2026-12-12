@@ -17,7 +17,7 @@ export function ItemPickupTimes({ itemId, label = wordInLang("dpk.times", "Picku
   if (q.isError) return <ErrorState variant="inline" title={wordInLang("dpk.timesErr", "We couldn't load the pickup times.")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   const line = q.data ? windowsSummary(q.data) : "";
   if (!line) return null;
-  return <p className="text-sm" data-testid="declutter-pickup-times">{label}: <span className="font-medium">{line}</span></p>;
+  return <p className="text-ds-13" data-testid="declutter-pickup-times">{label}: <span className="font-medium">{line}</span></p>;
 }
 
 /** Each place on its own line with its own days and hours (LEAD-POST-PLACES, owner 2026-10-31: "both must show"). No address. */
@@ -49,7 +49,7 @@ export function ItemPickupPlaces({ itemId }: { itemId: string }) {
   if (!Array.isArray(read.data) || read.data.length === 0) return null;
   return (
     <div className="space-y-1 pt-1" data-item-pickup-places="">
-      <p className="text-sm font-semibold">{read.data.length === 1 ? wordInLang("dpk.place", "Pickup place") : wordInLang("dpk.places", "Pickup places")}</p>
+      <p className="text-ds-13 font-semibold">{read.data.length === 1 ? wordInLang("dpk.place", "Pickup place") : wordInLang("dpk.places", "Pickup places")}</p>
       <PickupPlacesHoursList places={read.data} cityOnly />
     </div>
   );

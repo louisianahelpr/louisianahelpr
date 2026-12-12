@@ -6,7 +6,7 @@
  * entries and the disabled-primary floor fell 3 -> 1 in the same commit.
  *
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx | <Button type="submit" size="sm" className="w-full" disabled={!valid \|\| busy}> | <Button type="submit" className="w-full" disabled={!valid \|\| busy}>
- * @mutate src/components/declutter/DeliveryTipPanel.tsx | <Button type="button" size="sm" className="w-full" | <button type="button" className="btn-grad-primary min-h-11 w-full rounded-full px-4 py-2 text-sm font-semibold"
+ * @mutate src/components/declutter/DeliveryTipPanel.tsx | <Button type="button" size="sm" className="w-full" | <button type="button" className="btn-grad-primary min-h-11 w-full rounded-full px-4 py-2 text-ds-13 font-semibold"
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

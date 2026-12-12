@@ -68,7 +68,7 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
       {porchToo && <p className="border-t border-border px-4 py-3 text-ds-13 text-foreground" data-meetup-times-porch-too="">{t("dsl.mt.porchToo")}</p>}
       {open && (
         <div className="space-y-3 border-t border-border px-4 py-3">
-          <p className="text-xs text-muted-foreground">{t("dsl.mt.help")}</p>
+          <p className="text-ds-11 text-muted-foreground">{t("dsl.mt.help")}</p>
           <PickupTimesEditor windows={windows} setWindows={setWindows} />
           <div className="flex justify-end">
             <Button type="button" size="sm" disabled={save.isPending || !!problem} onClick={() => save.mutate()}>

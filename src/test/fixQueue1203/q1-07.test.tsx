@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |                 picked.value === "cant_finish" && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |                 null,
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (v.stuck_choice === "repost") return t("ddv.cf.backReposted"); |
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {sellerBackOutcome(v)} |         {t("ddv.cf.backCancelled")}
- * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {stuckReasonLine(v, who) && <p className="text-sm" data-cant-finish-reason="">{stuckReasonLine(v, who)}</p>} |
+ * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {stuckReasonLine(v, who) && <p className="text-ds-13" data-cant-finish-reason="">{stuckReasonLine(v, who)}</p>} |
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {v.stuck_note?.trim() && | {false &&
  * @mutate src/pages/user/ReviewsSection.tsx |           {!hasActiveFilter && canReadReviewText && declutterReviewCount > 0 ? ( |           {false ? (
  * @mutate src/pages/user/UserProfile.tsx | declutterReviews={declutterReviewCount} | declutterReviews={0}

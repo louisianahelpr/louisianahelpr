@@ -17,6 +17,7 @@ import { CATEGORY_GROUPS, CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { OTHER_WAYS, SORT_LABEL, priceRangeSwapped, type DeclutterFilters, type DeclutterSort, type OtherWay } from "@/lib/declutter/browseFilters";
 import { HANDOVER_TITLE } from "./handoverCopy";
 import { CONDITION_LABEL } from "./declutterUi";
+import { DeclutterPlaceBox } from "./DeclutterMilesFrom";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -101,6 +102,7 @@ export function declutterFilterSections({
   showDrops,
   sellerDelivery = false,
   shipping = false,
+  onPlace,
 }: {
   filters: DeclutterFilters;
   onChange: (f: DeclutterFilters) => void;
@@ -112,6 +114,8 @@ export function declutterFilterSections({
   sellerDelivery?: boolean;
   /** FTUD-3: the declutter_shipping switch: the Ships chip shows only while it is on. */
   shipping?: boolean;
+  /** FTUD-32: a ZIP or town typed here measures the miles from there; the mile chips show once it is set. */
+  onPlace?: (text: string) => void;
 }): FilterSheetSection[] {
   const otherWays = OTHER_WAYS.filter((w) => w !== "seller_delivery" || sellerDelivery);
   const toggleWay = (w: OtherWay) =>
@@ -148,13 +152,14 @@ export function declutterFilterSections({
             </Row>
           )}
           {words && <p className="text-ds-13 text-muted-foreground">{words}</p>}
-          {ask.asking && <p className="text-xs text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
-          {ask.deviceNote && <p className="text-xs text-muted-foreground" role="status">{ask.deviceNote}</p>}
+          {ask.asking && <p className="text-ds-11 text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
+          {ask.deviceNote && <p className="text-ds-11 text-muted-foreground" role="status">{ask.deviceNote}</p>}
           {offerAsk(ask) && (
             <Button type="button" variant="outline" size="sm" onClick={ask.askDevice}>
               {ask.asked ? t("decl.sheet.tryAgain") : t("decl.sheet.useLocation")}
             </Button>
           )}
+          {onPlace && <DeclutterPlaceBox onPlace={onPlace} />}
         </div>
       ),
     },

@@ -9,7 +9,7 @@
  *
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] }); |
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx | queryFn: () => fetchTaskPickupWindows(taskId), enabled } | queryFn: () => fetchTaskPickupWindows(taskId) }
- * @mutate src/components/declutter/DeliverVehicleForm.tsx |       {save.isSuccess && <p className="text-sm font-medium" role="status">{t("ddv.v.saved")}</p>} |
+ * @mutate src/components/declutter/DeliverVehicleForm.tsx |       {save.isSuccess && <p className="text-ds-13 font-medium" role="status">{t("ddv.v.saved")}</p>} |
  * @mutate src/components/declutter/DeliverVehicleForm.tsx | onCheckedChange={(v) => { save.reset(); setCar(v === true); }} /> | onCheckedChange={(v) => { setCar(v === true); }} />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

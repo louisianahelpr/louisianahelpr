@@ -9,6 +9,7 @@
  * Guard: src/components/declutter/declutterMilesFrom.test.tsx.
  */
 import { MapPin } from "lucide-react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
@@ -101,23 +102,63 @@ export function DeclutterMilesOrigin({ ask, onChange }: { ask: OriginAsk; onChan
  * after a refused ask only Add your ZIP stays.
  * Not with a distance in the link (DeclutterSavedNear says that case) and not for a guest (no profile).
  */
-export function DeclutterAddZip({ ask, maxMiles }: { ask: OriginAsk; maxMiles: number | null }) {
+/**
+ * FTUD-32 (12-11): a ZIP or town box, so a guest (no profile) or anyone who says no to location can still see what is
+ * close. "70560" or "New Iberia" measures the miles from there, nearest first (Browse's goToPlace).
+ */
+export function DeclutterPlaceBox({ onPlace }: { onPlace: (text: string) => void }) {
+  const { t } = useLanguage();
+  const id = useId();
+  const [text, setText] = useState("");
+  return (
+    <form
+      data-place-box=""
+      className="flex min-w-0 items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onPlace(text.trim());
+      }}
+    >
+      <label htmlFor={`${id}-place`} className="sr-only">{t("decl.place.label")}</label>
+      <input
+        id={`${id}-place`}
+        type="text"
+        autoComplete="postal-code"
+        enterKeyHint="go"
+        maxLength={40}
+        placeholder={t("decl.place.placeholder")}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="h-11 w-36 min-w-0 rounded-full border border-input bg-background px-3 text-ds-15 text-foreground placeholder:text-muted-foreground"
+      />
+      <Button type="submit" variant="outline" size="sm" className="shrink-0 rounded-full" disabled={!text.trim()}>
+        {t("decl.place.go")}
+      </Button>
+    </form>
+  );
+}
+
+export function DeclutterAddZip({ ask, maxMiles, onPlace }: { ask: OriginAsk; maxMiles: number | null; onPlace?: (text: string) => void }) {
   const { t } = useLanguage();
   const { origin } = ask;
-  if (origin.status !== "none" || origin.zipOnFile || ask.guest || maxMiles !== null) return null;
+  // FTUD-32: a guest sees it too, with the place box (a guest has no profile to add a ZIP to).
+  if (origin.status !== "none" || origin.zipOnFile || (ask.guest && !onPlace) || maxMiles !== null) return null;
   return (
     <div data-add-zip="" className="flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
       <MapPin className="h-4 w-4 shrink-0" aria-hidden />
       {/* Once the device was asked (and said no), its note says why; the line stops offering location, the ZIP stays. */}
-      {!ask.asked && <span className="min-w-0">{t("decl.mf.useLoc")}</span>}
-      {!ask.asking && offerAsk(ask) && (
+      {/* A guest's Use my location stays in Filters (owner 11-21), so their line asks only for the ZIP or town. */}
+      {!ask.asked && <span className="min-w-0">{!onPlace ? t("decl.mf.useLoc") : ask.guest ? t("decl.mf.typeZip") : t("decl.mf.useLocOrZip")}</span>}
+      {!ask.guest && !ask.asking && offerAsk(ask) && (
         <Button type="button" variant="link" size="sm" data-add-zip-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
           {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
         </Button>
       )}
-      <Button asChild size="sm" variant="link" className="shrink-0 px-1 text-ds-13 font-semibold">
-        <Link to="/profile?tab=profile" data-add-zip-link="">{t("decl.mf.addZip")}</Link>
-      </Button>
+      {onPlace ? <DeclutterPlaceBox onPlace={onPlace} /> : (
+        <Button asChild size="sm" variant="link" className="shrink-0 px-1 text-ds-13 font-semibold">
+          <Link to="/profile?tab=profile" data-add-zip-link="">{t("decl.mf.addZip")}</Link>
+        </Button>
+      )}
     </div>
   );
 }

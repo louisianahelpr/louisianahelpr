@@ -164,6 +164,13 @@ export const enDeclBrowse = {
   "decl.zipNotFound": "We couldn't find that ZIP code. Try another one.",
   "decl.sortNow": "Sort: {sort}",
   "decl.zipLookupFailed": "We couldn't look up that ZIP code just now. Try again in a minute.",
+  // FTUD-31/32: a town or ZIP typed into the place box, or a search that names a town.
+  "decl.mf.useLocOrZip": "Use my location or type a ZIP to see what's close",
+  "decl.mf.typeZip": "Type a ZIP or town to see what's close",
+  "decl.place.label": "ZIP code or town",
+  "decl.place.placeholder": "ZIP or town",
+  "decl.place.go": "Show near",
+  "decl.place.notFound": "We couldn't find that place. Try a 5-digit ZIP code.",
   "decl.allItems": "All items",
   "decl.own.one": "Your listing isn't shown here.",
   "decl.own.many": "Your {n} listings aren't shown here.",

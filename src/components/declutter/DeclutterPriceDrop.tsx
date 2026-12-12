@@ -29,7 +29,7 @@ export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false, onMake
         <p className="text-ds-15 font-bold leading-snug">
           {t("dp.nextDrop", { price: mine ? formatPrice(lowestCents) : oneItemTotalDollars(lowestCents), when: dropWhenLabel(at) })}
         </p>
-        <p className="text-sm leading-snug">
+        <p className="text-ds-13 leading-snug">
           {/* The seller reads about their own rule; never "the seller chose" (lead, 2026-10-20). */}
           {/* DEC-043: "rounded down to a whole dollar" is true only of the seller's price, so a buyer reads dp.dropRuleBuyer. */}
           {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })}

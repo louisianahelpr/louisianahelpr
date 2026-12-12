@@ -79,7 +79,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   }, [q.data, porch]);
   const [dayPick, setDayPick] = useState<string | null>(null);
   if (q.isError) return <ErrorState variant="inline" title={t("dpk.w.loadErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
-  if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dpk.w.loading")}</p>;
+  if (q.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dpk.w.loading")}</p>;
   if (q.data === null) return <>{fallback}{actions}</>;
   // DEC-182 (small call S6; reviewer 12-03): the seller moving their own booking with none of their times open before
   // the buyer's deadline gets no free date-and-time box (any hour, no deadline, no OK from the buyer). The line says
@@ -88,16 +88,16 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
     const by = q.data?.latestPickupAt ?? null;
     return (
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{helpr
+        <p className="text-ds-13 text-muted-foreground" data-testid="declutter-no-own-slots">{helpr
           ? (by ? t("dbk.noOwnTimesHelprBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimesHelpr"))
           : (by ? t("dbk.noOwnTimesBy", { by: formatDeadline(by) }) : t("dbk.noOwnTimes"))}</p>
-        <Link to="/declutter/settings" className="inline-block text-sm font-semibold text-foreground underline underline-offset-2" data-add-pickup-times="">{t("dbk.addPickupTimes")}</Link>
+        <Link to="/declutter/settings" className="inline-block text-ds-13 font-semibold text-foreground underline underline-offset-2" data-add-pickup-times="">{t("dbk.addPickupTimes")}</Link>
         {actions}
       </div>
     );
   }
   if (days.length === 0) {
-    return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
+    return <div className="space-y-2"><p className="text-ds-13 text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
       ? t("dpk.w.taskNone")
       // DEC-158 / FTU-1144 (12-03): "Message the seller to agree a time" was a dead end (declutter_book_pickup takes no
       // time outside the windows), so a buyer with a report form below (every pickup kind passes noTimes) is told to use it.
@@ -107,7 +107,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];
   return (
     <div className="space-y-2" data-testid="declutter-slot-picker">
-      <p className="text-xs text-muted-foreground">{chatMeet ? t("dpk.w.chatMeet") : <>{own ? t("dpk.w.own") : t(free ? "dpk.w.giver" : "dpk.w.seller")}: {windowsSummary(q.data?.windows ?? [])}</>}
+      <p className="text-ds-11 text-muted-foreground">{chatMeet ? t("dpk.w.chatMeet") : <>{own ? t("dpk.w.own") : t(free ? "dpk.w.giver" : "dpk.w.seller")}: {windowsSummary(q.data?.windows ?? [])}</>}
         {/* DEC-182: the seller sees the buyer's 7-day deadline their move must beat. */}
         {own && !taskId && q.data?.latestPickupAt ? ` · ${t("dbk.before", { by: formatDeadline(q.data.latestPickupAt) })}` : null}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("dpk.w.dayAria")}>
@@ -145,7 +145,7 @@ export function SellerNoOpenTimes({ orderId, porch = false }: { orderId: string;
   }, [q.data, latest, porch]);
   if (!none || !latest) return null;
   return (
-    <p className="text-sm" data-testid="declutter-seller-no-open-times">
+    <p className="text-ds-13" data-testid="declutter-seller-no-open-times">
       {t("dbk.sellerNoTimes", { by: orderWhen(latest) })}{" "}
       {inRouter && <Link to="/declutter/settings" className="link-standard underline font-semibold" data-add-pickup-time="">{t("dbk.addPickupTime")}</Link>}
     </p>

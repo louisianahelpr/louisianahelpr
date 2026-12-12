@@ -33,7 +33,7 @@ const ConfirmPickupSpot = lazy(() => import("./ConfirmPickupSpot").then((m) => (
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
 
 /**
  * "the seller" at the start of a sentence. Audit BUY-32: the panels were handed an already capitalised `who`, so the
@@ -91,7 +91,7 @@ export function DeclutterReturnWayPicker({ id, who, canDropOff, value, onChange 
   const days = returnDayChoices();
   return (
     <fieldset className="space-y-2" data-return-way="">
-      <legend className="text-xs font-medium">{t(canDropOff ? "drt.legendBoth" : "drt.legendOne")}</legend>
+      <legend className="text-ds-11 font-medium">{t(canDropOff ? "drt.legendBoth" : "drt.legendOne")}</legend>
       {/* The app's one "pick one" list (D2-15), not browser radios. */}
       <RadioCardList
         label={t("drt.how")}
@@ -105,14 +105,14 @@ export function DeclutterReturnWayPicker({ id, who, canDropOff, value, onChange 
       />
       {value.way === "drop_off" ? (
         <div>
-          <label htmlFor={`${id}-day`} className="block text-xs font-medium">{t("drt.fromDay")}</label>
+          <label htmlFor={`${id}-day`} className="block text-ds-11 font-medium">{t("drt.fromDay")}</label>
           <NativeSelect id={`${id}-day`} value={value.day} onChange={(e) => onChange({ ...value, day: e.target.value })}>
             {days.map((d) => <option key={d} value={d}>{returnDayWords(d)}</option>)}
           </NativeSelect>
         </div>
       ) : (
         <div>
-          <label htmlFor={`${id}-at`} className="block text-xs font-medium">{t("drt.whenCome")}</label>
+          <label htmlFor={`${id}-at`} className="block text-ds-11 font-medium">{t("drt.whenCome")}</label>
           <input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} {...collectWindow()} onChange={(e) => onChange({ ...value, local: e.target.value })} />
           {collectOutOfRange(value.local) && <p className="text-ds-12 text-destructive-ink" role="alert" data-collect-range="">{t("drt.pickInWeek")}</p>}
         </div>
@@ -165,7 +165,7 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
   if (!r || r.status !== "returning" || !r.return_way) return null;
   if (r.return_way === "drop_off") {
     if (r.return_dropped_off_at) {
-      return <p className="text-sm" data-return-dropped="">{t("drt.youDropped", { when: at(r.return_dropped_off_at), who })}</p>;
+      return <p className="text-ds-13" data-return-dropped="">{t("drt.youDropped", { when: at(r.return_dropped_off_at), who })}</p>;
     }
     const fileId = `dcl-return-${v.order_id}`;
     // DEC-253: declutter_return_dropped_off refuses a photo before the seller's day (before_return_day), so the button
@@ -173,15 +173,15 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
     const early = !!r.return_day && r.return_day > louisianaToday();
     return (
       <div className="space-y-2" data-return-drop-off="">
-        <p className="text-sm">{r.return_day ? t("drt.bringToDay", { who, day: returnDayWords(r.return_day) }) : t("drt.bringTo", { who })}</p>
-        {r.drop_off_address && <p className="text-sm" data-return-drop-address="">{t("drt.address")} <span className="font-medium">{r.drop_off_address}</span></p>}
+        <p className="text-ds-13">{r.return_day ? t("drt.bringToDay", { who, day: returnDayWords(r.return_day) }) : t("drt.bringTo", { who })}</p>
+        {r.drop_off_address && <p className="text-ds-13" data-return-drop-address="">{t("drt.address")} <span className="font-medium">{r.drop_off_address}</span></p>}
         {early
           ? <p className="text-ds-12 text-muted-foreground" data-return-drop-from="">{t("drt.dropFrom", { day: returnDayWords(r.return_day as string), who })}</p>
           : <p className="text-ds-12 text-muted-foreground" data-return-drop-where="">{t("drt.dropWhere", { who })}</p>}
         <label htmlFor={fileId} className="sr-only">{t("drt.photoLabel")}</label>
         <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={drop.isPending || early}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) setShot(f); e.target.value = ""; }} />
-        <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={drop.isPending || early} onClick={() => document.getElementById(fileId)?.click()}>
+        <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={drop.isPending || early} onClick={() => document.getElementById(fileId)?.click()}>
           {drop.isPending ? t("drt.saving") : t("drt.takePhoto")}
         </Button>
         <ReturnDropPhotoSheet file={shot} who={who} pending={drop.isPending}
@@ -192,16 +192,16 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
   const addrId = `dcl-return-addr-${v.order_id}`;
   return (
     <div className="space-y-2" data-return-collect="">
-      <p className="text-sm">{r.return_at ? t("drt.willComeAt", { who: cap(who), when: at(r.return_at) }) : t("drt.willCome", { who: cap(who) })}</p>
+      <p className="text-ds-13">{r.return_at ? t("drt.willComeAt", { who: cap(who), when: at(r.return_at) }) : t("drt.willCome", { who: cap(who) })}</p>
       {r.return_address ? (
-        <p className="text-sm">{t("drt.pickupAddr")} <span className="font-medium">{r.return_address}</span></p>
+        <p className="text-ds-13">{t("drt.pickupAddr")} <span className="font-medium">{r.return_address}</span></p>
       ) : (
         <>
-          <label htmlFor={addrId} className="block text-xs font-medium">{t("drt.wherePick")}</label>
+          <label htmlFor={addrId} className="block text-ds-11 font-medium">{t("drt.wherePick")}</label>
           <input id={addrId} className={input} autoComplete="street-address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
           {/* DEC-254: a dark Send the address says why. */}
           {address.trim().length < 5 && <p className="text-ds-12 text-muted-foreground" data-return-addr-why="">{t("drr.fullAddress")}</p>}
-          <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={addr.isPending || address.trim().length < 5} onClick={() => addr.mutate()}>
+          <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={addr.isPending || address.trim().length < 5} onClick={() => addr.mutate()}>
             {addr.isPending ? t("drt.saving") : t("drt.sendAddr")}
           </Button>
         </>
@@ -216,10 +216,10 @@ export function DeclutterReturnSellerInfo({ v, who }: { v: RefundRequestView; wh
   if (!r || r.status !== "returning" || !r.return_way) return null;
   if (r.return_way === "drop_off") {
     return r.return_dropped_off_at
-      ? <p className="text-sm" data-return-dropped="">{t("drt.sellerDropped", { who: cap(who), when: at(r.return_dropped_off_at) })}</p>
+      ? <p className="text-ds-13" data-return-dropped="">{t("drt.sellerDropped", { who: cap(who), when: at(r.return_dropped_off_at) })}</p>
       : (
         <>
-          <p className="text-sm" data-return-drop-off="">{r.return_day ? t("drt.sellerBringsDay", { who: cap(who), day: returnDayWords(r.return_day) }) : t("drt.sellerBrings", { who: cap(who) })}</p>
+          <p className="text-ds-13" data-return-drop-off="">{r.return_day ? t("drt.sellerBringsDay", { who: cap(who), day: returnDayWords(r.return_day) }) : t("drt.sellerBrings", { who: cap(who) })}</p>
           {/* FTU-0850: a spot never confirmed can't be checked against the buyer's return photo. */}
           <Suspense fallback={null}><ConfirmPickupSpot orderId={v.order_id} quiet returning /></Suspense>
         </>
@@ -227,9 +227,9 @@ export function DeclutterReturnSellerInfo({ v, who }: { v: RefundRequestView; wh
   }
   return (
     <div className="space-y-1" data-return-collect="">
-      <p className="text-sm">{r.return_at ? t("drt.youPickAt", { when: at(r.return_at) }) : t("drt.youPick")}</p>
+      <p className="text-ds-13">{r.return_at ? t("drt.youPickAt", { when: at(r.return_at) }) : t("drt.youPick")}</p>
       {r.return_address && r.return_lat != null && r.return_lng != null ? (
-        <p className="text-sm">
+        <p className="text-ds-13">
           {t("drt.at")} <span className="font-medium">{r.return_address}</span>.{" "}
           <a className="underline" href={meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })} target="_blank" rel="noreferrer">
             {t("drt.directions")}
@@ -250,7 +250,7 @@ export function DeclutterReturnPhotoPick({ orderId, file, onFile }: { orderId: s
       <label htmlFor={fileId} className="sr-only">{t("drt.backPhotoLabel")}</label>
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1}
         onChange={(e) => { onFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={() => document.getElementById(fileId)?.click()}>
+      <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" onClick={() => document.getElementById(fileId)?.click()}>
         {file ? t("drt.retake") : t("drt.addPhotoOpt")}
       </Button>
       {file && <span className="text-ds-12 text-muted-foreground">{t("drt.photoReady")}</span>}

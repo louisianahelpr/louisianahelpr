@@ -66,7 +66,7 @@ export function useSignedOutOwner(ownListing: boolean, signedIn: boolean): boole
 export function DeclutterSignedOutOwner() {
   const location = useLocation();
   return (
-    <div data-signed-out-owner="" role="status" className="space-y-2 rounded-2xl border border-border bg-card p-3 text-sm">
+    <div data-signed-out-owner="" role="status" className="space-y-2 rounded-2xl border border-border bg-card p-3 text-ds-13">
       <p>{gw("g.signedOut")}</p>
       <Button asChild size="sm">
         <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>
@@ -200,7 +200,7 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
         )}
       </div>
       {/* Trades audit 11-08 #3: a trade is one of the member's own listings, so a guest needs both. */}
-      {trades && <p data-guest-trades="" className="text-xs text-muted-foreground">{gw("g.trades")}</p>}
+      {trades && <p data-guest-trades="" className="text-ds-11 text-muted-foreground">{gw("g.trades")}</p>}
       {/* V-213: a guest sees the delivery prices by size too (the members' line under the buy buttons). */}
       {footer}
     </section>
@@ -221,12 +221,12 @@ export function DeclutterGuestAskReport() {
   return (
     <div className="space-y-2">
       <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
-        <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
+        <p className="text-ds-13 text-muted-foreground">{gw("g.askBody")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="outline" size="sm" className="rounded-full">
             <Link to={`/signup?redirect=${back}`} data-guest-ask-signup="">{gw("g.askSignUp")}</Link>
           </Button>
-          <Link to={`/login?redirect=${back}`} data-guest-ask-login="" className="link-standard text-sm font-medium">{gw("g.askLogin")}</Link>
+          <Link to={`/login?redirect=${back}`} data-guest-ask-login="" className="link-standard text-ds-13 font-medium">{gw("g.askLogin")}</Link>
         </div>
       </section>
       <div className="flex justify-center pt-2">
@@ -312,7 +312,7 @@ export function DeclutterGuestBrowseJoin() {
   return (
     <section data-guest-join="browse" aria-label={gw("g.joinAria")} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card p-3">
       {!barShown && <GuestBrand />}
-      <p className="min-w-0 flex-1 basis-48 text-sm">
+      <p className="min-w-0 flex-1 basis-48 text-ds-13">
         {/* F402: the link is to something of theirs; Log in is the main button, Sign up the aside. */}
         <span className="font-semibold">{want}</span>{" "}
         <span className="text-muted-foreground">{gw("g.newHere")}</span>
@@ -352,10 +352,10 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
-        <span className="block text-xs text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")}</span>
+        <span className="block text-ds-11 text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")}</span>
         <span className="block truncate font-semibold">{c.name}</span>
         {c.avg !== null && c.count > 0 && (
-          <span data-guest-seller-rating="" className="flex items-center gap-1 text-xs text-foreground">
+          <span data-guest-seller-rating="" className="flex items-center gap-1 text-ds-11 text-foreground">
             <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
             <span className="font-semibold">{c.avg.toFixed(1)}</span>
             <span className="text-muted-foreground">
@@ -365,10 +365,10 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
           </span>
         )}
         {/* F359d (owner 11-11): the completed pickup count, nothing else about them; none at 0. */}
-        {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(c.pickups)}</span>}
+        {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(c.pickups)}</span>}
         {/* V-214: no reviews and no pickups yet reads "New seller", never an empty card. */}
-        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
-        {since && <span data-guest-seller-since="" className="block text-xs text-muted-foreground">{since}</span>}
+        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-ds-11 text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
+        {since && <span data-guest-seller-since="" className="block text-ds-11 text-muted-foreground">{since}</span>}
       </span>
     </>
   );

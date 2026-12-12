@@ -111,7 +111,7 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
           }}
         >
           <div className="space-y-1.5">
-            <label htmlFor={`raise-${orderId}`} className="block text-sm font-semibold">{tr("ddw.raise.add")}</label>
+            <label htmlFor={`raise-${orderId}`} className="block text-ds-13 font-semibold">{tr("ddw.raise.add")}</label>
             <div className="flex h-[52px] items-center gap-1 rounded-[14px] border border-border bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
               <span className={money} aria-hidden>$</span>
               <Input

@@ -28,7 +28,7 @@ export function SellerTrustBadges({ sellerId, itemId, after }: { sellerId: strin
       {badges.map((b) => {
         const Icon = ICON[b.key];
         return (
-          <span key={b.key} data-seller-badge={b.key} className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--bark)/0.08)] px-2 py-0.5 text-xs font-semibold text-foreground">
+          <span key={b.key} data-seller-badge={b.key} className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--bark)/0.08)] px-2 py-0.5 text-ds-11 font-semibold text-foreground">
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
             {b.label}
           </span>

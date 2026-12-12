@@ -51,19 +51,19 @@ export function BunchBar({ sorting, listing, runNames, undo, itemCount, readyCou
   return (
     <div className="sticky bottom-3 z-20 space-y-2 rounded-2xl border border-border bg-card p-3 shadow-md" data-bunch-bar="">
       {sorting && (
-        <p className="text-sm text-foreground" role="status" aria-live="polite" data-bunch-sorting="">
+        <p className="text-ds-13 text-foreground" role="status" aria-live="polite" data-bunch-sorting="">
           {/* FTU-0879 / FTU-1245: ReadingPhotos shows the count while sorting, so the bar only asks to keep the page open. */}
           {sorting.retrying ? `${t("lp.b.retry")} ` : ""}{t("lp.bb.keepOpen")}
         </p>
       )}
       {listing && (
-        <p className="text-sm text-foreground" role="status" aria-live="polite" data-bunch-progress="">
+        <p className="text-ds-13 text-foreground" role="status" aria-live="polite" data-bunch-progress="">
           {listingProgressLine(listing.done, listing.total, runNames)} {t("lp.bb.keepOpen")}
         </p>
       )}
       {undo && !listing && (
         <div className="flex flex-wrap items-center gap-2" role="status" data-bunch-undo="">
-          <p className="min-w-0 flex-1 text-sm">{undo.said}{undo.otherPrice ? ` ${t("lp.bb.keptPrice")}` : ""}</p>
+          <p className="min-w-0 flex-1 text-ds-13">{undo.said}{undo.otherPrice ? ` ${t("lp.bb.keptPrice")}` : ""}</p>
           {undo.otherPrice && (
             <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onUseOtherPrice}>
               {t("lp.bb.useOther", { price: undo.otherPrice.price })}
@@ -77,7 +77,7 @@ export function BunchBar({ sorting, listing, runNames, undo, itemCount, readyCou
           {needs && onNeeds ? (
             <Button type="button" variant="link" size="sm" className="h-auto min-w-0 flex-1 justify-start whitespace-normal p-0 text-left underline" data-bunch-needs="" onClick={onNeeds}>{needs}</Button>
           ) : (
-            <span className="min-w-0 flex-1 text-sm text-muted-foreground">{readyCount === 0 ? t("lp.bb.nothingReady") : itemCount === 1 ? t("lp.bb.allSet1") : t("lp.bb.allSetN", { n: itemCount })}</span>
+            <span className="min-w-0 flex-1 text-ds-13 text-muted-foreground">{readyCount === 0 ? t("lp.bb.nothingReady") : itemCount === 1 ? t("lp.bb.allSet1") : t("lp.bb.allSetN", { n: itemCount })}</span>
           )}
           {/* Area 06 L14 (11-18): "Next: list 0 items" was a grey button that said nothing; it shows once one is ready. */}
           {!listStepInView && readyCount > 0 && <Button type="button" size="sm" className="rounded-full" disabled={readyCount === 0} data-bunch-next="" onClick={onNext}>{readyCount === 1 ? t("lp.bb.next1") : t("lp.bb.nextN", { n: readyCount })}</Button>}

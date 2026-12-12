@@ -36,7 +36,7 @@ export function DropoffAddressField({ id, value, onTyped, onPicked, invalid, des
   return (
     <div className="space-y-2" data-dropoff-address="">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-xs font-medium">{wordInLang("ip.deliverTo", "Deliver to")}</label>
+        <label htmlFor={id} className="block text-ds-11 font-medium">{wordInLang("ip.deliverTo", "Deliver to")}</label>
         <CurrentLocationPill onResolved={take} />
       </div>
       <AddressAutocomplete
@@ -44,7 +44,7 @@ export function DropoffAddressField({ id, value, onTyped, onPicked, invalid, des
         value={value}
         ariaLabel={wordInLang("ip.deliverTo", "Deliver to")}
         placeholder={wordInLang("dck.addr.placeholder", "Delivery address")} // Area 05 #19 (11-18): the longer hint was cut off at 375
-        className="w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
         plainWithoutMapKit
         keepListInView
         invalid={invalid}

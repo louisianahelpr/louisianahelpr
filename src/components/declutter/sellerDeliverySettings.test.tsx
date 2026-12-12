@@ -7,7 +7,7 @@
  * missing a line beside Save says what.
  *
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |       {enabled ? ( |       {true ? (
- * @mutate src/components/declutter/SellerDeliverySettings.tsx |       {missing && <p className="text-xs text-destructive-ink" role="status" data-sd-missing="">{missing}</p>} |
+ * @mutate src/components/declutter/SellerDeliverySettings.tsx |       {missing && <p className="text-ds-11 text-destructive-ink" role="status" data-sd-missing="">{missing}</p>} |
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |   const canSave = !enabled \|\| formOk; |   const canSave = formOk;
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |     return { rate: rules.free_rate_cents, freeOver: null }; |     return { rate: rateCents, freeOver: null };
  */

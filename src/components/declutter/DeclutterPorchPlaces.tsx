@@ -125,26 +125,26 @@ export function PorchPlacePicker({ sellerId, cartKey, places, loadError, onRetry
   useLanguage();
   if (loadError) return <ErrorState variant="inline" title={t("ppk.loadErr")} body={declutterErrorMessage(loadError)} onRetry={onRetry} />;
   const refusal = declutterErrorMessage({ message: PLACE_NEEDED });
-  if (places.length === 0) return refused ? <p role="status" className="text-sm font-semibold" data-porch-place-rereading="">{refusal} {t("ppk.loading")}</p> : null;
+  if (places.length === 0) return refused ? <p role="status" className="text-ds-13 font-semibold" data-porch-place-rereading="">{refusal} {t("ppk.loading")}</p> : null;
   // One place: nothing to choose (useSellerPorchPlaces has picked it). Only its city and days: buyers never see the
   // place's own label (owner 2026-10-31; the server sends none, 20261101054401).
   if (places.length === 1) {
     const p = places[0];
     return (
       <div className="space-y-1 rounded-xl border border-border p-3" data-porch-place-one="">
-        <p className="text-xs font-medium">{forDelivery ? t("ppk.helprPicks") : t("ppk.place")}</p>
+        <p className="text-ds-11 font-medium">{forDelivery ? t("ppk.helprPicks") : t("ppk.place")}</p>
         <p className="text-ds-14 font-semibold [overflow-wrap:anywhere]">{p.area}</p>
         {!forDelivery && <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">{shortDays(p.weekdays)}</p>}
         {/* Area 05 #4 (11-18): a free claim or a trade ($0, no payment) says "once you confirm", as the picker below. */}
-        {!forDelivery && <p className="text-xs text-muted-foreground" data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}
+        {!forDelivery && <p className="text-ds-11 text-muted-foreground" data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}
       </div>
     );
   }
   return (
     <fieldset className="space-y-2 rounded-xl border border-border p-3" data-porch-place-picker="">
-      <legend className="px-1 text-xs font-medium">{forDelivery ? t("ppk.helprPicks") : t("ppk.pick")}</legend>
-      {!forDelivery && <p className="text-xs text-muted-foreground">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}
-      {refused && !places.some((p) => p.chosen) && <p role="alert" className="text-sm font-semibold">{refusal}</p>}
+      <legend className="px-1 text-ds-11 font-medium">{forDelivery ? t("ppk.helprPicks") : t("ppk.pick")}</legend>
+      {!forDelivery && <p className="text-ds-11 text-muted-foreground">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}
+      {refused && !places.some((p) => p.chosen) && <p role="alert" className="text-ds-13 font-semibold">{refusal}</p>}
       {places.map((p) => (
         <label key={p.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${p.chosen ? "border-2 border-primary" : "border-border"}`}>
           <NativeRadio
@@ -195,7 +195,7 @@ function OrderPlaceLine({ orderId, side, door }: { orderId: string; side: "buyer
   const name = side === "seller" ? place.label ?? place.area : place.area;
   if (!name) return null;
   return (
-    <p className="text-sm [overflow-wrap:anywhere]" data-order-porch-place="">
+    <p className="text-ds-13 [overflow-wrap:anywhere]" data-order-porch-place="">
       {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} <span className="font-medium">{name}</span>
       {side === "seller" && place.address ? <> ({place.address})</> : null}
     </p>

@@ -34,7 +34,7 @@ export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string;
     return (
       <div className="flex min-h-11 items-center gap-2" data-offer-suggestion-loading="">
         <span aria-hidden className="h-8 w-28 animate-pulse rounded-full bg-muted" />
-        <p role="status" className="text-xs text-muted-foreground">{t("dof.sug.finding")}</p>
+        <p role="status" className="text-ds-11 text-muted-foreground">{t("dof.sug.finding")}</p>
       </div>
     );
   }
@@ -52,7 +52,7 @@ export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string;
         {/* Audit 11-30 #6: the fee-included figure, as the box and its chips show it. */}
         {t("dof.sug.offer", { amount: oneItemTotalDollars(offerCents) })}
       </Button>
-      {reason && <span className="text-xs text-muted-foreground">{reason}</span>}
+      {reason && <span className="text-ds-11 text-muted-foreground">{reason}</span>}
     </div>
   );
 }

@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | <span className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title="" | <span className="block truncate text-ds-15 font-semibold" data-free-ask-title=""
  * @mutate src/pages/admin/preview/messagesPreviewSamples.ts |       declutter_my_order_talks: stage === "inbox" ? declutterOrderTalks(ago) : [], |       declutter_my_order_talks: [],
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |               aria-invalid={amount.trim() && offerProblem ? true : undefined} |               aria-invalid={undefined}
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>\n            <Input\n              id="declutter-offer" | <Input\n              id="declutter-offer"
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span>\n            <Input\n              id="declutter-offer" | <Input\n              id="declutter-offer"
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";

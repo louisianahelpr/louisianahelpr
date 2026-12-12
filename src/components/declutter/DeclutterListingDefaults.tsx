@@ -48,7 +48,7 @@ const same = (a: SellerDefaults, b: SellerDefaults) =>
 /** `tickMeetup` (FTUD-185): opened from "Choose a safe meeting spot", Safe meeting spot starts ticked (unsaved until Save). */
 export function ListingDefaultsCard({ userId, onUnsaved, tickMeetup = false }: { userId: string; onUnsaved?: (unsaved: boolean) => void; tickMeetup?: boolean }) {
   const saved = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
-  if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-sm text-muted-foreground">{t("lp.f.loading")}</p>;
+  if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-ds-13 text-muted-foreground">{t("lp.f.loading")}</p>;
   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
   return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} tickMeetup={tickMeetup} />;
 }

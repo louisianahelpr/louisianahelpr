@@ -121,7 +121,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         {sale.data.items.length > SHOWN && (
-          <Button type="button" variant="link" size="sm" className="px-2 text-sm font-semibold underline decoration-current text-[color:inherit]" onClick={() => setAll((v) => !v)}>
+          <Button type="button" variant="link" size="sm" className="px-2 text-ds-13 font-semibold underline decoration-current text-[color:inherit]" onClick={() => setAll((v) => !v)}>
             {all ? wordInLang("dms.showFewer", "Show fewer") : wordInLang("dms.showAll", `Show all ${sale.data.items.length}`, { n: sale.data.items.length })}
           </Button>
         )}

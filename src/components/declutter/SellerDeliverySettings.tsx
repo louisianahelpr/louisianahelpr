@@ -197,7 +197,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
     <form className={`space-y-5 px-4 py-4 ${embedded ? "" : "border-t border-border"}`} onSubmit={(e) => { e.preventDefault(); if (canSave) save.mutate(); }}>
       {!embedded && (
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="sd-enabled" className="text-sm font-medium">{t("lp.sd.offer")}</label>
+        <label htmlFor="sd-enabled" className="text-ds-13 font-medium">{t("lp.sd.offer")}</label>
         <Switch id="sd-enabled" checked={enabled} onCheckedChange={setEnabled} />
       </div>
       )}
@@ -205,7 +205,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
       {enabled ? (
       <>
       <div className="space-y-2">
-        <p className="text-sm font-medium" id="sd-price-label">{t("lp.sd.priceLabel")}</p>
+        <p className="text-ds-13 font-medium" id="sd-price-label">{t("lp.sd.priceLabel")}</p>
         <div role="radiogroup" aria-labelledby="sd-price-label" className="flex flex-wrap gap-2">
           <ChoicePill selected={priceMode === "free"} onClick={() => setPriceMode("free")}>{t("lp.sd.free")}</ChoicePill>
           <ChoicePill selected={priceMode === "paid"} onClick={() => setPriceMode("paid")}>{t("lp.sd.setPrice")}</ChoicePill>
@@ -213,28 +213,28 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
         {priceMode === "paid" && (
           <>
             <div className="flex items-center gap-2">
-              <span className="text-sm" aria-hidden>$</span>
+              <span className="text-ds-13" aria-hidden>$</span>
               <Input id="sd-rate" inputMode="numeric" aria-label={t("lp.sd.rateAria")}
                 className="w-28"
                 value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d]/g, "").slice(0, 3))} aria-describedby="sd-rate-help" />
             </div>
-            <p id="sd-rate-help" className={`text-xs ${rate && !rateOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
+            <p id="sd-rate-help" className={`text-ds-11 ${rate && !rateOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
               {t("lp.sd.rateHelp", { min, max })}
             </p>
             <div className="flex items-center justify-between gap-3 pt-1">
-              <label htmlFor="sd-free-over-on" className="text-sm">{t("lp.sd.freeOverOn")}</label>
+              <label htmlFor="sd-free-over-on" className="text-ds-13">{t("lp.sd.freeOverOn")}</label>
               <Switch id="sd-free-over-on" checked={freeOverOn} onCheckedChange={setFreeOverOn} />
             </div>
             {freeOverOn && (
               <div className="space-y-1.5">
-                <label htmlFor="sd-free-over" className="flex flex-wrap items-center gap-2 text-sm">
+                <label htmlFor="sd-free-over" className="flex flex-wrap items-center gap-2 text-ds-13">
                   <span>{t("lp.sd.freeOverPre")}</span>
                   <Input id="sd-free-over" inputMode="numeric" className="w-24"
                     value={freeOver} onChange={(e) => setFreeOver(e.target.value.replace(/[^\d]/g, "").slice(0, 5))}
                     aria-describedby="sd-free-over-help" />
                   <span>{t("lp.sd.freeOverPost")}</span>
                 </label>
-                <p id="sd-free-over-help" className={`text-xs ${freeOver && !freeOverOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
+                <p id="sd-free-over-help" className={`text-ds-11 ${freeOver && !freeOverOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
                   {t("lp.sd.freeOverHelp")}
                 </p>
               </div>
@@ -242,31 +242,31 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
           </>
         )}
         {formOk && (
-          <p className="text-xs font-medium" data-sd-terms="">{t("lp.sd.buyersSee", { terms: deliveryTermsLabel(rateCents, freeOverCents) })}</p>
+          <p className="text-ds-11 font-medium" data-sd-terms="">{t("lp.sd.buyersSee", { terms: deliveryTermsLabel(rateCents, freeOverCents) })}</p>
         )}
       </div>
       <div className="space-y-1.5">
-        <p className="text-sm font-medium" id="sd-radius-label">{t("lp.sd.radiusLabel")}</p>
+        <p className="text-ds-13 font-medium" id="sd-radius-label">{t("lp.sd.radiusLabel")}</p>
         <div role="radiogroup" aria-labelledby="sd-radius-label" className="flex flex-wrap gap-2">
           {rules.radius_choices_miles.map((m) => (
             <ChoicePill key={m} selected={radius === m} onClick={() => setRadius(m)}>{t("lp.sd.miles", { n: m })}</ChoicePill>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t("lp.sd.radiusHelp")}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("lp.sd.radiusHelp")}</p>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-medium">{t("lp.sd.whenLabel")}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-ds-13 font-medium">{t("lp.sd.whenLabel")}</p>
+        <p className="text-ds-11 text-muted-foreground">
           {t(rules.slot_minutes === 60 ? "lp.sd.whenHelpHour" : "lp.sd.whenHelpMin", { min: rules.slot_minutes, lead: rules.lead_hours, days: rules.horizon_days })}
         </p>
         <PickupTimesEditor windows={windows} setWindows={setWindows} />
       </div>
       <div className="space-y-2">
-        <label htmlFor="sd-day-off" className="block text-sm font-medium">{t("lp.sd.daysOff")}</label>
+        <label htmlFor="sd-day-off" className="block text-ds-13 font-medium">{t("lp.sd.daysOff")}</label>
         {daysOff.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {daysOff.map((d) => (
-              <li key={d} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs">
+              <li key={d} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-ds-11">
                 {dayOffLabel(d)}
                 <InlineTextButton className="px-1 underline" aria-label={t("lp.sd.removeDayAria", { day: d })} onClick={() => setDaysOff((xs) => xs.filter((x) => x !== d))}>
                   {t("lp.sd.remove")}
@@ -282,23 +282,23 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
             const next = withDayOff(daysOff, e.target.value);
             if (next) { setDaysOff(next); setNewDay(""); } else setNewDay(e.target.value);
           }} />
-        <p id="sd-day-off-help" className="text-xs text-muted-foreground">{t("lp.sd.daysOffHelp")}</p>
+        <p id="sd-day-off-help" className="text-ds-11 text-muted-foreground">{t("lp.sd.daysOffHelp")}</p>
       </div>
       {/* DEC-216 (audit 12-03): what a seller signs up for: no cancelling, one move each, the 24-hour not-delivered
           rule, and the real payout timing (sellerPayoutRule("seller_delivery"), word for word). */}
       {/* FTUD-344: the same rules as three short bullets, not one long paragraph. */}
-      <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground" data-sd-signup-note="">
+      <ul className="list-disc space-y-1 pl-4 text-ds-11 text-muted-foreground" data-sd-signup-note="">
         <li>{t("lp.sd.note1")}</li>
         <li>{t("lp.sd.note2")}</li>
         <li>{t("lp.sd.note3")}</li>
       </ul>
       </>
       ) : (
-        <p className="text-xs text-muted-foreground" data-sd-off-hint="">
+        <p className="text-ds-11 text-muted-foreground" data-sd-off-hint="">
           {t("lp.sd.offHint")}
         </p>
       )}
-      {missing && <p className="text-xs text-destructive-ink" role="status" data-sd-missing="">{missing}</p>}
+      {missing && <p className="text-ds-11 text-destructive-ink" role="status" data-sd-missing="">{missing}</p>}
       {/* FTUD-27: bound to Declutter settings' card, its one Save saves this too; no second Save here. */}
       {!bind && <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSave || save.isPending}>{save.isPending ? t("lp.sd.saving") : t("lp.sd.save")}</Button>

@@ -12,7 +12,7 @@
  *
  * @mutate vercel.json |       "destination": "/api/share?_og=declutter&_id=:id" |       "destination": "/api/share?_og=page&_id=browse"
  * @mutate api/share.ts |   if (route.kind === "declutter") {\n    const seg = safeIdSegment(route.id); |   if (false) {\n    const seg = safeIdSegment(route.id);
- * @mutate api/share.ts |     ogTitle: clean(`${title} · ${price}`, 100), |     ogTitle: title,
+ * @mutate api/share.ts |     ogTitle: itemOgTitle(title, price), |     ogTitle: title,
  *
  * The owner's UI audit 11-09, F076: its line said "pay in the app" on a website where a visitor can buy; it says "From
  * a neighbor in <town> on Louisiana Helpr. Pick it up nearby." (Q5-05, DEC-070 / FTU-1081: now "Pay securely on
@@ -56,8 +56,8 @@ describe("Q2426: the Declutter item link card (SQL)", () => {
     const names = ["declutter_item_link_visible", "declutter_public_item_card", "declutter_public_photo_path"];
     // F061 (20261109194234) restates the photo path (+ a sold item's cover); the other two stay in 20261027194426.
     expect(newestFunction("declutter_item_link_visible").file).toContain("20261027194426");
-    // Q5-05 (20261211190100) restates the card to add `pickup`.
-    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190100");
+    // Q5-05 (20261211190300) restates the card to add `pickup`.
+    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190300");
     expect(newestFunction("declutter_public_photo_path").file).toContain("20261109194234");
     expect(names.length).toBeGreaterThan(2);
     const rule = code("declutter_item_link_visible");
@@ -129,10 +129,10 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     expect(res.headers.get("Vercel-CDN-Cache-Control")).toBe("public, s-maxage=60, stale-while-revalidate=60");
     const html = await res.text();
     // Owner 11-30 (#42): the buyer's fee-included price ($25 + $1.25 + 70c), and the title in smart title case.
-    expect(html).toContain('<meta property="og:title" content="Oak Rocking Chair · $26.95"');
+    expect(html).toContain('<meta property="og:title" content="$26.95 · Oak Rocking Chair"');
     expect(html).toContain('<meta property="product:price:amount" content="26.95" />');
     expect(html).toContain('<meta property="product:price:currency" content="USD" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pay safely on Louisiana Helpr, then pick it up."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr."');
     expect(html).not.toMatch(/pay in the app/i);
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
     expect(html).toContain(`<meta property="og:url" content="https://www.louisianahelpr.com/declutter/item/${ITEM}"`);
@@ -154,14 +154,14 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
   it("a free item says Free (no product price); cents print as dollars and cents", async () => {
     answer = { title: "Kids' bike", price_cents: 0, area_label: "Lafayette", photo_id: null };
     let html = await (await page(ITEM)).text();
-    expect(html).toContain('<meta property="og:title" content="Kids&#39; Bike · Free"');
+    expect(html).toContain('<meta property="og:title" content="Free · Kids&#39; Bike"');
     expect(html).not.toContain("product:price:amount");
     expect(html).toContain('<meta property="og:description" content="Free from a neighbor in Lafayette on Louisiana Helpr. Ask for it, then pick it up."');
     answer = { title: "vintage duck touch Lamp", price_cents: 1250, area_label: null, photo_id: null };
     html = await (await page(ITEM)).text();
-    expect(html).toContain('<meta property="og:title" content="Vintage Duck Touch Lamp · $13.83"');
+    expect(html).toContain('<meta property="og:title" content="$13.83 · Vintage Duck Touch Lamp"');
     expect(html).toContain('<meta property="product:price:amount" content="13.83" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor. Pay safely on Louisiana Helpr, then pick it up."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr."');
   });
 
   it("the fee-included price (owner 11-30, #42) and the title case rules (owner 11-20)", () => {

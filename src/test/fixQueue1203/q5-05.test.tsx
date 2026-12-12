@@ -3,7 +3,7 @@
  * SQL behaviour (DEC-070, FTU-1081, DEC-064): src/test/pglite/q505ItemCardPickupBlockedSold.pglite.mjs
  * (red with NEW_MIGRATION=skip, green with 20261211190300 applied 3x). Link previews run the REAL api/share.ts.
  *
- * @mutate api/share.ts |     ? `From a neighbor${from}. Pay safely on Louisiana Helpr, then pick it up.` |     ? `From a neighbor${from} on Louisiana Helpr. Pick it up nearby.`
+ * @mutate api/share.ts |     ? `From a neighbor${from}. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.` |     ? `From a neighbor${from} on Louisiana Helpr. Pick it up nearby.`
  * @mutate api/share.ts |     title: "Not found — Helpr", |     title: "Page not found — Louisiana Helpr",
  * @mutate api/share.ts |Hire local help or buy and sell on Louisiana Helpr. |Find local shops and Helprs on Louisiana Helpr.
  * @mutate api/share.ts |      title: "Find a Helpr — Helpr", |      title: "Louisiana Helpr — Louisiana's local partner.",
@@ -149,9 +149,9 @@ describe("Q5-05 link previews (api/share.ts)", () => {
 
   it("DEC-070 FTU-1081: the preview never says 'pick it up nearby'; a no-pickup item says get it delivered (no claim about who delivers)", async () => {
     expect((await item({ pickup: false })).desc).toBe("From a neighbor in Lafayette. Pay safely on Louisiana Helpr and get it delivered.");
-    expect((await item({ pickup: true })).desc).toBe("From a neighbor in Lafayette. Pay safely on Louisiana Helpr, then pick it up.");
+    expect((await item({ pickup: true })).desc).toBe("From a neighbor in Lafayette. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.");
     // An answer from before the card carried `pickup` reads as pickup.
-    expect((await item({})).desc).toContain("then pick it up.");
+    expect((await item({})).desc).toContain("Pick up, or get it delivered from $5.");
     expect((await item({ price_cents: 0, pickup: true })).desc).toBe("Free from a neighbor in Lafayette on Louisiana Helpr. Ask for it, then pick it up.");
     expect((await item({ price_cents: 0, pickup: false })).desc).toContain("get it delivered");
     expect(read("api/share.ts")).not.toContain("Pick it up nearby");

@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1404,
+    "calls": 1405,
     "files": 416,
-    "rendering": 1330,
+    "rendering": 1331,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 49,
       "errorToast": 15,
       "successToast": 9,
       "toast": 312,
-      "toast.error": 906,
+      "toast.error": 907,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 352,
       "template": 77,
-      "dynamic": 1035,
+      "dynamic": 1036,
       "jsx": 0
     }
   },
@@ -4868,7 +4868,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 180,
+      "line": 191,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4881,23 +4881,43 @@
               "done": [
                 {
                   "form": "dynamic",
-                  "text": "decision === \"refund_buyer\" ? \"Decided: the buyer is refunded.\" : decision === \"refund_part\" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.` : \"Decided: the seller is paid.\"",
+                  "text": "free ? (decision === \"refund_buyer\" ? \"Decided: the free pickup is cancelled.\" : \"Decided: the handover stands.\") : decision === \"refund_buyer\" ? \"Decided: the buyer is refunded.\" : decision === \"refund_part\" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.` : \"Decided: the seller is paid.\"",
                   "branches": [
                     {
-                      "form": "literal",
-                      "text": "Decided: the buyer is refunded."
-                    },
-                    {
                       "form": "dynamic",
-                      "text": "decision === \"refund_part\" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.` : \"Decided: the seller is paid.\"",
+                      "text": "decision === \"refund_buyer\" ? \"Decided: the free pickup is cancelled.\" : \"Decided: the handover stands.\"",
                       "branches": [
                         {
-                          "form": "template",
-                          "text": "Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item."
+                          "form": "literal",
+                          "text": "Decided: the free pickup is cancelled."
                         },
                         {
                           "form": "literal",
-                          "text": "Decided: the seller is paid."
+                          "text": "Decided: the handover stands."
+                        }
+                      ]
+                    },
+                    {
+                      "form": "dynamic",
+                      "text": "decision === \"refund_buyer\" ? \"Decided: the buyer is refunded.\" : decision === \"refund_part\" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.` : \"Decided: the seller is paid.\"",
+                      "branches": [
+                        {
+                          "form": "literal",
+                          "text": "Decided: the buyer is refunded."
+                        },
+                        {
+                          "form": "dynamic",
+                          "text": "decision === \"refund_part\" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.` : \"Decided: the seller is paid.\"",
+                          "branches": [
+                            {
+                              "form": "template",
+                              "text": "Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item."
+                            },
+                            {
+                              "form": "literal",
+                              "text": "Decided: the seller is paid."
+                            }
+                          ]
                         }
                       ]
                     }
@@ -4916,7 +4936,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 185,
+      "line": 196,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4926,7 +4946,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 191,
+      "line": 202,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4946,7 +4966,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 196,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4956,7 +4976,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 201,
+      "line": 212,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -4966,7 +4986,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 204,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24008,7 +24028,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 52,
+      "line": 54,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24018,7 +24038,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 78,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24028,7 +24048,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 91,
+      "line": 93,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24038,7 +24058,17 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 165,
+      "line": 105,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "mutationErrorMessage(err, t(\"ss.nameFailed\"))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/profile/SavedSearchesTab.tsx",
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

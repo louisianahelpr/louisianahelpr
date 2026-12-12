@@ -32,6 +32,9 @@ const TITLES: Record<ProblemDecision, string> = {
   delivery_damage: "Decide as damaged in delivery?",
 };
 
+/** DEC-584: the two decisions on a free claim, said as what they do. */
+const FREE_TITLES: Partial<Record<ProblemDecision, string>> = { pay_seller: "Let the handover stand?", refund_buyer: "Cancel the free pickup?" };
+
 const PRIMARY: Record<ProblemDecision, string> = {
   pay_seller: "Yes, pay the seller",
   refund_buyer: "Yes, refund the buyer",
@@ -49,7 +52,10 @@ export function decisionWords(f: DecisionFacts): string {
   const paid = d?.total_cents != null ? formatPrice(d.total_cents) : null;
   const all = paid ? `all ${paid}` : "everything they paid";
   const lines: string[] = [];
-  switch (f.decision) {
+  // DEC-584: a free claim ($0 order) moves no money; the decision only keeps or cancels the handover.
+  const free = d?.total_cents === 0 && (f.decision === "pay_seller" || f.decision === "refund_buyer");
+  if (free) lines.push(f.decision === "pay_seller" ? "The free handover stands." : "The free pickup is cancelled.", "No money moves.");
+  else switch (f.decision) {
     case "pay_seller":
       lines.push("The seller is paid for this sale.", paid ? `The buyer gets none of the ${paid} back.` : "The buyer gets nothing back.");
       break;
@@ -78,7 +84,7 @@ export function decisionWords(f: DecisionFacts): string {
   else if (f.strike && (f.fault === "seller" || f.fault === "buyer") && (f.decision === "pay_seller" || f.decision === "refund_buyer" || f.decision === "refund_part")) {
     lines.push(`The ${f.fault} gets a strike.`);
   } else if (f.strike && f.fault === "helpr" && f.decision === "refund_buyer") lines.push("The Helpr gets a strike.");
-  lines.push(DECISION_FINAL);
+  lines.push(free ? "This can't be undone." : DECISION_FINAL);
   return lines.join(" ");
 }
 
@@ -92,7 +98,7 @@ export function ProblemDecisionConfirm({ facts, busy, onCancel, onConfirm }: {
     <BrandConfirmDialog
       open={!!facts}
       onOpenChange={(o) => { if (!o) onCancel(); }}
-      title={facts ? TITLES[facts.decision] : ""}
+      title={facts ? (facts.detail?.total_cents === 0 && FREE_TITLES[facts.decision]) || TITLES[facts.decision] : ""}
       description={facts ? <span data-decision-words="">{decisionWords(facts)}</span> : ""}
       primaryLabel={busy ? "Working…" : facts ? PRIMARY[facts.decision] : ""}
       primaryTone="sienna"

@@ -320,7 +320,7 @@ describe("the Wanted hub", () => {
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
     expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $26.95 offer · by ${words}`]);
-    expect(card.textContent).not.toContain("answer the seller's reply in Buying");
+    expect(card.textContent).not.toContain("answer the seller's offer in Buying");
     expect(card.textContent).toContain(" · 20 days left");
     cleanup();
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: due, paid: false }] }];
@@ -359,10 +359,10 @@ describe("the Wanted hub", () => {
       return document.querySelector("li[data-wanted-post] [data-next-step]") as HTMLElement;
     };
     let l = await line([POST]);
-    expect(l.textContent).toBe("Next: answer the seller's reply in Buying");
+    expect(l.textContent).toBe("Next: answer the seller's offer in Buying");
     expect(l.getAttribute("data-next-step")).toBe("you");
     const second = { ...POST.replies[0], offer_id: "o3", item_title: "Pink bike" };
-    expect((await line([{ ...POST, replies: [POST.replies[0], second] }])).textContent).toBe("Next: answer the 2 sellers' replies in Buying");
+    expect((await line([{ ...POST, replies: [POST.replies[0], second] }])).textContent).toBe("Next: answer the 2 sellers' offers in Buying");
     expect((await line([{ ...POST, status: "expired", replies: [] }])).textContent).toBe("Next: post it again to keep looking");
     l = await line([{ ...POST, status: "closed", replies: [] }]);
     expect(l.getAttribute("data-next-step")).toBe("info");

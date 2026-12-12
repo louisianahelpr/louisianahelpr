@@ -50,3 +50,6 @@ INSERT INTO public.feature_switches (key, audience, description)
 VALUES ('bank_transfer_fee', 'off',
         'Bank transfers: free at $100 or more, $2.25 under (or wait until $100). On = the member''s account moves to manual payouts, a balance of $100 or more is sent free every hour, and You > Money shows Send to my bank. Off = Stripe pays every balance out daily, as before. Needs the owner''s Terms OK before it goes on.')
 ON CONFLICT (key) DO NOTHING;
+
+-- Q807: the new tables refuse writes from an unconfirmed-email session (replay-safe; the gate skips tables it already holds).
+SELECT public.attach_unconfirmed_email_gate();

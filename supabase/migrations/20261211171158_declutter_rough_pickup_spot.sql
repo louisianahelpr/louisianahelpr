@@ -943,3 +943,6 @@ BEGIN
   END IF;
 END
 $do$;
+
+-- Q807: the new tables refuse writes from an unconfirmed-email session (replay-safe; the gate skips tables it already holds).
+SELECT public.attach_unconfirmed_email_gate();

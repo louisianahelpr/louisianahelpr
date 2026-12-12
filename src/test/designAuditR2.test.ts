@@ -38,7 +38,9 @@ describe("design audit r2 #1: no English or Spanish string renders 'undefined'",
       const src = blankComments(readFileSync(f, "utf8"));
       // a type-only import is erased at build time, so it cannot leave a value unset
       const imports = [...src.matchAll(/^import(?!\s+type\b)[^;]*from\s+["']([^"']+)["']/gm)].map((m) => m[1]);
-      if (imports.some((m) => m !== "./enRegistry")) bad.push(`${f}: imports ${imports.join(", ")}`);
+      // A sibling dictionary (itself checked by this loop) is plain literals too: enDeclSell spreads enDeclSellTabs (Q178, 12-11).
+      const isDictionary = (m: string) => /^\.\/(en|es)[A-Z]\w*$/.test(m) && dictionaryFiles.some((d) => d.endsWith(`${m.slice(1)}.ts`));
+      if (imports.some((m) => m !== "./enRegistry" && !isDictionary(m))) bad.push(`${f}: imports ${imports.join(", ")}`);
       if (/`[^`]*\$\{[^}]*\}[^`]*`/.test(src)) bad.push(`${f}: template interpolation`);
     }
     expect(bad).toEqual([]);

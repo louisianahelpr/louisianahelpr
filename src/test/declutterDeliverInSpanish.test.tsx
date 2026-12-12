@@ -27,6 +27,7 @@ vi.mock("@/lib/helprTasks/api", async (orig) => ({
   fetchMyTasks: async () => [],
   fetchOpenTasks: async () => [],
   fetchOpenCount: async () => [],
+  fetchRouteSuggestions: async () => ({ suggestions: [], reason: null }),
   // FTU-1262 (fix queue 12-03 Q1-07): the strike count line reads Spanish too.
   fetchMyDeliveryStrikes: async () => 0,
 }));

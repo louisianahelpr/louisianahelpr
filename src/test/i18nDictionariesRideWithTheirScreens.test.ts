@@ -43,6 +43,7 @@ function srcFiles(): string[] {
 const RELY_ON_PARENT = [
   "src/components/declutter/DeclutterPriceHint.tsx enDeclPanels",
   "src/components/declutter/DeclutterSuggestedReply.tsx enQuestions", // FTU-1781: only ever inside DeclutterQuestions' answer sheet
+  "src/components/declutter/ItemBoughtNotice.tsx enItemPage", // FTUD 12-12: only ever inside the item page (lazy)
   "src/components/declutter/DemandLine.tsx enItemPage", // Declutter top 5 #3/#4: only ever inside the item page
   "src/components/declutter/FreeAskSheet.tsx enFree",
   "src/components/declutter/OfferSentWhatNext.tsx enOffer",

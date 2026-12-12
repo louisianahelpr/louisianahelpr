@@ -4,10 +4,11 @@
  * already fixed on the train.
  *
  * @mutate src/components/declutter/DeclutterItemView.tsx |     && item.data.status === "live"); | && (item.data.status === "live" \|\| item.data.status === "reserved"));
- * @mutate src/components/declutter/DeclutterItemView.tsx | (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />) | <DeclutterReportListing itemId={itemId} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx | (boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing itemId={itemId} />) | <DeclutterReportListing itemId={itemId} />
  * @mutate src/components/declutter/DeclutterItemView.tsx | {isAdmin && !ownListing && it.status === "live" && | {false && !ownListing && it.status === "live" &&
  * @mutate src/components/declutter/DeclutterItemRows.tsx | lg:w-[calc((100%-3rem)/5)] | lg:w-[18%]
- * @mutate src/components/declutter/DeclutterItemRows.tsx | wordInLang("ip.rows.similar", "More from this category") | wordInLang("ip.rows.similar", "Similar items")
+ * @mutate src/components/declutter/DeclutterItemRows.tsx | : wordInLang("ip.rows.similar", "More from this category")} items={similarRows} | : wordInLang("ip.rows.similar", "Similar items")} items={similarRows}
+ * @mutate src/components/declutter/DeclutterItemRows.tsx | <Row title={wordInLang("ip.rows.similar", "More from this category")} items={rows} | <Row title={wordInLang("ip.rows.similar", "Similar items")} items={rows}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -69,7 +70,7 @@ describe("Q5-07", () => {
   it("FTU-0788: a bought item points to Buying instead of the moderation report", () => {
     wrap(<ItemOrderProblemLink />);
     expect(screen.getByRole("link", { name: "Problem with your order? Report it in Buying" }).getAttribute("href")).toBe("/declutter?tab=buying");
-    expect(src("src/components/declutter/DeclutterItemView.tsx")).toContain("boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing");
+    expect(src("src/components/declutter/DeclutterItemView.tsx")).toContain("boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing");
   });
 
   it("FTU-0796: the bundle line and box are read only for a live item", () => {

@@ -1142,7 +1142,7 @@ describe("the photo-first Declutter item page", () => {
     open();
     expect(await screen.findByText("This sold.")).toBeInTheDocument();
     expect(screen.getByText("Someone bought it. Here are similar things for sale.")).toBeInTheDocument();
-    const row = await screen.findByRole("region", { name: "Similar items" });
+    const row = await screen.findByRole("region", { name: "More from this category" });
     expect(within(row).getAllByRole("link").map((a) => a.textContent)).toEqual([expect.stringMatching(/Pine Bench/)]);
     expect(state.categoryReads).toEqual(["furniture"]);
     expect(screen.queryByRole("region", { name: "New on Declutter" })).toBeNull();

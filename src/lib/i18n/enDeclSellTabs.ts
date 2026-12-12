@@ -8,6 +8,14 @@
 import { addEnglish } from "./enRegistry";
 
 export const enDeclSellTabs = {
+  // FTUD batch (12-12): drawn by first-screen files (DeclutterTabHeads, DeclutterDonate, wanted.ts), so here, not in enDeclSell.
+  "dsl.don.pickerError": "We couldn't load charities near you.",
+  "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
+  "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
+  "dsl.hidden.contact": "Contact us to find out why.",
+  "dsl.hidden.paidStill": "Sales already paid for still need handing over.",
+  "dsl.strike.item": "Item: {title}.",
+  "dsl.w.nameTheItem": "Name the item, like \"crib\" or \"oak dresser\".",
   "dsl.noOffers": "No offers yet",
   "dsl.noOffersBody": "Buyers can offer less than your price, but never under half. You can say yes, say no or answer with a price, within 48 hours. Don't want offers? Turn off Accept offers on the listing.",
   "dsl.purchases": "Purchases",

@@ -2,6 +2,7 @@
  * The Declutter item card (Browse grid and the item page's "More from this
  * seller" / "Similar items" rows): one card for every list of items.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { displayTitle } from "@/lib/declutter/displayTitle";
 import { Badge } from "@/components/ui/badge";
@@ -236,7 +237,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
       {/* D-NEW12 (lead 2026-10-30): the seller has a bundle discount on. Under the text, never a second photo tag.
           Trades audit 11-08 #3 ("Trades OK", guests too) is a PhotoTag on the photo since owner pick 4 (11-08). */}
       {/* FTUD-3: a far-away buyer sees it can be mailed before opening it. */}
-      {ships && item.current_price_cents > 0 && <span data-card-ships="" className="ml-0.5 mt-0.5 text-ds-11 font-semibold text-foreground/80">{t("decl.canShip")}</span>}
+      {ships && item.current_price_cents > 0 && <span data-card-ships="" className="ml-0.5 mt-0.5 text-ds-11 font-semibold text-foreground/80">{wordInLang("decl.canShip", "Can ship")}</span>}
       {bundle && <Badge variant="sienna" data-card-bundle="" className="ml-0.5 mt-1 w-fit text-ds-11 leading-none">{t("decl.card.bundle")}</Badge>}
     </Link>
   );

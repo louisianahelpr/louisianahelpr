@@ -9,7 +9,7 @@ import { fetchMyCart } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
-import "@/lib/i18n/enItemPage";
+// Its words (enItemPage) come with its one parent, DeclutterItemView, which loads it lazily.
 import { DeclutterNotice } from "./declutterUi";
 import { useMyPaidCents } from "./useMyPaidCents";
 

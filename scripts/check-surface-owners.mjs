@@ -153,7 +153,6 @@ const OWNERS = {
   // F130 (UI audit 11-09): a redirect into the Wanted composer (/declutter?tab=wanted&post=1).
   "/declutter/wanted/new": ["lh-long-tail-features"],
   "/declutter/item/:id": ["lh-long-tail-features", "lh-trust-safety"],
-  "/declutter/:id": ["lh-long-tail-features"], // FTUD-286: redirects a bare listing id to /declutter/item/:id
   // Quotes on jobs (hidden switch 'quotes', created off).
   "/quotes": ["lh-long-tail-features"],
   "/quotes/request/:id": ["lh-long-tail-features", "lh-money-escrow"],

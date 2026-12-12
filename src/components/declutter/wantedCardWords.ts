@@ -10,7 +10,10 @@ import { timeLeft } from "@/lib/declutter/timeLeft";
 import type { NextStepValue } from "@/components/ui/NextStep";
 import type { WantedMatch, WantedPost, WantedReply } from "@/lib/declutter/wanted";
 import "@/lib/i18n/enDeclSell";
-import "@/lib/i18n/enFreeAsk";
+import "@/lib/i18n/enDeclPanels";
+// enFreeAsk rides only with FreeAskSheet (one importer, i18nDictionariesRideWithTheirScreens); its two day words here
+// come through wordInLang.
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const ZONE = "America/Chicago";
 
@@ -23,8 +26,8 @@ export function byWords(iso: string, nowMs = Date.now()): string {
   const d = new Date(iso);
   const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric" }).format(x);
   const time = new Intl.DateTimeFormat(locale, { timeZone: ZONE, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
-  if (day(d) === day(new Date(nowMs))) return t("fask.todayAt", { time });
-  if (day(d) === day(new Date(nowMs + 86_400_000))) return t("fask.tomorrowAt", { time });
+  if (day(d) === day(new Date(nowMs))) return wordInLang("fask.todayAt", `Today ${time}`, { time });
+  if (day(d) === day(new Date(nowMs + 86_400_000))) return wordInLang("fask.tomorrowAt", `Tomorrow ${time}`, { time });
   return `${new Intl.DateTimeFormat(locale, { timeZone: ZONE, weekday: "short" }).format(d)} ${time}`;
 }
 

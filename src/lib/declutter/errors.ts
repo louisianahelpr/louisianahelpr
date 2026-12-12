@@ -18,7 +18,6 @@ import { getLang, t } from "@/lib/i18n/language";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { registerErrorToastAction } from "@/lib/toastPolicy";
-import "@/lib/i18n/enQuestions";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
@@ -27,9 +26,7 @@ import "@/lib/i18n/enQuestions";
  */
 /** FTUD-152: "Connection trouble" in the reader's language (fd.auth.connection), the English until Spanish loads. */
 export function connectionTroubleInLang(): string {
-  if (getLang() !== "es") return CONNECTION_TROUBLE_COPY;
-  const w = t("fd.auth.connection" as MsgKey);
-  return w === "fd.auth.connection" ? CONNECTION_TROUBLE_COPY : w;
+  return wordInLang("fd.auth.connection", CONNECTION_TROUBLE_COPY);
 }
 
 function inLang(code: string, english: string): string {
@@ -124,7 +121,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // DEC-361 (fix queue 1203 Q4-80, 20261211004000): an older listing with no lowest price and no pickup address saved.
   listing_no_pickup_spot: "This listing has no pickup address saved. Take it down and post it again to change its price.",
   // Review 11-19 #3: no price cut on top of a running shop sale.
-  sale_running: "End your sale to change prices.",
+  sale_running: "End your sale to lower prices.",
   invalid_action: "That can't be done to this offer.",
   offer_not_found: "That offer isn't available.",
   offer_not_open: "This offer is already closed.",
@@ -629,5 +626,10 @@ export function questionLeakWords(message: string): string | null {
   if (!m) return null;
   const pay = m[1].startsWith("Off-platform");
   const answer = m[2] === "answer";
-  return t(pay ? (answer ? "dq.leak.payAnswer" : "dq.leak.payAsk") : answer ? "dq.leak.contactAnswer" : "dq.leak.contactAsk");
+  // wordInLang, not t(): this module is on every Declutter screen, and enQuestions (the words' table) rides only with
+  // the questions list (i18nDictionariesRideWithTheirScreens; critical-path budget).
+  if (pay) return answer ? wordInLang("dq.leak.payAnswer", "Buyers pay in the app with a card. You can't take cash or Venmo here.")
+    : wordInLang("dq.leak.payAsk", "You pay in the app with a card when you buy. The seller can't take cash or Venmo here.");
+  return answer ? wordInLang("dq.leak.contactAnswer", "Phone numbers and emails can't go in answers, since everyone can see them. Once someone buys, you can message them privately.")
+    : wordInLang("dq.leak.contactAsk", "Phone numbers and emails can't go in questions, since everyone can see them. Once you buy, you can message the seller privately.");
 }

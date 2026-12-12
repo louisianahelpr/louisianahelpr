@@ -23,6 +23,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enDeclBuy";
 
 const KEY = "declutter:paying-seller";
 const PAY_TAP_EVENT = "declutter:pay-tap";

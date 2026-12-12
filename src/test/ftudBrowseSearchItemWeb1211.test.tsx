@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "./helpers/blankNonCode";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
@@ -24,7 +24,7 @@ import { esSearch } from "@/lib/i18n/esSearch";
 import { enItemPage } from "@/lib/i18n/enItemPage";
 import { esItemPage } from "@/lib/i18n/esItemPage";
 import { GuestAlertLink } from "@/components/savedSearches/SaveSearchButton";
-import { DeclutterBareIdRedirect } from "@/components/declutter/DeclutterBareIdRedirect";
+import { bareListingPath } from "@/components/declutter/DeclutterBareIdRedirect";
 import { FREE_SEARCH_PATH } from "@/components/declutter/DeclutterFreeView";
 import { browseStateFromParams, browseStateInParams } from "@/lib/declutter/browseFilters";
 
@@ -93,18 +93,19 @@ describe("FTUD-252: full screen opens a phone-size copy", () => {
 });
 
 describe("FTUD-286: /declutter/<listing id> opens the item", () => {
-  function Where() {
-    return <p data-testid="where">{useLocation().pathname}</p>;
-  }
-  it("a listing id redirects to /declutter/item/<id>", async () => {
-    render(<MemoryRouter initialEntries={[`/declutter/${ITEM}`]}><Routes><Route path="/declutter/:id" element={<DeclutterBareIdRedirect />} /><Route path="/declutter/item/:id" element={<Where />} /></Routes></MemoryRouter>);
-    expect((await screen.findByTestId("where")).textContent).toBe(`/declutter/item/${ITEM}`);
+  it("a listing id redirects to /declutter/item/<id>; anything else stays Not Found", () => {
+    expect(bareListingPath(`/declutter/${ITEM}`)).toBe(`/declutter/item/${ITEM}`);
+    expect(bareListingPath(`/declutter/${ITEM}/`)).toBe(`/declutter/item/${ITEM}`);
+    expect(bareListingPath("/declutter/settingz")).toBeNull();
+    expect(bareListingPath(`/declutter/item/${ITEM}`)).toBeNull();
+    // The Not Found route asks it first and redirects, keeping the query and hash.
+    expect(blankComments(read("src/pages/info/NotFound.tsx"))).toContain("return to ? <Navigate to={`${to}${search}${hash}`} replace /> : <NotFound />;");
   });
-  it("the web redirects it too, before the app loads; App declares the route", () => {
+  it("the web redirects it too, before the app loads; in the app the Not Found route catches it", () => {
     const v = JSON.parse(read("vercel.json")) as { redirects: { source: string; destination: string; permanent: boolean }[] };
     const r = v.redirects.find((x) => x.destination === "/declutter/item/:id");
     expect(r?.source.startsWith("/declutter/:id([0-9a-fA-F]{8}-")).toBe(true);
-    expect(blankComments(read("src/App.tsx"))).toContain('<Route path="/declutter/:id" element=');
+    expect(blankComments(read("src/App.tsx"))).toContain('<Route path="*" element={<RouteErrorBoundary>{routeEl(<NotFound />)}</RouteErrorBoundary>} />');
   });
 });
 

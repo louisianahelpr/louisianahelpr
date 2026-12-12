@@ -51,7 +51,6 @@ export const enDeclSell = {
   "dsl.nx.pickupPassed": "The pickup time passed. Tap Picked up if they came, or They didn't show.",
   "dsl.nx.deliveryReported": "Answer the buyer by {by}. They say it wasn't delivered.",
   // FTUD-168: the item a strike was for, after its reason.
-  "dsl.strike.item": "Item: {title}.",
   "dsl.giving": " · You're giving",
   "dsl.w.sellersSee": "Sellers near you see your first name and last initial, what you want and your max price, never your address.",
   "dsl.w.feeTyped": "A {price} item costs {total} with our fee.",
@@ -467,8 +466,6 @@ export const enDeclSell = {
   // FTUD-172: the seller whose listings the server hides (seller_hidden).
   "dsl.hidden.byStrikes": "Your listings are hidden from buyers until Declutter opens again for you.",
   "dsl.hidden.paused": "Your listings are paused, so buyers can't see them.",
-  "dsl.hidden.contact": "Contact us to find out why.",
-  "dsl.hidden.paidStill": "Sales already paid for still need handing over.",
   // DEC-506 (Q4-34): past 3 strikes the title says the real number, and the paused notice gives the day Declutter opens.
   "dho.addPickupPhoto": "Add a pickup photo (optional)",
   "dho.porchOutBuyerCap": "This photo shows where it is. Something wrong? Report it before you tap I got it.",
@@ -860,16 +857,12 @@ export const enDeclSell = {
   "dsl.wh.tryAgain": "Try again",
   "dsl.wh.useLocAgain": "Try my location again",
   "dsl.wh.addZip": "Add my ZIP code",
-  "dsl.don.pickerError": "We couldn't load charities near you.",
-  "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
-  "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
   "dsl.mgr.endTitle": "End {name}'s access?",
   "dsl.mgr.endBody": "{name} can't list, answer offers or message buyers for you after this. Shares already locked on sales still pay.",
   "dsl.mgr.takeBackTitle": "Take back your offer to {name}?",
   "dsl.mgr.takeBackBody": "{name} won't be able to say yes. You can ask again later.",
   "dsl.mgr.shareItemMore": "{title} and {n} more",
   "dsl.mgr.shareOfSale": "{line} · of {sale} sale",
-  "dsl.w.nameTheItem": "Name the item, like \"crib\" or \"oak dresser\".",
 } as const;
 
 addEnglish(enDeclSell);

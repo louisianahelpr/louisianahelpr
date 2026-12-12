@@ -13,7 +13,6 @@ import { DECLUTTER_PHOTO_BUCKET, invokeAiBody, rpcData } from "@/lib/declutter/a
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { report } from "@/lib/errorLogger";
-import { t } from "@/lib/i18n/language";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -150,7 +149,7 @@ function wantedWordsProblem(raw: string): string | null {
   }
   // DEC-436: the server refuses a post with no searchable word ("the one", "and the"); said here, under the field.
   if (!what.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).some((w) => w.length > 0 && !WANTED_STOP_WORDS.has(w))) {
-    return t("dsl.w.nameTheItem");
+    return wordInLang("dsl.w.nameTheItem", "Name the item, like \"crib\" or \"oak dresser\".");
   }
   return null;
 }

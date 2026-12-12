@@ -153,7 +153,7 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(defaults.indexOf("<BundleDiscountCard")).toBeGreaterThan(ways);
 
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
-    const spots = page.indexOf("<SellMeetupSpots />");
+    const spots = page.indexOf("<SellMeetupSpots ");
     const note = page.indexOf("<MeetSpotsHiddenNote userId={user.id} />");
     expect(spots).toBeGreaterThan(0);
     expect(note).toBeGreaterThan(spots);

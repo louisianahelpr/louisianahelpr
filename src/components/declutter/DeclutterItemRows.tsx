@@ -87,7 +87,7 @@ export function SimilarToGoneRow({ category, itemId, viewerId }: { category: str
   if (similar.isLoading) return null;
   if (rows.length === 0) return <NewestItemsRow viewerId={viewerId} />;
   if (photos.isLoading) return null;
-  return <div className="mt-6" data-gone-similar=""><Row title={wordInLang("ip.rows.similarGone", "Similar items")} items={rows} cover={cover} from={null} /></div>;
+  return <div className="mt-6" data-gone-similar=""><Row title={wordInLang("ip.rows.similar", "More from this category")} items={rows} cover={cover} from={null} /></div>;
 }
 
 /** FTUD-139: a category key in the reader's words ("kitchen" -> "Kitchen"), or null for an unknown key. */

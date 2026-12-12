@@ -7,6 +7,7 @@
  *   node src/test/pglite/ftudDeclutterChatAlerts.pglite.mjs                    # GREEN
  *   NEW_MIGRATION=skip node src/test/pglite/ftudDeclutterChatAlerts.pglite.mjs # RED: 20261211190100's behaviour
  *   MIGRATION_PATH=<planted copy> node ...                                     # RED on a planted defect
+ *   TYPE_MAP_MIGRATION_PATH=<planted copy of 20261212072719> node ...           # RED on a planted defect
  *
  * World: q499TalkAlertsNameItem.pglite.mjs's (copied), plus stubs for the push gate (net.http_post records the pushes).
  */
@@ -256,6 +257,16 @@ ok(rs.length === 1 && rs[0].link === `/declutter?tab=buying&talk=${H}` && rs[0].
 // 6. FTUD-147: a Declutter chat alert's push follows "New messages", not "Buying & selling"; other sales notices do not move.
 await db.exec(`INSERT INTO public.notification_type_pref_map VALUES ('declutter_sales', 'declutter_sales') ON CONFLICT DO NOTHING;
   CREATE OR REPLACE TRIGGER trg_fan_out_push_test AFTER INSERT ON public.notifications FOR EACH ROW EXECUTE FUNCTION public.fan_out_push_on_notification();`);
+// 20261212072719 moves the chat-title rule out of the gate into the type map (title_pref_columns); applied 3x on top.
+if (!skip) {
+  const sql = readFileSync(process.env.TYPE_MAP_MIGRATION_PATH ?? `${MIG_DIR}20261212072719_declutter_chat_push_switch_in_type_map.sql`, "utf8");
+  for (let i = 0; i < 3; i++) {
+    const r = await run(sql);
+    ok(!r?.error, `20261212072719 applies (run ${i + 1} of 3)${r?.error ? `: ${r.error}` : ""}`);
+  }
+  const gate = one(await svc(`SELECT pg_get_functiondef('public.fan_out_push_on_notification()'::regprocedure) AS d`));
+  ok(!/declutter/i.test(String(gate)), "20261212072719 the push gate names no Declutter type");
+}
 const U = "77777777-0000-0000-0000-000000000001";
 const push = async (title, messages, sales) => {
   await db.exec(`DELETE FROM public.pushes_sent; INSERT INTO public.notification_preferences (user_id, push_enabled, messages, declutter_sales)

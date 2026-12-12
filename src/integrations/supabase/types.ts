@@ -10372,16 +10372,19 @@ export type Database = {
         Row: {
           description: string | null
           pref_column: string | null
+          title_pref_columns: Json | null
           type: string
         }
         Insert: {
           description?: string | null
           pref_column?: string | null
+          title_pref_columns?: Json | null
           type: string
         }
         Update: {
           description?: string | null
           pref_column?: string | null
+          title_pref_columns?: Json | null
           type?: string
         }
         Relationships: []
@@ -12219,6 +12222,33 @@ export type Database = {
           created_at?: string
           id?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      referral_credit_removals: {
+        Row: {
+          amount: number
+          friend_id: string | null
+          id: string
+          reason: string
+          removed_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          friend_id?: string | null
+          id?: string
+          reason: string
+          removed_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          friend_id?: string | null
+          id?: string
+          reason?: string
+          removed_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -20366,6 +20396,18 @@ export type Database = {
       declutter_my_fee_debts: {
         Args: never
         Returns: { id: string; remaining_cents: number; source_kind: string | null; items: string | null }[]
+      }
+      declutter_saver_floor: {
+        Args: { p_current: number; p_drop_pct: number; p_floor: number }
+        Returns: number
+      }
+      declutter_in_louisiana: {
+        Args: { p_address: string; p_lat: number; p_lng: number }
+        Returns: boolean
+      }
+      referral_my_friends: {
+        Args: never
+        Returns: { friend_first_name: string; joined_at: string; status: string; status_at: string }[]
       }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
       declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }

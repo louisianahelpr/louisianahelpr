@@ -299,12 +299,13 @@ describe("DEC-470 / DEC-485 / FTU-0500 / FTU-0488: each switch says what it send
     expect(declutterRows.length).toBeGreaterThan(4);
   });
 
-  it("DEC-485 / FTU-0500: the Listings line names live, renew, down, checks, price tips, haul-away and free-item checks", () => {
+  // FTUD-182 (12-11): the retired "still available?" checks are no longer promised; the line names an item turning free.
+  it("DEC-485 / FTU-0500: the Listings line names live, renew, down, checks, price tips, haul-away and an item turning free", () => {
     const en = enNotifPrefs["np.d.declutter_listings"];
     expect(declutterRows.find((r) => r.key === "declutter_listings")?.description).toBe(en);
-    for (const w of ["goes live", "renews", "comes down", "needs a check", "price tips", "haul-away", "still available?"]) expect(en).toContain(w);
+    for (const w of ["goes live", "renews", "comes down", "needs a check", "price tips", "haul-away", "turns free"]) expect(en).toContain(w);
     const es = esNotifPrefs["np.d.declutter_listings"];
-    for (const w of ["se publica", "se renueva", "se retira", "revisión", "consejos de precio", "llevarse lo que no se vendió", "sigue disponible"]) expect(es).toContain(w);
+    for (const w of ["se publica", "se renueva", "se retira", "revisión", "consejos de precio", "llevarse lo que no se vendió", "pasa a ser gratis"]) expect(es).toContain(w);
     // Review: haul-away is not "retiro" (it clashed with "se retira", comes down, in the same line).
     expect(es).not.toMatch(/\bretiro\b/);
   });

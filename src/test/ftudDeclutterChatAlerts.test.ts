@@ -4,7 +4,8 @@
  * newest definitions, the email switch, the Spanish shapes and the Settings words to it.
  *
  * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | '/declutter?tab=deliver' \|\| CASE WHEN t.source_kind = 'declutter_delivery' THEN '&delivery_talk=' \|\| t.id::text ELSE '' END | '/declutter?tab=deliver'
- * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql |     IF prefs.messages IS NOT TRUE THEN | IF prefs.declutter_sales IS NOT TRUE THEN
+ * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |          'Unread message', 'messages') |          'Unread message', 'declutter_sales')
+ * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |     SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col |     SELECT pref_column INTO pref_col
  * @mutate supabase/functions/_shared/notificationTypes.ts | ? NOTIFICATION_TYPE_MAP.message.prefCol : null | ? null : null
  * @mutate supabase/functions/send-notification-email/index.ts |     const prefColumn = declutterChatEmailPrefCol(type, title) ?? mapping.prefCol |     const prefColumn = mapping.prefCol
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} wrote to you about "{q}". Reply when you get a chance.', '{name} le escribió sobre "{q}". Responda cuando pueda.'], |
@@ -43,10 +44,19 @@ describe("FTUD-150: a delivery chat alert opens the chat", () => {
 });
 
 describe("FTUD-147: Declutter chat alerts follow New messages", () => {
-  it("the newest push gate checks the messages switch for the four chat titles", () => {
+  // 20261212072719: the rule lives in the type map (title_pref_columns), not in the gate (declutterPushRouting).
+  it("the newest push gate reads a title's own switch from the type map", () => {
     const b = body("fan_out_push_on_notification");
     expect(b.length).toBeGreaterThan(1000);
-    expect(b).toMatch(/NEW\.type = 'declutter_sales' AND NEW\.title IN \('New message about your order', 'New message about a handover',\s*'New message about a delivery', 'Unread message'\) THEN\s*IF prefs\.messages IS NOT TRUE THEN/);
+    expect(b).toMatch(/SELECT COALESCE\(title_pref_columns ->> NEW\.title, pref_column\) INTO pref_col\s+FROM public\.notification_type_pref_map\s+WHERE type = NEW\.type;/);
+  });
+
+  it("the type map files each of the four chat titles under the messages switch", () => {
+    const mig = blankSqlComments(readFileSync(resolve(process.cwd(), "supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql"), "utf8"));
+    const set = mig.match(/UPDATE public\.notification_type_pref_map\s+SET title_pref_columns = jsonb_build_object\(([\s\S]*?)\)\s+WHERE type = 'declutter_sales';/)?.[1] ?? "";
+    const pairs = [...set.matchAll(/'([^']+)',\s*'(\w+)'/g)].map((m) => [m[1], m[2]]);
+    expect(pairs.length).toBe(DECLUTTER_CHAT_TITLES.length);
+    expect(Object.fromEntries(pairs)).toEqual(Object.fromEntries(DECLUTTER_CHAT_TITLES.map((t) => [t, "messages"])));
   });
 
   it("the email switch is New messages for a chat alert, and the type's own switch otherwise", () => {

@@ -29,7 +29,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],\n |
  * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |
  * @mutate src/lib/authSignOut.ts |     if (userId && push && options.scope === "global") await push.revokePushDevices("none");\n |
- * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
+ * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
  * @mutate src/components/notificationPreferences/useSendTestPush.ts |       if (devices > 0 && !pushHeld) { |       if (devices > 0) {
  */
 import { readFileSync } from "node:fs";
@@ -340,7 +340,7 @@ describe("JOB-608: Log out everywhere and a password reset stop the other device
 describe("JOB-611: Send a test says when the push was held back", () => {
   it("JOB-611: the test row skips the unrelated category switch in the fan-out", () => {
     const fn = newest("fan_out_push_on_notification");
-    expect(fn.file).toBe(migration("_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql"));
+    expect(fn.file).toBe(migration("_declutter_chat_push_switch_in_type_map.sql"));
     expect(fn.body).toMatch(/ELSIF NEW\.type = 'info' AND NEW\.title = 'Test from Helpr' THEN\s+NULL;/);
   });
 

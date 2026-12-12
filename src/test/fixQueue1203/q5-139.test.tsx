@@ -15,6 +15,7 @@ import { STATUSES } from "@/components/job-card/trackerSteps";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 import { crewLeaveDescription } from "@/pages/jobs/appliedJobCard/crewLeaveCopy";
 import { HELPER_WAIT } from "@/components/job-card/jobStatusLine";
+import { cartLinePriceLabel } from "@/components/declutter/DeclutterCartWords";
 import { CartThumb } from "@/components/declutter/CartThumb";
 import { CheckoutPickupTime } from "@/components/declutter/CheckoutPickupTime";
 import { BunchIntake } from "@/components/declutter/DeclutterBunchIntake";
@@ -246,6 +247,14 @@ describe("Q5-139 Declutter", () => {
 });
 
 describe("Q5-139 + Q5-136, second pass", () => {
+  it("FTU-1070: a one-item line reads the fee-included total and the summary's first row is the seller's price, not 'Item'", () => {
+    const line = { price_cents: 2500, source: "listing" } as unknown as CartLine;
+    expect(cartLinePriceLabel(line, 1, "Trade", "Free")).toBe("$26.95");
+    expect(en["dbuy.sum.item"]).toBe("Seller's price");
+    expect(es["dbuy.sum.item"]).toBe("Precio del vendedor");
+  });
+
+
   it("FTU-0835: the porch notice names the item and says I got it, in the newest declutter_porch_photo", () => {
     const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_porch_photo");
     const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");

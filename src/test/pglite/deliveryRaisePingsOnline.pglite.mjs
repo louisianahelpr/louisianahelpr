@@ -25,6 +25,9 @@ const FILES = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort();
 const THIS = "20261210202012_delivery_raise_pings_online_helprs.sql";
 const BASE = "20261027203030_helpr_go_online_for_deliveries.sql";
 const SKIP = process.env.NEW_MIGRATION === "skip";
+// FTU-1283 (Q5-141): the notice link names the delivery. LINK_MIGRATION=skip is the red run for that one finding.
+const LINK_MIG = "20261212010000_q5_141_delivery_notice_names_the_task.sql";
+const SKIP_LINK = SKIP || process.env.LINK_MIGRATION === "skip";
 const MUTANT = process.env.MUTANT ?? "";
 
 function newest(name, before = THIS) {
@@ -111,6 +114,7 @@ await db.exec(readFileSync(MIG_DIR + BASE, "utf8"));
 // Before: the newest offer trigger function as it stood (20261203210000), no raise trigger.
 await db.exec(newest("helpr_task_offer_online"));
 if (!SKIP) for (let i = 0; i < 3; i++) await db.exec(mig); // replay-safe: applied three times
+if (!SKIP_LINK) for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + LINK_MIG, "utf8"));
 
 const users = [EARLY, OLDOFFER, LATE, FAR, OFFLINE, SELLER, BUYER];
 await db.exec(`insert into auth.users values ${users.map((u) => `('${u}')`).join(",")}`);
@@ -128,8 +132,9 @@ await db.query(`insert into public.helpr_tasks (id, source_id, status, title, pi
     dropoff_address, dropoff_lat, dropoff_lng, customer_id, pickup_contact_id)
   values ($1, 'bbbbbbbb-0000-0000-0000-000000000001', 'open', 'Oak dresser', 'Mid City', 'Shenandoah',
     '1450 Government St', 30.452211, -91.148877, '22 Buyer Ln', 30.401111, -91.051111, $2, $3)`, [TASK, BUYER, SELLER]);
-const first = (await db.query(`select user_id::text as u, title from public.notifications`)).rows;
+const first = (await db.query(`select user_id::text as u, title, link from public.notifications`)).rows;
 check(first.length === 2 && first.every((n) => n.title === "New delivery near you"), `[before raise] the new delivery is offered as before (${first.length})`);
+check(first.every((n) => n.link === `/declutter?view=deliver&task=${TASK}`), `FTU-1283 [offer] the new-delivery notice links the delivery itself (${first[0]?.link})`);
 // OLDOFFER heard about it 2 hours ago; LATE went online after it was created; OFFLINE was online and timed out.
 await db.exec(`update public.notifications set created_at = now() - interval '2 hours' where user_id = '${OLDOFFER}'`);
 await online(LATE, 30.46, -91.14);
@@ -149,7 +154,7 @@ check(!who.has(EARLY), "[raise] a Helpr offered it in the last hour is not pinge
 check(!who.has(FAR) && !who.has(OFFLINE), "[raise] never to a Helpr out of range or offline");
 const m = got.find((n) => n.u === LATE);
 check(m?.title === "Delivery near you pays more" && m?.message === "$28 for a 7-mile trip · pickup in Mid City" && m?.type === "job_match"
-  && m?.link === "/declutter?view=deliver", `[raise] "Delivery near you pays more" with the new take-home pay (${m?.title} / ${m?.message})`);
+  && m?.link === `/declutter?view=deliver&task=${TASK}`, `[raise] "Delivery near you pays more" with the new take-home pay (${m?.title} / ${m?.message})`);
 check(m?.ref === TASK, "[raise] the notice names the delivery (declutter_ref), so a second raise can tell who heard");
 check(!got.some((n) => /Government|Buyer Ln|30\.4|91\.1/.test(`${n.title} ${n.message} ${n.link}`)), "[leak] no address and no point in the raise notice");
 

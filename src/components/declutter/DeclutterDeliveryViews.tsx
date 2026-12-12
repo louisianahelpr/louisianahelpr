@@ -51,7 +51,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { currentPosition } from "@/lib/declutter/position";
 import { BusyAreasCard } from "@/components/busyAreas/BusyAreasCard";
 import { DeliverExplainer } from "./DeclutterDeliverExplainer";
-import { OpenTaskRow, sizeWords } from "./DeliverOpenTaskRow";
+import { sizeWords } from "./DeliverOpenTaskRow"; import { DeliverOpenList } from "./DeliverOpenList";
 import { DeliverPayoutPromptHost } from "./DeliverPayoutPrompt";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
@@ -587,7 +587,7 @@ function DeliverViewBody() {
         ) : (
           <>
             {takeBlock && <p className="text-sm font-semibold" role="status" data-take-blocked={takeBlock}>{takeBlock === "too_many_taken" ? tr("ddw.q519.tooManyTaken") : tr("ddw.sug.tooManyReleases")}</p>}
-            <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} blocked={takeBlock !== null} />)}</ul>
+            <DeliverOpenList list={openList} blocked={takeBlock !== null} />
           </>
         )}
       </section>

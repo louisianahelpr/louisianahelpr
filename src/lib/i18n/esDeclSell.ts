@@ -1012,4 +1012,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.mgr.shareItemMore": "{title} y {n} más",
   "dsl.mgr.shareOfSale": "{line} · de una venta de {sale}",
   "dsl.w.nameTheItem": "Diga qué artículo busca, como \"cuna\" o \"cómoda de roble\".",
+  "ddv.q5141.taskGone": "Esa entrega ya la tomaron o se cerró.",
 };

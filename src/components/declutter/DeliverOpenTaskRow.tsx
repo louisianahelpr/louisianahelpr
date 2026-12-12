@@ -3,7 +3,7 @@
  * of DeclutterDeliveryViews to keep it under the component size threshold.
  */
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -42,7 +42,7 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
  * after the Helpr fee, then a pickup time inside the seller's times and
  * "Accept delivery". Every figure is the task row's (helpr_tasks_open_near).
  */
-export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boolean }) {
+export function OpenTaskRow({ t, blocked = false, named = false }: { t: OpenTask; blocked?: boolean; named?: boolean }) {
   const qc = useQueryClient();
   useLanguage();
   const { user } = useCurrentUser();
@@ -55,7 +55,16 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
   const [restored] = useState(() => readPendingPick(t.task_id));
   const [chosen, setChosen] = useState<string | null>(restored);
   // FTU-1272: the chips fold behind one button, and their reads start only when it is opened.
-  const [picking, setPicking] = useState(restored !== null);
+  // FTU-1283: the delivery a "New delivery near you" notice named opens at its time picker, scrolled to and outlined for 3 s.
+  const [picking, setPicking] = useState(restored !== null || named);
+  const [outlined, setOutlined] = useState(named);
+  const cardRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!named) return;
+    cardRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    const timer = window.setTimeout(() => setOutlined(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [named]);
   const [showWay, setShowWay] = useState(false);
   const [taken, setTaken] = useState(false);
   // DEC-200: the first delivery payout loses the one-time setup fee; no figure until that is known (QuotePriceStepper).
@@ -95,7 +104,7 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
   });
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
   return (
-    <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
+    <li ref={cardRef} className={`rounded-2xl border bg-card p-4 space-y-4 ${outlined ? "border-primary ring-2 ring-primary" : "border-border"}`} data-open-task-named={outlined ? "" : undefined}>
       <div className="flex items-start gap-3">
         {/* FTU-0979: the item's photo, so a Helpr can judge the size and the trip before taking it (as the route's stop card). */}
         {/* No photo (a shop delivery, a removed item) or a failed one: the tinted placeholder shows, never a blank box (DA-15). */}

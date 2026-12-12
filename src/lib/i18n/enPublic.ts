@@ -135,7 +135,7 @@ export const enPublic = {
   "pub.guest.notifyCta": "Notify me when work lands",
   // First launch 12-03: the signed-out app's intro lines (GuestIntro, drawn with these English words inline through
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
-  "pub.guest.intro.lead": "Louisiana's local marketplace.",
+  "pub.guest.intro.lead": "Louisiana’s local marketplace.",
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
   "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",

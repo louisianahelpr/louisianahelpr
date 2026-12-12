@@ -122,9 +122,9 @@ const inRouter = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRoute
 
 describe("the two intro lines", () => {
   it("are the approved words, line 1 bold, line 2 muted; desktop is one line", () => {
-    // Owner 12-12: "Louisiana's local marketplace." leads both tabs; Declutter has no second line.
+    // Owner 12-12: "Louisiana’s local marketplace." leads both tabs; Declutter has no second line.
     expect(GUEST_INTRO_EN).toEqual({
-      lead: "Louisiana's local marketplace.",
+      lead: "Louisiana’s local marketplace.",
       leadJobsOnly: "Hire help or find work in Louisiana.",
       jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
       jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",

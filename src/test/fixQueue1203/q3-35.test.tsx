@@ -111,8 +111,8 @@ describe("Q3-35", () => {
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />');
     const { GuestIntroLines } = await import("@/components/sections/GuestIntroLines");
     const { container } = render(<GuestIntroLines at="jobs" />);
-    expect(container.textContent).toContain("Louisiana's local marketplace.");
+    expect(container.textContent).toContain("Louisiana’s local marketplace.");
     const decl = render(<GuestIntroLines at="declutter" />);
-    expect(decl.container.textContent).toBe("Louisiana's local marketplace."); // owner 12-12: one line, no second
+    expect(decl.container.textContent).toBe("Louisiana’s local marketplace."); // owner 12-12: one line, no second
   });
 });

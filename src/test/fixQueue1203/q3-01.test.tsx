@@ -156,7 +156,7 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
     expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
     expect(guest).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
     render(<GuestIntroLines at="jobs" />);
-    expect(screen.getByText("Louisiana's local marketplace.")).toBeTruthy();
+    expect(screen.getByText("Louisiana’s local marketplace.")).toBeTruthy();
     expect(screen.getByText("Neighbors post these jobs. Each price is what the job pays, through Helpr.")).toBeTruthy();
   });
 

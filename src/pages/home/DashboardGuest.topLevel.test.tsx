@@ -79,7 +79,7 @@ describe("F019 + owner 11-21: guest /browse, a way Home left of 'Jobs', and a wa
     // First launch 12-03: no labelled chip group any more. The desktop page has no Jobs | Declutter switch (polish
     // 11-27 #7), so its frame holds the intro line (real text) and the count row (invisible), the page's own rows.
     expect(html.match(/aria-label=/g) ?? []).toHaveLength(0);
-    expect(html).toMatch(/<p data-guest-intro="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana&#x27;s local marketplace\.<\/span> Neighbors post these jobs\. Each price is what the job pays, through Helpr\.<\/p><div class="mb-3 invisible flex min-h-11 items-center" aria-hidden="true" data-skeleton-count-row=""><\/div>/);
+    expect(html).toMatch(/<p data-guest-intro="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana’s local marketplace\.<\/span> Neighbors post these jobs\. Each price is what the job pays, through Helpr\.<\/p><div class="mb-3 invisible flex min-h-11 items-center" aria-hidden="true" data-skeleton-count-row=""><\/div>/);
     expect(html.length).toBeGreaterThan(500);
   });
 });

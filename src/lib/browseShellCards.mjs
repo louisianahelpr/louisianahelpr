@@ -441,7 +441,7 @@ export const SHELL_GUEST_TABS_HTML =
   `<div data-shell-guest-tabs="" class="flex items-center justify-between gap-3 border-b border-border/60 mt-1">` +
   `<div class="flex gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
   `</div>` +
-  `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Louisiana's local marketplace.</p>` +
+  `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Louisiana’s local marketplace.</p>` +
   `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Neighbors post these jobs. Each price is what the job pays, through Helpr.</p></div>`;
 /** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
 const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">';
@@ -453,7 +453,7 @@ export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_P
  * replaces the overlay (design rule 10). From 900px only, like the page (no intro row on the desktop frame below it).
  */
 export const SHELL_GUEST_DESK_ROWS_HTML =
-  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana's local marketplace.</span> Neighbors post these jobs. Each price is what the job pays, through Helpr.</p>` +
+  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Louisiana’s local marketplace.</span> Neighbors post these jobs. Each price is what the job pays, through Helpr.</p>` +
   `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
 
 /**

@@ -472,7 +472,7 @@ describe("Q3-38 guests are told who posts and how pay works in the intro they al
       expect(container.textContent).toContain(line);
       unmount();
     }
-    // Owner 12-12: Declutter is the one line "Louisiana's local marketplace.", no second (pay and pickup live on the item page).
+    // Owner 12-12: Declutter is the one line "Louisiana’s local marketplace.", no second (pay and pickup live on the item page).
     for (const desktop of [false, true]) {
       const { container, unmount } = render(<GuestIntroLines at="declutter" desktop={desktop} />);
       expect(container.textContent).toBe(GUEST_INTRO_EN.lead);

@@ -6,7 +6,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export const GUEST_INTRO_EN = {
   /** Owner 12-12: the one line both guest tabs open with. */
-  lead: "Louisiana's local marketplace.",
+  lead: "Louisiana’s local marketplace.",
   leadJobsOnly: "Hire help or find work in Louisiana.",
   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",

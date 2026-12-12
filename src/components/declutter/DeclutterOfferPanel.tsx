@@ -8,7 +8,7 @@
  * because it is charged later. Moved out of DeclutterTradeViews.tsx unchanged (component size limit).
  */
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -527,7 +527,10 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               : t("offer.help")}
           </p>
           {/* VD2 item 3 (owner 12-12): the server's daily limit (B27), said before the buyer is turned away. */}
-          <p className="text-ds-12 text-muted-foreground" data-offer-daily-limit="">{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}</p>
+          <p className="text-ds-12 text-muted-foreground" data-offer-daily-limit="">{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}{" "}
+            {/* FTU-1064: how holds, offers and refunds work, one tap away from the offer box (above the button). */}
+            <Link to="/help#faq-declutter" data-buying-how="" className="font-semibold text-foreground underline underline-offset-2">{t("offer.howBuying")}</Link>
+          </p>
           {/* Owner 11-07: ONE offer button, under the total. */}
           <Button
             type="submit"

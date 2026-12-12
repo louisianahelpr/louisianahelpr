@@ -70,7 +70,7 @@ export { MyListingsView };
  * handover, payout), under SellingDash's status boxes.
  */
 // Board 80: opens once after a publish (router state from DeclutterSellView).
-function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch }: { userId: string; haulOn: boolean; movingOutOn: boolean; todo: DeclutterTodo | null; search: string; onClearSearch: () => void }) {
+function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch, forSale }: { userId: string; haulOn: boolean; movingOutOn: boolean; todo: DeclutterTodo | null; search: string; onClearSearch: () => void; forSale?: number }) {
   const searching = search.trim().length > 0;
   return (
     // Q2562: a flex gap, not space-y-6 (space-y gave the child after the display:none Sell row a 24px margin).
@@ -80,7 +80,9 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
           ("Your page · Copy · Share"), not a third full card; Home and You keep the card. */}
       {/* Deep audit 11-22 #53: while the seller searches their listings, only the matches show. */}
       {!searching && <>
-        <YourPageLink slim />
+        {/* FTU-1220: with nothing for sale the page has nothing to share, so the line waits for the first listing and
+            then says what the page shows ("Your profile shows your 3 items for sale"). */}
+        {(forSale ?? 0) > 0 && <YourPageLink slim forSale={forSale} />}
         <ListedWhatNext />
         <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
@@ -282,7 +284,7 @@ function DeclutterMemberHome() {
       {(view === "buying" || view === "selling") && <><OrdersUpdating /><OldOffersLinkHint side={view} /></>}
       <Suspense fallback={<TabSkeleton />}>
       {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></>
-          : view === "selling" ? <SellingView userId={user.id} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} />
+          : view === "selling" ? <SellingView userId={user.id} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} forSale={forSale} />
             : view === "deliver" ? <Suspense fallback={<HelprSpinner />}><DeliverView /></Suspense>
               : view === "free" ? <FreeView userId={user.id} />
                 : <WantedView />}

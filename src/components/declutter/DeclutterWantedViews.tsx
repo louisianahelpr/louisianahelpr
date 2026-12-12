@@ -72,6 +72,7 @@ import { CATEGORY_PICKER_GROUPS } from "@/lib/declutter/categoryIcons";
 import { CATEGORY_LABEL, DeclutterNotice } from "./declutterUi";
 import { Chip } from "./DeclutterFilterPanel";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
+import { DeclutterMilesFrom } from "./DeclutterMilesFrom";
 import { focusSheetItself } from "./focusSheetItself";
 import { Input } from "@/components/ui/input";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -513,7 +514,7 @@ export function WantedView() {
   useLanguage();
   const { underAge } = useAgeGate();
   const { user } = useCurrentUser();
-  const { origin, askDevice, asked, asking, canAskAgain, deviceNote } = useDeclutterOrigin();
+  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useDeclutterOrigin();
   const mine = useQuery({ queryKey: ["declutter", "wanted"], queryFn: fetchMyWanted });
   // B67: a photo delete that failed on a bad connection is tried again on the next visit.
   const userId = user?.id;
@@ -548,7 +549,9 @@ export function WantedView() {
   if (!underAge && (origin.status === "pending" || mine.isLoading)) return <DeclutterTabBones />;
   // FTU-1328: with no posts of their own yet, the list of other people's asks comes first; once they have posts, today's order.
   const noPostsYet = !mine.isError && (mine.data ?? []).length === 0;
-  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id} /> : null;
+  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id}
+    // V-225: "near you" says where it counts from ("Miles from 70501"), the line Browse and Free show.
+    where={<DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />} /> : null;
   return (
     <div className="space-y-6" data-wanted-hub="">
       {!underAge && <WantedIntro />}

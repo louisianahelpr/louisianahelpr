@@ -11,6 +11,7 @@
  * number the server does not use.
  */
 import { useEffect, useState } from "react";
+import { useReportUnsaved } from "./settingsUnsaved";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -117,6 +118,10 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
   const [daysOff, setDaysOff] = useState<string[]>(current.days_off);
   const [newDay, setNewDay] = useState("");
   useEffect(() => { setDaysOff(current.days_off); }, [current.days_off]);
+  // FTUD-187: changed delivery terms not yet saved hold Declutter settings' Back.
+  const snapshot = JSON.stringify({ enabled, priceMode, rate, freeOverOn, freeOver, radius, windows, daysOff });
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  useReportUnsaved("seller-delivery", snapshot !== savedSnapshot);
   const rateCents = priceMode === "free" ? rules.free_rate_cents : dollarsToCents(rate, 3);
   const freeOverCents = priceMode === "paid" && freeOverOn ? dollarsToCents(freeOver, 5) : null;
   const rateOk = rateIsValid(rateCents, rules) && (priceMode === "free" || rateCents > 0);
@@ -158,6 +163,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
     },
     onSuccess: (s) => {
       qc.setQueryData(KEY, s);
+      setSavedSnapshot(snapshot);
       toast(s.enabled ? t("lp.sd.savedOn") : t("lp.sd.savedOff"));
       onDone();
     },

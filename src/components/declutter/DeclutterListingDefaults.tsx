@@ -43,11 +43,12 @@ const same = (a: SellerDefaults, b: SellerDefaults) =>
   a.keepUp === b.keepUp && a.acceptsOffers === b.acceptsOffers && (a.acceptsTrades === true) === (b.acceptsTrades === true) && a.drops === b.drops && a.dropPct === b.dropPct && a.floorPct === b.floorPct && a.freeAfterDays === b.freeAfterDays
   && a.handovers.length === b.handovers.length && a.handovers.every((w) => b.handovers.includes(w));
 
-export function ListingDefaultsCard({ userId, onUnsaved }: { userId: string; onUnsaved?: (unsaved: boolean) => void }) {
+/** `tickMeetup` (FTUD-185): opened from "Choose a safe meeting spot", Safe meeting spot starts ticked (unsaved until Save). */
+export function ListingDefaultsCard({ userId, onUnsaved, tickMeetup = false }: { userId: string; onUnsaved?: (unsaved: boolean) => void; tickMeetup?: boolean }) {
   const saved = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
   if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-sm text-muted-foreground">{t("lp.f.loading")}</p>;
   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
-  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} />;
+  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} tickMeetup={tickMeetup} />;
 }
 
 /**
@@ -101,13 +102,14 @@ export function ListingChoiceFields({ draft, change, idPrefix = "defaults" }: { 
   </>);
 }
 
-function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; current: SellerDefaults; onUnsaved?: (unsaved: boolean) => void }) {
+function ListingDefaultsForm({ userId, current, onUnsaved, tickMeetup = false }: { userId: string; current: SellerDefaults; onUnsaved?: (unsaved: boolean) => void; tickMeetup?: boolean }) {
   const qc = useQueryClient();
   const sellerDeliveryOpen = useFeature("declutter_seller_delivery");
   // Only what the seller changed is held here, so a refetch of the saved row never wipes an edit and an untouched
   // field always shows what is saved. Helpr delivery is not a seller's choice any more (SELLER_WAYS, DC-4).
-  const [edits, setEdits] = useState<Partial<SellerDefaults>>({});
   const base: SellerDefaults = { ...current, handovers: current.handovers.filter((w) => SELLER_WAYS.includes(w)) };
+  const [edits, setEdits] = useState<Partial<SellerDefaults>>(() =>
+    tickMeetup && !base.handovers.includes("meetup") ? { handovers: [...base.handovers, "meetup"] } : {});
   const draft: SellerDefaults = { ...base, ...edits };
   const change = (patch: Partial<SellerDefaults>) => setEdits((e) => ({ ...e, ...patch }));
   const shown = SELLER_WAYS.filter((w) => w !== "seller_delivery" || sellerDeliveryOpen);
@@ -184,7 +186,11 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
       <ListingChoiceFields draft={draft} change={change} />
       {/* LEAD-BUNDLE-DROPDOWN: directly under the free-after row, in its own panel (it applies to all the seller's
           listings). A3-91: it saves with this card's Save, like every field here. */}
-      <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
+      {/* FTUD-189: the bundle discount changes listings already up, so it sits apart, under its own heading. */}
+      <div className="space-y-2 border-t border-border pt-4" role="group" aria-labelledby="defaults-all-listings" data-defaults-all-listings="">
+        <p id="defaults-all-listings" className="text-ds-14 font-semibold text-foreground">{t("lp.ld.allHead")}</p>
+        <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
+      </div>
       {/* Area 06b M5 (design audit 11-18): Save sat about three screens below the first field. While there are unsaved
           changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. */}
       <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-safe-nav z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}

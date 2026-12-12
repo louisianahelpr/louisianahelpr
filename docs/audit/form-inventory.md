@@ -286,7 +286,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/declutter/DeclutterListingDefaults.tsx` | checkbox/switch/radio×4 |  |  | defaults-ways |
+| `src/components/declutter/DeclutterListingDefaults.tsx` | checkbox/switch/radio×4 |  |  | defaults-ways · defaults-all-listings |
 | `src/components/declutter/SellerDeliverySettings.tsx` | input×3, checkbox/switch/radio×3, date/calendar×1 | text, date |  | sd-enabled · sd-price-label · sd-rate · sd-rate-help · sd-free-over-on · sd-free-over · sd-free-over-help · sd-radius-label |
 | `src/components/declutter/SellMeetupSpots.tsx` | input×1 | text | 80 | sell-meetup-spots · meet-spots-title |
 | `src/components/declutter/SellPorchPlaces.tsx` | input×1 | text | 40 |  |

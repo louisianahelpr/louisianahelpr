@@ -124,7 +124,8 @@ describe("Bundle discount: one dropdown row that saves with Listing defaults' Sa
     // blankComments keeps a JSX comment's braces: drop the empty {} it leaves.
     const defaults = blankComments(readFileSync("src/components/declutter/DeclutterListingDefaults.tsx", "utf8")).replace(/\{\s*\}/g, "");
     expect(defaults.length, "inventory floor: the file was read").toBeGreaterThan(6000);
-    expect(defaults).toMatch(/<ListingChoiceFields draft=\{draft\} change=\{change\} \/>\s*<BundleDiscountCard pick=\{bundlePick\} /);
+    // FTUD-189: under the free-after row, in its own "for all your listings" group (it changes listings already up).
+    expect(defaults).toMatch(/<ListingChoiceFields draft=\{draft\} change=\{change\} \/>\s*<div [^>]*data-defaults-all-listings="">\s*<p [^>]*>\{t\("lp.ld.allHead"\)\}<\/p>\s*<BundleDiscountCard pick=\{bundlePick\} /);
     // ListingChoiceFields ends with the free-after row, so the bundle row is the next thing under it.
     const fields = defaults.slice(defaults.indexOf("export function ListingChoiceFields"), defaults.indexOf("function ListingDefaultsForm"));
     expect(fields.trimEnd()).toMatch(/<AutoFreeChoice [^\n]*\/>\s*<\/>\);\s*\}$/);

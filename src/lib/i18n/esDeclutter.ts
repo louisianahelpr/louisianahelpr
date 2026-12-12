@@ -316,6 +316,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.sl.takenDown": "Retirado.",
   "decl.sl.loadFail": "No pudimos cargar sus anuncios.",
   "decl.sl.yours": "Sus anuncios",
+  "decl.sl.yoursN": "Sus anuncios · {n} a la venta",
   "decl.sl.emptyNow": "No tiene nada a la venta ahora.",
   "decl.sl.empty": "Aún no ha publicado nada.",
   "decl.sl.noMatch": "Ningún anuncio coincide con «{q}»",

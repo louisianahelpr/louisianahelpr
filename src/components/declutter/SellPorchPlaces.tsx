@@ -5,6 +5,7 @@
  * the pickup times, so it applies to all their listings. The server keeps every rule (declutter_save_porch_place).
  * Hidden until the migration is on the server (PGRST202), and on a failed read (said, not silent).
  */
+import { useReportUnsaved } from "./settingsUnsaved";
 import { type ReactNode, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -82,6 +83,8 @@ function PlaceForm({ initial, onDone, free }: { initial: Draft; onDone: () => vo
   const qc = useQueryClient();
   const uid = useId();
   const [d, setD] = useState(initial);
+  // FTUD-187: a half-typed place holds Declutter settings' Back.
+  useReportUnsaved("pickup-place", JSON.stringify(d) !== JSON.stringify(initial));
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const place = useExactAddressPoint();
   const [problem, setProblem] = useState<string | null>(null);

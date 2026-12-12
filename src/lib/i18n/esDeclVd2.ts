@@ -28,4 +28,9 @@ export const esDeclVd2: Record<keyof typeof enDeclVd2, string> = {
   "vd2.hiw.more": "¿Más preguntas? Vea",
   "vd2.hiw.help": "Ayuda",
   "vd2.hiw.browse": "Ver Declutter",
+  // VD2 item 2 (owner 12-12): saved items that sold or ended. Here, not in DeclOffers, since Watching loads on its own.
+  "vd2.saved.sold": "Vendido",
+  "vd2.saved.ended": "Ya no está a la venta",
+  "vd2.saved.seeSimilar": "Ver parecidos",
+  "vd2.saved.seeSimilarAria": "Ver artículos como {title}",
 };

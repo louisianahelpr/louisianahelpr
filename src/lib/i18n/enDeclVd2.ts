@@ -32,6 +32,11 @@ export const enDeclVd2 = {
   "vd2.hiw.more": "More questions? See",
   "vd2.hiw.help": "Help",
   "vd2.hiw.browse": "Browse Declutter",
+  // VD2 item 2 (owner 12-12): saved items that sold or ended. Here, not in DeclOffers, since Watching loads on its own.
+  "vd2.saved.sold": "Sold",
+  "vd2.saved.ended": "No longer for sale",
+  "vd2.saved.seeSimilar": "See similar",
+  "vd2.saved.seeSimilarAria": "See items like {title}",
 } as const;
 
 addEnglish(enDeclVd2);

@@ -68,7 +68,6 @@ import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
 import { recordItemView } from "@/lib/declutter/itemViews";
-import { noteLookedCategory } from "@/lib/declutter/lookedCategoriesStore";
 import { ItemViewsCount } from "./ItemViewsCount";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
@@ -189,7 +188,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
   useEffect(() => (viewable ? recordItemView(itemId, signedIn) : undefined), [viewable, itemId, signedIn]);
   // Vinted vs Declutter part 2 #10: the look counts toward Browse's "Because you looked at <category>" (on this device).
   const lookedCat = viewable ? item.data?.category ?? null : null;
-  useEffect(() => { if (lookedCat) noteLookedCategory(lookedCat); }, [lookedCat, itemId]);
+  // Loaded on use, not on the page's first load: inline it put the item page over its critical-path budget (Q178).
+  useEffect(() => {
+    if (!lookedCat) return;
+    import("@/lib/declutter/lookedCategoriesStore").then((m) => m.noteLookedCategory(lookedCat))
+      .catch((e) => { console.warn("[declutter] could not note the looked-at category", e); });
+  }, [lookedCat, itemId]);
   // Owner 11-07: everything below the item (the seller's badges, "More from this seller", "Similar items") is read
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);

@@ -17,6 +17,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
+import "@/lib/i18n/enDeclVd2";
 
 /**
  * VD2 item 2 (owner 12-12): a saved item that sold keeps its row (photo, title) with a Sold band and "See similar",

@@ -3,7 +3,8 @@
  *
  * @mutate src/lib/declutter/sellerChecks.ts |   if (c.phone === true) parts.push | if (c.phone !== undefined) parts.push
  * @mutate src/lib/declutter/sellerChecks.ts |   return parts.length > 0 ? parts.join(" · ") : null; |   return parts.join(" · ");
- * @mutate src/components/declutter/DeclutterSellerCard.tsx |   const checksLine = noun === "seller" ? sellerChecksLine(checks.data) : null; |   const checksLine = null as string \| null;
+ * @mutate src/components/declutter/SellerChecksRow.tsx |   const line = sellerChecksLine(checks.data); |   const line = null as string \| null;
+ * @mutate src/components/declutter/DeclutterSellerCard.tsx | {noun === "seller" && <Suspense fallback={null}><SellerChecksRow | {false && <Suspense fallback={null}><SellerChecksRow
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -20,10 +21,13 @@ describe("sellerChecksLine", () => {
     expect(sellerChecksLine(null)).toBeNull();
   });
   it("the seller card draws the row and never reads an ID check", () => {
+    // The row is its own lazy chunk (item page budget, Q178): the card draws it for sellers, the row draws the line.
     const card = blankComments(readFileSync("src/components/declutter/DeclutterSellerCard.tsx", "utf8"));
-    expect(card).toMatch(/data-seller-checks=""/);
-    expect(card).toMatch(/sellerChecksLine\(checks\.data\)/);
+    expect(card).toMatch(/\{noun === "seller" && <Suspense fallback=\{null\}><SellerChecksRow sellerId=\{sellerId\} \/>/);
+    const row = blankComments(readFileSync("src/components/declutter/SellerChecksRow.tsx", "utf8"));
+    expect(row).toMatch(/data-seller-checks=""/);
+    expect(row).toMatch(/const line = sellerChecksLine\(checks\.data\);/);
     const lib = blankComments(readFileSync("src/lib/declutter/sellerChecks.ts", "utf8"));
-    for (const src of [card, lib]) expect(src).not.toMatch(/is_id_verified|id_verification|identity/i);
+    for (const src of [card, row, lib]) expect(src).not.toMatch(/is_id_verified|id_verification|identity/i);
   });
 });

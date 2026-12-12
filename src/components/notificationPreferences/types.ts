@@ -36,6 +36,10 @@ export interface Prefs {
       switch never turns a never-chosen Promotions into a choice. */
   email_promotions: boolean | null;
   email_system_alerts: boolean;
+  /** Vinted vs Declutter 12-11 #16 (20261212055843): the most saved-search / price-drop pushes a day (1, 2, 5, 10 or
+      20); null = all. Past it the push is skipped (fan_out_push_on_notification); the bell row still lands. */
+  saved_search_daily_max: number | null;
+  price_drop_daily_max: number | null;
   // New granular categories
   new_offers: boolean;
   email_new_offers: boolean;

@@ -54,9 +54,9 @@
  *   bump { item_id, days, bump_attempt_id }  VD-10 (owner 2026-12-11, "$1 a day or $5 for 7 days"): the SELLER
  *                pays to move their live listing to the top of Browse. declutter_bump_start AS THE SELLER decides the
  *                price from the days in SQL (1 -> $1, 7 -> $5; never the request's number), then a platform charge
- *                page for exactly that amount (nobody else is paid). TEST MODE ONLY until the owner turns it live: a
- *                live-mode payer gets bump_test_only and no page. The webhook (metadata kind declutter_bump) marks
- *                it paid once and extends bumped_until (declutter_bump_paid).
+ *                page for exactly that amount (nobody else is paid). Real money in live mode (owner 2026-12-11
+ *                11:35 PM, "Yes, charge real money"); a test account pays in test mode. The webhook (metadata kind
+ *                declutter_bump) marks it paid once and extends bumped_until (declutter_bump_paid).
  *
  *   seller_delivery_quote { seller_id, address? }  The seller delivers
  *                (20261027153244, switch 'declutter_seller_delivery'): with an
@@ -1217,10 +1217,9 @@ async function bump(body: Record<string, unknown>, user: { id: string; email?: s
   const days = body.days === 1 || body.days === 7 ? body.days : null;
   const attemptId = typeof body.bump_attempt_id === "string" && UUID_RE.test(body.bump_attempt_id) ? body.bump_attempt_id : "";
   if (days === null || !attemptId) return json({ error: "invalid_bump_days" }, 400);
-  // Payments for bumps run in Stripe TEST mode only until the owner turns them live (lead 2026-12-11): decided from
-  // the caller's own row, before any row or page exists, so a live-mode seller is never charged.
+  // The Stripe mode is the caller's own (a test account pays in test mode, everyone else in live). Bumps charge real
+  // money (owner 2026-12-11 11:35 PM, "Yes, charge real money"); the amount is still SQL's, never the request's.
   const mode = await stripeModeForParties(admin, [user.id], { caller: user.id });
-  if (mode !== "test") return json({ error: "bump_test_only" }, 409);
   const { data, error } = await asSeller.rpc("declutter_bump_start", { p_item_id: itemId, p_days: days, p_attempt_id: attemptId });
   if (error?.code === "PGRST202") return json({ error: "bump_unavailable" }, 503);
   if (error) return rpcRefusal(error);

@@ -6,7 +6,7 @@
  * @mutate src/lib/declutter/browseFilters.ts |   return priceCents === 0 ? 0 : buyNowTotalCents(priceCents); |   return priceCents;
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   if (item.status === "reserved") return "reserved"; |   if (false) return "reserved";
  * @mutate src/lib/declutter/browseFilters.ts |   return rows.filter((r) => r.item.status !== "reserved").length; |   return rows.length;
- * @mutate src/lib/declutter/browseFilters.ts |   return heldLast(byWordRank(kept, query)); |   return heldLast(kept);
+ * @mutate src/lib/declutter/browseFilters.ts |   return bumpedFirst(heldLast(byWordRank(kept, query)), now); |   return bumpedFirst(heldLast(kept), now);
  * @mutate src/lib/savedSearches.ts |     if (e.tradesOnly) p.set("trades", "1"); |     void 0;
  * @mutate src/lib/savedSearches.ts |     && a.tradesOnly === b.tradesOnly && a.ways.join(",") === b.ways.join(","); |     ;
  * @mutate src/lib/savedSearches.ts | p.set("near", `${s.origin_lat},${s.origin_lng}`); | void 0;

@@ -2,13 +2,13 @@
  * VD-10 Bump (owner OK 2026-12-11, "$1 a day or $5 for 7 days"). The REAL edge sources through the harness (Stripe and
  * Supabase doubled: Stripe is LIVE on prod, nothing here reaches it). Who may bump what and the price live in SQL
  * (src/test/pglite/declutterListingBump.pglite.mjs); this file proves the money edges:
- *   - declutter-checkout bump: a live-mode seller is refused (bump_test_only) before any row or page; a test-mode seller
- *     gets ONE platform page for exactly the amount SQL answered (never a number from the request), no transfer, card
+ *   - declutter-checkout bump: real money (owner 2026-12-11 11:35 PM, "Yes, charge real money"): a live-mode seller gets
+ *     a LIVE-mode page and a test account a test-mode one; either way ONE platform page for exactly the amount SQL answered (never a number from the request), no transfer, card
  *     only, metadata kind declutter_bump, keyed by the attempt; an already-paid row opens nothing;
  *   - stripe-webhook: only a PAID bump page reaches declutter_bump_paid with the page and the amount Stripe charged; a
  *     page SQL refuses (wrong page, wrong amount, listing gone) pages staff to refund; a paid bump queues the receipt.
  *
- * @mutate supabase/functions/declutter-checkout/index.ts |   if (mode !== "test") return json({ error: "bump_test_only" }, 409); |
+ * @mutate supabase/functions/declutter-checkout/index.ts |   const { data, error } = await asSeller.rpc("declutter_bump_start", |   if (mode !== "test") return json({ error: "bump_test_only" }, 409);\n  const { data, error } = await asSeller.rpc("declutter_bump_start",
  * @mutate supabase/functions/declutter-checkout/index.ts |         unit_amount: row.amount_cents, |         unit_amount: Number(body.cents ?? row.amount_cents),
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (row.status === "paid") return json({ error: "bump_already_paid" }, 409); |
  * @mutate supabase/functions/declutter-checkout/index.ts |     if (body.action === "bump") return await bump(body, user, asMember, admin); |
@@ -73,15 +73,20 @@ describe("declutter-checkout: bump", () => {
     stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_test_bump", url: "https://checkout.stripe.test/bump" });
   }
 
-  it("a live-mode seller is refused before any row or page (TEST mode only)", async () => {
+  it("a live-mode seller is charged for real: a LIVE-mode page for SQL's amount (owner 12-11, no test-only block)", async () => {
     ready();
     scenario.reads.test_accounts = { rows: [] };
     scenario.reads.profiles = { rows: [] };
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_bump", url: "https://checkout.stripe.test/bump" });
+    scenario.rpc.declutter_bump_attach = true;
     const res = await call();
-    expect(res.status).toBe(409);
-    expect(JSON.parse(await res.text()).error).toBe("bump_test_only");
-    expect(rpcs("declutter_bump_start")).toHaveLength(0);
-    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(rpcs("declutter_bump_start")).toHaveLength(1);
+    expect(stripeMock.__keys).toContain("sk_live_declutter");
+    expect(stripeMock.__keys).not.toContain("sk_test_declutter");
+    const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+    expect(params.line_items[0].price_data.unit_amount).toBe(500);
+    expect(rpcs("declutter_bump_attach")[0]?.args).toEqual({ p_bump_id: BUMP, p_session_id: "cs_live_bump" });
   });
 
   it("one platform page for exactly SQL's amount, card only, kind declutter_bump, keyed by the attempt", async () => {

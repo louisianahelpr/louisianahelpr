@@ -11,8 +11,8 @@
 --     the days (1 -> 100 cents, 7 -> 500 cents), never taken from the request.
 --   * declutter_bump_attach / declutter_bump_paid (service role only): declutter-bump records the Stripe page, the
 --     webhook marks it paid ONCE and extends the bump from the later of now and the current bumped_until.
--- Ships ON for everyone (owner, no tester switch). The edge function charges only in Stripe TEST mode until the
--- owner turns it live (it refuses a live-mode payer with bump_test_only).
+-- Ships ON for everyone (owner, no tester switch). Charges real money (owner 2026-12-11 11:35 PM, "Yes, charge real
+-- money"); the edge function picks the caller's Stripe mode, and the price is always the one decided here.
 -- Replay-safe: IF NOT EXISTS / CREATE OR REPLACE / DROP POLICY IF EXISTS throughout.
 
 ALTER TABLE public.declutter_items ADD COLUMN IF NOT EXISTS bumped_until timestamptz;
@@ -61,6 +61,8 @@ DECLARE
   v_row public.declutter_bumps;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF;
+  -- A restricted account pays for nothing (lh-authz-rls review 12-11 #2).
+  IF public.is_caller_banned() THEN RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501'; END IF;
   IF p_days IS NULL OR p_days NOT IN (1, 7) THEN RAISE EXCEPTION 'invalid_bump_days' USING ERRCODE = '22023'; END IF;
   IF p_attempt_id IS NULL THEN RAISE EXCEPTION 'invalid_bump_attempt' USING ERRCODE = '22023'; END IF;
   SELECT * INTO v_item FROM public.declutter_items i WHERE i.id = p_item_id;

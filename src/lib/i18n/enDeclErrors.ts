@@ -298,7 +298,6 @@ export const enDeclErrors = {
   "de.tip_not_sent": "Your tip couldn't be sent, so nothing was charged. Please try again later.",
   "de.tip_already_paid": "This tip already went through. Thank you!",
   "de.tip_page_closed": "That tip page closed. Close this and open it again to tip.",
-  "de.bump_test_only": "Bumps aren't open yet. Nothing was charged.",
   "de.bump_unavailable": "Bumps aren't ready yet. Try again later. Nothing was charged.",
   "de.bump_already_paid": "That bump already went through.",
   "de.bump_page_closed": "That payment page closed. Tap the bump again to open a new one.",

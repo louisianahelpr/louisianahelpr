@@ -296,7 +296,6 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.tip_not_sent": "No se pudo enviar su propina, así que no se cobró nada. Vuelva a intentarlo más tarde.",
   "de.tip_already_paid": "Esta propina ya se envió. ¡Gracias!",
   "de.tip_page_closed": "Esa página de propina se cerró. Cierre esto y ábralo de nuevo para dar propina.",
-  "de.bump_test_only": "Destacar todavía no está abierto. No se cobró nada.",
   "de.bump_unavailable": "Destacar todavía no está listo. Inténtelo más tarde. No se cobró nada.",
   "de.bump_already_paid": "Ese destacado ya se pagó.",
   "de.bump_page_closed": "Esa página de pago se cerró. Toque destacar otra vez para abrir una nueva.",

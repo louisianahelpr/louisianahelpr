@@ -204,7 +204,7 @@ describe("board 117: Wanted near you and I have this", () => {
     fireEvent.click(within(card).getByRole("button", { name: "Block" }));
     const confirm = await screen.findByRole("dialog");
     expect(state.blocked).toEqual([]);
-    expect(confirm.textContent).toContain("If you have a job together, this stops and nothing changes");
+    expect(confirm.textContent).toContain("If you two share a job, block them from that job's page instead.");
     expect(confirm.textContent).not.toContain("cancelled");
     fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(state.blocked).toEqual(["w1"]));

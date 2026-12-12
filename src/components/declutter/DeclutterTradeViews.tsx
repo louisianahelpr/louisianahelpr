@@ -57,7 +57,7 @@ import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
 import { FinishBuyerOrders } from "./FinishBuyerOrders";
-import { CHECKOUT_GONE, linesStillPayable, payUntilOf, useCartClock, usePayOver } from "./payWindow";
+import { CHECKOUT_GONE, linesStillPayable, payUntilOf, ranOutLines, useCartClock, usePayOver } from "./payWindow";
 import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
@@ -78,7 +78,7 @@ import { CheckoutPriceSummary, exact } from "./DeclutterCheckoutSummary";
 import { fetchCheckoutPorchDays, onPorchDays } from "@/lib/declutter/porchDays";
 import { fetchCheckoutSize } from "@/lib/declutter/checkoutSize";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
-import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, invalidateGiftBalances, refusalRetiresGift, soonestUsableGift } from "./DeclutterGiftPicker";
+import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, payButtonCents, invalidateGiftBalances, refusalRetiresGift, soonestUsableGift } from "./DeclutterGiftPicker";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -93,7 +93,7 @@ export { StrikeCount } from "./DeclutterTabHeads";
 /** Q2427: the seller's bundle discount on these lines (useBundleDiscount), then the ordinary checkout panel. */
 function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {
   const b = useBundleDiscount(sellerId, lines);
-  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
+  return <PayForSeller sellerId={sellerId} itemsTotalCents={b.itemsCents} discountCents={b.discountCents} totalCents={b.totalCents} discountWait={b.wait} onDiscountRetry={b.retry} porchOk={porchOk} onBack={onBack} itemCount={lines.length} held={held} tradeFirst={tradeFirst} payUntil={payUntil}
     openOrderId={lines.find((l) => l.order_status === "awaiting_payment" && l.order_id)?.order_id ?? null}
     ways={waysEveryLineAllows(lines)} itemId={lines.find((l) => l.item_id)?.item_id ?? null}
     itemIds={lines.map((l) => l.item_id).filter((id): id is string => !!id)} />;
@@ -108,7 +108,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * the drop-off address, the SERVER geocodes it and prices the trip ($5 near by, else
  * $6 + $1.50 per road mile + size), and the Pay button carries that price.
  */
-function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
+function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null, discountWait = null, onDiscountRetry }: PayForSellerProps) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -251,7 +251,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const gift = gifts.find((g) => g.id === giftPick && !(g.id in giftRefused)) ?? null;
   const split = gift && totalWhole ? giftSplit(payCents, gift.amountCents) : null;
   const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
-    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
+    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst }) : discountWait ? t(discountWait === "failed" ? "dbuy.co.bundleFailed" : "dbuy.co.waitBundle") // FTUD-79
     : offered.length === 0 ? t("dbuy.co.waitNoWay") // DEC-144
     : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
       : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
@@ -386,7 +386,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       <div className={`${payWaitsOn ? "" : "max-lg:sticky max-lg:bottom-0 max-lg:z-20 "}max-lg:space-y-2 max-lg:rounded-2xl max-lg:border max-lg:border-border max-lg:bg-[hsl(var(--card))] max-lg:p-2 max-lg:shadow-md lg:space-y-3`} data-pay-bar="">
       {!held && !opening && payWaitsOn && (
         <p id={`${addressId}-pay-waits`} className="text-ds-14 font-semibold text-foreground max-lg:px-2" data-pay-waits-on="">
-          {payWaitsOn}
+          {payWaitsOn}{discountWait === "failed" && !payOver && !tradeFirst && <>{" "}<InlineTextButton data-bundle-retry="" onClick={() => onDiscountRetry?.()}>{t("dbuy.co.bundleRetry")}</InlineTextButton></>}
           {tradeFirst && !payOver && (
             <>
               {" "}
@@ -403,7 +403,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         variant="primary"
         aria-describedby={!held && !opening && payWaitsOn ? `${addressId}-pay-waits` : undefined}
         className="w-full px-5 text-ds-16 font-semibold"
-        disabled={held || opening || !!tradeFirst || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall || payOver}
+        disabled={held || opening || !!tradeFirst || !!discountWait || offered.length === 0 || (delivering && !liveQuote) || (shipping && !shipQuote) || (sellerDelivering && !sdReady) || !meetupReady || !placeReady || !pickupTimeReady || !!split?.cardPartTooSmall || payOver}
         onClick={async () => {
           setOpening(true);
           setGiftError(null);
@@ -486,7 +486,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             names the step instead (it is disabled until then: payWaitsOn). */}
         {held ? t("dbuy.co.confirming") : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst")
           : shipping && !shipQuote ? t("dbuy.co.shipFirst")
-          : split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: exact(split ? split.onCardCents : payCents) })}
+          : split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: exact(payButtonCents(split, payCents)) })}
       </Button>
       </div>
       {/* Q2633 (owner rule: no line under the buttons): Pay is the last thing in the bill. The secure-page line went, and
@@ -540,10 +540,18 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
   const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
   const shown = groups.flatMap(([, lines]) => lines);
-  if (hideEmpty && waiting.length === 0) return <PaySettlingNotice s={settling} />;
+  // FTUD-78: a Buy now hold that just ran out says so for a few minutes, instead of the line silently vanishing.
+  const ranOut = ranOutLines(mine, now);
+  const ranOutNote = ranOut.length > 0 && (
+    <p className="text-sm text-muted-foreground" role="status" data-cart-ran-out="">
+      {ranOut.length === 1 ? t("dbuy.co.ranOutOne", { title: ranOut[0].item_title }) : t("dbuy.co.ranOutMany", { n: ranOut.length })}
+    </p>
+  );
+  if (hideEmpty && waiting.length === 0) return <><PaySettlingNotice s={settling} />{ranOutNote}</>;
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
       <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
+      {ranOutNote}
       <PaySettlingNotice s={settling} holdBy={waiting.length > 0 ? groups.map(([, lines]) => lines.every((l) => l.price_cents === 0) ? lines.map((l) => l.checkout_by).sort()[0] : payUntilOf(lines)).sort()[0] : undefined} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>

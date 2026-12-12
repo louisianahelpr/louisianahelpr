@@ -28,6 +28,8 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
 }));
 
+// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));

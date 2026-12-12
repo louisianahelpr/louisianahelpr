@@ -23,7 +23,7 @@ export const enOffer = {
   "offer.customPlaceholder": "Custom amount, at least {min}",
   "offer.youPayIfYes": "You pay if the seller says yes",
   "offer.inclFee": "incl. fee",
-  "offer.help": "The seller has 48 hours to accept, say no or answer with another price. If they accept, it's held for you for 24 hours: check out in that time or it goes back up and you get a strike (3 strikes pause Declutter for you). Not ready? Tap Remove in your cart, no strike. Nothing is charged until you pay.",
+  "offer.help": "The seller has 48 hours to answer. Nothing is charged until you pay. If they say yes, check out within 24 hours or you get a strike.",
   "offer.send": "Send offer",
   "offer.close": "Cancel",
   "offer.cardCheckFailed": "We couldn't check your saved card.",

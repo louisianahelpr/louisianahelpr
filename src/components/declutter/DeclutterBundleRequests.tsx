@@ -24,6 +24,7 @@ import { deadlineWords } from "@/lib/declutter/timeLeft";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchBundleRule } from "@/lib/declutter/bundle";
 import { bundleIdsFromState, bundleReturnFromState } from "@/lib/declutter/afterCard";
 import { BundleCardStep } from "./BundleCardStep";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
@@ -33,6 +34,9 @@ import {
   BUNDLE_MIN_ITEMS,
   answerBundle,
   bundleAskMissing,
+  bundleBeforeDiscountWords,
+  bundleWaitsOnCard,
+  rememberBundleWaitsOnCard,
   bundleCheckoutTotalCents,
   bundleItemChip,
   bundleTotalCents,
@@ -74,6 +78,11 @@ function useBundleRequests(side: "buyer" | "seller", userId: string | null) {
   });
 }
 
+/** FTUD-83: the seller's bundle discount percent (null: none, or not read yet). */
+function useBundleRule(sellerId: string | null): number | null {
+  return useQuery({ queryKey: ["declutter", "bundle-rule", sellerId], queryFn: () => fetchBundleRule(sellerId as string), enabled: !!sellerId }).data ?? null;
+}
+
 /** DEC-111: how many bundle asks the buyer has (same read and key the Buying section uses: no extra request); null while it loads. */
 export function useBuyerBundleAskCount(userId: string | null): number | null {
   const q = useBundleRequests("buyer", userId);
@@ -113,6 +122,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(backIds ?? [item.id]));
   const [missing, setMissing] = useState(false);
   const mine = useBundleRequests("buyer", viewerId);
+  const rulePct = useBundleRule(open ? item.seller_id : null);
   const openAsk = (mine.data ?? []).find((r) => r.seller_id === item.seller_id && r.status === "open" && new Date(r.respond_by).getTime() > Date.now());
   const ask = useMutation({
     // Only items still on offer here (remembered ids that sold meanwhile are left out).
@@ -200,6 +210,9 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           {pickedItems.length < BUNDLE_MIN_ITEMS ? t("dof.bq.pick2") : t("dof.bq.askFor", { n: pickedItems.length, total: formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents))) })}
         </Button>
       </div>
+      {bundleBeforeDiscountWords(rulePct, pickedItems.length) && (
+        <p className="text-sm text-muted-foreground" data-bundle-before-discount="">{bundleBeforeDiscountWords(rulePct, pickedItems.length)}</p>
+      )}
     </section>
   );
 }
@@ -228,10 +241,14 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
 
 function SellerRequest({ r }: { r: BundleRequest }) {
   const qc = useQueryClient();
+  const rulePct = useBundleRule(r.seller_id);
+  // FTUD-84: Accept with no card on the buyer's side keeps the request open; it says so here, not only in a toast.
+  const [waitCard, setWaitCard] = useState(() => bundleWaitsOnCard(r.id));
   const [pick, setPick] = useState<Set<string>>(() => new Set(r.items.map((i) => i.item_id)));
   const answer = useMutation({
     mutationFn: (ids: string[] | null) => answerBundle(r.id, ids),
     onSuccess: (n, ids) => {
+      if (n < 0 && ids?.length !== 0) { rememberBundleWaitsOnCard(r.id); setWaitCard(true); }
       // -1: the buyer has no card saved; they were asked to save one and the request stays open (review 11-04).
       toast(ids !== null && ids.length === 0 ? t("dof.bq.declined")
         : n < 0 ? t("dof.bq.noCard")
@@ -259,6 +276,11 @@ function SellerRequest({ r }: { r: BundleRequest }) {
         {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: deadlineWords(r.respond_by) })}
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
+      {waitCard && (
+        <p className="text-sm font-semibold" data-bundle-waits-card="">
+          {r.buyer_display ? t("dof.bq.waitCardNamed", { name: r.buyer_display }) : t("dof.bq.waitCard")}
+        </p>
+      )}
       {/* DEC-092: with every item ticked there is nothing to "pick"; say how instead of a disabled button. */}
       {all && <p className="text-sm text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
       <div className="flex flex-wrap gap-2">
@@ -300,7 +322,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
         onClose={() => setConfirm(undefined)}
         onConfirm={() => { if (confirm !== undefined) answer.mutate(confirm); setConfirm(undefined); }}
       >
-        {t("dof.br.confirmBody")}
+        {t("dof.br.confirmBody")}{bundleBeforeDiscountWords(rulePct, confirmItems.length) ? ` ${bundleBeforeDiscountWords(rulePct, confirmItems.length)}` : ""}
       </ConfirmSheet>
     </li>
   );

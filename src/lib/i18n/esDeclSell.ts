@@ -889,7 +889,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wr.block": "Bloquear",
   "dsl.wr.blocked": "Bloqueado. Ya no verán las publicaciones de Se busca del otro.",
   "dsl.wr.blockTitle": "¿Bloquear a esta persona?",
-  "dsl.wr.blockBody": "No verán las publicaciones de Se busca del otro, y no podrán comprarse ni escribirse. Si tienen un trabajo juntos, esto se detiene y nada cambia: bloquee a esa persona desde ese trabajo, donde ve primero cualquier cargo.",
+  "dsl.wr.blockBody": "No verán las publicaciones de Se busca del otro, y no podrán comprarse ni escribirse. Si comparten un trabajo, bloquee a esa persona desde la página de ese trabajo.",
   "dsl.wr.them": "esa persona",
   "dsl.wr.theyHave": "Tiene",
   "dsl.wr.nameHas": "{who} tiene",

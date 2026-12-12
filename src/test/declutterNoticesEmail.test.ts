@@ -52,6 +52,7 @@ const SKIPPED: Record<string, string> = {
   "Your raise is coming back": "declutter-money tellBuyerRefunded",
   "Shipping refund on its way": "declutter-money tellBuyerRefunded",
   "Card saved": "the payment page said it first (M4)",
+  "Someone's buying your item": "the seller can act on nothing before the payment; You sold or Buyer did not check out follows (DEC-480)",
   "New message about your order": "the delayed Unread message reminder is emailed",
   "New message about a handover": "the delayed Unread message reminder is emailed",
   "New message about a delivery": "the delayed Unread message reminder is emailed",

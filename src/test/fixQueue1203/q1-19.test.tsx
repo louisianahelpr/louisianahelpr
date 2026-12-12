@@ -134,8 +134,9 @@ describe("FTU-0560: a direct job offer's email says what to do", () => {
   it("FTU-0560 the offer email's button is 'See the offer' (Spanish 'Ver la oferta'), and the offer stays on the email list", () => {
     expect(notificationActionLabel("/jobs/abc", "You got a direct job offer!")).toBe("See the offer");
     expect(actionLabelInLanguage("See the offer", "es")).toBe("Ver la oferta");
-    // Other job notices are unchanged.
-    expect(notificationActionLabel("/jobs/abc", "New application")).toBe("See the job");
+    // Other job notices are unchanged. (FTU-0574, Q5-38: only "New application" now says "See who applied".)
+    expect(notificationActionLabel("/jobs/abc", "Job update")).toBe("See the job");
+    expect(notificationActionLabel("/jobs/abc", "New application")).toBe("See who applied");
     // The SQL half (JOB-169, Q1-13): the newest jobs_notice_email_type sends the direct offer under Job offers.
     const def = effectiveDefs("supabase/migrations").get("jobs_notice_email_type");
     expect(def?.stmt).toBeTruthy();

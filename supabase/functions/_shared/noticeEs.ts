@@ -210,6 +210,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your listing was taken down", "Su anuncio fue retirado"],
   // SHO-112: a held Shops item (S009 20261112222000, shops_notify_item_held 20261206185508).
   ["Your item is waiting for a check", "Su artículo está esperando una revisión"],
+  // DEC-479: the price-nudge title is short ("Drop the price?"); the item's name moved into the message.
+  ["Drop the price?", "¿Bajar el precio?"],
+  ['"{q}" hasn\'t sold yet. Try {amount}, about 15% less. Nothing changes until you save it.', '"{q}" todavía no se vende. Pruebe {amount}, un 15% menos. No cambia nada hasta que lo guarde.'],
   ["Still on for tomorrow?", "¿Sigue en pie para mañana?"],
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],

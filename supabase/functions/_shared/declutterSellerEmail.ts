@@ -59,7 +59,7 @@ export async function declutterEmailParts(
     actionUrl: `${site}${opts.path}`,
     actionLabel: opts.actionLabel,
     userName: firstName(opts.fullName),
-    prefsUrl: `${site}/profile?tab=notifications`,
+    prefsUrl: `${site}/profile?tab=notifications&show=declutter`,
     host: site.replace(/^https?:\/\//, ""),
     receipt: opts.receipt ?? undefined,
     lang: opts.lang ?? "en",

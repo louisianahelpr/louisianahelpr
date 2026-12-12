@@ -102,6 +102,16 @@ export const timeAgo = (date: string) => {
 export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds"]);
 
 /**
+ * DEC-488: MONEY_TYPES takes every declutter_sales notice, but a chat or a hold is not money. These titles (the order
+ * chat, the unread-message reminder, "Someone's buying your item" and the 30-minute and 24-hour reservations) wear the
+ * plain glyph tint instead of the rust money tint; "Payment received", "Buyer paid", "Card saved" and payouts keep it.
+ */
+const DECLUTTER_NOT_MONEY_TITLE = /^(New message about\b|Unread message\b|Someone[\u2019']s buying your item|Reserved\b)/;
+
+export const isDeclutterChatOrHoldNotice = (n: Pick<Notification, "type" | "title">): boolean =>
+  n.type === "declutter_sales" && DECLUTTER_NOT_MONEY_TITLE.test((n.title ?? "").trim());
+
+/**
  * SHO-495: Shops money notices were typed 'payment' (money tint) until 20261108201153 moved them to 'shops_orders'.
  * shops_orders also carries plain order updates, so the tint follows these stored titles, not the whole kind.
  */

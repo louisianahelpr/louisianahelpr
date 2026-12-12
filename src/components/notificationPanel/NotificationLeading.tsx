@@ -1,5 +1,5 @@
 import { UserAvatar } from "@/components/UserAvatar";
-import { typeIcons, MONEY_TYPES, goodMoneyGlyph, isShopsMoneyNotice } from "./notificationPanelHelpers";
+import { typeIcons, MONEY_TYPES, goodMoneyGlyph, isShopsMoneyNotice, isDeclutterChatOrHoldNotice } from "./notificationPanelHelpers";
 import type { NotificationFace } from "./useNotificationFaces";
 import type { Notification } from "./types";
 
@@ -28,9 +28,11 @@ export function NotificationLeading({ n, face }: { n: Notification; face: Notifi
   // rest a light olive tint. Money keeps rust (rust is money).
   const warn = n.type === "warning";
   // V-280: good money news (refund, hold released, not charged, card saved) wears the success tone and its own glyph.
-  const goodGlyph = money ? goodMoneyGlyph(n.title ?? "") : null;
+  // DEC-488: a Declutter chat or hold notice is not money, so it keeps the plain tint, not the rust one.
+  const plainChat = isDeclutterChatOrHoldNotice(n);
+  const goodGlyph = money && !plainChat ? goodMoneyGlyph(n.title ?? "") : null;
   const good = goodGlyph !== null;
-  const tint = good ? "good" : money ? "money" : warn ? "warn" : "plain";
+  const tint = good ? "good" : plainChat ? "plain" : money ? "money" : warn ? "warn" : "plain";
   // FTU-0505: the bare 18px glyph sits in the same 40px box as a member's face, so every row's title starts at one edge.
   return (
     <div
@@ -39,6 +41,8 @@ export function NotificationLeading({ n, face }: { n: Notification; face: Notifi
       style={
         good
           ? { color: "hsl(var(--success-ink))" }
+          : plainChat
+          ? { color: "hsl(var(--bark))" }
           : money
           ? { color: "hsl(var(--burnt-sienna))" }
           : warn

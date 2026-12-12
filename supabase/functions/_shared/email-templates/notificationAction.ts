@@ -11,6 +11,8 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   const path = (link ?? "").split(/[?#]/)[0];
   if (path.startsWith("/declutter/item/")) return "See the item";
   if (path.startsWith("/declutter")) {
+    // DEC-478: an order chat link is a message to read, not a sale to see.
+    if (/[?&](order_)?talk=/.test(link ?? "")) return "Read the message";
     if (/[?&](tab|view)=buying\b/.test(link ?? "")) return "See your order";
     if (/[?&](tab|view)=selling\b/.test(link ?? "")) return "See your sale";
     if (/[?&]view=cart\b/.test(link ?? "")) return "See your cart";
@@ -20,7 +22,11 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   // Shops emails (shops audit 11-08 #7): the buyer's orders and the shop's dashboard.
   if (path.startsWith("/shops/orders")) return "See your order";
   if (path.startsWith("/shops/dashboard")) return "See your shop's orders";
+  // FTU-0574: the roundup lists jobs (plural); a job match or a quick apply opens one job; payout setup says so.
+  if (path === "/jobs" && !/[?&]job=/.test(link ?? "")) return "See new jobs";
   if (path.startsWith("/jobs") || path.startsWith("/posts")) return "See the job";
+  if (path.startsWith("/home") && /[?&](job|quickApply)=/.test(link ?? "")) return "See the job";
+  if (path.startsWith("/profile") && /[?&]tab=payment\b/.test(link ?? "")) return "Set up payouts";
   if (path.startsWith("/profile") && /[?&]tab=earnings\b/.test(link ?? "")) return "See your earnings";
   return "Open Louisiana Helpr";
 }
@@ -33,6 +39,15 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "New counteroffer": "Answer the counteroffer",
   "New trade offer": "Answer the trade offer",
   "Your listings are live": "See your listings",
+  // DEC-478: nothing is sold yet on an offer, and a refund request is asked of the seller.
+  "New offer": "Answer the offer",
+  "Answer the offer": "Answer the offer",
+  "Offer closes soon": "Answer the offer",
+  "Refund request": "Answer the request",
+  "Unread message": "Read the message",
+  // FTU-0574
+  "More jobs near you": "See new jobs",
+  "New application": "See who applied",
   // SHO-496: a new Shops order has a 24-hour answer deadline, so the button names the answer, not the orders list.
   "New order": "Answer the order",
   // FTU-0560: a direct offer runs out at its deadline, so the button names the offer, not the job page.
@@ -52,6 +67,10 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See your listings": "Ver mis anuncios",
   "Answer the order": "Responder el pedido",
   "See the offer": "Ver la oferta",
+  "Answer the offer": "Responder la oferta",
+  "See new jobs": "Ver trabajos nuevos",
+  "See who applied": "Ver quién se postuló",
+  "Set up payouts": "Configurar los depósitos",
   "See the item": "Ver el artículo",
   "See your order": "Ver mi pedido",
   "See your sale": "Ver mi venta",

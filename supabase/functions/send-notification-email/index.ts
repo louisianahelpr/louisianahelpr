@@ -1,3 +1,4 @@
+import { firstNameOf } from '../_shared/firstName.ts'
 import * as React from 'npm:react@18.3.1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
@@ -56,11 +57,13 @@ async function renderNotificationEmail(
   lang: 'en' | 'es' = 'en',
   englishTitle: string = title,
   jobMatchStopUrl?: string,
+  noticeType?: string | null,
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const actionUrl = link ? `${siteUrl}${link}` : siteUrl
   // The one link a recipient actually wants when this email is unwelcome.
-  const prefsUrl = `${siteUrl}/profile?tab=notifications`
+  // DEC-477: the Declutter group sits last in the list, so a Declutter notice's link opens at it (?show=declutter).
+  const prefsUrl = `${siteUrl}/profile?tab=notifications${(noticeType ?? '').startsWith('declutter_') ? '&show=declutter' : ''}`
 
   return await renderEmail(
     React.createElement(NotificationEmail, {
@@ -492,11 +495,12 @@ serve(async (req) => {
       heading,
       readerMessage,
       safeLink,
-      profile.full_name || '',
+      firstNameOf(profile.full_name),
       unsubscribeUrl,
       lang,
       title,
       jobMatchStopUrl,
+      type,
     )
     const messageId = crypto.randomUUID()
 

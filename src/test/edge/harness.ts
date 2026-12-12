@@ -736,6 +736,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/comeBackEmail.ts";`,
   );
 
+  // First name for greetings (FTU-0575): `_shared/firstName.ts` has ZERO imports, so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/firstName\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/firstName.ts";`,
+  );
+
   // Welcome emails (owner 11-14): `_shared/welcomeEmail.ts` has ZERO imports
   // (the copy, template names and price words), so the REAL module serves.
   out = out.replace(

@@ -102,7 +102,7 @@ export const enNotifPrefs = {
   "np.qr.pushWith": "Push comes with Job offers",
   "np.qr.aria": "Quote reminders email",
   "np.dc.title": "Declutter",
-  "np.dc.body": "Buy and sell used things with neighbors. Everything still lands in your Inbox.",
+  "np.dc.body": "Buy and sell used things with neighbors. A dash means we don't email that one. Everything still lands in your Inbox.",
   "np.noEmail": "In the app only, no email for this",
   "np.noEmailFor": "{label}: In the app only, no email for this",
   "np.sms.title": "Text alerts",

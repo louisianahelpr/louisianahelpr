@@ -71,7 +71,8 @@ describe("the notice email follows the recipient's language (F260q)", () => {
     expect(subject).toBe('Nueva postulación: "Mow lawn"');
     expect(props.title).toBe("Nueva postulación");
     expect(props.message).toBe('Su pago por "Mow lawn" se liberó a su cuenta.');
-    expect(props.actionLabel).toBe("Ver el trabajo");
+    // FTU-0574 (Q5-38): "New application" says who applied, not "See the job".
+    expect(props.actionLabel).toBe("Ver quién se postuló");
     expect(props.lang).toBe("es");
   });
 
@@ -81,7 +82,7 @@ describe("the notice email follows the recipient's language (F260q)", () => {
       const { subject, props } = await send();
       expect(subject).toBe('New application: "Mow lawn"');
       expect(props.message).toBe('Your payout for "Mow lawn" has been released to your account.');
-      expect(props.actionLabel).toBe("See the job");
+      expect(props.actionLabel).toBe("See who applied");
       expect(props.lang).toBe("en");
     }
   });

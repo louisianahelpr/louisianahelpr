@@ -75,7 +75,7 @@ export interface NotificationEmailProps {
  */
 const NOTICE_EMAIL_WORDS = {
   en: {
-    more: 'Tap the button to see it on Louisiana Helpr, where you can answer it or take the next step.',
+    more: 'Use the button to open it on Louisiana Helpr.',
     hey: 'Hey',
     there: 'there',
     why: "You're getting this because email alerts are on for this kind of notice.",
@@ -84,7 +84,7 @@ const NOTICE_EMAIL_WORDS = {
     open: 'Open Louisiana Helpr',
   },
   es: {
-    more: 'Toque el botón para verlo en Louisiana Helpr, donde puede responder o dar el siguiente paso.',
+    more: 'Use el botón para abrirlo en Louisiana Helpr.',
     hey: 'Hola',
     there: '',
     why: 'Recibe esto porque las alertas por correo están activadas para este tipo de aviso.',

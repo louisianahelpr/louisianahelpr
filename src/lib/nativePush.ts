@@ -61,6 +61,21 @@ function jobIdFromLink(link: string): string | null {
 
 let listenersAttached = false;
 
+/**
+ * DEC-476: a tap on a push marks that push's notice read (fan_out_push_on_notification sends notification_id). Own row
+ * only (RLS); a missing or odd id does nothing, and a failed write is reported, never shown.
+ */
+export function markPushedNoticeRead(id: unknown): void {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  void supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("id", id)
+    .then(({ error }) => {
+      if (error) report(error, { tags: { source: "nativePush.markPushedNoticeRead" } });
+    });
+}
+
 // Pending token captured before supabase.auth has restored the session
 // from local storage. APNs sometimes delivers the device token in
 // <100ms of register() — faster than supabase-js's session hydration —
@@ -358,6 +373,8 @@ export function useNativePushSetup() {
           // server-side category added ahead of an app release should do.
           const actionId = action.actionId;
           if (actionId === "dismiss") return;
+          // DEC-476: the member saw the thing, so its notice stops counting on the bell and the app icon.
+          markPushedNoticeRead(action.notification?.data?.notification_id);
           if (typeof link === "string" && link.startsWith("/")) {
             // Tag the navigation with ?ref=notif so the receiving page can
             // capture the attribution source via useJobRef().

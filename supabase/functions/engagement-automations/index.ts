@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { cronResult } from '../_shared/cron-result.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
+import { firstNameOf } from '../_shared/firstName.ts'
 import { FROM_DEFAULT } from '../_shared/resend.ts'
 import { buildUnsubscribeUrl, unsubscribeHeaders } from '../_shared/unsubscribe.ts'
 import { scanAll, scanDefect } from '../_shared/paginate.ts'
@@ -675,7 +676,7 @@ serve(async (_req) => {
           { user_id: person.user_id, email: person.email, full_name: person.full_name },
           (unsubscribeUrl) =>
             React.createElement(step.component, {
-              greetingName: person.full_name || '',
+              greetingName: firstNameOf(person.full_name),
               dashboardUrl: `${getAppUrl()}${step.path}`,
               unsubscribeUrl,
             }),
@@ -791,7 +792,7 @@ serve(async (_req) => {
         user,
         (unsubscribeUrl) =>
           React.createElement(step.component, {
-            greetingName: user.full_name || '',
+            greetingName: firstNameOf(user.full_name),
             dashboardUrl: `${getAppUrl()}${step.path}`,
             unsubscribeUrl,
           }),
@@ -889,7 +890,7 @@ serve(async (_req) => {
         user,
         (unsubscribeUrl) =>
           React.createElement(ReEngagementEmail, {
-            greetingName: user.full_name || '',
+            greetingName: firstNameOf(user.full_name),
             // FTU-0132: the button says "See open jobs", so it opens Jobs, not Home.
             dashboardUrl: `${getAppUrl()}/jobs`,
             unsubscribeUrl,

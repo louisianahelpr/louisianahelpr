@@ -96,7 +96,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.qr.pushWith": "El aviso push llega con Ofertas de trabajo",
   "np.qr.aria": "Correo de recordatorios de cotizaciones",
   "np.dc.title": "Declutter",
-  "np.dc.body": "Compre y venda cosas usadas con sus vecinos. Todo sigue llegando a su Buzón.",
+  "np.dc.body": "Compre y venda cosas usadas con sus vecinos. Una raya significa que no enviamos correo de eso. Todo sigue llegando a su Buzón.",
   "np.noEmail": "Solo en la app, sin versión por correo",
   "np.noEmailFor": "{label}: solo en la app, sin versión por correo",
   "np.sms.title": "Alertas por texto",

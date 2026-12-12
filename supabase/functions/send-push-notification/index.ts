@@ -90,6 +90,8 @@ interface PushPayload {
   body: string
   link?: string
   thread_id?: string
+  // DEC-476: the notifications row this push is for; the app marks it read when the member taps the push.
+  notification_id?: string
   badge?: number
   // Rich-notification additions — all optional, all backward-compatible
   // with callers that only send the basic fields.
@@ -172,6 +174,7 @@ async function sendApnsOne(
       ...(timeSensitive ? { 'interruption-level': 'time-sensitive' } : {}),
     },
     ...(payload.link ? { link: payload.link } : {}),
+    ...(typeof payload.notification_id === 'string' && /^[0-9a-f-]{36}$/i.test(payload.notification_id) ? { notification_id: payload.notification_id } : {}),
     // Custom keys outside `aps` survive APNs delivery and reach the NSE
     // / didReceive handler verbatim. The NSE reads `media-url`, downloads
     // it, and attaches the result before calling its content handler.

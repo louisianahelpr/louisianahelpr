@@ -17,6 +17,7 @@ import { MonthlyGoalCard } from "@/components/profile/MonthlyGoalCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
+import { useFeature } from "@/hooks/useFeature";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { useHelperMilestones } from "@/hooks/useHelperMilestones";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
@@ -114,6 +115,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // memberships are retired (owner 11-04), so the instant cash-out dialog and its upgrade sheet are no longer mounted
   // here; Cash out is the standard payout only.
   const membershipsOn = useMembershipsOn();
+  // OWN-8 (owner 2026-12-11): bank transfers free at $100 or more, $2.25 under. OFF until the Terms are approved.
+  const bankTransfers = useFeature("bank_transfer_fee");
 
   const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown } = useEarningsData(helperId);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
@@ -357,6 +360,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onFinishSetup={scrollToPayoutAccount}
           accountState={walletAcct}
           openPayoutFailure={openFailure}
+          bankTransfers={bankTransfers}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 

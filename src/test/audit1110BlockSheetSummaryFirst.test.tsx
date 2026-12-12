@@ -6,8 +6,8 @@
  * amount line names the job it is for.
  * @mutate src/components/BlockUserDialog.tsx |                 {hasJobs && ( |                 {false && (
  * @mutate src/components/BlockUserDialog.tsx | (showAllJobs ? jobs : jobs.slice(0, 3)) | jobs
- * @mutate src/components/BlockUserDialog.tsx | {j.late && <> (starts within 24 hours)</>} | {null}
- * @mutate src/components/BlockUserDialog.tsx | which starts within 24 hours | which starts soon
+ * @mutate src/components/BlockUserDialog.tsx | {j.late && <> {t("msg.blk.late")}</>} | {null}
+ * @mutate src/lib/i18n/enMessages.ts | which starts within 24 hours | which starts soon
  * @mutate src/components/BlockUserDialog.tsx | <div role="alert" data-block-cost-notice="" | <div data-block-cost-notice=""
  * @mutate src/components/BlockUserDialog.tsx | font-semibold text-ds-15 leading-snug text-foreground | font-medium text-foreground
  */

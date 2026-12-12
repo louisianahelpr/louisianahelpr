@@ -1021,7 +1021,7 @@ export async function withdrawItem(itemId: string): Promise<void> {
   await removeObjects((paths ?? []) as string[]);
 }
 
-/** "Mark sold elsewhere" (A2-5): off sale like a withdraw, but the listing is kept as 'sold_elsewhere'. Its photos go the same way. */
+/** "Mark sold elsewhere" (A2-5): off sale like a withdraw, but the listing is kept as 'sold_elsewhere'. Owner 12-10: its photos STAY (the profile's Sold grid shows them); the server returns no path, so nothing is removed here. */
 export async function markSoldElsewhere(itemId: string): Promise<void> {
   const paths = rpcData(await supabase.rpc("declutter_mark_sold_elsewhere", { p_item_id: itemId }), (e) => rpcErrorMessage("declutter_mark_sold_elsewhere", e));
   await removeObjects((paths ?? []) as string[]);

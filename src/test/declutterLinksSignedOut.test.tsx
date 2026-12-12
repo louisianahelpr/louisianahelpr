@@ -13,7 +13,7 @@
  *   2. Rendered: ?order_talk= signed out draws no sheet and asks the server nothing; the guest card with Log in (coming
  *      back to the link) shows at desktop width for an order / offer / chat link, and not for a plain Browse visit.
  */
-// @mutate src/components/declutter/DeclutterOrderTalk.tsx |   if (!user \|\| !orderId \|\| !UUID.test(orderId)) return null; |   if (!orderId \|\| !UUID.test(orderId)) return null;
+// @mutate src/components/declutter/DeclutterOrderTalk.tsx |   if (!user) return null; |
 // @mutate src/components/declutter/DeclutterGuest.tsx |   if (!want) return null; |   if (!want && !barShown) return null;
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -52,7 +52,14 @@ describe("signed-out order, offer and chat links ask to log in (deep audit 1122 
         const start = m.index! + m[0].length;
         const body = code.slice(start, code.indexOf("\n}\n", start));
         linkSheets.push(`${f}: ${m[1]}`);
-        if (!/useCurrentUser\(\)/.test(body) || !/!user\b/.test(body)) offenders.push(`${f}: ${m[1]} opens for a guest`);
+        // A link sheet may read its parameter first and hand the work to an inner component in the same file (Messages
+        // mounts OrderTalkFromLink on every visit, so with no ?order_talk it reads nothing, not even who you are,
+        // DEC-463): then that inner component is the one that must turn a guest away.
+        const signedInOnly = (b: string) => /useCurrentUser\(\)/.test(b) && /!user\b/.test(b);
+        const inner = body.match(/<([A-Z]\w+)[\s/>]/)?.[1];
+        const innerAt = inner ? code.search(new RegExp(`\\nfunction ${inner}\\(`)) : -1;
+        const innerBody = innerAt >= 0 ? code.slice(innerAt, code.indexOf("\n}\n", innerAt)) : "";
+        if (!signedInOnly(body) && !signedInOnly(innerBody)) offenders.push(`${f}: ${m[1]} opens for a guest`);
       }
     }
     expect(offenders).toEqual([]);

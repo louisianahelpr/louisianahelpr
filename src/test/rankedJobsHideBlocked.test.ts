@@ -25,13 +25,13 @@
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    )\n  ORDER BY | )\n  ORDER BY
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
  *   Q2809 (20261115073802): the public page's items list, listing_count and Wanted list carry the same rule.
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = v_p.user_id AND b.blocked_id = (SELECT auth.uid())) | OR false
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | OR (b.blocker_id = v_p.user_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | OR false\n     );
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = v_uid AND b.blocked_id = v_job.customer_id) | OR false
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | CONTINUE WHEN EXISTS ( | CONTINUE WHEN false AND EXISTS (
  * @mutate supabase/functions/welcome-emails/index.ts |           .from("user_blocks") |           .from("user_profiles")
@@ -64,10 +64,11 @@ describe("the job-browse RPCs with no poster id hide jobs across a block, both d
     const def = defs.get("public_profile_by_handle")!;
     const body = squash(blankSqlComments(def.stmt));
     // DEC-493 (20261206142829): the fifth is the Declutter "N sold" count, 0 across a block like the items list.
-    expect(blockClauses(body).length, def.file).toBe(5);
+    // Owner 12-10 (20261210225145): the sixth is the sold-elsewhere part of that count, 0 across a block the same way.
+    expect(blockClauses(body).length, def.file).toBe(6);
     expect(twoWay(body, "i\\.seller_id"), `${def.file}: the items list and listing_count`).toBe(2);
     expect(twoWay(body, "w\\.user_id"), `${def.file}: the Wanted list`).toBe(1);
-    expect(twoWay(body, "v_p\\.user_id"), `${def.file}: the Declutter sold count`).toBe(1);
+    expect(twoWay(body, "v_p\\.user_id"), `${def.file}: the Declutter sold count`).toBe(2);
   });
 });
 

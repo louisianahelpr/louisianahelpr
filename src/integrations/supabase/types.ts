@@ -489,6 +489,24 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_transfer_schedules: {
+        Row: {
+          created_at: string
+          stripe_account_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          stripe_account_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          stripe_account_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       booking_sources: {
         Row: {
           created_at: string
@@ -2431,6 +2449,7 @@ export type Database = {
           relist_count: number
           round_nudged: number | null
           sale_mode: string
+          search_tsv: unknown | null
           seller_hidden: boolean
           seller_id: string
           ship_preset: string | null
@@ -2470,6 +2489,7 @@ export type Database = {
           relist_count?: number
           round_nudged?: number | null
           sale_mode?: string
+          search_tsv?: never
           seller_hidden?: boolean
           seller_id: string
           ship_preset?: string | null
@@ -2509,6 +2529,7 @@ export type Database = {
           relist_count?: number
           round_nudged?: number | null
           sale_mode?: string
+          search_tsv?: never
           seller_hidden?: boolean
           seller_id?: string
           ship_preset?: string | null
@@ -2886,6 +2907,7 @@ export type Database = {
           amount_cents: number
           awaiting: string
           buyer_id: string
+          close_reason: string | null
           closed_at: string | null
           counter_count: number
           created_at: string
@@ -2905,6 +2927,7 @@ export type Database = {
           amount_cents: number
           awaiting: string
           buyer_id: string
+          close_reason?: string | null
           closed_at?: string | null
           counter_count?: number
           created_at?: string
@@ -2924,6 +2947,7 @@ export type Database = {
           amount_cents?: number
           awaiting?: string
           buyer_id?: string
+          close_reason?: string | null
           closed_at?: string | null
           counter_count?: number
           created_at?: string
@@ -7169,6 +7193,7 @@ export type Database = {
           gross_amount: number
           helper_id: string
           id: string
+          kind: string
           net_amount: number
           status: string
           stripe_payout_id: string | null
@@ -7184,6 +7209,7 @@ export type Database = {
           gross_amount: number
           helper_id: string
           id?: string
+          kind?: string
           net_amount: number
           status?: string
           stripe_payout_id?: string | null
@@ -7199,6 +7225,7 @@ export type Database = {
           gross_amount?: number
           helper_id?: string
           id?: string
+          kind?: string
           net_amount?: number
           status?: string
           stripe_payout_id?: string | null
@@ -20229,6 +20256,8 @@ export type Database = {
       }
       declutter_delivery_tip_open: { Args: { p_order_id: string }; Returns: boolean }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
+      declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }
+      declutter_talk_who: { Args: { p_recipient: string; p_sender: string; p_side: string }; Returns: string }
       declutter_paid_next_step: { Args: { p_order_id: string }; Returns: string }
       declutter_pickup_anchor: {
         Args: { p_pickup_day: string; p_slot_start: string }
@@ -20239,6 +20268,16 @@ export type Database = {
         Returns: number
       }
       declutter_seller_sold_count: { Args: { p_seller_id: string }; Returns: number }
+      declutter_seller_sold_items: {
+        Args: { p_seller_id: string; p_limit?: number }
+        Returns: {
+          item_id: string
+          title: string
+          price_cents: number
+          sold_at: string
+          cover_path: string
+        }[]
+      }
       declutter_seller_on_time_handovers: { Args: { p_seller_id: string }; Returns: boolean }
       declutter_notice_link: { Args: { p_link: string }; Returns: string }
       declutter_notice_order_link: {

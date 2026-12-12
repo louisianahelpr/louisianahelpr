@@ -15,7 +15,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterTodo, type DeclutterTodo } from "@/lib/declutter/tabs";
 import { DeclutterNotice } from "./declutterUi";
 import { getLang, t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** DEC-506: a strike day in the reader's app language and Louisiana time, never the device's locale or zone. */
 const strikeDay = (iso: string) =>

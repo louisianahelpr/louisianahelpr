@@ -193,7 +193,7 @@ describe("Q4-57", () => {
     lfs.helprUpdateListing.mockResolvedValue(undefined);
     lfs.helprUploadListingPhoto.mockRejectedValueOnce(new Error("upload failed")).mockResolvedValue(undefined);
     const { container } = mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help" }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
     fireEvent.change(screen.getByLabelText("Price ($)"), { target: { value: "20" } });
@@ -215,14 +215,14 @@ describe("Q4-57", () => {
   it("FTU-0549: a new listing's town starts as the job's town (still editable); an edit never asks for it", async () => {
     lfs.fetchHelprJobListings.mockResolvedValue([]);
     mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: "Garden District, New Orleans, LA 70130" }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     const town = screen.getByLabelText("Neighborhood or town") as HTMLInputElement;
     expect(town.value).toBe("New Orleans");
     fireEvent.change(town, { target: { value: "Uptown" } });
     expect(town.value).toBe("Uptown");
     cleanup();
     mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: null }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     expect((screen.getByLabelText("Neighborhood or town") as HTMLInputElement).value).toBe("");
   });
 
@@ -241,7 +241,7 @@ describe("Q4-57", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).slice(-1)[0]!);
     await waitFor(() => expect(lfs.helprDeleteListing).toHaveBeenCalledWith("helpr-1", "item-1"));
     // The add form.
-    fireEvent.click(screen.getByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     const file = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(file.className).toBe("sr-only");
     expect(container.querySelector("[data-add-photos]")).toBeTruthy();
@@ -317,3 +317,10 @@ describe("Q4-57", () => {
     expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{sectionByKey\("declutter"\)\.add\.label\}<\/SectionActionPill>\} \/>/);
   });
 });
+
+
+async function addEnabled(): Promise<HTMLElement> {
+  const add = await screen.findByRole("button", { name: "Add listing for Ann" });
+  await waitFor(() => expect(add).not.toBeDisabled());
+  return add;
+}

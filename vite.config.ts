@@ -26,10 +26,12 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * (HomeMoneyTiles, PayoutFailedCard, payoutProblems; OnTheWayNow, jobProgressState, reviewTimeLeft), so each is a
  * grouped dictionary with its own chunk now. enListForSeller left it in fix queue 12-03 (DEC-519/DEC-522): the Helpr's
  * ListForSellerPanelOpen and the seller's ListedForYouCard + ApprovePickupTimes all draw its words.
+ * enPorchPlaces left it in land #5251: ConfirmPickupSpot (porch places, refund return, sell porch places) draws its
+ * ppk.spot words too, so it is a grouped dictionary with its own chunk.
  * enBoughtWhatNext (land #5196, Q178): the on-demand "What next" sheet after paying; in enDeclBuy its words sat on
  * /declutter?tab=buying's critical path.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext", "enSignupWhy", "enZipWords"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext", "enSignupWhy", "enZipWords"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.
@@ -1545,6 +1547,26 @@ export default defineConfig(({ mode, command }) => ({
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // Q178 (12-11): every chunk of its own is one more hashed name in main's and index's preload maps, which every
+            // page downloads. These are leaves of a few hundred bytes the bundler had given a chunk each: seven that the
+            // Declutter item page and the Buying tab both load, and seven with no imports of their own (landingShell, fieldSurface and focusSheetItself
+            // stay apart: /home and the item page load them, and this group put all ten there: +0.7 KB gz on /home, on the item page).
+            // + lib/declutter/orderTalkUnread.ts (12-11): useMarkTalkRead (item page, Buying) reads its event name; in
+            // signed-in-dock it put the dock's whole chunk (~4 KB gz) on /declutter/item/:id and /declutter?tab=buying.
+            {
+              name: "decl-leaves",
+              test: /[\\/]src[\\/](components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)|lib[\\/]declutter[\\/]orderTalkUnread\.ts)$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "tiny-leaves",
+              test: /[\\/]src[\\/](components[\\/](profile[\\/]strikeNote|landing[\\/](heroSearch|hireSteps)|ui[\\/]chromeIcon|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
             },
             // Its own chunk, not small-leaves: Profile's first screen also imports it, and must not reach the
             // signed-in-deep modules above (check-deferred-vendors).

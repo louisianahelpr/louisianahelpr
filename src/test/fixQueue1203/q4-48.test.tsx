@@ -358,7 +358,10 @@ describe("V-359 / V-360 / V-364: Notification settings layout", () => {
   it("V-360: the phone box asks for their number in light grey; the sample sits under it", () => {
     const card = src("src/components/notificationPreferences/SmsAlertsCard.tsx");
     expect(card).not.toMatch(/placeholder="\(225\) 555-0123"/);
-    expect(card).toMatch(/placeholder=\{t\("np\.sms\.phonePlaceholder"\)\}\s+className="placeholder:text-muted-foreground\/60"/);
+    // Light grey from the shared Input itself (placeholder:text-muted-foreground), no per-field override (shared controls,
+    // land #5251).
+    expect(card).toMatch(/placeholder=\{t\("np\.sms\.phonePlaceholder"\)\}\s+value=\{phone\}/);
+    expect(src("src/components/ui/input.tsx")).toContain("placeholder:text-muted-foreground");
     expect(card).toMatch(/data-sms-phone-example=""[^>]*>\s*\{t\("np\.sms\.phoneExample"\)\}/);
     expect(enNotifPrefs["np.sms.phonePlaceholder"]).toBe("Your mobile number");
     expect(enNotifPrefs["np.sms.phoneExample"]).toBe("Example: (225) 555-0123");

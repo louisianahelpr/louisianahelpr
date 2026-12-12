@@ -66,6 +66,7 @@ import { RemoveFromCart } from "./DeclutterCartRemove";
 import { invalidateTrades } from "./declutterLightActions";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { trackFunnel } from "@/lib/declutter/funnel";
+import { groupCartLines } from "@/lib/declutter/tradeLine";
 import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
 export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
@@ -526,16 +527,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   // Only lines still inside their hold: checkout drops expired ones (money review #10).
   const now = Date.now();
   const waiting = mine.filter((l) => l.status === "in_cart" && new Date(l.checkout_by).getTime() > now);
-  const bySeller = new Map<string, CartLine[]>();
-  // A line still waiting for checkout always has its seller (an account with a line in flight cannot be deleted).
-  // Trades audit 11-08 #8: a seller's $0 lines check out apart (declutter_checkout_free takes only them) when one of
-  // them is a trade; a priced line from the same seller is its own card checkout, after the trade pickup.
-  const tradeSellers = new Set(waiting.filter(isTradeLine).map((l) => l.seller_id));
-  for (const l of waiting) {
-    if (!l.seller_id) continue;
-    const key = tradeSellers.has(l.seller_id) ? `${l.seller_id}:${l.price_cents === 0 ? "trade" : "paid"}` : l.seller_id;
-    bySeller.set(key, [...(bySeller.get(key) ?? []), l]);
-  }
+  const { bySeller, tradeSellers } = groupCartLines(waiting);
   // DEC-122 (Q1-05 review 3): a paid checkout shows only the lines Pay still covers; a line past its pay_until leaves it
   // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
   const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);

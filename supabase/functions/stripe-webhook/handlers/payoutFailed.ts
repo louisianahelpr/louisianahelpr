@@ -79,8 +79,8 @@ export async function handlePayoutFailed(event: Stripe.Event, { stripe, supabase
 
   // Jobs audit 54b: the bank handed back an INSTANT payout. Its fee is now owed
   // back like any failed attempt's: this write only says so (no money moves here).
-  // instant-payout returns it at the Helpr's next cash-out, and
-  // process-scheduled-payouts every hour, before any new fee.
+  // process-scheduled-payouts returns it every hour (instant-payout too, if an
+  // old app build still calls it). No new instant payout or fee is ever made.
   // Review of 9c498193ff #3: FIRST, before the duplicate check below, and a
   // failed write throws (the router rolls back its dedupe row and Stripe
   // redelivers). After the check, a redelivery that found the failure already
@@ -99,7 +99,7 @@ export async function handlePayoutFailed(event: Stripe.Event, { stripe, supabase
       kind: "money_at_risk",
       severity: "critical",
       title: "A bank returned an instant payout: its fee is owed back",
-      message: `Bank returned instant payout ${payout.id}. The fee goes back within the hour (process-scheduled-payouts), or when the member next opens cash out; reverse it by hand if it stays owed.`,
+      message: `Bank returned instant payout ${payout.id}. The fee goes back within the hour (process-scheduled-payouts); reverse it by hand if it stays owed.`,
       fields: { "Account": accountId, "Payout": payout.id },
       // Review of 9c498193ff #4: a test account's payout never pages the owner.
       seed: await isTestPayee(supabase, event, instantRow.helper_id),

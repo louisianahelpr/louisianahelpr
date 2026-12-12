@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => setHelpOpen(true)}>{t("sf.hl.title")} | onClick={() => setOpenState(true)}>{t("sf.hl.title")}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -116,7 +116,7 @@ describe("FTU-0843 Get help selling", () => {
     fireEvent.click(screen.getByTestId("sell-it-for-me-entry"));
     fireEvent.click(screen.getByTestId("get-help-friend"));
     fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByTestId("sell-it-for-me-sheet")).toBeNull());
+    expect(screen.queryByTestId("sell-it-for-me-sheet")).toBeNull();
     fireEvent.click(screen.getByTestId("sell-it-for-me-entry"));
     expect(screen.getByTestId("sell-for-me-hire-helpr")).toBeTruthy();
   });

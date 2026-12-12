@@ -163,6 +163,8 @@ export function messagesPreviewSample(stage: MessagesPreviewStage, side: Message
       // The send gate: the admin may message the other person on the job (the Blocked stage's block still closes it).
       can_send_message_to_in_job: stage !== "blocked",
       get_off_job_thread_state: null,
+      // The Block sheet's Declutter sales that a block would cancel (Q4-34): none between these two.
+      declutter_block_preview: [],
       get_muted_threads: [],
       get_job_offer_targets: [],
       // Area 05 #24 (design audit 11-18): Declutter order chats in the inbox, so the order rows can be looked at here

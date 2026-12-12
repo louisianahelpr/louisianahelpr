@@ -5,7 +5,7 @@
  * own, usually within two business days. FTU-1376: the instant Cash out tile is gone (memberships retired), so
  * "ready to pay out" never shows.
  *
- * @mutate src/components/profile/earningsTab/WalletCard.tsx | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string { | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string { return tr("mny.w.ready");
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string { | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string { return tr("mny.w.ready");
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (onWay) return | if (false) return
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |     if (d.getDay() !== 0 && d.getDay() !== 6) left--; |     left--;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup"); |

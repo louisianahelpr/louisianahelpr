@@ -10,11 +10,11 @@
  *      no Stripe call, when the member is behind;
  *   E2 a failed check answers 503 terms_check_failed (never terms_not_accepted,
  *      which would ask a member who already agreed);
- *   E3 a read action (instant-payout quote) is not checked.
+ *   E3 instant-payout is not checked: it commits to nothing (bank only, owner
+ *      2026-12-11), so no one is asked to accept Terms just to be refused.
  *
  * @mutate supabase/functions/_shared/requireCurrentTerms.ts |   if (data === true) return null; |   return null;
  * @mutate supabase/functions/_shared/requireCurrentTerms.ts |       return json({ error: TERMS_CHECK_FAILED_MESSAGE, code: "terms_check_failed" }, 503, headers);\n    }\n    data = res.data; |       return null;\n    }\n    data = res.data;
- * @mutate supabase/functions/instant-payout/index.ts |     if (action === "execute") {\n      const staleTerms |     if (action === "never") {\n      const staleTerms
  * @mutate supabase/functions/cash-out-credits/index.ts |     const staleTerms = await refuseStaleTerms(supabase, userData.user, corsHeaders); |     const staleTerms = null;
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -32,7 +32,6 @@ const GATED: Array<[string, Record<string, unknown>]> = [
   ["create-payment", { action: "capture_hold", jobId: "00000000-0000-4000-8000-000000000001" }],
   ["declutter-checkout", { action: "pay", itemId: "00000000-0000-4000-8000-000000000002" }],
   ["shop-checkout", { action: "order", shopId: "00000000-0000-4000-8000-000000000003" }],
-  ["instant-payout", { action: "execute" }],
   ["cash-out-credits", { attemptId: "11111111-2222-4333-8444-555555555555" }],
 ];
 
@@ -71,7 +70,7 @@ beforeEach(() => {
 
 describe("a member behind on the Terms is refused before any money moves", () => {
   it("covers every gated function (inventory floor)", () => {
-    expect(new Set(GATED.map(([n]) => n)).size).toBeGreaterThan(4);
+    expect(new Set(GATED.map(([n]) => n)).size).toBeGreaterThan(3); // 4: instant-payout left the list 2026-12-11
   });
 
   for (const [name, body] of GATED) {
@@ -93,9 +92,12 @@ describe("a member behind on the Terms is refused before any money moves", () =>
     });
   }
 
-  it("E3 instant-payout quote (a read) is not checked", async () => {
+  it("E3 instant-payout is not checked, and answers that payouts go to the bank", async () => {
     scenario.rpc.terms_accepted_is_current = false;
-    await call("instant-payout", { action: "quote" });
+    scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_helper" }] };
+    const res = await call("instant-payout", { action: "execute" });
     expect(scenario.rpcCalls?.some((c) => c.name === "terms_accepted_is_current")).toBe(false);
+    expect(res.body.code).toBe("instant_payout_off");
+    expect(stripeCalls()).toBe(0);
   });
 });

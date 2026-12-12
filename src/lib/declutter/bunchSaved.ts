@@ -84,6 +84,8 @@ export interface SavedBunch extends SavedPhotos {
   coords: { lat: number; lng: number; address: string } | null;
   /** The moving sale's date, or blank (an older save has none). */
   moveDate?: string;
+  /** OWN-9: "Fill it in myself" was chosen for this bunch (an older save has none: the photo tool). */
+  byHand?: boolean;
   items: BunchItem[];
 }
 

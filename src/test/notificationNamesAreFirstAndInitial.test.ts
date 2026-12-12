@@ -45,7 +45,6 @@ const EDGE_RAW_NAME_OK: Record<string, string> = {
   "admin-user-actions": "the member's OWN name in their email greeting, and staff audit details",
   "execute-dispute-split": "selects the payee's own profile for Stripe; no name in any notice",
   "expire-subscriptions": "the member's own profile; no other member is named",
-  "instant-payout": "the member's own profile for Stripe; no other member is named",
   "release-payout": "the Helpr's own profile for Stripe; no other member is named",
   "saved-helper-availability-push": "the saved Helpr's first name only (first word)",
   "stripe-connect": "the member's OWN name, split for their Stripe account",

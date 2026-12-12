@@ -37,12 +37,6 @@ export function formatExactDollars(amount: number): string {
   });
 }
 
-/** Cents-denominated sibling, for the handlers that carry Stripe cents. */
-export function formatPayoutCents(cents: number): string {
-  if (!Number.isFinite(cents)) return "0";
-  return formatPayoutDollars(cents / 100);
-}
-
 /**
  * THE Helpr payout rounding rule (owner, 2026-09-27, Q236): every transfer to
  * a Helpr is a WHOLE dollar, rounded DOWN, and the platform keeps the cents.

@@ -1140,7 +1140,7 @@ BEGIN
    WHERE x.declutter_ref = p_request_id AND x.user_id = v_seller AND NOT x.read;
   SELECT CASE WHEN NOT public.declutter_names_hidden(v_seller, v_uid) THEN public.member_display_name(bp.full_name, NULL) END
     INTO v_buyer FROM public.profiles bp WHERE bp.user_id = v_uid;
-  PERFORM public.declutter_notify(v_seller, 'new_offers', 'Bundle request taken back',
+  PERFORM public.declutter_notify(v_seller, 'declutter_offers', 'Bundle request taken back',
     format('%s took back their bundle request, so there is nothing to answer.', COALESCE(v_buyer, 'The buyer')),
     '/declutter?tab=selling', v_uid);
 END;

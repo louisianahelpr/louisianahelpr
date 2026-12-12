@@ -14,7 +14,7 @@ import { daysUntil, haulAwayPostJobPath, haulAwaySuggestedPay, haulJobLead } fro
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { DonatePicker, DonationReceipts } from "./DeclutterDonate";
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** "Dresser, 2 chairs, boxes": the first few titles, then how many more. */
 export function leftoversLine(titles: string[], shown = 3): string {

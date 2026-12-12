@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1382,
-    "files": 412,
-    "rendering": 1307,
+    "calls": 1383,
+    "files": 413,
+    "rendering": 1308,
     "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
       "toast": 301,
-      "toast.error": 895,
+      "toast.error": 896,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 82,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 359,
       "template": 80,
-      "dynamic": 1003,
+      "dynamic": 1004,
       "jsx": 0
     }
   },
@@ -1034,7 +1034,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 174,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1044,7 +1044,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 181,
+      "line": 183,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1075,7 +1075,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 204,
+      "line": 206,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1085,7 +1085,7 @@
     },
     {
       "file": "src/components/PayoutSetupForm.tsx",
-      "line": 245,
+      "line": 247,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7659,7 +7659,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 208,
+      "line": 209,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7669,7 +7669,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7679,7 +7679,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7729,7 +7729,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 231,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7739,7 +7739,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 450,
+      "line": 451,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7749,7 +7749,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOffersSection.tsx",
-      "line": 451,
+      "line": 452,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8822,7 +8822,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 164,
+      "line": 165,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8832,7 +8832,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 411,
+      "line": 412,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8842,7 +8842,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 417,
+      "line": 418,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8852,7 +8852,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 425,
+      "line": 426,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8862,7 +8862,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 449,
+      "line": 450,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8907,7 +8907,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterTradeViews.tsx",
-      "line": 455,
+      "line": 456,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9531,7 +9531,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 69,
+      "line": 70,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -9558,7 +9558,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 87,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9568,7 +9568,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 223,
+      "line": 224,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10086,7 +10086,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 83,
+      "line": 86,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10140,7 +10140,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 85,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10183,7 +10183,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 88,
+      "line": 91,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10193,7 +10193,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 95,
+      "line": 98,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10220,7 +10220,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 99,
+      "line": 102,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10230,7 +10230,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 103,
+      "line": 106,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10257,7 +10257,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 104,
+      "line": 108,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10267,7 +10267,7 @@
     },
     {
       "file": "src/components/declutter/ManageListingParts.tsx",
-      "line": 66,
+      "line": 67,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10321,7 +10321,7 @@
     },
     {
       "file": "src/components/declutter/ManageListingParts.tsx",
-      "line": 70,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13638,7 +13638,7 @@
     },
     {
       "file": "src/components/mobileNav/useNavUnreadCount.ts",
-      "line": 205,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14879,6 +14879,36 @@
               {
                 "form": "dynamic",
                 "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/earningsTab/SendToBankDialog.tsx",
+      "line": 62,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "key ? t(key) : (typeof body?.error === \"string\" ? body.error : t(\"mny.bt.failed\"))",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(key)"
+          },
+          {
+            "form": "dynamic",
+            "text": "typeof body?.error === \"string\" ? body.error : t(\"mny.bt.failed\")",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "body.error"
+              },
+              {
+                "form": "dynamic",
+                "text": "t(\"mny.bt.failed\")"
               }
             ]
           }
@@ -20827,7 +20857,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 111,
+      "line": 112,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20881,7 +20911,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 118,
+      "line": 119,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20891,7 +20921,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 208,
+      "line": 209,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20945,7 +20975,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20955,7 +20985,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
-      "line": 215,
+      "line": 216,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

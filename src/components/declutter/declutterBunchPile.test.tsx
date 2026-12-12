@@ -3,7 +3,7 @@
  * don't even write the listing with ai"): one card, with the reason and Sort again; and a card with no words offers
  * "Write my listing", says why it is blank, and shows on that card why writing failed.
  *
- * @mutate src/components/declutter/DeclutterBunchPile.tsx | {item.sortReason}</p> | </p>
+ * @mutate src/components/declutter/DeclutterBunchPile.tsx | : item.sortReason}</p> | : null}</p>
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | {rewriting ? t("lp.bc.writing") : noWords ? t("lp.bc.writeForMe") : t("lp.bc.writeAgain")} | {rewriting ? t("lp.bc.writing") : t("lp.bc.writeAgain")}
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |       {rewriteNote && <p | {false && <p
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |       {mergeTarget && ( |       {false && (

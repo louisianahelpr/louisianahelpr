@@ -2,6 +2,8 @@
  * Fix queue 12-03, packet Q3-19 (Declutter: DeclutterDeliveryViews, DeclutterGuestHome, the Browse cards and header).
  * One test per finding, each named by its id (merged repeats share their finding's test).
  *
+ * @mutate src/lib/declutter/tradeLine.ts |       : pricedSellers.has(l.seller_id) ? (l.price_cents === 0 ? "free" : "paid") : null; |       : null;
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx | src={squarePhotoUrl(photoPublicUrl(t.photo_path), THUMB_PHOTO_PX) ?? photoPublicUrl(t.photo_path)} | src={photoPublicUrl(t.photo_path)}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       ? tl("ddv.q319.buyerAccepted", { who, when: when(v.pickup_slot_start) }) |       ? `${who} picks it up from the seller ${when(v.pickup_slot_start)}.`
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {side === "buyer" && v.status === "accepted" && <p | {false && <p
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {v.pickup_slot_start && (v.problem_open \|\| v.status !== "accepted") && <p | {v.pickup_slot_start && <p
@@ -33,6 +35,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 
 const state = vi.hoisted(() => ({
@@ -42,6 +45,7 @@ const state = vi.hoisted(() => ({
   vehicle: null as unknown,
   calls: [] as unknown[][],
   accept: null as null | (() => Promise<void>),
+  cart: [] as unknown[],
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -90,11 +94,23 @@ vi.mock("@/lib/helprTasks/api", async () => {
     confirmReceived: async () => {},
   };
 });
+// FTU-1761: the cart's lines come from the test; every other Declutter read stays real.
+vi.mock("@/lib/declutter/api", async () => ({
+  ...(await vi.importActual<typeof import("@/lib/declutter/api")>("@/lib/declutter/api")),
+  fetchMyCart: async () => state.cart,
+  fetchPhotos: async () => [],
+  fetchBundleRule: async () => null,
+}));
+vi.mock("@/components/declutter/DeclutterFreeClaim", async () => ({
+  ...(await vi.importActual<typeof import("@/components/declutter/DeclutterFreeClaim")>("@/components/declutter/DeclutterFreeClaim")),
+  FreeCheckoutForSeller: ({ sellerId }: { sellerId: string }) => <div data-free-checkout={sellerId} />,
+}));
 vi.mock("@/lib/helprTasks/online", () => ({ fetchOnlineStatus: async () => null, isOnline: () => false, setOnline: vi.fn() }));
 vi.mock("@/lib/declutter/deliveryRaise", () => ({ fetchDeliveryRaiseStatus: async () => null, startDeliveryRaise: vi.fn() }));
 vi.mock("@/lib/declutter/deliveryTip", () => ({ fetchMyPaidDeliveryTips: async () => [], fetchTipsOnMyDeliveries: async () => new Map(), startDeliveryTip: vi.fn() }));
 
 import { DeliverView, OrderDeliveryPanel } from "@/components/declutter/DeclutterDeliveryViews";
+import { CartView } from "@/components/declutter/DeclutterTradeViews";
 import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
 import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
@@ -152,6 +168,7 @@ beforeEach(() => {
   state.vehicle = { has_car: true, has_truck: false, second_person: false, photo_path: null };
   state.calls = [];
   state.accept = null;
+  state.cart = [];
   sessionStorage.clear();
 });
 
@@ -264,7 +281,8 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   it("FTU-0979: an open delivery card shows the item's photo before it is taken; the list read returns it", () => {
     const one = show(<OpenTaskRow t={{ ...OPEN, photo_path: "items/lamp-front.jpg" }} />);
     const img = document.querySelector<HTMLImageElement>("img[data-open-task-photo]");
-    expect(img?.getAttribute("src")).toBe("/storage/v1/object/public/declutter/items/lamp-front.jpg");
+    // A small square of the photo (like ListingThumb), not the full-size original: the list holds up to 100 cards.
+    expect(img?.getAttribute("src")).toBe("/storage/v1/render/image/public/declutter/items/lamp-front.jpg?width=160&height=160&resize=cover&quality=55");
     expect(img?.getAttribute("alt")).toBe("Lamp");
     expect(img?.closest("[data-open-task-thumb]")?.className).toMatch(/\bh-16 w-16\b/);
     one.unmount();
@@ -445,5 +463,37 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(vals[cols.indexOf("paid_with")]).toBe("'free'");
     // paid_at is set by its own UPDATE after the hours check, so the admin bell's "Order paid" still fires.
     expect(body).toMatch(/UPDATE public\.declutter_orders SET paid_at = now\(\) WHERE id = v_order AND paid_at IS NULL;/);
+  });
+
+  // FTU-1761 (review): a free claim (an ask with no time, or the giver's hours changed after it) leaves a $0 cart line. It
+  // must never share a card with the same seller's paid lines, or show their deadline and strike words.
+  it("FTU-1761: a free claim and an accepted-offer line from the same seller are two cards; the free one has no check-out deadline or strike words", async () => {
+    const by = new Date(Date.now() + 20 * 3600_000).toISOString();
+    const base = { my_side: "buyer", seller_id: "s1", status: "in_cart", checkout_by: by, pay_until: by, order_id: null, order_status: null,
+      handover: null, premium_cents: null, total_cents: null, porch_ok: true, closed_at: null };
+    state.cart = [
+      { ...base, line_id: "free1", item_id: "i1", item_title: "AeroPress", price_cents: 0, source: "free" },
+      { ...base, line_id: "paid1", item_id: "i2", item_title: "Oak chair", price_cents: 3000, source: "offer" },
+    ];
+    const { container } = show(<CartView />);
+    await screen.findByText("Oak chair");
+    const cards = [...container.querySelectorAll<HTMLElement>("[data-checkout-seller]")];
+    expect(cards).toHaveLength(2);
+    const free = cards.find((c) => c.textContent?.includes("AeroPress"));
+    const paid = cards.find((c) => c.textContent?.includes("Oak chair"));
+    expect(free).toBeTruthy();
+    expect(paid).toBeTruthy();
+    expect(free).not.toBe(paid);
+    expect(free?.textContent).not.toContain("Oak chair");
+    expect(paid?.textContent).not.toContain("AeroPress");
+    // The free card: the free checkout, and none of the paid card's deadline or strike words.
+    expect(free?.querySelector("[data-free-checkout]")).not.toBeNull();
+    expect(free?.textContent).not.toMatch(/Check out by|you get a strike/);
+    expect(free?.textContent).not.toMatch(/Reserved for you, not paid yet/);
+    // The paid card keeps them.
+    expect(paid?.textContent).toMatch(/Check out by/);
+    // The server matches the screen: the paid checkout leaves the free claim out (20261211060150).
+    const sql = blankSqlComments(readdirSync(resolve(process.cwd(), "supabase/migrations")).filter((f) => /_ftu1761_paid_checkout_leaves_free_claims_out\.sql$/.test(f)).map((f) => src(`supabase/migrations/${f}`)).join("\n"));
+    expect(sql.match(/\(c2?\.price_cents > 0 OR c2?\.source = 'swap' OR NOT v_has_paid\)/g)).toHaveLength(2);
   });
 });

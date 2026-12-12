@@ -24,7 +24,7 @@ import { respondSwap, tradeStatusWords, type MyTrade, type SwapAction } from "@/
 import { tradeBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 
 /** Selling's "To answer" chip counts the open trade offers too (the same read and key the section uses). */

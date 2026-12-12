@@ -164,11 +164,11 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               <PhotoLightbox photos={photos.map((p) => photoPublicUrl(p))} lightboxIndex={bigPhoto} setLightboxIndex={setBigPhoto} />
               <WantedPostSafety post={post} onBlocked={() => { clearPick(); onClose(); }} />
             </div>
-            {mine.isLoading ? (
-              <p className="text-ds-14 text-muted-foreground" role="status" data-wanted-reply-loading="">{t("dsl.wr.loading")}</p>
-            ) : mine.isError ? (
+            {mine.isError ? (
               // DEC-419 / FTU-1308: a failed read is an error with Retry, never "Nothing listed yet?".
               <ErrorState variant="inline" title={t("dsl.wr.loadErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
+            ) : mine.isLoading ? (
+              <p className="text-ds-14 text-muted-foreground" role="status" data-wanted-reply-loading="">{t("dsl.wr.loading")}</p>
             ) : listings.length === 0 ? (
               // DEC-419 (folded): listings that can't answer this one are not "nothing listed".
               <p className="text-ds-14" data-wanted-reply-none="">{t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })}</p>

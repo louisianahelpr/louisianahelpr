@@ -252,11 +252,11 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/CategoryDrillDown.tsx` | input×1 | search |  |  |
 | `src/components/declutter/DeclutterBunchCard.tsx` | input×2, textarea×1, checkbox/switch/radio×3 | text | 80, 2000 |  |
 | `src/components/declutter/DeclutterBunchListStep.tsx` | checkbox/switch/radio×1 |  |  | bunch-list-step · bunch-list · bunch-tax |
+| `src/components/declutter/DeclutterBunchPile.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/DeclutterBunchRow.tsx` | input×1 | text |  |  |
 | `src/components/declutter/DeclutterMovingSaleDetails.tsx` | input×1 | text | 60 | move-sale-name · move-sale-start |
 | `src/components/declutter/DeclutterSellView.tsx` | input×1, textarea×1 | text | 80, 2000 | sell-title · sell-desc · sell-form-problem |
 | `src/components/declutter/SellerSetup.tsx` | checkbox/switch/radio×1 |  |  | setup-address · setup-drops |
-| `src/components/declutter/SellerSetupWays.tsx` | input×1 | radio |  | setup-way |
 | `src/components/declutter/SellFormParts.tsx` | input×2, checkbox/switch/radio×3 | text |  | sell-price · sell-offers · sell-drops · sell-floor · sell-address · sell-pickup · sell-tax-head · sell-tax |
 | `src/components/declutter/SellOneScreen.tsx` | checkbox/switch/radio×1 |  |  | sell-form-problem · sell-form-pointer |
 | `src/components/declutter/SellSummaryCard.tsx` | input×1, textarea×1 | text | 80, 2000 | sell-summary-head · sell-title · sell-desc |

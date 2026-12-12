@@ -168,9 +168,6 @@
     "src/components/dashboard/jobDetailDialog/JobDetailPhotoCover.tsx": {
       "button": 2
     },
-    "src/components/declutter/DeclutterBunchCard.tsx": {
-      "input": 2
-    },
     "src/components/declutter/DeclutterBunchPhotos.tsx": {
       "button": 1
     },

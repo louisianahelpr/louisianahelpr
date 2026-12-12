@@ -19,6 +19,8 @@ export interface BunchSnapshot {
   pickupAddress: string;
   coords: { lat: number; lng: number; address: string } | null;
   moveDate: string;
+  /** OWN-9: "Fill it in myself", kept with the bunch. */
+  byHand: boolean;
   photos: BunchPhoto[];
   items: BunchItem[];
   sorting: boolean;
@@ -53,17 +55,17 @@ export function useBunchSaved(
   onRestore: (snapshot: Omit<BunchSnapshot, "sorting" | "finished"> & { unusable: GroupResult["unusable"] }) => void,
 ) {
   const [restoredCount, setRestoredCount] = useState(0);
-  const { areaLabel, pickupAddress, coords, photos, items, sorting, finished } = snapshot;
+  const { areaLabel, pickupAddress, coords, byHand, photos, items, sorting, finished } = snapshot;
   const clearOnDiskRef = useRef<() => Promise<void>>(async () => {});
   const { note, flush, latest, clearSaved: clearOnDisk } = useDeviceSaved<BunchSnapshot, SavedBunch>({
     store: bunchStore,
     userId,
     snapshot,
-    watch: [areaLabel, pickupAddress, coords, photos, items, sorting, finished],
+    watch: [areaLabel, pickupAddress, coords, byHand, photos, items, sorting, finished],
     plan: (s) => {
       if (s.finished || (s.items.length === 0 && !s.sorting && !s.areaLabel.trim() && !s.pickupAddress.trim())) return null;
       const keep = photosToSave(s);
-      return { photos: keep, meta: { areaLabel: s.areaLabel, pickupAddress: s.pickupAddress, coords: s.coords, moveDate: s.moveDate, items: s.items } };
+      return { photos: keep, meta: { areaLabel: s.areaLabel, pickupAddress: s.pickupAddress, coords: s.coords, moveDate: s.moveDate, byHand: s.byHand, items: s.items } };
     },
     restore: async (found, stale) => {
       // LEAD-RESUME-REPOSTS: an item already posted is never offered back (the server is asked), nor its photos.
@@ -88,7 +90,7 @@ export function useBunchSaved(
         return;
       }
       setRestoredCount(back.length);
-      onRestore({ areaLabel: found.saved.areaLabel, pickupAddress: found.saved.pickupAddress, coords: found.saved.coords, moveDate: found.saved.moveDate ?? "", photos: usable, items: back, unusable });
+      onRestore({ areaLabel: found.saved.areaLabel, pickupAddress: found.saved.pickupAddress, coords: found.saved.coords, moveDate: found.saved.moveDate ?? "", byHand: found.saved.byHand === true, photos: usable, items: back, unusable });
     },
     warn: (items.length > 0 || photos.length > 0) && !finished,
     notSaved: wordInLang("dsv.bunchNotSaved", BUNCH_NOT_SAVED),

@@ -695,7 +695,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Still $0, paid_with free, and still records no refund. Was 20261103224955 9c02ae4e05056074.
       // Lander l135: the two trade pickup notices pass declutter_pickups instead of payment (declutterNoticeKinds);
       // notice kind only, no refund logic changed. Was f158cbe68eca2a71.
-      declutter_checkout_free: "20261120184430_declutter_no_id_no_setup_fee.sql 3470563c5eb772cf", // owner 2026-11-20: only the ID / fee gate call removed; records no refund
+      declutter_checkout_free: "20261211060200_ftu1761_free_card_checkout_and_pricing.sql 9efe0221095cd102", // FTU-1761 (12-11, reviewed by the Dec 11 lander): $0 order beside the paid card's open order; supersedes only a free-line order with no payment page; records no refund. Was 20261120184430 (only the ID / fee gate call removed)
       // Q1929 (20261021185418), reviewed: a delivery-pay raise is its OWN charge and never a declutter_refunds row.
       // _start writes an unpaid raise row (its card fee is the buyer's to pay, grossed up); _status reads the
       // buyer's own raises; the close trigger moves applied raises to refunding: everything paid, except a sale
@@ -892,12 +892,16 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // policy; the only write is leave_review's INSERT into declutter_reviews.
       declutter_leave_review: "20261208040000_declutter_reviews_badges_close_and_notify.sql bad4ae9ee471a74b",
       declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
-      declutter_seller_sold_count: "20261208040000_declutter_reviews_badges_close_and_notify.sql 348238a6475985b3",
+      // Owner 12-10 (20261210211744): N sold adds the items marked sold elsewhere, and declutter_seller_sold_items lists
+      // the same rows on the profile. Both read refunds only as above (a sale refunded in full is left out); neither
+      // records a refund or reads or changes its amount, fee or policy; neither writes anything.
+      declutter_seller_sold_count: "20261210211744_declutter_sold_items_on_profile.sql f9a97c70a82ad4ec",
+      declutter_seller_sold_items: "20261210211744_declutter_sold_items_on_profile.sql bcfaea86e0a17743",
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
       // DEC-207 (20261210130000): the star rating also counts the buyer's public review of the delivery Helpr. Reviewed:
       // a read of helpr_task_reviews and helpr_tasks only; it records no refund and reads no amount, fee or policy.
       get_public_profile_stats: "20261211020000_helpr_task_reviews.sql 6193b972c148e0dc",
-      public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
+      public_profile_by_handle: "20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql 5168e8fb0d9924ed",
       // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
       // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at
       // stamps on declutter_orders and the notice; no refund, amount, fee or payout is read or written.
@@ -999,6 +1003,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_seller_out_fee_notice: "20261017060455_declutter_seller_out_pays_fee.sql b469d8dcc79e1b10",
       // A10 (owner, 2026-10-17): the trigger on a seller-fault refund cancels the buyer's setup job (no fee) and
       // marks it; it records no refund and changes no refund amount.
+      // Q4-49 DEC-527 (read in full 12-11): the trigger on any other refund that ends an order tells the buyer their setup
+      // job is still booked (one notice, failures logged); it records no refund and changes no refund, fee or job.
+      declutter_refund_tells_setup_booked: "20261209180500_declutter_addons_q4_49.sql 7393127d39223a0e",
       declutter_refund_cancels_setup_jobs: "20261017073146_declutter_add_a_helpr.sql ac0eabd46005cf1d",
       // A10: the trigger's (and the admin hand tool's) body: reads the refund row, cancels and marks setup jobs.
       // Q1938 follow-up (20261103215616, Builder 71): only the Helpr notice changes (paid for their time or neutral); no refund amount.
@@ -1084,6 +1091,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2106 S3b: gift_refund_cents, its 0..refund CHECK, the payment intent nullable only for an all-gift row, one such
       // row per order. No amount, fee or policy CHECK changes.
       // Q2838 (20261130030445): an AFTER INSERT trigger that takes back a referral credit; the refund row is already written.
+      // Q4-49 DEC-527: AFTER INSERT ... WHEN fee_policy <> 'full_seller_pays_fee' -> declutter_refund_tells_setup_booked
+      // (a notice only; the refund row is already written and never changed).
+      "declutter_refunds 20261209180500_declutter_addons_q4_49.sql": ["5b634c84644c4357"],
       "declutter_refunds 20261130030445_referral_bonus_reversed_on_refund.sql": ["aa98f4aaa9478965"],
       "declutter_refunds 20261105042758_declutter_gift_refund_rows.sql": ["01a4c9b634c92a93","81bb8bb4a3ee795a","ae954ccab6a92c38","d7f39ce10abc7070","86cf365eaf9d155b","2983c1cd97534153"],
       "declutter_refunds 20261103203204_shipping_lost_sweep.sql": ["1192c0e245b11665", "586eca928b6d3894", "afb94a44f9fb4011", "95c01ec626194161"],

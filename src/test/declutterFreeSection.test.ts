@@ -12,9 +12,9 @@
  * planted out, "the giver may NOT open a payout account" FAILs). This guard pins the newest definitions
  * and the screens that carry it.
  *
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
+ * @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
+ * @mutate supabase/migrations/20261211060200_ftu1761_free_card_checkout_and_pricing.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |   IF v_item.o_price_cents = 0 THEN | IF false THEN
  * @mutate supabase/migrations/20261031214749_seller_setup_fee_from_payout_restated.sql |     IF NEW.current_price_cents = 0 THEN | IF false THEN
@@ -66,7 +66,8 @@ describe("the Declutter Free section", () => {
     // Then Q2390 p39 (20261103224955): verbatim with its not-found as PT404 only.
     // Then the trades fixes (20261108195151): trade lines skip the fee half and check out apart from priced lines.
     // Then owner 2026-11-20 (20261120184430): no ID check and no setup fee for a free or trade checkout.
-    expect(newestFunction("declutter_checkout_free").file).toContain("20261120184430_declutter_no_id_no_setup_fee.sql");
+    // Then FTU-1761 (20261211060200): a free card checks out beside a priced line and an open paid page; still no ID check, no setup fee.
+    expect(newestFunction("declutter_checkout_free").file).toContain("20261211060200_ftu1761_free_card_checkout_and_pricing.sql");
     // declutter_complete_handover: restated by A3-8 (20261028210552) with only its notice lines naming the item
     // and #37 (20261028223036_declutter_notice_links_open_the_right_tab.sql, the seller's link); the free branch's no-payout rule is asserted below.
     // 20261028232338: then the damage path's "Enjoy your item" skip (the free branch is untouched).
@@ -139,7 +140,7 @@ describe("the Declutter Free section", () => {
     expect(code("declutter_start_checkout")).toContain("IF v_items = 0 THEN RAISE EXCEPTION 'free_order'");
     const free = code("declutter_checkout_free");
     expect(free).toContain("IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN");
-    expect(free).toContain("VALUES (v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free')");
+    expect(free).toMatch(/VALUES \(v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free',\s+CASE WHEN .*? THEN 'paid' ELSE 'awaiting_payment' END, 0\)/);
     expect(free).not.toMatch(/SET [^;]*stripe_(checkout_session|payment_intent)_id/);
     const done = code("declutter_complete_handover");
     const freeAt = done.indexOf("IF o.paid_with = 'free' THEN");

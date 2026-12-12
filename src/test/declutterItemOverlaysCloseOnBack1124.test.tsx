@@ -38,6 +38,9 @@ const BACK_ALREADY_CLOSES: Record<string, string> = {
   // The handover chat opens by pushing ?talk=<id> onto the address (useOpenTalk -> setSearchParams), so Back pops
   // that entry and HandoverTalkFromLink unmounts the sheet.
   "src/components/declutter/DeclutterHandoverTalk.tsx": "opens through ?talk= in the address; Back already closes it",
+  // Draws no overlay of its own: it takes only the Sheet's footer and buttons, for the "lowest price" ask that opens
+  // inside the Manage listing sheet (DeclutterManageListing registers); its Pause ask is ConfirmSheet, which registers.
+  "src/components/declutter/ManageListingParts.tsx": "only the Sheet's footer parts, drawn inside the Manage listing sheet",
   // Not opened from the item page: the graph reaches it only because DeclutterMilesFrom takes the offerAsk helper from
   // DeclutterBrowseBar, which also draws the Browse filter sheet. The item page never renders that sheet.
   "src/components/dashboard/FilterSheet.tsx": "Browse's filter sheet, reached through a helper import only",

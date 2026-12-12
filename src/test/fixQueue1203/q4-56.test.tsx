@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
  * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
  * @mutate src/lib/declutter/api.ts | readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling."); | readonly userMessage = "Already posted. It's under Selling.";
- * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line) }))]; | ...HELPR_LIST_ROWS];
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))]; | ...HELPR_LIST_ROWS];
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | {t("sf.hl.notNow")} | Not now
  * @mutate src/components/postjob/SellForMeBlanks.tsx | {t("sf.bl.missing")} | Answer this to continue.
  * @mutate src/components/postjob/SellForMeBlanks.tsx | placeholder={t("sf.bl.howMany")} | placeholder="About how many?"
@@ -435,7 +435,7 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
 
 describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Spanish (FTU-1233)", () => {
   const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
-  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
+  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Post the job"];
 
   it("FTU-1233: 'How hiring a local Helpr works' has no English row or button for a Spanish member", async () => {
     setLang("es");
@@ -446,7 +446,7 @@ describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Span
     expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
     expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
     expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
-    expect(screen.getByRole("button", { name: esSellForm["sf.hl.continue"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.postJob"] })).toBeTruthy();
     for (const w of english) expect(screen.queryByText(w), w).toBeNull();
     for (const r of HELPR_LIST_ROWS) expect(sheet.textContent, r.line).not.toContain(r.line);
   });

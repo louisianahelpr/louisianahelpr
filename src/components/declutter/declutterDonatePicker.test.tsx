@@ -62,13 +62,13 @@ describe("donate picker: one card per charity, not bare radios (deep audit #53)"
     expect(screen.getByText("Takes: Furniture, kitchen")).toBeInTheDocument();
     expect(screen.getByText(/about 1 mile$/)).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
-    expect(state.paths.at(-1)).toBeNull();
+    expect(state.paths.slice(-1)[0]).toBeNull();
 
     fireEvent.click(screen.getByRole("radio", { name: /Habitat ReStore/ }));
     await waitFor(() => expect(state.picks).toEqual(["p2"]));
     await waitFor(() => expect(screen.getByRole("radio", { name: /Habitat ReStore/ })).toHaveAttribute("aria-checked", "true"));
     expect(screen.getByRole("radio", { name: /St. Vincent/ })).toHaveAttribute("aria-checked", "false");
-    await waitFor(() => expect(state.paths.at(-1)).toBe("/post-job"));
+    await waitFor(() => expect(state.paths.slice(-1)[0]).toBe("/post-job"));
     expect(screen.queryByRole("link")).toBeNull();
 
     // Tapping the charity already picked sends nothing again.

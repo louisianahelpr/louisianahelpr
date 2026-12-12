@@ -198,7 +198,7 @@ describe("What do you want to sell?", () => {
     expect(within(sheet).getByText("How hiring a local Helpr works")).toBeTruthy();
     for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Continue" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post the job" }));
     expect(await screen.findByText("job form")).toBeTruthy();
   });
 

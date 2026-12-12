@@ -50,8 +50,8 @@
  * @mutate src/components/profile/SubscriptionTab.tsx | toast.error(err.message); | toast.error("Couldn't start checkout — try again?");
  * @mutate src/components/admin/AdminUserNotes.tsx | "Couldn't save that note — try again." | "Couldn't save that note — try again"
  * @mutate src/pages/profile/AutoTip.tsx | "Couldn't save these settings — try again?" | "Couldn't save these settings — try again"
- * @mutate src/pages/messages/logViolation.ts | "Sharing contact info or taking business off-platform isn't allowed. | "⚠️ Warning: Sharing contact info or taking business off-platform isn't allowed.
- * @mutate src/components/BlockUserDialog.tsx | "Sign in to continue." | "You must be logged in."
+ * @mutate src/lib/i18n/enMessages.ts | "msg.strike1": "Sharing contact info or taking business off-platform isn't allowed. | "msg.strike1": "⚠️ Warning: Sharing contact info or taking business off-platform isn't allowed.
+ * @mutate src/lib/i18n/enMessages.ts | "Sign in to continue." | "You must be logged in."
  * @mutate src/lib/fileExport.ts | download it from Louisiana Helpr on the web. | download it from helpr on the web.
  * @mutate src/components/admin/AdminMarketing.tsx | toast.error(userFacingError(e, "Couldn't send that — try again.")); | toast.error("Send failed");
  * @mutate scripts/toast-inventory.mjs | if (ext) return returnedExpressions(ext.fn).flatMap((e) => copyLeaves(e, ext.sf, depth + 1, seen, fragment)); | if (ext) return [];

@@ -12,7 +12,7 @@
 --   * it closes through declutter_close_paid_order with NO strike side, so no strike and no pause:
 --       the asker cancels  -> 'buyer_cancelled'  (the item goes back up, as the close does);
 --       the giver cancels  -> 'seller_backed_out' (the close takes the item down); with p_back_up the giver puts it back
---                             up (live) at once, or leaves it down ("It's gone");
+--                             up (live) at once, or leaves it down ("It's gone"); a banned giver's stays down;
 --   * the close sends both sides "Free pickup cancelled ... Nothing was charged." (unchanged here).
 -- The not_picked asks: declutter_free_asks_reopen_on_back_up fired only on reserved -> live, and a booked free item goes
 -- sold -> live (asker cancels, or a missed pickup) or withdrawn -> live (the giver puts it back up). The trigger now fires
@@ -31,6 +31,7 @@ DECLARE
   h public.declutter_handovers;
   bk public.declutter_bookings;
   v_side text;
+  v_back_up boolean;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
@@ -58,13 +59,16 @@ BEGIN
   -- No strike side: nobody gets a strike or a pause for calling off a free pickup ahead of time.
   PERFORM public.declutter_close_paid_order(o.id,
     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL);
-  IF v_side = 'seller' AND COALESCE(p_back_up, true) THEN
+  -- Ban gate: a banned member may still call a pickup off (it only frees the other side), but a banned giver cannot put
+  -- the item back up, as in every other path that sets a listing live.
+  v_back_up := COALESCE(p_back_up, true) AND NOT public.is_caller_banned();
+  IF v_side = 'seller' AND v_back_up THEN
     UPDATE public.declutter_items i SET status = 'live', updated_at = now()
      FROM public.declutter_cart_items c
      WHERE c.order_id = o.id AND i.id = c.item_id AND i.status = 'withdrawn';
   END IF;
   RETURN jsonb_build_object('result', 'cancelled', 'side', v_side,
-    'back_up', v_side = 'buyer' OR COALESCE(p_back_up, true));
+    'back_up', v_side = 'buyer' OR v_back_up);
 END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_cancel_free_pickup(uuid, boolean) FROM PUBLIC, anon;

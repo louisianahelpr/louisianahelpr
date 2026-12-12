@@ -11,6 +11,7 @@
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | return tr("dof.alreadyOffered", { amount: formatPrice(o.amount_cents) }); | return `They already offered ${formatPrice(o.amount_cents)}.`;
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="decline-offer"> | confirmLabel={t("dof.sayNo")} testId="decline-offer">
  * @mutate src/lib/i18n/es.ts |   ...esDeclOffers,\n |
+ * @mutate src/lib/i18n/es.ts |   ...esOfferCards,\n |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -21,6 +22,8 @@ import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 
 const state = vi.hoisted(() => ({ offers: [] as unknown[] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
@@ -60,6 +63,16 @@ describe("Declutter's offer cards follow the language (F260q)", () => {
       expect(en[k], k).toBe(enDeclOffers[k]);
       expect(es[k], k).toBe(esDeclOffers[k]);
       expect([...esDeclOffers[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort(), k).toEqual([...enDeclOffers[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort());
+    }
+  });
+
+  it("every enOfferCards key (the cards' own words, split off the item page, land #5251) has Spanish in es.ts, with the same {vars}", () => {
+    const keys = Object.keys(enOfferCards) as (keyof typeof enOfferCards)[];
+    expect(keys.length).toBeGreaterThan(80);
+    for (const k of keys) {
+      expect(en[k], k).toBe(enOfferCards[k]);
+      expect(es[k], k).toBe(esOfferCards[k]);
+      expect([...esOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort(), k).toEqual([...enOfferCards[k].matchAll(/\{\w+\}/g)].map((m) => m[0]).sort());
     }
   });
 

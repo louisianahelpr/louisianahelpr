@@ -47,8 +47,13 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
+  // Rough pickup spots (20261211171158): a seller's own remembered map points, capped at 200 per seller.
+  declutter_mark_rough_pickup_point: "counts the caller's own remembered rough pickup points (seller_id = auth.uid()) against a 200-point cap, never a cross-member stat",
+  declutter_mark_seller_set_point: "counts the caller's own remembered seller-set points (seller_id = auth.uid()) against a 200-point cap, never a cross-member stat",
   // DEC-522 (20261203154627): the seller's "Waiting for your approval" rows count each listing's own photos.
   // DEC-518 review (20261203171627): put back an ended listing counts that one listing's own photos (1-12 or none).
+  // DEC-361 (20261211004000): one saved address near this listing, or it says so.
+  declutter_set_listing_price: "counts the different pickup addresses on the caller's own other listings at this listing's spot (seller_id = auth.uid()) to know which one to copy, never a cross-member stat",
   declutter_relist_listing: "counts the photos on the caller's own listing (seller_id = auth.uid()) to pick live or draft, never a cross-member stat",
   declutter_my_ended_put_back: "counts the photos on each of the caller's own ended listings (seller_id = auth.uid()), never a cross-member stat",
   declutter_listed_for_me: "counts the photos on the caller's own waiting listings (seller_id = auth.uid()): a photo count per item, never a cross-member stat",

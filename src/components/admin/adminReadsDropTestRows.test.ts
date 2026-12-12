@@ -80,6 +80,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}RestrictApplicationsDialog.tsx`]: "acts on the one person the admin opened",
   [`${A}helprFault/BillHelprFaultButton.tsx`]: "acts on the one job already on screen",
   [`${A}helprFault/helprFault.ts`]: "acts on the one Helpr of a job already on screen",
+  [`${A}adminReports/adminListing.ts`]: "reads the one reported listing an admin opened from the reports fetchReports.ts already lists (it drops a report whose listing owner is a test account); its banner says when a listing is a test one",
   [`${A}adminReports/reportedHomes.ts`]: "hydrates the listings of the reports fetchReports.ts already lists; fetchReports drops a report whose listing owner is a test account (seedIds)",
   [`${A}adminReports/reportedJobWords.ts`]: "hydrates the reviews and messages of the reports fetchReports.ts already lists; fetchReports drops a report whose writer/sender or job is a test account (seedIds)",
   [`${A}adminReports/HomeReportPanel.tsx`]: "takes down the one reported listing already on screen (rentals_admin_remove_listing)",

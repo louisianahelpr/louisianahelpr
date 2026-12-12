@@ -119,6 +119,7 @@
     "supabase/functions/_shared/addressMatch.ts",
     "supabase/functions/_shared/geocodeAddressPoint.ts",
     "supabase/functions/_shared/declutterCheckoutName.ts",
+    "supabase/functions/_shared/paidCheckoutLines.ts",
     // LEAD-CHECK-SWEEP: the check sweep's pure pieces (imageMediaType), imported by src/test/edge/declutterCheckSweep.test.ts.
     "supabase/functions/declutter-ai-draft/checkSweep.ts",
     "supabase/functions/_shared/confirmLink.ts",
@@ -183,6 +184,8 @@
     "supabase/functions/_shared/jobCheckout.ts",
     // Card hold (Q2399): the pure halves the app and its tests import.
     "supabase/functions/_shared/cardHoldPlan.ts",
+    // OWN-8: the bank transfer rule (pure), read by src/lib/bankTransferFee.ts and its test.
+    "supabase/functions/_shared/bankTransferFee.ts",
     "supabase/functions/_shared/cardHoldCopy.ts",
     "supabase/functions/_shared/listedPaymentStatus.ts",
     "supabase/functions/_shared/payoutClaim.ts",
@@ -241,7 +244,6 @@
     // src/test/payoutAfterHire.test.ts reads the reminder words (owner 2026-10-25).
     "supabase/functions/_shared/payoutSetupReminder.ts",
     "supabase/functions/_shared/stripeMode.ts",
-    "supabase/functions/_shared/instantPayoutFee.ts",
     "supabase/functions/_shared/stripeFees.ts",
     "supabase/functions/_shared/posterFees.ts",
     "supabase/functions/_shared/refundNotice.ts",

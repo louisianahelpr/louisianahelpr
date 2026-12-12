@@ -41,7 +41,7 @@ describe("Declutter trades fixes (audit 11-08)", () => {
   it("#1 (owner 2026-11-20) a free or trade checkout asks for no ID check and no setup fee", () => {
     const b = body("declutter_checkout_free");
     expect(b).not.toMatch(/declutter_identity_gate|declutter_free_claim_gate|setup_fee_due/i);
-    expect(b).toMatch(/total_cents, setup_fee_cents, paid_with\)\s+VALUES \(v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free'\)/i);
+    expect(b).toMatch(/total_cents, setup_fee_cents, paid_with, status, card_fee_cents\)\s+VALUES \(v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free',/i); // FTU-1761 added status + card_fee_cents; all zeros and paid_with 'free' kept
   });
 
   it("#2 accept marks both lines, and the cart read says 'swap' for them", () => {

@@ -18,6 +18,7 @@ import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { photoPublicUrl } from "@/lib/declutter/api";
+import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
@@ -99,7 +100,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         {/* No photo (a shop delivery, a removed item) or a failed one: the tinted placeholder shows, never a blank box (DA-15). */}
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg" data-open-task-thumb="">
           <PhotoPlaceholder icon={categoryIcon(null)} seed="delivery" className="absolute inset-0 h-full w-full" iconClassName="h-5 w-5" />
-          {t.photo_path && <FallbackImg src={photoPublicUrl(t.photo_path)} alt={t.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" data-open-task-photo="" />}
+          {t.photo_path && <FallbackImg src={squarePhotoUrl(photoPublicUrl(t.photo_path), THUMB_PHOTO_PX) ?? photoPublicUrl(t.photo_path)} retrySrc={photoPublicUrl(t.photo_path)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt={t.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" data-open-task-photo="" />}
         </div>
         <div className="min-w-0 space-y-1">
           {/* FTU-1298: every card under "Deliveries you can take" is a Helpr delivery; only a shop's says where it's from. */}

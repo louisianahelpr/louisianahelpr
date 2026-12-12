@@ -68,6 +68,13 @@ describe("DEC-130: the cart heading, Home and the dock badge count the same chec
     expect([...openCheckouts(split).keys()].sort()).toEqual(["s1:paid", "s1:trade"]);
   });
 
+  it("DEC-130 FTU-1761 a free claim and a priced line from one seller are two checkouts, as the cart draws them", () => {
+    const mixed = [line({ line_id: "f", price_cents: 0, source: "buy" }), line({ line_id: "p", item_id: "i2" })];
+    expect(openCheckouts(mixed).size).toBe(2);
+    expect(countCheckouts(mixed, Date.now())).toBe(2);
+    expect([...openCheckouts(mixed).keys()].sort()).toEqual(["s1:free", "s1:paid"]);
+  });
+
   it("DEC-130 the cart heading counts checkout cards, not lines", () => {
     const src = read("src/components/declutter/DeclutterTradeViews.tsx");
     expect(src).toMatch(/<SectionHeading title=\{cartSectionWords\(shown\)\.title\} todo=\{bySeller\.size/);

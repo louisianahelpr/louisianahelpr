@@ -13,6 +13,10 @@ export const PROFILE_RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,
   },
+  declutter_seller_sold_items: {
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+  },
 } satisfies Record<string, Record<string, string>>;
 
 type ProfileRpc = keyof typeof PROFILE_RPC_ERROR_COPY;

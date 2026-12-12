@@ -938,8 +938,11 @@ BEGIN
       work_visibility = EXCLUDED.work_visibility, work_exempt_reason = EXCLUDED.work_exempt_reason;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    PERFORM cron.schedule('declutter-confirm-spot-reminders', '8-59/15 * * * *',
+    PERFORM cron.schedule('declutter-confirm-spot-reminders', '10,25,40,55 * * * *',
       $c$SELECT public.cron_record_work('declutter-confirm-spot-reminders', to_jsonb(public.declutter_confirm_spot_reminder_sweep()));$c$);
   END IF;
 END
 $do$;
+
+-- Q807: the new tables refuse writes from an unconfirmed-email session (replay-safe; the gate skips tables it already holds).
+SELECT public.attach_unconfirmed_email_gate();

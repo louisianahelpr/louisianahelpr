@@ -41,7 +41,7 @@ function rememberShopUnread(userId: string, unread: number) {
 let frontCount = 0;
 let frontListening = false;
 const frontSubs = new Set<() => void>();
-function subscribeFront(cb: () => void) {
+export function subscribeFront(cb: () => void) {
   if (!frontListening && typeof document !== "undefined") {
     frontListening = true;
     document.addEventListener("visibilitychange", () => {
@@ -53,8 +53,8 @@ function subscribeFront(cb: () => void) {
   frontSubs.add(cb);
   return () => { frontSubs.delete(cb); };
 }
-const getFront = () => frontCount;
-const getFrontServer = () => 0;
+export const getFront = () => frontCount;
+export const getFrontServer = () => 0;
 
 /** Test-only reset. Module state outlives a test file otherwise. */
 export function __resetShopTalksBadgeReads() { reads.clear(); }

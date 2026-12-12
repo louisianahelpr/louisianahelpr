@@ -5,7 +5,7 @@
  */
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 export const STRIKE_REASONS = [
   "missed_checkout", "not_picked_up", "seller_no_show", "item_gone_after_sale", "cancelled_after_offers", "not_as_described",

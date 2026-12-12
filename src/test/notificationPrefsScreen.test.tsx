@@ -144,6 +144,7 @@ describe("the Declutter group", () => {
       }
     }
     // FTU-0561 (20261206145639): Questions is emailed now too.
+    // DEC-470 (20261210150000): Listings too (held, needs-a-change and came-down notices).
     expect(declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.key).sort()).toEqual(["declutter_listings", "declutter_offers", "declutter_pickups", "declutter_price_drops", "declutter_questions", "declutter_refunds", "declutter_sales", "declutter_wanted"]);
   });
 

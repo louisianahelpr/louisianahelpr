@@ -18,7 +18,7 @@
  */
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -63,7 +63,7 @@ import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
 import { invalidateTasks } from "@/components/declutter/useTaskSteps";
 
 const task = (id: string, over: Partial<OpenTask> = {}): OpenTask => ({
-  task_id: id, source_kind: "declutter_order", size: "small", title: `Lamp ${id}`, pickup_area: "Scott", dropoff_area: "Lafayette",
+  task_id: id, source_kind: "declutter_delivery", size: "small", title: `Lamp ${id}`, pickup_area: "Scott", dropoff_area: "Lafayette",
   trip_miles: 7, miles_to_pickup: 4, take_home_cents: 405, open_until: "2026-12-20T18:00:00Z", latest_pickup_at: "2026-12-20T18:00:00Z", photo_path: null, ...over,
 });
 const filters = (over: Record<string, unknown> = {}) => ({
@@ -82,7 +82,7 @@ async function showFeed(f = filters(), over: Record<string, unknown> = {}) {
     expandedCardId: null, setExpandedCardId: noop, savedJobIds: new Set(), setReportJobId: noop, setDetailJob: noop, containerRef: { current: null },
     pullDistance: 0, refreshing: false, isPulling: false, loadMoreRef: { current: null }, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: noop, ...over,
   };
-  render(<QueryClientProvider client={qc}><MemoryRouter><BrowseTasksFeed {...(props as never)} /></MemoryRouter></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><MemoryRouter><BrowseTasksFeed {...(props as unknown as Parameters<typeof BrowseTasksFeed>[0])} /></MemoryRouter></QueryClientProvider>);
   return qc;
 }
 const group = () => document.querySelector("[data-jobs-deliveries]");
@@ -190,7 +190,7 @@ describe("OWN-6: the deliveries on the Jobs list", () => {
     await waitFor(() => expect(group()).toBeTruthy());
     state.open = [];
     act(() => invalidateTasks(qc));
-    await waitFor(() => expect(group()).toBeNull());
+    await waitForElementToBeRemoved(() => group());
   });
 
   it("shows three, then a link to the rest; no pay figure until the setup fee is known", async () => {

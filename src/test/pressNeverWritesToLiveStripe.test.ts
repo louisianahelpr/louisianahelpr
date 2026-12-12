@@ -92,7 +92,8 @@ describe("press never writes to Stripe while Stripe is live", () => {
   });
 
   it("the blocked-function list is exactly the edge functions whose source writes to Stripe", () => {
-    const WRITE_RX = /stripe\.[a-zA-Z.]+\.(create|update|del|cancel|capture|confirm|createLoginLink|deleteExternalAccount|pay|finalizeInvoice)\(/;
+    // createReversal (bank only, 2026-12-11): instant-payout's only Stripe write now is a fee's reversal.
+    const WRITE_RX = /stripe\.[a-zA-Z.]+\.(create|createReversal|update|del|cancel|capture|confirm|createLoginLink|deleteExternalAccount|pay|finalizeInvoice)\(/;
     const dir = join(ROOT, "supabase/functions");
     const tsFiles = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? tsFiles(join(d, e.name)) : /\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name) ? [join(d, e.name)] : []);

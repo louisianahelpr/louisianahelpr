@@ -1,7 +1,7 @@
 /**
- * The buyer's pickup-place picker and the order's pickup place in English (F260q): DeclutterPorchPlaces.tsx. One panel's
- * words, imported by that panel only, so they are inlined into its chunk (Q178); it rides with the item page's buy,
- * trade and free-claim screens and the order views, which load different dictionaries. Spanish: esPorchPlaces.ts.
+ * The buyer's pickup-place picker and the order's pickup place in English (F260q): DeclutterPorchPlaces.tsx, plus the
+ * "Confirm your pickup spot" card (ConfirmPickupSpot.tsx). Two importers, so it is a grouped dictionary with its own
+ * chunk (vite.config.ts, land #5251, Q178). Spanish: esPorchPlaces.ts.
  */
 import { addEnglish } from "./enRegistry";
 

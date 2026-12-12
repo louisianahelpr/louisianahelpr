@@ -361,6 +361,11 @@ function rewriteExternalImports(src: string): string {
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/geocodeDropoff\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/geocodeDropoff.ts";`,
   );
+  // FTU-1761: `_shared/paidCheckoutLines.ts` has no imports, so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/paidCheckoutLines\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/paidCheckoutLines.ts";`,
+  );
   // Apple routes (Q1930): `_shared/appleRoutes.ts` imports only a TYPE (erased) and calls the `fetch` it is handed,
   // so the REAL module serves; with no MapKit key in tests it never asks Apple.
   out = out.replace(
@@ -588,13 +593,8 @@ function rewriteExternalImports(src: string): string {
   );
 
   // Q255: the auth-401 class guard loads EVERY function that verifies a JWT,
-  // and three of them could not load at all. `_shared/instantPayoutFee.ts` has
-  // ZERO imports; `_shared/accountPurge.ts` imports only `./jobMedia.ts`, which
-  // has none, so both point at the REAL modules.
-  out = out.replace(
-    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/instantPayoutFee\.ts["'];?/g,
-    `import {$1} from "../../../supabase/functions/_shared/instantPayoutFee.ts";`,
-  );
+  // and some of them could not load at all. `_shared/accountPurge.ts` imports
+  // only `./jobMedia.ts`, which has none, so it points at the REAL module.
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountPurge\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/accountPurge.ts";`,
@@ -750,7 +750,7 @@ function rewriteExternalImports(src: string): string {
   // Tier PERKS: `_shared/tierPerks.ts` has ZERO imports and is a plain truth
   // table plus its resolvers, so the generated file points at the REAL module.
   // Pointing a MOCK at it would defeat the purpose — the entitlement gates in
-  // instant-payout and create-boost-payment are exactly
+  // create-boost-payment are exactly
   // what these tests exist to hold, and they are only meaningful against the
   // same matrix the app renders from (CC-019).
   out = out.replace(
@@ -1271,6 +1271,11 @@ function rewriteExternalImports(src: string): string {
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/geocodeDropoff\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/geocodeDropoff.ts";`,
   );
+  // FTU-1761: `_shared/paidCheckoutLines.ts` has no imports, so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/paidCheckoutLines\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/paidCheckoutLines.ts";`,
+  );
   // Apple routes (Q1930): `_shared/appleRoutes.ts` imports only a TYPE (erased) and calls the `fetch` it is handed,
   // so the REAL module serves; with no MapKit key in tests it never asks Apple.
   out = out.replace(
@@ -1343,6 +1348,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/categorySkillMatch.ts";`,
   );
 
+  // OWN-8: `_shared/bankTransferFee.ts` has ZERO imports, so the REAL rule serves
+  // send-to-bank and the hourly sweep (bankTransferSend/Sweep are walked, above).
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/bankTransferFee\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/bankTransferFee.ts";`,
+  );
   // Same-day matching (Q2438): `_shared/sameDayMatch.ts` imports only the pure louisianaDate.ts, so
   // the REAL module serves and instant-job-match's same-day boost is tested as is.
   out = out.replace(
@@ -1370,7 +1381,7 @@ const serve = (h) => __hReg(h);
  * harness mocks (slack-alerts). Q1223 moved the chargeback clawback here from
  * stripe-webhook/handlers so process-scheduled-payouts can call it.
  */
-const SHARED_WALKED = ["/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts"];
+const SHARED_WALKED = ["/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
 
 function isLocalModuleSpecifier(spec: string): boolean {
   return (

@@ -1,9 +1,8 @@
-// Roadmap F4a (owner 2026-10-15) and FTU-1376: memberships are retired (owner
-// 2026-11-04), so instant cash-out is gone for EVERYONE and nothing offers an
+// Bank only (owner 2026-12-11; off for everyone since memberships retired,
+// 2026-11-04): instant cash-out is gone for EVERYONE and nothing offers an
 // upgrade. The wallet has no instant tile, no plan chip, no upgrade tap, even
 // with an instant balance on the Stripe account. The instant-payout edge
-// function refuses on the memberships switch
-// (src/test/edge/instant-payout-fee-alerts.test.ts, F4a describe).
+// function refuses every call (src/test/edge/instant-payout-bank-only.test.ts).
 //
 // @mutate src/components/profile/earningsTab/WalletCard.tsx |       {/* FTU-0672: the payout card's words | <button type="button">Instant cash out</button>{/* FTU-0672: the payout card's words
 import { describe, it, expect } from "vitest";

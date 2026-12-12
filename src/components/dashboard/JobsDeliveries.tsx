@@ -56,7 +56,7 @@ export default function JobsDeliveries({ userId, where, filters, refreshKey }: J
       <ul>
         {tasks.slice(0, JOBS_DELIVERIES_SHOWN).map((t) => (
           <li key={t.task_id}>
-            <Link to={`${DELIVER_TAB}&task=${t.task_id}`} data-jobs-delivery="" className={`${JOB_CARD_ROW_FRAME} block transition-colors lg:hover:bg-muted/50`}>
+            <Link to={`${DELIVER_TAB}&task=${t.task_id}`} data-jobs-delivery="" title={t.title} className={`${JOB_CARD_ROW_FRAME} ctl-tint block`}>
               <span className={`${JOB_CARD_MEDIA_ROW} gap-3 py-2.5`}>
                 <span className={`${JOB_ROW_MEDIA} flex items-center justify-center bg-muted text-muted-foreground`}>
                   <Truck aria-hidden className="h-5 w-5" />

@@ -49,7 +49,7 @@ import { useWhereFolded } from "./bunchWhereFold";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
-import { BunchPileCard } from "./DeclutterBunchPile";
+import { BunchByHandChoice, BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
 import { BunchResults } from "./DeclutterBunchResults";
 import { BunchRow } from "./DeclutterBunchRow";
@@ -104,6 +104,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const [items, setItems] = useState<BunchItem[]>([]);
   const [sorting, setSorting] = useState<{ done: number; total: number; retrying?: boolean } | null>(null);
   const [sortNote, setSortNote] = useState<string | null>(null);
+  const { byHand, setByHand, pileByHand } = useBunchByHand(setPhotos, setItems, setSortNote); // OWN-9: "Fill it in myself"
   const [rewriting, setRewriting] = useState<string | null>(null);
   const [rewriteNote, setRewriteNote] = useState<{ key: string; text: string } | null>(null);
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
@@ -130,13 +131,14 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   useScreenAwake(!!sorting || !!listing || listingDrafts);
   const saved = useBunchSaved(
     user?.id,
-    { areaLabel, pickupAddress, coords, moveDate, photos, items, sorting: !!sorting, finished: !!results && items.length === 0 },
+    { areaLabel, pickupAddress, coords, moveDate, byHand, photos, items, sorting: !!sorting, finished: !!results && items.length === 0 },
     setItems,
     (back) => {
       setAreaLabel(back.areaLabel);
       setPickupAddress(back.pickupAddress);
       place.setPoint(back.coords);
       setMoveDate(back.moveDate);
+      setByHand(back.byHand);
       setPhotos(back.photos);
       setItems(back.items);
       setSortNote(unusablePhotosNote(back.unusable));
@@ -200,8 +202,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       return;
     }
     const added = picked.slice(0, room).map((file) => ({ key: `ph${Date.now().toString(36)}_${++photoSeq}`, file }));
-    setPhotos((ps) => [...ps, ...added]);
-    setSortNote(picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null);
+    const note = picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null;
+    if (byHand) return void (await pileByHand(added, note)); // OWN-9: no photo tool
+    setPhotos((ps) => [...ps, ...added]); setSortNote(note);
     await sortPhotos(added);
   }
 
@@ -362,7 +365,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const made = next.find((x) => !had.has(x.key));
     if (made) {
       setOpenRows((m) => new Map(m).set(made.key, true));
-      void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
+      if (!byHand) void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
     }
   }
 
@@ -506,7 +509,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </Button>
         )}
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
+        <BunchByHandChoice on={byHand} disabled={blocked} onChange={setByHand} />
         {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} />}
         {sorting && (
           <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
@@ -532,7 +535,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
                 item={it}
                 urls={thumbs}
                 busy={busy}
-                onSortAgain={() => void onSortAgain(it.key)}
+                {...(byHand ? { onPick: (keys: string[]) => { setUndo(null); setItems((its) => itemFromPile(its, it.key, keys)); } } : { onSortAgain: () => void onSortAgain(it.key) })}
                 onOneItem={() => { setOpenRows((m) => new Map(m).set(it.key, true)); setItems((its) => editBunchItem(its, it.key, { notSorted: false, sortReason: undefined })); }}
                 onDrop={() => regroup((its) => dropItem(its, it.key), t(it.photoKeys.length === 1 ? "lp.bv.removedPhotos1" : "lp.bv.removedPhotosN", { n: it.photoKeys.length }))}
               />

@@ -18,7 +18,7 @@ export interface TypedZipPlace {
 }
 
 /** Thrown by placeForZip when the lookup itself failed (network or RPC), so the ZIP may be fine. */
-export class ZipLookupFailedError extends Error {
+class ZipLookupFailedError extends Error {
   constructor(zip: string) {
     super(`ZIP lookup failed for ${zip}`);
     this.name = "ZipLookupFailedError";

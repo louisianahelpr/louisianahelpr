@@ -7,7 +7,7 @@
  *
  * @mutate src/components/ui/ReceiptToggleButton.tsx | relative inline-flex items-center gap-1 ml-1 -my-[14px] | relative inline-flex items-center gap-1 ml-1
  * @mutate src/components/ui/ReceiptToggleButton.tsx | <button ref={ref} type="button" aria-pressed={pressed} | <button ref={ref} type="button"
- * @mutate src/components/ChatPresence.tsx |         aria-label="Delivered"\n        pressed={revealed} |         aria-label="Delivered"\n        pressed={false}
+ * @mutate src/components/ChatPresence.tsx |         aria-label={t("msg.delivered")}\n        pressed={revealed} |         aria-label={t("msg.delivered")}\n        pressed={false}
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

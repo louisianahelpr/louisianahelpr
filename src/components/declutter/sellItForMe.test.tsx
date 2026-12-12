@@ -168,7 +168,7 @@ describe("Sell it for me: A, hire a Helpr", () => {
     open();
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
     // Audit 10-30 #1: the explanation first, then the job.
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
     expect(sellForMePostJobPath()).toBe("/post-job?sellForMe=1");
   });
@@ -235,10 +235,10 @@ describe("Sell it for me: B, ask a local business", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
-    expect(screen.queryByText("Or ask a local business")).toBeNull();
+    expect(screen.queryByText("Ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);
     fireEvent.click(screen.getByTestId("sell-for-me-hire-helpr"));
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
   });
 
@@ -257,7 +257,7 @@ describe("Sell it for me: B, ask a local business", () => {
     open();
     // FTU-0843: the one Get help selling sheet always opens; with Shops off it holds only the Helpr choice.
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
-    expect(await screen.findByRole("button", { name: "Continue" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Post the job" })).toBeInTheDocument();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
     expect(state.browseCalls).toHaveLength(0);
   });

@@ -16,10 +16,10 @@
  * @mutate src/components/declutter/OrderSteps.tsx |       return f.delivered ? 3 : f.pickedUp ? 2 : f.packed ? 1 : 0; |       return f.delivered ? 3 : f.pickedUp ? 2 : 0;
  * @mutate src/components/declutter/OrderSteps.tsx |   ship: ["Paid", "Packed", "Shipped", "Delivered"], |   ship: ["Paid", "Time booked", "Picked up", "Done"],
  * @mutate src/components/declutter/BuyingOrders.tsx |       if (at === 1) return them(by ? t("dbuy.nx.packedBy", { by }) : t("dbuy.nx.packed")); |
- * @mutate src/components/declutter/ShipOrderPanel.tsx |   const canPack = !!l.label_url && !l.packed_at && !l.accepted_at; |   const canPack = !!l.label_url && !l.accepted_at;
- * @mutate src/components/declutter/ShipOrderPanel.tsx |     : { who: "you", text: "Print the label and pack it", by: by ? `Ship by ${by}` : null }; |     : { who: "you", text: "Print the label and pack it", by: null };
- * @mutate src/components/declutter/ShipOrderPanel.tsx |   if (l.accepted_at) return { who: "info", text: `On its way. ${trackingStatusWords(l.tracking_status) ?? "In transit"}.` }; |
- * @mutate src/components/declutter/ShipOrderPanel.tsx |  if (!l.label_url) return { who: "info", text: "Your shipping label is being made." }; |
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |   const canPack = !!l.label_url && !l.packed_at && !l.accepted_at && !voided; |   const canPack = !!l.label_url && !l.accepted_at && !voided;
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |     : { who: "you", text: t("ship.printPack"), by: by ? t("ship.shipBy", { day: by }) : null }; |     : { who: "you", text: t("ship.printPack"), by: null };
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |   if (l.accepted_at) return { who: "info", text: t("ship.onItsWay", { status: trackingStatusWords(l.tracking_status) ?? t("ship.inTransit") }) }; |
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |  if (!l.label_url) return { who: "info", text: t("ship.making") }; |
  * @mutate src/lib/declutter/shipOrder.ts |   if (!at) throw new Error("label_not_ready"); |
  * @mutate src/lib/declutter/shipOrder.ts |   return service?.startsWith("ups_") ? "UPS" : "USPS"; |   return "USPS";
  * @mutate src/components/declutter/BoughtWhatNext.tsx |     case "ship": |     case "ship_never":
@@ -122,19 +122,19 @@ describe("the seller's label part", () => {
     const line = await screen.findByText(/Next: print the label and pack it/);
     expect(line.closest("[data-next-step]")?.textContent).toBe("Next: print the label and pack it · Ship by Wed, Nov 4");
     expect(screen.getByText("9400111")).toBeTruthy();
-    const row = screen.getByRole("button", { name: "Packed" }).parentElement!;
+    const row = screen.getByRole("button", { name: "Mark as packed" }).parentElement!;
     const names = [...row.querySelectorAll("button")].map((b) => b.textContent);
-    expect(names).toEqual(["Print label", "Packed"]);
-    expect(screen.getByRole("button", { name: "Packed" }).className).toContain("btn-grad-primary");
+    expect(names).toEqual(["Print label", "Mark as packed"]);
+    expect(screen.getByRole("button", { name: "Mark as packed" }).className).toContain("btn-grad-primary");
     expect(screen.getByRole("button", { name: "Print label" }).className).not.toContain("btn-grad-primary");
     fireEvent.click(screen.getByRole("button", { name: "Print label" }));
     await waitFor(() => expect(state.opened).toEqual(["https://easypost-files.test/l.pdf"]));
-    fireEvent.click(screen.getByRole("button", { name: "Packed" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mark as packed" }));
     await waitFor(() => expect(state.rpc.some(([fn, a]) => fn === "declutter_mark_packed" && (a as { p_order_id: string }).p_order_id === "o1")).toBe(true));
     // After Packed the label is read again: drop it off, and no second Packed.
     const after = await screen.findByText(/Next: drop it off at USPS/);
     expect(after.closest("[data-next-step]")?.textContent).toBe("Next: drop it off at USPS · by Wed, Nov 4");
-    expect(screen.queryByRole("button", { name: "Packed" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mark as packed" })).toBeNull();
     expect(screen.getByRole("button", { name: "Print label" })).toBeTruthy();
   });
 
@@ -142,7 +142,8 @@ describe("the seller's label part", () => {
     state.label = ready({ packed_at: "2026-11-02T15:00:00Z", accepted_at: "2026-11-03T15:00:00Z", tracking_status: "in_transit" });
     const { unmount } = mount("seller");
     await screen.findByText("On its way. In transit.");
-    expect(screen.queryByRole("button")).toBeNull();
+    // FTUD-240: only Track is left (no print or pack once the carrier has it).
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Track"]);
     unmount();
     expect(nextStepWords(sellerShipNext(ready({ accepted_at: "a", delivered_at: "b" }) as never))).toBe("Delivered. You get paid 24 hours later if nothing's wrong.");
   });
@@ -153,7 +154,7 @@ describe("the seller's label part", () => {
     await screen.findByText("Your shipping label is being made.");
     expect(screen.queryByRole("button")).toBeNull();
     unmount();
-    expect(nextStepWords(sellerShipNext(ready({ label_url: null, label_state: "voided" }) as never))).toBe("This label was cancelled. Don't ship it.");
+    expect(nextStepWords(sellerShipNext(ready({ label_url: null, label_state: "voided" }) as never))).toBe("This sale was cancelled and the label no longer works. Don't ship it. Keep the item; the buyer gets their money back.");
   });
 
   it("Packed with no time back from the server is not a write", async () => {

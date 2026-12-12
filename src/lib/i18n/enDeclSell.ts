@@ -376,7 +376,7 @@ export const enDeclSell = {
   "ddv.v.reachNone": "You need a car to take deliveries. Large and extra large items need a truck.",
   "ddv.v.car": "I have a car, SUV or minivan",
   "ddv.v.truck": "I have a pickup truck (for large items)",
-  "ddv.v.second": "I can bring a second person for extra large items (you share the pay with them)",
+  "ddv.v.second": "I can bring a second person for extra large items. That delivery pays {pay}, and you share it with them.",
   "ddv.v.photoSaved": "Truck photo saved. Add a new one to replace it.",
   "ddv.v.photo": "Photo of your truck",
   "ddv.v.saving": "Saving…",

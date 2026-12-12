@@ -72,7 +72,7 @@ describe("DeliveryRaisePanel", () => {
     show();
     expect(await screen.findByRole("heading", { name: "Raise the pay" })).toBeTruthy();
     await openRaise("10");
-    expect(screen.getByText("Added to the Helpr's pay").nextSibling?.textContent).toBe("$10");
+    expect(screen.getByText("Added to the Helpr's pay (they get all of it)").nextSibling?.textContent).toBe("$10");
     expect(screen.getByText("You pay now").nextSibling?.textContent).toBe("$10.61");
     expect(screen.queryByText(/fee/i)).toBeNull();
     expect(screen.queryByText("$0.61")).toBeNull();

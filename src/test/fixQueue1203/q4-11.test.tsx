@@ -276,10 +276,12 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     const settings = src("src/components/declutter/SellerDeliverySettings.tsx");
     // Q4-02 (DEC-216 / DEC-357) moved the note into the dictionary (lp.sd.note, English and Spanish); its English
     // still ends with the one rule, word for word.
-    expect(settings).toContain('{t("lp.sd.note")}');
-    expect(enListingParts["lp.sd.note"].endsWith(` "Hand it to me". A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back. ${sellerPayoutRule("seller_delivery")}`)).toBe(true);
+    // FTUD-344: the note is now three bullets; the last is the one rule, word for word.
+    expect(settings).toContain('<li>{t("lp.sd.note3")}</li>');
+    expect(enListingParts["lp.sd.note2"]).toBe("A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back.");
+    expect(enListingParts["lp.sd.note3"]).toBe(sellerPayoutRule("seller_delivery"));
     expect(settings).not.toContain("You're paid with the item, when the buyer has it.");
-    expect(enListingParts["lp.sd.note"]).not.toContain("You're paid with the item, when the buyer has it.");
+    expect(enListingParts["lp.sd.note1"] + enListingParts["lp.sd.note2"]).not.toContain("You're paid with the item, when the buyer has it.");
   });
 
   it("DEC-212 (review): a Spanish seller reads the picked-up line all in Spanish", async () => {

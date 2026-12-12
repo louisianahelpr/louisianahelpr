@@ -10,6 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { DELIVERY_PRICE_CENTS, helprTakeHomeCents } from "@/lib/declutter/delivery";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { fetchMyVehicle, saveVehicle, uploadVehiclePhoto } from "@/lib/helprTasks/api";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
@@ -81,7 +83,7 @@ export function VehicleForm({ userId }: { userId: string }) {
         <>
           <div className="flex items-center gap-3 min-h-11">
             <Checkbox id={`helpr-second-${userId}`} checked={twoPeople} onCheckedChange={(v) => { save.reset(); setSecond(v === true); }} />
-            <label htmlFor={`helpr-second-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.second")}</label>
+            <label htmlFor={`helpr-second-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.second", { pay: formatPrice(helprTakeHomeCents(DELIVERY_PRICE_CENTS.xl)) })}</label>
           </div>
           <label htmlFor={photoId} className="block text-xs font-medium">
             {vehicle.data?.photo_path ? t("ddv.v.photoSaved") : t("ddv.v.photo")}

@@ -370,7 +370,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.v.reachNone": "Necesita un carro para hacer entregas. Los artículos grandes y extra grandes necesitan una camioneta.",
   "ddv.v.car": "Tengo carro, SUV o minivan",
   "ddv.v.truck": "Tengo camioneta pickup (para cosas grandes)",
-  "ddv.v.second": "Puedo traer a una segunda persona para artículos extra grandes (usted comparte el pago con ella)",
+  "ddv.v.second": "Puedo traer a una segunda persona para artículos extra grandes. Esa entrega paga {pay}, y usted lo comparte con ella.",
   "ddv.v.photoSaved": "Foto de la camioneta guardada. Agregue otra para reemplazarla.",
   "ddv.v.photo": "Foto de su camioneta",
   "ddv.v.saving": "Guardando…",

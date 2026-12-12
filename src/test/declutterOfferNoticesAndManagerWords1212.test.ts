@@ -12,6 +12,9 @@
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.mgr.part.messages": "Questions and messages", | "dsl.mgr.part.messages": "Messages",
  * - FTU-1251 (part): the saved-draft step form is titled "Give it away" for a free draft, as the one screen is.
  * @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr("sf.sellAnItem")} onBack={back} narrow>
+ * - FTU-1174: the "The seller said no" refund notice names the order's button, "Ask us to decide" (drf.askUs).
+ *   Backend proof: src/test/pglite/ftu1174RefundNoNoticeNamesButton.pglite.mjs (3x).
+ * @mutate supabase/migrations/20261212190100_ftu1174_refund_no_notice_names_the_button.sql | tap Ask us to decide on your order within 24 hours. | report a problem within 24 hours and our team decides.
  * @mutate src/components/declutter/ManagerPanel.tsx | {t("dsl.mgr.changeParts", { name })} | {t("dsl.mgr.changeParts")}
  */
 import { describe, expect, it } from "vitest";
@@ -22,6 +25,7 @@ import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
@@ -67,5 +71,17 @@ describe("FTU-1251: the saved-draft step form's title follows Free", () => {
     const view = blankComments(readFileSync(resolve(__dirname, "../components/declutter/DeclutterSellView.tsx"), "utf8"));
     expect(view.length).toBeGreaterThan(2000);
     expect(view).toContain('<AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow>');
+  });
+});
+
+describe("FTU-1174: the refund 'no' notice names the button the buyer taps", () => {
+  it("declutter_answer_refund (newest) says 'tap Ask us to decide', the button's words, in Spanish too", () => {
+    expect(enDeclRefund["drf.askUs"]).toBe("Ask us to decide");
+    const body = flat("declutter_answer_refund");
+    expect(body.length).toBeGreaterThan(3000);
+    const msg = "The seller didn''t agree to a refund. If you still think something is wrong, tap Ask us to decide on your order within 24 hours.";
+    expect(body).toContain(msg);
+    expect(body).not.toContain("report a problem within 24 hours and our team decides");
+    expect(noticeInSpanish(msg.replace("''", "'"))).toMatch(/toque Pedirnos que decidamos en su pedido/);
   });
 });

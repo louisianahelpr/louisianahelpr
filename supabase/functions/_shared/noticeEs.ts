@@ -1137,6 +1137,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The items you asked for are no longer available. Nothing was charged.", "Los artículos que pidió ya no están disponibles. No se cobró nada."],
   ["The other side of a reported Declutter problem added their side. It is in the problem case.", "La otra parte de un problema reportado en Declutter agregó su versión. Está en el caso del problema."],
   ["The seller didn't agree to a refund. If you still think something is wrong, report a problem within 24 hours and our team decides.", "El vendedor no aceptó un reembolso. Si todavía cree que algo está mal, reporte un problema dentro de 24 horas y nuestro equipo decide."],
+  // FTU-1174 (20261212190100): the same notice names the order's button, "Ask us to decide" (drf.askUs).
+  ["The seller didn't agree to a refund. If you still think something is wrong, tap Ask us to decide on your order within 24 hours.", "El vendedor no aceptó un reembolso. Si todavía cree que algo está mal, toque Pedirnos que decidamos en su pedido dentro de 24 horas."],
   ["The seller handed a delivery to the Helpr 2 hours ago and the Helpr hasn't tapped Picked up. No strike was given.", "El vendedor le entregó un artículo al Helpr hace 2 horas y el Helpr no ha tocado Recogido. No se dio ninguna falta."],
   ["The seller said no to your bundle request this time. Nothing was charged.", "El vendedor dijo que no a su solicitud de paquete esta vez. No se cobró nada."],
   ["The seller wants to accept your bundle request. Save a card in Declutter so they can; it is charged only when you check out.", "El vendedor quiere aceptar su solicitud de paquete. Guarde una tarjeta en Declutter para que pueda hacerlo; solo se cobra cuando usted paga."],

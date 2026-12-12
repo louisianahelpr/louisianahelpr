@@ -11,7 +11,7 @@
  *  - FTU-1064: "How buying works" (/help#faq-declutter) in the offer box and the checkout note.
  *
  * @mutate src/lib/i18n/enDeclSell.ts | your top price and any photos you add. What you want and your top price also show on your public profile. Never your address. | your max price, never your address.
- * @mutate src/lib/i18n/enDeclSell.ts | Free listings can't send an offer, but the poster is told when a free one matches what they want. | Free listings can't answer a Wanted post, because there's no price to offer.
+ * @mutate src/lib/i18n/enDeclSell.ts | Free listings can't send an offer, but the person who asked is told when a free one matches what they want. | Free listings can't answer a Wanted post, because there's no price to offer.
  * @mutate src/content/sponsorPage.ts | title: "Declutter", body | title: "Shop & Declutter Local", body
  * @mutate src/lib/publicPageMeta.mjs | "Answers for hiring local help, doing jobs, buying and selling on Declutter, payments, safety and your account." | "Answers, guides, and support for everyone here — posting jobs, doing jobs, payments, safety, and account settings."
  * @mutate src/lib/seoBodies.mjs | intro: "Every member who hires or does jobs is ID checked once, before they first send an offer or get hired. Stripe | intro: "Stripe
@@ -44,7 +44,7 @@ describe("Declutter open findings 12-12 packet F", () => {
   });
 
   it("FTU-1324: the free-listing note says the poster is still told", () => {
-    expect(enDeclSell["dsl.wr.freeNote"]).toMatch(/poster is told when a free one matches/);
+    expect(enDeclSell["dsl.wr.freeNote"]).toMatch(/person who asked is told when a free one matches/);
     expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/avisamos/);
   });
 

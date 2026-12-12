@@ -75,7 +75,7 @@ describe("12-12 owner facts: ID check wording", () => {
   });
 
   it("FTU-0761 V-639: /safety names the three ID moments and says Declutter never needs an ID (EN and ES)", () => {
-    expect(enPublic["safety.idChecked"]).toMatch(/a poster before their first offer, a Helpr when first hired, a driver before their first delivery\.$/);
+    expect(enPublic["safety.idChecked"]).toMatch(/someone hiring before their first offer, a Helpr when first hired, a driver before their first delivery\.$/);
     expect(enPublic["safety.declutter"]).toMatch(/Buying and selling on Declutter never needs an ID\.$/);
     expect(esPublic["safety.idChecked"]).toMatch(/repartidor, antes de su primera entrega\.$/);
     expect(esPublic["safety.declutter"]).toMatch(/nunca necesita identificación\.$/);

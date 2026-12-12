@@ -48,7 +48,7 @@ export const enPublic = {
   "fees.declutterExample": "For example, a {price} item costs the buyer {total}, and the seller gets {price}.",
 
   "safety.title": "Safety",
-  "safety.idChecked": "Everyone who hires, works or delivers is ID checked once with a photo ID: a poster before their first offer, a Helpr when first hired, a driver before their first delivery.",
+  "safety.idChecked": "Everyone who hires, works or delivers is ID checked once with a photo ID: someone hiring before their first offer, a Helpr when first hired, a driver before their first delivery.",
   "safety.moneyHeld": "When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.",
   // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
   "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",

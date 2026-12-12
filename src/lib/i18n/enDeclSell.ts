@@ -434,7 +434,7 @@ export const enDeclSell = {
   // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the seller's card says so.
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
   // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
-  "dsl.wr.freeNote": "Free listings can't send an offer, but the poster is told when a free one matches what they want.",
+  "dsl.wr.freeNote": "Free listings can't send an offer, but the person who asked is told when a free one matches what they want.",
   // Fix queue 1203 Q3-19 (FTU-0983): the buyer and the seller are told whether they need to be home.
   "ddv.q319.buyerAccepted": "{who} picks it up from the seller {when}, then brings it to your door.",
   "ddv.q319.buyerHome": "It's left at your door with a photo, so you don't need to be home unless it can't be left outside.",

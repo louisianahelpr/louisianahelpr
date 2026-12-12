@@ -14,10 +14,10 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {r.pickup_at ? t("free.giverPicksBy", { time: pickedTimeLabel(r.pickup_at) }) : t("free.giverPicks")} | {t("free.giverPicks")}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeRuleSteps(offered).map((step) => <li key={step}>{step}</li>)} | <li>{freeRuleSteps(offered).join(" ")}</li>
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-13 text-muted-foreground" data-free-ask-note=""> |       <p className="text-xs text-muted-foreground" data-free-ask-note="">
- * @mutate src/components/declutter/DeclutterHaulAway.tsx |       {donatePath ? ( |       {false ? (
+ * @mutate src/components/declutter/DeclutterHaulAway.tsx |       ) : donatePath ? ( |       ) : false ? (
  * @mutate src/components/declutter/DeclutterDonate.tsx |           const next = id === HELPR_CHOICE ? null : id; |           const next = id;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | t("dsl.haul.jobOne", { n: pay }) | t("dsl.haul.postedOne")
- * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(40, sum); |   return sum;
+ * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(HAUL_AWAY_MIN_SUGGEST, haulAwayItemsSum(sizes)); |   return haulAwayItemsSum(sizes);
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |             {t("dsl.haul.finishPaying")} |             {t("dsl.haul.seeJob")}
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |         {!hasPartners && ( |         {true && (
  * @mutate src/components/declutter/DeclutterDonate.tsx |     onHasPartners?.(hasPartners); |     onHasPartners?.(false);
@@ -221,7 +221,7 @@ describe("Q4-81 Haul it away", () => {
     const group = await screen.findByRole("radiogroup", { name: "Pick where it goes" });
     expect(within(group).getAllByRole("radio")).toHaveLength(2);
     expect(within(group).getByRole("radio", { name: /Helpr's choice/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("You get a receipt here")).toBeTruthy();
+    expect(screen.getByText("You get a receipt on your Selling tab")).toBeTruthy();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Post a haul-away job" }).getAttribute("href")).toBe("/post-job?haulAway=i1");
 

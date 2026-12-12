@@ -3,6 +3,7 @@ import { buildSetupJobPrefill, fetchSetupHelpr, isBookedSetupJob, parseSetupKind
 import { todayYmd } from "@/lib/jobDate";
 import { buildSellForMePrefill, SELL_FOR_ME_PARAM } from "@/lib/declutter/sellForMe";
 import { buildMovingDayPrefill, MOVING_DAY_PARAM } from "@/lib/declutter/movingDayJob";
+import { getLang } from "@/lib/i18n/currentLang";
 import { useEffect, useCallback } from "react";
 import { keptDraftInCategory } from "@/hooks/useDraftJob";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -480,7 +481,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   // Nothing is read: an ordinary job the poster prices and pays like any other.
   useEffect(() => {
     if (!searchParams.get(SELL_FOR_ME_PARAM)) return;
-    const p = buildSellForMePrefill();
+    const p = buildSellForMePrefill(getLang()); // FTUD-153: the job is written in the poster's language
     // Audit 10-30 #14: the param stays in the address, so a reload runs this again. What the member typed wins over
     // the template.
     const kept = keptDraftInCategory(p.category);
@@ -496,7 +497,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     const raw = searchParams.get(MOVING_DAY_PARAM);
     if (!raw) return;
     if (skipPrefill) return; // JOB-063
-    const p = buildMovingDayPrefill(raw, todayYmd());
+    const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); // FTUD-153
     setCategory(p.category);
     setTitle(p.title);
     setDescription(p.description);

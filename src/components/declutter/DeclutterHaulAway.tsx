@@ -11,7 +11,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { daysUntil, haulAwayPostJobPath, haulAwaySuggestedPay, haulJobLead } from "@/lib/declutter/haulAwayLink";
+import { daysUntil, haulAwayAtMinimum, haulAwayPostJobPath, haulAwaySuggestedPay, haulJobLead } from "@/lib/declutter/haulAwayLink";
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { DonatePicker, DonationReceipts } from "./DeclutterDonate";
 import { t } from "@/lib/i18n/language";
@@ -45,6 +45,8 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
   const [donatePath, setDonatePath] = useState<string | null>(null);
   // DEC-390 review: with charities near, the choice list IS "where it goes", so the fixed "The Helpr's pick" line goes.
   const [hasPartners, setHasPartners] = useState(false);
+  // FTUD-103: while a charity pick saves, the post button waits (it would book the wrong job).
+  const [savingPick, setSavingPick] = useState(false);
   // Q2428: the seller's donation receipts sit with the haul-away (they come from it), shown even when nothing is left to haul.
   if (group.length === 0) return <DonationReceipts />;
   const n = group.length;
@@ -81,17 +83,25 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
           </div>
         )}
       </dl>
-      <DonatePicker itemIds={group.map((r) => r.item_id)} onPostPath={setDonatePath} onHasPartners={setHasPartners} />
+      <DonatePicker itemIds={group.map((r) => r.item_id)} onPostPath={setDonatePath} onHasPartners={setHasPartners} onSaving={setSavingPick} />
       <p className="text-ds-13 text-muted-foreground">
         {n === 1 ? t("dsl.haul.jobOne", { n: pay }) : t("dsl.haul.jobMany", { n: pay })}
       </p>
+      {/* FTUD-101: a small item suggests the one-trip minimum; say why it is more than a $5 delivery. */}
+      {haulAwayAtMinimum(group.map((r) => r.delivery_size)) && (
+        <p className="text-ds-13 text-muted-foreground" data-haul-min-note="">{t("dsl.haul.minNote", { n: pay })}</p>
+      )}
       {pausedCount > 0 && (
         <p className="text-ds-13 text-muted-foreground" data-haul-paused="">
           {PAUSED_HAUL_AWAY_CARD_LINE()}
         </p>
       )}
       {/* Q2638 (audit 1102c R13): secondary, so it does not compete with the listing's own next step (Drop the price?). */}
-      {donatePath ? (
+      {savingPick ? (
+        <Button type="button" variant="outline" className="w-full sm:w-auto" disabled data-haul-away-post="saving">
+          {t("dsl.don.savingPick")}
+        </Button>
+      ) : donatePath ? (
         <Button asChild variant="outline" className="w-full sm:w-auto" data-haul-away-post="donate">
           <Link to={donatePath}>{t("dsl.don.post")}</Link>
         </Button>

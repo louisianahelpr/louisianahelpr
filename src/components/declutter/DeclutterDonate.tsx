@@ -34,10 +34,13 @@ export function DonatePicker({
   itemIds,
   onPostPath,
   onHasPartners,
+  onSaving,
 }: {
   itemIds: string[];
   onPostPath?: (path: string | null) => void;
   onHasPartners?: (has: boolean) => void;
+  /** FTUD-103: true while a pick saves, so the card holds its post button until it has. */
+  onSaving?: (saving: boolean) => void;
 }) {
   const qc = useQueryClient();
   const ids = itemIds.join(",");
@@ -56,9 +59,16 @@ export function DonatePicker({
   const rows = partners.isError ? [] : partners.data ?? [];
   const chosen = rows.find((p) => p.chosen);
   const chosenId = chosen?.id ?? null;
+  // FTUD-103: the pick shows at once (optimistic), and the card's button follows it, not the slower server answer; a
+  // fast tap used to post a plain haul-away with no receipt. A failed save falls back to what the server holds.
+  const shownId = choose.isPending ? choose.variables ?? null : chosenId;
   useEffect(() => {
-    onPostPath?.(chosenId ? donatePostJobPath(haulAwayPostJobPath(ids.split(","))) : null);
-  }, [chosenId, ids, onPostPath]);
+    onPostPath?.(shownId ? donatePostJobPath(haulAwayPostJobPath(ids.split(","))) : null);
+  }, [shownId, ids, onPostPath]);
+  const saving = choose.isPending;
+  useEffect(() => {
+    onSaving?.(saving);
+  }, [saving, onSaving]);
   const hasPartners = rows.length > 0;
   useEffect(() => {
     onHasPartners?.(hasPartners);
@@ -75,7 +85,7 @@ export function DonatePicker({
           tap while it saves is ignored. */}
       <RadioCardList
         label={t("dsl.don.choose")}
-        value={choose.isPending ? choose.variables ?? HELPR_CHOICE : chosenId ?? HELPR_CHOICE}
+        value={shownId ?? HELPR_CHOICE}
         onChange={(id) => {
           const next = id === HELPR_CHOICE ? null : id;
           if (!choose.isPending && next !== chosenId) choose.mutate(next);
@@ -90,7 +100,7 @@ export function DonatePicker({
                 <span className="block [overflow-wrap:anywhere]">
                   {t(p.miles === 1 ? "dsl.don.aboutMile" : "dsl.don.aboutMiles", { address: p.address, n: p.miles })}
                 </span>
-                {p.takes && <span className="block [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
+                {p.takes && <span className="block whitespace-pre-line [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
                 <span className="block">{t("dsl.don.receipt")}</span>
               </>
             ),

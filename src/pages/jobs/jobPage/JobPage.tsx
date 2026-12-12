@@ -74,7 +74,7 @@ import "@/lib/i18n/enJobPoster";
 import "@/lib/i18n/enJobWorking";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { jobIsOverdue, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
-import { isSellForMeJob, SELL_FOR_ME_DONE_NOTE } from "@/lib/declutter/sellForMe";
+import { isSellForMeJob, sellForMeDoneNote } from "@/lib/declutter/sellForMe";
 import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMemberLine";
@@ -105,7 +105,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // Jobs in Spanish (A3-3): the page's headings, states and links follow the member's language.
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { job: q, applicants, isPoster, myApplication, tracking, onCrew, crewConfirmed, closedForMe } = useJobPage(id, userId);
   const offeredToMe = useOfferedToMe(id, !isPoster && q.data?.job.direct_offer_status === "pending");
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
@@ -564,7 +564,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? hiredFace?.note} />}
             {/* LEAD-LIST-FOR-SELLER: the Working card's done rule, said here too (its panel lives on that card). */}
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
-              <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{SELL_FOR_ME_DONE_NOTE}</p>
+              <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{sellForMeDoneNote(lang)}</p>
             )}
             {/* V-112: under Apply, that it is free and what happens next. */}
             {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}

@@ -472,7 +472,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   });
 
   // Q2667 (Builder 178, 11-02): the donation that took the seller's last item still shows its receipt on the empty card.
-  // @mutate src/components/declutter/DeclutterHomeView.tsx |         {haulOn && <DonationReceipts />}\n |
+  // @mutate src/components/declutter/DeclutterHomeView.tsx |         {/* Q2667: a donation that took the last item still shows its receipt (HaulAwayCard, below, is not drawn here). */}\n        {haulOn && <DonationReceipts />}\n | 
   it("Q2667: a seller whose only item was donated sees the donation receipt under 'You haven't listed anything yet'", async () => {
     state.mine = [{ ...ITEM, status: "withdrawn" }];
     const { fetchMyDonations } = await import("@/lib/declutter/donate");

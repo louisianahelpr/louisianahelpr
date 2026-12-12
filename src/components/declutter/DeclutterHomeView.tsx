@@ -227,6 +227,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               {t("decl.sl.clear")}
             </Button>
           )}>{null}</DeclutterEmptyCard>
+        {/* FTUD-105: a search never hides the donation receipts (a seller looking for one types its item). */}
+        {haulOn && <DonationReceipts />}
       </section>
     );
   }
@@ -239,6 +241,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       {!searching && list.filter((i) => i.status === "draft").length > 1 && (
         <p className="text-ds-13"><Link className="underline" to="/declutter/sell?mode=bunch" data-list-all-drafts="">{t("decl.sl.allDrafts")}</Link></p>
       )}
+      {/* FTUD-105: the receipts stay on screen during a search (HaulAwayCard, which carries them, steps aside). */}
+      {haulOn && searching && <DonationReceipts />}
       {haulOn && !haul.isError && !searching && (
         <HaulAwayCard group={haul.data?.trip ?? []} pausedCount={list.filter((i) => i.status === "paused" && !!haul.data?.optedIn.has(i.id)).length} />
       )}

@@ -6,7 +6,7 @@ import { budgetQuestionKey } from "@/components/postjob/BudgetUnitLine";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { PriceGuidanceCard } from "@/components/postjob/PriceGuidance";
 import { DetailsSection } from "@/components/postjob/DetailsSection";
-import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
+import { MovingDayBlanks, SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { DirectOfferBanner } from "./DirectOfferBanner";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
@@ -329,12 +329,15 @@ export function FormStep({ form }: FormStepProps) {
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
             <p data-testid="haul-away-line" className="rounded-[20px] liquid-glass p-card text-sm">
-              Haul-away for {form.haulAwayItemIds.length} {form.haulAwayItemIds.length === 1 ? "item" : "items"} from your Declutter listings. Check the details, then set the pay.
+              {/* FTUD-153: in the member's language. */}
+              {form.haulAwayItemIds.length === 1 ? t("postJob.haul.lineOne") : t("postJob.haul.lineMany", { n: form.haulAwayItemIds.length })}
             </p>
           )}
           {form.declutterOrderId && !form.haulAwayItemIds?.length && <DeclutterOrderLine />}
           {/* POST-H15: the Helpr-list-it job's three blanks, each its own field (they write into the description). */}
           {isSellForMeJob(form.category) && <SellForMeBlanks description={form.description} setDescription={form.setDescription} refused={placeholdersRefused} />}
+          {/* FTUD-99: the moving-day job's three blanks, each its own field (it draws nothing on any other moving job). */}
+          {form.category === "moving" && <MovingDayBlanks description={form.description} setDescription={form.setDescription} refused={placeholdersRefused} />}
           <DetailsSection
             stepNumber={1}
             title={form.title}

@@ -2,7 +2,8 @@ import { CheckCircle2 } from "lucide-react";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { doneFloorNote } from "@/lib/doneFloor";
-import { SELL_FOR_ME_DONE_NOTE, isSellForMeJob } from "@/lib/declutter/sellForMe";
+import { isSellForMeJob, sellForMeDoneNote } from "@/lib/declutter/sellForMe";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * The ONE primary action of a live job: "Mark it done" (owner,
@@ -88,11 +89,12 @@ export function PayoutUnlockNote({
  * the work is on, so the Helpr knows before the tap, not from the refusal.
  */
 export function SellForMeDoneNote({ job }: { job: { category?: string | null; helper_completed_at?: string | null } | null | undefined }) {
+  const { lang } = useLanguage(); // FTUD-153: the rule in the Helpr's language
   if (!job || !isSellForMeJob(job.category) || job.helper_completed_at) return null;
   return (
     <JobStepRowSlot slot="note">
       <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-sell-for-me-done-note="">
-        {SELL_FOR_ME_DONE_NOTE}
+        {sellForMeDoneNote(lang)}
       </p>
     </JobStepRowSlot>
   );

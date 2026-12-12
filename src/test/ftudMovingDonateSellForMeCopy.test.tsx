@@ -17,7 +17,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | The pay covers any dump or drop-off fee. You won't be charged more. Once it's booked, it comes off sale. | Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.
  * @mutate src/lib/declutter/donationReceiptsDocument.ts |   if (donor) { |   if (false) {
  * @mutate src/lib/declutter/donationReceiptsDocument.ts | `${t("dsl.don.record")} ${t("dsl.don.pdfFrom")}` | t("dsl.don.record")
- * @mutate src/lib/i18n/esDeclSell.ts | "dsl.don.receipt": "Recibe un comprobante aquí", | "dsl.don.receipt": "Recibe un recibo aquí",
+ * @mutate src/lib/i18n/esDeclSell.ts | "dsl.don.receipt": "Recibe un comprobante en su pestaña Vendiendo", | "dsl.don.receipt": "Recibe un recibo en su pestaña Vendiendo",
  * @mutate src/lib/i18n/enDeclSell.ts | "dsl.haul.title": "Donate it or haul it away", | "dsl.haul.title": "Haul it away",
  * @mutate src/lib/i18n/enSellForm.ts | You pay for the Helpr's time, not a share of your sales. | It's a set price, not a share of your sales.
  */
@@ -110,7 +110,7 @@ describe("FTUD L2: moving, donate and sell-for-me copy", () => {
     const don = Object.entries(esDeclSell).filter(([k]) => k.startsWith("dsl.don.") || k.startsWith("dsl.haul."));
     expect(don.length).toBeGreaterThan(20);
     for (const [k, v] of don) expect(v, k).not.toMatch(/\brecibos?\b/i);
-    expect(esDeclSell["dsl.don.receipt"]).toBe("Recibe un comprobante aquí");
+    expect(esDeclSell["dsl.don.receipt"]).toBe("Recibe un comprobante en su pestaña Vendiendo");
     expect(esDeclSell["dsl.don.aboutMile"]).toBe("{address} · a {n} milla");
   });
 

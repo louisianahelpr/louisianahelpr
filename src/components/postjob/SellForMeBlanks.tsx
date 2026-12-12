@@ -10,11 +10,13 @@ import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/FieldError";
 import { Button } from "@/components/ui/button";
 import { SELL_FOR_ME_BLANKS, fillSellForMeBlank, sellForMeBlankValue, sellForMeItemCount, sellForMePriceRange } from "@/lib/declutter/sellForMe";
+import { blankIn, fillJobBlank, jobBlankLang, jobBlankValue } from "@/lib/declutter/jobBlanks";
+import { MOVING_DAY_BLANKS } from "@/lib/declutter/movingDayJob";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 
 // FTU-1233 (fix queue 12-03, Q4-56): what the member reads comes from the dictionary. The answers written into the
-// description stay the English choices (fillSellForMeBlank matches the description's English lines).
+// description are the choices in the description's own language (FTUD-153: a Spanish poster's job is written in Spanish).
 const BLANK_LABEL = { count: "sf.bl.countLabel", size: "sf.bl.sizeLabel" } as const;
 const SIZE_CHOICE = ["sf.bl.small", "sf.bl.furniture", "sf.bl.mix"] as const;
 
@@ -50,7 +52,7 @@ export function SellForMeBlanks({ description, setDescription, refused = false }
           <fieldset key={b.key} className="space-y-1.5" data-blank={b.key}>
             <legend className="text-ds-15 font-semibold">{t(BLANK_LABEL[b.key])}</legend>
             <div className="flex flex-wrap gap-2">
-              {b.choices.map((c, j) => {
+              {(blankIn(b, jobBlankLang(description, b) ?? "en").choices ?? b.choices).map((c, j) => {
                 const on = value === c;
                 return (
                   <ChoiceChip key={c} pressed={on}
@@ -97,5 +99,62 @@ export function SellForMePriceSuggestion({ description, budget, onUse }: {
         </Button>
       )}
     </section>
+  );
+}
+
+/**
+ * FTUD-99 (Declutter first-time-user audit 12-11): the moving-day job was three [placeholders] in one text box. Each
+ * is its own field now, as Sell it for me's are: a box for what needs moving, chips for stairs and for the truck. Each
+ * answer is written into its own line of the description (fillJobBlank, in the line's own language), so the
+ * description stays the one thing that is posted and Continue still refuses a blank left as its [placeholder].
+ * Shown only while the description still has all three lines.
+ */
+export function MovingDayBlanks({ description, setDescription, refused = false }: {
+  description: string;
+  setDescription: (v: string) => void;
+  refused?: boolean;
+}) {
+  const { lang } = useLanguage();
+  const answerThis = t("sf.bl.missing");
+  const values = MOVING_DAY_BLANKS.map((b) => jobBlankValue(description, b));
+  if (values.some((v) => v === null)) return null;
+  return (
+    <div className="space-y-4 rounded-[20px] border border-border bg-card p-card" data-moving-day-blanks="">
+      {MOVING_DAY_BLANKS.map((b, i) => {
+        const value = values[i] ?? "";
+        const id = `moving-day-${b.key}`;
+        const shown = blankIn(b, lang);
+        const missing = value === "" && refused ? <FieldError id={`${id}-missing`}>{answerThis}</FieldError> : null;
+        if (!("choices" in b)) {
+          return (
+            <div key={b.key} data-blank={b.key} className="space-y-1.5">
+              <label htmlFor={id} className="block text-ds-15 font-semibold">{shown.label}</label>
+              <Input id={id} maxLength={120} value={value}
+                aria-invalid={missing ? true : undefined} aria-describedby={missing ? `${id}-missing` : undefined}
+                onChange={(e) => setDescription(fillJobBlank(description, b, e.target.value))} />
+              {missing}
+            </div>
+          );
+        }
+        // The chips write the choice in the line's own language; they read in the member's.
+        const written = blankIn(b, jobBlankLang(description, b) ?? "en").choices ?? b.choices;
+        return (
+          <fieldset key={b.key} className="space-y-1.5" data-blank={b.key}>
+            <legend className="text-ds-15 font-semibold">{shown.label}</legend>
+            <div className="flex flex-wrap gap-2">
+              {written.map((c, j) => {
+                const on = value === c;
+                return (
+                  <ChoiceChip key={c} pressed={on} onClick={() => setDescription(fillJobBlank(description, b, on ? "" : c))}>
+                    {shown.choices?.[j] ?? c}
+                  </ChoiceChip>
+                );
+              })}
+            </div>
+            {missing}
+          </fieldset>
+        );
+      })}
+    </div>
   );
 }

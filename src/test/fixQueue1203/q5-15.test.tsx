@@ -3,7 +3,7 @@
  * DEC-401 DEC-406 DEC-146 DEC-404 FTU-0727 FTU-1331 FTU-1333.
  *
  * @mutate src/components/declutter/DeclutterDonate.tsx |   if (partners.isError) return <ErrorState | if (false) return <ErrorState
- * @mutate src/components/declutter/DeclutterDonate.tsx | value={choose.isPending ? choose.variables ?? HELPR_CHOICE : chosenId ?? HELPR_CHOICE} | value={chosenId ?? HELPR_CHOICE}
+ * @mutate src/components/declutter/DeclutterDonate.tsx | value={shownId ?? HELPR_CHOICE} | value={chosenId ?? HELPR_CHOICE}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       void qc.invalidateQueries({ queryKey: ["declutter", "free-requests", item.id] }); | 
  * @mutate src/components/declutter/FreeAskSheet.tsx |       setSlot(null); | 
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | chosen === h ? "border-2 border-primary" : "border-border" | "border-border"

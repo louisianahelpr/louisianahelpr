@@ -18,6 +18,8 @@ import {
   STALLED_APPROVE_DISABLED_REASON,
 } from "../../../../../supabase/functions/_shared/stalledCompletion";
 import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
+import { SellForMeListingsWaiting } from "@/components/declutter/SellForMeListingsWaiting";
+import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { posterStalledNotice, recentArrivalNearMiss, type PosterStepCtx } from "./posterStepContract";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -232,6 +234,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
             onConfirmArrival={onConfirmArrival}
             onConfirmWorking={onConfirmWorking}
           />
+          {/* FTUD-106: a Sell it for me job points at its listings before Approve and release. */}
+          {isSellForMeJob(job.category) && <SellForMeListingsWaiting job={job} />}
           {/* The "Is the Helpr working?" prompt was REMOVED here (owner,
               2026-09-11: "not needed. these are also on the tracker"). It
               labelled the "Confirm they're working" button that sits directly

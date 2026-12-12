@@ -327,7 +327,7 @@ export const enSellForm = {
   "gh.sub": "Hire a local Helpr, ask a friend, or ask a local business.",
   "gh.subFriend": "Hire a local Helpr or ask a friend.",
   "gh.subBusiness": "Hire a local Helpr or ask a local business.",
-  "gh.businessMoney": "Each one sets its own price, so ask for a quote first.",
+  "gh.businessMoney": "Each one sets its own terms (often a share of the sale), so ask about it in your quote.",
   "gh.friendLoadFailed": "We couldn't load this.",
   // Fix queue 1203 Q5-25 (DEC-339, FTU-0860).
   "sf.fs.helprMay": "A buyer can also send a local Helpr to pick it up and deliver it.",

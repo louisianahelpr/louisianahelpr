@@ -23,7 +23,7 @@
  * @mutate src/components/declutter/SellItForMe.tsx | navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`) | navigate(`/shops/${shopId}?talk=${talkId}`)
  * @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   if (!loading && !shops.isError && list.length === 0) return <button type="button">Hire a Helpr instead</button>;
  * @mutate src/components/declutter/SellItForMe.tsx |     if (underAge) {\n      explain("post");\n      return;\n    } | 
- * @mutate src/components/declutter/SellItForMe.tsx |     close(false);\n    setExplaining(true);\n |     close(false);\n
+ * @mutate src/components/declutter/SellItForMe.tsx |     }\n    setExplaining(true);\n  }; |     }\n  };
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | navigate(sellForMePostJobPath()); | navigate("/post-job");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <SellChooserEntry movingOutOn={movingOutOn} />\n | \n
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setCategory(p.category);\n    setTitle(kept?.title \|\| p.title); |     setTitle(kept?.title \|\| p.title);
@@ -161,6 +161,19 @@ describe("Sell it for me: A, hire a Helpr", () => {
     fireEvent.click(hire);
     expect(state.explained).toEqual(["post"]);
     expect(screen.queryByTestId("where")).toBeNull();
+  });
+
+  // FTUD-108 (audit 12-11): the hire choice opened a second sheet over this one; how it works now folds open here.
+  // @mutate src/components/declutter/SellItForMe.tsx |     setExplaining(true);\n  }; |     close(false);\n    setExplaining(true);\n  };
+  it("FTUD-108: how hiring works folds open inside the same sheet", async () => {
+    show();
+    open();
+    fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
+    const sheet = await screen.findByTestId("sell-it-for-me-sheet");
+    expect(sheet.querySelector("[data-helpr-explain]")).not.toBeNull();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(await screen.findByTestId("sell-for-me-hire-helpr")).toBeInTheDocument();
   });
 
   it("opens Post a job pre-filled for a Declutter Help job", async () => {

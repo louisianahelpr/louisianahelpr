@@ -17,9 +17,9 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 353,
-      "template": 80,
-      "dynamic": 1020,
+      "literal": 351,
+      "template": 78,
+      "dynamic": 1024,
       "jsx": 0
     }
   },
@@ -6703,7 +6703,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDonate.tsx",
-      "line": 51,
+      "line": 54,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6757,7 +6757,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDonate.tsx",
-      "line": 54,
+      "line": 57,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6786,7 +6786,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDonate.tsx",
-      "line": 125,
+      "line": 135,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6844,7 +6844,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDonate.tsx",
-      "line": 128,
+      "line": 138,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10779,7 +10779,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 116,
+      "line": 119,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10806,7 +10806,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 117,
+      "line": 120,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10816,7 +10816,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 226,
+      "line": 237,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10843,7 +10843,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 227,
+      "line": 238,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10853,7 +10853,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 231,
+      "line": 242,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10907,7 +10907,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 232,
+      "line": 243,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10917,7 +10917,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 276,
+      "line": 287,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10971,7 +10971,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 277,
+      "line": 288,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10981,7 +10981,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 328,
+      "line": 339,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -11008,7 +11008,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 329,
+      "line": 340,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12213,7 +12213,7 @@
     },
     {
       "file": "src/components/declutter/YourMovingSaleCard.tsx",
-      "line": 47,
+      "line": 52,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12240,7 +12240,7 @@
     },
     {
       "file": "src/components/declutter/YourMovingSaleCard.tsx",
-      "line": 49,
+      "line": 54,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -22237,49 +22237,26 @@
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 79,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "Couldn't load your items: ${errorMessage(err)}"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 90,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "HAUL_AWAY_BAD_LINK_COPY"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 112,
-      "kind": "toast",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 115,
-      "kind": "toast",
-      "title": {
-        "form": "dynamic",
-        "text": "rows.some((r) => r.state === \"booked\" || r.state === \"paying\") ? \"A Helpr is already booked, or a checkout is open, for this haul-away.\" : \"These items can't be hauled away right now.\"",
+        "text": "t(\"postJob.haul.loadFailed\", { why: errorMessage(err) })",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
-            "form": "literal",
-            "text": "A Helpr is already booked, or a checkout is open, for this haul-away."
-          },
-          {
-            "form": "literal",
-            "text": "These items can't be hauled away right now."
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
           }
         ]
       },
@@ -22287,27 +22264,196 @@
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 121,
+      "line": 94,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"postJob.haul.badLink\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
+      "line": 127,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "${left} ${left === 1 ? \"item\" : \"items\"} couldn't be included (sold, booked, or not ready yet)."
+        "form": "dynamic",
+        "text": "t(\"postJob.haul.noCharity\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
       "line": 130,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "rows.some((r) => r.state === \"booked\" || r.state === \"paying\") ? t(\"postJob.haul.alreadyBooked\") : t(\"postJob.haul.cantNow\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"postJob.haul.alreadyBooked\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"postJob.haul.cantNow\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
+      "line": 136,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "left === 1 ? t(\"postJob.haul.leftOne\") : t(\"postJob.haul.leftMany\", { n: left })",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"postJob.haul.leftOne\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"postJob.haul.leftMany\", { n: left })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useHaulAwayPrefill.ts",
+      "line": 145,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't load the pickup address. Type it in below."
+        "form": "dynamic",
+        "text": "t(\"postJob.haul.noAddress\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 329,
+      "line": 330,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22317,7 +22463,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 413,
+      "line": 414,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22327,7 +22473,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 417,
+      "line": 418,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -22337,7 +22483,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 438,
+      "line": 439,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22347,7 +22493,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 458,
+      "line": 459,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -22357,7 +22503,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 471,
+      "line": 472,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22367,7 +22513,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 540,
+      "line": 541,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -22377,7 +22523,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 545,
+      "line": 546,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -22387,7 +22533,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 549,
+      "line": 550,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -22397,7 +22543,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 569,
+      "line": 570,
       "kind": "toast.error",
       "title": {
         "form": "literal",

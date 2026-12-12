@@ -101,4 +101,8 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.declineAllBody": "Se quitan los anuncios y sus fotos, y se le avisa a {who}.",
   "lfs.ap.declineAllConfirm": "Quitar las {n}",
   "lfs.ap.removedAll": "Quitadas. Ninguna saldrá a la venta.",
+  "lfs.wait.one": "1 publicación espera su visto bueno.",
+  "lfs.wait.many": "{n} publicaciones esperan su visto bueno.",
+  "lfs.wait.review": "Revisarlas",
+  "lfs.wait.pay": "Usted paga por su tiempo una vez que le envíen las publicaciones, aunque no use algunas.",
 };

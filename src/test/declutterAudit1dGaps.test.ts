@@ -51,7 +51,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("the moving sale's two links: moving day carries the move-out date, haul-away the listed items", () => {
     const src = code(`${dir}/DeclutterBunchMovingSale.tsx`);
     expect(src).toContain("<Link to={movingDayPostJobPath(current ?? date)}>{t(\"lp.mv.hire\")}</Link>");
-    expect(src).toContain("haulAwayPostJobPath(haulIds)");
+    expect(src).toContain("haulAwayPostJobPath(plan.ids)");
     expect(movingDayPostJobPath("2026-11-15")).toBe(`/post-job?${MOVING_DAY_PARAM}=2026-11-15`);
     expect(movingDayPostJobPath(null)).toBe(`/post-job?${MOVING_DAY_PARAM}=1`);
     expect(movingDayPostJobPath("next week")).toBe(`/post-job?${MOVING_DAY_PARAM}=1`);
@@ -90,7 +90,8 @@ describe("D4-7: the haul-away and moving-day links open at Details and say what 
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeGreaterThan(0);
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeLessThan(details.indexOf("<DetailsSection"));
     expect(step).toContain("{form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (");
-    expect(step).toMatch(/Haul-away for \{form\.haulAwayItemIds\.length\} \{form\.haulAwayItemIds\.length === 1 \? "item" : "items"\}/);
+    // FTUD-25: the line is in the reader's language now (postJob.haulLine1 / haulLineN), with the count.
+    expect(step).toContain('t("postJob.haulLineN", { n: form.haulAwayItemIds.length })');
   });
 });
 

@@ -79,7 +79,7 @@ describe("the moving sale mounts the sale details (Q2269)", () => {
     renderPage();
     const name = await screen.findByLabelText(/Sale name/);
     await waitFor(() => expect(name).toHaveValue("Moving to Lafayette"));
-    expect(screen.getByLabelText(/Sale starts/)).toHaveAttribute("max", "2026-11-01");
+    expect(screen.getByLabelText(/Start date to show on your sale/)).toHaveAttribute("max", "2026-11-01");
     expect(screen.getByRole("button", { name: "Save sale details" })).toBeInTheDocument();
   });
 

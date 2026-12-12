@@ -16,9 +16,10 @@
  * @mutate vite.config.ts | \|pages[\\/]info[\\/]shortInfoCard\|lib[\\/]declutter[\\/]orderTalkUnread)\.ts$/, | \|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { walkSource } from "@/test/helpers/walkSource";
 
 const root = resolve(__dirname, "../..");
 const config = blankComments(readFileSync(join(root, "vite.config.ts"), "utf8"));
@@ -32,15 +33,6 @@ function groupTest(name: string): RegExp {
   return new RegExp(line![1], line![2]);
 }
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.tsx?$/.test(name)) out.push(p);
-  }
-  return out;
-}
-
 describe("leaf chunk groups make no chunk cycle", () => {
   const leaf = join(root, "src/lib/declutter/orderTalkUnread.ts");
 
@@ -51,7 +43,7 @@ describe("leaf chunk groups make no chunk cycle", () => {
 
   it("every tiny-leaves module imports types only, so the chunk imports nothing", () => {
     const tiny = groupTest("tiny-leaves");
-    const members = walk(join(root, "src")).filter((f) => tiny.test(f));
+    const members = walkSource([join(root, "src")]).filter((f) => tiny.test(f));
     expect(members.length).toBeGreaterThan(6);
     expect(members).toContain(leaf);
     for (const f of members) {

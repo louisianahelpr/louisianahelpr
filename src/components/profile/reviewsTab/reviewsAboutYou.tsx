@@ -9,6 +9,7 @@ import { ReviewStars } from "@/components/profile/reviewCard";
 import { Button } from "@/components/ui/button";
 import { formatTimestamp } from "@/lib/format";
 import { reviewTagLabel } from "@/lib/declutter/reviewTags";
+import { splitReviewTags } from "@/lib/reviewTags";
 import type { ProfileReview } from "@/hooks/useProfileTabData";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -116,19 +117,24 @@ export type JobReviewAboutYou = Omit<ProfileReview, "id" | "responseText"> & Par
 /** Job, Declutter and Shops reviews as one list, newest first. */
 export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterReviewAboutYou[], shops: ShopReviewAboutYou[] = []): AboutYouRow[] {
   const rows: AboutYouRow[] = [
-    ...jobs.map((r) => ({
-      key: `job-${r.created_at}-${r.reviewerName}`,
-      side: r.side,
-      rating: r.rating,
-      text: r.feedback,
-      createdAt: r.created_at,
-      name: r.reviewerName,
-      relation: r.side ? RELATION[r.side] : null,
-      about: r.jobTitle,
-      tags: [],
-      jobReviewId: r.id,
-      responseText: r.responseText,
-    })),
+    // FTU-0448: a job review's one-tap tags show as chips, like a Declutter row's, not as quoted prose. The name starts
+    // the row, so "a neighbor" is capitalized; an unknown job ("a job") shows no about line.
+    ...jobs.map((r) => {
+      const { prose, tags } = splitReviewTags(r.feedback);
+      return {
+        key: `job-${r.created_at}-${r.reviewerName}`,
+        side: r.side,
+        rating: r.rating,
+        text: prose,
+        createdAt: r.created_at,
+        name: r.reviewerName === "a neighbor" ? "A neighbor" : r.reviewerName,
+        relation: r.side ? RELATION[r.side] : null,
+        about: r.jobTitle && r.jobTitle !== "a job" ? r.jobTitle : null,
+        tags: [...new Set(tags)],
+        jobReviewId: r.id,
+        responseText: r.responseText,
+      };
+    }),
     ...declutter.map((r) => {
       // reviewer_side 'buyer' = a buyer reviewed this member, who sold.
       const side: AboutYouSide | null = r.reviewer_side === "buyer" ? "seller" : r.reviewer_side === "seller" ? "buyer" : null;

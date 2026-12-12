@@ -57,7 +57,12 @@ export function SaveSearchButton({ draft, sections, userId, compact = false }: {
     });
   }, [userId]);
   const list = useQuery({ queryKey: ["saved-searches", "list", userId ?? ""], enabled: !!userId && settled, queryFn: () => fetchSavedSearches(userId ?? ""), staleTime: 30_000 });
-  const alreadySaved = (list.data ?? []).some((r) => (sections ? sections.includes(r.section) : true) && sameSearch(r, sections ? { ...draft, section: r.section } : draft));
+  const alreadySaved = (list.data ?? []).some((r) => {
+    // The row's section is a plain string; finding it in `sections` gives it the section type.
+    const section = sections?.find((s) => s === r.section);
+    if (sections && !section) return false;
+    return sameSearch(r, section ? { ...draft, section } : draft);
+  });
   if (!userId) return null;
   const isSaved = alreadySaved || (!!saved && sameSearch({ section: saved.section, query: saved.query, category: saved.category, min_budget: saved.minDollars,
     max_budget: saved.maxDollars, radius_miles: saved.radiusMiles, ...extrasAsColumns(saved.extras) }, sections ? { ...draft, section: saved.section } : draft));

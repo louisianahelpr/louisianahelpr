@@ -22,8 +22,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { enDeclTop5 } from "@/lib/i18n/enDeclTop5";
 import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
-import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
-import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { enOfferCards } from "@/lib/i18n/enOfferCards";
+import { esOfferCards } from "@/lib/i18n/esOfferCards";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enNotifPrefs } from "@/lib/i18n/enNotifPrefs";
@@ -46,14 +46,14 @@ const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 
 describe("FTUD-243 one word per idea", () => {
   it("an offer that timed out is Expired everywhere, a withdrawn one is Taken back, and watching is saving", () => {
-    expect(enDeclOffers["dof.st.expired"]).toBe("Expired");
+    expect(enOfferCards["dof.st.expired"]).toBe("Expired");
     expect(enDeclSell["dsl.wv.expired"]).toBe("Expired");
-    expect(enDeclOffers["dof.st.withdrawn"]).toBe("Taken back");
+    expect(enOfferCards["dof.st.withdrawn"]).toBe("Taken back");
     expect(enDeclSell["dsl.wv.withdrawn"]).toBe("Taken back");
     // An accepted offer nobody paid for is its own idea, so it gets its own words (not a second "Expired").
-    expect(enDeclOffers["dof.st.lapsed"]).toBe("Not paid in time");
-    expect(esDeclOffers["dof.st.expired"]).toBe(esDeclSell["dsl.wv.expired"]);
-    expect(esDeclOffers["dof.st.lapsed"]).not.toBe(esDeclOffers["dof.st.expired"]);
+    expect(enOfferCards["dof.st.lapsed"]).toBe("Not paid in time");
+    expect(esOfferCards["dof.st.expired"]).toBe(esDeclSell["dsl.wv.expired"]);
+    expect(esOfferCards["dof.st.lapsed"]).not.toBe(esOfferCards["dof.st.expired"]);
     expect(enNotifPrefs["np.d.declutter_price_drops"]).toBe("An item you saved got cheaper or free.");
     expect(esNotifPrefs["np.d.declutter_price_drops"]).toMatch(/guardó/);
     expect(enDeclTop5["dt5.bulk.discountBody"]).toMatch(/people who saved them/);

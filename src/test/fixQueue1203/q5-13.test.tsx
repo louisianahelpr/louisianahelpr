@@ -16,7 +16,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "../helpers/blankNonCode";
-import { handleCheckoutSessionExpired } from "../../../supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts";
 import { CheckoutPriceSummary } from "@/components/declutter/DeclutterCheckoutSummary";
 import { CartHold } from "@/components/declutter/DeclutterReserveSheet";
 import { PaySettlingNotice, usePaySettling } from "@/components/declutter/DeclutterPaySettling";
@@ -28,6 +27,13 @@ import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 vi.mock("@/lib/declutter/funnel", () => ({ trackFunnel: () => undefined }));
 vi.mock("@/lib/declutter/bundle",() => ({ fetchBundleRule: async () => null }));
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyCart: async () => [] }));
+
+// The handler imports Stripe types from esm.sh (Deno), so it loads by path, like q4-128 loads accountPurge:
+// the app tsconfig never compiles a Deno file.
+const EXPIRED = new URL("../../../supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts", import.meta.url).pathname;
+const { handleCheckoutSessionExpired } = (await import(/* @vite-ignore */ EXPIRED)) as {
+  handleCheckoutSessionExpired: (event: never, ctx: never) => Promise<void>;
+};
 
 const code = (p: string) => blankComments(readFileSync(p, "utf8"));
 afterEach(() => { cleanup(); __resetLangForTests(); });

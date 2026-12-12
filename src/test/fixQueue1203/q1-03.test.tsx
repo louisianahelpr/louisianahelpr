@@ -393,7 +393,7 @@ describe("Q1-03", () => {
       } else if (fn === "declutter_haul_away_sweep" && newestFile.includes("20261211230000_q5_31")) {
         // Q5-31 (DEC-566) restated the sweep with only its notices' words changed: the Selling tab, not My listings.
         const later = bodyIn("20261211230000_q5_31_free_ask_times_and_haul_away_words.sql", fn);
-        expect(later, fn).toBe(bodyIn(NEW, fn).replaceAll("from My listings.", "from the Selling tab.").replaceAll("take it down in My listings.", "take it down in the Selling tab."));
+        expect(later, fn).toBe(bodyIn(NEW, fn).split("from My listings.").join("from the Selling tab.").split("take it down in My listings.").join("take it down in the Selling tab."));
       } else expect(newestFile, fn).toContain(NEW);
       const now = bodyIn(NEW, fn);
       expect(now, fn).not.toContain("BETWEEN 3 AND 12");

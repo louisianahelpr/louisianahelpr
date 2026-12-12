@@ -184,11 +184,11 @@ describe("FTUD-103: a charity pick shows at once and holds the post button while
       </QueryClientProvider></MemoryRouter>,
     );
     fireEvent.click(await screen.findByText("St. Vincent"));
-    await waitFor(() => expect(paths.at(-1)).toMatch(/donate=1/));
+    await waitFor(() => expect(paths[paths.length - 1]).toMatch(/donate=1/));
     expect(don.resolveChoose).not.toBeNull(); // still saving
-    expect(saving.at(-1)).toBe(true);
+    expect(saving[saving.length - 1]).toBe(true);
     await act(async () => { don.resolveChoose!(); });
-    await waitFor(() => expect(saving.at(-1)).toBe(false));
+    await waitFor(() => expect(saving[saving.length - 1]).toBe(false));
     expect(src("src/components/declutter/DeclutterHaulAway.tsx")).toContain('data-haul-away-post="saving"');
   });
 });

@@ -47,10 +47,10 @@ const NOT_A_PICKUP: ReadonlySet<string> = new Set(["ship", "delivery", "seller_d
 export function reviewTagChoices(side: "buyer" | "seller", opts: { free: boolean; handover: string | null }): (readonly [string, string])[] {
   const away = !!opts.handover && NOT_A_PICKUP.has(opts.handover);
   return REVIEW_TAGS[side].filter(([tag]) => {
-    if (tag === "paid_fast") return false;
     if (tag === "fair_price") return !opts.free;
-    // FTUD-280: "Picked up as planned" (on_time's successor) needs a pickup or meetup too.
-    if (tag === "easy_pickup" || tag === "on_time" || tag === "picked_up_as_planned") return !away;
+    // FTUD-280: "Picked up as planned" (on_time's successor) needs a pickup or meetup too. Retired tags
+    // (RETIRED_REVIEW_TAGS: on_time, paid_fast) are not in REVIEW_TAGS, so the sheet never offers them.
+    if (tag === "easy_pickup" || tag === "picked_up_as_planned") return !away;
     return true;
   });
 }

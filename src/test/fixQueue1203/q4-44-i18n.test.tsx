@@ -117,7 +117,7 @@ describe("DEC-053 + FTU-1065: item page and buyer words follow the reader's lang
     expect(watchedLine({ status: "reserved", current_price_cents: 100 })).toBe("Apartado para otro comprador");
     expect(goneLine(1)).toBe("1 artículo que guardó ya no está publicado.");
     expect(goneLine(3)).toBe("3 artículos que guardó ya no están publicados.");
-    render(<PaySettlingNotice s={{ settling: true, sellerId: null, slow: true, check: () => {} }} />);
+    render(<PaySettlingNotice s={{ settling: true, sellerId: null, slow: true, back: false, check: () => {} }} />);
     expect(screen.getByText("Pago recibido.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Revisar otra vez" })).toBeTruthy();
     expect(screen.queryByText("Payment received.")).toBeNull();

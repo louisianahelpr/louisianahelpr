@@ -15,7 +15,6 @@ import { SECTION_ADD_CLS } from "./SectionAddLink";
 import { writeLastSection } from "./lastSection";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import type { MsgKey } from "@/lib/i18n/en";
 import { avatarButtonLabel } from "@/lib/avatarImage";
 import { COMPACT_TOP_ROW, TITLE_TOP_ROW } from "@/components/sections/browseHeaderSpacing";
 import { loadModule } from "@/lib/loadModule";

@@ -46,7 +46,7 @@ export function DeclutterFunnelCard() {
   });
   const viewers = (q.data ?? []).find((r) => r.step === "item_view" && !r.detail)?.people ?? 0;
   return (
-    <AdminCard title="Declutter buyers, step by step (last 7 days)" subtitle="How far buyers get. People are counted once per account or device.">
+    <AdminCard title="Buyers, step by step (last 7 days)" subtitle="How far buyers get. People are counted once per account or device.">
       {q.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : q.isError ? (

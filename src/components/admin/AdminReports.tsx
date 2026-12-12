@@ -240,7 +240,7 @@ const AdminReports = () => {
         ))}
       </AdminFilterStrip>
       <label htmlFor="reports-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer self-start">
-        Show test rows
+        Show test accounts
         <Switch id="reports-show-test" checked={showTest} onCheckedChange={setShowTest} />
       </label>
 

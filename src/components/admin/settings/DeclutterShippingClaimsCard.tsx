@@ -77,7 +77,7 @@ export function DeclutterShippingClaimsCard() {
   const on = useFeature("declutter_shipping");
   if (!on) return null;
   return (
-    <AdminCard title="Declutter shipping claims and returns" subtitle="Carrier claims are sent to the seller by hand. Nothing here moves money by itself.">
+    <AdminCard title="Shipping claims and returns" subtitle="Carrier claims are sent to the seller by hand. Nothing here moves money by itself.">
       <div className="space-y-6">
         <ClaimsDue />
         <RecordClaim />

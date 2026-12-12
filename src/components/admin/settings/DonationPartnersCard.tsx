@@ -14,6 +14,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { adminSaveDonationPartner, fetchAllDonationPartners, type DonationPartnerRow } from "@/lib/declutter/donate";
 import { haulAwayErrorMessage } from "@/lib/declutter/haulAwayErrors";
 import { AdminCard } from "../AdminViewShell";
+import { FindAddressButton } from "./FindAddressButton";
 import { Input } from "@/components/ui/input";
 
 type Draft = { id: string | null; parish: string; name: string; address: string; lat: string; lng: string; takes: string; active: boolean };
@@ -48,6 +49,7 @@ function PartnerForm({ draft, onDone }: { draft: Draft; onDone: () => void }) {
         <label className="space-y-1 text-xs font-medium">Parish<Input className="w-full min-w-0" value={d.parish} maxLength={60} onChange={set("parish")} placeholder="East Baton Rouge" /></label>
         <label className="space-y-1 text-xs font-medium">Name<Input className="w-full min-w-0" value={d.name} maxLength={80} onChange={set("name")} placeholder="Goodwill Mid-City" /></label>
         <label className="space-y-1 text-xs font-medium sm:col-span-2">Address<Input className="w-full min-w-0" value={d.address} maxLength={200} onChange={set("address")} /></label>
+        <FindAddressButton address={d.address} onFound={(lat, lng) => setD({ ...d, lat, lng })} />
         <label className="space-y-1 text-xs font-medium">Latitude<Input className="w-full min-w-0" inputMode="decimal" value={d.lat} onChange={set("lat")} placeholder="30.4515" /></label>
         <label className="space-y-1 text-xs font-medium">Longitude<Input className="w-full min-w-0" inputMode="decimal" value={d.lng} onChange={set("lng")} placeholder="-91.1871" /></label>
         <label className="space-y-1 text-xs font-medium sm:col-span-2">What they take (optional)<Input className="w-full min-w-0" value={d.takes} maxLength={300} onChange={set("takes")} placeholder="Furniture, clothes, housewares. No mattresses." /></label>
@@ -70,7 +72,7 @@ export function DonationPartnersCard() {
   if (!on) return null;
   const rows = partners.data ?? [];
   return (
-    <AdminCard title="Declutter partner charities" subtitle="Where a seller can have unsold items donated. Sellers see active partners within 30 miles of the items.">
+    <AdminCard title="Charities for donations" subtitle="Where a seller can have unsold items donated. Sellers see active partners within 30 miles of the items.">
       <div className="space-y-3" data-donation-partners="">
         {partners.isError && <p className="text-sm" role="alert">The partners couldn't load. Refresh to try again.</p>}
         {!partners.isLoading && !partners.isError && rows.length === 0 && <p className="text-sm text-muted-foreground">No partners yet. Add the first one.</p>}

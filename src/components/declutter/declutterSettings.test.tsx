@@ -267,7 +267,7 @@ describe("Declutter settings", () => {
       const targets: Array<[string, () => Element | null]> = [
         ["Sus direcciones de recogida", () => document.querySelector("[data-porch-places-card]")],
         ["Lugares de encuentro seguros", () => document.querySelector('[data-testid="sell-meetup-spots"]')],
-        ["Valores iniciales de publicación", () => screen.getByRole("region", { name: "Valores iniciales de publicación" })],
+        ["Valores iniciales de anuncio", () => screen.getByRole("region", { name: "Valores iniciales de anuncio" })],
         ["Notificaciones", () => screen.getByRole("region", { name: "Notificaciones" })],
       ];
       const scrolled: Element[] = [];

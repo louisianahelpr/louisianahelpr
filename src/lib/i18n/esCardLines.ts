@@ -6,7 +6,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.crewToday": "Es hoy. Abra la tarjeta de su equipo y toque Voy en camino cuando salga",
   "cl.p.in_review": "Estamos revisando esta publicación",
   "cl.p.applicants": "Hay postulantes esperando",
-  "cl.p.listing_expired": "La publicación venció",
+  "cl.p.listing_expired": "El anuncio venció",
   "cl.p.no_applicants": "Aún no hay postulantes",
   "cl.p.offer_out": "Su oferta está con esa persona",
   "cl.p.unconfirmed": "Oferta enviada: aún no la aceptan",

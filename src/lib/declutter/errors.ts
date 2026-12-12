@@ -15,6 +15,9 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { isConfirmedOffline } from "@/lib/connectivity";
 import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
+import { safeInternalRedirect } from "@/lib/authRedirects";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { registerErrorToastAction } from "@/lib/toastPolicy";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
@@ -449,7 +452,59 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
  */
 export class ListingPhotoError extends Error {}
 
-const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+// FTUD-285: a server-side failure is ours, not the member's signal (a real connection drop has its own words below).
+const GENERIC = "That didn't work on our end. Try again in a minute.";
+
+/**
+ * FTUD-288: a table check that failed, by the constraint's name (Postgres names an inline column check
+ * <table>_<column>_check), so the member hears which detail to fix instead of a line about the title every time.
+ */
+const CHECK_COPY: ReadonlyArray<readonly [RegExp, string, string]> = [
+  [/_title_check$/, "check_title", "Check the title. It needs 3 to 80 characters."],
+  [/^declutter_item_private_floor_cap$/, "check_floor", "Check the lowest price. It needs to be $1 to $1,000."],
+  [/_price_cap$|_price_cents_check$/, "check_price", "Check the price. It needs to be $1 to $1,000."],
+  [/_description_check$/, "check_description", "Check the description. It can be up to 2,000 characters."],
+  [/_category_check$/, "check_category", "Pick a category for the item."],
+  [/_condition_stars_check$/, "check_condition", "Pick the item's condition."],
+];
+
+/** The constraint name in a check_violation ('... violates check constraint "<name>"'), or null. */
+function checkName(message: string): string | null {
+  return /violates check constraint "([^"]+)"/.exec(message)?.[1] ?? null;
+}
+
+/** FTUD-288: the words for a check_violation: the named check's own line, else a plain "look over each field". */
+function checkViolationWords(message: string): string {
+  const name = checkName(message);
+  for (const [re, code, english] of CHECK_COPY) if (name && re.test(name)) return inLang(code, english);
+  return inLang("check", "One of the details isn't allowed. Look over each field and try again.");
+}
+
+/**
+ * FTUD-287: "Please sign in again" carries a Sign in button that comes back to this same page after sign-in (a
+ * half-made listing and the bag are saved on the account, so they are there again). Only a same-site path.
+ */
+export function signInAgainUrl(path: string | null | undefined): string {
+  const safe = safeInternalRedirect(path ?? null);
+  return safe ? `/login?redirect=${encodeURIComponent(safe)}` : "/login";
+}
+
+/** The toast action for the sign-in-again refusal, in either language; null for every other message. */
+function signInAgainAction(message: unknown) {
+  if (typeof message !== "string") return null;
+  const english = DECLUTTER_ERROR_COPY.not_authenticated;
+  const words = new Set([english, inLang("not_authenticated", english)]);
+  if (!words.has(message)) return null;
+  return {
+    // A button label, not a refusal: read by its key directly (the toast inventory sweeps inLang lines as sentences).
+    label: wordInLang("de.sign_in_button", "Sign in"),
+    onClick: () => {
+      if (typeof window === "undefined") return;
+      window.location.assign(signInAgainUrl(window.location.pathname + window.location.search));
+    },
+  };
+}
+registerErrorToastAction(signInAgainAction);
 
 /** Audit 1d D4-14: the device is offline (the browser says so). Any typed text stays where it was. */
 export const DECLUTTER_OFFLINE_COPY = "You're offline. Try again when you're back online.";
@@ -505,6 +560,6 @@ export function declutterErrorMessage(err: unknown): string {
   // Other check_violations are table constraints written for developers.
   // NOID-20: the Declutter chats' objectionable-words refusal speaks to the member too (20261030144615, 20261103203202).
   if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return message;
-  if (e.code === "23514") return inLang("check", "Check the details: the title needs 3 to 80 characters and each field must be filled in.");
+  if (e.code === "23514") return checkViolationWords(message);
   return inLang("generic", GENERIC);
 }

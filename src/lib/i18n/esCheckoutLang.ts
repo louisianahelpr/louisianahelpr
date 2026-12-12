@@ -31,4 +31,8 @@ export const esCheckoutLang: Record<keyof typeof enCheckoutLang, string> = {
   "dck.sk.loadingListings": "Cargando sus anuncios",
   "dck.gal.photosOf": "Fotos de {title}",
   "dck.gal.openPhoto": "Abrir la foto {n} de {total} en pantalla completa",
+  "dck.ec.title": "Pagar de forma segura",
+  "dck.ec.body": "Stripe procesa su tarjeta. Usted se queda en Louisiana Helpr.",
+  "dck.ec.loadFail": "No pudimos cargar el formulario de pago.",
+  "dck.ec.notCharged": "No se le cobró nada.",
 };

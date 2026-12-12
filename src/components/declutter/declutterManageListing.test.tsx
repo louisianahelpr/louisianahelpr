@@ -498,7 +498,7 @@ describe("Manage listing in Spanish (F260q)", () => {
     await ensureLangLoaded();
     try {
       sheet();
-      expect(await screen.findByText("Administrar publicación")).toBeTruthy();
+      expect(await screen.findByText("Administrar anuncio")).toBeTruthy();
       expect(screen.getByText("Vista previa")).toBeTruthy();
       openExtras();
       expect(await screen.findByText("Cómo llega a los compradores")).toBeTruthy();
@@ -510,9 +510,9 @@ describe("Manage listing in Spanish (F260q)", () => {
       expect(text).not.toMatch(/Manage listing|How it gets to buyers|Mark sold elsewhere|See your listing|It drops each evening|Change price or lowest/);
       cleanup();
       wrap(<SellerListingPanel item={item() as never} coverUrl={null} />);
-      expect(screen.getByText("Su publicación está a la venta")).toBeTruthy();
+      expect(screen.getByText("Su anuncio está a la venta")).toBeTruthy();
       expect(screen.getByText(/^Compártalo en sus grupos locales de Facebook\. El enlace muestra su foto, precio y pueblo\./)).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Administrar publicación" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Administrar anuncio" })).toBeTruthy();
     } finally {
       __resetLangForTests();
     }

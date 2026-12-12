@@ -16,7 +16,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.shareLabel": "Compartir perfil",
   "yp.copy": "Copiar",
   "yp.share": "Compartir",
-  "yp.shareListings": "Compartir sus publicaciones",
+  "yp.shareListings": "Compartir sus anuncios",
   "yp.forSale1": "1 artículo a la venta",
   "yp.forSaleN": "{n} artículos a la venta",
   "yp.everything": "Todo lo que vende está en",

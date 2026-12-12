@@ -25,10 +25,10 @@ describe("Declutter copy says Porch pickup, never Free porch pickup (owner 11-20
     expect(hits).toEqual([]);
   });
 
-  it("the item page's meta row draws ip.porchPickup, 'Porch pickup' / 'Recogida en el porche'", async () => {
+  it("the item page's meta row draws ip.porchPickup, 'Porch pickup' / 'Recoger en el porche'", async () => {
     const { enItemPage } = await import("@/lib/i18n/enItemPage");
     const { esItemPage } = await import("@/lib/i18n/esItemPage");
     expect(enItemPage["ip.porchPickup"]).toBe("Porch pickup");
-    expect(esItemPage["ip.porchPickup"]).toBe("Recogida en el porche");
+    expect(esItemPage["ip.porchPickup"]).toBe("Recoger en el porche");
   });
 });

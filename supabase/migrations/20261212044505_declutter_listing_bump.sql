@@ -94,6 +94,7 @@ CREATE OR REPLACE FUNCTION public.declutter_bump_attach(p_bump_id uuid, p_sessio
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
 DECLARE v_n integer;
 BEGIN
+  IF p_bump_id IS NULL OR p_session_id IS NULL THEN RETURN false; END IF;
   UPDATE public.declutter_bumps SET stripe_session_id = p_session_id
    WHERE id = p_bump_id AND status = 'pending' AND (stripe_session_id IS NULL OR stripe_session_id = p_session_id);
   GET DIAGNOSTICS v_n = ROW_COUNT;
@@ -134,3 +135,12 @@ END
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_bump_paid(uuid, text, integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.declutter_bump_paid(uuid, text, integer) TO service_role;
+
+-- Q807: an account whose email is unconfirmed cannot write the new table either.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;

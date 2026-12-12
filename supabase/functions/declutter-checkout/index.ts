@@ -1272,6 +1272,8 @@ async function bump(body: Record<string, unknown>, user: { id: string; email?: s
   const session = await withStoredWalletCustomer(admin, stripe, user, mode, bumpPayer, (payer, walletRetry) => stripe.checkout.sessions.create({
     ...(payer ? { customer: payer } : { customer_email: user.email }),
     mode: "payment",
+    // Card only, so Stripe's Link wallet stays off this page as on the other card-only Declutter pages.
+    wallet_options: { link: { display: "never" } },
     line_items: [{
       quantity: 1,
       price_data: {

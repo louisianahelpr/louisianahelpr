@@ -49,7 +49,7 @@ const SESSION_OPENERS: Record<string, number> = {
   "supabase/functions/create-payment/index.ts": 5,
   "supabase/functions/create-pro-checkout/index.ts": 1,
   "supabase/functions/declutter-card/index.ts": 1,
-  "supabase/functions/declutter-checkout/index.ts": 3,
+  "supabase/functions/declutter-checkout/index.ts": 4, // 4: + the seller's Bump page (VD-10, 20261212044505), payment_method_types ["card"]
   "supabase/functions/pay-onboarding-fee/index.ts": 1,
   "supabase/functions/shop-checkout/index.ts": 3, // 2: + the pay-the-rest Checkout of a 50% deposit order (Shops custom orders 2b); 3: + a digital download's page (buy_digital, 20261108185110), payment_method_types ["card"]
 };

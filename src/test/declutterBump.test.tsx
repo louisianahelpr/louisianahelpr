@@ -63,7 +63,7 @@ describe("Bump: browse and search order", () => {
     expect(ids(all, { ...NO_FILTERS, sort: "price_low" })).toEqual(["b", "a", "c", "d"]);
     expect(ids(all, { ...NO_FILTERS, sort: "price_high" })).toEqual(["b", "c", "a", "d"]);
     expect(ids(all, { ...NO_FILTERS, sort: "newest" })[0]).toBe("b");
-    expect(ids(all, { ...NO_FILTERS, sort: "newest" }).at(-1)).toBe("d");
+    expect(ids(all, { ...NO_FILTERS, sort: "newest" }).slice(-1)[0]).toBe("d");
   });
   it("Browse fills each listing's running bump in before it sorts (withBumps into nearestFirst)", async () => {
     const { withBumps } = await vi.importActual<typeof import("@/lib/declutter/bump")>("@/lib/declutter/bump");

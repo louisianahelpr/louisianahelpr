@@ -2417,6 +2417,48 @@ export type Database = {
           },
         ]
       }
+      declutter_bumps: {
+        Row: {
+          amount_cents: number
+          attempt_id: string
+          bumped_until: string | null
+          created_at: string
+          days: number
+          id: string
+          item_id: string | null
+          paid_at: string | null
+          seller_id: string
+          status: string
+          stripe_session_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          attempt_id: string
+          bumped_until?: string | null
+          created_at?: string
+          days: number
+          id?: string
+          item_id?: string | null
+          paid_at?: string | null
+          seller_id: string
+          status?: string
+          stripe_session_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          attempt_id?: string
+          bumped_until?: string | null
+          created_at?: string
+          days?: number
+          id?: string
+          item_id?: string | null
+          paid_at?: string | null
+          seller_id?: string
+          status?: string
+          stripe_session_id?: string | null
+        }
+        Relationships: []
+      }
       declutter_items: {
         Row: {
           accepts_trades: boolean
@@ -2425,6 +2467,7 @@ export type Database = {
           area_label: string
           area_lat: number
           area_lng: number
+          bumped_until: string | null
           category: string
           condition_stars: number
           created_at: string
@@ -2465,6 +2508,7 @@ export type Database = {
           area_label: string
           area_lat: number
           area_lng: number
+          bumped_until?: string | null
           category: string
           condition_stars: number
           created_at?: string
@@ -2505,6 +2549,7 @@ export type Database = {
           area_label?: string
           area_lat?: number
           area_lng?: number
+          bumped_until?: string | null
           category?: string
           condition_stars?: number
           created_at?: string
@@ -17835,6 +17880,26 @@ export type Database = {
       declutter_order_gift_net_cents: {
         Args: { p_order_id: string }
         Returns: number
+      }
+      declutter_bump_attach: {
+        Args: { p_bump_id: string; p_session_id: string }
+        Returns: boolean
+      }
+      declutter_bump_paid: {
+        Args: { p_amount_cents: number; p_bump_id: string; p_session_id: string }
+        Returns: Json
+      }
+      declutter_bump_price_cents: { Args: { p_days: number }; Returns: number }
+      declutter_bump_start: {
+        Args: { p_attempt_id: string; p_days: number; p_item_id: string }
+        Returns: {
+          amount_cents: number
+          bump_id: string
+          days: number
+          status: string
+          stripe_session_id: string
+          title: string
+        }[]
       }
       declutter_recent_sold: {
         Args: {

@@ -7,8 +7,9 @@
  */
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { fetchMyActiveStrikeReasons, fetchMyActiveStrikes, fetchMyCart, fetchMyOffers } from "@/lib/declutter/api";
-import { declutterReopensOn } from "@/lib/declutter/strikes";
+import { declutterReopensOn, DECLUTTER_STRIKES_HELP_HREF } from "@/lib/declutter/strikes";
 import { strikeReasonWords } from "@/lib/declutter/strikeReasons";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -77,7 +78,7 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
             {why ? t("dsl.strike.hide") : t("dsl.strike.why")}
           </Button>
         </p>
-        {why && <div id={whyId}><StrikeReasons userId={userId} /><p>{t("dsl.strike.each")}</p></div>}
+        {why && <div id={whyId}><StrikeReasons userId={userId} /><p>{t("dsl.strike.each")}</p><StrikeHelpLink /></div>}
       </div>
     );
   }
@@ -87,7 +88,17 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
       {n >= 3
         ? (reopens ? t("dsl.strike.opensOn", { date: strikeDay(reopens) }) : t("dsl.strike.pausedUnder3"))
         : t("dsl.strike.each")}
+      <StrikeHelpLink />
     </DeclutterNotice>
+  );
+}
+
+/** FTUD-326: the Help answer on strikes and "Not approved", from the strike card and the paused notice. */
+function StrikeHelpLink() {
+  return (
+    <p className="mt-1">
+      <Link to={DECLUTTER_STRIKES_HELP_HREF} className="font-semibold underline underline-offset-2" data-strike-help="">{t("dsl.strike.help")}</Link>
+    </p>
   );
 }
 

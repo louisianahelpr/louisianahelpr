@@ -17,6 +17,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 
@@ -36,7 +37,8 @@ const enDict = enDeclSell as Record<string, string>;
 const esDict = esDeclSell as Record<string, string>;
 
 const REPO = resolve(__dirname, "..", "..");
-const show = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
+// FTUD-326: the strike card links Help (a router Link), so it renders inside a router.
+const show = (ui: React.ReactNode) => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider></MemoryRouter>);
 
 /** The reasons the newest declutter_strikes_reason_check allows (any dollar tag; comments blanked). */
 function allowedReasons(): string[] {

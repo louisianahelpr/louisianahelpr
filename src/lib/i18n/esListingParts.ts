@@ -15,7 +15,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.haulOptToastOff": "No habrá oferta para llevarse este artículo.",
   "lp.loadFailed": "No pudimos cargar este ajuste.",
   "lp.afLabel": "Si no se vende, hacerlo gratis después de",
-  "lp.afNeverOption": "Nunca hacerlo gratis",
+  "lp.afNeverOption": "Nunca",
   "lp.afDays": "{n} días",
   "lp.afNever": "No se hará gratis por sí solo.",
   "lp.afExplainer": "Si no se ha vendido para el día {n}, pasa a ser gratis: la gente cercana lo pide, usted escoge quién se lo lleva, y lo recogen en su porche. ¿Ya pasó el día {n}? Pasa a ser gratis esta noche.",
@@ -536,7 +536,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.b.titleNone": "{step}. Publique sus artículos",
   "lp.rs.headUp": "Sus artículos ya están publicados",
   "lp.afNowTitle": "¿Hacer \"{title}\" gratis esta noche?",
-  "lp.afNowBody": "Lleva {age} días publicado, así que se vuelve gratis esta noche y cualquiera cerca lo puede reclamar. Su precio de {price} se pierde.",
+  "lp.afNowBody": "Lleva {age} días publicado, así que se vuelve gratis esta noche. Las personas cerca lo pueden pedir, y usted escoge a quién se lo da. Su precio de {price} se pierde.",
   "lp.afNowConfirm": "Hacerlo gratis esta noche",
   "lp.afNowKeep": "Mantener mi precio",
   // Fix queue 1203 Q4-33.

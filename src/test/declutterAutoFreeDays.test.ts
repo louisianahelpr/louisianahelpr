@@ -53,6 +53,6 @@ describe("make it free after __ days: one list of day counts (OWN-FREE)", () => 
   });
 
   it("the chips are Never first (the default for a new listing), then each day count", () => {
-    expect(AUTO_FREE_OPTIONS.map((o) => o.label)).toEqual(["Never make it free", ...app.map((d) => `${d} days`)]);
+    expect(AUTO_FREE_OPTIONS.map((o) => o.label)).toEqual(["Never", ...app.map((d) => `${d} days`)]);
   });
 });

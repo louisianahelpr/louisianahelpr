@@ -120,7 +120,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(autoFreeExplainer(14)).toContain("Si no se ha vendido para el día 14");
     expect(autoFreeSaved(null)).toBe("No se hará gratis por sí solo.");
     expect(screen.getByText(esListingParts["lp.afLabel"])).toBeTruthy();
-    expect(screen.getByRole("option", { name: "Nunca hacerlo gratis" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Nunca" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "14 días" })).toBeTruthy();
     expect(screen.getByText("Esto pasa aunque haya apagado las bajadas de precio: el día 14 es gratis.")).toBeTruthy();
     expect(screen.getAllByText("Si no se vende").length).toBeGreaterThan(0);

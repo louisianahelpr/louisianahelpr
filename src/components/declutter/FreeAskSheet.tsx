@@ -189,8 +189,8 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
               no ID check first. */}
           {t("fask.noteLead", { name: giverFirstName })}
           {slot ? <strong>{askTimeLabel(slot)}</strong> : t("fask.theTimeYouPick")}{t("fask.noteTail")}
-          {/* FTU-1301: what happens if the giver doesn't pick in time; the 30-day rule is the line under the button. */}
-          {" "}{t("fask.noteIfNot", { name: giverFirstName })}
+          {/* FTUD-311: one note line. The rest (the ask ends if the giver hasn't picked, up to 3 at a time) is in
+              How it works on the item page (free.step3, free.step5), not repeated here. */}
         </p>
         )}
         <SheetFooter className="mt-4">
@@ -204,7 +204,6 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
             </SheetPrimaryAction>
           )}
         </SheetFooter>
-        <p className="mt-2 text-center text-ds-13 text-muted-foreground">{t("fask.upTo3")}</p>
       </SheetContent>
     </Sheet>
   );

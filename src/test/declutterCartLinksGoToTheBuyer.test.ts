@@ -30,7 +30,7 @@ const CART_SENDERS: Record<string, string> = {
   declutter_hand_refund_failed: "v_buyer",
   declutter_handover_sweep: "r.buyer_id",
   declutter_mark_order_paid: "o.buyer_id",
-  declutter_pick_free_request: "v_req.requester_id",
+  // FTUD-309 (20261211235500): declutter_pick_free_request links ?tab=buying&order=<id> now, not ?view=cart.
   declutter_pickup_reminder_sweep: "r.buyer_id",
   declutter_record_hand_refund: "v_buyer",
   declutter_refund_after_handover: "o.buyer_id",

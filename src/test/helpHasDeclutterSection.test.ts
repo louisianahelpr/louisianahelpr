@@ -31,6 +31,7 @@ describe("Help has a Declutter section (AUD31-23)", () => {
       // FTU-1529 (Q3-10): giveaways and trades moved here from Getting started.
       "Can I give things away on Declutter?",
       "Can I trade on Declutter?",
+      'What is a Declutter strike, and what does "Not approved" mean?', // FTUD-326
     ]);
     for (const i of section?.items ?? []) expect(i.a.length, i.q).toBeGreaterThan(80);
   });

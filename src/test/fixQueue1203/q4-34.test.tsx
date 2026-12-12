@@ -79,6 +79,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
 
 import { DeclutterReviewForm } from "@/components/declutter/DeclutterReviewForm";
 import { StrikeCount } from "@/components/declutter/DeclutterTabHeads";
+import { MemoryRouter } from "react-router-dom";
 import { declutterReopensOn } from "@/lib/declutter/strikes";
 import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
@@ -94,7 +95,8 @@ const DAY = 24 * HOUR;
 
 function wrap(node: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{node}</QueryClientProvider>);
+  // FTUD-326: the strike card links Help (a router Link), so everything renders inside a router.
+  return render(<MemoryRouter><QueryClientProvider client={qc}>{node}</QueryClientProvider></MemoryRouter>);
 }
 const sheet = () => document.querySelector("[data-review-sheet]") as HTMLElement | null;
 

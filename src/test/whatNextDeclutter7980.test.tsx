@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/useSellFlowState.ts |       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } }); |       navigate("/declutter?tab=selling");
  * @mutate src/components/declutter/ListedWhatNext.tsx | pct: drop.pct }), state: "later" as const }] | pct: drop.pct }), state: "now" as const }]
  * F260q: board 80's sheet in the member's language (enDeclutter decl.lwn.*).
- * @mutate src/components/declutter/ListedWhatNext.tsx | title={live ? (free ? t("decl.lwn.titleFree") : t("decl.lwn.titleLive")) : t("decl.lwn.sent")} | title={live ? (free ? "Your free listing is live" : "Your listing is live") : "Sent for a review"}
+ * @mutate src/components/declutter/ListedWhatNext.tsx | title={live ? (free ? t("decl.lwn.titleFree") : t("decl.lwn.titleLive")) : t("decl.lwn.sent")} | title={live ? (free ? "Your free listing is live" : "Your listing is live") : "Being checked"}
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: t("decl.lwn.dropDetail", { less: formatPrice(it.current_price_cents - drop.lowestCents), pct: drop.pct }), | detail: `That's ${formatPrice(it.current_price_cents - drop.lowestCents)} less.`,
  * @mutate src/components/declutter/ListedWhatNext.tsx | const askOrGet = free ? t("decl.lwn.askFree") : t("decl.lwn.askPaid"); | const askOrGet = free ? t("decl.lwn.askFree") : "Buyers ask questions or buy";
  * @mutate src/components/declutter/ListedWhatNext.tsx | : { label: t("decl.lwn.preview"), onClick: | : { label: "Preview", onClick:
@@ -165,7 +165,7 @@ describe("board 80: after listing", () => {
     unmount();
     items.c = { id: "c", title: "Chair", status: "pending_review", current_price_cents: 1500, live_at: null };
     renderListed("c", "pending_review");
-    expect(await screen.findByRole("heading", { name: "Sent for a review" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Being checked" })).toBeTruthy();
     expect(code("src/components/declutter/useSellFlowState.ts")).toMatch(/state: \{ justListed: \{ itemId: id, status \} \}/);
   });
 });

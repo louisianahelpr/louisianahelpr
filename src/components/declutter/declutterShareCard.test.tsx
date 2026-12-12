@@ -81,7 +81,7 @@ describe("board 192: share after listing", () => {
   it("in review or paused: nothing to share", async () => {
     items.r = { ...LAMP, id: "r", status: "pending_review" };
     const { unmount } = renderListed("r", "pending_review");
-    expect(await screen.findByRole("heading", { name: "Sent for a review" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Being checked" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull();
     unmount();
     items.p = { ...LAMP, id: "p", status: "paused" };

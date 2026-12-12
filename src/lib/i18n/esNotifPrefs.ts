@@ -21,7 +21,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.l.system_alerts": "Alertas de cuenta y seguridad",
   "np.l.promotions": "Promociones",
   "np.l.declutter_listings": "Anuncios",
-  "np.l.declutter_offers": "Ofertas",
+  "np.l.declutter_offers": "Ofertas y pedidos gratis",
   "np.l.declutter_questions": "Preguntas",
   "np.l.declutter_sales": "Compras y ventas",
   "np.l.declutter_pickups": "Recogidas",

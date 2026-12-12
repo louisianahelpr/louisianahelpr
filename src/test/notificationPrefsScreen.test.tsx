@@ -184,7 +184,7 @@ describe("the Declutter group", () => {
     render(<NotificationPreferences />);
     await waitFor(() => expect(screen.getByTestId("declutter-notification-group")).toBeTruthy());
     expect(screen.getByLabelText("Wanted and saved searches push")).toBeTruthy(); // DEC-035 renamed the row
-    expect(screen.getByLabelText("Offers push")).toBeTruthy();
+    expect(screen.getByLabelText("Offers and free asks push")).toBeTruthy();
   });
 
   it("?show=declutter (Declutter settings' row) opens at the group; the plain link stays at the top", async () => {

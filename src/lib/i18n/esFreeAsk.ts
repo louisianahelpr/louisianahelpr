@@ -22,18 +22,15 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.timeAria": "Hora de recogida el {day}",
   "fask.noteLead": "{name} elige quién se lo lleva. Si es usted, ",
   "fask.theTimeYouPick": "la hora que elija",
-  "fask.noteTail": " ya queda fijada, y recibirá la dirección.",
+  "fask.noteTail": " ya queda fijada, y recibirá la dirección. Si falta, no podrá pedir artículos gratis por 30 días.",
   "fask.changeTo": "Cambiar a {time}",
   "fask.askAt": "Pedirlo · {time}",
   "fask.pickNew": "Elija una nueva hora",
   "fask.pickToAsk": "Elija una hora para pedirlo",
-  "fask.upTo3": "Puede pedir hasta 3 artículos gratis a la vez. Si le eligen y falta a la recogida, no podrá pedir artículos gratis por 30 días.",
   // Fix queue 1203 Q4-33 (DEC-394).
   "fask.askQuestion": "Hacerle una pregunta a {name}",
   "fask.askQuestionGiver": "Hacerle una pregunta a quien lo regala",
   // FTU-0714.
   "fask.saveIt": "Guardarlo",
   "fask.savedIt": "Guardado",
-  // FTU-1301.
-  "fask.noteIfNot": "Si {name} no ha elegido para entonces, su pedido termina.",
 };

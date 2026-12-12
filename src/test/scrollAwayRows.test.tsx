@@ -193,7 +193,8 @@ describe("3. wired into Jobs Browse and Declutter Browse", () => {
   it("Declutter: the tabs stay pinned (no chips to slide since owner 11-25), SectionScreen draws the spacer first in its scroll column", () => {
     const decl = code("src/components/declutter/DeclutterHomeView.tsx");
     // The tabs stay pinned like Jobs' (M14, owner 11-16 "keep tabs pinned"); the chip row that slid is gone (owner 11-25).
-    expect(decl).toContain('tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} />,');
+    // FTUD-188/190: the gear and the tab line ride on the pinned tabs row (still not inside ScrollAwayRows).
+    expect(decl).toContain('tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />,');
     expect(decl).not.toMatch(/<ScrollAwayRows[^>]*>\s*<SectionTabs/);
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).not.toContain("ScrollAwayRows");
     const screenSrc = code("src/components/sections/SectionScreen.tsx");

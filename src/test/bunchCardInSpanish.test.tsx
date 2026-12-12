@@ -56,7 +56,7 @@ describe("Sell a bunch's item card follows the member's language (F260q)", () =>
     setLang("es");
     await ensureLangLoaded();
     const { container } = show();
-    for (const w of ["Escribir mi anuncio", "Título", "Precio ($)", "Regalarlo", "Aceptar ofertas", "Los compradores pueden ofrecer un precio más bajo", "Abierto a cambios", "Deje que los compradores ofrezcan uno de sus anuncios a cambio, en vez de dinero.", "Estado", "Detalles", "¿Es lo mismo que otro artículo?", "No vender esto"]) {
+    for (const w of ["Escribir mi anuncio", "Título", "Precio ($)", "Regalarlo", "Aceptar ofertas", "Los compradores pueden ofrecer un precio más bajo", "Acepta intercambios", "Deje que los compradores ofrezcan uno de sus anuncios a cambio, en vez de dinero.", "Estado", "Detalles", "¿Es lo mismo que otro artículo?", "No vender esto"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(screen.getByRole("button", { name: "No vender Artículo 3" })).toBeTruthy();

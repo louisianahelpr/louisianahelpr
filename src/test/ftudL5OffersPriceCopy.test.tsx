@@ -106,7 +106,7 @@ describe("FTUD-255 / 277 / 338 seller tool wording", () => {
     expect(enListingParts["lp.m.linePaid"]).toMatch(/turn off price drops/);
     expect(esListingParts["lp.m.linePaid"]).toMatch(/apague las bajadas/);
     expect(enDeclTop5["dt5.sale.title"]).toBe("Sale on all your listings");
-    expect(esDeclTop5["dt5.sale.title"]).toBe("Oferta en todos sus anuncios");
+    expect(esDeclTop5["dt5.sale.title"]).toBe("Rebaja en todos sus anuncios");
   });
 });
 

@@ -137,7 +137,7 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.yo.tradeBy": "Elíjalo antes de {when}. Si no, el intercambio se termina. No recibe ninguna falta.",
   "dof.yo.freeBy": "Elíjalo antes de {when}. Si no, vuelve a publicarse. No recibe ninguna falta.",
   "dof.yo.payBy": "Pague antes de {when}. Si no, vuelve a la venta. No recibe ninguna falta.",
-  "dof.yo.checkoutBy": "Pague antes de {when}. Si no, recibe una falta y vuelve a la venta. 3 faltas pausan Declutter para usted. ¿No está listo? Toque Quitar en su carrito, sin falta.",
+  "dof.yo.checkoutBy": "Pague antes de {when}. Si no, recibe una falta y vuelve a la venta. 3 faltas pausan Declutter para usted. ¿No está listo? Toque Quitar en su carrito, sin penalización.",
   "dof.yo.choosePickup": "Elegir cómo recoger",
   "dof.yo.goCheckout": "Ir a pagar",
   "dof.yo.takenBack": "Oferta retirada. Escriba una nueva, o déjelo así.",

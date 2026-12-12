@@ -55,5 +55,5 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "osw.counterDetail": "Acéptelo, diga que no o mande otro precio en menos de 48 horas.",
   "osw.ifYouAccept": "Si usted acepta",
   "osw.answerIt": "Responder",
-  "osw.removeNoStrike": "¿No está listo? Quítelo de su carrito, sin falta.",
+  "osw.removeNoStrike": "¿No está listo? Quítelo de su carrito, sin penalización.",
 };

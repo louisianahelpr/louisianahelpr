@@ -17,6 +17,10 @@
  *     the same whole-token match as lifecycleErrors' one, on this table).
  */
 import { DECLUTTER_ERROR_COPY as DC, declutterErrorMessage } from "./errors";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** FTUD-152: a haul-away refusal in the reader's language (esDeclTableErrors.ts dha.<code>). */
+const say = (code: string, english: string) => wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english));
 
 /** Server codes only the haul-away RPCs raise. */
 export const HAUL_AWAY_ERROR_COPY: Record<string, string> = {
@@ -98,7 +102,7 @@ export function rpcErrorMessage(rpc: HaulAwayRpc, error: unknown): string | null
   if (!raw) return null;
   const table: Record<string, string> = HAUL_AWAY_RPC_ERROR_COPY[rpc];
   for (const code of Object.keys(table)) {
-    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
+    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return say(code, table[code]);
   }
   return null;
 }
@@ -108,7 +112,7 @@ export function haulAwayErrorMessage(err: unknown): string {
   const e = err as { message?: unknown; userMessage?: unknown } | null;
   if (typeof e?.userMessage === "string" && e.userMessage) return e.userMessage;
   const message = typeof e?.message === "string" ? e.message.trim() : "";
-  if (message && Object.prototype.hasOwnProperty.call(HAUL_AWAY_ERROR_COPY, message)) return HAUL_AWAY_ERROR_COPY[message];
-  if (message && Object.prototype.hasOwnProperty.call(HAUL_AWAY_CLIENT_ERROR_COPY, message)) return HAUL_AWAY_CLIENT_ERROR_COPY[message];
+  if (message && Object.prototype.hasOwnProperty.call(HAUL_AWAY_ERROR_COPY, message)) return say(message, HAUL_AWAY_ERROR_COPY[message]);
+  if (message && Object.prototype.hasOwnProperty.call(HAUL_AWAY_CLIENT_ERROR_COPY, message)) return say(message, HAUL_AWAY_CLIENT_ERROR_COPY[message]);
   return declutterErrorMessage(err);
 }

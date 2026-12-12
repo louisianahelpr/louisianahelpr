@@ -34,7 +34,7 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="border-input" /> | groups={CATEGORY_PICKER_GROUPS} />
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <div className="min-w-0 space-y-1" data-wanted-category-row=""> | <div className="grid grid-cols-2 gap-3" data-wanted-category-row="">
  * Audit 10-30, one registration per finding:
- * @mutate src/lib/declutter/wanted.ts |   if (!f.category) out.category = "Pick a category."; |   if (!f.category && what === null) out.category = "Pick a category.";
+ * @mutate src/lib/declutter/wanted.ts |   if (!f.category) out.category = wordInLang("dwt.category", "Pick a category."); |   if (!f.category && what === null) out.category = wordInLang("dwt.category", "Pick a category.");
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <FieldProblem id="wanted-what-problem" text={problems.what} /> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const fee = feeLine(form.maxPrice); |   const fee = null;
  * Q2578 (audit 1102a), then polish audit 11-27 #2 (owner): with nothing typed there is no fee line at all (the

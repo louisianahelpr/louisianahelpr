@@ -121,7 +121,7 @@ describe("FTUD-M3 checkout, bundles and offers", () => {
     for (const help of [enOffer["offer.help"], esOffer["offer.help"]]) expect(help.split(/\s+/).length).toBeLessThan(30);
     expect(enOffer["offer.help"].startsWith("The seller has 48 hours to answer. Nothing is charged until you pay.")).toBe(true);
     expect(enDeclOffers["dof.yo.checkoutBy"]).toContain("Not ready? Tap Remove in your cart, no strike.");
-    expect(esDeclOffers["dof.yo.checkoutBy"]).toContain("Toque Quitar en su carrito, sin falta");
+    expect(esDeclOffers["dof.yo.checkoutBy"]).toContain("Toque Quitar en su carrito, sin penalización");
   });
 
   it("FTUD-137: a buyer's Accept goes to the checkout of that item's seller", () => {

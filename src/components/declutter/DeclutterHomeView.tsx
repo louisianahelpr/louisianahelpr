@@ -206,7 +206,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
             the section's own pill, to the same path as the "+". */}
         {/* Q2639 (audit 1102c R14): the same iconed empty card as "No offers yet" and "Nothing sold yet". */}
         <DeclutterEmptyCard icon={Tags} title={t(returning ? "decl.sl.emptyNow" : "decl.sl.empty")} data-seller-empty=""
-          action={<><HideSectionCreateFab /><SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill></>}>
+          action={<><HideSectionCreateFab /><SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{t("decl.hv.sellOne")}</SectionActionPill></>}>
           {t("decl.sl.emptyBody")}
         </DeclutterEmptyCard>
         {!returning && <SellingHowSteps />}
@@ -234,7 +234,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   }
   return (
     <section className="space-y-3" aria-label={t("decl.sl.yours")}>
-      <BulkHeading title={searching ? t("decl.sl.yours") : t("decl.sl.yoursN", { n: liveListingCount(all) })} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>} />
+      <BulkHeading title={searching ? t("decl.sl.yours") : t("decl.sl.yoursN", { n: liveListingCount(all) })} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{t("decl.hv.sellOne")}</SectionActionPill>} />
       {/* Deep audit 11-22 #53: what the search found, right under the search box (the rest of the tab steps aside). */}
       {searching && <p role="status" className="text-ds-13 text-muted-foreground" data-selling-search-count="">
         {t(list.length === 1 ? "decl.sl.matchOne" : "decl.sl.matchMany", { n: list.length, q: search.trim() })}</p>}

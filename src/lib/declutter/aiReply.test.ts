@@ -3,7 +3,7 @@
  * can trust. A bad answer from the model must read as unavailable rather than filling the box, and the HTTP status has
  * to survive the call for the read-retry policy (Q1182) to tell a refusal from a failing server.
  *
- * @mutate src/lib/declutter/aiReply.ts |   return REPLY_ERROR_COPY[code] ?? REPLY_ERROR_COPY.ai_unavailable; |   return REPLY_ERROR_COPY[code] ?? code;
+ * @mutate src/lib/declutter/aiReply.ts |   const known = Object.prototype.hasOwnProperty.call(REPLY_ERROR_COPY, code) ? code : "ai_unavailable"; |   const known = code;
  * @mutate src/lib/declutter/aiReply.ts | { body, timeout: REPLY_TIMEOUT_MS } | { body }
  * @mutate src/lib/declutter/aiReply.ts |  !d.reply.trim() |  false
  * @mutate src/lib/declutter/aiReply.ts | needsSeller: d.needsSeller === true | needsSeller: !!d.needsSeller

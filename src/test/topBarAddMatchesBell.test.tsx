@@ -13,8 +13,8 @@
  * topBarAddMatchesBell.test.ts.
  *
  * @mutate src/components/sections/AppTopBar.tsx | shrink-0 gap-1">\n              {personal}\n | shrink-0 gap-1">\n              {section && <button type="button" data-testid="section-add" />}{personal}\n
- * @mutate src/components/sections/AppTopBar.tsx |       {add.cta ?? add.label} |       {add.label}
- * @mutate src/components/sections/AppTopBar.tsx |       variant="ghost"\n      size="sm"\n      aria-label={add.label} |       variant="primary"\n      size="sm"\n      aria-label={add.label}
+ * @mutate src/components/sections/AppTopBar.tsx |       {add.cta ?? label} |       {label}
+ * @mutate src/components/sections/AppTopBar.tsx |       variant="ghost"\n      size="sm"\n      aria-label={label} |       variant="primary"\n      size="sm"\n      aria-label={label}
  * @mutate src/components/sections/AppTopBar.tsx |       onClick={isPost ? gate.gate("post", go) : go} |       onClick={go}
  * @mutate src/components/sections/AppTopBar.tsx |       actions={actions} |
  */

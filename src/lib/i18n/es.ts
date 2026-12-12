@@ -57,6 +57,7 @@ import { esNextStep } from "./esNextStep";
 import { esJobLines } from "./esJobLines";
 import { esCardLines } from "./esCardLines";
 import { esDeclErrors } from "./esDeclErrors";
+import { esDeclTableErrors } from "./esDeclTableErrors";
 import { esSellerDeliveryErrors } from "./esSellerDeliveryErrors";
 import { esAiDraft } from "./esAiDraft";
 import { esListForSeller } from "./esListForSeller";
@@ -128,6 +129,7 @@ export const es: Record<MsgKey, string> = {
   ...esJobLines,
   ...esCardLines,
   ...esDeclErrors,
+  ...esDeclTableErrors,
   ...esSellerDeliveryErrors,
   ...esAiDraft,
   ...esListForSeller,
@@ -510,6 +512,11 @@ export const es: Record<MsgKey, string> = {
   "core.reloadPage": "Volver a cargar la página",
   "core.stillStuck": "¿Sigue sin funcionar? Cuéntenos qué pasó",
   "core.errStateBody": "Intente de nuevo. Si sigue pasando, el problema es nuestro.",
+  "core.errStateTitle": "No pudimos cargar esto.",
+  "core.errStateOffline": "Está sin conexión. Esto se vuelve a cargar en cuanto se conecte.",
+  "core.errStateOfflineNoRetry": "Está sin conexión. Conéctese para cargar esto.",
+  "core.photoTake": "Tomar una foto",
+  "core.photoTakeAnother": "Tomar otra",
 
   // Post a job (A3-3 part 2, 11-01). Money wording stays English (enPostJob.ts).
   "postJob.progress": "Progreso de publicar un trabajo",

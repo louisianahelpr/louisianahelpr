@@ -71,6 +71,7 @@ import { priceDraftFromLookup } from "./priceLookup.ts";
 import { CHECK_HOURLY_LIMIT, CHECK_MINUTE_LIMIT } from "./checkLimits.ts";
 import { claudeFetch, claudeJson, type ClaudeImage } from "../_shared/claudeMessages.ts";
 import { sanitizeShopItemDraft, SHOP_ITEM_SYSTEM_PROMPT, SHOP_ITEM_TOOL } from "./shopItemSanitize.ts";
+import { draftLanguageRule } from "./draftLanguage.ts";
 import { BANNED_RULE } from "./bannedRule.ts";
 import { imageMediaType, withCheckSweep, type CheckSweepDeps, type SweepClaim, type SweepOutcome } from "./checkSweep.ts";
 import { verifyCronSecret } from "../_shared/cron-auth.ts";
@@ -319,7 +320,8 @@ serve(withCheckSweep(async (req) => {
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
     if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
 
-    const systemPrompt = shopItem ? SHOP_ITEM_SYSTEM_PROMPT : ITEM_SYSTEM_PROMPT;
+    // FTUD-159: a Spanish seller's draft in Spanish (never the banned-item check, never a shop item).
+    const systemPrompt = shopItem ? SHOP_ITEM_SYSTEM_PROMPT : mode === "check" ? ITEM_SYSTEM_PROMPT : `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body?.lang)}`;
 
     const answer = await askModel(
       ANTHROPIC_API_KEY,
@@ -728,7 +730,7 @@ ${CATEGORY_RULE}
 ${BANNED_RULE}`;
   const answer = await askModel(
     ANTHROPIC_API_KEY,
-    systemPrompt,
+    `${systemPrompt}${draftLanguageRule(body.lang)}`,
     "List the items in this room that could be sold.",
     photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
     {
@@ -791,7 +793,7 @@ async function photosDraft(req: Request, anon: Client, body: Record<string, unkn
   if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
   const answer = await askModel(
     ANTHROPIC_API_KEY,
-    ITEM_SYSTEM_PROMPT,
+    `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body.lang)}`,
     "Draft the listing for this item.",
     photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
     ITEM_TOOL,
@@ -875,7 +877,7 @@ async function groupScan(req: Request, anon: Client, body: Record<string, unknow
   const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
   if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
   const systemPrompt = `${ITEM_SYSTEM_PROMPT}
-The photos below may show SEVERAL different items. They are numbered from 0 in the order given. Sort them into items: photos of the same object from different angles or distances belong to ONE item; different objects are different items. Put each photo in exactly one item (in "photos", by its number). Then write each item's listing as described above.`;
+The photos below may show SEVERAL different items. They are numbered from 0 in the order given. Sort them into items: photos of the same object from different angles or distances belong to ONE item; different objects are different items. Put each photo in exactly one item (in "photos", by its number). Then write each item's listing as described above.${draftLanguageRule(body.lang)}`;
   const answer = await askModel(
     ANTHROPIC_API_KEY,
     systemPrompt,

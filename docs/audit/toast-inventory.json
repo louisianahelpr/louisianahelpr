@@ -5299,11 +5299,65 @@
           },
           {
             "form": "dynamic",
-            "text": "HAUL_AWAY_ERROR_COPY[message]"
+            "text": "say(message, HAUL_AWAY_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "HAUL_AWAY_CLIENT_ERROR_COPY[message]"
+            "text": "say(message, HAUL_AWAY_CLIENT_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -5430,7 +5484,34 @@
           },
           {
             "form": "dynamic",
-            "text": "MEETUP_ERROR_COPY[message]"
+            "text": "say(message, MEETUP_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -6636,7 +6717,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 123,
+      "line": 122,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6663,7 +6744,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 127,
+      "line": 126,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6673,7 +6754,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 307,
+      "line": 306,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6683,7 +6764,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 503,
+      "line": 502,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6770,11 +6851,65 @@
           },
           {
             "form": "dynamic",
-            "text": "HAUL_AWAY_ERROR_COPY[message]"
+            "text": "say(message, HAUL_AWAY_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "HAUL_AWAY_CLIENT_ERROR_COPY[message]"
+            "text": "say(message, HAUL_AWAY_CLIENT_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -7397,7 +7532,34 @@
           },
           {
             "form": "dynamic",
-            "text": "MEETUP_ERROR_COPY[message]"
+            "text": "say(message, MEETUP_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -7449,7 +7611,34 @@
           },
           {
             "form": "dynamic",
-            "text": "MEETUP_ERROR_COPY[message]"
+            "text": "say(message, MEETUP_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
@@ -7668,7 +7857,28 @@
         "branches": [
           {
             "form": "dynamic",
-            "text": "REPLY_ERROR_COPY[code] ?? REPLY_ERROR_COPY.ai_unavailable"
+            "text": "wordInLang(`dar.${known}`, REPLY_ERROR_COPY[known])",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -8213,7 +8423,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterQuestions.tsx",
-      "line": 144,
+      "line": 145,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8223,7 +8433,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterQuestions.tsx",
-      "line": 262,
+      "line": 263,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -9143,7 +9353,34 @@
               },
               {
                 "form": "dynamic",
-                "text": "MEETUP_ERROR_COPY[message]"
+                "text": "say(message, MEETUP_ERROR_COPY[message])",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english))",
+                    "from": "src/lib/i18n/inLang.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w === key ? english : w",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "english"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "w"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "form": "dynamic",
@@ -9908,7 +10145,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryTalk.tsx",
-      "line": 49,
+      "line": 51,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11437,7 +11674,34 @@
           },
           {
             "form": "dynamic",
-            "text": "MEETUP_ERROR_COPY[message]"
+            "text": "say(message, MEETUP_ERROR_COPY[message])",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english))",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",

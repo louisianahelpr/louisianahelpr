@@ -216,7 +216,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
               {buyerPriceLabel(item.current_price_cents)}
               {item.current_price_cents < item.price_cents && (
                 <span className={`ml-1.5 text-ds-11 ${PRICE_BASE}`}>
-                  <span className="sr-only">{t("decl.card.wasPrice")}</span>
+                  <span className="sr-only">{t("decl.card.wasPrice", { price: buyerPriceLabel(item.price_cents) })}</span>
                   <s aria-hidden>{buyerPriceLabel(item.price_cents)}</s>
                 </span>
               )}

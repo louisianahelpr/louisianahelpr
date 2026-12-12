@@ -87,7 +87,7 @@ function FreshCard({ it, showPorch, firstRow, es }: { it: FreshItem; showPorch: 
               {buyerPriceLabel(it.current_price_cents)}
               {it.current_price_cents < it.price_cents && (
                 <span className="ml-1 text-ds-11 font-medium text-[color:var(--lp-body)]">
-                  <span className="sr-only">{es?.["landing.priceDropped"] ?? "Price dropped, was"} </span>
+                  <span className="sr-only">{es?.["landing.priceDropped"] ?? "Price dropped, was"} {buyerPriceLabel(it.price_cents)}</span>
                   <s aria-hidden>{buyerPriceLabel(it.price_cents)}</s>
                 </span>
               )}

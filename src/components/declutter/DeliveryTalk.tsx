@@ -14,9 +14,11 @@ import { fetchDeliveryTalk, sendDeliveryMessage, type TalkSide } from "@/lib/hel
 import { focusSheetItself } from "./focusSheetItself";
 import { Textarea } from "@/components/ui/textarea";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { orderWhen } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclDeliver";
 
-const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+// FTUD-152: the time in the reader's language (was the device's, so English weekdays for a Spanish reader).
+const when = (iso: string) => orderWhen(iso);
 const WHO: Record<TalkSide, "ddw.talk.helpr" | "ddw.talk.buyer" | "ddw.talk.seller"> = { helpr: "ddw.talk.helpr", buyer: "ddw.talk.buyer", seller: "ddw.talk.seller" };
 
 /** FTU-0981: the button says who is in this chat (all three people), so it never reads like the order's two-person chat. */

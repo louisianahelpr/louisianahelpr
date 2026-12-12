@@ -310,7 +310,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddv.cf.l.cant_finish": "Mi vehículo se descompuso, o no puedo terminarla yo",
   "ddv.cf.l.damaged": "Se dañó",
   "ddv.cf.l.other": "Otra cosa",
-  "ddv.cf.then.fix": "El comprador tiene 24 horas para arreglarlo y luego usted lo intenta una vez más. Sin falta.",
+  "ddv.cf.then.fix": "El comprador tiene 24 horas para arreglarlo y luego usted lo intenta una vez más. Sin penalización.",
   "ddv.cf.then.cant_finish": "Usted lo devuelve al vendedor dentro de 48 horas. No se le paga y es una falta de entrega.",
   "ddv.cf.then.admin": "Louisiana Helpr lo revisa y decide. El dinero queda retenido hasta entonces.",
   "ddv.cf.lastTry": "Este era su último intento, así que vuelve al vendedor y se le paga el viaje.",

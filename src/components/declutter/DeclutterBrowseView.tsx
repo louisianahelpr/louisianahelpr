@@ -123,7 +123,7 @@ const GUEST_FULL_LIST_WAIT_MS = 3000;
 export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; after?: ReactNode }) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const member = userId !== null;
   // FTU-0737: keep the server head's short description in the tab after load (publicPageMeta "/declutter"). This
   // component is SectionScreen's parent, so its effect runs after SectionScreen's "Declutter — Helpr" and wins.
@@ -580,7 +580,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
 
   const head = chrome(header);
   // FTU-0167: Browse says what Declutter is until this member has listed or bought (lazy chunk, off first paint).
-  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" /> : undefined;
+  // FTUD-158: "Declutter" is an English word, so a Spanish guest gets a plain line under it saying what it is.
+  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />
+    : lang === "es" ? <p className="text-ds-13 text-muted-foreground" data-guest-subtitle="declutter">{t("decl.guestSub")}</p> : undefined;
   return (
     <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />

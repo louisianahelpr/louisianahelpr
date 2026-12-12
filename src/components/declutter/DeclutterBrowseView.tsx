@@ -80,12 +80,8 @@ import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
 
-import { MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
+import { BROWSE_URL_WAIT_MS, GUEST_FULL_LIST_WAIT_MS, MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
 export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowseParts";
-
-const BROWSE_URL_WAIT_MS = 300;
-/** Q2705 (11-07): the longest a guest's full list waits for the preview's first photos (see DeclutterBrowse). */
-const GUEST_FULL_LIST_WAIT_MS = 3000;
 
 /**
  * userId null: a guest (BUY-16, owner 10-30 "Guests see Declutter Browse and item pages; sign up to buy or offer"). A

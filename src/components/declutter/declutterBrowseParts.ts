@@ -29,6 +29,11 @@ export const MAP_KEY = "helpr.declutterMapVisible";
 // NIGHT-BUYINGrealma-1: the phone's List or Map choice is kept too (it was plain state, so a reload went back to List).
 export const PHONE_VIEW_KEY = "helpr.declutterPhoneView";
 
+/** How long Browse waits after a keystroke before the search goes into the URL. */
+export const BROWSE_URL_WAIT_MS = 300;
+/** Q2705 (11-07): the longest a guest's full list waits for the preview's first photos (see DeclutterBrowse). */
+export const GUEST_FULL_LIST_WAIT_MS = 3000;
+
 /** The hearts' numbers and, from the same read, which cards are "In demand" (Declutter top 5 #3, owner 11-19). */
 export async function readSaves(ids: string[], mine: Set<string>) {
   const inDemand = new Set<string>();

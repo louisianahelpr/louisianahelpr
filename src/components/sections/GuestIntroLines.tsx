@@ -28,20 +28,12 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
     ? wordInLang("pub.guest.intro.leadJobsOnly", GUEST_INTRO_EN.leadJobsOnly)
     : wordInLang("pub.guest.intro.lead", GUEST_INTRO_EN.lead);
   // Owner 12-12: Declutter is the one line, no second ("Used things for sale. Buy now or make an offer." left).
-  if (at === "declutter") {
-    return desktop ? (
-      <p data-guest-intro="" className={`${inGapColumn ? "" : "mb-3 "}text-ds-15 font-semibold text-foreground`}>{lead}</p>
-    ) : (
-      <div data-guest-intro="" className={inGapColumn ? "pt-1 -mb-2" : "py-2"}>
-        <p className="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">{lead}</p>
-      </div>
-    );
-  }
+  const second = at === "jobs";
   if (desktop) {
     const line = wordInLang("pub.guest.intro.jobsDesk", GUEST_INTRO_EN.jobsDesk);
     return (
       <p data-guest-intro="" className={`${inGapColumn ? "" : "mb-3 "}text-ds-15 text-muted-foreground`}>
-        <span className="font-semibold text-foreground">{lead}</span> {hidePriceLine ? <span className="invisible">{line}</span> : line}
+        <span className="font-semibold text-foreground">{lead}</span>{second && <> {hidePriceLine ? <span className="invisible">{line}</span> : line}</>}
       </p>
     );
   }
@@ -49,7 +41,7 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
   return (
     <div data-guest-intro="" className={inGapColumn ? "pt-1 -mb-2" : "py-2"}>
       <p className="text-ds-13 font-semibold text-foreground [text-wrap:pretty]">{lead}</p>
-      <p className={`text-ds-13 text-muted-foreground [text-wrap:pretty]${hidePriceLine ? " invisible" : ""}`}>{line}</p>
+      {second && <p className={`text-ds-13 text-muted-foreground [text-wrap:pretty]${hidePriceLine ? " invisible" : ""}`}>{line}</p>}
     </div>
   );
 }

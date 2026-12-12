@@ -14,6 +14,13 @@
  * src/test/pglite/helprOpenDeliveriesSavedArea.pglite.mjs (3x replay; NEW_MIGRATION=skip RED, 2 [fix] checks).
  *
  * @mutate supabase/migrations/20261212191152_helpr_open_deliveries_nearest_saved_area.sql |   IF v_lat IS NULL THEN\n    SELECT round | IF false THEN\n    SELECT round
+ *
+ * DEC-033: unique views counted a guest who then signed in as two people, and counted the seller's own signed-out
+ * look. A member's view now carries the device id (itemViews.ts), and declutter_record_item_view drops that device's
+ * guest views of this item and of the member's own items. Backend proof:
+ * src/test/pglite/declutterItemViewsOnePerson.pglite.mjs (3x replay; NEW_MIGRATION=skip RED).
+ *
+ * @mutate supabase/migrations/20261212191645_declutter_item_views_one_person_per_device.sql | AND (i.id = p_item_id OR i.seller_id = v_uid); | AND false;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -70,5 +77,22 @@ describe("DEC-224: Deliveries you can take starts from the Helpr's saved area", 
     // Miles and order use the resolved origin, never the raw argument.
     expect(body).toContain("CASE WHEN v_lat IS NULL THEN NULL ELSE greatest(1, ceil(public.helpr_task_distance_m(v_lat, v_lng,");
     expect(body).toContain("ORDER BY CASE WHEN v_lat IS NULL THEN 0 ELSE public.helpr_task_distance_m(v_lat, v_lng,");
+  });
+});
+
+describe("DEC-033: one person, one view, and never the seller's own signed-out look", () => {
+  const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
+  const body = blankSqlComments(defs.get("declutter_record_item_view")?.stmt ?? "").replace(/\s+/g, " ");
+  it("a member's call drops this device's guest views of the item and of the member's own items", () => {
+    expect(body.length).toBeGreaterThan(400);
+    expect(body).toContain("IF p_device_id IS NOT NULL THEN DELETE FROM public.declutter_item_views v USING public.declutter_items i WHERE v.device_id = p_device_id AND v.viewer_id IS NULL AND i.id = v.item_id AND (i.id = p_item_id OR i.seller_id = v_uid); END IF;");
+    // It runs in the member branch, before the seller / admin / test returns, so the seller's own call cleans up too.
+    expect(body.indexOf("IF p_device_id IS NOT NULL THEN DELETE")).toBeGreaterThan(body.indexOf("IF v_uid IS NOT NULL THEN"));
+    expect(body.indexOf("IF p_device_id IS NOT NULL THEN DELETE")).toBeLessThan(body.indexOf("IF v_uid = v_seller"));
+  });
+  it("the item page sends the device id for a member too", () => {
+    const src = read("src/lib/declutter/itemViews.ts");
+    expect(src).toContain("const device = viewerDeviceId();");
+    expect(src).not.toContain("signedIn ? null : viewerDeviceId()");
   });
 });

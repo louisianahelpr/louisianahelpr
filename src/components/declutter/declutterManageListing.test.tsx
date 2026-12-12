@@ -209,8 +209,9 @@ describe("Manage a listing (board 158)", () => {
     sheet({ status: "paused" });
     await screen.findByText("Put back on sale");
     expect(screen.queryByText("Edit listing")).toBeNull();
-    // Audit 11-20 night #3: the sheet says why Edit and Preview are missing.
-    expect(screen.getByText("Put it back on sale first to edit or preview it.")).toBeTruthy();
+    // Audit 11-20 night #3: the sheet says why Edit is missing. FTUD-127: Preview stays for a paused listing.
+    expect(screen.getByText("Put it back on sale first to edit it. You can still preview it.")).toBeTruthy();
+    expect(document.querySelector('[data-manage-preview]')?.getAttribute("href")).toMatch(/\?preview=buyer$/);
   });
 
   it("before the migration reaches prod, only taking it down is offered", async () => {

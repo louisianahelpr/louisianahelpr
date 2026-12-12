@@ -272,7 +272,7 @@ export const enListingParts = {
   "lp.m.fb": "Post it in your local Facebook groups.",
   "lp.m.fbFree": "The link shows its photo and town, and that it's free.",
   "lp.m.fbPaid": "The link shows its photo, price and town.",
-  "lp.m.pausedEdit": "Put it back on sale first to edit or preview it.",
+  "lp.m.pausedEdit": "Put it back on sale first to edit it. You can still preview it.",
   "lp.m.relistNote": "Putting it back on sale brings back its photos and price.",
   "lp.m.relistNoteFree": "Putting it back on sale brings back its photos.",
   "lp.m.yours": "Your listing",

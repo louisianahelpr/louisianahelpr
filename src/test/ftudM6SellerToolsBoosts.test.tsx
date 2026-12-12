@@ -7,6 +7,8 @@
  * @mutate src/components/declutter/ShopSaleCard.tsx | data-shop-sale-locks="">{t("dt5.sale.locks")}</span> | data-shop-sale-locks=""></span>
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |        AND i.relist_count >= 3 |        AND true
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql | CASE WHEN p_floor < p_current THEN p_floor ELSE 0 END | p_floor
+ * @mutate supabase/migrations/20261212020000_ftud_m6_sale_real_percent.sql |            s.real_pct, |            s.percent_off::integer,
+ * @mutate src/components/declutter/DeclutterItemView.tsx | t(it.status === "paused" ? "decl.item.previewPaused" : "decl.item.previewTitle") | t("decl.item.previewTitle")
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,6 +25,8 @@ import { enDeclErrors } from "@/lib/i18n/enDeclErrors";
 import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 
 const ROOT = process.cwd();
 const code = (f: string) => blankComments(readFileSync(join(ROOT, f), "utf8"));
@@ -115,5 +119,24 @@ describe("FTUD-132: the sale sheet says what a sale locks", () => {
     expect(enDeclErrors["de.sale_running"]).toBe("End your sale to lower prices.");
     expect(esDeclErrors["de.sale_running"]).toBe("Termine su oferta para bajar precios.");
     expect(code("src/components/declutter/ShopSaleCard.tsx")).toContain('{t("dt5.sale.locks")}');
+  });
+});
+
+describe("FTUD-131: the sale line is this listing's own cut", () => {
+  it("the newest declutter_item_demand returns the per-listing percent, capped at the sale's", () => {
+    const b = body("declutter_item_demand");
+    expect(b.length).toBeGreaterThan(1000);
+    expect(b).toMatch(/LEAST\(ss\.percent_off, round\(\(x\.before_cents - x\.sale_cents\) \* 100\.0 \/ NULLIF\(x\.before_cents, 0\)\)\)::integer AS real_pct/);
+    expect(b).toMatch(/\bs\.real_pct,/);
+    expect(b).not.toMatch(/\bs\.percent_off::integer,/);
+  });
+});
+
+describe("FTUD-127: a paused listing can be previewed", () => {
+  it("the Preview row shows for paused, and the preview banner says it's paused (EN + ES)", () => {
+    expect(code("src/components/declutter/DeclutterManageListing.tsx")).toContain('{item.status === "live" || paused ? (');
+    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain('t(it.status === "paused" ? "decl.item.previewPaused" : "decl.item.previewTitle")');
+    expect(enDeclutter["decl.item.previewPaused"]).toMatch(/^Paused\./);
+    expect(esDeclutter["decl.item.previewPaused"]).toMatch(/^En pausa\./);
   });
 });

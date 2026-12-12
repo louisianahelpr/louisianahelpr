@@ -264,7 +264,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.fb": "Compártalo en sus grupos locales de Facebook.",
   "lp.m.fbFree": "El enlace muestra su foto y pueblo, y que es gratis.",
   "lp.m.fbPaid": "El enlace muestra su foto, precio y pueblo.",
-  "lp.m.pausedEdit": "Vuelva a ponerlo a la venta primero para editarlo o ver la vista previa.",
+  "lp.m.pausedEdit": "Vuelva a ponerlo a la venta primero para editarlo. Igual puede ver la vista previa.",
   "lp.m.relistNote": "Al volver a ponerlo a la venta regresa con sus fotos y precio.",
   "lp.m.relistNoteFree": "Al volver a ponerlo a la venta regresa con sus fotos.",
   "lp.m.yours": "Su publicación",

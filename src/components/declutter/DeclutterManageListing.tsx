@@ -199,7 +199,8 @@ export function ManageListingSheet({
             {/* Audit 11-10 F336: 13 rows in one list; now grouped under Price, How it gets to buyers and Listing, with
                 Delete last. A group whose rows all render nothing (a setting not deployed, shipping off) hides itself. */}
             <ul className={`${MANAGE_GROUP} [&:not(:has(li))]:hidden`}>
-              {item.status === "live" ? (
+              {/* FTUD-127: a paused listing can be previewed too (the seller can still open its page). */}
+              {item.status === "live" || paused ? (
               <li>
                 <Link to={`/declutter/item/${item.id}?preview=buyer`} className={`${LIST_ROW_FLUSH} ${LIST_ROW_TINT}`} data-manage-preview="" onClick={close}>
                   <RowText title={t("lp.m.preview")}>{t("lp.m.previewBody")}</RowText>

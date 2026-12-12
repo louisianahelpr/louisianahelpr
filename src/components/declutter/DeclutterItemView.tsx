@@ -319,7 +319,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           back, audit 1110 F333), not a card mid-page under the price where a seller missed it. */}
       {preview && (
         <div data-item-preview="" className="mb-3 flex min-h-11 items-center justify-between gap-3 border-b border-border pb-2">
-          <p className="min-w-0 text-ds-14 font-semibold text-foreground">{t("decl.item.previewTitle")}</p>
+          <p className="min-w-0 text-ds-14 font-semibold text-foreground">{t(it.status === "paused" ? "decl.item.previewPaused" : "decl.item.previewTitle")}</p>
           <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
             <Link to={`/declutter/item/${it.id}`} data-preview-back="">{t("decl.item.previewBack")}</Link>
           </Button>

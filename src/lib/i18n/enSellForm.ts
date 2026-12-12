@@ -19,7 +19,7 @@ export const enSellForm = {
   "sf.continueDraft": "Continue my draft",
   "sf.showItOff": "Photos",
   "sf.photosSubOne": "Add up to {max} photos. We'll fill in the title and details from them, and you can change anything.",
-  "sf.photosSub": "Add up to {max} photos. We'll fill in the title and details from them, and you can change anything.",
+  "sf.photosSub": "Add at least {n} photos, up to {max}. We'll fill in the title and details from them, and you can change anything.",
   "sf.addPhotoOne": "Add at least 1 photo.",
   "sf.addPhotos": "Add at least {n} photos.",
   "sf.chooseWay": "Choose a way buyers can get it in Settings.",

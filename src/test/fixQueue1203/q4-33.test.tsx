@@ -225,7 +225,7 @@ describe("Q4-33: listing an item", () => {
     expect(document.querySelector("[data-settings-change]")).toBeNull();
     // Price drops and Make it free read as what they start as.
     expect(document.querySelector('[data-settings-row="drops"]')?.textContent).toContain("Price drops start as");
-    expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("If it doesn't sell starts as");
+    expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("If it doesn't sell (for now)");
     const defaults = document.querySelector("[data-first-sale-defaults]")?.textContent ?? "";
     expect(defaults).toBe("Change your selling settings any time in Declutter settings.");
     expect(defaults).not.toMatch(/5%|lowers/);

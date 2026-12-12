@@ -14,7 +14,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.continueDraft": "Seguir con mi borrador",
   "sf.showItOff": "Fotos",
   "sf.photosSubOne": "Agregue hasta {max} fotos. Llenamos el título y los detalles a partir de ellas, y usted puede cambiar lo que quiera.",
-  "sf.photosSub": "Agregue hasta {max} fotos. Llenamos el título y los detalles a partir de ellas, y usted puede cambiar lo que quiera.",
+  "sf.photosSub": "Agregue al menos {n} fotos, hasta {max}. Llenamos el título y los detalles a partir de ellas, y usted puede cambiar lo que quiera.",
   "sf.addPhotoOne": "Agregue al menos 1 foto.",
   "sf.addPhotos": "Agregue al menos {n} fotos.",
   "sf.chooseWay": "Elija en Ajustes una forma en que los compradores puedan recibirlo.",

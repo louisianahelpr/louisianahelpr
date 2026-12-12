@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-12T03:55:45.141Z",
-  "guards": 5176,
-  "registered": 5163,
+  "generated": "2026-12-12T06:03:20.936Z",
+  "guards": 5177,
+  "registered": 5164,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",

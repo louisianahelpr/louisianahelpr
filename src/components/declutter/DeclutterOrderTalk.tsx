@@ -28,6 +28,7 @@ import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers
 import { FallbackImg } from "./FallbackImg";
 import { focusSheetItself } from "./focusSheetItself";
 import { useMarkTalkRead } from "./useMarkTalkRead";
+import { OrderTalkSafetyNote } from "./OrderTalkSafetyNote";
 import { Textarea } from "@/components/ui/textarea";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
@@ -103,10 +104,10 @@ function OrderTalkForMember({ orderId }: { orderId: string }) {
     next.delete("order_talk");
     setParams(next, { replace: true });
   };
-  return <OrderTalkSheet orderId={orderId} onClose={close} />;
+  return <OrderTalkSheet orderId={orderId} onClose={close} me={user.id} />;
 }
 
-function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => void }) {
+function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: () => void; me: string }) {
   const webDesktop = useIsWebDesktop();
   const qc = useQueryClient();
   const key = ["declutter", "order-talk", orderId] as const;
@@ -234,6 +235,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
         </div>
         {t && open && !talk.isError && (
           <form id={formId} className="shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-order-talk-composer="" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || photo) send.mutate(); }}>
+            {/* VD2 item 4 (owner 12-12): the Messages safety reminder, closable, right above the box. */}
+            <OrderTalkSafetyNote userId={me} />
             <label htmlFor={`order-talk-${orderId}`} className="sr-only">{tr("cp.ot.message")}</label>
             <Suspense fallback={null}><OrderTalkPhotoPicker file={photo} onChange={(f) => { setPhoto(f); setRefusal(null); }} disabled={send.isPending} /></Suspense>
             <div className="flex items-end gap-2">

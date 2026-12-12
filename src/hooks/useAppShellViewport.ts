@@ -83,6 +83,7 @@ const DOCUMENT_SCROLL_ROUTES = [
   "/sms-opt-in",   // How to opt in to text alerts (Twilio A2P review, 2026-10-23)
   "/fees",         // F255 (owner 2026-11-11): what it costs, words only
   "/safety",       // F255 (owner 2026-11-11): how members are kept safe
+  "/declutter/how-it-works", // VD2 item 5 (owner 12-12): the short How Declutter works page, as /fees
   "/gift-guides",  // Owner 2026-11-16: the Holiday gift guides
   "/holidays",     // Owner-approved 2026-11-20: the Louisiana Holiday Hub (and its three pages, prefix match)
   // 25 Days of Louisiana Giveaways (owner 2026-11-09): the public sponsor page and /25days, document scroll.
@@ -130,7 +131,7 @@ const DOCUMENT_SCROLL_ROUTES = [
 // Guards: src/test/publicHeaderPagesNativeLocked.test.ts, src/test/oneLookPhoneAndApp1129.test.tsx.
 // Q2869 (owner pop-up 2026-12-01 ~1:58 PM, yes): /fees, /safety and /sms-opt-in join them (and the 404, through
 // PublicLayout); the gift guides and Holiday Hub keep the native-only lock.
-const PHONE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support", "/fees", "/safety", "/sms-opt-in"];
+const PHONE_APP_SHELL_ROUTES = ["/legal", "/terms", "/privacy", "/rules", "/browse", "/help", "/support", "/fees", "/safety", "/sms-opt-in", "/declutter/how-it-works"];
 const NATIVE_APP_SHELL_ROUTES = ["/gift-guides", "/holidays"];
 const onRoute = (list: string[], pathname: string) => list.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 /** The wide desktop browser (the `web-desktop` gate: never native, min-width 900px), read synchronously. */

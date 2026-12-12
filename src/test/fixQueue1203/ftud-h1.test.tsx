@@ -80,7 +80,7 @@ const { SellShipAsk } = await import("@/components/declutter/SellShipAsk");
 const { applyBrowseFilters, NO_FILTERS, activeFilterCount, browseStateFromParams, browseStateInParams } = await import("@/lib/declutter/browseFilters");
 const { declutterFilterSections } = await import("@/components/declutter/DeclutterFilterPanel");
 
-const MIGRATION = "20261212030000_declutter_louisiana_checks_us_ship_only.sql";
+const MIGRATION = "20261212040000_declutter_louisiana_checks_us_ship_only.sql";
 const sql = () => blankSqlComments(readFileSync(join(process.cwd(), "supabase/migrations", MIGRATION), "utf8"));
 const src = (f: string) => blankComments(readFileSync(join(process.cwd(), f), "utf8"));
 const wrap = (ui: React.ReactNode) => render(

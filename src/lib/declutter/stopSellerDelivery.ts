@@ -6,7 +6,7 @@
  *
  * FTUD-28 (12-11): a listing whose ONLY way was "I'll deliver" was quietly turned into porch pickup at home. Before Save
  * the card now lists those listings (fetchDeliveryOnlyListings) and the seller picks what they become: porch pickup,
- * a safe meeting spot (declutter_stop_my_seller_delivery_to, 20261212030000), or taken down (the app's own withdraw,
+ * a safe meeting spot (declutter_stop_my_seller_delivery_to, 20261212040000), or taken down (the app's own withdraw,
  * before the stop, so the stop finds them gone).
  */
 import { supabase } from "@/integrations/supabase/client";
@@ -44,7 +44,7 @@ export async function fetchDeliveryOnlyListings(userId: string): Promise<Deliver
 /**
  * Stop "I'll deliver" with the seller's choice for `affected`. Take down: each one is withdrawn first (a failure stops
  * here, before anything else changes), then the stop runs for the rest. Porch or meetup: the server picks that way for
- * every delivery-only listing in one transaction. Before 20261212030000 reaches prod (PGRST202) porch falls back to the
+ * every delivery-only listing in one transaction. Before 20261212040000 reaches prod (PGRST202) porch falls back to the
  * old stop (the same porch rule); meetup is refused rather than quietly made porch.
  */
 export async function stopMySellerDeliveryAs(choice: DeliverOffChoice, affected: readonly DeliveryOnlyListing[]): Promise<number | null> {

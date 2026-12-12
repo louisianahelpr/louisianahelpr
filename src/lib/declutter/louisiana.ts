@@ -1,6 +1,6 @@
 /**
  * FTUD-12 / FTUD-4: is a place in Louisiana? The app's copy of public.declutter_in_louisiana
- * (20261212030000_declutter_louisiana_checks_us_ship_only.sql), which the server runs when a pickup place is saved, when a
+ * (20261212040000_declutter_louisiana_checks_us_ship_only.sql), which the server runs when a pickup place is saved, when a
  * listing goes up and when a drop-off is stored. Here it only lets the address box say so before Save; the server decides.
  *
  * Not in Louisiana when the address ends in a ZIP that is not a Louisiana ZIP (70000-71499, the Shops rule), ends in

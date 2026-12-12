@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261212030000_declutter_louisiana_checks_us_ship_only (FTUD-4, FTUD-12, FTUD-28 and the
+ * PGlite proof for 20261212040000_declutter_louisiana_checks_us_ship_only (FTUD-4, FTUD-12, FTUD-28 and the
  * declutter_us_ship_only_sellers switch). The functions it restates are loaded from their newest definitions before it,
  * then the migration is applied 3 times. Every check RUNS the SQL.
  *
@@ -14,7 +14,7 @@ const url = (f) => new URL(`../../../supabase/migrations/${f}`, import.meta.url)
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const skip = process.env.NEW_MIGRATION === "skip";
-const NEW = readFileSync(process.env.MIGRATION_PATH ?? url("20261212030000_declutter_louisiana_checks_us_ship_only.sql"), "utf8");
+const NEW = readFileSync(process.env.MIGRATION_PATH ?? url("20261212040000_declutter_louisiana_checks_us_ship_only.sql"), "utf8");
 function cutFn(file, name) {
   const s = readFileSync(url(file), "utf8");
   const at = s.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);

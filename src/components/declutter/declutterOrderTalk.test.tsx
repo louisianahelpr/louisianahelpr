@@ -305,7 +305,7 @@ describe("D2-1: the paid-order chat", () => {
   // AUD31-31 (audit 2026-10-31): an ended chat was still titled "Message the seller", with "This chat has ended."
   // tacked onto the rules box and no date, reason or next step.
   // @mutate src/components/declutter/DeclutterOrderTalk.tsx |           : tr(other === "buyer" ? "cp.ot.chatBuyer" : "cp.ot.chatSeller")} /> |           : tr(other === "buyer" ? "cp.ot.msgBuyer" : "cp.ot.msgSeller")} />
-  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | endedAt ? tr("cp.ot.endedAt", { when: when(endedAt) }) : tr("cp.ot.ended") | tr("cp.ot.ended")
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | {endedAt ? tr("cp.ot.endedAt", { when: when(endedAt) }) : | {false ? tr("cp.ot.endedAt", { when: when(endedAt) }) :
   it("an ended chat is titled as a record, and says when it ended, why, and where to go for a problem", async () => {
     state.open = false;
     state.openUntil = "2026-10-29T12:00:00Z";

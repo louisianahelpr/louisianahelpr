@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   if (problemOpen \|\| refundStillOpen(refund.data) \|\| refundHoldsTheItem(refund.data?.request?.status) \|\| refundedInFull(refund.data)) return null; |   if (problemOpen \|\| refundHoldsTheItem(refund.data?.request?.status) \|\| refundedInFull(refund.data)) return null;
  * @mutate src/components/declutter/DeclutterReviewForm.tsx | const REFUND_STILL_OPEN: ReadonlySet<string> = new Set(["open", "offered"]); | const REFUND_STILL_OPEN: ReadonlySet<string> = new Set(["open"]);
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     enabled: refundPanel, |     enabled: true,
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} /> | userId={userId} problemOpen={!!problem} />
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free= | userId={userId} problemOpen={!!problem} free=
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";

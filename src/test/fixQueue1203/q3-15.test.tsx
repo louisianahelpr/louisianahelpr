@@ -13,7 +13,7 @@
  * (declutter_order_talk_helper, 20261207163629). FTU-1305: the sell chooser, reply sheet, guest link, create sheet and
  * the server's Wanted notices (20261207163627) say "Wanted post" or plain words, never "a Wanted".
  *
- * @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.", | "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
+ * @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.", | "cp.ot.rule": "Only you two can read this. Meeting up? Pick a busy public place in daylight.",
  * @mutate src/lib/i18n/enChatParts.ts | "cp.ht.ruleSeller": "Only you and the seller can read this. If a problem is reported, our team reads it too. | "cp.ht.ruleSeller": "Only you and the seller can read this.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {!underAge && <WantedIntro />}\n |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       <p className="text-ds-14 text-muted-foreground" data-wanted-near-sub="">{tr("dsl.wh.nearSub")}</p>\n |

@@ -15,8 +15,8 @@
  * @mutate src/pages/home/homeDashboard/homePlace.ts |     enabled: !device && profileHasPlace, |     enabled: false,
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | onClick={() => navigate("/fees")} | onClick={() => {}}
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | onClick={() => navigate("/safety")} | onClick={() => navigate("/fees")}
- * @mutate src/lib/i18n/enDeclBuy.ts |  3 strikes pause buying and selling until one goes away. | 
- * @mutate src/lib/i18n/esDeclPanels.ts |  3 faltas pausan comprar y vender hasta que una se borre. | 
+ * @mutate src/lib/i18n/enDeclBuy.ts | the item goes back up for sale. 3 strikes pause buying and selling until one goes away. | the item goes back up for sale.
+ * @mutate src/lib/i18n/esDeclPanels.ts | el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre. | el artículo vuelve a la venta.
  * @mutate src/lib/i18n/enDeclOffers.ts |  3 strikes pause Declutter for you. Not ready? | Not ready? 
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: who ? t("home.wait.on", { name: who }) : t("home.wait.reply"), |       label: who ? `Waiting on ${who}` : "Waiting on a reply",
  */

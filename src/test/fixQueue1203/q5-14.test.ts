@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | soonestUsableGift(gifts, giftRefused, payCents)?.id | undefined
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               navigate(`/declutter?view=cart&paid=1 | 
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | data-ways-loading="" | 
- * @mutate supabase/functions/declutter-checkout/index.ts | (linesChanged || open.handover !== handover | (open.handover !== handover
+ * @mutate supabase/functions/declutter-checkout/index.ts | (linesChanged \|\| open.handover !== handover | (open.handover !== handover
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx | if (holding && gifts.length === 0) | if (false && gifts.length === 0)
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | i > 0 ? " max-lg:border-t | i > 99 ? " max-lg:border-t
  */

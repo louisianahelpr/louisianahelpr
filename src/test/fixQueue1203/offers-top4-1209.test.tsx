@@ -14,7 +14,7 @@
  * @mutate src/lib/declutter/afterCard.ts |   if (next?.action === "answer" && next.offerId && UUID.test(next.offerId)) return | if (false) return
  *
  * DEC-415: the poster's Wanted card printed bare item prices for replies and matches.
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "} | {" · "}{r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | {r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)} | {r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}{replyStatus(r)}
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |                     {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))} |                     {m.title} · {formatPrice(m.price_cents)}
  *
  * Q2116: behaviour on a database is src/test/pglite/quoteHireFailsRefunds.pglite.mjs (22 PASS applied 3x, measured 2026-12-09;

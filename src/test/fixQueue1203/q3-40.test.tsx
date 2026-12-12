@@ -8,7 +8,7 @@
  * @mutate src/components/auth/PendingSignupCard.tsx |       <OpenMailButton email={email} />\n |
  * @mutate src/pages/auth/SignupPending.tsx |               {pendingJob && ( |               {false && (
  * @mutate src/pages/auth/SignupPending.tsx |               <OpenMailButton email={prefillEmail} />\n |
- * @mutate src/pages/auth/SignupPending.tsx | {!keptHere && <Button | {<Button
+ * @mutate src/pages/auth/SignupPending.tsx | {!keptHere && !pendingItem && <Button | {!pendingItem && <Button
  * @mutate src/pages/auth/SignupPending.tsx | const sayConfirmedHere = () => toast.success( | const sayConfirmedHere = () => void (
  * @mutate src/pages/auth/completeProfile/CheckingProfileCard.tsx | {slow && ( | {false && (
  * @mutate src/pages/auth/signup/SignupStep1.tsx |  {...{ passwordrules: NEW_PASSWORD_RULES }} /> |  />

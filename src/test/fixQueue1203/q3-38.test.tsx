@@ -40,7 +40,7 @@
  * @mutate src/components/declutter/SellerSetupWays.tsx | w.way !== "seller_delivery" \|\| sellerDeliveryOpen | true
  * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null \|\| delivery.data.windows.length === 0 | false
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
- * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.", | declutter: "Used things for sale. Buy now or make an offer.",
+ * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.", | declutter: "Buy now or make an offer.",
  * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}

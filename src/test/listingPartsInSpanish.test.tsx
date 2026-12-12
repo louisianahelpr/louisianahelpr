@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/autoFree.ts |   return t("lp.afExplainer", { n: days }); |   return `If it hasn't sold by day ${days}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch.`;
  * @mutate src/components/declutter/DeclutterSellSteps.tsx | >{t("lp.dsHead")}</p> | >If it doesn't sell</p>
  * @mutate src/components/declutter/DeclutterSellSteps.tsx |         {t("lp.dsFoot", { floor: formatPrice(floorCents) })} |         The first drop comes after it has been up 12 hours.
- * @mutate src/components/declutter/KeepUpRow.tsx | >{t("lp.keepUpExplainer")}</span> | >{KEEP_UP_EXPLAINER}</span>
+ * @mutate src/components/declutter/KeepUpRow.tsx | text-muted-foreground">{keepUpSettingLine(on)} | text-muted-foreground">{KEEP_UP_EXPLAINER}
  * @mutate src/components/declutter/SellHandoverChoices.tsx | export const wayTitle = (w: SellerHandover): string => t(`lp.way.${w}`); | export const wayTitle = (w: SellerHandover): string => HANDOVER_CHOICE[w].title;
  * @mutate src/components/declutter/SellHandoverChoices.tsx | : t(`lp.way.${w}.words`)} | : c.words}
  * @mutate src/components/declutter/SellHandoverChoices.tsx | {free ? t("lp.waysHeadFree") : t("lp.waysHead")} | {free ? "How it's picked up" : "Tick every way that works for you"}

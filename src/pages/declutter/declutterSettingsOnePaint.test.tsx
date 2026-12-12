@@ -13,7 +13,7 @@
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |   const primary = settled(places) && settled(defaults); |   const primary = settled(places);
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) && settled(items) | settled(windows) && settled(spots) && settled(items)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) && settled(items) | settled(windows) && settled(spots) && settled(suggestions)
- * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(bundle, bundleOn) && settled(last, noPlaces) | && settled(bundle, bundleOn)
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(away) && settled(last, noPlaces) | && settled(away)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(delivery, delivers); | ;
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) | settled(spots) && settled(suggestions)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) | settled(windows) && settled(suggestions)

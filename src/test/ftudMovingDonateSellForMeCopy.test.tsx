@@ -14,11 +14,11 @@
  * @mutate src/components/declutter/SellItForMe.tsx | {t("gh.hireBallpark", HIRE_BALLPARK)} | {null}
  * @mutate src/lib/i18n/enSellForm.ts | "gh.friendMoney": "Nothing to pay up front. They keep the share you set.", | "gh.friendMoney": "They keep the share you set.",
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       <SellerPayoutPrompt />{/* F342 |       <SellerPayoutPrompt />{showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />}{/* F342
- * @mutate src/lib/i18n/enDeclSell.ts | The pay covers any dump or drop-off fee. You won't be charged more. Once it's booked, it comes off sale. | Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | The pay covers any dump or drop-off fee. You won't be charged more. Once it's booked, it comes off sale. | Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.
  * @mutate src/lib/declutter/donationReceiptsDocument.ts |   if (donor) { |   if (false) {
  * @mutate src/lib/declutter/donationReceiptsDocument.ts | `${t("dsl.don.record")} ${t("dsl.don.pdfFrom")}` | t("dsl.don.record")
  * @mutate src/lib/i18n/esDeclSell.ts | "dsl.don.receipt": "Recibe un comprobante en su pestaña Vendiendo", | "dsl.don.receipt": "Recibe un recibo en su pestaña Vendiendo",
- * @mutate src/lib/i18n/enDeclSell.ts | "dsl.haul.title": "Donate it or haul it away", | "dsl.haul.title": "Haul it away",
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | "dsl.haul.title": "Donate it or haul it away", | "dsl.haul.title": "Haul it away",
  * @mutate src/lib/i18n/enSellForm.ts | You pay for the Helpr's time, not a share of your sales. | It's a set price, not a share of your sales.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

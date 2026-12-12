@@ -787,7 +787,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getAllByRole("button", { name: "Say no" })).toHaveLength(2);
     expect(screen.getByText(/under your lowest price \(\$30\)/)).toBeInTheDocument();
     // The shared next-step line (owner 11-01): the seller's two to answer say "Next: answer their offer"; the buyer's waits.
-    // @mutate src/components/declutter/DeclutterOffersSection.tsx |             ? { who: "you", text: t("dof.answerOffer"), by: timeLeft(o.respond_by) } |             ? { who: "info", text: "Your turn to answer.", by: timeLeft(o.respond_by) }
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx |             ? { who: "you", text: t("dof.answerOffer"), by: deadlineWords(o.respond_by) } |             ? { who: "info", text: "Your turn to answer.", by: deadlineWords(o.respond_by) }
     expect(screen.getByText("Waiting on the seller to answer")).toBeInTheDocument();
     expect(screen.getAllByText("Next: answer their offer")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Take back my offer" })).toBeInTheDocument();
@@ -1122,11 +1122,11 @@ describe("Declutter slice 3 screens", () => {
   });
 
   it("lead 2026-10-28: a reserved line says \"Reserved for you, not paid yet\" with the time left; the bundle hint only when the seller has one", async () => {
-    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {allFree ? t("dbuy.reserved") : noStrike ? "" : t("dbuy.reservedUnpaid")} |         {allFree ? t("dbuy.reserved") : noStrike ? "" : t("dbuy.reserved")}
+    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {allFree ? t("dbuy.reserved") : noStrike \|\| mixed ? "" : t("dbuy.reservedUnpaid")} |         {allFree ? t("dbuy.reserved") : noStrike \|\| mixed ? "" : t("dbuy.reserved")}
     // Next-step line (owner 2026-11-01): the hold opens with the buyer's move and its deadline.
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx |       <NextStep value={cartNextStep(allFree, timeLeft)} /> |       <NextStep value={null} />
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx | allFree ? t("dbuy.next.free") : t("dbuy.next.pay"), by: timeLeft \|\| null | allFree ? t("dbuy.next.free") : t("dbuy.next.pay"), by: null
-    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {!allFree && rule.data ? |         {!allFree ?
+    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {!allFree && rule.data && lines.filter( |         {!allFree && lines.filter(
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx |             <Link to={memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })} data-cart-bundle-more="" |             <Link to="/declutter" data-cart-bundle-more=""
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20.5 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1260,7 +1260,7 @@ describe("Declutter slice 3 screens", () => {
   // DB-5 (owner 2026-10-30): a Buy now line (source "buy") is no strike; a checkout holding an accepted offer keeps it.
   // Audit 11-10 F351 (High): the Buy now hold is "Held for you until …. Not ready? Remove it anytime, no strike."
   // @mutate src/components/declutter/DeclutterReserveSheet.tsx |           : noStrike ? t("dbuy.heldUntil", { by }) |           : false ? t("dbuy.heldUntil", { by })
-  // @mutate src/components/declutter/DeclutterReserveSheet.tsx | : noStrike ? "" : t("dbuy.reservedUnpaid") | : t("dbuy.reservedUnpaid")
+  // @mutate src/components/declutter/DeclutterReserveSheet.tsx | : noStrike \|\| mixed ? "" : t("dbuy.reservedUnpaid") | : t("dbuy.reservedUnpaid")
   // @mutate src/lib/declutter/buyNowHold.ts |   return lines.length > 0 && lines.every((l) => l.price_cents === 0 \|\| l.source === "buy"); |   return lines.length > 0;
   // @mutate src/components/declutter/DeclutterTradeViews.tsx | allFree={allFree} lines={lines} timeLeft= | allFree={allFree} lines={[]} timeLeft=
   it("DB-5: a Buy now checkout says No strike; one with an accepted offer still warns of the strike", async () => {
@@ -1311,7 +1311,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByText("$8.05")).toBeInTheDocument();
     // Board 30: the breakdown ends in the Total = the real checkout total, the seller keeps the whole item price,
     // and no vendor is named (spec §1.7).
-    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {formatPrice(payCents)}\n |           {formatPrice(itemsCents)}\n
+    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {exact(payCents)} |           {exact(itemsCents)}
     const bill = document.querySelector("[data-checkout-breakdown]")!;
     expect(bill.textContent).toMatch(/Total\$8\.05/);
     // Q2352: an account that already paid the setup fee is never shown it.

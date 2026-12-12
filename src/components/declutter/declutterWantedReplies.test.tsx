@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     if (startAt) pick(startAt); |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     next.delete("answer"); |
  * @mutate src/lib/declutter/wanted.ts |   return near.find((w) => w.id === wantedId) ?? null; |   return near[0] ?? null;
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             <div className="w-full"><WantedPostSafety post={w} /></div>\n |
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <WantedPostSafety post={w} menu /> |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | onConfirm={() => block.mutate()} | onConfirm={() => {}}
  *
  * Audit W1 (the sheet slid sideways on WebKit): the listings are the shared RadioCardList inside a min-w-0 box.

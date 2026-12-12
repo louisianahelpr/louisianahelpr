@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |         {myAsk.pickup_at ? ( |         {false ? (
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {r.pickup_at ? t("free.giverPicksBy", { time: pickedTimeLabel(r.pickup_at) }) : t("free.giverPicks")} | {t("free.giverPicks")}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeRuleSteps(offered).map((step) => <li key={step}>{step}</li>)} | <li>{freeRuleSteps(offered).join(" ")}</li>
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-13 text-muted-foreground" data-free-ask-note=""> |       <p className="text-ds-11 text-muted-foreground" data-free-ask-note="">
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-14 text-foreground" data-free-ask-note=""> |       <p className="text-ds-11 text-foreground" data-free-ask-note="">
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |       ) : donatePath ? ( |       ) : false ? (
  * @mutate src/components/declutter/DeclutterDonate.tsx |           const next = id === HELPR_CHOICE ? null : id; |           const next = id;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | t("dsl.haul.jobOne", { n: pay }) | t("dsl.haul.postedOne")

@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterMap.tsx |             {emptyActions} |
  * @mutate src/components/declutter/DeclutterWatching.tsx | goneIds.forEach((id) => toggleWatch({ id, on: false })) | undefined
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {paused ? t("srch.ss.paused") : t("srch.ss.off")}
- * @mutate src/lib/declutter/searchMatch.ts |   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); |   return s.toLowerCase();
+ * @mutate src/lib/declutter/searchMatch.ts |   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); |   return s.toLowerCase();
  * @mutate src/lib/declutter/searchMatch.ts | (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) | false
  * @mutate supabase/migrations/20261211190500_q5_01_search_accents_and_test_saves.sql |               AND NOT public.is_test_member(w.user_id)), | ),
  */

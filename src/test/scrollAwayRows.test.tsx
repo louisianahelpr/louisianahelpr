@@ -22,7 +22,7 @@
  * @mutate src/components/sections/ScrollAway.tsx |       style={overlay ? { marginBottom: -scope!.height } : undefined} |       style={undefined}
  * @mutate src/components/sections/ScrollAway.tsx |       onFocusCapture={() => setHidden(false)} |
  * @mutate src/components/sections/ScrollAway.tsx |   if (desktop) return <>{children}</>; |
- * @mutate src/components/declutter/DeclutterHomeView.tsx |     tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} />, |     tabs: <ScrollAwayRows><SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} /></ScrollAwayRows>,
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />, | tabs: <ScrollAwayRows><SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} /></ScrollAwayRows>,
  * @mutate src/components/sections/ScrollAwayScope.tsx |   if (!scope?.rows) return null; |   if (!scope) return null;
  * @mutate src/components/sections/SectionScreen.tsx |           <ScrollAwaySpacer />\n |\n
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |         top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></>} |

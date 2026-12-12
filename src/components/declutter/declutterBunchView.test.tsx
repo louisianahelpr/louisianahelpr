@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/useBunchThumbs.ts |         const url = URL.createObjectURL(await bunchThumbnail(p.file)); |         const url = URL.createObjectURL(p.file);
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       ) : wantsBunch(params) ? ( |       ) : false ? (
  * DEC-331: the category is the one-item form's drill-down (its headings listed in the card), sized like its fields.
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden groups={CATEGORY_GROUPS} value={item.category} | labelHidden groups={[]} value={item.category}
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden suggestBelow={false} groups={CATEGORY_GROUPS} value={item.category} | labelHidden suggestBelow={false} groups={[]} value={item.category}
  * Tester 10-30: opening the category picker in half a row left an empty column under Price and pushed Condition down.
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | <div className="min-w-0 sm:col-span-2" data-bunch-category-row=""> | <div className="min-w-0" data-bunch-category-row="">
  */

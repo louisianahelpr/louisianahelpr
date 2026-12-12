@@ -12,13 +12,13 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p>{t("dsl.w.stays")}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold text-[hsl(var(--burnt-sienna))] outline-none | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold outline-none
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });\n      onClose(); |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p />
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty=""> | <DeclutterEmptyCard icon={Search} title="">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const near = useQuery( |   const near = { isError: false, isLoading: false, data: [] as WantedNear[], error: null, refetch: () => {} }; void useQuery(
  * Owner 2026-10-30: replies on your posts, and photos on the form, your post and the near-you cards (20261030064727).
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |       <WantedReplies replies={post.replies} /> |       {null}
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | {(post.replies ?? []).length > 0 ? t("dsl.wv.noOtherMatch") : | {false ? t("dsl.wv.noOtherMatch") :
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <WantedReplies replies={post.replies} quietWhenEmpty={post.status === "open"} /> | {null}
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | (post.replies ?? []).length > 0 ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches=""> | false ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches="">
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by |   if (r.status === "open") return false ? (r.respond_by
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {yourTurn && <Link | {false && <Link
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | {answerTarget && <Link | {false && <Link
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {userId && <WantedPostPhotos post={post} userId={userId} />} |       {null}
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         try { await addWantedPhoto(userId, id, f); } |         try { void f; }
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | photos={editing ? null : <ProblemPhotoPicker files={files} onChange={setFiles} disabled={post.isPending} fieldLabel />} where= | photos={null} where=
@@ -27,9 +27,9 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (source === "device") return t("dsl.wv.whereDevice"); |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       toast(openReplies > 0 | toast(false
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard> | <p data-wanted-near-empty="" />
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="" | <DeclutterEmptyCard icon={MapPin} title="" data-wanted-near-empty=""
  * Q2568 (audit 1102a): both Wanted empties wear Selling's empty card, not a bare grey line.
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p>{t("dsl.wh.mineNone")} {t("dsl.wh.mineNoneBody")}</p>
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">\n            {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}\n          </DeclutterEmptyCard> | <p>{t("dsl.wh.mineNone")} {t("dsl.wh.mineNoneBody")}</p>
  * Tester 10-30: beside "Up to" at 375 the category picker sat in a half-width column, and opening it left an empty one.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="border-input" /> | groups={CATEGORY_PICKER_GROUPS} />
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <div className="min-w-0 space-y-1" data-wanted-category-row=""> | <div className="grid grid-cols-2 gap-3" data-wanted-category-row="">
@@ -347,9 +347,9 @@ describe("the Wanted hub", () => {
   // Next-step line (owner 2026-11-01: "people aren't told what to do next"): each of your posts says your move (a
   // reply waiting on you, an accepted answer, a post that ran out) or who it waits on and how long it stays up.
   // @mutate src/components/declutter/DeclutterWantedViews.tsx | {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />} | {null}
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (yours > 0) return { who: "you", |   if (yours < 0) return { who: "you",
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") }; |
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now); |   return timeLeft(expiresAt, now);
+  // @mutate src/components/declutter/wantedCardWords.ts | if (yours > 0) return { who: "you", | if (yours < 0) return { who: "you",
+  // @mutate src/components/declutter/wantedCardWords.ts | if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") }; |
+  // @mutate src/components/declutter/wantedCardWords.ts | return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now); | return timeLeft(expiresAt, now);
   it("Next-step line: your move on each post, or who it waits on and the days left", async () => {
     const line = async (rows: WantedPost[]) => {
       cleanup();

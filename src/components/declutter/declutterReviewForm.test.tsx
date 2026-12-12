@@ -7,11 +7,11 @@
  *
  * Q4-34 (DEC-505 / DEC-503): the rule now reads in the sheet's "can't change" line, from the dcr.* words.
  * @mutate src/lib/i18n/enDeclReview.ts | when they review you too, or 14 days after the handover.", | when they review you too, or 7 days after the handover.",
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })} | {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who: "them" })}
+ * @mutate src/components/declutter/DeclutterReviewForm.tsx | side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })} | side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who: "them" })}
  * @mutate src/lib/starColor.ts | export const STAR_ON = "hsl(var(--primary))"; | export const STAR_ON = "hsl(var(--accent))";
  * @mutate src/components/declutter/DeclutterReviewForm.tsx | leaveReview(orderId, args.stars, args.comment, args.tags) | leaveReview(orderId, 5, args.comment, args.tags)
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |       if ((err as { message?: unknown })?.message === "already_reviewed") { |       if (false) {
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | {REVIEW_TAGS[side].map(([tag, label]) => { | {REVIEW_TAGS.buyer.map(([tag, label]) => {
+ * @mutate src/components/declutter/DeclutterReviewForm.tsx | {reviewTagChoices(side, { free, handover: way }).map(([tag, label]) => { | {reviewTagChoices("buyer", { free, handover: way }).map(([tag, label]) => {
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     send.mutate({ stars, comment: comment.trim() \|\| null, tags }); |     send.mutate({ stars, comment: comment.trim() \|\| null, tags: [] });
  * Deep audit 2026-10-28 SH-4 (#16): a review sent (or refused as already_reviewed) is remembered for the order, so
  * after a reload or a second visit "Leave a review" does not come back to fail with 409.

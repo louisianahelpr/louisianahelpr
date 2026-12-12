@@ -38,7 +38,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={<><SectionSettingsButton settings={DECLUTTER_SETTINGS} />{browse?.end}</>}
  * @mutate src/components/declutter/declutterSellingParts.tsx | path: "/declutter/settings" } as const; | path: "/declutter" } as const;
  * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />} |
- * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "sold_elsewhere");
+ * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)).concat( | .filter((i) => i.status === "sold_elsewhere").concat(
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "sold") return tr("decl.st.claimedWaiting"); |   void 0;
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "reserved") return tr("decl.st.claimed"); |   void 0;
  * @mutate src/components/declutter/DeclutterItemView.tsx | title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })} | title={t("decl.yourListing", { status: t(`decl.st.${it.status}` as MsgKey) })}
@@ -698,7 +698,7 @@ describe("Selling tab: Taken down, with Relist", () => {
   // NIGHT-SELL-Sellinglist-2 (night audit 2026-10-30): "Listed · 7" opened 9 rows. The chip counted only on-sale statuses while
   // Your listings shows every row but the history ones (sold, completed and rejected too). The chip now counts the
   // rows it opens, from the one shared set.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => isListingsRow(i)).length | .filter((i) => ["draft", "pending_review", "live", "paused", "reserved"].includes(i.status)).length
+  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => isListingsRow(i) && !isHauledAway(i, hauledIds)).length | .filter((i) => ["draft", "pending_review", "live", "paused", "reserved"].includes(i.status) && !isHauledAway(i, hauledIds)).length
   // Audit 11-10 F406: the chip says "Listings" (the list it opens), not "Listed" (read as still for sale).
   // @mutate src/lib/i18n/enDeclutter.ts | "decl.mv.listings": "Listings", | "decl.mv.listings": "Listed",
   // Deep audit 11-22 #49: sold and completed items are their sale cards, so they are neither rows nor counted here.
@@ -797,7 +797,7 @@ describe("Selling tab: Taken down, with Relist", () => {
 
   // A2-5 (audit 2 SE2-1): "Mark sold elsewhere" keeps the listing as 'sold_elsewhere'. It belongs in the seller's
   // history, reads "Sold elsewhere.", has no Relist (it was sold), and is off the live listings.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "withdrawn");
+  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)).concat( | .filter((i) => i.status === "withdrawn").concat(
   // @mutate src/components/declutter/DeclutterTakenDown.tsx | {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} quiet />} | {true && <ReopenListingButton itemId={item.id} quiet />}
   // @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]) | new Set(["withdrawn", "removed", "rejected"])
   it("a listing sold elsewhere is in Selling history, reads Sold elsewhere, has no Relist, and is off Your listings (A2-5)", async () => {

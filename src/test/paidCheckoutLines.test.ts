@@ -6,7 +6,7 @@
  *
  * @mutate supabase/functions/_shared/paidCheckoutLines.ts |   return lines.filter((l) => !hasPaid \|\| l.price_cents > 0 \|\| l.source === "swap"); |   return [...lines];
  * @mutate supabase/functions/_shared/paidCheckoutLines.ts |   const hasPaid = lines.some((l) => l.price_cents > 0 && live(l)); |   const hasPaid = lines.some((l) => l.price_cents > 0);
- * @mutate supabase/functions/_shared/paidCheckoutLines.ts |     || nowMs <= Date.parse(l.created_at) | || true || nowMs <= Date.parse(l.created_at)
+ * @mutate supabase/functions/_shared/paidCheckoutLines.ts |     \|\| nowMs <= Date.parse(l.created_at) | \|\| true \|\| nowMs <= Date.parse(l.created_at)
  * @mutate supabase/functions/ship-rates/index.ts |     const lines = paidCheckoutLines(cartLines ?? []); |     const lines = cartLines ?? [];
  * @mutate supabase/functions/declutter-checkout/index.ts |   const ids = paidCheckoutLines(( |   const ids = ((
  */

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx | (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />) | <DeclutterReportListing itemId={itemId} />
  * @mutate src/components/declutter/DeclutterItemView.tsx | {isAdmin && !ownListing && it.status === "live" && | {false && !ownListing && it.status === "live" &&
  * @mutate src/components/declutter/DeclutterItemRows.tsx | lg:w-[calc((100%-3rem)/5)] | lg:w-[18%]
- * @mutate src/components/declutter/DeclutterItemRows.tsx | "More from this category" | "Similar items"
+ * @mutate src/components/declutter/DeclutterItemRows.tsx | wordInLang("ip.rows.similar", "More from this category") | wordInLang("ip.rows.similar", "Similar items")
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

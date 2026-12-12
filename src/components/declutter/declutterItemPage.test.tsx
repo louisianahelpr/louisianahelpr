@@ -40,7 +40,7 @@
  * @mutate src/components/declutter/DeclutterItemRows.tsx |       {moreRows.length > 0 && <Row |       {<Row
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && (\n        <div id="declutter-more-from-seller" |       {(\n        <div id="declutter-more-from-seller"
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {drop && ( | {false && (
- * @mutate src/components/declutter/DeclutterItemView.tsx | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} /> | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct}
  * @mutate src/components/declutter/DeclutterItemView.tsx | const drop = planned && !(sellerState && sellerStateStopsDrops(sellerState, it.current_price_cents)) ? planned : null; | const drop = planned;
  * @mutate src/components/declutter/DeclutterItemView.tsx |   const planned = dropState.data ? nextPriceDrop({ ...it, ...dropState.data }) : null; |   const planned = { at: new Date(), lowestCents: it.current_price_cents - 200, pct: 5 };
  * @mutate src/components/declutter/DeclutterBundleRow.tsx | (r) => r.status === "live" && r.seller_id !== viewerId | (r) => r.seller_id !== viewerId
@@ -669,8 +669,8 @@ describe("the photo-first Declutter item page", () => {
   // Q2579 (audit 1102a): on the seller's own TAKEN-DOWN listing an unanswered question asked for an answer ("waiting for
   // your answer" + a primary Answer) though no buyer can see the listing. It says "relist it to answer", no button;
   // the same question on the live listing still asks.
-  // @mutate src/components/declutter/DeclutterItemView.tsx | listingDown={it.status === "withdrawn"} /> | />
-  // @mutate src/components/declutter/DeclutterQuestions.tsx | onAnswer={isSeller && !listingDown ? () => setAnswering(q) : null} | onAnswer={isSeller ? () => setAnswering(q) : null}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | listingDown={it.status === "withdrawn"} closed= | closed=
+  // @mutate src/components/declutter/DeclutterQuestions.tsx | onAnswer={isSeller && !listingDown && !closed ? () => setAnswering(q) : null} | onAnswer={isSeller && !closed ? () => setAnswering(q) : null}
   it("Q2579: the seller's own taken-down listing never asks them to answer a question", async () => {
     const asked = { id: "q9", item_id: ITEM.id, question: "Is it still here?", answer: null, created_at: new Date().toISOString(), answered_at: null };
     state.questions = [asked];

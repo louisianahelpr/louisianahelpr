@@ -9,7 +9,7 @@
  *
  * @mutate src/components/declutter/AwayMode.tsx |   const backOn = days === "pick" ? pickedOk : dateInDays(days); |   const backOn = days === "pick" ? dateInDays(7) : dateInDays(days);
  * @mutate src/components/declutter/AwayMode.tsx |   return ymd >= dateInDays(1, from) && ymd <= dateInDays(AWAY_MAX_DAYS, from) ? ymd : null; |   return ymd;
- * @mutate src/lib/i18n/enMoneyPages.ts | "mny.w.owed": "{amount} owed from a refund or label. It comes out of your next payout.", | "mny.w.owed": "{amount} owed from your last instant payout's fee — it comes out of your next payment",
+ * @mutate src/lib/i18n/enMoneyPages.ts | "mny.w.owed": "Your balance is short {amount}. It comes out of your next payment.", | "mny.w.owed": "{amount} owed from your last instant payout's fee — it comes out of your next payment",
  * @mutate src/lib/i18n/enListingParts.ts | "lp.m.editBody": "Photos, title, | "lp.m.editBody": "Title,
  * @mutate src/components/declutter/ItemViewsCount.tsx |     saves && saves > 0 ? t(saves === 1 ? "dsl.row.save" : "dsl.row.saves", { n: saves }) : null, |     null,
  * @mutate src/hooks/useStartPayoutSetup.ts | requireBiometric(wordInLang("mny.ps.bioFirstBank", "Confirm it's you to add your bank")) | requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"))

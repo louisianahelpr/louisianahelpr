@@ -9,7 +9,7 @@
  * @mutate src/lib/declutter/offerAcceptedOutcome.ts |   if (mine.some((l) => l.status === "paid")) return "paid"; |   if (mine.some((l) => l.status === "paid")) return null;
  * @mutate src/lib/declutter/offerAcceptedOutcome.ts |   if (mine.length > 0 && mine.every((l) => l.status === "removed")) return "letGo"; |   if (false) return "letGo";
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | {bundlePct ? t("dof.keepBundle", { n: bundlePct }) : t("dof.keepB")} | {t("dof.keepB")}
- * @mutate src/lib/i18n/enDeclOffers.ts | It's safer to close it once you've paid. | Closing your Wanted post stops new matches and replies.
+ * @mutate src/lib/i18n/enOfferCards.ts | It's safer to close it once you've paid. | Closing your Wanted post stops new matches and replies.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

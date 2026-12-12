@@ -325,9 +325,12 @@ describe("photo-first selling, one screen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
-    // Owner 2026-10-30 (via the lead): drops are ON by default, with the lowest price at half the asking price.
-    // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: true, drops: false, dropPct: 5,
-    // FTU-1778: no saved row here, so the drops read as a starting choice, spelled out.
+    // FTUD-85 (owner fix list 12-11): a first listing starts with drops OFF (was ON from 2026-10-30); the seller turns
+    // them on with a plain yes/no.
+    // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: false, dropPct: 5, | { keepUp: true, drops: true, dropPct: 5,
+    await waitFor(() => expect(settingsValue("drops")).toBe("Off"));
+    // The seller says yes: then the lowest price starts at half the asking price, and the step is what's stored.
+    fireEvent.click(screen.getByRole("switch", { name: "Lower the price each night if it doesn't sell" }));
     await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $20"));
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));

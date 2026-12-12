@@ -20,7 +20,7 @@
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | const picked = (choice: "one" \| "bunch" \| "free") => () => track("declutter_sell_chooser_pick", { choice }); | const picked = (choice: "one" \| "bunch" \| "free") => () => void choice;
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN |     IF false THEN
  * @mutate supabase/migrations/20261204073355_declutter_free_no_times_tells_giver.sql |               WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN |               WHERE false) THEN
- * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!date && <p | {false && <p
+ * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {date && !moveDateProblem(date, today) && ( | {!date && <p>{t("lp.mv.noDate")}</p>}{date && !moveDateProblem(date, today) && (
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at; |      ORDER BY r.created_at;

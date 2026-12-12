@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellLastSetup.tsx |     ...(s.dropPct !== null && !f.drops ? { drops: true, dropPct: s.dropPct } : {}), |
  * @mutate src/components/declutter/SellLastSetup.tsx |     if (s.ways.length > 0) setWays((w) => (w.length === 1 && w[0] === "porch" ? s.ways : w)); |
  * Remembered choices and the ON defaults (owner 2026-10-30; describe block at the bottom).
- * @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: false, drops: true, dropPct: 5,
+ * @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: false, dropPct: 5, | { keepUp: false, drops: false, dropPct: 5,
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |       setWays(() => row.handovers); |       void 0;
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |       setWays(() => row.handovers);\n    } else { |       setWays(() => row.handovers);\n      setForm((f) => ({ ...f, drops: true }));\n    } else {
  * A $1 listing: drops don't apply, no error, nothing remembered as off (lead 2026-10-30).

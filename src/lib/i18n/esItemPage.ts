@@ -62,6 +62,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.soldBy": "Lo vende",
   "ip.report": "Reportar este anuncio",
   "ip.movingSale": "Es parte de una venta de mudanza.",
+  "ip.movingSaleEnds": "Venta de mudanza · termina el {date}",
   "ip.movingSaleSee": "Ver toda la venta",
   "ip.ai.writing": "Escribiendo una respuesta sugerida con su anuncio…",
   "ip.ai.title": "Respuesta sugerida",

@@ -245,7 +245,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo vendo?",
-        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
         q: "¿Qué no puedo vender?",

@@ -495,7 +495,7 @@ function DeliverViewBody() {
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
   // FTU-1296: the two reasons the server refuses a new delivery, said once above the list (Accept goes off on the cards).
   // Shares the "my route" suggestions read with RouteSuggestions; a failed read only hides the release notice.
-  const capRead = useQuery({ queryKey: ["helpr-tasks", "suggest", null], queryFn: () => fetchRouteSuggestions(null), enabled: !!userId, meta: { persist: false } });
+  const capRead = useQuery({ queryKey: ["helpr-tasks", "suggest", null], queryFn: () => fetchRouteSuggestions(null), enabled: !!userId && !!vehicle.data?.has_car, meta: { persist: false } });
   const locate = useMutation({
     mutationFn: currentPosition,
     onSuccess: (p) => setWhere(p),

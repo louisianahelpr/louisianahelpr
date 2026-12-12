@@ -194,7 +194,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
       {show("listings") && listings}
       {show("waiting") && <SalesWaiting emptyNotice={only === "waiting"} />}
       {!soldFirst && sold}
-      {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}
+      {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />}
       {/* Declutter top 5 (owner 11-19), after the work that waits on the seller (11-20 #5): the week's numbers (#2). */}
       {only === null && hasListings && <SellingWeek />}
       {/* Deep audit 11-22 #49: Shop sale, Away mode, Trades, Let a friend sell and the settings row sat one after another

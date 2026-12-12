@@ -13,17 +13,35 @@ interface PayoutSummary {
   available: { amount: number; currency: string }[];
   pending: { amount: number; currency: string }[];
   instant_available?: { amount: number; currency: string }[];
-  payouts: Array<{
-    id: string;
-    amount: number;
-    currency: string;
-    status: string;
-    arrival_date: number;
-    method: string;
-    created: number;
-    description: string | null;
-  }>;
+  payouts: PayoutRow[];
+  /** FTUD-273: Stripe has older payouts than this page; ask again with `payouts_after` = the last id. */
+  payouts_has_more?: boolean;
 }
+
+interface PayoutRow {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  arrival_date: number;
+  method: string;
+  created: number;
+  description: string | null;
+}
+
+/** One page of payouts (Stripe's page size); FTUD-273's "Show older payouts" asks for the next one. */
+const PAYOUT_PAGE = 20;
+
+const payoutRow = (p: Stripe.Payout): PayoutRow => ({
+  id: p.id,
+  amount: p.amount,
+  currency: p.currency,
+  status: p.status,
+  arrival_date: p.arrival_date,
+  method: p.method,
+  created: p.created,
+  description: p.description,
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -62,8 +80,17 @@ serve(async (req) => {
     // Board 177: `{ payout_id }` asks for ONE payout's lines (payoutDetail.ts).
     // Only the id comes from the body; the account it is read on is the
     // caller's own, from their profile row below.
-    const body = await req.json().catch(() => ({})) as { payout_id?: unknown };
+    const body = await req.json().catch(() => ({})) as { payout_id?: unknown; payouts_after?: unknown };
     const wantsDetail = body && typeof body === "object" && "payout_id" in body;
+    // FTUD-273 (first-time-user audit 12-11): history stopped at 20. `{ payouts_after: "po_..." }` asks for the next
+    // page of the caller's OWN payouts, older than that one (Stripe's starting_after, on the caller's account only).
+    const wantsOlder = !wantsDetail && body && typeof body === "object" && "payouts_after" in body;
+    const payoutsAfter = wantsOlder ? body.payouts_after : null;
+    if (wantsOlder && !isPayoutId(payoutsAfter)) {
+      return new Response(JSON.stringify({ error: "That payout couldn't be found." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+      });
+    }
     const payoutId = wantsDetail ? body.payout_id : null;
     if (wantsDetail) {
       if (!isPayoutId(payoutId)) {
@@ -107,6 +134,11 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 404,
         });
       }
+      if (wantsOlder) {
+        return new Response(JSON.stringify({ payouts: [], has_more: false }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify(empty), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -141,6 +173,24 @@ serve(async (req) => {
       }
     }
 
+    if (wantsOlder && isPayoutId(payoutsAfter)) {
+      try {
+        const page = await stripe.payouts.list({ limit: PAYOUT_PAGE, starting_after: payoutsAfter }, { stripeAccount: accountId });
+        return new Response(JSON.stringify({ payouts: page.data.map(payoutRow), has_more: !!page.has_more }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+        });
+      } catch (olderErr) {
+        // A payout id that is not on this account, or an account Stripe will not serve: nothing older to show.
+        if (isUnusableConnectAccountError(olderErr)) {
+          console.warn(`[stripe-payouts] older payouts after ${payoutsAfter} not readable on ${user.id}'s account:`, olderErr instanceof Error ? olderErr.message : olderErr);
+          return new Response(JSON.stringify({ error: "That payout couldn't be found." }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 404,
+          });
+        }
+        throw olderErr;
+      }
+    }
+
     // Fetch account status, balance and recent payouts in parallel.
     //
     // An account Stripe will not serve at all (deleted, or created in the other
@@ -154,7 +204,7 @@ serve(async (req) => {
       fetched = await Promise.all([
         stripe.accounts.retrieve(accountId),
         stripe.balance.retrieve({ stripeAccount: accountId }),
-        stripe.payouts.list({ limit: 20 }, { stripeAccount: accountId }),
+        stripe.payouts.list({ limit: PAYOUT_PAGE }, { stripeAccount: accountId }),
       ]);
     } catch (stripeErr) {
       if (!isUnusableConnectAccountError(stripeErr)) throw stripeErr;
@@ -174,16 +224,8 @@ serve(async (req) => {
       available: balance.available.map((b) => ({ amount: b.amount, currency: b.currency })),
       pending: balance.pending.map((b) => ({ amount: b.amount, currency: b.currency })),
       instant_available: balance.instant_available?.map((b) => ({ amount: b.amount, currency: b.currency })),
-      payouts: payoutsList.data.map((p) => ({
-        id: p.id,
-        amount: p.amount,
-        currency: p.currency,
-        status: p.status,
-        arrival_date: p.arrival_date,
-        method: p.method,
-        created: p.created,
-        description: p.description,
-      })),
+      payouts: payoutsList.data.map(payoutRow),
+      payouts_has_more: !!payoutsList.has_more,
     };
 
     return new Response(JSON.stringify(result), {

@@ -52,4 +52,6 @@ export interface StripePayoutData {
   pending: { amount: number; currency: string }[];
   instant_available?: { amount: number; currency: string }[];
   payouts: StripePayout[];
+  /** FTUD-273: Stripe has older payouts than these (stripe-payouts `{ payouts_after }` reads the next page). */
+  payouts_has_more?: boolean;
 }

@@ -208,7 +208,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.previewBody": "Vea su publicación como la ven los compradores",
   "lp.m.share": "Compartir",
   "lp.m.shareBody": "Envíe el enlace",
-  "lp.m.editBody": "Título, descripción, categoría, estado, tamaño, cómo lo obtienen los compradores",
+  "lp.m.editBody": "Fotos, título, descripción, categoría, estado, tamaño, cómo lo obtienen los compradores",
   "lp.m.gPrice": "Precio",
   "lp.m.gWays": "Cómo llega a los compradores",
   "lp.m.gListing": "Publicación",

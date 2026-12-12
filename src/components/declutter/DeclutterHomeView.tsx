@@ -7,7 +7,7 @@
  * Wanted · Free (the live free items nearby, OWN-FREE). Old links (?view=mine|offers|cart) open the tab that now holds
  * them. Hidden unless the 'declutter' switch is on for the member (DeclutterGate).
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -97,6 +97,18 @@ const WantedView = lazy(() => import("./DeclutterWantedViews").then((m) => ({ de
 // Opened from a listing's Manage button (or a price-drop notice), never part of the first screen.
 const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.ManageListingSheet })));
 const FreeView = lazy(() => import("./DeclutterFreeView").then((m) => ({ default: m.FreeView })));
+/**
+ * FTUD-272: a Selling row's main tap target. With `manage` (a live or paused row, not in Select mode) it opens Manage
+ * listing, as the row's ">" does; otherwise it links (a draft to Finish listing, anything else to its item page).
+ */
+function RowOpen({ manage, to, children }: { manage: (() => void) | null; to: string; children: ReactNode }) {
+  const cls = "flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  if (manage) {
+    return <button type="button" className={`${cls} text-left`} onClick={manage} data-listing-open="manage">{children}</button>;
+  }
+  return <Link to={to} className={cls} data-listing-open="">{children}</Link>;
+}
+
 /** Exported for the admin Declutter stage preview (Q2585), which draws Selling on sample data. */
 export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: { userId: string; haulOn: boolean; search?: string; onClearSearch?: () => void }) {
   const qc = useQueryClient();
@@ -261,10 +273,13 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
             <div className={oneControl ? "flex items-center gap-2" : "flex flex-col gap-3 sm:flex-row sm:items-center"}>
               <BulkPick item={item} selecting={bulk.selecting} picked={bulk.picked.has(item.id)} onToggle={() => bulk.toggle(item.id)}>
               {/* NIGHT-SELL-Sellinglist-4 (night audit 10-30): at 375 the title takes two lines and the row itself opens the
-                  item (a draft's opens Finish listing), so View is only a button from sm up. */}
-              <Link
+                  item (a draft's opens Finish listing), so View is only a button from sm up.
+                  FTUD-272 (12-11): a live or paused row opened the public page while its ">" opened Manage, two places
+                  for one row. Both open Manage now (Preview inside it shows the public page); in Select mode the row
+                  keeps its link, as the tick does the picking. */}
+              <RowOpen
+                manage={!picking && (item.status === "live" || item.status === "paused") ? () => { setSuggestDrop(false); setManagingId(item.id); } : null}
                 to={item.status === "draft" ? `/declutter/sell?item=${item.id}` : `/declutter/item/${item.id}`}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-listing-open=""
               >
                 <ListingThumb row path={thumb} category={item.category} />
                 <div className="min-w-0 flex-1">
@@ -280,11 +295,13 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                     {statusLine}
                   </p>
                   {/* Owner request 11-05: how many people saw it (unique, the seller only). */}
-                  {item.status !== "draft" && <ItemViewsCount sellerId={userId} itemId={item.id} className={oneControl ? "shrink-0" : ""} />}
+                  {/* FTUD-278: and saves and days listed (live and paused rows). */}
+                  {item.status !== "draft" && <ItemViewsCount sellerId={userId} itemId={item.id} className={oneControl ? "shrink-0" : ""}
+                    saves={saverOffers.saves?.get(item.id)} listedAt={item.status === "live" || item.status === "paused" ? item.live_at : null} />}
                   </div>
                 </div>
                 <ListingPrice item={item} sold={sales.data?.get(item.id)?.cents} agreed={agreed.get(item.id)} />
-              </Link></BulkPick>
+              </RowOpen></BulkPick>
               {!picking && (
               <div className={oneControl ? "flex shrink-0" : "flex flex-wrap gap-2 sm:shrink-0 sm:justify-end"} data-listing-actions="">
                 {item.status === "draft" ? (

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/AutoFreeRow.tsx |   if (state.isLoading) return <Row | if (state.isLoading) return null; <Row
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | {on && floorReady && !floorUsable && ( | {on && !floorUsable && (
  * @mutate src/components/declutter/BulkActions.tsx | {!allFree && <Button | {true && <Button
- * @mutate src/lib/i18n/enDeclTop5.ts | "dt5.away.go": "Turn on away mode" | "dt5.away.go": "Go away"
+ * @mutate src/lib/i18n/enDeclTop5.ts | "dt5.away.go": "Pause while I'm away" | "dt5.away.go": "Go away"
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | name !== "Meetup times" \|\| meetupOffered | true
  * @mutate supabase/migrations/20261211210200_q5_30_shop_sale_notices.sql | 'Your sale ended. Prices are back.' | 'ended'
  */
@@ -105,10 +105,11 @@ describe("Q5-30", () => {
   });
 
   it("DEC-378: away, week window and earnings words", () => {
-    expect(enDeclTop5["dt5.away.go"]).toBe("Turn on away mode");
+    // FTUD-241 (12-11): away mode says what it does; FTUD-277: the week window is "Compared with the week before."
+    expect(enDeclTop5["dt5.away.go"]).toBe("Pause while I'm away");
     expect(enDeclTop5["dt5.home.window"]).toBe("Compared with the week before.");
     expect(enDeclTop5["dt5.home.earnings"]).toBe("Sold for");
-    expect(esDeclTop5["dt5.away.go"]).toBe("Activar el modo ausente");
+    expect(esDeclTop5["dt5.away.go"]).toBe("Pausar mientras esté fuera");
     expect(esDeclTop5["dt5.home.window"]).toBe("Comparado con la semana anterior.");
   });
 

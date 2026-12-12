@@ -4,7 +4,11 @@
  * (declutter_reopen_listing, 20261028180400; its words and prices kept, its photos were deleted at take-down) and
  * opens the sell flow on it, where every listing rule runs again at publish.
  */
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useClearedHistory } from "@/lib/declutter/historyCleared";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import type { CartLine, DeclutterItem } from "@/lib/declutter/api";
@@ -17,19 +21,38 @@ import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 
 const WHY_ON_PAGE: ReadonlySet<DeclutterItem["status"]> = new Set(["removed", "rejected"]);
+/** FTUD-271: history shows its first 3 rows; "See all" opens the rest. */
+export const HISTORY_FIRST = 3;
 
 /**
  * The Selling tab's history: every listing taken down (withdrawn, with Relist) or marked sold elsewhere (A2-5,
  * 'sold_elsewhere': kept as a record, no Relist), newest first; then (A2-20) the sales that ended without a
  * handover, from the last 30 days (DeclutterEndedSales).
  */
-export function TakenDownSection({ items, ended = [] }: { items: DeclutterItem[]; ended?: CartLine[] }) {
-  if (items.length === 0 && ended.length === 0) return null;
+export function TakenDownSection({ items: allItems, ended: allEnded = [], userId = "" }: { items: DeclutterItem[]; ended?: CartLine[]; userId?: string }) {
+  // FTUD-271 (12-11): history was always drawn in full and could not be cleared. It shows the first 3 rows with
+  // "See all (n)", and "Clear" hides what is there now (useClearedHistory: this device, this account).
+  const { cleared, clear } = useClearedHistory(userId);
+  const [all, setAll] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const items = allItems.filter((i) => !cleared.has(i.id));
+  const ended = allEnded.filter((l) => !cleared.has(l.line_id));
+  const total = items.length + ended.length;
+  if (total === 0) return null;
+  const shownItems = all ? items : items.slice(0, HISTORY_FIRST);
+  const shownEnded = all ? ended : ended.slice(0, Math.max(0, HISTORY_FIRST - shownItems.length));
   return (
     <section className="space-y-2" aria-label={t("dsl.hist.title")} data-taken-down="">
-      <SectionHeading title={t("dsl.hist.title")} />
+      <div className="flex items-center justify-between gap-3">
+        <SectionHeading title={t("dsl.hist.title")} />
+        {userId && (
+          <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setAsking(true)} data-history-clear="">
+            {t("dsl.hist.clear")}
+          </Button>
+        )}
+      </div>
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
-        {items.map((item) => (
+        {shownItems.map((item) => (
           <li key={item.id} className="px-4 py-3" data-taken-down-row="">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               {/* Its photos were deleted at take-down: the category icon stands in. */}
@@ -50,8 +73,20 @@ export function TakenDownSection({ items, ended = [] }: { items: DeclutterItem[]
             </div>
           </li>
         ))}
-        <EndedSaleRows lines={ended} />
+        <EndedSaleRows lines={shownEnded} />
       </ul>
+      {total > HISTORY_FIRST && (
+        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setAll((v) => !v)} aria-expanded={all} data-history-see-all="">
+          {all ? t("dsl.hist.seeLess") : t("dsl.hist.seeAll", { n: total })}
+        </Button>
+      )}
+      {asking && (
+        <ConfirmSheet pair open plain title={t("dsl.hist.clearTitle")} confirmLabel={t("dsl.hist.clearConfirm")}
+          onConfirm={() => { clear([...items.map((i) => i.id), ...ended.map((l) => l.line_id)]); setAll(false); setAsking(false); }}
+          onClose={() => setAsking(false)} testId="declutter-history-clear">
+          {t("dsl.hist.clearBody")}
+        </ConfirmSheet>
+      )}
     </section>
   );
 }

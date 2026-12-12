@@ -82,7 +82,7 @@ describe("Q3-31", () => {
     wrap(<FirstSalePickup s={s} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
     const box = document.querySelector("[data-first-sale-porch]") as HTMLElement;
     // The address box already says only the buyer who pays sees it, so the porch line does not say it twice.
-    expect(box.textContent).toBe("Porch pickup: you leave it outside at this address and the buyer picks it up.Rather meet in a public place? Choose a safe meeting spot");
+    expect(box.textContent).toBe("Porch pickup: put it out at this address during your pickup times. The buyer has already paid.Rather meet in a public place? Choose a safe meeting spot");
     const link = within(box).getByRole("link", { name: "Choose a safe meeting spot" });
     expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell");
     // Normal text, not the muted 13px line it used to hide in.
@@ -97,7 +97,7 @@ describe("Q3-31", () => {
     // address" (Q3-31 review: there is no address on screen to point at).
     wrap(<FirstSalePickup s={s} needs={{ pickup: false, times: true, defaults: true }} problem={null} />);
     const savedLine = document.querySelector("[data-first-sale-porch] p")!.textContent;
-    expect(savedLine).toBe("Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.");
+    expect(savedLine).toBe("Porch pickup: put it out at your pickup address during your pickup times. The buyer has already paid. Only the buyer who pays gets the address.");
     expect(savedLine).not.toContain("this address");
     expect(esSellForm["sf.fs.porchMeansSaved" as keyof typeof esSellForm]).not.toMatch(/esta dirección/);
     cleanup();

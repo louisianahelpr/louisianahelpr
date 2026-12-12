@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && ai.state.status !== "done" && (
  */
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -44,13 +44,16 @@ const flow = (sizePicked: boolean, aiDone: boolean): Flow =>
     setSizePicked: vi.fn(),
     tradesWanted: false,
     setTradesWanted: vi.fn(),
+    held: [],
+    photoCount: 0,
+    categoryKnown: false,
   }) as unknown as Flow;
 
-const mount = (sizePicked: boolean, aiDone: boolean) =>
+const mount = (sizePicked: boolean, aiDone: boolean, open: Parameters<typeof SellSummaryCard>[0]["open"] = null, extra: Partial<Flow> = {}) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>
-        <SellSummaryCard s={flow(sizePicked, aiDone)} open={null} setOpen={() => {}} priceExtras={null} />
+        <SellSummaryCard s={{ ...flow(sizePicked, aiDone), ...extra } as Flow} open={open} setOpen={() => {}} priceExtras={null} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -61,6 +64,9 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
   it("not picked yet: the row asks for the size", () => {
     const { container } = mount(false, false);
     expect(sizeRow(container)).not.toBeNull();
+    // FTUD-223: no photo, no category, nothing read yet, so nothing was guessed: "Add a size", never "our guess".
+    expect(container.querySelector('[data-summary-row="size"] [data-summary-value]')?.textContent).toBe("Add a size");
+    expect(container.textContent).not.toContain("our guess");
   });
 
   it("the seller picked Large: the row stays and shows it, so it can be changed", () => {
@@ -74,5 +80,14 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
     expect(container.querySelector("[data-sell-summary]")).not.toBeNull();
     expect(sizeRow(container)).not.toBeNull();
     expect(container.textContent).toContain("Large (needs a truck), our guess");
+  });
+
+  // @mutate src/components/declutter/SellSummaryCard.tsx | labelHidden value={categoryKnown ? form.category : ""} onChange | labelHidden value={form.category} onChange
+  it("FTUD-224: before the seller or the photo tool answers, the category picker shows nothing as chosen", () => {
+    const { container } = mount(false, false, "category");
+    expect([...container.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).filter((l) => /chosen/i.test(l ?? ""))).toEqual([]);
+    cleanup();
+    const known = mount(false, false, "category", { categoryKnown: true } as Partial<Flow>);
+    expect([...known.container.querySelectorAll("[aria-label]")].some((e) => /Furniture chosen/.test(e.getAttribute("aria-label") ?? ""))).toBe(true);
   });
 });

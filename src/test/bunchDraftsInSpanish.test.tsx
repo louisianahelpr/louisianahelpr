@@ -2,7 +2,7 @@
  * F260q (owner 11-11 "Spanish EVERYTHING now"): Sell a bunch's "Your saved drafts" card (the count line, the tick
  * reminder, the list button, what was listed) in the member's language. Words in enListingParts (lp.dr.*).
  *
- * @mutate src/components/declutter/BunchDraftsSection.tsx | className="text-base font-semibold">{t("lp.dr.head")}</h2> | className="text-base font-semibold">Your saved drafts</h2>
+ * @mutate src/components/declutter/BunchDraftsSection.tsx | className="text-base font-semibold">{t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")}</h2> | className="text-base font-semibold">{listStepShown ? t("lp.dr.headAlso") : "Your saved drafts"}</h2>
  * @mutate src/components/declutter/BunchDraftsSection.tsx | {t("lp.dr.together")}{tax.askBox | List them together, or finish each one under Selling.{tax.askBox
  * @mutate src/components/declutter/BunchDraftsSection.tsx | going.length === drafts.length ? t("lp.dr.listAll") : | going.length === drafts.length ? "List all my drafts" :
  * @mutate src/components/declutter/BunchDraftsSection.tsx | setProblem(listStepShown ? t("lp.dr.tickBelow") : t("lp.dr.tick")); | setProblem(listStepShown ? t("lp.dr.tickBelow") : "Tick the box under the four statements before you list your drafts.");

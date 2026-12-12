@@ -48,7 +48,7 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
     : review > 0 ? { who: "info", text: `${t("lp.rs.beingChecked")} ${beingChecked()}` } : null;
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-done" data-bunch-results="">
-      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")}</h2>
+      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{resultsHeading(live, review)}</h2>
       {failed.length > 0 && (
         <ul className="space-y-2 text-sm" data-bunch-failed="">
           {failed.map((f) => (
@@ -113,4 +113,13 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
       </div>
     </section>
   );
+}
+
+/**
+ * FTUD-232: the heading leads with the live count ("2 listings are up"), never a bare "What happened". Nothing live yet
+ * but some being checked: "Almost there: being checked". Nothing listed at all: "These didn't list".
+ */
+export function resultsHeading(live: number, review: number): string {
+  if (live > 0) return live === 1 ? t("lp.rs.headUp1") : t("lp.rs.headUp", { n: live });
+  return review > 0 ? t("lp.rs.headChecking") : t("lp.rs.head");
 }

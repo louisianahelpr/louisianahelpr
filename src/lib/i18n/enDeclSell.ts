@@ -695,7 +695,7 @@ export const enDeclSell = {
   "dsc.freeLine": "Neighbors ask, you pick who gets it.",
   "dsc.moreWays": "More ways",
   "dsc.kept.move": "Moving sale",
-  "dsc.kept.bunch": "Several at once",
+  "dsc.kept.bunch": "Sell a bunch",
   "dsc.kept.moveLine": "Your moving sale.",
   "dsc.kept.bunchLine": "Your items from last time.",
   "dsc.kept.oneLine": "Your one item.",

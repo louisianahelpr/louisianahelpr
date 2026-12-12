@@ -494,7 +494,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           steps after it do (the address step or the items to check). */}
       {!allListed && (
       <BunchSection id="bunch-photos" title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : t("lp.bv.photosHead", { step: firstStep })}>
-        <p className="text-xs text-muted-foreground">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
+        {/* FTUD-229: the grouping tip is the one thing to do right here, so it reads at body size, not the smallest grey. */}
+        <p className="text-ds-14 text-foreground" data-bunch-tip="">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
         <HiddenFileInput ref={fileRef} accept="image/*" multiple id="bunch-files" aria-label={t("lp.bv.addPhotos")} disabled={blocked} onChange={(e) => void onPhotos(e.target.files)} />
         {blocked ? (
           <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
@@ -579,15 +580,16 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         </BunchSection>
       )}
 
-      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
-
       {items.length > 0 && (
         <BunchListStep
           step={firstStep + 2} items={items} pricedDraftsOffered={pricedDraftsOffered} readyCount={ready.length} savedSetup={savedSetup} savedWindows={savedWindows} savedWays={savedWays} windows={windows} setWindows={setWindows}
           choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} tax={tax} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
         />
       )}
+
+      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. FTUD-231: and
+          under the final List step, as "Also list your saved drafts", so its own List button isn't mid-page. */}
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       <SellerPayoutPrompt />{/* F342: last, so its late arrival moves nothing */}
       <BunchBar sorting={sorting} found={found} listing={listing} runNames={runNames.current} undo={undo} itemCount={items.length} readyCount={ready.length} needs={needs} onNeeds={firstUnready ? () => { setItems(unreadyFirst); jumpTo(firstUnready.key); } : null} onNext={focusBunchListStep} onUndo={onUndo}

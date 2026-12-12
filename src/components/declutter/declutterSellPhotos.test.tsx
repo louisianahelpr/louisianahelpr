@@ -234,9 +234,9 @@ describe("photo-first selling, one screen", () => {
     expect(screen.getByRole("button", { name: "Post it" })).toBeInTheDocument();
     const rows = [...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"));
     expect(rows).toEqual(["title", "price", "category", "condition", "size", "description"]);
-    // DEC-313 (Q4-56): size is not one of the owner's six. Until something answers it, it follows the category and
-    // says it is our guess, so the seller sees what sets the delivery price.
-    expect(rowValue("size")).toBe("Small (fits in a car), our guess");
+    // DEC-313 (Q4-56): size is not one of the owner's six. FTUD-223: with no photo and no category nothing was guessed,
+    // so the row asks for it; once a photo or category is in it follows the category as our guess (tests below).
+    expect(rowValue("size")).toBe("Add a size");
     expect(screen.queryByRole("heading", { name: "How buyers get it" })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     // The switches are the Price row's Accept offers (LEAD-OFFERS-CHOICE part (2), owner 2026-10-31) and "Open to trades?"

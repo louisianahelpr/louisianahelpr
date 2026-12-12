@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/useBunchStartingPlace.ts |     setPickupAddress((a) => (a.trim() ? a : s.pickup!.address)); |     void s.pickup.address;
  * @mutate src/components/declutter/useBunchStartingPlace.ts |     setPickupAddress((a) => (a.trim() ? a : s.pickup!.address)); |     setPickupAddress(s.pickup!.address);
  * @mutate src/components/declutter/useBunchStartingPlace.ts |     setPoint((c) => c ?? { ...s.pickup! }); |     void place;
- * @mutate src/lib/i18n/enListingParts.ts | Smaller copies, with location data removed, are sent to sort them and write your listings. | Location data is removed before anything is sent, and nothing goes up until you list.
+ * @mutate src/lib/i18n/enListingParts.ts | Your photos are sent without location data. | Location data is removed, and nothing goes up until you list.
  * @mutate src/lib/i18n/enListingParts.ts | "Add photos of everything. We'll group them and write each listing.", | "Add photos of everything you want to sell. We sort them into items and write each listing. You check them all, then list them together.",
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -177,9 +177,10 @@ describe("Sell a bunch: the photo step says what is sent", () => {
   it("says copies are sent; never says nothing goes up", () => {
     renderFlow();
     const words = document.querySelector('[aria-labelledby="bunch-photos"]')!.textContent!;
-    expect(words).toContain("Smaller copies, with location data removed, are sent to sort them and write your listings.");
     // DEC-328 / FTU-1239 (Q4-79): photos DO go up while sorting, so it says so; "Nothing is saved" was false.
-    expect(words).toContain("Your photos start uploading while you check them, so listing is quick. Buyers see nothing until you list.");
+    // FTUD-229: two short lines, and the grouping tip above is in order, a few of each thing.
+    expect(words).toContain("Your photos are sent without location data. Buyers see nothing until you list.");
+    expect(words).toContain("Pick photos in order, a few of each thing (up to");
     expect(words).not.toMatch(/nothing is saved/i);
     expect(words).not.toMatch(/nothing goes up/i);
     // Audit 11-10 F339: the privacy line sits under the Add photos button; the intro is one short line.

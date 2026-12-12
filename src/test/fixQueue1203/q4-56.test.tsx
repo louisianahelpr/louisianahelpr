@@ -270,7 +270,7 @@ describe("Q4-56: listing an item", () => {
     for (const w of ["¿Qué le gustaría hacer?", "Un artículo", "Primero las fotos; nosotros escribimos el anuncio.", "Regalarlo", "Más formas"]) {
       expect(container.textContent, w).toContain(w);
     }
-    for (const w of ["Sell something", "What would you like to do?", "One item", "Several at once", "Give away free", "More ways", "Photos first"]) {
+    for (const w of ["Sell something", "What would you like to do?", "One item", "Sell a bunch", "Give away free", "More ways", "Photos first"]) {
       expect(container.textContent, w).not.toContain(w);
     }
   });

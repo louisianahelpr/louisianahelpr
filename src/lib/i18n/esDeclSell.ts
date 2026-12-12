@@ -669,7 +669,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsc.freeLine": "Los vecinos lo piden y usted elige quién se lo lleva.",
   "dsc.moreWays": "Más formas",
   "dsc.kept.move": "Venta por mudanza",
-  "dsc.kept.bunch": "Varios a la vez",
+  "dsc.kept.bunch": "Vender varios",
   "dsc.kept.moveLine": "Su venta por mudanza.",
   "dsc.kept.bunchLine": "Sus artículos de la vez pasada.",
   "dsc.kept.oneLine": "Su artículo.",

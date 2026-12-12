@@ -146,15 +146,20 @@ describe("Q5-139 Declutter", () => {
     expect(bar).not.toContain("sortProgressLine(");
   });
 
-  it("FTU-1246: Add photos leads the page, the list step never says 'List 0 items', and a good result isn't 'What happened'", () => {
+  it("FTU-1246: Add photos leads the page, the list step never says 'List 0 items', and a good result isn't 'What happened'", async () => {
     const view = code("src/components/declutter/DeclutterBunchView.tsx");
     expect(view).toContain('variant={photos.length > 0 ? "outline" : "default"}');
     expect(code("src/components/declutter/DeclutterBunchListStep.tsx")).toContain('readyCount === 0 ? "lp.b.titleNone"');
-    expect(code("src/components/declutter/DeclutterBunchResults.tsx")).toContain('t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")');
+    // FTUD-232: the heading leads with the live count; nothing live is "Almost there: being checked" or "These didn't list".
+    const { resultsHeading } = await import("@/components/declutter/DeclutterBunchResults");
+    expect(resultsHeading(2, 0)).toBe("2 listings are up");
+    expect(resultsHeading(1, 3)).toBe("1 listing is up");
+    expect(resultsHeading(0, 2)).toBe("Almost there: being checked");
+    expect(resultsHeading(0, 0)).toBe("These didn't list");
     expect(key("lp.b.titleNone")).toBe("{step}. List your items");
-    expect(key("lp.rs.headUp")).toBe("Your listings are up");
+    expect(key("lp.rs.headUp")).toBe("{n} listings are up");
     bothLanguages("lp.b.titleNone");
-    bothLanguages("lp.rs.headUp");
+    for (const k of ["lp.rs.headUp", "lp.rs.headUp1", "lp.rs.headChecking", "lp.rs.head"]) bothLanguages(k);
   });
 
   it("FTU-0880: saved drafts sit after the photo and check steps, with an outline button", () => {
@@ -162,6 +167,11 @@ describe("Q5-139 Declutter", () => {
     const drafts = view.indexOf("<BunchDraftsSection");
     expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-photos"'));
     expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-check"'));
+    // FTUD-231: and under the final List step, headed "Also list your saved drafts" once that step shows.
+    expect(drafts).toBeGreaterThan(view.indexOf("<BunchListStep"));
+    expect(code("src/components/declutter/BunchDraftsSection.tsx")).toContain('t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")');
+    expect(key("lp.dr.headAlso")).toBe("Also list your saved drafts");
+    bothLanguages("lp.dr.headAlso");
     expect(code("src/components/declutter/BunchDraftsSection.tsx")).toContain('<Button type="button" variant="outline" className="rounded-full" disabled={busy || going.length === 0}');
   });
 

@@ -1607,6 +1607,12 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {
+    // 12-12: the slot starts 2 h ago, so between midnight and 2 AM Louisiana time it fell on yesterday, the photo day
+    // was over (porchPhotoDayOver) and the "post the porch photo" line was rightly hidden: red on every CI run in that
+    // window. The clock is pinned to Louisiana noon (only Date is faked, so findBy* still polls).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T18:00:00Z"));
+    try {
     const outUntil = (minsFromNow: number) => ({ ...slot(120), porch_mode: "until", porch_until: new Date(Date.now() + minsFromNow * 60_000).toISOString() });
     let checked = 0;
     for (const [mins, offered] of [[60, false], [-20, true]] as const) {
@@ -1627,6 +1633,9 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
       unmount();
     }
     expect(checked).toBeGreaterThan(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // LEAD-PLACE-TIMES: a new porch order books a TIME, so "none left" is the time picker's "No pickup times are open"

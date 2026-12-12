@@ -28,6 +28,8 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.4;
 const DOUBLE_TAP_MS = 280;
+/** FTUD-140: how far (px) a finger must move sideways at 1x to turn to the next or previous photo. */
+const SWIPE_PX = 50;
 
 /**
  * PhotoLightbox — the fullscreen photo carousel for JobDetailDialog: a
@@ -57,6 +59,8 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
   const lastTapRef = useRef(0);
   const pinchRef = useRef<{ startDist: number; startZoom: number; anchorX: number; anchorY: number; startPan: { x: number; y: number } } | null>(null);
   const panRef = useRef<{ startX: number; startY: number; startPan: { x: number; y: number } } | null>(null);
+  // FTUD-140: where a one-finger touch began at 1x, so a sideways swipe moves to the next or previous photo.
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
 
   // Reset zoom + mode whenever the lightbox opens or the photo index
   // changes — a zoomed-in image lingering across photos breaks layout
@@ -206,6 +210,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
   };
 
   const handleTouchStart: React.TouchEventHandler<HTMLImageElement> = (e) => {
+    swipeRef.current = e.touches.length === 1 && zoom <= 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     if (e.touches.length === 2) {
       // Pinch start — record the starting finger distance, zoom value,
       // and midpoint anchor so we can scale relative to where the user
@@ -241,6 +246,19 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
 
   const handleTouchEnd: React.TouchEventHandler<HTMLImageElement> = (e) => {
     if (e.touches.length < 2) pinchRef.current = null;
+    // FTUD-140: a sideways one-finger swipe at 1x (more across than down, past SWIPE_PX) turns the page.
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    const end = e.changedTouches?.[0];
+    if (start && end && e.touches.length === 0 && zoom <= 1) {
+      const dx = end.clientX - start.x;
+      const dy = end.clientY - start.y;
+      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        const step = dx < 0 ? 1 : -1;
+        setLightboxIndex((i) => (i === null ? null : Math.max(0, Math.min(i + step, photos.length - 1))));
+        return;
+      }
+    }
     if (e.touches.length === 0 && zoom <= MIN_ZOOM + 0.02) {
       // Drift cleanup: a barely-1x zoom after an unpinch should fully reset.
       resetZoom();

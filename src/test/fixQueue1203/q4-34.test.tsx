@@ -36,7 +36,6 @@ import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
 import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
-import { readdirSync } from "../helpers/trackedFiles";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const state = vi.hoisted(() => ({

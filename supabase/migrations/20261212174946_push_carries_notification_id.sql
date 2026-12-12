@@ -1,6 +1,6 @@
 -- DEC-476: tapping a push never marked its notice read. The fan-out sent user_id, title, body, link and thread_id,
 -- with no notification id, so the app's tap handler (src/lib/nativePush.ts) could only navigate; the bell and the
--- app icon still counted the notice. The fan-out now also sends 'notification_id', NEW.id; send-push-notification
+-- app icon still counted the notice. The fan-out now also sends the notice's own id ('notification_id'); send-push-notification
 -- carries it in the APNs payload, and the tap marks that one row read.
 --
 -- The function is restated VERBATIM from its newest definition on main,

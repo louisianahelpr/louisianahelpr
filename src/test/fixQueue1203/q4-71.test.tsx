@@ -190,7 +190,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
     await waitFor(() => expect(onboardBodies()).toHaveLength(1));
-    expect(h.order).toEqual(["bio:Confirm changes to your payout account", "invoke:stripe-connect"]);
+    expect(h.order).toEqual(["bio:Confirm it's you to add your bank", "invoke:stripe-connect"]);
     expect(onboardBodies()[0]).not.toHaveProperty("business_type");
     cleanup();
     h.bio = false;
@@ -198,7 +198,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     h.invoke.mockClear();
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: FINISH_PAYOUT_SETUP_LABEL }));
-    await waitFor(() => expect(h.order).toEqual(["bio:Confirm changes to your payout account"]));
+    await waitFor(() => expect(h.order).toEqual(["bio:Confirm it's you to add your bank"]));
     expect(h.invoke).not.toHaveBeenCalled();
   });
 
@@ -217,7 +217,7 @@ describe("JOB-340 / FTU-0683: the hire prompt and the job card can make a busine
     fireEvent.click(screen.getByRole("button", { name: SET_UP_PAYOUTS_LABEL }));
     await waitFor(() => expect(onboardBodies()).toHaveLength(1));
     expect(onboardBodies()[0]).toMatchObject({ business_type: "company", company_name: "Acadiana Movers Inc" });
-    expect(h.order[0]).toBe("bio:Confirm changes to your payout account");
+    expect(h.order[0]).toBe("bio:Confirm it's you to add your bank");
     cleanup();
     h.profile = { stripe_account_id: "acct_on_file", stripe_payouts_enabled: false, is_seed: false };
     render(<PayoutSetupJobNotice amountLabel="$40" />);

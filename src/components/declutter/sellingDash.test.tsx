@@ -37,7 +37,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={browse?.end}
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={<><SectionSettingsButton settings={DECLUTTER_SETTINGS} />{browse?.end}</>}
  * @mutate src/components/declutter/declutterSellingParts.tsx | path: "/declutter/settings" } as const; | path: "/declutter" } as const;
- * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} />} |
+ * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />} |
  * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "sold_elsewhere");
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "sold") return tr("decl.st.claimedWaiting"); |   void 0;
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "reserved") return tr("decl.st.claimed"); |   void 0;
@@ -765,9 +765,26 @@ describe("Selling tab: Taken down, with Relist", () => {
     }
     expect((rows[2].querySelector("[data-listing-status]") as HTMLElement).className).toMatch(/\bline-clamp-2\b/);
     const open = (title: string) => (screen.getByText(title).closest("[data-listing-open]") as HTMLAnchorElement).getAttribute("href");
-    expect(open("Oak rocking chair")).toBe(`/declutter/item/${ITEM.id}`);
+    // FTUD-272 (12-11): a live row opens Manage (as its ">" does), not the public page.
+    expect(screen.getByText("Oak rocking chair").closest("[data-listing-open]")!.getAttribute("data-listing-open")).toBe("manage");
+    expect(open("Oak rocking chair")).toBeNull();
     expect(open("Half-done lamp")).toBe("/declutter/sell?item=d1");
     expect(screen.queryByRole("link", { name: /^(?:View\b|See what buyers see)/ })).toBeNull();
+  });
+
+  // FTUD-272 + FTUD-278 (first-time-user audit 12-11): the row opens Manage, and says how long it has been listed.
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | manage={!picking && (item.status === "live" \|\| item.status === "paused") ? | manage={false ?
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | saves={saverOffers.saves?.get(item.id)} listedAt={item.status === "live" \|\| item.status === "paused" ? item.live_at : null} /> | />
+  it("FTUD-272/278: tapping a live row opens Manage listing; live and paused rows say days listed, a draft does not", async () => {
+    state.mine = [ITEM, { ...ITEM, id: "p1", status: "paused", title: "Paused desk" }, { ...ITEM, id: "d1", status: "draft", title: "Half-done lamp", live_at: null }];
+    const { container } = at("/declutter?tab=selling");
+    await screen.findByText("Half-done lamp");
+    const rows = Array.from(container.querySelectorAll("[data-listing-row]"));
+    for (const r of rows.slice(0, 2)) await waitFor(() => expect(r.textContent).toMatch(/Listed \d+ days ago/));
+    expect(rows[2].textContent).not.toMatch(/Listed/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByText("Oak rocking chair").closest("[data-listing-open]") as HTMLElement);
+    expect(await screen.findByRole("dialog", {}, { timeout: 4000 })).toBeTruthy();
   });
 
   it("no 'Taken down' chip or group while nothing is taken down", async () => {
@@ -796,6 +813,30 @@ describe("Selling tab: Taken down, with Relist", () => {
     expect(within(listings).queryByText("Brass lamp")).toBeNull();
     expect(within(listings).getByText("Oak rocking chair")).toBeInTheDocument();
   });
+
+  // FTUD-271 (first-time-user audit 12-11): history was always drawn in full and could not be cleared.
+  // @mutate src/components/declutter/DeclutterTakenDown.tsx |   const shownItems = all ? items : items.slice(0, HISTORY_FIRST); |   const shownItems = items;
+  // @mutate src/components/declutter/DeclutterTakenDown.tsx |   const items = allItems.filter((i) => !cleared.has(i.id)); |   const items = allItems;
+  it("FTUD-271: Selling history shows 3 rows with See all, and Clear empties it (and stays cleared)", async () => {
+    localStorage.removeItem("helpr_decl_hist_cleared_u1");
+    const gone = [1, 2, 3, 4, 5].map((n) => ({ ...ITEM, id: `w${n}`, status: "withdrawn", title: `Gone thing ${n}` }));
+    state.mine = [ITEM, ...gone];
+    const first = at("/declutter?tab=selling");
+    const group = await screen.findByRole("region", { name: "Selling history" });
+    expect(group.querySelectorAll("[data-taken-down-row]")).toHaveLength(3);
+    fireEvent.click(within(group).getByRole("button", { name: "See all (5)" }));
+    expect(group.querySelectorAll("[data-taken-down-row]")).toHaveLength(5);
+    fireEvent.click(within(group).getByRole("button", { name: "Clear" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear history" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Selling history" })).toBeNull());
+    first.unmount();
+    // Cleared on this device for this account: a fresh visit stays clear, and a new row shows.
+    state.mine = [ITEM, ...gone, { ...ITEM, id: "w6", status: "withdrawn", title: "Gone thing 6" }];
+    at("/declutter?tab=selling");
+    const again = await screen.findByRole("region", { name: "Selling history" });
+    expect(Array.from(again.querySelectorAll("[data-taken-down-row]")).map((r) => r.textContent)).toEqual([expect.stringContaining("Gone thing 6")]);
+    localStorage.removeItem("helpr_decl_hist_cleared_u1");
+  });
 });
 
 /**
@@ -805,8 +846,8 @@ describe("Selling tab: Taken down, with Relist", () => {
  * happened, and counts in the History chip; a buyer's own ended line never shows on Selling.
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | l.my_side === "seller" && (l.status === "missed" \|\| l.status === "cancelled_by_seller") | l.my_side === "seller" && l.status === "missed"
  * @mutate src/components/declutter/DeclutterMineViews.tsx |   const history = takenDown.length + ended.length; |   const history = takenDown.length;
- * @mutate src/components/declutter/DeclutterTakenDown.tsx |         <EndedSaleRows lines={ended} />\n |
- * @mutate src/components/declutter/DeclutterTakenDown.tsx |   if (items.length === 0 && ended.length === 0) return null; |   if (items.length === 0) return null;
+ * @mutate src/components/declutter/DeclutterTakenDown.tsx |         <EndedSaleRows lines={shownEnded} />\n |
+ * @mutate src/components/declutter/DeclutterTakenDown.tsx |   const total = items.length + ended.length; |   const total = items.length;
  * @mutate src/components/declutter/DeclutterEndedSales.tsx |   if (l.order_status === "refunded") { |   if (false) {
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | free ? t("dsl.end.missedRefundFree") : t("dsl.end.missedRefund"); | free ? t("dsl.end.missedRefundFree") : t("dsl.end.missed");
  */
@@ -843,6 +884,7 @@ describe("Selling history: sales that ended without a handover (A2-20)", () => {
     };
     const { container } = at("/declutter?tab=selling");
     const group = await screen.findByRole("region", { name: "Selling history" });
+    fireEvent.click(within(group).getByRole("button", { name: /^See all/ })); // FTUD-271: 3 rows until See all
     const rows = Array.from(group.querySelectorAll("[data-ended-sale-row]"));
     expect(rows.length).toBe(Object.keys(WORDS).length);
     expect(rows.length).toBeGreaterThan(6);

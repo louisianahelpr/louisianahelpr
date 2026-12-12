@@ -111,14 +111,14 @@ export function WalletCard({
             {formatCents(Math.max(0, availableTotal))}
           </p>
           {/* A NEGATIVE Stripe balance is a real state, and it used to render
-              verbatim as "-$2.07 · ready to pay out" — money the helper does
-              not have, described as money they can withdraw. It happens after
-              an Instant Payout: the payout drains the balance to zero and
-              Stripe then debits its own instant-payout fee against it, so the
-              connected account goes short by that fee and (payouts are on a
-              manual schedule) stays there until the next job pays in.
-              Show nothing available, and SAY what the shortfall is — clamping
-              it away silently would leave the next payment mysteriously light. */}
+              verbatim as "-$2.07 · ready to pay out": money the member does
+              not have, described as money they can withdraw. Show nothing
+              available, and SAY what the shortfall is; clamping it away
+              silently would leave the next payout mysteriously light.
+              FTUD-242 (12-11): instant payouts are gone (bank only), so the
+              line no longer blames an instant payout's fee. What still takes
+              a connected balance below zero is a refund or a label taken back
+              after the money moved; it comes out of the next payout. */}
           {availableTotal < 0 ? (
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--burnt-sienna))" }}>
               {t("mny.w.owed", { amount: formatCents(Math.abs(availableTotal)) })}

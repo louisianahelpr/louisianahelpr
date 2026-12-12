@@ -48,7 +48,8 @@ export function useStartPayoutSetup(source: string, onOpened?: () => void) {
       return;
     }
     // Before track(): a member who fails the prompt never started setup.
-    const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));
+    // FTUD-282: this starts a first bank ("onboard"), so the prompt says that, not "Confirm changes".
+    const ok = await requireBiometric(wordInLang("mny.ps.bioFirstBank", "Confirm it's you to add your bank"));
     if (!ok) return;
     setLoading(true);
     try {

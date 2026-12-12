@@ -112,7 +112,11 @@ export function PayoutSetupForm({ onSettled }: {
       setStartError(wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers."));
       return;
     }
-    const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));
+    // FTUD-282: a first bank is not a "change"; the prompt says what is happening.
+    const bioPrompt = status?.connected
+      ? wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account")
+      : wordInLang("mny.ps.bioFirstBank", "Confirm it's you to add your bank");
+    const ok = await requireBiometric(bioPrompt);
     if (!ok) return;
     setStartError(null);
     setOnboarding(true);

@@ -44,6 +44,7 @@ import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
+import { DeclutterGrowingGrid } from "./DeclutterGrowingGrid";
 import { DeclutterAddZip, DeclutterDeviceNote, DeclutterMilesOrigin, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
 import { DeclutterActiveFilters } from "./DeclutterActiveFilters";
 import { declutterFilterSections, sortChoices } from "./DeclutterFilterPanel";
@@ -551,11 +552,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
           {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
           {showFresh && <AllItemsHeading />}
-          <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
-            {gridRows.map(({ item, miles }, index) => (
-              <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}</li>
-            ))}
-          </ul>
+          {/* Owner 12-12 ("not a smooth scroll"): a page of cards at a time, never all ~400 at once (DeclutterGrowingGrid). */}
+          <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id}
+            renderRow={({ item, miles }, index) => cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))} />
           </>
         )}
         {rows.length > 0 && !preview && (

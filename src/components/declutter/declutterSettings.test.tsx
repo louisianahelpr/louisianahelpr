@@ -28,7 +28,7 @@
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (pending.current) toast( |     if (false) toast(
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (!unsaved) return;\n |
  * Walk 3 DS3-16 (12-1): Back with an unsaved Listing defaults change asks before leaving.
- * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | onBack={unsaved ? () => setConfirmLeave(true) : undefined}> | >
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | onBack={anyUnsaved ? () => setConfirmLeave(true) : undefined}> | >
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]); |   useEffect(() => { onUnsaved?.(false); }, [unsaved, onUnsaved]);
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

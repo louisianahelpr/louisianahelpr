@@ -76,7 +76,7 @@ export const enDeclErrors = {
   "de.sale_running": "End your sale to lower prices.",
   "de.invalid_action": "That can't be done to this offer.",
   "de.offer_not_found": "That offer isn't available.",
-  "de.offer_not_open": "This offer is already closed.",
+  "de.offer_not_open": "This offer closed. If someone else is paying for the item now, it opens again if they don't pay.",
   "de.not_your_turn": "Waiting for the other side to answer.",
   "de.offer_expired": "This offer ran out of time.",
   "de.other_side_unavailable": "The other side can't trade on Declutter right now, so this can't go ahead.",

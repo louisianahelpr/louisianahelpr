@@ -263,6 +263,8 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           <p className="text-ds-12 text-muted-foreground">
             {o.awaiting === o.my_side ? (o.my_side === "seller" ? t("dof.theirOffer") : wantedReply ? t("dof.theirPrice") : saverOffer ? t("dt5.so.cardTag") : t("dof.theirCounter")) : o.my_side === "buyer" ? t("dof.yourOffer") : t("dof.yourPrice")}
           </p>
+          {/* DEC-106: buyers type what they'd pay with the fee, so the seller's amount can have odd cents ($22.19). */}
+          {o.my_side === "seller" && <p className="text-ds-12 text-muted-foreground tabular-nums" data-offer-they-pay="">{t("dof.theyPay", { amount: oneItemTotalDollars(o.amount_cents) })}</p>}
           {youOffered !== null && <p className="text-ds-12 text-muted-foreground tabular-nums" data-offer-you-offered="">{t("dof.youOffered", { amount: shownFor("buyer", youOffered) })}</p>}
         </div>
       </div>

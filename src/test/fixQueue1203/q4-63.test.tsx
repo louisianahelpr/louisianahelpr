@@ -4,7 +4,7 @@
  * full-audit-findings-from-journal.json (FTU-). The server half of DEC-250 is proven on the real chain in
  * src/test/pglite/declutterRefundAskAdmin.pglite.mjs.
  *
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />} |           {null}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {canReport && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />} |           {null}
  * @mutate src/components/declutter/DeclutterRefundAskUs.tsx |     mutationFn: () => askAdminAfterNo(requestId, note), |     mutationFn: () => askAdminAfterNo(requestId, ""),
  * @mutate src/components/declutter/DeclutterRefundAskUs.tsx |         onConfirm={() => ask.mutate(undefined, { onSettled: () => setConfirming(false) })} |         onConfirm={() => setConfirming(false)}
  * @mutate supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql |   IF r.status <> 'declined' OR r.problem_id IS NOT NULL THEN |   IF r.problem_id IS NOT NULL THEN

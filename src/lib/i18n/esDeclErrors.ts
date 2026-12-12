@@ -74,7 +74,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.sale_running": "Termine su oferta para bajar precios.",
   "de.invalid_action": "Eso no se puede hacer con esta oferta.",
   "de.offer_not_found": "Esa oferta no está disponible.",
-  "de.offer_not_open": "Esta oferta ya está cerrada.",
+  "de.offer_not_open": "Esta oferta se cerró. Si otra persona está pagando el artículo ahora, se abre de nuevo si no paga.",
   "de.not_your_turn": "Esperando a que la otra parte responda.",
   "de.offer_expired": "Esta oferta se quedó sin tiempo.",
   "de.other_side_unavailable": "La otra parte no puede comerciar en Declutter ahora, así que esto no puede seguir.",

@@ -153,7 +153,7 @@ afterEach(cleanup);
 /** A member fills a 4-photo listing by hand and taps Post it; resolves once it went up. */
 async function postFourPhotos() {
   open();
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   fireEvent.change(document.getElementById("sell-files")!, { target: { files: ["a.jpg", "b.jpg", "c.jpg", "d.jpg"].map(jpg) } });
   await waitFor(() => expect(document.querySelector("[data-photo-count]")?.textContent).toContain("4 of 12"));
   fireEvent.click(await screen.findByRole("button", { name: "Add title" }));

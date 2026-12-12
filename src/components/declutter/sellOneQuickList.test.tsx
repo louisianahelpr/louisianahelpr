@@ -264,7 +264,7 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull();
     // Audit 12-1 #146: the give-away screen never asks "giving it away?".
     // @mutate src/components/declutter/SellOneScreen.tsx | {tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")} | {tr("sf.moreWays")}
-    expect(document.querySelector("[data-sell-more-ways]")?.textContent).toBe("Several things? More ways to give away");
+    expect(document.querySelector("[data-sell-more-ways]")?.textContent).toBe("More ways to give awaySeveral things at once");
   });
 
   it("a failed read of the saved times offers a retry, never a fresh setup over what is saved", async () => {
@@ -277,8 +277,8 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
 
   it("the other ways to sell are one tap away on the screen", async () => {
     open("/declutter/sell");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-sell-more-ways]")!.getAttribute("href")).toBe("/declutter/sell?mode=choose");
-    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Moving out, several things, or free? More ways to sell");
+    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("More ways to sellSeveral things, moving out, or giving it away");
   });
 });

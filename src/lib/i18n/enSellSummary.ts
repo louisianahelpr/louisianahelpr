@@ -22,6 +22,7 @@ export const enSellSummary = {
   "sell.chargeForIt": "Charge for it",
   "sell.category": "Category",
   "sell.condition": "Condition",
+  "sell.condClash": "Your title says it's used or worn. Like new means it looks unused. Pick the one that fits.",
   "sell.size": "Size",
   "sell.details": "Details",
   "sell.detailsPlaceholder": "Anything else buyers should know (optional)",

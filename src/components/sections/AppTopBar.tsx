@@ -15,6 +15,7 @@ import { SECTION_ADD_CLS } from "./SectionAddLink";
 import { writeLastSection } from "./lastSection";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import type { MsgKey } from "@/lib/i18n/en";
 import { avatarButtonLabel } from "@/lib/avatarImage";
 import { COMPACT_TOP_ROW, TITLE_TOP_ROW } from "@/components/sections/browseHeaderSpacing";
 import { loadModule } from "@/lib/loadModule";
@@ -63,6 +64,14 @@ function TopBarInbox() {
 /** The tabs row's icon controls (search, filters, map, gear): 40px ghost squares with a 20px glyph, centred on the 44px tabs. */
 const TABS_ROW_ICON_CLASS = "h-10 w-10 shrink-0 self-center btn-press text-muted-foreground hover:text-foreground hover:!bg-[hsl(var(--bark)/0.06)] focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] [&>svg]:w-5 [&>svg]:h-5";
 
+/** FTUD-192: a section's "add one" words in the reader's language when they have a key and it is loaded, else the English. */
+export function addLabel(add: SectionAdd | undefined, tr: (key: MsgKey) => string): string {
+  if (!add) return "";
+  if (!add.labelKey) return add.label;
+  const w = tr(add.labelKey as MsgKey);
+  return w && w !== add.labelKey ? w : add.label;
+}
+
 /** The section's soft "+ Post a job" (etc.) for the DESKTOP bar; the /jobs loading frame draws the same one so the bar
  *  does not change when the page settles (src/test/sectionLoadingHeaderIsSettled.test.tsx). */
 export function SectionAddButton({ section, add: own }: { section: SectionKey; add?: SectionAdd }) {
@@ -73,6 +82,8 @@ export function SectionAddButton({ section, add: own }: { section: SectionKey; a
   // item or whatever buttons back on the top nav maybe just make it the lighter green"). A phone keeps the
   // bottom bar's center "+" and no "+" here. Guard: src/test/topBarAddMatchesBell.test.tsx.
   const add = own ?? sectionByKey(section).add;
+  const { t: tr } = useLanguage();
+  const label = addLabel(add, tr);
   const isPost = add?.path === "/post-job";
   const go = () => add && navigate(add.path);
   if (!add) return null;
@@ -81,14 +92,14 @@ export function SectionAddButton({ section, add: own }: { section: SectionKey; a
       type="button"
       variant="ghost"
       size="sm"
-      aria-label={add.label}
+      aria-label={label}
       data-testid="section-add"
       onClick={isPost ? gate.gate("post", go) : go}
       {...(isPost ? gate.gatedProps("post") : {})}
       className={SECTION_ADD_CLS}
     >
       <Plus aria-hidden />
-      {add.cta ?? add.label}
+      {add.cta ?? label}
     </Button>
   );
 }

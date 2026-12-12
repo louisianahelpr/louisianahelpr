@@ -21,6 +21,13 @@ import { getLang, t } from "@/lib/i18n/language";
  * readers, and a Spanish reader whose Spanish has not loaded yet, get the table's English (never a raw key).
  * Guard: src/test/declutterErrorsInSpanish.test.ts.
  */
+/** FTUD-152: "Connection trouble" in the reader's language (fd.auth.connection), the English until Spanish loads. */
+export function connectionTroubleInLang(): string {
+  if (getLang() !== "es") return CONNECTION_TROUBLE_COPY;
+  const w = t("fd.auth.connection" as MsgKey);
+  return w === "fd.auth.connection" ? CONNECTION_TROUBLE_COPY : w;
+}
+
 function inLang(code: string, english: string): string {
   if (getLang() !== "es") return english;
   const key = `de.${code}`;
@@ -483,6 +490,38 @@ export function designedWords(e: { userMessage?: unknown; designedCode?: unknown
   return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage;
 }
 
+/**
+ * FTUD-152: the server's own refusal sentences (the contact-leak trigger, the community-rules filter) in Spanish for
+ * a Spanish reader. The server writes "<reason> in the <where>. Keep contact details …"; each known part is re-written
+ * and anything unknown stays as the server wrote it.
+ */
+const LEAK_REASON_ES: Record<string, string> = {
+  "Email address detected": "Hay un correo electrónico",
+  "Phone number detected": "Hay un número de teléfono",
+  "Off-platform payment intent detected": "Hay una forma de pagar fuera de la app",
+  "Off-platform payment service mentioned": "Se nombra un servicio de pago fuera de la app",
+};
+const LEAK_WHERE_ES: Record<string, string> = {
+  about: "la sección Acerca de", answer: "la respuesta", area: "la zona", availability: "la disponibilidad",
+  description: "la descripción", name: "el nombre", note: "la nota", question: "la pregunta", title: "el título",
+};
+export function serverRefusalInLang(message: string): string {
+  if (getLang() !== "es") return message;
+  if (message === "That message breaks our community rules. Please reword it.") return "Ese mensaje no cumple las reglas de la comunidad. Escríbalo de otra forma.";
+  const m = /^(.+?) in (the message|what you want|the (\w+))\. Keep contact details and payment (out of the chat; agree the handover here|out of the chat|off the listing; questions, payment and pickup happen in the app|out; offers, payment and pickup happen in the app)\.$/.exec(message);
+  if (!m) return message;
+  const reason = LEAK_REASON_ES[m[1]];
+  const where = m[2] === "the message" ? "el mensaje" : m[2] === "what you want" ? "lo que busca" : LEAK_WHERE_ES[m[3] ?? ""];
+  if (!reason || !where) return message;
+  const tail: Record<string, string> = {
+    "out of the chat; agree the handover here": "No ponga datos de contacto ni de pago en el chat; acuerden la entrega aquí.",
+    "out of the chat": "No ponga datos de contacto ni de pago en el chat.",
+    "off the listing; questions, payment and pickup happen in the app": "No ponga datos de contacto ni de pago en el anuncio; las preguntas, el pago y la recogida se hacen en la app.",
+    "out; offers, payment and pickup happen in the app": "No ponga datos de contacto ni de pago; las ofertas, el pago y la recogida se hacen en la app.",
+  };
+  return `${reason} en ${where}. ${tail[m[4]]}`;
+}
+
 /** The plain-words message for any error a Declutter call threw or returned. */
 export function declutterErrorMessage(err: unknown): string {
   if (!err) return inLang("generic", GENERIC);
@@ -500,11 +539,11 @@ export function declutterErrorMessage(err: unknown): string {
   }
   // D4-14: a call that never reached the server (offline, signal lost) says so, never "Something went wrong".
   if (deviceOffline()) return inLang("offline", DECLUTTER_OFFLINE_COPY);
-  if (isNetworkFailure(err)) return CONNECTION_TROUBLE_COPY;
+  if (isNetworkFailure(err)) return connectionTroubleInLang();
   // The contact-leak filter (check_violation) speaks to the member already.
   // Other check_violations are table constraints written for developers.
   // NOID-20: the Declutter chats' objectionable-words refusal speaks to the member too (20261030144615, 20261103203202).
-  if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return message;
+  if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return serverRefusalInLang(message);
   if (e.code === "23514") return inLang("check", "Check the details: the title needs 3 to 80 characters and each field must be filled in.");
   return inLang("generic", GENERIC);
 }

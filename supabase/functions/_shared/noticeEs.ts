@@ -177,7 +177,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0755 / FTU-1638 (12-7): admin notices.
   ["Please retake your ID photos", "Vuelva a tomar las fotos de su identificación"],
   ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
-  ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin falta agregada)"],
+  ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin penalización)"],
   ["{name} accepted your offer", "{name} aceptó su oferta"],
   ["{name} marked the job complete", "{name} marcó el trabajo como terminado"],
   ["Job complete", "Trabajo terminado"],
@@ -496,8 +496,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0568: no applicants yet, so the line says nobody applied (not "nobody's been picked").
   ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
   ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
-  ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin falta.'],
-  ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
+  ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin penalización.'],
+  ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin penalización.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
   // FTU-0243 (fix queue Q3-37): the too-late notice says what to do and what happens to the money (20261209120006),

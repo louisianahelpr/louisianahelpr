@@ -54,6 +54,7 @@ import { DeliverExplainer } from "./DeclutterDeliverExplainer";
 import { OpenTaskRow, sizeWords } from "./DeliverOpenTaskRow";
 import { DeliverPayoutPromptHost } from "./DeliverPayoutPrompt";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
+import { orderClock, orderWhen, payoutDay } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
 import { VehicleForm } from "./DeliverVehicleForm";
@@ -80,11 +81,9 @@ import {
 
 const deliverySteps = () => [tl("ddw.step.booked"), tl("ddw.step.picked"), tl("ddw.step.delivered")];
 const DELIVERY_STEP: Partial<Record<TaskView["status"], number>> = { accepted: 0, picked_up: 1, delivered: 2, confirmed: 2 };
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
-/** AUD31-27: the Louisiana day a finished delivery ended, "Thu, Oct 29". */
-const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
-const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// FTUD-152: every delivery time in the reader's language (timeLeft.ts: orderClock / payoutDay / orderWhen, Central).
+const clock = (iso: string) => orderClock(iso);
+const when = (iso: string) => orderWhen(iso);
 
 /**
  * BUY-22 (buying audit 10-30), the D2-9 rule for a Helpr delivery: pickups hold "Report a problem" back until the
@@ -336,7 +335,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           {/* FTU-1286: a pay that did not go through says where to fix it (as DeliveryPayoutHeld does). */}
           {t.status === "confirmed" && t.payout_status === "failed" && <>{" "}<Link to="/profile?tab=payment" className="underline font-semibold" data-pay-failed-link="">{tr("ddw.q518.payCheck")}</Link></>}
           {/* AUD31-27: every finished row says the day it ended (when the server sends it). */}
-          {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>}
+          {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {/* AUD31-27: the Louisiana day it ended, "Thu, Oct 29". */}{payoutDay(t.ended_at)}</span>}
         </p>
       )}
       {/* Deep audit #40: after the drop-off photo the card said nothing until the buyer confirmed. */}

@@ -16,6 +16,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchProfileReviews, fetchSellerSoldCount, reviewSummary, type ProfileReview } from "@/lib/declutter/profile";
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enDeclReview";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -77,7 +78,7 @@ export function DeclutterProfileSection({ userId }: { userId: string }) {
   if (!on || reviews.isLoading || sold.isLoading) return null;
   if (reviews.isError || sold.isError) {
     return (
-      <section aria-label="Declutter reviews" className="rounded-2xl border border-border bg-card p-4" data-profile-declutter="error">
+      <section aria-label={wordInLang("dpk.reviewsLabel", "Declutter reviews")} className="rounded-2xl border border-border bg-card p-4" data-profile-declutter="error">
         <ErrorState
           variant="inline"
           title={t("dcr.profile.loadFailed")}

@@ -17,13 +17,14 @@ export const enDeclutter = {
 
   "decl.card.porch": "Porch pickup",
   "decl.card.trades": "Open to trades",
+  "decl.guestSub": "Buy and sell used things",
   "decl.card.drop": "Price may drop",
   "decl.card.delivery": "Can be delivered",
   "decl.card.new": "New",
   // Declutter top 5 #3 (owner 11-19, 20261120012729): 2+ different buyers made offers this week.
   "decl.card.demand": "In demand",
   "decl.card.newTitle": "New since you last looked at this search",
-  "decl.card.wasPrice": "Price dropped, was ",
+  "decl.card.wasPrice": "Price dropped, was {price}", // FTUD-157: the old price is in the spoken words (the struck price is aria-hidden)
   "decl.card.bundle": "Bundle discount",
   "decl.card.yours": "Yours",
 

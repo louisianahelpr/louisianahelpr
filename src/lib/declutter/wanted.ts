@@ -14,6 +14,7 @@ import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/p
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { report } from "@/lib/errorLogger";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The distances a wanted post can reach (W5; the Browse choices without "any"). */
 export const WANTED_RADIUS_CHOICES = [5, 10, 25, 50] as const;
@@ -112,13 +113,13 @@ const WANTED_LINK = new RegExp(`[${LETTER}]\\.[${LETTER}]`);
 
 function wantedWordsProblem(raw: string): string | null {
   const what = raw.trim().replace(/\s+/g, " ");
-  if (what.length < 3 || what.length > 60) return "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".";
+  if (what.length < 3 || what.length > 60) return wordInLang("dwt.whatLength", "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".");
   // Audit 10-30 #11: names the character, so the member knows what to change.
   const refused = [...what].find((c) => !WANTED_ALLOWED_CHAR.test(c));
-  if (refused) return `Take out the "${refused}". Use letters and numbers only. No links, phone numbers or emails.`;
-  if (WANTED_LINK.test(what)) return "Leave out web addresses, or put a space after the dot.";
+  if (refused) return wordInLang("dwt.refusedChar", `Take out the "${refused}". Use letters and numbers only. No links, phone numbers or emails.`, { c: refused });
+  if (WANTED_LINK.test(what)) return wordInLang("dwt.link", "Leave out web addresses, or put a space after the dot.");
   if (what.replace(/[^0-9]/g, "").length >= 7 || /(\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[^a-z0-9]*){4,}/i.test(what)) {
-    return "Leave out phone numbers.";
+    return wordInLang("dwt.phone", "Leave out phone numbers.");
   }
   return null;
 }
@@ -133,10 +134,10 @@ export function wantedFormProblems(f: WantedForm): WantedFormProblems {
   const out: WantedFormProblems = {};
   const what = wantedWordsProblem(f.what);
   if (what) out.what = what;
-  if (!f.category) out.category = "Pick a category.";
+  if (!f.category) out.category = wordInLang("dwt.category", "Pick a category.");
   const cents = dollarsToCents(f.maxPrice);
-  if (cents === null || cents < 100 || cents > 100_000 || cents % 100 !== 0) out.maxPrice = "Set your highest price in whole dollars, $1 to $1,000.";
-  if (!WANTED_RADIUS_CHOICES.includes(f.radius)) out.radius = "Pick how far you'd go.";
+  if (cents === null || cents < 100 || cents > 100_000 || cents % 100 !== 0) out.maxPrice = wordInLang("dwt.maxPrice", "Set your highest price in whole dollars, $1 to $1,000.");
+  if (!WANTED_RADIUS_CHOICES.includes(f.radius)) out.radius = wordInLang("dwt.radius", "Pick how far you'd go.");
   return out;
 }
 

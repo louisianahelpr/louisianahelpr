@@ -88,7 +88,7 @@ describe("F260q: Declutter Browse in Spanish", () => {
     await act(async () => { await ensureLangLoaded(); });
     draw();
     expect(screen.getAllByText("Gratis").length).toBeGreaterThan(0); // the price (M4 11-16: no Free chip on the row)
-    expect(screen.getByText("Acepta cambios")).toBeTruthy();
+    expect(screen.getByText("Acepta intercambios")).toBeTruthy();
     expect(screen.getByText("Poco usado")).toBeTruthy();
     expect(screen.getAllByText("Menos de 1 mi")).toHaveLength(2);
     expect(screen.getByText("Muebles")).toBeTruthy();

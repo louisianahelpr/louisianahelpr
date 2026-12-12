@@ -435,7 +435,7 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
     expect(rpc).toHaveBeenCalledWith("declutter_block_preview", { p_other: "u2" });
     const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
     expect(esDeclReview["dcr.block.sellerWaiting"]).toBe('"{title}" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.');
-    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin falta.');
+    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin penalización.');
     vi.restoreAllMocks();
   });
 

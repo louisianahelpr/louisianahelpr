@@ -31,6 +31,7 @@ import { spendItemPrefetch, takeItemPhotosPrefetch, takeItemPrefetch, type BootR
 import { takeFirstScreenDropStates, takeFirstScreenItems, takeFirstScreenPhotos, takeFirstScreenWatching } from "@/lib/declutter/bootPrefetch";
 import { takeGuestDropStates, takeGuestItems, takeGuestPhotos } from "@/lib/declutter/guestBootPrefetch";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
+import { getLang } from "@/lib/i18n/currentLang";
 
 /** Row 24 handover choices open at launch (row 63: Helpr delivery comes later). */
 /** Slice 5 adds "delivery": a Helpr picks it up and brings it (rows 24, 29-30, 40-43). */
@@ -1298,7 +1299,9 @@ async function invokeAi(itemId: string, mode: "draft" | "check", at: AiHintPoint
 
 /** One call to the photo tool; `timeoutMs` is longer for Sell a bunch's grouping (lib/declutter/bunch.ts). */
 export async function invokeAiBody(body: Record<string, unknown>, timeoutMs = AI_TIMEOUT_MS): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke("declutter-ai-draft", { body, timeout: timeoutMs });
+  // FTUD-159: the reader's language, so a Spanish seller's draft is written in Spanish (draftLanguage.ts).
+  const sent = getLang() === "es" ? { ...body, lang: "es" } : body;
+  const { data, error } = await supabase.functions.invoke("declutter-ai-draft", { body: sent, timeout: timeoutMs });
   if (error) {
     // The client timeout aborted the request: before the answer's headers
     // (FunctionsFetchError around an AbortError) or while its body was read

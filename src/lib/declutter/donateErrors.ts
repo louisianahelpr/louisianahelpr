@@ -10,6 +10,10 @@
  */
 import { DECLUTTER_ERROR_COPY as DC } from "./errors";
 import { HAUL_AWAY_ERROR_COPY as H } from "./haulAwayErrors";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** FTUD-152: a donate refusal in the reader's language (ddn.<code>, else the haul-away dha.<code>). */
+const say = (code: string, english: string) => wordInLang(`ddn.${code}`, wordInLang(`dha.${code}`, wordInLang(`de.${code}`, english)));
 
 /** Server codes only the donate RPCs raise. */
 export const DONATE_ERROR_COPY: Record<string, string> = {
@@ -57,7 +61,7 @@ export function rpcErrorMessage(rpc: DonateRpc, error: unknown): string | null {
   if (!raw) return null;
   const table: Record<string, string> = DONATE_RPC_ERROR_COPY[rpc];
   for (const code of Object.keys(table)) {
-    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
+    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return say(code, table[code]);
   }
   return null;
 }

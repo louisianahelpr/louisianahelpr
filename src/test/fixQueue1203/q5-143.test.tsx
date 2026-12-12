@@ -106,8 +106,8 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(es["dsl.sw.toBePaid"]).toBe("El comprador paga");
     expect(es["dt5.away.confirm"]).toBe("Pausar mis anuncios");
     expect(es["dt5.away.paused"]).toBe("Sus anuncios están en pausa.");
-    expect(es["ip.sale"]).toBe("Oferta: {pct}% menos hasta {when}");
-    expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su oferta.");
+    expect(es["ip.sale"]).toBe("Rebaja: {pct}% menos hasta {when}");
+    expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su rebaja.");
     expect(es["de.not_away"]).toBe("Sus anuncios no están en pausa.");
     expect(es["decl.mv.sellerToolsSub"]).toBe("Oferta en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
     // The error the app actually shows reads from the code table, so it says the same.

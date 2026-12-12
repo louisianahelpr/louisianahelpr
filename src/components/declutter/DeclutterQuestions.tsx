@@ -23,7 +23,7 @@ import { useManagerLabels } from "@/lib/declutter/managerMode";
 import { DeclutterSuggestedReply } from "./DeclutterSuggestedReply";
 import { Textarea } from "@/components/ui/textarea";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enQuestions";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -38,7 +38,8 @@ export function askedWhen(iso: string, nowMs: number = Date.now()): string {
   if (days <= 0) return tr("dq.today");
   if (days === 1) return tr("dq.yesterday");
   if (days < 7) return tr("dq.daysAgo", { n: days });
-  return then.toLocaleDateString([], { month: "short", day: "numeric" });
+  // FTUD-152: the month in the reader's language.
+  return then.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" });
 }
 
 /**

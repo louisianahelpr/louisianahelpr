@@ -64,8 +64,8 @@ describe("Manage listing's own rows follow the member's language (F260q)", () =>
     setLang("es");
     await ensureLangLoaded();
     const { container } = wrap(rows());
-    expect(await screen.findByText("Deje que los compradores ofrezcan una de sus publicaciones a cambio, en vez de dinero.")).toBeTruthy();
-    for (const w of ["Aceptar ofertas", "Los compradores pueden ofrecer menos que su precio", "Lo menos que acepta", "Sin fijar", "Sugerir uno", "Responder ofertas por mí", "Abierto a cambios"]) {
+    expect(await screen.findByText("Deje que los compradores ofrezcan uno de sus anuncios a cambio, en vez de dinero.")).toBeTruthy();
+    for (const w of ["Aceptar ofertas", "Los compradores pueden ofrecer menos que su precio", "Lo menos que acepta", "Sin fijar", "Sugerir uno", "Responder ofertas por mí", "Acepta intercambios"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(container.textContent).not.toMatch(/Accept offers|Lowest you|Not set|Open to trades/);

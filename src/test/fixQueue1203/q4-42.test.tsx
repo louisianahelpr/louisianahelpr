@@ -112,7 +112,7 @@ describe("Q4-42 warnings", () => {
     expect(branch).toMatch(/return new Response/);
     // The old courtesy lowered the number in the email and still saved a counted row.
     expect(src).not.toMatch(/Math\.max\(0, \(priorStrikes \|\| 0\) - 1\)/);
-    expect(noticeInSpanish("A warning from our team (no strike added)")).toBe("Una advertencia de nuestro equipo (sin falta agregada)");
+    expect(noticeInSpanish("A warning from our team (no strike added)")).toBe("Una advertencia de nuestro equipo (sin penalización)");
   });
 });
 

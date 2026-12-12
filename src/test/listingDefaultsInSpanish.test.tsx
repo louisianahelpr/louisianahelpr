@@ -119,7 +119,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByText(esListingParts["lp.b.freeNote"])).toBeTruthy();
     expect(screen.getByRole("button", { name: "Publicar 2 artículos" })).toBeTruthy();
     expect(screen.getByText("Tarda alrededor de 1 minuto. Mantenga esta página abierta.")).toBeTruthy();
-    expect(await screen.findByText("Abierto a cambios")).toBeTruthy();
+    expect(await screen.findByText("Acepta intercambios")).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.ld.offersOn"])).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.ld.intro"])).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.ld.waysHead"])).toBeTruthy();

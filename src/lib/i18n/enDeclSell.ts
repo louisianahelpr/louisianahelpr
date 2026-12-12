@@ -697,6 +697,12 @@ export const enDeclSell = {
   "dsc.kept.moveLine": "Your moving sale.",
   "dsc.kept.bunchLine": "Your items from last time.",
   "dsc.kept.oneLine": "Your one item.",
+  // FTU-1259: the kept rows say which listing and how much, so the seller can pick.
+  "dsc.kept.oneNamed": "{title}, {n} photos",
+  "dsc.kept.oneNamed1": "{title}, 1 photo",
+  "dsc.kept.untitled": "Untitled",
+  "dsc.kept.items": "{n} items",
+  "dsc.kept.items1": "1 item",
   "dsc.notNow": "Not now",
   // Q4-23 (FTU-1242 review): the rest of the exact-spot note, so a Spanish reader sees it all in Spanish.
   "dsl.exactSpot.head": "We found your area, but not your house on the map.",

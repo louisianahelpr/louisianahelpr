@@ -105,13 +105,15 @@ export async function savedSellWork(
   now = Date.now(),
   /** The server's status of each id (fetchItemStatuses), loaded only when there are ids to ask about. */
   itemStatuses: (ids: string[]) => Promise<Map<string, string>> = (ids) => loadModule(() => import("@/lib/declutter/api")).then((m) => (m ? m.fetchItemStatuses(ids) : untilReload())),
-): Promise<{ bunch: boolean; moving: boolean; one: boolean }> {
+): Promise<{ bunch: boolean; moving: boolean; one: boolean; oneTitle?: string; onePhotos?: number; bunchItems?: number }> {
   const mine = (s: SavedPhotos | undefined): boolean => !!s && (s.userId === userId || s.userId === GUEST_SELLER) && now - s.savedAt <= MAX_AGE_MS;
   try {
     const [bunch, one] = await Promise.all([get<SavedBunch>("lh-bunch-v1"), get<SavedPhotos>(SELL_ONE_KEY)]);
     const kept = mine(bunch) && !(await allPosted(bunch!, itemStatuses));
     const oneKept = mine(one) && !(await onePosted(one as SavedPhotos & { createdId?: string | null }, itemStatuses));
-    return { bunch: kept, moving: kept && !!bunch?.moveDate, one: oneKept };
+    // FTU-1259: what the kept work is, for the Continue sheet (the title and counts only; never the photos).
+    const oneForm = (one as (SavedPhotos & { form?: { title?: string } }) | undefined)?.form;
+    return { bunch: kept, moving: kept && !!bunch?.moveDate, one: oneKept, oneTitle: oneKept ? (oneForm?.title ?? "").trim() : undefined, onePhotos: oneKept ? one?.photos?.length : undefined, bunchItems: kept ? bunch?.items?.length : undefined };
   } catch (err) {
     console.warn("[declutter] could not read saved selling work", err);
     return { bunch: false, moving: false, one: false };

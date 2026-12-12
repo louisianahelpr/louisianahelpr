@@ -262,8 +262,9 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     expect(document.querySelector("[data-seller-setup]")).toBeNull();
     expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull();
     // Audit 12-1 #146: the give-away screen never asks "giving it away?".
-    // @mutate src/components/declutter/SellOneScreen.tsx | {tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")} | {tr("sf.moreWays")}
-    expect(document.querySelector("[data-sell-more-ways]")?.textContent).toBe("Several things? More ways to give away");
+    // @mutate src/components/declutter/SellMoreWays.tsx | t(free ? "sf.moreSeveralFree" : "sf.moreSeveral") | t("sf.moreSeveral")
+    expect(document.querySelector("[data-sell-more-several]")?.textContent).toBe("Giving away lots of things? List several at once");
+    expect(document.querySelector("[data-sell-more-free]")).toBeNull();
   });
 
   it("a failed read of the saved times offers a retry, never a fresh setup over what is saved", async () => {
@@ -276,8 +277,10 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
 
   it("the other ways to sell are one tap away on the screen", async () => {
     open("/declutter/sell");
-    await screen.findByRole("heading", { name: "Show it off" });
-    expect(document.querySelector("[data-sell-more-ways]")!.getAttribute("href")).toBe("/declutter/sell?mode=choose");
-    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Several things, or giving it away? More ways to sell");
+    await screen.findByRole("heading", { name: "Photos" });
+    expect(document.querySelector("[data-sell-more-several]")!.getAttribute("href")).toBe("/declutter/sell?mode=bunch");
+    expect(document.querySelector("[data-sell-more-several]")!.textContent).toBe("Selling lots of things? List several at once");
+    expect(document.querySelector("[data-sell-more-free]")!.getAttribute("href")).toBe("/declutter/sell?free=1");
+    expect(document.querySelector("[data-sell-more-free]")!.textContent).toBe("Giving it away? Post it for free");
   });
 });

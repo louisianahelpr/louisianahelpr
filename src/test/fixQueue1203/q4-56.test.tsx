@@ -201,7 +201,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
     expect(rowValue("size")).toMatch(/^Large/);
@@ -219,7 +219,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
     const first = open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
     expect(rowValue("size")).toContain(", our guess");
@@ -237,7 +237,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiFails = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(document.querySelector('[data-summary-row="size"]')).not.toBeNull());
     expect(rowValue("size")).toBe("Small (fits in a car), our guess");

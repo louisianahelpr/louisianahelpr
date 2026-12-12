@@ -159,7 +159,7 @@ const kept = () => h.disk.get(SELL_ONE_KEY) as { photos: { key: string }[] } | u
 /** A guest fills photos, a title and a price (no size), as the owner's six ask. */
 async function guestFills() {
   open();
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   addPhotos("a.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Add title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
@@ -225,7 +225,7 @@ describe("Q4-33: listing an item", () => {
     expect(document.querySelector("[data-settings-change]")).toBeNull();
     // Price drops and Make it free read as what they start as.
     expect(document.querySelector('[data-settings-row="drops"]')?.textContent).toContain("Price drops start as");
-    expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("Make it free starts as");
+    expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("If it doesn't sell starts as");
     const defaults = document.querySelector("[data-first-sale-defaults]")?.textContent ?? "";
     expect(defaults).toBe("Change your selling settings any time in Declutter settings.");
     expect(defaults).not.toMatch(/5%|lowers/);
@@ -275,8 +275,8 @@ describe("Q4-33: listing an item", () => {
   it("DEC-320: before any photo a member sees the listing card folded; the first photo or 'Fill it in myself' opens it", async () => {
     h.user = { id: "u1" };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
-    await screen.findByText("Add photos and we'll fill this in.");
+    await screen.findByRole("heading", { name: "Photos" });
+    await waitFor(() => expect(document.querySelector("[data-sell-summary-folded]")).not.toBeNull()); // V-232: the folded card no longer repeats the photos line
     expect(document.querySelector("[data-sell-summary]")).toBeNull();
     expect(document.querySelector("[data-first-sale]")).toBeNull();
     expect(document.querySelector('[data-sell-row="tax"]')).toBeNull();
@@ -286,20 +286,20 @@ describe("Q4-33: listing an item", () => {
     cleanup();
     // The first photo opens it by itself.
     open();
-    await screen.findByText("Add photos and we'll fill this in.");
+    await waitFor(() => expect(document.querySelector("[data-sell-summary-folded]")).not.toBeNull()); // V-232: the folded card no longer repeats the photos line
     addPhotos("a.jpg");
     await waitFor(() => expect(document.querySelector("[data-sell-summary]")).not.toBeNull());
     // A guest (no AI) keeps it open from the start.
     cleanup();
     h.user = null;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-sell-summary]")).not.toBeNull();
   });
 
   it("V-227: a guest is told, above the button, that the photos and details are kept through sign-up", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     const note = document.querySelector("[data-sell-guest-kept]");
     expect(note?.textContent).toBe("We'll keep your photos and details. Sign up takes about a minute, then you can post.");
     const button = screen.getByRole("button", { name: "Sign up to post" });
@@ -329,7 +329,7 @@ describe("Q4-33: listing an item", () => {
     let finish!: () => void;
     h.slow.set("slow.jpg", new Promise<void>((r) => { finish = r; }));
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("fast.jpg", "slow.jpg");
     await waitFor(() => expect(document.querySelector("[data-photo-count]")?.textContent).toContain("1 of 12"));
     await act(async () => { finish(); });
@@ -338,7 +338,7 @@ describe("Q4-33: listing an item", () => {
 
   it("FTU-1232: the sell screen records its steps: opened, photos, Post tapped and blocked (row key only), sign-up shown", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findAllByTestId("sell-form-problem");
     addPhotos("a.jpg");
@@ -374,7 +374,7 @@ describe("Q4-33: listing an item", () => {
     h.last = { itemId: "old", ways: ["porch"], areaLabel: "Mid-City", pickup: { address: "1 Main St, Baton Rouge", lat: 30.45, lng: -91.15 }, dropPct: null };
     h.aiFails = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     fireEvent.click(await screen.findByRole("button", { name: "Add title" }));
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });

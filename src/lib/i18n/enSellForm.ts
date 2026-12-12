@@ -17,9 +17,9 @@ export const enSellForm = {
   "sf.freeOrDraftSub": "You have a priced listing saved from last time. Starting a free listing clears it.",
   "sf.startFree": "Start a free listing",
   "sf.continueDraft": "Continue my draft",
-  "sf.showItOff": "Show it off",
-  "sf.photosSubOne": "Add at least 1 photo, up to {max}. We write the listing from them.",
-  "sf.photosSub": "Add at least {n} photos, up to {max}. We write the listing from them.",
+  "sf.showItOff": "Photos",
+  "sf.photosSubOne": "Add up to {max} photos. We'll fill in the title and details from them, and you can change anything.",
+  "sf.photosSub": "Add up to {max} photos. We'll fill in the title and details from them, and you can change anything.",
   "sf.addPhotoOne": "Add at least 1 photo.",
   "sf.addPhotos": "Add at least {n} photos.",
   "sf.chooseWay": "Choose a way buyers can get it in Settings.",
@@ -161,6 +161,10 @@ export const enSellForm = {
   "sf.fs.loadFailed": "We couldn't load your selling settings.",
   "sf.fs.loadFailedBody": "Check your connection and try again.",
   "sf.moreWays": "Several things, or giving it away? More ways to sell",
+  // V-233 / FTU-1253: two clear rows under Post it, each saying who it is for.
+  "sf.moreSeveral": "Selling lots of things? List several at once",
+  "sf.moreFree": "Giving it away? Post it for free",
+  "sf.moreSeveralFree": "Giving away lots of things? List several at once",
   // Audit 12-1 #146: the give-away screen (?free=1) never asks "giving it away?".
   "sf.moreWaysFree": "Several things? More ways to give away",
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).

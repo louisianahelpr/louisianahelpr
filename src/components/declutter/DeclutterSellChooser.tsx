@@ -53,7 +53,7 @@ function MoreText({ title, line }: { title: string; line: string }) {
 }
 
 /** Both kinds of kept work: which one to go back to (the chooser's one Continue row opens this). */
-function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; onClose: () => void; bunchTo: string; bunchLine: string }) {
+function KeptWorkSheet({ open, onClose, bunchTo, bunchLine, oneLine }: { open: boolean; onClose: () => void; bunchTo: string; bunchLine: string; oneLine: string }) {
   const webDesktop = useIsWebDesktop();
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -62,7 +62,7 @@ function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; o
         <SheetHero title={t("dsc.continue")} />
         <div className="mt-2 flex flex-col gap-3">
           <ChoiceCard compact data-kept-choice="bunch" to={bunchTo} icon={<Images className={ICON} />} title={bunchTo === SELL_MOVE_PATH ? t("dsc.kept.move") : t("dsc.kept.bunch")} line={bunchLine} />
-          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={t("dsc.kept.oneLine")} />
+          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={oneLine} />
         </div>
         <SheetFooter className="mt-4">
           <SheetSecondaryAction onClick={onClose}>{t("dsc.notNow")}</SheetSecondaryAction>
@@ -84,7 +84,11 @@ export default function DeclutterSellChooser() {
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", user?.id], queryFn: () => savedSellWork(user!.id), enabled: !!user?.id, staleTime: 0 });
   const [choosingKept, setChoosingKept] = useState(false);
   const bunchTo = kept.data?.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH;
-  const bunchLine = kept.data?.moving ? t("dsc.kept.moveLine") : t("dsc.kept.bunchLine");
+  // FTU-1259: each kept row says what it holds (the kept title and photo count; the item count), not "the item you started".
+  const nItems = kept.data?.bunchItems;
+  const bunchLine = nItems ? t(nItems === 1 ? "dsc.kept.items1" : "dsc.kept.items", { n: nItems }) : kept.data?.moving ? t("dsc.kept.moveLine") : t("dsc.kept.bunchLine");
+  const nPhotos = kept.data?.onePhotos;
+  const oneLine = nPhotos ? t(nPhotos === 1 ? "dsc.kept.oneNamed1" : "dsc.kept.oneNamed", { title: kept.data?.oneTitle || t("dsc.kept.untitled"), n: nPhotos }) : t("dsc.kept.oneLine");
   // One kind kept: the row goes straight back to it. Both: it opens KeptWorkSheet to pick one.
   const continueTo = kept.data?.bunch && kept.data.one ? { to: undefined } : kept.data?.bunch ? { to: bunchTo }
     : kept.data?.one ? { to: SELL_ONE_PATH } : null;
@@ -123,7 +127,7 @@ export default function DeclutterSellChooser() {
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>
             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />
-            <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />
+            <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} oneLine={oneLine} />
           </section>
         )}
       </div>

@@ -255,7 +255,7 @@ const ITEM = {
 
 /** Walk the sell flow (board 31a-158) from step 1 to step 5 on a loaded draft. */
 async function toStep5() {
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   await screen.findByText(/^\d+ of 12/);
   for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
   fireEvent.click(await screen.findByRole("button", { name: "Save and continue" }));
@@ -601,7 +601,7 @@ describe("Declutter controls are the shared ones", () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     for (let i = 0; i < 3; i++) fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     // Owner 2026-10-28: the seller ticks the ways; an older draft with porch on shows porch ticked. DC-4 (owner
     // 2026-10-29): Helpr delivery is never a tick (buyers can always choose it).
@@ -667,7 +667,7 @@ describe("Declutter controls are the shared ones", () => {
       state.item = { ...ITEM, status: "draft" };
       state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
       at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
-      await screen.findByRole("heading", { name: "Muéstrelo" });
+      await screen.findByRole("heading", { name: "Fotos" });
       expect(screen.getByText("1 de 5")).toBeInTheDocument();
       fireEvent.click(await screen.findByRole("button", { name: "Continuar" }));
       expect(await screen.findByRole("radio", { name: "Como nuevo" })).toBeInTheDocument();

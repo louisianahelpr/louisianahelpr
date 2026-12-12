@@ -256,9 +256,11 @@ describe("every Sell button opens one item; the chooser is one tap away (ease ba
     for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseWanted.tsx", "src/components/sections/sectionsConfig.ts"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_START_PATH/);
     }
-    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
+    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_CHOOSER_PATH/);
     }
+    // V-233: the one-item screen's "more ways" are two rows straight to Sell a bunch and Give it away (never the bare form).
+    expect(blankComments(readFileSync(join(process.cwd(), "src/components/declutter/SellMoreWays.tsx"), "utf8"))).toMatch(/SELL_BUNCH_PATH[\s\S]*SELL_FREE_PATH/);
   });
 });
 

@@ -33,11 +33,11 @@ import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { DEFAULT_DROP_PCT } from "@/lib/declutter/priceDrop";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { SellGuestSignup } from "./SellGuestSignup";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
-import { SELL_BUNCH_PATH, SELL_CHOOSER_PATH, SELL_MOVE_PATH } from "@/lib/declutter/sellChooser";
+import { SellMoreWays } from "./SellMoreWays";
 import { FirstSalePickup, firstSaleProblem, useFirstSale, type FirstSale } from "./FirstSalePickup";
 import { anyNeeded } from "@/lib/declutter/sellerSetupSave";
 // FTU-1232: event names as literals (the analytics freshness guard reads them from each track( call).
@@ -334,17 +334,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             tipDone={ai.state.status === "done" || s.keptWork.restored}
             aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} /> : null}
           />
+          {/* FTU-1790: the photo problem sits right under the photos, above the "Sell it for me" card, so it never reads as that card's error. */}
+          {problemAt("photos")}
           {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
           {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
-          {problemAt("photos")}
-          {/* Every Sell button opens this screen now (ease batch 11-20); the other ways stay one tap away. */}
-          {s.photoTotal === 0 && !s.keptWork.restored && !s.isGuest && (
-            <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-              {kept.data?.bunch
-                ? <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
-                : <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>}
-            </Button>
-          )}
         </section>
 
         <SellSummaryCard
@@ -425,6 +418,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")}
         </Button>
         )}
+        {/* V-233 / FTU-1253: the other ways to sell, as rows under Post it (a kept bunch gets its own Continue row besides). */}
+        {s.photoTotal === 0 && !s.keptWork.restored && !s.isGuest && <SellMoreWays free={form.free} keptBunch={kept.data?.bunch ? { moving: !!kept.data.moving } : null} />}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>
         {/* Payouts: only once money is owed (owner 2026-10-27, list first, set up at first sale); never on a give-away,
             which earns nothing (audit 1110 F340). Audit 11-10 F327: under Post it, not over the form: it arrives after

@@ -145,7 +145,7 @@ function open(url = "/declutter/sell") {
 
 /** The one-screen new listing (owner 2026-10-29): photos, then Claude's listing as a summary card. */
 async function addPhotoAndWait() {
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   fireEvent.change(document.getElementById("sell-files")!, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
   await waitFor(() => expect(document.querySelector('[data-sell-summary="done"]')).not.toBeNull());
 }
@@ -369,11 +369,11 @@ describe("Give it away free (?free=1)", () => {
   // @mutate src/components/declutter/SellOneScreen.tsx | {!form.free && !s.isGuest && <SellerPayoutPrompt />} | <SellerPayoutPrompt />
   it("the payout prompt shows on a priced listing, never on a give-away", async () => {
     open("/declutter/sell");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-payout-prompt-mock]")).not.toBeNull();
     cleanup();
     open("/declutter/sell?free=1");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-payout-prompt-mock]")).toBeNull();
   });
 

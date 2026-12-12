@@ -127,7 +127,7 @@ afterEach(cleanup);
 describe("Q3-15 FTU-0840", () => {
   it("FTU-0840 / FTU-1226: after a guest's first photo the writer is offered; Create free account keeps it and the listing is written after sign-up", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(offer()).toBeNull();
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
@@ -154,7 +154,7 @@ describe("Q3-15 FTU-0840", () => {
 
   it("FTU-0840: Fill it in myself puts the offer away and opens the title box; a typed title never brings it back", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));

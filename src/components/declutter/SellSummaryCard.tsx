@@ -117,7 +117,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
     return (
       <section className="space-y-2" aria-labelledby="sell-summary-head" data-sell-summary-folded="">
         {heading}
-        <p className="text-ds-14 text-muted-foreground">{t("sf.fillIn")}</p>
+        {/* V-232: the photos line above already says we fill this in, so it is not said twice. */}
         <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-sell-fill-myself="" onClick={fold.onOpen}>
           {t("sf.fillMyself")}
         </Button>

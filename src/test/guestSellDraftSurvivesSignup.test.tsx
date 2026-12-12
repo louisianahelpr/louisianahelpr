@@ -139,7 +139,7 @@ const kept = () => h.disk.get(SELL_ONE_KEY) as Kept | undefined;
 /** A guest fills the owner's fields (photos, title, price) and the size, and taps Sign up to post. */
 async function guestFillsAndAsksToPost() {
   open();
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
   addPhotos("a.jpg", "b.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Add title" }));
@@ -234,7 +234,7 @@ describe("a guest's Declutter listing survives sign-up and email verification (o
     cleanup();
     // Control: the same empty browser without ?resume=draft (an ordinary Sell) says nothing about a saved listing.
     open("/declutter/sell");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     await waitFor(() => expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull());
     expect(document.querySelector("[data-sell-resume-not-here]")).toBeNull();
   });
@@ -250,7 +250,7 @@ describe("a guest's Declutter listing survives sign-up and email verification (o
 
   it("a guest tapping Post before the listing is ready is told what is missing, and never asked for an address", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     const marked = await screen.findAllByTestId("sell-form-problem");
     const rows = marked.map((m) => m.getAttribute("data-problem-at"));

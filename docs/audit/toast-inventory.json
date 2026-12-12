@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1390,
-    "files": 412,
-    "rendering": 1316,
+    "calls": 1395,
+    "files": 414,
+    "rendering": 1321,
     "suppressedByPolicy": 74,
     "byKind": {
-      "confirmConsequential": 48,
+      "confirmConsequential": 49,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 308,
-      "toast.error": 897,
+      "toast": 309,
+      "toast.error": 900,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 353,
+      "literal": 355,
       "template": 80,
-      "dynamic": 1017,
+      "dynamic": 1020,
       "jsx": 0
     }
   },
@@ -4747,6 +4747,36 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/settings/DeclutterCheckHoldPrompt.tsx",
+      "line": 55,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "rpcErrorMessage(\"admin_release_payout_hold\", err) ?? userFacingError(err, \"Couldn't lift the hold. Try again.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterCheckHoldPrompt.tsx",
+      "line": 60,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "synced ? `Hold lifted. ${who}'s payouts start again.` : \"Hold lifted, but Stripe automatic payouts couldn't be switched back on yet. It tries again every 10 minutes.\"",
+        "branches": [
+          {
+            "form": "template",
+            "text": "Hold lifted. ${who}'s payouts start again."
+          },
+          {
+            "form": "literal",
+            "text": "Hold lifted, but Stripe automatic payouts couldn't be switched back on yet. It tries again every 10 minutes."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
       "line": 88,
       "kind": "toast.error",
@@ -4818,7 +4848,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterOrderLookupCard.tsx",
-      "line": 59,
+      "line": 61,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -4828,7 +4858,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterOrderLookupCard.tsx",
-      "line": 60,
+      "line": 62,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -4858,7 +4888,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 174,
+      "line": 179,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4906,7 +4936,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 177,
+      "line": 184,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4916,7 +4946,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 183,
+      "line": 190,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4936,7 +4966,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 188,
+      "line": 195,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4946,7 +4976,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 193,
+      "line": 200,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -4956,7 +4986,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 196,
+      "line": 203,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5016,7 +5046,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 100,
+      "line": 111,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5026,7 +5056,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 107,
+      "line": 118,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5036,7 +5066,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 112,
+      "line": 123,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5046,7 +5076,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 115,
+      "line": 126,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -5056,7 +5086,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 174,
+      "line": 254,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5066,7 +5096,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 175,
+      "line": 255,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5076,7 +5106,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 176,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5086,7 +5116,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 177,
+      "line": 257,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5096,7 +5126,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 182,
+      "line": 262,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5106,7 +5136,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 187,
+      "line": 267,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5116,7 +5146,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 192,
+      "line": 272,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5126,7 +5156,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 200,
+      "line": 280,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -5186,7 +5216,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 226,
+      "line": 307,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5196,7 +5226,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 227,
+      "line": 308,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5206,7 +5236,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 232,
+      "line": 313,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5216,7 +5246,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 237,
+      "line": 318,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5226,7 +5256,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 242,
+      "line": 323,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -5236,7 +5266,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 244,
+      "line": 325,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5256,7 +5286,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 246,
+      "line": 327,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5569,6 +5599,36 @@
       "title": {
         "form": "literal",
         "text": "Cleared. The member was told."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/DeclutterManagers.tsx",
+      "line": 42,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Say why you're ending it first."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/DeclutterManagers.tsx",
+      "line": 48,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/DeclutterManagers.tsx",
+      "line": 52,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Ended. Both of them were told."
       },
       "renders": true
     },
@@ -6908,7 +6968,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 145,
+      "line": 143,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6918,7 +6978,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 148,
+      "line": 146,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6928,7 +6988,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 275,
+      "line": 273,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6948,7 +7008,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 282,
+      "line": 280,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6958,7 +7018,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 521,
+      "line": 516,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6968,7 +7028,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterFreeClaim.tsx",
-      "line": 527,
+      "line": 522,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7136,7 +7196,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 175,
+      "line": 172,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7163,7 +7223,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 178,
+      "line": 175,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8546,11 +8606,11 @@
     },
     {
       "file": "src/components/declutter/DeclutterReopenListing.tsx",
-      "line": 33,
+      "line": 22,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(REOPEN_WORDS[kind].done)",
+        "text": "t(\"dsl.hist.relisted\")",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -8573,7 +8633,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterReopenListing.tsx",
-      "line": 37,
+      "line": 26,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8583,7 +8643,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterReopenListing.tsx",
-      "line": 73,
+      "line": 60,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8610,7 +8670,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterReopenListing.tsx",
-      "line": 75,
+      "line": 62,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8637,7 +8697,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterReopenListing.tsx",
-      "line": 77,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

@@ -84,7 +84,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/settings/DeclutterProblemPeople.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/admin/settings/DeclutterProblemsCard.tsx` | input×5, textarea×1 | radio, checkbox, text | 1000 |  |
 | `src/components/admin/settings/DeclutterReviewCard.tsx` | input×1, checkbox/switch/radio×1 | text | 500 | dcl-show-test |
-| `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claim-record · Order id · Claim number · Amount the claim paid · Amount paid, like 24.50 · What the claim was for |
+| `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claimable-orders · ship-claim-record · Order id · Claim number · Amount the claim paid · Amount paid, like 24.50 |
 | `src/components/admin/settings/DonationPartnersCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · Goodwill Mid-City · 30.4515 · -91.1871 |
 | `src/components/admin/settings/HomesListingsCard.tsx` | input×2 | text | 100 | homes-open-listing · Reason (the owner sees it) · homes-taken-down · Why it is lifted (kept in the audit log) · Link code, headline or ZIP |
 | `src/components/admin/settings/MeetupSpotsCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · BRPD Safe Exchange Zone · 30.4515 · -91.1871 · Lit lot, cameras, open 24 hours |
@@ -94,6 +94,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/ShopsPaperworkCard.tsx` | textarea×1 |  | 500 | Loading Shops paperwork · shops-permits-h · admin-shops-permit · shops-sos-h · admin-shops-registration |
 | `src/components/admin/SupportReply.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | Replies sent |
 | `src/components/admin/userDetail/DeclutterAmountsOwed.tsx` | textarea×1 |  | 500 | declutter-amounts-owed · Why you |
+| `src/components/admin/userDetail/DeclutterManagers.tsx` | textarea×1 |  | 500 | declutter-managers · Why you |
 | `src/components/admin/userDetail/JobsTab.tsx` | select×1 |  |  | Job role filter |
 | `src/components/admin/userDetail/UserAuditLog.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | Reason for reversing this strike |
 

@@ -9,6 +9,7 @@ import AdminUserNotes from "../AdminUserNotes";
 import UserVerificationHistory from "../UserVerificationHistory";
 import { UserAuditLog } from "./UserAuditLog";
 import { DeclutterAmountsOwed } from "./DeclutterAmountsOwed";
+import { DeclutterManagers } from "./DeclutterManagers";
 import type { Profile } from "../adminUserHelpers";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -226,6 +227,9 @@ export function ActionsTab({
 
       {/* Q1928 gap 1: what this member owes from Declutter refunds; cleared here when a ban or flag is overturned. */}
       <DeclutterAmountsOwed userId={viewProfile.user_id} />
+
+      {/* FTUD-63: who manages this member's Declutter items, or whose they manage; End with a reason. */}
+      <DeclutterManagers userId={viewProfile.user_id} />
 
       {/* Verification audit trail (helper_verifications table) —
           shows every change to idv_status, legacy_manual_review,

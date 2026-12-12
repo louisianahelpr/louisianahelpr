@@ -19,9 +19,11 @@ import { Text } from 'npm:@react-email/components@0.0.22'
 import { brand, text as textStyle } from './styles.ts'
 import { BaseLayout, BrandButton, MarketingFooter } from './components.tsx'
 import {
-  COME_BACK_COPY,
-  COME_BACK_REASON,
+  COME_BACK_FOUNDER_LINE,
+  COME_BACK_REASON_BY_LANG,
+  type ComeBackLang,
   type ComeBackStep,
+  comeBackCopy,
   comeBackGreeting,
   FOUNDER_NAME,
 } from '../comeBackEmail.ts'
@@ -39,22 +41,25 @@ export const ComeBackEmail = ({
   fullName,
   appUrl,
   unsubscribeUrl,
+  lang = 'en',
 }: {
   step: ComeBackStep
+  /** FTUD-199: the member's language (profiles.language). */
+  lang?: ComeBackLang
   fullName: string | null
-  /** Where the button goes (the member's home screen). */
+  /** Where the button goes (Declutter, FTUD-199). */
   appUrl: string
   /** The recipient's signed one-click unsubscribe URL. Always pass it. */
   unsubscribeUrl: string
 }) => {
-  const copy = COME_BACK_COPY[step]
+  const copy = comeBackCopy(step, lang)
   return (
     <BaseLayout
       preheader={copy.preheader}
-      footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={COME_BACK_REASON} />}
+      footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={COME_BACK_REASON_BY_LANG[lang]} />}
     >
       <Text className="e-text" style={textStyle}>
-        {comeBackGreeting(fullName)}
+        {comeBackGreeting(fullName, lang)}
       </Text>
       {copy.intro.map((p) => (
         <Text key={p} className="e-text" style={textStyle}>
@@ -76,7 +81,7 @@ export const ComeBackEmail = ({
         <br />
         {FOUNDER_NAME}
         <br />
-        Founder, Louisiana Helpr
+        {COME_BACK_FOUNDER_LINE[lang]}
       </Text>
     </BaseLayout>
   )

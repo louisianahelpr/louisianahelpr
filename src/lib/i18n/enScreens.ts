@@ -269,6 +269,8 @@ export const enScreens = {
   "deleteAccount.downloading": "Preparing your file…",
   "deleteAccount.breakLead": "Just need a break?",
   "deleteAccount.breakLink": "Turn off notifications instead",
+  "deleteAccount.awayLead": "Selling on Declutter? Your listings stay up until you delete.",
+  "deleteAccount.awayLink": "Turn on Away mode to pause them",
   "deleteAccount.erasedHeading": "Erased for good",
   "deleteAccount.erasedContact": "Your name, photo, phone, email and address",
   "deleteAccount.erasedId": "Your ID document and verification files",

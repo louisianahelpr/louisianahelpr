@@ -693,6 +693,18 @@ export const enAccount = {
   "acct.declutterSeeThem": "See them in Declutter",
   "acct.disputeLink": "Think this is a mistake? Tell us",
   "acct.disputeSubject": "Warning on {date}: {type}",
+  // FTUD-194: each friend's status and a dated history (ReferralFriends.tsx).
+  "refFriends.title": "Your friends",
+  "refFriends.someone": "A friend",
+  "refFriends.earned": "Earned $5",
+  "refFriends.removed": "Removed (a refund)",
+  "refFriends.waitingYou": "Waiting on you",
+  "refFriends.waitingThem": "Waiting on them",
+  "refFriends.joined": "Joined",
+  "refHistory.title": "History",
+  "refHistory.earned": "Earned ${amount}",
+  "refHistory.cashedOut": "Earned ${amount}, cashed out",
+  "refHistory.removed": "${amount} removed after a refund",
 } as const;
 
 addEnglish(enAccount);

@@ -51,7 +51,7 @@ import { getAppUrl } from "../_shared/appUrl.ts";
 import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
 import { buildUnsubscribeUrl, unsubscribeHeaders } from "../_shared/unsubscribe.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
-import { COME_BACK_COPY, type ComeBackStep, comeBackTemplateName } from "../_shared/comeBackEmail.ts";
+import { COME_BACK_PATH, type ComeBackStep, comeBackCopy, comeBackLang, comeBackTemplateName } from "../_shared/comeBackEmail.ts";
 import { ComeBackEmail } from "../_shared/email-templates/comeBack.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
 
@@ -112,7 +112,8 @@ serve(async (req) => {
       }
     };
 
-    const appUrl = `${getAppUrl()}/home`;
+    // FTUD-199: the button opens Declutter.
+    const appUrl = `${getAppUrl()}${COME_BACK_PATH}`;
     for (const step of STEPS) {
       const { data: claimed, error: claimErr } = await supabase.rpc("claim_come_back_emails", {
         p_step: step,
@@ -134,6 +135,16 @@ serve(async (req) => {
       const members = (claimed ?? []) as { user_id: string; email: string; full_name: string | null }[];
       counts.claimed += members.length;
       const template = comeBackTemplateName(step);
+      // FTUD-199: each member's saved language. A failed read sends English, never blocks the email.
+      const langOf = new Map<string, string | null>();
+      if (members.length > 0) {
+        const { data: langRows, error: langErr } = await supabase
+          .from("profiles")
+          .select("user_id, language")
+          .in("user_id", members.map((m) => m.user_id));
+        if (langErr) console.warn("[come-back-emails] language read failed; sending English", { message: langErr.message });
+        for (const r of (langRows ?? []) as { user_id: string; language: string | null }[]) langOf.set(r.user_id, r.language);
+      }
 
       for (const m of members) {
         if (isTestAddress(m.email)) {
@@ -155,7 +166,7 @@ serve(async (req) => {
             continue;
           }
           ({ html, text } = await renderEmail(
-            React.createElement(ComeBackEmail, { step, fullName: m.full_name, appUrl, unsubscribeUrl }),
+            React.createElement(ComeBackEmail, { step, fullName: m.full_name, appUrl, unsubscribeUrl, lang: comeBackLang(langOf.get(m.user_id)) }),
           ));
           headers = await unsubscribeHeaders(m.email);
         } catch (e) {
@@ -182,7 +193,7 @@ serve(async (req) => {
             from: FROM_DEFAULT,
             // "Just reply" in the copy: a reply reaches the support inbox.
             reply_to: SUPPORT_EMAIL,
-            subject: COME_BACK_COPY[step].subject,
+            subject: comeBackCopy(step, comeBackLang(langOf.get(m.user_id))).subject,
             html,
             text,
             purpose: "commercial",

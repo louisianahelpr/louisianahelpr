@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogDestructiveAction, DialogPrimaryAction, DialogSecondaryAction, DialogContent, DialogDescription, DialogFooter, DialogHero } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Check, Loader2, X } from "lucide-react";
@@ -142,13 +143,47 @@ function TakeABreakRouted({ onGo }: { onGo: () => void }) {
   return pathname.startsWith("/profile") ? <TakeABreakLine onGo={onGo} /> : null;
 }
 
+/**
+ * FTUD-196 (Declutter first-time-user audit 12-11): "Take a break" only turned off notifications, so a seller who
+ * stepped away left their listings up for buyers. With at least one live listing it also offers Away mode (the
+ * Selling tab's Tools card, which pauses every listing until a day they pick). A failed read just leaves the hint off.
+ */
+function useHasLiveListings(userId: string | undefined): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const { count, error } = await supabase.from("declutter_items").select("id", { count: "exact", head: true }).eq("seller_id", userId).eq("status", "live");
+        if (alive && !error) setHas((count ?? 0) > 0);
+      } catch (e) {
+        // The Away mode hint is optional: without the count, the break line still offers notifications.
+        console.warn("[DeleteAccountDialog] live listings count failed", e);
+      }
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+  return has;
+}
+
 function TakeABreakLine({ onGo }: { onGo: () => void }) {
   const { t } = useLanguage();
+  const { user } = useCurrentUser();
+  const selling = useHasLiveListings(user?.id);
   return (
-    <p className="text-ds-13 text-foreground" data-delete-take-a-break="">
-      {t("deleteAccount.breakLead")}{" "}
-      <Link to="/profile?tab=notifications" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.breakLink")}</Link>
-    </p>
+    <>
+      <p className="text-ds-13 text-foreground" data-delete-take-a-break="">
+        {t("deleteAccount.breakLead")}{" "}
+        <Link to="/profile?tab=notifications" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.breakLink")}</Link>
+      </p>
+      {selling && (
+        <p className="text-ds-13 text-foreground" data-delete-away-mode="">
+          {t("deleteAccount.awayLead")}{" "}
+          <Link to="/declutter?tab=selling" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.awayLink")}</Link>
+        </p>
+      )}
+    </>
   );
 }
 

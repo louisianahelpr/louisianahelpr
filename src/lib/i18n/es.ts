@@ -433,6 +433,8 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.downloading": "Preparando su archivo…",
   "deleteAccount.breakLead": "¿Solo necesita un descanso?",
   "deleteAccount.breakLink": "Mejor apague las notificaciones",
+  "deleteAccount.awayLead": "¿Vende en Declutter? Sus anuncios siguen publicados hasta que elimine la cuenta.",
+  "deleteAccount.awayLink": "Active el modo ausente para pausarlos",
   "deleteAccount.erasedHeading": "Borrado para siempre",
   "deleteAccount.erasedContact": "Su nombre, foto, teléfono, correo electrónico y dirección",
   "deleteAccount.erasedId": "Su documento de identidad y los archivos de verificación",

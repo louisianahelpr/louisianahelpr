@@ -384,7 +384,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo eliminar mi cuenta?",
-        a: "Sí. Vaya a Perfil › Ajustes: \"Eliminar la cuenta\" está en Su cuenta. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele cualquier trabajo activo: no podemos eliminar una cuenta mientras todavía se esté reteniendo dinero. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos todos los datos personales.",
+        a: "Sí. Vaya a Perfil › Ajustes y baje hasta el final: \"Eliminar la cuenta\" está debajo de Cerrar sesión. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele lo que siga en curso: un trabajo, una venta o compra en Declutter, o un pedido de Shops. No podemos eliminar una cuenta mientras todavía se esté reteniendo dinero o vaya en camino a usted. ¿Solo quiere un descanso de vender? Mejor active el modo ausente en Declutter › Vendiendo. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos sus datos personales.",
       },
       {
         q: "¿Cómo hago más grandes el texto y los botones?",

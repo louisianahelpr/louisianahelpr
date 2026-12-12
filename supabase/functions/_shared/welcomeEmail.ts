@@ -51,7 +51,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       preheader: "Open jobs and things for sale near you, picked for your first day.",
       heading: "Welcome to Louisiana Helpr",
       intro: [
-        "Your account is set up. One account lets you hire help, find work, and buy or sell with neighbors.",
+        "Your account is set up. One account lets you hire help, find work, and buy or sell with neighbors. Selling on Declutter has no fee.",
         "Here's what's open near you right now:",
       ],
       jobsHeading: "Jobs near you",
@@ -67,7 +67,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       heading: "New near you this week",
       intro: [
         "Neighbors keep posting. Here's what's open near you now.",
-        "Got stuff you don't need? List it on Declutter in a minute: snap a photo and set a garage-sale price.",
+        "Got stuff you don't need? List it on Declutter in a minute: snap a photo and set a garage-sale price. No fee to sell.",
       ],
       jobsHeading: "Jobs near you",
       jobsHeadingFar: "Open jobs in Louisiana",
@@ -83,7 +83,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       preheader: "Trabajos abiertos y cosas a la venta cerca de ti, para tu primer día.",
       heading: "Bienvenido a Louisiana Helpr",
       intro: [
-        "Tu cuenta está lista. Con una sola cuenta puedes contratar ayuda, encontrar trabajo y comprar o vender con tus vecinos.",
+        "Tu cuenta está lista. Con una sola cuenta puedes contratar ayuda, encontrar trabajo y comprar o vender con tus vecinos. Vender en Declutter no tiene costo.",
         "Esto es lo que hay abierto cerca de ti ahora:",
       ],
       jobsHeading: "Trabajos cerca de ti",
@@ -99,7 +99,7 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
       heading: "Novedades cerca de ti esta semana",
       intro: [
         "Tus vecinos siguen publicando. Esto es lo que hay abierto cerca de ti ahora.",
-        "¿Tienes cosas que no necesitas? Publícalas en Declutter en un minuto: toma una foto y pon un precio de venta de garaje.",
+        "¿Tienes cosas que no necesitas? Publícalas en Declutter en un minuto: toma una foto y pon un precio de venta de garaje. Vender no tiene costo.",
       ],
       jobsHeading: "Trabajos cerca de ti",
       jobsHeadingFar: "Trabajos abiertos en Luisiana",

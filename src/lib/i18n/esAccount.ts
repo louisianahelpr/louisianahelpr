@@ -649,4 +649,16 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.declutterSeeThem": "Véalas en Declutter",
   "acct.disputeLink": "¿Cree que es un error? Cuéntenos",
   "acct.disputeSubject": "Advertencia del {date}: {type}",
+  // FTUD-194
+  "refFriends.title": "Sus amigos",
+  "refFriends.someone": "Un amigo",
+  "refFriends.earned": "Ganó $5",
+  "refFriends.removed": "Se quitó (un reembolso)",
+  "refFriends.waitingYou": "Falta usted",
+  "refFriends.waitingThem": "Falta su amigo",
+  "refFriends.joined": "Se unió",
+  "refHistory.title": "Historial",
+  "refHistory.earned": "Ganó ${amount}",
+  "refHistory.cashedOut": "Ganó ${amount}, ya cobrado",
+  "refHistory.removed": "Se quitaron ${amount} después de un reembolso",
 };

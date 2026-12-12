@@ -257,7 +257,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.giftCards": "Tarjetas de regalo",
   "mny.giftCardsSub": "Envíe una, o use una que le enviaron",
   "mny.referrals": "Referidos",
-  "mny.referralsSub": "Su código y créditos de $5",
+  "mny.referralsSub": "Su código y bonos de $5 en efectivo",
   // FTU-0676 / FTU-1354 (fix queue Q4-24).
   "mny.gift.title": "Tarjeta de regalo de {amount} para {who}",
   "mny.rc.kindGift": "Tarjeta de regalo",

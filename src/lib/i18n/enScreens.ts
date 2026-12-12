@@ -255,7 +255,15 @@ export const enScreens = {
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Open work finishes first. You can't delete while a job is booked, in progress or disputed, a sale or order is underway, a job's payment is held or waiting to be paid out, or money is still on its way to you.",
+  // FTUD-367: once the read-only check found nothing open, step 1 opens with this instead of the rule above.
+  "deleteAccount.nothingOpen": "Nothing is open, so you can delete now.",
   "deleteAccount.whatMembership": "If you have a membership, it stops billing.",
+  // FTUD-365: the read_me summary at the top of the data export file.
+  "dataExport.about": "This file is a copy of what your Louisiana Helpr account holds. Each section below this summary is one kind of record, written out in full. Links to your photos and files are under storage_objects and stop working after a while.",
+  "dataExport.none": "none",
+  "dataExport.oneRecord": "1 record",
+  "dataExport.records": "{n} records",
+  "dataExport.included": "included",
   "deleteAccount.downloadFirst": "Want a copy of your data first?",
   "deleteAccount.downloadNow": "Download my data",
   "deleteAccount.downloading": "Preparing your file…",
@@ -267,7 +275,7 @@ export const enScreens = {
   "deleteAccount.erasedMessages": "Messages you sent, your notifications, saved jobs and devices",
   "deleteAccount.erasedReviewsAbout": "Reviews other people left about you",
   "deleteAccount.erasedUnusedJobs": "Jobs you posted that nobody applied to and that took no payment",
-  "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
+  "deleteAccount.erasedCredit": "Any referral bonus you haven't cashed out",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
   "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on the other person's profile",

@@ -42,6 +42,8 @@ interface DeclutterReviewAboutYou {
   comment: string | null;
   created_at: string;
   tags: string[] | null;
+  /** FTUD-281: this member's one public reply, null when none yet. */
+  response_text?: string | null;
 }
 
 /** The signed-in member's own Declutter reviews (You › Reviews about you). */
@@ -93,7 +95,7 @@ interface AboutYouRow {
   shopReviewId?: string;
   /** JOB-375: the job review's id, for Report ('review') and Reply (respond_to_review). Declutter rows: none. */
   jobReviewId?: string;
-  /** The member's public reply to a job review, if any. */
+  /** The member's public reply to a job review (or, FTUD-281, a Declutter review), if any. */
   responseText?: string | null;
 }
 
@@ -140,6 +142,7 @@ export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterRevi
         about: null,
         tags: [...new Set(r.tags ?? [])].map(reviewTagLabel).filter((t): t is string => !!t),
         declutterReviewId: r.id,
+        responseText: r.response_text ?? null,
       };
     }),
     // SHO-415: the shop reviewed this member as its buyer ("Bayou Bakes · sold to you", under Things you bought).
@@ -277,6 +280,77 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
   );
 }
 
+/**
+ * FTUD-281 (Declutter first-time-user audit 12-11): a Declutter review about you can be answered once, in public
+ * (declutter_reply_to_review, 1 to 500 characters; the server refuses a second reply). Once sent it shows, not editable.
+ */
+function DeclutterReviewReply({ reviewId, initial }: { reviewId: string; initial: string | null }) {
+  const [reply, setReply] = useState<string | null>(initial && initial.trim() ? initial : null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    const text = draft.trim();
+    if (!text) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc("declutter_reply_to_review", { p_review_id: reviewId, p_reply: text });
+      if (error) {
+        const already = /already_replied/.test(error.message ?? "");
+        toast.error(already ? wordInLang("dcr.replyAlready", "You already replied to this review.") : wordInLang("jdn.replyFailed", "Couldn't save your reply. Try again?"));
+        return;
+      }
+      setReply(text);
+      setEditing(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+  if (reply) {
+    return (
+      <div className="pt-2 border-t border-[hsl(var(--bark)/0.10)]" data-review-reply="declutter">
+        <p className="font-sans font-semibold text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{wordInLang("jdn.yourReply", "Your reply")}</p>
+        <p className="font-sans text-ds-13 leading-relaxed [overflow-wrap:anywhere]" style={{ color: "hsl(var(--ink-deep))" }}>{reply}</p>
+      </div>
+    );
+  }
+  return editing ? (
+    <div className="space-y-2">
+      <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-review-reply-once="">
+        {wordInLang("dcr.replyOnceNote", "You can reply once, in public. It shows under the review and can't be changed.")}
+      </p>
+      <Textarea
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        aria-label={wordInLang("jdn.replyAria", "Write a public reply")}
+        maxLength={500}
+        rows={3}
+        className="w-full text-ds-13 font-sans resize-none"
+      />
+      <div className="flex gap-2">
+        <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
+          {wordInLang("jdn.cancel", "Cancel")}
+        </Button>
+        <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
+          {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="px-0 font-sans text-ds-13 font-semibold"
+      style={{ color: "hsl(var(--bark))" }}
+      onClick={() => { setDraft(""); setEditing(true); }}
+      data-review-reply-button="declutter"
+    >
+      {wordInLang("jdn.reply", "Reply")}
+    </Button>
+  );
+}
+
 export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
   const [reporting, setReporting] = useState(false);
   return (
@@ -327,7 +401,10 @@ export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
         </Suspense>
       )}
       {row.declutterReviewId && (
-        <div className="flex justify-end">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <DeclutterReviewReply reviewId={row.declutterReviewId} initial={row.responseText ?? null} />
+          </div>
           <Button type="button" variant="ghost" size="sm" className="pl-4 pr-0 font-sans text-ds-13 font-normal" style={{ color: "hsl(var(--olivewood) / 0.8)" }} onClick={() => setReporting(true)} data-report="declutter_review">
             Report
           </Button>

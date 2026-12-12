@@ -286,7 +286,7 @@ export const enMoneyPages = {
   "mny.giftCards": "Gift cards",
   "mny.giftCardsSub": "Send one, or use one sent to you",
   "mny.referrals": "Referrals",
-  "mny.referralsSub": "Your code and $5 credits",
+  "mny.referralsSub": "Your code and $5 cash bonuses",
   // FTU-0676 / FTU-1354 (fix queue Q4-24): gift cards the member bought, on Receipts and Spent.
   "mny.gift.title": "{amount} gift card for {who}",
   "mny.rc.kindGift": "Gift card",

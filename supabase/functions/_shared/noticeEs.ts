@@ -50,6 +50,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Answer the refund request", "Responda la solicitud de reembolso"],
   ["Refund offer closes soon", "La oferta de reembolso cierra pronto"],
   ["Price dropped", "Bajó el precio"],
+  ["Referral bonus earned!", "¡Ganó su bono de referido!"],
   ["New item matches your saved search", "Un artículo nuevo coincide con su búsqueda guardada"],
   ["Porch pickup day booked", "Día de recogida en el porche reservado"],
   ["Porch pickup day changed", "Cambió el día de recogida en el porche"],
@@ -357,6 +358,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Expired", "Vencido"],
 
   // ── Messages ──
+  // FTUD-362 / FTUD-363 (20261212001029): the referral bonus notices.
+  ["You and the friend who invited you have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que lo invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
+  ["You and the friend you invited have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
   // SHO-036: shops_close_my_shop, to each buyer with an open custom order request (20261207103734).
   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", "{name} cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada."],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],

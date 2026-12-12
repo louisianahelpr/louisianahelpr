@@ -31,6 +31,19 @@ function PayoutLaterState() {
   return <>{usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : wordInLang("pef.trustLater", "Later")}</>;
 }
 
+/**
+ * FTUD-279 (Declutter first-time-user audit 2026-12-11): a member who only buys and sells on Declutter was told to add
+ * a license or insurance and that an ID shows as a badge, which is job-worker talk. "Works jobs" is what the form
+ * already asks ("I can help with: only if you want to work jobs", profiles.skills), or a license or insurance already
+ * on file. Everyone else gets no Licensed / Insured row and one line about what buyers see.
+ */
+export function worksJobs(profile: Profile | null): boolean {
+  if (!profile) return true; // still loading: keep the full card rather than flash the short one
+  if ((profile.skills ?? "").split(",").some((s) => s.trim())) return true;
+  return !!profile.is_licensed || !!profile.is_insured
+    || (profile.license_status ?? "none") !== "none" || (profile.insurance_status ?? "none") !== "none";
+}
+
 export function TrustMarksCard({ profile, phone }: { profile: Profile | null; phone: string }) {
   const navigate = useNavigate();
   const view = identityView(profile?.idv_status);
@@ -91,7 +104,10 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   // Never an ask (owner 2026-10-30: asked once, when hired or at the first payout):
   // the row shows a verified ID, or a check under way while the check is on.
   const idUnderWay = idOn && (view === "checking" || view === "with_team");
-  const rows = allRows.filter((r) => r.key !== "id" || r.done || idUnderWay);
+  const jobWorker = worksJobs(profile);
+  const rows = allRows
+    .filter((r) => r.key !== "id" || r.done || idUnderWay)
+    .filter((r) => r.key !== "creds" || jobWorker);
   return (
     <div data-trust-marks="" className="rounded-2xl liquid-glass p-card">
       {/* V-375 (fix queue 12-3 Q3-28): a plain name in the same sentence-case style as Recent work, not spaced caps. */}
@@ -103,8 +119,10 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
       <p data-trust-private="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
         {wordInLang("pef.trustPrivate", "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.")}
       </p>
-      <p data-trust-badges="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        {wordInLang("pef.trustBadges", "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.")}
+      <p data-trust-badges={jobWorker ? "" : "seller-only"} className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {jobWorker
+          ? wordInLang("pef.trustBadges", "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.")
+          : wordInLang("pef.trustSellerOnly", "Your name, photo and reviews are what buyers see.")}
       </p>
       <ul className="divide-y" style={{ borderColor: "hsl(var(--border))" }}>
         {rows.map((r) => (

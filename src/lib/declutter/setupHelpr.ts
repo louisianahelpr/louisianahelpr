@@ -131,6 +131,12 @@ export interface SetupJobPrefill {
   dateNeeded: string;
 }
 
+/** DEC-551: "Friday, Dec 5" for a YYYY-MM-DD day, read as that Louisiana calendar day (never shifted by the device's zone). */
+export function plainPickupDay(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
 /** The job a choice pre-fills. Pure. `todayYmd` is the Louisiana date today. */
 export function buildSetupJobPrefill(info: Pick<SetupHelprInfo, "items" | "pickup_at">, kind: SetupKind, todayYmd: string): SetupJobPrefill {
   const k = SETUP_KIND_INFO[kind];
@@ -138,10 +144,11 @@ export function buildSetupJobPrefill(info: Pick<SetupHelprInfo, "items" | "picku
   const what = items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
   const pickupDay = info.pickup_at ? louisianaYmd(info.pickup_at) : "";
   const dateNeeded = pickupDay && pickupDay >= todayYmd ? pickupDay : "";
-  const when = dateNeeded ? ` I pick it up on ${dateNeeded}, so any time after that works.` : "";
+  const dayWords = dateNeeded ? plainPickupDay(dateNeeded) : "";
+  const when = dateNeeded ? ` I pick it up on ${dayWords}, so any time after that works.` : "";
   // Moving: the Helpr collects it at the seller's on the pickup day and brings it home.
   const description = kind === "move"
-    ? `I bought ${what} on Declutter and need it ${k.need}.${dateNeeded ? ` Pickup is on ${dateNeeded}.` : ""} Please bring a truck or van big enough for it.`
+    ? `I bought ${what} on Declutter and need it ${k.need}.${dateNeeded ? ` Pickup is on ${dayWords}.` : ""} Please bring a truck or van big enough for it.`
     : `I bought ${what} on Declutter and need it ${k.need} at my place.${when} Please bring your own tools.`;
   return {
     title: fitWords(`${k.titleVerb} ${items[0]}`, 32),

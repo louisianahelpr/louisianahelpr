@@ -1029,6 +1029,12 @@ export const enDeclSell = {
   "dsl.don.pickerError": "We couldn't load charities near you.",
   "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
   "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
+  "dsl.mgr.endTitle": "End {name}'s access?",
+  "dsl.mgr.endBody": "{name} can't list, answer offers or message buyers for you after this. Shares already locked on sales still pay.",
+  "dsl.mgr.takeBackTitle": "Take back your offer to {name}?",
+  "dsl.mgr.takeBackBody": "{name} won't be able to say yes. You can ask again later.",
+  "dsl.mgr.shareItemMore": "{title} and {n} more",
+  "dsl.mgr.shareOfSale": "{line} · of {sale} sale",
 } as const;
 
 addEnglish(enDeclSell);

@@ -95,4 +95,9 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.mw.send": "Enviar",
   "lfs.rv.edit": "Editar",
   "lfs.rv.editAria": "Editar {what}",
+  "lfs.ap.declineAll": "Quitar las {n}",
+  "lfs.ap.declineAllQ": "¿No vender ninguna de estas {n}?",
+  "lfs.ap.declineAllBody": "Se quitan las publicaciones y sus fotos, y se le avisa a {who}.",
+  "lfs.ap.declineAllConfirm": "Quitar las {n}",
+  "lfs.ap.removedAll": "Quitadas. Ninguna saldrá a la venta.",
 };

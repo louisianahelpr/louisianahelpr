@@ -1886,8 +1886,10 @@ export const RPC_ERROR_COPY = {
     invalid_floor_price: DC.invalid_floor_price,
     invalid_location: DC.invalid_location,
     job_not_open: "This job is closed, so its listings can't be changed.",
+    listing_rate_limited: "That is a lot of listings in an hour. Try again later.",
     not_authenticated: DC.not_authenticated,
     not_your_job: "Only the Helpr hired for this job can write its listings.",
+    too_many_listings: "This job already has 100 listings waiting.",
   },
   // LEAD-LIST-FOR-SELLER (20261101034159).
   declutter_helpr_delete_listing: {
@@ -1902,6 +1904,10 @@ export const RPC_ERROR_COPY = {
   declutter_helpr_job_listings: {
     feature_disabled: DC.feature_disabled,
     not_your_job: "Only the Helpr hired for this job can write its listings.",
+  },
+  // Q5-41 DEC-557 (20261211230000).
+  declutter_manager_share_sales: {
+    not_authenticated: DC.not_authenticated,
   },
   // LEAD-LIST-FOR-SELLER (20261101034159): the Helpr edits an unsent draft.
   declutter_helpr_update_listing: {

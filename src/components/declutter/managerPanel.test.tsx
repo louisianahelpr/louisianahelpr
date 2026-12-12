@@ -51,6 +51,7 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/managerMode")>()),
   useMyManagerGrants: () => ({ data: st.grants }),
   useOrderManagerShares: () => ({ data: st.shares }),
+  useShareSales: () => ({ data: [] }),
   searchMembers: async (q: string) => (q.trim().length >= 2 ? st.hits : []),
   offerToManage: async (...a: unknown[]) => { st.offered.push(a); return "g9"; },
   answerManageOffer: async (id: string, accept: boolean) => { st.answered.push([id, accept]); return accept ? "active" : "declined"; },
@@ -152,6 +153,9 @@ describe("the seller's Managed by card", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(st.parts).toEqual([["g1", { list: true, prices: false, offers: true, messages: true, pickups: false }]]));
     fireEvent.click(screen.getByRole("button", { name: "End access" }));
+    // DEC-562: one tap only asks.
+    expect(st.ended).toEqual([]);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "End access" }));
     await waitFor(() => expect(st.ended).toEqual(["g1"]));
   });
 

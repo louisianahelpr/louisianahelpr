@@ -72,7 +72,7 @@ describe("buildSetupJobPrefill", () => {
   it("the description names every item, the place and the pickup day, within 1000 characters", () => {
     const p = buildSetupJobPrefill({ items: ["Desk", "Chair", "Lamp"], pickup_at: "2026-10-20T15:00:00Z" }, "setup", "2026-10-16");
     expect(p.description).toContain("I bought Desk, Chair and Lamp on Declutter and need it set up at my place.");
-    expect(p.description).toContain("I pick it up on 2026-10-20");
+    expect(p.description).toContain("I pick it up on Tuesday, Oct 20,");
     expect(p.dateNeeded).toBe("2026-10-20");
     const long = buildSetupJobPrefill({ items: Array.from({ length: 40 }, () => "x".repeat(40)), pickup_at: null }, "assemble", "2026-10-16");
     expect(Array.from(long.description).length).toBeLessThanOrEqual(1000);
@@ -102,7 +102,7 @@ describe("GROW-5 moving job (Need help moving it?)", () => {
     expect(p.category).toBe("moving");
     expect(p.title).toBe("Move Sectional sofa");
     expect(p.dateNeeded).toBe("2026-10-20");
-    expect(p.description).toBe("I bought Sectional sofa on Declutter and need it moved from the seller's place to mine. Pickup is on 2026-10-20. Please bring a truck or van big enough for it.");
+    expect(p.description).toBe("I bought Sectional sofa on Declutter and need it moved from the seller's place to mine. Pickup is on Tuesday, Oct 20. Please bring a truck or van big enough for it.");
   });
 
   it("is a choice the Post a job link can name", () => {

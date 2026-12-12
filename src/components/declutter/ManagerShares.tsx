@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { formatPrice } from "@/lib/declutter/distance";
 import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
-import { useOrderManagerShares, type ManagerGrant, type ManagerPayoutStatus, type OrderManagerShare } from "@/lib/declutter/managerMode";
+import { useOrderManagerShares, useShareSales, type ManagerGrant, type ManagerPayoutStatus, type OrderManagerShare } from "@/lib/declutter/managerMode";
 import { shareLine } from "./managerWords";
 
 /** The payout row's tries: the queue gives up after this many (declutter_manager_payouts_due takes attempts < 12). */
@@ -36,27 +36,41 @@ function payoutLine(s: OrderManagerShare): string {
     : t("dsl.mgr.soldNotFinal");
 }
 
+function shareDay(s: OrderManagerShare): string | null {
+  if (!s.locked_at) return null;
+  return new Date(s.locked_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+}
+
 function shareRow(s: OrderManagerShare): string {
   const line = payoutLine(s);
-  if (!s.locked_at) return line;
-  const day = new Date(s.locked_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
-  return `${day} · ${line}`;
+  const day = shareDay(s);
+  return day ? `${day} · ${line}` : line;
 }
 
 /** The manager's payout screen: their share of each of the seller's sales. */
 export function MyShares({ g }: { g: ManagerGrant }) {
   const { data } = useOrderManagerShares();
   const mine = (data ?? []).filter((s) => s.manager_id === g.manager_id && s.seller_id === g.seller_id);
+  const sales = useShareSales(mine.map((s) => s.order_id));
+  const sale = new Map((sales.data ?? []).map((x) => [x.order_id, x]));
   return (
     <div className="mt-2" data-manager-shares="">
       <p className="text-ds-14 text-muted-foreground">{t("dsl.mgr.yourShareOf", { seller: g.seller_first_name, share: shareLine(g) })}</p>
       {mine.length > 0 && (
         <ul className="mt-2 divide-y divide-border">
-          {mine.map((s) => (
-            <li key={s.order_id} className="py-2 text-ds-14" data-manager-share={s.order_id}>
-              {payoutLine(s)}
-            </li>
-          ))}
+          {mine.map((s) => {
+            // DEC-557: which sale each share is: the item, the day, and what the sale came to.
+            const x = sale.get(s.order_id);
+            if (!x) return <li key={s.order_id} className="py-2 text-ds-14" data-manager-share={s.order_id}>{shareRow(s)}</li>;
+            const what = x.first_title ? (x.item_count > 1 ? t("dsl.mgr.shareItemMore", { title: x.first_title, n: x.item_count - 1 }) : x.first_title) : null;
+            const top = [what, shareDay(s)].filter(Boolean).join(" · ");
+            return (
+              <li key={s.order_id} className="py-2 text-ds-14" data-manager-share={s.order_id}>
+                {top && <p className="truncate font-medium" data-manager-share-sale="">{top}</p>}
+                <p className="text-muted-foreground">{t("dsl.mgr.shareOfSale", { line: payoutLine(s), sale: formatPrice(x.items_cents) })}</p>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

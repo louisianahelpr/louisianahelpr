@@ -32,6 +32,7 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/managerMode")>()),
   useMyManagerGrants: () => ({ data: st.grants }),
   useOrderManagerShares: () => ({ data: st.shares }),
+  useShareSales: () => ({ data: [] }),
   endManaging: async (id: string) => { st.ended.push(id); return "ended"; },
 }));
 import ManagerPanel, { managedByWords } from "@/components/declutter/ManagerPanel";

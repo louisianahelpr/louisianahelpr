@@ -100,6 +100,11 @@ export const enListForSeller = {
   "lfs.mw.send": "Send",
   "lfs.rv.edit": "Edit",
   "lfs.rv.editAria": "Edit {what}",
+  "lfs.ap.declineAll": "Remove all {n}",
+  "lfs.ap.declineAllQ": "Don't sell any of these {n}?",
+  "lfs.ap.declineAllBody": "The listings and their photos are removed and {who} is told.",
+  "lfs.ap.declineAllConfirm": "Remove all {n}",
+  "lfs.ap.removedAll": "Removed. None of them will go on sale.",
 } as const;
 
 addEnglish(enListForSeller);

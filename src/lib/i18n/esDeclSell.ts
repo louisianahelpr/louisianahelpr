@@ -998,4 +998,10 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.don.pickerError": "No pudimos cargar las organizaciones benéficas cerca de usted.",
   "dsl.don.savedCharity": "Guardado: {name}. Publique el trabajo de donación para reservarlo.",
   "dsl.don.savedHelpr": "Guardado. El Helpr elige a dónde va.",
+  "dsl.mgr.endTitle": "¿Quitar el acceso de {name}?",
+  "dsl.mgr.endBody": "Después de esto, {name} no puede publicar, contestar ofertas ni escribirles a los compradores por usted. Las partes ya fijadas en ventas se siguen pagando.",
+  "dsl.mgr.takeBackTitle": "¿Retirar su oferta a {name}?",
+  "dsl.mgr.takeBackBody": "{name} ya no podrá aceptar. Puede volver a pedírselo más tarde.",
+  "dsl.mgr.shareItemMore": "{title} y {n} más",
+  "dsl.mgr.shareOfSale": "{line} · de una venta de {sale}",
 };

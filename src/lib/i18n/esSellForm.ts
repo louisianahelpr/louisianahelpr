@@ -301,7 +301,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "gh.sub": "Contrate a un Helpr local, pídale a un amigo o pregunte a un negocio local.",
   "gh.subFriend": "Contrate a un Helpr local o pídale a un amigo.",
   "gh.subBusiness": "Contrate a un Helpr local o pregunte a un negocio local.",
-  "gh.businessMoney": "Cada uno pone su propio precio, así que pida primero una cotización.",
+  "gh.businessMoney": "Cada uno pone sus propias condiciones (muchas veces una parte de la venta), así que pregunte al pedir su cotización.",
   "gh.friendLoadFailed": "No pudimos cargar esto.",
   "sf.fs.helprMay": "Un comprador también puede enviar a un Helpr local a recogerlo y entregarlo.",
   "sf.catNoMatchPlain": "Ninguna categoría coincide con \"{q}\". Elija Otro en Más.",

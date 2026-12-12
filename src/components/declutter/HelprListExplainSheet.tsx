@@ -38,25 +38,37 @@ const fillParams = (line: string) => line.split("{").map((part, i) => {
 export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] =
   HELPR_LIST_KEYS.map((k) => ({ title: enSellForm[k.title], line: fillParams(enSellForm[k.line]) }));
 
+/** The sheet's rows ("Who helps", then what each side does and pays), in the member's language. */
+export function useHelprListRows(): { title: string; line: string }[] {
+  useLanguage(); // FTU-1235 / FTU-1233: every row and button is in both languages
+  // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
+  return [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))];
+}
+
+/** The rows as a definition list (the sheet below, and folded into Get help selling's hire choice, FTUD-108). */
+export function HelprListRows({ rows }: { rows: { title: string; line: string }[] }) {
+  return (
+    <dl className="mt-2 space-y-3">
+      {rows.map((r) => (
+        <div key={r.title}>
+          <dt className="text-ds-15 font-semibold">{r.title}</dt>
+          <dd className="text-ds-14 text-muted-foreground">{r.line}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function HelprListExplainSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const webDesktop = useIsWebDesktop();
   const navigate = useNavigate();
-  useLanguage(); // FTU-1235 / FTU-1233: every row and button is in both languages
-  // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
-  const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))];
+  const rows = useHelprListRows();
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-helpr-explain="">
         <SheetHero title={t("sf.hl.sheetTitle")} />
-        <dl className="mt-2 space-y-3">
-          {rows.map((r) => (
-            <div key={r.title}>
-              <dt className="text-ds-15 font-semibold">{r.title}</dt>
-              <dd className="text-ds-14 text-muted-foreground">{r.line}</dd>
-            </div>
-          ))}
-        </dl>
+        <HelprListRows rows={rows} />
         <SheetFooter className="mt-4">
           <SheetSecondaryAction onClick={onClose}>{t("sf.hl.notNow")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => { onClose(); navigate(sellForMePostJobPath()); }}>{t("sf.hl.postJob")}</SheetPrimaryAction>

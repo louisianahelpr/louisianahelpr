@@ -24,9 +24,23 @@ export function haulAwayPostJobPath(itemIds: string[]): string {
  * src/test/fixQueue1203/q4-81.test.tsx keeps the two equal. At most 10 items, so the $1,000 job cap never applies.
  */
 const HAUL_AWAY_SUGGEST_EACH: Record<DeliverySize, number> = { small: 15, large: 35, xl: 60 };
+/** One trip is worth at least this much (H4, owner to confirm the price). */
+export const HAUL_AWAY_MIN_SUGGEST = 40;
+
+function haulAwayItemsSum(sizes: readonly DeliverySize[]): number {
+  return sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
+}
+
 export function haulAwaySuggestedPay(sizes: readonly DeliverySize[]): number {
-  const sum = sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
-  return Math.max(40, sum);
+  return Math.max(HAUL_AWAY_MIN_SUGGEST, haulAwayItemsSum(sizes));
+}
+
+/**
+ * FTUD-101: true when the suggestion is the one-trip minimum, not the items' own sum (one small item suggests $40,
+ * next to a $5 delivery). The card then says why: one trip, any distance, two stops.
+ */
+export function haulAwayAtMinimum(sizes: readonly DeliverySize[]): boolean {
+  return haulAwayItemsSum(sizes) < HAUL_AWAY_MIN_SUGGEST;
 }
 
 /** Whole days until a too-soon item can be hauled (at least 1). */

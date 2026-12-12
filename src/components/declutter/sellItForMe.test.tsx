@@ -163,6 +163,19 @@ describe("Sell it for me: A, hire a Helpr", () => {
     expect(screen.queryByTestId("where")).toBeNull();
   });
 
+  // FTUD-108 (audit 12-11): the hire choice opened a second sheet over this one; how it works now folds open here.
+  // @mutate src/components/declutter/SellItForMe.tsx |     setExplaining(true);\n  }; |     close(false);\n    setExplaining(true);\n  };
+  it("FTUD-108: how hiring works folds open inside the same sheet", async () => {
+    show();
+    open();
+    fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
+    const sheet = await screen.findByTestId("sell-it-for-me-sheet");
+    expect(sheet.querySelector("[data-helpr-explain]")).not.toBeNull();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(await screen.findByTestId("sell-for-me-hire-helpr")).toBeInTheDocument();
+  });
+
   it("opens Post a job pre-filled for a Declutter Help job", async () => {
     show();
     open();

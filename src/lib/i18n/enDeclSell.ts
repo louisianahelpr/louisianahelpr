@@ -891,10 +891,12 @@ export const enDeclSell = {
   "dsl.haul.subJob": "Book a Helpr to pick up what didn't sell and take it away.",
   "dsl.haul.jobOne": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.",
   "dsl.haul.jobMany": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, they come off sale.",
+  "dsl.haul.minNote": "Why ${n} for something small: it's one trip at any distance, with two stops (your place, then the drop-off). You can change the pay when you post.",
   "dsl.don.choose": "Pick where it goes",
   "dsl.don.helpr": "Helpr's choice",
   "dsl.don.helprSub": "A donation center, or the dump if donation won't take it. No receipt.",
-  "dsl.don.receipt": "You get a receipt here",
+  "dsl.don.receipt": "You get a receipt on your Selling tab",
+  "dsl.don.savingPick": "Saving your pick",
   // Q4-81 DEC-540: a haul-away checkout still open links to the job, where it is paid.
   "dsl.haul.payingOpen": "Your haul-away checkout is still open. Finish paying on the job, or wait about an hour for it to close. Then you can book again or put it back on sale.",
   "dsl.haul.payingWait": "Your haul-away checkout is still open. Wait about an hour for it to close, then you can book again or put it back on sale.",

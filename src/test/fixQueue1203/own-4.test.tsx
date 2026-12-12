@@ -78,7 +78,7 @@ describe("FTU-0843 Get help selling", () => {
     fireEvent.click(screen.getByTestId("sell-it-for-me-entry"));
     expect(await screen.findByText("Bayou Consignment")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Ask a local business" })).toBeTruthy();
-    expect(screen.getByTestId("sell-for-me-businesses").textContent).toContain("Each one sets its own price, so ask for a quote first.");
+    expect(screen.getByTestId("sell-for-me-businesses").textContent).toContain("Each one sets its own terms (often a share of the sale), so ask about it in your quote.");
   });
 
   it.each([

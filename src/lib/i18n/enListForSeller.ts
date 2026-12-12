@@ -105,6 +105,11 @@ export const enListForSeller = {
   "lfs.ap.declineAllBody": "The listings and their photos are removed and {who} is told.",
   "lfs.ap.declineAllConfirm": "Remove all {n}",
   "lfs.ap.removedAll": "Removed. None of them will go on sale.",
+  // FTUD-106: the poster's in-progress card, before Approve and release.
+  "lfs.wait.one": "1 listing is waiting for your OK.",
+  "lfs.wait.many": "{n} listings are waiting for your OK.",
+  "lfs.wait.review": "Review them",
+  "lfs.wait.pay": "You pay for their time once they've sent the listings, even if you don't use some.",
 } as const;
 
 addEnglish(enListForSeller);

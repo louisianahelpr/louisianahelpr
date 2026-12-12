@@ -7,11 +7,10 @@
  * Declutter admin card sends a name to the same place.
  */
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
-import { createNotification } from "@/lib/notifications";
+import { AdminMessageUserDialog } from "@/components/admin/AdminMessageUserDialog";
+import { teamThreadLink } from "@/lib/teamThread";
+import { orderCode } from "@/lib/declutter/adminProblemWords";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import type { AdminProblemDetail } from "@/lib/declutter/handover";
 
@@ -22,34 +21,18 @@ function strikeWords(n: number | null | undefined): string | null {
   return n === 0 ? "no Declutter strikes" : n === 1 ? "1 Declutter strike" : `${n} Declutter strikes`;
 }
 
-export function ProblemPeople({ d }: { d: AdminProblemDetail }) {
+/**
+ * FTUD-206 (12-11): "Message buyer/seller" wrote a one-way bell notice nobody could answer, and nothing kept it. It now
+ * opens AdminMessageUserDialog: the two-way "Louisiana Helpr Team" thread in Messages (admin_send_team_message, which
+ * also logs it), starting "About your Declutter order HLP-…:". Each side's thread is linked on the problem, so every
+ * admin sees what was said and any answer.
+ */
+export function ProblemPeople({ d, orderId }: { d: AdminProblemDetail; orderId?: string }) {
   const [to, setTo] = useState<Side | null>(null);
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
   const person = (side: Side) => {
     const id = side === "buyer" ? d.buyer_id : d.seller_id;
     const name = (side === "buyer" ? d.buyer_name : d.seller_name) ?? null;
     return { id: id ?? null, name };
-  };
-  const send = async () => {
-    const p = to ? person(to) : null;
-    if (!to || !p?.id || !text.trim()) return;
-    setSending(true);
-    const { error } = await createNotification({
-      user_id: p.id,
-      title: "Message from our team",
-      message: text.trim(),
-      type: "info",
-      link: `/declutter?tab=${to === "buyer" ? "buying" : "selling"}`,
-    });
-    setSending(false);
-    if (error) {
-      toast.error("Couldn't send that message. Try again.");
-      return;
-    }
-    toast(`Sent to the ${to}.`);
-    setTo(null);
-    setText("");
   };
   const line = (side: Side) => {
     const p = person(side);
@@ -61,6 +44,7 @@ export function ProblemPeople({ d }: { d: AdminProblemDetail }) {
           <a href={`/admin?view=people&user=${encodeURIComponent(p.id)}`} className="link-standard">{p.name}</a>
         ) : (p.name ?? ADMIN_DELETED_ACCOUNT_LABEL)}
         {strikes ? `, ${strikes}` : ""}
+        {p.id ? <>{" · "}<a href={teamThreadLink(p.id)} className="link-standard" data-team-thread={side}>Team messages</a></> : null}
       </p>
     );
   };
@@ -70,24 +54,16 @@ export function ProblemPeople({ d }: { d: AdminProblemDetail }) {
       {line("buyer")}
       {line("seller")}
       <div className="flex flex-wrap gap-2 pt-1">
-        <Button size="sm" variant="outline" disabled={!d.buyer_id} onClick={() => { setTo("buyer"); setText(""); }}>Message buyer</Button>
-        <Button size="sm" variant="outline" disabled={!d.seller_id} onClick={() => { setTo("seller"); setText(""); }}>Message seller</Button>
+        <Button size="sm" variant="outline" disabled={!d.buyer_id} onClick={() => setTo("buyer")}>Message buyer</Button>
+        <Button size="sm" variant="outline" disabled={!d.seller_id} onClick={() => setTo("seller")}>Message seller</Button>
       </div>
-      <Dialog open={!!to} onOpenChange={(o) => { if (!o && !sending) setTo(null); }}>
-        <DialogContent role="alertdialog">
-          <DialogHero title={`Message the ${to ?? "member"}`} />
-          <DialogBody>
-            <p>{target?.name ?? "They"} gets this in the app, with a link to their order.</p>
-          </DialogBody>
-          <Textarea aria-label={`Message to the ${to ?? "member"}`} value={text} maxLength={1000} rows={4} onChange={(e) => setText(e.target.value)} />
-          <DialogFooter>
-            <DialogSecondaryAction disabled={sending}>Cancel</DialogSecondaryAction>
-            <DialogPrimaryAction onClick={() => void send()} disabled={sending || !text.trim()}>
-              {sending ? "Sending…" : "Send"}
-            </DialogPrimaryAction>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {target?.id ? (
+        <AdminMessageUserDialog
+          profile={{ user_id: target.id, full_name: target.name }}
+          initialText={orderId ? `About your Declutter order ${orderCode(orderId)}:` : "About your Declutter order:"}
+          onClose={() => setTo(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { withoutTestPeople } from "@/components/admin/seedRows";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFeature } from "@/hooks/useFeature";
 import { unwrap } from "@/lib/supabaseResult";
 import { userFacingError } from "@/lib/userFacingError";
-import { searchDeclutterOrders } from "@/lib/declutter/adminOrders";
+import { searchDeclutterOrders, type AdminDeclutterOrder } from "@/lib/declutter/adminOrders";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
 import { formatPrice } from "@/lib/declutter/distance";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
@@ -53,7 +53,7 @@ export async function resolveOrderId(raw: string): Promise<string | null> {
 }
 const DUE_KEY = ["admin", "declutter-ship-claims-due"] as const;
 
-async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<string, string>; accounts: Record<string, string> }> {
+async function fetchClaimsDue(includeTest = false): Promise<{ rows: ClaimDue[]; names: Record<string, string>; accounts: Record<string, string> }> {
   const res = await supabase.rpc("declutter_admin_ship_claims_due");
   let rows: ClaimDue[];
   try {
@@ -63,8 +63,9 @@ async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<strin
     if (words && thrown instanceof Error && Object.isExtensible(thrown)) Object.assign(thrown, { userMessage: words });
     throw thrown;
   }
-  // Owner 2026-11-04: a test seller's claim never shows on a real admin screen.
-  rows = await withoutTestPeople(rows, (r) => [r.seller_id]);
+  // Owner 2026-11-04: a test seller's claim never shows on a real admin screen. FTUD-207/218: the page's one
+  // "Show test accounts on this page" switch brings them back, like every other Declutter card.
+  if (!includeTest) rows = await withoutTestPeople(rows, (r) => [r.seller_id]);
   const ids = [...new Set(rows.map((r) => r.seller_id).filter(Boolean))];
   if (ids.length === 0) return { rows, names: {}, accounts: {} };
   const profs = unwrap(await supabase.from("profiles").select("user_id, full_name").in("user_id", ids)) ?? [];
@@ -81,7 +82,51 @@ async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<strin
 
 const FAILED = "That didn't go through. Try again.";
 
-export function DeclutterShippingClaimsCard() {
+/**
+ * FTUD-213 (12-11): Record a claim and Request a return label acted on one tap, with boxes that had no label. Each box
+ * has a visible label now, and the button first shows the order (item, buyer, seller) and asks to confirm, with the
+ * dollars, before anything is saved. UI only: the RPCs are unchanged.
+ */
+type Preview = { id: string; order: AdminDeclutterOrder | null };
+
+async function previewOrder(raw: string): Promise<Preview | null> {
+  const id = await resolveOrderId(raw).catch(() => null);
+  if (!id) return null;
+  const rows = await searchDeclutterOrders(id.slice(0, 8), true).catch(() => null);
+  return { id, order: (rows ?? []).find((r) => r.order_id === id) ?? null };
+}
+
+function OrderPreview({ p, ask, busy, confirmLabel, onConfirm, onCancel }: {
+  p: Preview; ask: string; busy: boolean; confirmLabel: string; onConfirm: () => void; onCancel: () => void;
+}) {
+  return (
+    <div className="space-y-2 rounded-ds-sm border border-border p-3" data-order-preview={p.id}>
+      {p.order ? (
+        <p className="text-ds-13 [overflow-wrap:anywhere]">
+          {p.order.items}. Buyer: {p.order.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL}. Seller: {p.order.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL}. Order {p.id.slice(0, 8)}.
+        </p>
+      ) : (
+        <p className="text-ds-13">We couldn't show order {p.id.slice(0, 8)} here. Check it in Find an order before you confirm.</p>
+      )}
+      <p className="text-ds-13 font-medium">{ask}</p>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" disabled={busy} onClick={onCancel}>Cancel</Button>
+        <Button size="sm" disabled={busy} onClick={onConfirm}>{confirmLabel}</Button>
+      </div>
+    </div>
+  );
+}
+
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-ds-12 font-medium">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+export function DeclutterShippingClaimsCard({ includeTest = false }: { includeTest?: boolean } = {}) {
   const on = useFeature("declutter_shipping");
   // FTUD-61: "Record claim" on a listed order fills the form below with it.
   const [claimFor, setClaimFor] = useState<{ orderId: string; n: number } | null>(null);
@@ -89,7 +134,7 @@ export function DeclutterShippingClaimsCard() {
   return (
     <AdminCard title="Shipping claims and returns" subtitle="Carrier claims are sent to the seller by hand. Nothing here moves money by itself.">
       <div className="space-y-6">
-        <ClaimsDue />
+        <ClaimsDue includeTest={includeTest} />
         <ClaimableOrders onPick={(orderId) => setClaimFor((c) => ({ orderId, n: (c?.n ?? 0) + 1 }))} />
         <RecordClaim key={claimFor?.n ?? 0} initialOrderId={claimFor?.orderId ?? ""} />
         <ReturnLabelRequest />
@@ -98,8 +143,8 @@ export function DeclutterShippingClaimsCard() {
   );
 }
 
-function ClaimsDue() {
-  const due = useQuery({ queryKey: DUE_KEY, queryFn: fetchClaimsDue });
+function ClaimsDue({ includeTest }: { includeTest: boolean }) {
+  const due = useQuery({ queryKey: [...DUE_KEY, includeTest ? "with-test" : "real-only"], queryFn: () => fetchClaimsDue(includeTest) });
   const qc = useQueryClient();
   const [marking, setMarking] = useState<string | null>(null);
   const [ref, setRef] = useState("");
@@ -248,19 +293,25 @@ function RecordClaim({ initialOrderId = "" }: { initialOrderId?: string }) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const cents = offerCentsFromInput(amount);
 
-  const record = async () => {
-    const cents = offerCentsFromInput(amount);
+  const check = async () => {
     if (!looksLikeOrderId(orderId)) return void toast.error(ORDER_ID_HELP);
     if (!claimRef.trim()) return void toast.error("Enter the claim number from the carrier.");
     if (cents == null) return void toast.error("Enter the amount the claim paid, above $0.");
     if (!note.trim()) return void toast.error("Say what the claim was for.");
     setSaving(true);
-    const id = await resolveOrderId(orderId).catch(() => null);
-    if (!id) {
-      setSaving(false);
-      return void toast.error("No single order starts with that. Check it in Find an order.");
-    }
+    const p = await previewOrder(orderId);
+    setSaving(false);
+    if (!p) return void toast.error("No single order starts with that. Check it in Find an order.");
+    setPreview(p);
+  };
+
+  const record = async () => {
+    if (!preview || cents == null) return;
+    const id = preview.id;
+    setSaving(true);
     const { data, error } = await supabase.rpc("declutter_admin_record_ship_claim", { p_order_id: id, p_claim_ref: claimRef.trim(), p_amount_cents: cents, p_note: note.trim() });
     setSaving(false);
     if (error) {
@@ -278,6 +329,7 @@ function RecordClaim({ initialOrderId = "" }: { initialOrderId?: string }) {
     const paid = owedPaid > 0 ? ` ${formatPrice(owedPaid)} paid what the seller owed on this order.` : "";
     const rest = due > 0 ? ` Send ${formatPrice(due)} to the seller by hand (listed above).` : " Nothing is left to send.";
     toast(`${first}${paid}${rest}`);
+    setPreview(null);
     setOrderId(""); setClaimRef(""); setAmount(""); setNote("");
     void qc.invalidateQueries({ queryKey: DUE_KEY });
     void qc.invalidateQueries({ queryKey: CLAIMABLE_KEY });
@@ -287,13 +339,18 @@ function RecordClaim({ initialOrderId = "" }: { initialOrderId?: string }) {
     <section className="space-y-2" data-testid="ship-claim-record">
       <h3 className="text-ds-14 font-semibold">Record a carrier claim</h3>
       <p className="text-ds-12 text-muted-foreground">For a shipped order refunded as lost or broken in the mail, once the carrier pays the claim. Pick one from the list above, or paste its order id.</p>
-      <Input aria-label="Order id" placeholder="Order id" value={orderId} onChange={(e) => setOrderId(e.target.value)} />
-      <Input aria-label="Claim number" placeholder="Claim number" value={claimRef} maxLength={200} onChange={(e) => setClaimRef(e.target.value)} />
-      <Input aria-label="Amount the claim paid" placeholder="Amount paid, like 24.50" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      <Textarea aria-label="What the claim was for" placeholder="What the claim was for" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" />
-      <div className="flex justify-end">
-        <Button size="sm" disabled={saving} onClick={() => void record()}>Record claim</Button>
-      </div>
+      <Field id="dcl-claim-order" label="Order id"><Input id="dcl-claim-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
+      <Field id="dcl-claim-ref" label="Claim number"><Input id="dcl-claim-ref" placeholder="From the carrier" value={claimRef} maxLength={200} onChange={(e) => setClaimRef(e.target.value)} /></Field>
+      <Field id="dcl-claim-amount" label="Amount the claim paid"><Input id="dcl-claim-amount" placeholder="Like 24.50" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setPreview(null); }} /></Field>
+      <Field id="dcl-claim-note" label="What the claim was for"><Textarea id="dcl-claim-note" placeholder="Like: lamp broken in the mail" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
+      {preview && cents != null ? (
+        <OrderPreview p={preview} busy={saving} ask={`Record a ${formatPrice(cents)} claim on this order? It first pays what the seller owes on it; the rest is sent to them by hand.`}
+          confirmLabel={`Record ${formatPrice(cents)}`} onConfirm={() => void record()} onCancel={() => setPreview(null)} />
+      ) : (
+        <div className="flex justify-end">
+          <Button size="sm" disabled={saving} onClick={() => void check()}>Record claim</Button>
+        </div>
+      )}
     </section>
   );
 }
@@ -303,15 +360,22 @@ function ReturnLabelRequest() {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const ask = async () => {
+  const [preview, setPreview] = useState<Preview | null>(null);
+
+  const check = async () => {
     if (!looksLikeOrderId(orderId)) return void toast.error(ORDER_ID_HELP);
     if (!note.trim()) return void toast.error("Say why the item should come back.");
     setSaving(true);
-    const id = await resolveOrderId(orderId).catch(() => null);
-    if (!id) {
-      setSaving(false);
-      return void toast.error("No single order starts with that. Check it in Find an order.");
-    }
+    const p = await previewOrder(orderId);
+    setSaving(false);
+    if (!p) return void toast.error("No single order starts with that. Check it in Find an order.");
+    setPreview(p);
+  };
+
+  const ask = async () => {
+    if (!preview) return;
+    const id = preview.id;
+    setSaving(true);
     const { data, error } = await supabase.rpc("declutter_admin_request_return_label", { p_order_id: id, p_note: note.trim() });
     setSaving(false);
     if (error) {
@@ -327,6 +391,7 @@ function ReturnLabelRequest() {
       toast.error(FAILED);
       return;
     }
+    setPreview(null);
     setOrderId(""); setNote("");
   };
 
@@ -334,11 +399,16 @@ function ReturnLabelRequest() {
     <section className="space-y-2" data-testid="return-label-request">
       <h3 className="text-ds-14 font-semibold">Request a return label</h3>
       <p className="text-ds-12 text-muted-foreground">For a delivered order refunded as damaged or not as described. The seller pays for the label; the buyer prints it from their order.</p>
-      <Input aria-label="Order id for the return" placeholder="Order id" value={orderId} onChange={(e) => setOrderId(e.target.value)} />
-      <Textarea aria-label="Why the item should come back" placeholder="Why the item should come back" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" />
-      <div className="flex justify-end">
-        <Button size="sm" disabled={saving} onClick={() => void ask()}>Request a return label</Button>
-      </div>
+      <Field id="dcl-return-order" label="Order id for the return"><Input id="dcl-return-order" placeholder="Order id or its first 8 characters" value={orderId} onChange={(e) => { setOrderId(e.target.value); setPreview(null); }} /></Field>
+      <Field id="dcl-return-note" label="Why the item should come back"><Textarea id="dcl-return-note" placeholder="Like: not as described" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="text-ds-13 resize-none" /></Field>
+      {preview ? (
+        <OrderPreview p={preview} busy={saving} ask="Ask for a return label on this order? The seller pays for the label, and the buyer is told when it's ready to print."
+          confirmLabel="Yes, ask for the label" onConfirm={() => void ask()} onCancel={() => setPreview(null)} />
+      ) : (
+        <div className="flex justify-end">
+          <Button size="sm" disabled={saving} onClick={() => void check()}>Request a return label</Button>
+        </div>
+      )}
     </section>
   );
 }

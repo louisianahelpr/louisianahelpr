@@ -22,6 +22,7 @@
  * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_log(v_task.id, 'released', NULL, |   PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && ( |       {false && (
  * @mutate src/components/admin/settings/DeclutterRedeliver.tsx |   const allowed = fault === "seller" \|\| fault === "none"; |   const allowed = true;
+ * @mutate src/components/admin/settings/DeclutterRedeliver.tsx | onClick={() => setAsking(true)} | onClick={() => redeliver.mutate()}
  * Behaviour (DEC-204): src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs (3x; NEW_MIGRATION=skip is red with 19 failures,
  * MUTANT=anyProblem/noDeadline/noReopen each red, measured 2026-12-07; review fix: with the earlier helpr_task_reopen
  * build restored it is red with 5 failures (buyer 2 and seller 2 notices incl. "can't make it", admin as actor), and
@@ -455,6 +456,10 @@ describe("Q4-02 Declutter delivery", () => {
     off.unmount();
     wrap(<DeclutterRedeliver problemId="p9" fault="seller" strike note="late" busy={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Send it to another Helpr" }));
+    // FTUD-216: nothing is sent before the confirm, which says the seller gets a strike.
+    expect(h.redeliver).toEqual([]);
+    expect(await screen.findByText(/The seller gets a strike\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, send it" }));
     await vi.waitFor(() => expect(h.redeliver).toEqual([["p9", "seller", true, "late"]]));
     cleanup();
     // Buyer and seller read what was decided on the order card, in English and Spanish.

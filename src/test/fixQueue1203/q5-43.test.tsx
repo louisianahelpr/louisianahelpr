@@ -38,10 +38,12 @@ describe("Q5-43", () => {
       "src/components/admin/settings/DeclutterShippingClaimsCard.tsx": 'title="Shipping claims and returns"',
       "src/components/admin/settings/DonationPartnersCard.tsx": 'title="Charities for donations"',
       "src/components/admin/settings/DeclutterFunnelCard.tsx": 'title="Buyers, step by step (last 7 days)"',
-      "src/components/admin/settings/DeclutterPreviewCard.tsx": 'title="Order stage preview"',
+      "src/components/admin/settings/DeclutterPreviewCard.tsx": 'title="See what buyers and sellers see (practice data)"', // FTUD-294..304 (L11) renamed it
     };
     for (const [file, text] of Object.entries(want)) expect(read(file), file).toContain(text);
     expect(read("src/components/admin/settings/DeclutterReviewCard.tsx")).toMatch(/Show test accounts\s*<Switch/);
+    // FTUD-218 (M13): on the Declutter page one page-level switch drives every card.
+    expect(read("src/components/admin/AdminDeclutter.tsx")).toMatch(/Show test accounts on this page\s*<Switch/);
     expect(read("src/components/admin/AdminReports.tsx")).toMatch(/Show test accounts\s*<Switch/);
   });
 

@@ -45,4 +45,9 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.ai.no": "No",
   "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de publicarla.",
   "dq.questionPostedTold": "Pregunta publicada. Le avisaremos cuando el vendedor responda.",
+  "dq.leak.contactAsk": "No se pueden poner teléfonos ni correos en las preguntas, porque todos las pueden ver. Cuando compre, puede enviarle un mensaje privado al vendedor.",
+  "dq.leak.payAsk": "Usted paga en la app con tarjeta al comprar. El vendedor no puede aceptar efectivo ni Venmo aquí.",
+  "dq.leak.contactAnswer": "No se pueden poner teléfonos ni correos en las respuestas, porque todos las pueden ver. Cuando alguien compre, puede enviarle un mensaje privado.",
+  "dq.leak.payAnswer": "Los compradores pagan en la app con tarjeta. Usted no puede aceptar efectivo ni Venmo aquí.",
+  "dq.payByCard": "Usted paga con tarjeta en la app.",
 };

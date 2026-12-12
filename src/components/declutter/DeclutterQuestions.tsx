@@ -385,6 +385,8 @@ export function DeclutterQuestions({
             </Button>
           </div>
           {askError && <p id="declutter-question-error" role="alert" className="text-ds-13 text-destructive-ink">{askError}</p>}
+          {/* FTUD-42: how paying works, said before anyone asks "cash?" or "Venmo?" (a free item has nothing to pay). */}
+          {!free && <p className="text-ds-13 text-muted-foreground" data-question-pay-by-card="">{t("dq.payByCard")}</p>}
           {/* AUD31-15: "Make an offer" opens the offer box on this page (DeclutterItemView's onMakeOffer), not plain text. */}
           <p className="text-ds-13 text-muted-foreground">{t("dq.rules")}{free || !offers ? null : onMakeOffer
             ? <>{t("dq.wantDeal")}<InlineTextButton className="font-semibold text-foreground underline underline-offset-2" onClick={onMakeOffer} data-question-make-offer="">{t("dq.makeOffer")}</InlineTextButton>.</>

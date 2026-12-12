@@ -524,15 +524,8 @@ function DeclutterMemberHome() {
   const setSellingQ = (q: string) => setMineSearch({ tab: view, q });
   if (!user) return null;
   if (!tabsReady) return <DeclutterHomeSkeleton tab={view} />; // DEC-039: the bones of the tab the link opens
-  const goTab = (v: string) =>
-    setParams((p) => {
-      const next = new URLSearchParams(p);
-      next.delete("view");
-      next.delete("status");
-      if (v === "browse") next.delete("tab");
-      else next.set("tab", v);
-      return next;
-    }, { replace: true });
+  // FTUD-40: a tab switch also drops the order, offer and chat links (tabSwitchParams), so the tab stays put.
+  const goTab = (v: string) => setParams((p) => tabSwitchParams(p, v), { replace: true });
   // Owner 11-11 (F363/F396): the Buying and Selling badges are the Home To-do count (the bottom bar's), by side.
   const lists: Array<{ value: Exclude<DeclutterTab, "browse">; label: string; labelKey: `decl.tab.${Exclude<DeclutterTab, "browse">}`; count?: number; quiet?: number }> = [
     { value: "buying", label: "Buying", labelKey: "decl.tab.buying", count: needsYou.declutterBuying },

@@ -7,11 +7,19 @@
  *
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | return d?.total_cents === 0; | return false;
  * @mutate src/components/admin/settings/DeclutterProblemConfirm.tsx | const free = d?.total_cents === 0 && | const free = false &&
+ *
+ * DEC-224: "Deliveries you can take" (DeliverView sends no position until "Nearest first") listed every delivery
+ * statewide, soonest first, no miles. helpr_tasks_open_near now falls back to the Helpr's saved area (profiles
+ * latitude / longitude, rounded to 2 places), as helpr_go_online does. Backend proof:
+ * src/test/pglite/helprOpenDeliveriesSavedArea.pglite.mjs (3x replay; NEW_MIGRATION=skip RED, 2 [fix] checks).
+ *
+ * @mutate supabase/migrations/20261212191152_helpr_open_deliveries_nearest_saved_area.sql |   IF v_lat IS NULL THEN\n    SELECT round | IF false THEN\n    SELECT round
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { blankComments } from "./helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { decisionWords } from "@/components/admin/settings/DeclutterProblemConfirm";
 import { isFreeOrder } from "@/components/admin/settings/DeclutterProblemsCard";
 import type { AdminProblemDetail } from "@/lib/declutter/handover";
@@ -50,5 +58,17 @@ describe("DEC-584: a problem on a free claim talks about the handover, not money
     expect(src).toContain('{free ? "Cancel the pickup" : "Refund the buyer"}');
     expect(src).toContain('"Decided: the free pickup is cancelled."');
     expect(src.match(/\bfree\b/g)?.length ?? 0).toBeGreaterThan(6);
+  });
+});
+
+describe("DEC-224: Deliveries you can take starts from the Helpr's saved area", () => {
+  const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
+  const body = blankSqlComments(defs.get("helpr_tasks_open_near")?.stmt ?? "").replace(/\s+/g, " ");
+  it("the newest helpr_tasks_open_near reads the saved area when no position is sent", () => {
+    expect(body.length).toBeGreaterThan(400);
+    expect(body).toContain("IF v_lat IS NULL THEN SELECT round(pr.latitude::numeric, 2), round(pr.longitude::numeric, 2) INTO v_lat, v_lng FROM public.profiles pr WHERE pr.user_id = v_uid");
+    // Miles and order use the resolved origin, never the raw argument.
+    expect(body).toContain("CASE WHEN v_lat IS NULL THEN NULL ELSE greatest(1, ceil(public.helpr_task_distance_m(v_lat, v_lng,");
+    expect(body).toContain("ORDER BY CASE WHEN v_lat IS NULL THEN 0 ELSE public.helpr_task_distance_m(v_lat, v_lng,");
   });
 });

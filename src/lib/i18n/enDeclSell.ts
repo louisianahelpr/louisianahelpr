@@ -522,8 +522,9 @@ export const enDeclSell = {
   // DEC-090: the "Turn on trades" card and each trade's closing line.
   "dsl.tp.on1": "Trades are on for 1 listing and for new ones.",
   "dsl.tp.onN": "Trades are on for {n} listings and for new ones.",
-  "dsl.tp.head": "Turn on trades for all your listings?",
-  "dsl.tp.body": "Buyers can offer one of their listings instead of cash. You choose yes or no on each offer.",
+  // FTUD-167: "and new ones" is said before the tap, and what a trade means (pickup only, no money, held once accepted).
+  "dsl.tp.head": "Turn on trades for all your listings and new ones?",
+  "dsl.tp.body": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands. You say yes or no to each offer, and if you accept, your item is held for them.",
   "dsl.tp.turnOn": "Turn on",
   "dsl.ts.accepted": "Accepted. Each of you picks up the other's item, free.",
   "dsl.ts.completed": "Done. You both have your items.",

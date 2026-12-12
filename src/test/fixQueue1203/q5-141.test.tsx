@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/GoOnlineCard.tsx |   const pickHours = (h: number) => { setHours(h); if (online) flip.mutate({ on: true, h, r: radius }); }; |   const pickHours = (h: number) => { setHours(h); };
  * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: openProfile } } | {}
  * @mutate src/lib/declutter/autoFree.ts |   if (days === null) return ""; |   if (days === null) return t("lp.afNever");
- * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
+ * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
  * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && ( |         {false && (
  */
 import { describe, expect, it, vi } from "vitest";
@@ -215,7 +215,7 @@ describe("Q5-141 Declutter", () => {
     const { autoFreeExplainer } = await import("@/lib/declutter/autoFree");
     expect(en["lp.ld.tradesOff"]).toBe(en["lp.ld.tradesOn"]);
     expect(es["lp.ld.tradesOff"]).toBe(es["lp.ld.tradesOn"]);
-    expect(en["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
+    expect(en["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.");
     for (const k of ["lp.keepUpOn", "lp.lifeKeepUp"] as const) {
       expect(en[k]).not.toMatch(/no reminders/);
       expect(en[k]).toMatch(/We put it back up every 30 days/);

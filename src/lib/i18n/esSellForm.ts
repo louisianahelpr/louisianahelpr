@@ -36,7 +36,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.postingShort": "Publicando…",
   "sf.postIt": "Publicarlo",
   "sf.tradesTitle": "¿Acepta intercambios?",
-  "sf.tradesLine": "Los compradores pueden ofrecer uno de sus anuncios en lugar de dinero",
+  "sf.tradesLine": "Los compradores pueden ofrecer uno de sus anuncios en lugar de dinero. Solo para recoger, no se paga nada, y si acepta, su artículo queda apartado para ellos.",
   "sf.youGet": "Usted recibe si se vende hoy",
   "sf.price": "Precio",
   "sf.lower": "Bajar el precio $1",

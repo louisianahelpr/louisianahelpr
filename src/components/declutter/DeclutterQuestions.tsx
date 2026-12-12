@@ -161,8 +161,8 @@ function AnswerSheet({
   // FTUD-162: Edit answer opens with the posted words; Undo opens with the suggested reply that was about to post.
   const qid = q?.id;
   useEffect(() => {
+    // Refill only when a question opens (or Undo hands back a draft), never as the seller types.
     if (qid) setAnswer(draft ?? q?.answer ?? "");
-     
   }, [qid, draft]);
   // AUD31-30: a refused answer is said under the box (the draft stays), as Ask does, never a toast over the box.
   const [refusal, setRefusal] = useState<string | null>(null);

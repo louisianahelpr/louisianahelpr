@@ -41,7 +41,8 @@ export const enSellForm = {
   "sf.postingShort": "Posting…",
   "sf.postIt": "Post it",
   "sf.tradesTitle": "Open to trades?",
-  "sf.tradesLine": "Buyers can offer one of their listings instead of cash",
+  // FTUD-167: the switch says what you agree to (pickup only, no money, your item is held once you accept).
+  "sf.tradesLine": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.",
   "sf.youGet": "You get if it sells today",
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",

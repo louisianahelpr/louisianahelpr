@@ -114,13 +114,13 @@ describe("Declutter trades prompt (owner 11-08)", () => {
   it("Turn on answers yes and the card goes; Not now answers no and the card goes", async () => {
     const first = renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "Turn on" }));
-    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
+    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings and new ones?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc).toEqual([["declutter_trades_prompt_answer", { p_turn_on: true }]]);
     first.unmount();
     db.answered = null;
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "No thanks" }));
-    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
+    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings and new ones?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc[1]).toEqual(["declutter_trades_prompt_answer", { p_turn_on: false }]);
   });
 
@@ -136,7 +136,8 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     const set = vi.fn();
     const form = { free: false } as Parameters<typeof SellTradesRow>[0]["s"]["form"];
     const { container, rerender } = render(<ul><SellTradesRow s={{ form, tradesWanted: false, setTradesWanted: set }} /></ul>);
-    expect(screen.getByText("Buyers can offer one of their listings instead of cash")).toBeTruthy();
+    // FTUD-167: the switch line says what the seller agrees to.
+    expect(screen.getByText("Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch", { name: /Open to trades\?/ }));
     expect(set).toHaveBeenCalledWith(true);
     rerender(<ul><SellTradesRow s={{ form: { ...form, free: true }, tradesWanted: true, setTradesWanted: set }} /></ul>);

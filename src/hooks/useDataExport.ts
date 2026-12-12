@@ -5,6 +5,8 @@ import { hapticError } from "@/lib/haptics";
 import { saveOrShareFile } from "@/lib/fileExport";
 import { functionInvokeError } from "@/lib/supabaseResult";
 import { toast } from "sonner";
+import { exportReadMe } from "@/lib/dataExportSummary";
+import "@/lib/i18n/enScreens"; // registers the read_me words wordInLang reads
 
 /**
  * GDPR Art. 20 / CCPA data portability: put the signed-in account's data in one
@@ -46,7 +48,9 @@ export function useDataExport(userId: string | null | undefined) {
       // file. It picks the route the platform supports (native: share a real
       // `file://`; web: the anchor download) and toasts on every failure path.
       // See src/lib/fileExport.ts.
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      // FTUD-365: a readable summary first (read_me), then every section exactly as the server sent it.
+      const file = { read_me: exportReadMe(payload), ...payload };
+      const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
       const ok = await saveOrShareFile({
         blob,
         filename: `helpr-data-export-${new Date().toISOString().split("T")[0]}.json`,

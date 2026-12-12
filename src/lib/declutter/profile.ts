@@ -19,6 +19,8 @@ export interface ProfileReview {
   comment: string | null;
   created_at: string;
   tags: string[] | null;
+  /** FTUD-281: the reviewee's one public reply (declutter_reply_to_review), null when none. */
+  response_text?: string | null;
 }
 
 /** The Declutter reviews about this member that the viewer may see now, newest first. */

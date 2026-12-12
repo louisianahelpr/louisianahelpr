@@ -5,6 +5,7 @@
  * file (side effect), which registers the English with t() (enRegistry.ts).
  */
 import { addEnglish } from "./enRegistry";
+import { FORMER_MEMBER_LABEL } from "../deletedPerson";
 
 export const enAccount = {
   // Log out (You, the desktop menu)
@@ -22,7 +23,7 @@ export const enAccount = {
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
   "acct.unblockName": "Unblock {name}",
-  "acct.goneName": "A deleted account",
+  "acct.goneName": FORMER_MEMBER_LABEL, // FTUD-366: the one name a deleted member has everywhere (deletedPerson.ts)
   // Color and text (was "Accessibility")
   "acct.colorTextTitle": "Color and text",
   "acct.colorMode": "Color mode",
@@ -333,7 +334,7 @@ export const enAccount = {
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
   "ref.ruleA": "When a friend joins with your code, ",
   "ref.ruleB": "you each get $5",
-  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. Up to $25 total, paid to your bank.",
+  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total, paid to your bank.",
   "ref.yourCode": "Your referral code",
   "ref.share": "Share",
   "ref.text": "Text",
@@ -568,7 +569,7 @@ export const enAccount = {
   "gc.needWho": "Choose who it's for to continue.",
   "gc.needAmount": "Pick an amount to continue.",
   // Fix queue 12-03 Q3-28 (V-384 FTU-0685 FTU-1361 FTU-1368 FTU-0631 V-342 V-375)
-  "ref.step3b": "When you have both finished a job, a sale or a purchase, you each get $5",
+  "ref.step3b": "When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count.",
   "ref.cashOutTitle2": "Cash out to your bank",
   "ref.toBank": "${amount} to your bank, through your payout account",
   "ref.shareText": "Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code {code} and we each get $5 once we have both done a job or a Declutter sale or purchase.",
@@ -580,6 +581,8 @@ export const enAccount = {
   "cred.insuranceIntro": "General liability insurance: the one-page certificate your insurance agent can email you. Add a photo or PDF.",
   "cred.insuranceAttach": "Attach your general liability certificate as a photo or PDF, then send it for review to earn the badge.",
   "pef.trustHeading": "Checks on your account",
+  // FTUD-279: a member who does not work jobs (no skills, no license or insurance on file) reads this instead.
+  "pef.trustSellerOnly": "Your name, photo and reviews are what buyers see.",
   "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
   "pef.trustBank": "Bank for getting paid",
   // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.

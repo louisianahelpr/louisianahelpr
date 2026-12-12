@@ -46,6 +46,12 @@ function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; re
           {words.map((r) => (
             <li key={r.id} className="rounded-xl bg-muted/50 px-3 py-2 text-ds-14">
               <p className="[overflow-wrap:anywhere]">{r.comment!.trim()}</p>
+              {/* FTUD-281: the member's one public reply, under the review it answers. */}
+              {r.response_text?.trim() ? (
+                <p data-profile-review-reply="" className="mt-1 border-l-2 border-border pl-2 text-ds-13 [overflow-wrap:anywhere]">
+                  <span className="font-semibold">{t("dcr.profile.sellerReplied")}: </span>{r.response_text.trim()}
+                </p>
+              ) : null}
               <div className="flex items-center justify-between gap-3">
                 <p className="text-ds-12 text-muted-foreground">
                   {r.stars === 1 ? t("dcr.profile.star1") : t("dcr.profile.stars", { n: r.stars })} · {monthYear(r.created_at)}

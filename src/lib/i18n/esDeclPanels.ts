@@ -682,6 +682,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.wn.doorGoDetail": "A la hora que reservó",
   "dbuy.wn.doorBook": "Reserve una hora de recogida",
   "dbuy.wn.doorBookDetail": "En Comprando, entre las horas del vendedor",
+  "dbuy.wn.referral": "Esta compra cuenta para su bono de referido de $5 cuando se recoja o se entregue.",
   "dhs.wrongWithIt": "Algo está mal con el artículo",
   "dhs.gotItFree2": "Toque Lo recibí cuando lo tenga. Si algo está mal, toque primero Algo está mal con el artículo.",
   "dns.notPutOut": "No lo dejaron afuera",

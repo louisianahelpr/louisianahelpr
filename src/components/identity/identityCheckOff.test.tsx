@@ -5,7 +5,7 @@
  * component that always (or never) shows the ask fails.
  * Class guard (every ask/claim reads the switch): src/test/identityCheckOffEntryPoints.test.ts.
  *
- * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |   const rows = allRows.filter((r) => r.key !== "id" \|\| r.done \|\| idUnderWay); |   const rows = allRows;
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     .filter((r) => r.key !== "id" \|\| r.done \|\| idUnderWay) |     .filter(() => true)
  * @mutate src/components/identity/IdentityPromptCard.tsx |   if (!idOn \|\| view === "verified") return null; |   if (view === "verified") return null;
  * @mutate src/components/landing/LandingProof.tsx |   return proofLine(useIdentityCheckOnStore()); |   return proofLine(true);
  */

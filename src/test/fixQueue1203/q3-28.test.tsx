@@ -101,7 +101,7 @@ describe("Referrals (Q3-28)", () => {
     expect(card.textContent).toContain("Referral code"); // owner 10-25 title kept
     const page = (document.body.textContent ?? "").replace(/\s+/g, " ");
     expect(page.match(/once you have both finished/g)?.length).toBe(1);
-    expect(page).toContain("When you have both finished a job, a sale or a purchase, you each get $5");
+    expect(page).toContain("When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count.");
     expect(esReferral["referral.bodyMany"]).toContain("{n}");
     expect(enReferral["referral.bodyOne"]).toBe("Got a code from a friend? Add it in the next {n} day.");
   });
@@ -167,7 +167,8 @@ describe("Edit profile (Q3-28)", () => {
   const P = (over: Partial<Profile> = {}) => ({ idv_status: null, stripe_payouts_enabled: true, ...over }) as unknown as Profile;
 
   it("V-375: the card is named in plain words, in the same style as Recent work, says what shows as a badge, and names the bank plainly", () => {
-    render(<MemoryRouter><TrustMarksCard profile={P()} phone="(337) 555-0142" /></MemoryRouter>);
+    // FTUD-279: the badge line is for members who work jobs (skills set); Declutter-only sellers read another line.
+    render(<MemoryRouter><TrustMarksCard profile={P({ skills: "Yard work" } as Partial<Profile>)} phone="(337) 555-0142" /></MemoryRouter>);
     const heading = document.querySelector("[data-trust-heading]")!;
     expect(heading.tagName).toBe("H2");
     expect(heading.textContent?.trim()).toBe("Checks on your account");

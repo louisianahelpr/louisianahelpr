@@ -35,6 +35,9 @@ interface DeleteAccountDialogProps {
   /** SHO-478: the server's refusal (409), shown inside step 2. FTU-0609: in step 1 too (the read-only check when it
    *  opens), in place of Continue. Optional: null or absent shows nothing. */
   refusal?: DeleteRefusal | null;
+  /** FTUD-367: the read-only check found nothing open. Step 1 then opens with "Nothing is open, so you can delete now."
+   *  instead of the full rule; absent or false (still checking, or the check failed) keeps the rule. */
+  checkClear?: boolean;
   /**
    * Extra rows for the "Kept, without your name" column.
    *
@@ -80,20 +83,31 @@ const CONFIRM_PHRASE = "DELETE";
  */
 const WHAT_HAPPENS: readonly MsgKey[] = ["deleteAccount.whatOpenWork", "deleteAccount.whatMembership"];
 
+/**
+ * FTUD-367 (Declutter first-time-user audit 12-11): step 1 opened with a 40-word rule about jobs for everyone. Now the
+ * opener is what is true for this member: a refusal already names the one reason above the list, so the rule is left
+ * out; a check that found nothing open says so in one line; only while the check runs (or if it failed) the rule shows.
+ */
+function whatHappensLines(refused: boolean, checkClear: boolean): readonly MsgKey[] {
+  if (refused) return ["deleteAccount.whatMembership"];
+  if (checkClear) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
+  return WHAT_HAPPENS;
+}
+
 // Only where Settings is reachable: /account-banned and /complete-profile
 // open this dialog too, and ProtectedRoute keeps those members out of
 // /profile (lh-money-escrow review, 2026-10-21).
 const DOWNLOAD_LINE: MsgKey = "deleteAccount.downloadFirst";
 
-function WhatHappens() {
+function WhatHappens({ lines }: { lines: readonly MsgKey[] }) {
   const inRouter = useInRouterContext();
-  return inRouter ? <WhatHappensRouted /> : <WhatHappensList lines={WHAT_HAPPENS} />;
+  return inRouter ? <WhatHappensRouted lines={lines} /> : <WhatHappensList lines={lines} />;
 }
 
-function WhatHappensRouted() {
+function WhatHappensRouted({ lines }: { lines: readonly MsgKey[] }) {
   const { pathname } = useLocation();
-  if (!pathname.startsWith("/profile")) return <WhatHappensList lines={WHAT_HAPPENS} />;
-  return <WhatHappensList lines={WHAT_HAPPENS} extra={<DownloadFirst />} />;
+  if (!pathname.startsWith("/profile")) return <WhatHappensList lines={lines} />;
+  return <WhatHappensList lines={lines} extra={<DownloadFirst />} />;
 }
 
 /** Design audit area 09 L12: the download hint is the download itself (the same export as Settings' row), not a pointer to Settings. */
@@ -276,6 +290,7 @@ export function DeleteAccountDialog({
   onAcknowledgeDeleted,
   extraKeptItems,
   refusal = null,
+  checkClear = false,
 }: DeleteAccountDialogProps) {
   // Delegate, and nothing else. This used to also run
   // `setDeleteConfirmText(""); setDeleteStep(1)` on every close — harmless
@@ -352,7 +367,7 @@ export function DeleteAccountDialog({
         secondaryLabel={t("deleteAccount.cancel")}
       >
         {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
-        <WhatHappens />
+        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear)} />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />
       </BrandConfirmDialog>

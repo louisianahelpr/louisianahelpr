@@ -11,6 +11,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enBoughtWhatNext";
 import { useMyPaidCents } from "./useMyPaidCents";
+import { fetchReferralBonusPending } from "@/lib/declutter/referralBonusPending";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -99,6 +100,14 @@ export function BoughtWhatNext() {
     queryFn: () => loadModule(() => import("@/lib/declutter/sellerDelivery")).then((m) => (m ? m.fetchSellerDeliveryBooking(orderId as string) : untilReload())),
     enabled: !!orderId && sellerDelivery,
   });
+  const paidTotal = orderId ? paidCents?.get(orderId) ?? null : null;
+  // FTUD-364: a buyer who joined with a friend's code and has not had their $5 yet learns this purchase counts.
+  const referral = useQuery({
+    queryKey: ["referral-bonus-pending"],
+    queryFn: fetchReferralBonusPending,
+    enabled: !!orderId && !!paidTotal,
+    staleTime: 60_000,
+  });
   // Wait for the booking answer; a failed read counts as not booked (a just-paid order has no day or time yet).
   if (!order || booking.isLoading || (sellerDelivery && sdBooking.isLoading)) return null;
   const close = () => { params.delete("paid"); params.delete("order"); navigate({ pathname: location.pathname, search: params.toString() }, { replace: true }); };
@@ -125,6 +134,13 @@ export function BoughtWhatNext() {
       ]}
       // FTU-1151: "Got it" read like the order's "I got it"; this button only closes the sheet onto the order.
       primary={{ label: t("dbuy.wn.seeOrder"), acknowledge: true }}
-    />
+    >
+      {/* FTUD-364: free items never count toward the bonus, so a $0 order (no total) never shows it. */}
+      {total && referral.data === true ? (
+        <p data-wn-referral="" className="font-sans text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          {t("dbuy.wn.referral")}
+        </p>
+      ) : null}
+    </WhatNextSheet>
   );
 }

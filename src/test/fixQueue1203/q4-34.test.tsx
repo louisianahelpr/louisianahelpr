@@ -7,8 +7,8 @@
  * The review sheet (DeclutterReviewForm) and the strike notice (DeclutterTabHeads) render for real with their reads
  * stood in for.
  *
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | IF o.handed_over_at IS NOT NULL AND o.handed_over_at <= now() - interval '14 days' THEN | IF false THEN
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n     AND o.status = 'handed_over' |      AND o.status = 'handed_over'
+ * @mutate supabase/migrations/20261212001030_ftud_280_281_declutter_review_tags_and_reply.sql | IF o.handed_over_at IS NOT NULL AND o.handed_over_at <= now() - interval '14 days' THEN | IF false THEN
+ * @mutate supabase/migrations/20261212001030_ftud_280_281_declutter_review_tags_and_reply.sql |      AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n     AND o.status = 'handed_over' |      AND o.status = 'handed_over'
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | CREATE TRIGGER trg_declutter_reviews_notify_reviewee | CREATE TRIGGER trg_declutter_reviews_notify_reviewee_off
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const checkEnds = useBuyerCheckWindow(orderId, side === "buyer"); |   const checkEnds = useBuyerCheckWindow(orderId, side === "buyer" && !refundSwitch);
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;

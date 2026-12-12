@@ -39,6 +39,8 @@ export const enBoughtWhatNext = {
   "dbuy.wn.doorGoDetail": "At the time you booked",
   "dbuy.wn.doorBook": "Book a pickup time",
   "dbuy.wn.doorBookDetail": "In Buying, from the seller's times",
+  // FTUD-364: only for a buyer who joined with a friend's code and has not had their $5 yet, on a paid order.
+  "dbuy.wn.referral": "This purchase counts toward your $5 referral bonus once it's picked up or delivered.",
 } as const;
 
 addEnglish(enBoughtWhatNext);

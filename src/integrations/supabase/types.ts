@@ -4401,6 +4401,8 @@ export type Database = {
           is_seed: boolean
           order_id: string
           removed_at: string | null
+          response_at: string | null
+          response_text: string | null
           reviewee_id: string | null
           reviewer_id: string | null
           reviewer_side: string
@@ -4414,6 +4416,8 @@ export type Database = {
           is_seed?: boolean
           order_id: string
           removed_at?: string | null
+          response_at?: string | null
+          response_text?: string | null
           reviewee_id?: string | null
           reviewer_id?: string | null
           reviewer_side: string
@@ -4427,6 +4431,8 @@ export type Database = {
           is_seed?: boolean
           order_id?: string
           removed_at?: string | null
+          response_at?: string | null
+          response_text?: string | null
           reviewee_id?: string | null
           reviewer_id?: string | null
           reviewer_side?: string
@@ -20575,7 +20581,9 @@ export type Database = {
         Args: { p_buyer: string; p_order_id: string; p_session_id: string }
         Returns: boolean
       }
+      declutter_reply_to_review: { Args: { p_reply: string; p_review_id: string }; Returns: undefined }
       declutter_review_tags_for: { Args: { p_side: string }; Returns: string[] }
+      declutter_review_tags_offered: { Args: { p_side: string }; Returns: string[] }
       declutter_road_miles: { Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }; Returns: number }
       declutter_route_outage: { Args: { p_minutes: number }; Returns: undefined }
       declutter_record_quote_shown: {
@@ -20844,6 +20852,7 @@ export type Database = {
           comment: string
           created_at: string
           id: string
+          response_text: string
           reviewer_side: string
           stars: number
           tags: string[]

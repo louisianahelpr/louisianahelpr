@@ -73,7 +73,9 @@ describe("privacy journey covers every purge step (Q70)", () => {
     const card = blankComments(read("src/hooks/useDataExport.ts")); // the export moved here from DataExportCard (A3-I4)
     expect(card).toMatch(/functions\.invoke\("export-my-data"\)/);
     expect(card).toMatch(/const payload = \{ \.\.\.\(data as Record<string, unknown>\) \};/);
-    expect(card).toMatch(/JSON\.stringify\(payload, null, 2\)/);
+    // FTUD-365: a read_me summary goes first, then the payload spread whole.
+    expect(card).toMatch(/const file = \{ read_me: exportReadMe\(payload\), \.\.\.payload \};/);
+    expect(card).toMatch(/JSON\.stringify\(file, null, 2\)/);
     expect(EXPORT_SECTIONS.length).toBeGreaterThan(50);
     for (const t of KNOWN_NOT_EXPORTED) expect(EXPORT_SECTIONS, `${t} is exported now: shrink KNOWN_NOT_EXPORTED`).not.toContain(t);
   });

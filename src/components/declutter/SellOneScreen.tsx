@@ -336,8 +336,6 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           />
           {/* FTU-1790: the photo problem sits right under the photos, above the "Sell it for me" card, so it never reads as that card's error. */}
           {problemAt("photos")}
-          {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
-          {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
         </section>
 
         <SellSummaryCard
@@ -420,6 +418,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         )}
         {/* V-233 / FTU-1253: the other ways to sell, as rows under Post it (a kept bunch gets its own Continue row besides). */}
         {s.photoTotal === 0 && !s.keptWork.restored && !s.isGuest && <SellMoreWays free={form.free} keptBunch={kept.data?.bunch ? { moving: !!kept.data.moving } : null} />}
+        {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. FTU-1253: under Post it, beside the other ways. */}
+        {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>
         {/* Payouts: only once money is owed (owner 2026-10-27, list first, set up at first sale); never on a give-away,
             which earns nothing (audit 1110 F340). Audit 11-10 F327: under Post it, not over the form: it arrives after

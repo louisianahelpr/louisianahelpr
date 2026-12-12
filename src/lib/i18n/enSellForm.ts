@@ -165,6 +165,7 @@ export const enSellForm = {
   "sf.moreSeveral": "Selling lots of things? List several at once",
   "sf.moreFree": "Giving it away? Post it for free",
   "sf.moreSeveralFree": "Giving away lots of things? List several at once",
+  "sf.moreChooser": "Moving out, or looking for something? More ways",
   // Audit 12-1 #146: the give-away screen (?free=1) never asks "giving it away?".
   "sf.moreWaysFree": "Several things? More ways to give away",
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).

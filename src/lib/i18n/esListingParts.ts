@@ -543,7 +543,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.stays": "Sigue publicado",
   "lp.mv.noDate": "Sin fecha: se publican como anuncios normales.",
   "lp.sr.dropsStartsAs": "Las bajadas de precio empiezan así",
-  "lp.sr.freeStartsAs": "Si no se vende empieza así",
+  "lp.sr.freeStartsAs": "Si no se vende, para empezar",
   "lp.mv.nameNotSaved": "Sus artículos están publicados, pero el nombre de la venta no se guardó. Guárdelo otra vez arriba.",
   "lp.ed.waysFailed": "No pudimos cargar cómo los compradores pueden recibirlo. Intente de nuevo antes de guardar.",
   "lp.sd.offSummary": "Enciéndalo para ofrecer entrega al pagar.",

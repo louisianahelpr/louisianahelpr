@@ -157,6 +157,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.moreSeveral": "¿Vende muchas cosas? Publique varias a la vez",
   "sf.moreFree": "¿Lo va a regalar? Publíquelo gratis",
   "sf.moreSeveralFree": "¿Regala muchas cosas? Publique varias a la vez",
+  "sf.moreChooser": "¿Se muda o busca algo? Más opciones",
   "sf.moreWaysFree": "¿Varias cosas? Más formas de regalar",
   "sf.gu.cta": "Regístrese para publicar",
   "sf.gu.head": "Cree su cuenta gratis para publicar",

@@ -5,7 +5,7 @@
  */
 import { ChevronRight } from "lucide-react";
 import { ListRowLink } from "@/components/ui/ListRow";
-import { SELL_BUNCH_PATH, SELL_FREE_PATH, SELL_MOVE_PATH } from "@/lib/declutter/sellChooser";
+import { SELL_BUNCH_PATH, SELL_CHOOSER_PATH, SELL_FREE_PATH, SELL_MOVE_PATH } from "@/lib/declutter/sellChooser";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 import "@/lib/i18n/enDeclSell";
@@ -18,6 +18,7 @@ export function SellMoreWays({ free, keptBunch }: { free: boolean; keptBunch: { 
     ...(keptBunch ? [{ id: "continue-bunch", to: keptBunch.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH, text: t("sf.continueBunch"), attr: "data-sell-continue-bunch" }] : []),
     { id: "several", to: SELL_BUNCH_PATH, text: t(free ? "sf.moreSeveralFree" : "sf.moreSeveral"), attr: "data-sell-more-several" },
     ...(free ? [] : [{ id: "free", to: SELL_FREE_PATH, text: t("sf.moreFree"), attr: "data-sell-more-free" }]),
+    { id: "chooser", to: SELL_CHOOSER_PATH, text: t("sf.moreChooser"), attr: "data-sell-more-chooser" },
   ];
   return (
     <nav aria-label={t("dsc.moreWays")} className="flex flex-col gap-2" data-sell-more-ways="">

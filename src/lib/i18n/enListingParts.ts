@@ -551,7 +551,7 @@ export const enListingParts = {
   "lp.sr.stays": "Stays up",
   "lp.mv.noDate": "No date: these go up as regular listings.",
   "lp.sr.dropsStartsAs": "Price drops start as",
-  "lp.sr.freeStartsAs": "If it doesn't sell starts as",
+  "lp.sr.freeStartsAs": "If it doesn't sell, to start",
   "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn't save. Save it again above.",
   "lp.ed.waysFailed": "We couldn't load how buyers can get it. Try again before you save.",
   // DEC-357 / DEC-216 (audit 12-03): SellerDeliverySettings, in the member's language.

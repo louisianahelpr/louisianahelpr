@@ -138,8 +138,18 @@ describe("A3-25: the free giver's Pick who gets it", () => {
   });
 });
 
-/** Today at a local hour and minute, as ISO. */
-const todayAt = (h: number, m: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).toISOString(); };
+/**
+ * A pickup booked for today. The card and this line take the slot's LOUISIANA day (FTU-0832): the old device-local
+ * "today at 00:30" was the previous Central evening on CI (UTC), so from 00:00 Central the line said "Your pickup day
+ * has passed." (run 48939656658, 2026-12-12). The clock is pinned to a fixed Central morning, Wed 2026-03-04 9 AM CST,
+ * and the slot is that same Central day, so the test reads the same at every hour. Only Date is faked.
+ */
+const pinTodaysPickup = () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-03-04T15:00:00Z"));
+  onTestFinished(() => { vi.useRealTimers(); });
+  return { start: "2026-03-04T18:30:00.000Z", end: "2026-03-04T20:30:00.000Z" }; // 12:30-2:30 PM CST, the same day
+};
 
 describe("A3-27: the order chat shows the order card's step", () => {
   const talk = (side: "buyer" | "seller") => ({ side, open: true, open_until: null, messages: [] });
@@ -150,7 +160,8 @@ describe("A3-27: the order chat shows the order card's step", () => {
     state.talk = talk("seller");
     state.cart = [{ ...LINE, status: "paid", order_id: id, order_status: "paid", handover: "porch", porch_ok: true }];
     // Booked for today (Q2626: before the slot's day, both the card and this line say the day instead).
-    state.bookings = [{ order_id: id, slot_start: todayAt(0, 30), slot_end: null, porch_mode: null, porch_until: null, pickup_day: null }];
+    const { start: today } = pinTodaysPickup();
+    state.bookings = [{ order_id: id, slot_start: today, slot_end: null, porch_mode: null, porch_until: null, pickup_day: null }];
     state.handover = { order_id: id, status: "paid", side: "seller", confirmed_at: null, set_out_at: null, set_out_photo_path: null, picked_up_at: null };
     show(<OrderTalkFromLink />, `/declutter?tab=selling&order_talk=${id}`);
     const step = await screen.findByText("Next: put it out and take one photo where the buyer will find it");
@@ -179,8 +190,7 @@ describe("A3-27: the order chat shows the order card's step", () => {
 
   it("lead 11-01: the seller's chat line carries the card's chosen pickup time, never a line the card disagrees with", async () => {
     const id = "44444444-4444-4444-8444-444444444444";
-    const start = todayAt(0, 30);
-    const end = todayAt(2, 30);
+    const { start, end } = pinTodaysPickup();
     state.talk = talk("seller");
     state.cart = [{ ...LINE, status: "paid", order_id: id, order_status: "paid", handover: "porch", porch_ok: true }];
     state.bookings = [{ order_id: id, slot_start: start, slot_end: end, porch_mode: null, porch_until: null, pickup_day: null }];

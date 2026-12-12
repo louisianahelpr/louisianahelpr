@@ -127,7 +127,7 @@ function renderPage() {
 }
 
 describe("Sell a bunch", () => {
-  it("photos become editable item cards; a flagged one is marked and not ready; listing needs the confirmations once", async () => {
+  it("photos become editable item cards; a flagged one is marked and not ready; listing needs no tick box", async () => {
     calls.listed = [];
     renderPage();
     expect(await pageHeading()).toBeTruthy();
@@ -162,11 +162,10 @@ describe("Sell a bunch", () => {
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
     const list = await screen.findByRole("button", { name: "List 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(list);
-    expect(await screen.findByText("Tick the box under the four statements before you list these items.")).toBeTruthy();
-    expect(calls.listed).toEqual([]);
+    // Owner 2026-12-11: no tick box on a bunch, even for a first-time seller (fetchSellerAttested is false here).
+    expect(document.getElementById("bunch-tax")).toBeNull();
+    expect(document.querySelector("[data-tax-by-posting]")).not.toBeNull();
 
-    fireEvent.click(document.getElementById("bunch-tax")!);
     // The map knows the area but not the house: nothing lists on the area's point, and the note says what to do.
     lookupAnswer.value = { status: "approximate", lat: 30.5, lng: -92.1, precision: "town" };
     fireEvent.click(list);

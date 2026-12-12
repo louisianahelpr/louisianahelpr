@@ -14,7 +14,8 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | the item price plus a buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout | the item price plus a buyer’s fee of 5% of the item total + $0.70, once per checkout
  * @mutate src/pages/info/legal/TermsSection.tsx | everything back, delivery included. | everything back, the $24 delivery fee too.
  * @mutate src/pages/info/legal/TermsSection.tsx | at least 1 and at most 12 photos | at least 3 and at most 12 photos
- * @mutate src/pages/info/legal/TermsSection.tsx | $6, plus $1.50 for each road mile, plus $20 for each large item and $40 for each extra-large item | $6, plus $3 for each road mile, plus $20 for each large item and $40 for each extra-large item
+ * @mutate src/pages/info/legal/TermsSection.tsx | $5 when every item is small, or $50 when any item is large or extra large | $6 when every item is small, or $50 when any item is large or extra large
+ * @mutate src/pages/info/legal/TermsSection.tsx | There is no charge per mile and no distance limit. | Each road mile adds $1.50, with no distance limit.
  * @mutate src/pages/info/legal/TermsSection.tsx | an item unsold 14 days after | an item unsold 30 days after
  * @mutate src/pages/info/legal/TermsSection.tsx | Up to 10 items from one pickup address | Up to 12 items from one pickup address
  * @mutate src/pages/info/legal/TermsSection.tsx | Each strike lasts 1 year. | Each strike lasts 6 months.
@@ -80,16 +81,18 @@ describe("Q2308: the Terms' Declutter section states the numbers the code enforc
     expect(section).toContain(`at least ${DECLUTTER_MIN_PHOTOS} and at most ${DECLUTTER_MAX_PHOTOS} photos`);
   });
 
-  it("the Helpr delivery price is the newest declutter_delivery_price_cents", () => {
-    const body = sql("declutter_delivery_price_cents");
-    const base = body.match(/SELECT\s+(\d+)\s*\+\s*(\d+)\s*\*/i);
-    const size = body.match(/'large'\s+THEN\s+(\d+)\s+WHEN\s+'xl'\s+THEN\s+(\d+)/i);
-    expect(base && size, "delivery price shape changed").toBeTruthy();
-    const [b, m] = [Number(base![1]), Number(base![2])];
-    const [l, x] = [Number(size![1]), Number(size![2])];
+  // Owner 2026-12-11 5:20 PM ("Fix them to match"): one flat price at any distance, read from the newest
+  // declutter_helpr_delivery_cents (20261211182617), not the Shops price function.
+  it("the Helpr delivery price is the newest declutter_helpr_delivery_cents: flat, by size, never by the mile", () => {
+    const body = sql("declutter_helpr_delivery_cents");
+    const flat = body.match(/ARRAY\['large',\s*'xl'\]\s+THEN\s+(\d+)\s+ELSE\s+(\d+)\s+END/i);
+    expect(flat, "delivery price shape changed").toBeTruthy();
+    expect(body).not.toMatch(/p_miles\s*\*/i);
+    const [large, small] = [Number(flat![1]), Number(flat![2])];
     expect(section).toContain(
-      `${dollars(b)}, plus ${dollars(m)} for each road mile, plus ${dollars(l)} for each large item and ${dollars(x)} for each extra-large item`,
+      `one flat price per checkout, at any distance: ${dollars(small)} when every item is small, or ${dollars(large)} when any item is large or extra large. There is no charge per mile and no distance limit.`,
     );
+    expect(section).not.toMatch(/road mile|per mile, plus|\$1\.50/);
   });
 
   it("the haul-away wait and trip limit are the newest declutter_link_haul_away's", () => {

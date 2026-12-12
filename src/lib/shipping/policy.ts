@@ -29,11 +29,32 @@ export function shippedCheckoutAmounts(
 }
 
 /**
- * Louisiana addresses only (decision 3). USPS 3-digit areas 700-701, 703-708, 710-714
+ * A Louisiana ZIP (decision 3, which now binds the SELLER's ship-from and Shops; a Declutter buyer may be anywhere in
+ * the US, isUsShipTo below). USPS 3-digit areas 700-701, 703-708, 710-714
  * (702 and 709 are not Louisiana). Same rule as the shipments.ship_to CHECK.
  */
 export function isLouisianaZip(zip: string | null | undefined): boolean {
   return typeof zip === "string" && /^(70[013-8]|71[0-4])[0-9]{2}(-[0-9]{4})?$/.test(zip.trim());
+}
+
+/**
+ * Where a Declutter buyer may have an item shipped (OWN-10, owner 2026-12-11 "Everything for declutter should be on
+ * for everyone", relayed by the lead: any US buyer address; sellers stay in Louisiana, see louisianaZipIn). The 50
+ * states and DC. Not offered: territories (PR, GU, VI, AS, MP) and military mail (AA, AE, AP), because UPS Ground,
+ * one of the three options, does not serve them. Same set as supabase/functions/_shared/easypostRates.ts
+ * US_SHIP_STATES (src/test/shipAnyUsAddress.test.ts keeps the two equal) and the shipping_quotes / shipments
+ * ship_to CHECKs (20261211210741_declutter_ship_to_any_us_state.sql).
+ */
+export const US_SHIP_STATES: ReadonlySet<string> = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME",
+  "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI",
+  "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+]);
+
+/** A US ship-to the buyer may use: a state above and a 5-digit ZIP (ZIP+4 allowed). */
+export function isUsShipTo(state: string | null | undefined, zip: string | null | undefined): boolean {
+  return typeof state === "string" && US_SHIP_STATES.has(state.trim().toUpperCase())
+    && typeof zip === "string" && /^[0-9]{5}(-[0-9]{4})?$/.test(zip.trim()) && !zip.trim().startsWith("00000");
 }
 
 /** Declutter: only size "small" may ship (decision 8). */

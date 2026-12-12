@@ -28,8 +28,9 @@ describe("fee amounts in Help and the Terms come from the checkout's own numbers
     // A $10 item: checkoutAmounts' fee must equal percent-of-price + fixed cents, the numbers the words quote.
     const { premiumCents } = checkoutAmounts([1000]);
     expect(premiumCents).toBe(Math.round(1000 * DECLUTTER_BUYER_FEE_PERCENT / 100) + DECLUTTER_BUYER_FEE_FIXED_CENTS);
-    expect(DECLUTTER_BUYER_FEE_WORDS).toBe(`${DECLUTTER_BUYER_FEE_PERCENT}% of the item price plus ${DECLUTTER_BUYER_FEE_FIXED_CENTS} cents`);
-    expect(DECLUTTER_BUYER_FEE_WORDS).toBe("5% of the item price plus 70 cents");
+    expect(DECLUTTER_BUYER_FEE_WORDS).toBe(`${DECLUTTER_BUYER_FEE_PERCENT}% of the item price and of any shipping or seller delivery charge, plus ${DECLUTTER_BUYER_FEE_FIXED_CENTS} cents`);
+    // Owner 2026-12-11 5:20 PM ("Fix them to match"): the 5% is on the postage of a shipped order too.
+    expect(DECLUTTER_BUYER_FEE_WORDS).toBe("5% of the item price and of any shipping or seller delivery charge, plus 70 cents");
   });
 
   it("Help's fees answer names the buyer's fee and the setup fee phrase, and no Jobs fee rate", () => {
@@ -59,6 +60,6 @@ describe("fee amounts in Help and the Terms come from the checkout's own numbers
     expect(terms).toContain('`One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account.');
     expect(terms).toContain("buyer’s fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
     expect(terms).toContain("buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
-    expect(terms).not.toMatch(/5% of the item price plus 70 cents/);
+    expect(terms).not.toMatch(/5% of the item price/);
   });
 });

@@ -8,6 +8,9 @@
  * This walks the item page's STATIC import graph from source (not `import()`): the times editor and the select
  * primitive must not be in it.
  * @mutate src/components/declutter/ItemPickupDisplay.tsx | import { placeHoursLine } from "@/lib/declutter/pickupTimesText"; | import { placeHoursLine } from "./DeclutterPickupTimes";
+ * OWN-10 (12-11): ShipToMe's state picker imported NativeSelect from ui/select, which put Radix Select (~46 KB gz) on
+ * /declutter?tab=buying (CI critical-path: 594 KB vs a 548 KB budget). NativeSelect lives in ui/nativeSelect now.
+ * @mutate src/components/declutter/ShipToMe.tsx | import { NativeSelect } from "@/components/ui/nativeSelect"; | import { NativeSelect } from "@/components/ui/select";
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | import { shortDays } from "@/lib/declutter/pickupTimesText"; | import { shortDays } from "./DeclutterPickupTimes";
  */
 import { describe, expect, it } from "vitest";
@@ -57,6 +60,19 @@ describe("the Declutter item page skips the pickup times editor", () => {
 
   it("neither the times editor nor the select primitive is on its static path", () => {
     expect(reach.has("src/components/declutter/DeclutterPickupTimes.tsx")).toBe(false);
+    expect(reach.has("src/components/ui/select.tsx")).toBe(false);
+  });
+});
+
+describe("OWN-10: the buying tab's ship-to form skips Radix Select", () => {
+  const reach = closure("src/components/declutter/ShipToMe.tsx");
+
+  it("reads a real graph", () => {
+    expect(reach.size).toBeGreaterThan(10);
+    expect(reach.has("src/components/ui/nativeSelect.tsx")).toBe(true);
+  });
+
+  it("the Radix select primitive is not on its static path", () => {
     expect(reach.has("src/components/ui/select.tsx")).toBe(false);
   });
 });

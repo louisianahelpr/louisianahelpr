@@ -1314,8 +1314,9 @@ serve(async (req) => {
       });
     }
   }
-  // 7. Shipping S3 (Q2259): buy each claimed label, then capture its hold (shipLabelWorker.ts). TEST mode only.
-  const shipLabels = await runShipLabels(admin, () => modes.clientFor("test"), (d) => defects.record(d));
+  // 7. Shipping S3 (Q2259): buy each claimed label, then capture its hold (shipLabelWorker.ts). CHANGED (OWN-10 live,
+  // 2026-12-11): each label in its own mode, on that mode's Stripe client (was TEST only).
+  const shipLabels = await runShipLabels(admin, (m) => modes.clientFor(m), (d) => defects.record(d));
   Object.assign(out, { ship_labels: shipLabels });
   // Manager mode phase 2b: the manager's share rows (20261101233256), paid in step 2b below.
   const managerRes = await admin.rpc("declutter_manager_payouts_due", { p_limit: BATCH });

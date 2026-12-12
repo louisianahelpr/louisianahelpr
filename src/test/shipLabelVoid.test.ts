@@ -2,11 +2,14 @@
  * Shipping S6 part 1 (supabase/functions/_shared/shipLabelVoid.ts; docs/specs/shipping-draft.md 5.3; Q2259): a label
  * that will never be used is voided BEFORE pickup, and its refund is followed after. Read back first (a void already
  * asked is never asked twice); 'submitted' waits; 'refunded' -> voided; 'rejected' -> void_rejected + ops page; a
- * provider error is kept and retried; live mode is never touched; a scanned label is never voided. The worker and the
+ * provider error is kept and retried; a live label is voided on the live key (OWN-10 live, 2026-12-11; it was never
+ * touched) and an answer in the other mode is never trusted; a scanned label is never voided. The worker and the
  * crash reconcile request the void when the hold is lost after the label was bought, and the run asks EasyPost.
  *
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const already = await settle(labelStateAfterVoid(read.body, expect));\n  if (already) return already; |   const already = null;
- * @mutate supabase/functions/_shared/shipLabelVoid.ts |   if (s.label_mode !== "test") return "skipped_live";\n  const expect | const expect
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";\n  const expect | const expect
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const read = await p.getShipment(s.label_mode, s.provider_shipment_id); |   const read = await p.getShipment("test", s.provider_shipment_id);
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const expect = { shipmentId: s.provider_shipment_id, mode: s.label_mode }; |   const expect = { shipmentId: s.provider_shipment_id, mode: "test" as const };
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |   return s.accepted_at === null && (s.tracking_status === null \|\| s.tracking_status === "pre_transit"); |   return true;
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |       await p.recordVoid(s.id, "void_rejected");\n      await p.page( |       await p.recordVoid(s.id, "void_rejected");\n      void (
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |     await p.recordVoidError(s.id, `void ${asked.status}`);\n    return "void_retry"; |     await p.recordVoid(s.id, "void_rejected");\n    return "void_rejected";
@@ -25,7 +28,10 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { beforePickup, requestShipVoid, runShipVoid, type VoidableShipment, type VoidPorts } from "../../supabase/functions/_shared/shipLabelVoid";
+import {
+  beforePickup, nextVoidCheckAt, requestShipVoid, runShipVoid, VOID_WAIT_FRESH_MS, VOID_WAIT_OLD_MS, type VoidableShipment,
+  type VoidPorts,
+} from "../../supabase/functions/_shared/shipLabelVoid";
 import { runShipLabel, type ShipLabelPorts } from "../../supabase/functions/_shared/shipLabelWorker";
 import { blankComments } from "./helpers/blankNonCode";
 
@@ -43,6 +49,7 @@ function ports(readBody: unknown, refundBody: unknown, over: Partial<VoidPorts> 
     refundShipment: async () => { calls.push("refund"); return { ok: true, status: 200, body: refundBody }; },
     recordVoid: async (_id, st) => { calls.push(`record:${st}`); },
     recordVoidError: async (_id, why) => { calls.push(`error:${why}`); },
+    recordVoidWait: async () => { calls.push("wait"); },
     page: async () => { calls.push("page"); },
     closeOrder: async (id) => { calls.push(`close:${id}`); return "closed"; },
     ...over,
@@ -54,12 +61,12 @@ describe("runShipVoid: a 'void_requested' label", () => {
   it("never asked: asks EasyPost once; 'submitted' waits for the next run", async () => {
     const { p, calls } = ports(shipment(null), shipment("submitted"));
     expect(await runShipVoid(row(), p)).toBe("void_wait");
-    expect(calls).toEqual(["get", "refund"]);
+    expect(calls).toEqual(["get", "refund", "wait"]);
   });
   it("a void already submitted is read back and never asked again", async () => {
     const { p, calls } = ports(shipment("submitted"), shipment("submitted"));
     expect(await runShipVoid(row(), p)).toBe("void_wait");
-    expect(calls).toEqual(["get"]);
+    expect(calls).toEqual(["get", "wait"]);
   });
   it("refunded (now or on read-back): recorded voided, the order closed (B134), no page", async () => {
     for (const [read, ask, want] of [
@@ -107,9 +114,24 @@ describe("runShipVoid: a 'void_requested' label", () => {
     expect(await runShipVoid(row(), odd.p)).toBe("void_retry");
     expect(odd.calls).toEqual(["get", "refund", "error:void answer unreadable"]);
   });
-  it("a live label is never touched", async () => {
+  it("OWN-10 live: a live label is voided on the live key; a test-mode answer for it is never trusted", async () => {
+    const modes: string[] = [];
+    const live = (refund_status: string | null) => shipment(refund_status, { mode: "live" });
+    const { p, calls } = ports(live(null), live("refunded"), {
+      getShipment: async (m) => { modes.push(`get:${m}`); calls.push("get"); return { ok: true, status: 200, body: live(null) }; },
+      refundShipment: async (m) => { modes.push(`refund:${m}`); calls.push("refund"); return { ok: true, status: 200, body: live("refunded") }; },
+    });
+    expect(await runShipVoid(row({ label_mode: "live" }), p)).toBe("voided");
+    expect(modes).toEqual(["get:live", "refund:live"]);
+    expect(calls).toEqual(["get", "refund", "record:voided", "close:o1"]);
+    // The same live row answered in TEST mode (a mis-pasted key): never recorded as voided.
+    const wrong = ports(shipment(null), shipment("refunded"));
+    expect(await runShipVoid(row({ label_mode: "live" }), wrong.p)).toBe("void_retry");
+    expect(wrong.calls).toEqual(["get", "refund", "error:void answer unreadable"]);
+  });
+  it("a label in an unknown mode is never touched", async () => {
     const { p, calls } = ports(shipment(null), shipment("refunded"));
-    expect(await runShipVoid(row({ label_mode: "live" }), p)).toBe("skipped_live");
+    expect(await runShipVoid(row({ label_mode: "other" as never }), p)).toBe("skipped_unknown_mode");
     expect(calls).toEqual([]);
   });
 });
@@ -130,7 +152,7 @@ describe("requestShipVoid: only before pickup", () => {
     expect(await requestShipVoid(row({ tracking_status: "in_transit" }), p)).toBe("void_too_late");
     expect(calls).toEqual(["page"]);
     expect(await requestShipVoid(row(), p)).toBe("skipped");
-    expect(await requestShipVoid(row({ label_mode: "live" }), p)).toBe("skipped_live");
+    expect(await requestShipVoid(row({ label_mode: "other" as never }), p)).toBe("skipped_unknown_mode");
   });
 });
 
@@ -167,5 +189,56 @@ describe("the hold is lost after the label was bought: the void is requested", (
     expect((run.match(/admin\.rpc\("declutter_ship_hold_released"/g) ?? []).length).toBe(2);
     const voids = run.slice(run.indexOf("async function runVoids("));
     expect(voids.slice(0, voids.indexOf("\n}\n"))).toContain("closeOrder: async (orderId) =>");
+  });
+});
+
+// OWN-10 live (2026-12-11): a live void can sit 'submitted' for two weeks or more. A wait used to leave the row due, so
+// every run read it again and ten waiting rows filled the pass's limit(10) for good (a newer void was never asked). A
+// wait now moves next_attempt_at: 30 min while the label is under a day old, then every 6 hours.
+// @mutate supabase/functions/_shared/shipLabelVoid.ts |       await p.recordVoidWait(s.id, nextVoidCheckAt(s.created_at, nowMs)); |
+// @mutate supabase/functions/_shared/shipLabelVoid.ts |   const young = Number.isFinite(made) && nowMs - made < VOID_WAIT_SLOW_AFTER_MS; |   const young = true;
+// @mutate supabase/functions/_shared/shipLabelRun.ts |           const { error: e } = await admin.from("shipments").update({ next_attempt_at: nextAttemptAt }) |           const { error: e } = await admin.from("shipments").update({})
+describe("a waiting void is read less often as it ages", () => {
+  const NOW = Date.parse("2026-12-11T12:00:00Z");
+  const ago = (ms: number) => new Date(NOW - ms).toISOString();
+  const HOUR = 60 * 60_000;
+
+  it("each wait moves the row to its next check: 30 min under a day old, 6 h after (live and test alike)", async () => {
+    for (const [made, gap] of [[ago(2 * HOUR), VOID_WAIT_FRESH_MS], [ago(23 * HOUR), VOID_WAIT_FRESH_MS],
+      [ago(25 * HOUR), VOID_WAIT_OLD_MS], [ago(14 * 24 * HOUR), VOID_WAIT_OLD_MS]] as const) {
+      for (const mode of ["test", "live"] as const) {
+        const waits: [string, string][] = [];
+        const { p } = ports(shipment("submitted", { mode }), null, {
+          recordVoidWait: async (id, at) => { waits.push([id, at]); },
+        });
+        expect(await runShipVoid(row({ label_mode: mode, created_at: made }), p, NOW)).toBe("void_wait");
+        expect(waits).toEqual([["s1", new Date(NOW + gap).toISOString()]]);
+      }
+    }
+  });
+
+  it("an unknown or unreadable age is treated as old (6 h), never as due now", () => {
+    expect(nextVoidCheckAt(null, NOW)).toBe(new Date(NOW + VOID_WAIT_OLD_MS).toISOString());
+    expect(nextVoidCheckAt(undefined, NOW)).toBe(new Date(NOW + VOID_WAIT_OLD_MS).toISOString());
+    expect(nextVoidCheckAt("not a date", NOW)).toBe(new Date(NOW + VOID_WAIT_OLD_MS).toISOString());
+    expect(VOID_WAIT_OLD_MS).toBeGreaterThan(VOID_WAIT_FRESH_MS);
+  });
+
+  it("a settled or failed void never records a wait", async () => {
+    for (const [read, ask] of [[shipment("refunded"), null], [shipment("rejected"), null], [shipment(null), shipment("refunded")]]) {
+      const { p, calls } = ports(read, ask);
+      await runShipVoid(row({ created_at: ago(2 * HOUR) }), p, NOW);
+      expect(calls).not.toContain("wait");
+    }
+    const { p, calls } = ports(shipment(null), null, { getShipment: async () => ({ ok: false, status: 500, body: null }) });
+    expect(await runShipVoid(row(), p, NOW)).toBe("void_retry");
+    expect(calls).not.toContain("wait");
+  });
+
+  it("the run reads the row's age and writes the wait as next_attempt_at on a still-waiting row", () => {
+    const run = blankComments(readFileSync("supabase/functions/_shared/shipLabelRun.ts", "utf8"));
+    const voids = run.slice(run.indexOf("async function runVoids("), run.indexOf("async function reconcileCaptures("));
+    expect(voids).toContain(`.select("id, declutter_order_id, label_mode, provider_shipment_id, tracking_status, accepted_at, created_at")`);
+    expect(voids).toMatch(/recordVoidWait: async \(id, nextAttemptAt\) => \{\s*const \{ error: e \} = await admin\.from\("shipments"\)\.update\(\{ next_attempt_at: nextAttemptAt \}\)\s*\.eq\("id", id\)\.eq\("label_state", "void_requested"\)/);
   });
 });

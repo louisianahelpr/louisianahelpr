@@ -48,7 +48,7 @@ describe("HaulAwayCard", () => {
     wrap(<HaulAwayCard group={[row({ item_id: "i1" }), row({ item_id: "i2" })]} />);
     expect(screen.getByText("2 items haven't sold")).toBeTruthy();
     expect(screen.getByText(/donation center, or the dump/)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Haul it away" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Donate it or haul it away" })).toBeTruthy();
     const link = screen.getByRole("link", { name: "Post a haul-away job for 2 items" });
     expect(link.getAttribute("href")).toBe("/post-job?haulAway=i1,i2");
   });

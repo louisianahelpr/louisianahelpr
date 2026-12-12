@@ -54,7 +54,16 @@ afterEach(cleanup);
 describe("Q4-114", () => {
   it("DEC-530: Not this one asks first and declines only on Remove it", async () => {
     wrap(<ListedForYouCard userId="s1" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Not this one" }));
+    // FTUD-353 (12-11): the row shows one Approve; Edit and Not this one sit behind the "..." button.
+    await screen.findByText("Oak dresser");
+    expect(screen.queryByRole("button", { name: "Not this one" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit Oak dresser before approving" })).toBeNull();
+    const more = screen.getByRole("button", { name: "More choices for Oak dresser" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(more.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Edit Oak dresser before approving" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Not this one" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Don't sell Oak dresser?")).toBeTruthy();
     expect(within(sheet).getByText("The listing and its photos are removed and Dana is told.")).toBeTruthy();
@@ -89,7 +98,7 @@ describe("Q4-114", () => {
   it("DEC-545: the What you pay row gives the price ranges from the bands, and the button says Post the job", () => {
     const [a, b] = SELL_FOR_ME_PRICE_BANDS;
     const line = HELPR_LIST_ROWS.find((r) => r.title === "What you pay")!.line;
-    expect(line).toBe(`You set a price for the Helpr's time, like any job, and see the total before you pay. People usually offer $${a.low} to $${a.high} for up to ${a.upTo} items or $${b.low} to $${b.high} for up to ${b.upTo}. It's a set price, not a share of your sales.`);
+    expect(line).toBe(`You set a price for the Helpr's time, like any job, and see the total before you pay. People usually offer $${a.low} to $${a.high} for up to ${a.upTo} items or $${b.low} to $${b.high} for up to ${b.upTo}. You pay for the Helpr's time, not a share of your sales.`); // FTUD-352
     expect(line).not.toContain("gets that price");
     wrap(<HelprListExplainSheet open onClose={() => {}} />);
     expect(screen.getByRole("button", { name: "Post the job" })).toBeTruthy();

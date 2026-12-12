@@ -49,6 +49,7 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.someWaiting": "{n} publicaciones siguen esperando. La razón está debajo de cada una.",
   "lfs.ap.edit": "Editar antes de aprobar",
   "lfs.ap.editAria": "Editar {title} antes de aprobar",
+  "lfs.ap.more": "Más opciones para {title}",
   "lfs.ap.editing": "Ahora es su borrador. Cambie lo que necesite y luego publíquelo.",
   "lfs.ap.editFailed": "No pudimos abrirlo para editar. Intente de nuevo.",
   "lfs.takenOverTitle": "Una publicación que usted escribió",

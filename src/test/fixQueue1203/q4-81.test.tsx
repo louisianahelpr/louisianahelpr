@@ -240,8 +240,8 @@ describe("Q4-81 Haul it away", () => {
   it("DEC-542: the card says the suggested pay and that it's a job you post, not that it was posted", async () => {
     show(<HaulAwayCard group={[haulRow({ item_id: "a", delivery_size: "small" })]} />);
     expect(await screen.findByText(/we suggest \$40\)/)).toBeTruthy();
-    expect(screen.getByText(/^It's a job you post: .*Any dump or drop-off fee comes out of that pay\. Once it's booked, it comes off sale\.$/)).toBeTruthy();
-    expect(screen.getByText("Book a Helpr to pick up what didn't sell and take it away.")).toBeTruthy();
+    expect(screen.getByText(/^It's a job you post: .*The pay covers any dump or drop-off fee\. You won't be charged more\. Once it's booked, it comes off sale\.$/)).toBeTruthy();
+    expect(screen.getByText("Book a Helpr to pick up what didn't sell. Donate it to a charity (with a receipt) or have it taken away.")).toBeTruthy();
     expect(screen.queryByText(/Posted as a job/)).toBeNull();
     cleanup();
     show(<HaulAwayCard group={[haulRow({ item_id: "a", delivery_size: "xl" }), haulRow({ item_id: "b", delivery_size: "large" })]} />);

@@ -26,7 +26,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { browseShops } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { openShopTalk } from "@/lib/shops/talk";
-import { SELL_FOR_ME_SHOP_CATEGORY } from "@/lib/declutter/sellForMe";
+import { SELL_FOR_ME_PRICE_BANDS, SELL_FOR_ME_SHOP_CATEGORY } from "@/lib/declutter/sellForMe";
 import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
 import { categoryLabel } from "@/components/shops/shopsUi";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
@@ -35,6 +35,10 @@ import { HelprListExplainSheet } from "./HelprListExplainSheet";
 import { ManagerPanelGate } from "./ManagerPanelGate";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
+
+/** FTUD-264: the first price band (SELL_FOR_ME_PRICE_BANDS), never typed by hand. */
+const [FIRST_BAND] = SELL_FOR_ME_PRICE_BANDS;
+const HIRE_BALLPARK = { low: `$${FIRST_BAND.low}`, high: `$${FIRST_BAND.high}`, n: FIRST_BAND.upTo };
 
 /** At most this many businesses in the sheet, nearest first. */
 const MAX_SHOPS = 6;
@@ -113,6 +117,8 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold text-ds-15">{t("gh.hire")}</span>
                     <span className="block text-ds-13 text-muted-foreground">{t("gh.hireMoney")}</span>
+                    {/* FTUD-264 (12-11): a ballpark and "you approve each one" before the explain sheet, from the one price table. */}
+                    <span className="block text-ds-13 text-muted-foreground" data-hire-ballpark="">{t("gh.hireBallpark", HIRE_BALLPARK)}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 </ListRow>

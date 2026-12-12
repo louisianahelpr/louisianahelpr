@@ -514,9 +514,6 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         {sortNote && <p className="text-sm text-foreground" role="alert" data-bunch-note="">{sortNote}</p>}
       </BunchSection>
       )}
-      {/* Area 06b L9: moving-day help after the photo step, not before step 1. */}
-      {showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />}
-
       {items.length > 0 && (
         <BunchSection id="bunch-check" title={sortedCount > 0 ? t("lp.bv.checkHeadN", { step: firstStep + 1, ready: ready.length, total: sortedCount }) : t("lp.bv.checkHead", { step: firstStep + 1 })}>
           <p className="text-xs text-muted-foreground">
@@ -588,6 +585,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} tax={tax} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
         />
       )}
+
+      {/* Area 06b L9 / FTUD-266 (12-11): moving-day help comes after the List step, not mid-listing. */}
+      {showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />}
 
       <SellerPayoutPrompt />{/* F342: last, so its late arrival moves nothing */}
       <BunchBar sorting={sorting} found={found} listing={listing} runNames={runNames.current} undo={undo} itemCount={items.length} readyCount={ready.length} needs={needs} onNeeds={firstUnready ? () => { setItems(unreadyFirst); jumpTo(firstUnready.key); } : null} onNext={focusBunchListStep} onUndo={onUndo}

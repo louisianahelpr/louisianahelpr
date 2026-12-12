@@ -293,6 +293,7 @@ describe("Q1-03", () => {
       <Route path="/declutter/sell" element={<Where />} />
     </Routes></QueryClientProvider></MemoryRouter>);
     const row = (await screen.findByText("Oak dresser")).closest("[data-listed-row]") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "More choices for Oak dresser" })); // FTUD-353: behind "..."
     fireEvent.click(within(row).getByRole("button", { name: "Edit Oak dresser before approving" }));
     await waitFor(() => expect(st.calls).toEqual(["edit:i1"]));
     expect((await screen.findByText("/declutter/sell?item=i1")).hasAttribute("data-where")).toBe(true);

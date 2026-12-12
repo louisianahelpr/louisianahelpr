@@ -53,6 +53,8 @@ export const enListForSeller = {
   "lfs.ap.someWaiting": "{n} listings are still waiting. The reason is under each one.",
   "lfs.ap.edit": "Edit before approving",
   "lfs.ap.editAria": "Edit {title} before approving",
+  // FTUD-353 (12-11): one Approve per row; Edit and Not this one sit behind a "..." button.
+  "lfs.ap.more": "More choices for {title}",
   "lfs.ap.editing": "It's your draft now. Change what you need, then post it.",
   "lfs.ap.editFailed": "We couldn't open that to edit. Try again.",
   "lfs.takenOverTitle": "A listing you wrote",

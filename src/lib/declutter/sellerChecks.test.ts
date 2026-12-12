@@ -1,14 +1,14 @@
 /**
  * Vinted vs Declutter part 2 #9: the seller card's quiet row of the checks the account really has. Never the ID check.
  *
- * @mutate src/lib/declutter/sellerBadges.ts |   if (c.phone === true) parts.push | if (c.phone !== undefined) parts.push
- * @mutate src/lib/declutter/sellerBadges.ts |   return parts.length > 0 ? parts.join(" · ") : null; |   return parts.join(" · ");
+ * @mutate src/lib/declutter/sellerChecks.ts |   if (c.phone === true) parts.push | if (c.phone !== undefined) parts.push
+ * @mutate src/lib/declutter/sellerChecks.ts |   return parts.length > 0 ? parts.join(" · ") : null; |   return parts.join(" · ");
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |   const checksLine = noun === "seller" ? sellerChecksLine(checks.data) : null; |   const checksLine = null as string \| null;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "@/test/helpers/blankNonCode";
-import { sellerChecksLine } from "./sellerBadges";
+import { sellerChecksLine } from "./sellerChecks";
 
 describe("sellerChecksLine", () => {
   it("lists only the checks that are true", () => {
@@ -23,7 +23,7 @@ describe("sellerChecksLine", () => {
     const card = blankComments(readFileSync("src/components/declutter/DeclutterSellerCard.tsx", "utf8"));
     expect(card).toMatch(/data-seller-checks=""/);
     expect(card).toMatch(/sellerChecksLine\(checks\.data\)/);
-    const lib = blankComments(readFileSync("src/lib/declutter/sellerBadges.ts", "utf8"));
+    const lib = blankComments(readFileSync("src/lib/declutter/sellerChecks.ts", "utf8"));
     for (const src of [card, lib]) expect(src).not.toMatch(/is_id_verified|id_verification|identity/i);
   });
 });

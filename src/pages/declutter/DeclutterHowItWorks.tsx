@@ -5,7 +5,6 @@ import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclVd2";
 import { INFO_CARD_LIST, INFO_CARD_ROW, INFO_COLUMN, INFO_HEADER_COLUMN } from "@/pages/info/shortInfoCard";
-import { DECLUTTER_HOW_IT_WORKS_PATH } from "@/lib/declutter/howItWorksPath";
 import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT } from "@/lib/declutter/money";
 
 /**
@@ -24,7 +23,9 @@ const PROTECT = ["vd2.hiw.protect1", "vd2.hiw.protect2", "vd2.hiw.protect3"] as 
 
 export default function DeclutterHowItWorks() {
   const { t } = useLanguage();
-  usePageMeta(PUBLIC_PAGE_META[DECLUTTER_HOW_IT_WORKS_PATH]);
+  // The literal key, not howItWorksPath.ts: that file sits in declutter-first-screen (Browse's link), and importing it
+  // here put that chunk and its closure (supabase, signed-in-shared...) on this guest page and in main's preload map.
+  usePageMeta(PUBLIC_PAGE_META["/declutter/how-it-works"]);
   return (
     <PublicHeaderPage phoneAppChrome guestJoin title={t("vd2.hiw.title")} backTo="/declutter" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
       <div className={`${INFO_COLUMN} space-y-section`} data-declutter-how="">

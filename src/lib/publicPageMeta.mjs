@@ -166,7 +166,7 @@ export const PUBLIC_PAGE_META = {
   },
   // VD2 item 5 (owner 12-12): the short How Declutter works page (DeclutterHowItWorks); fees from money.ts's rule.
   "/declutter/how-it-works": {
-    title: "How Declutter works | Louisiana Helpr",
+    title: "How Declutter works — Helpr",
     description: "List it free, hand it over, get paid. No seller fees. The buyer pays 5% plus 70 cents per checkout and has 24 hours after the handover to report a problem.",
     canonical: `${SITE_ORIGIN}/declutter/how-it-works`,
     ogTitle: "How Declutter works on Louisiana Helpr",

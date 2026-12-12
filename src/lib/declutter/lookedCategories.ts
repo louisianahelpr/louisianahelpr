@@ -4,41 +4,13 @@
  * Nothing leaves the device: the counts live in localStorage, and the row is cut from the list Browse already loaded
  * (no extra request). Guard: src/lib/declutter/lookedCategories.test.ts.
  */
-const KEY = "lh.declutter.lookedCategories.v1";
-/** At most this many categories are kept; the least looked-at one drops first. */
-const KEEP = 12;
+export { noteLookedCategory, readLookedCategories } from "./lookedCategoriesStore";
+
 /** A row needs at least this many listings, and shows at most ROW_MAX. */
 export const LOOKED_ROW_MIN = 3;
 export const LOOKED_ROW_MAX = 10;
 /** A heart says more than a look. */
 const HEART_WEIGHT = 2;
-
-export function readLookedCategories(): Record<string, number> {
-  try {
-    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : null;
-    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
-    const out: Record<string, number> = {};
-    for (const [k, n] of Object.entries(v as Record<string, unknown>)) if (typeof n === "number" && Number.isFinite(n) && n > 0) out[k] = n;
-    return out;
-  } catch {
-    // A full or blocked storage (private mode) just means no row: nothing a shopper could act on.
-    return {};
-  }
-}
-
-/** Counts one look at an item in `category` (the item page calls this once per item view). */
-export function noteLookedCategory(category: string | null | undefined): void {
-  if (!category) return;
-  try {
-    const cur = readLookedCategories();
-    cur[category] = (cur[category] ?? 0) + 1;
-    const kept = Object.entries(cur).sort((a, b) => b[1] - a[1]).slice(0, KEEP);
-    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(kept)));
-  } catch {
-    // Storage full or blocked: the look is not counted, and Browse simply shows no row for it.
-  }
-}
 
 export interface LookedCandidate { id: string; seller_id: string; status: string; category: string; is_seed?: boolean | null }
 

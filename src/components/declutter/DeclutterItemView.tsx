@@ -68,7 +68,7 @@ import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
 import { recordItemView } from "@/lib/declutter/itemViews";
-import { noteLookedCategory } from "@/lib/declutter/lookedCategories";
+import { noteLookedCategory } from "@/lib/declutter/lookedCategoriesStore";
 import { ItemViewsCount } from "./ItemViewsCount";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";

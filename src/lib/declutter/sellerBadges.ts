@@ -77,24 +77,3 @@ export async function fetchActiveBand(sellerId: string): Promise<ActiveBand | nu
   const res = await supabase.rpc("get_user_last_active", { user_ids: [sellerId] });
   return bandMap(unwrap(res)).get(sellerId) ?? null;
 }
-
-/** Vinted vs Declutter part 2 #9 (owner 12-12): the checks the seller's account really has. Never the ID check (owner:
- * ID is only at offer or hire, never in Declutter). */
-export type SellerChecks = { email: boolean; phone: boolean };
-
-/** "Email checked · Phone checked": only the checks that are true; null when there are none (the row shows nothing). */
-export function sellerChecksLine(c: SellerChecks | null | undefined): string | null {
-  if (!c) return null;
-  const parts: string[] = [];
-  if (c.email === true) parts.push(wordInLang("ip.check.email", "Email checked"));
-  if (c.phone === true) parts.push(wordInLang("ip.check.phone", "Phone checked"));
-  return parts.length > 0 ? parts.join(" · ") : null;
-}
-
-/** declutter_seller_checks (20261212054844); null before it is deployed, or when the server gives none (block or ban). */
-export async function fetchSellerChecks(sellerId: string): Promise<SellerChecks | null> {
-  const res = await supabase.rpc("declutter_seller_checks", { p_seller_id: sellerId });
-  if (res.error && isMissingRpcNamed(res.error, "declutter_seller_checks")) return null;
-  const v = unwrap(res) as unknown as { email?: unknown; phone?: unknown } | null;
-  return v && typeof v === "object" ? { email: v.email === true, phone: v.phone === true } : null;
-}

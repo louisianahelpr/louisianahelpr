@@ -17,7 +17,7 @@ import { fetchSellerCard, fetchSellerPickupCount, fetchSellerRating, fetchSeller
 import { topReviewTags } from "@/lib/declutter/reviewTags";
 import { formatName } from "@/lib/utils";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { fetchSellerChecks, sellerChecksLine } from "@/lib/declutter/sellerBadges";
+import { fetchSellerChecks, sellerChecksLine } from "@/lib/declutter/sellerChecks";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 

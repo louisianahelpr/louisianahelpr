@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/Notice";
 import type { AiDraft, DeliverySize } from "@/lib/declutter/api";
 import { AI_DRAFT_PHOTOS } from "@/lib/declutter/photoRules";
+import { PENDING_GUESS, rememberShipGuess, suggestShipBox } from "@/lib/declutter/shipOptions";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { WRITER_WARNING_RE } from "@/lib/declutter/writerWarning";
@@ -179,6 +180,8 @@ export function useSellAiDraft<F extends AiFields>({
         setForm(() => merged.form);
       }
       if (!noItemDraft(d)) onDraft?.(d);
+      // VD-4: the box guess waits for Post (moveShipGuess), then the listing's Ship it row preselects it.
+      if (!noItemDraft(d)) rememberShipGuess(PENDING_GUESS, suggestShipBox(d));
       setState({ status: "done", draft: d });
     } catch (err) {
       // Not silent: the panel shows the seller the plain-words reason and a "Try again" button

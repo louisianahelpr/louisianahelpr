@@ -76,7 +76,9 @@ export function ListedWhatNext() {
       primary={shareable
         ? { label: t("decl.share.facebook"), onClick: () => shareListingToFacebook(it, "listed") }
         : { label: t("decl.lwn.preview"), onClick: () => navigate(`/declutter/item/${it.id}?preview=buyer`) }}
-      secondary={shareable ? { label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) } : undefined}
+      // VD-6 (owner 12-11): "List another item" shows for a listing held for a check too, so a seller listing several
+      // things in a row keeps going.
+      secondary={{ label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) }}
     >
       {/* Board 192 (Builder 3c): share only a listing buyers can open now, never one paused or in review. Selling boost
           (owner 11-20): "Share your listing", the link's preview, then one-tap Share to Facebook, Copy link and the

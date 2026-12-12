@@ -10,6 +10,7 @@
  * (20261031160546), attaches the photos already up (uploading only one that did not go up yet), then runs the same list path a draft's "List it" runs: saveDetails, then setPickupWindows and attestItem side
  * by side, then publishItem, then requestAiCheckWithRetry right after (LEAD-POST-SLOW). The server path is the same either way.
  */
+import { moveShipGuess } from "@/lib/declutter/shipOptions";
 import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -705,6 +706,8 @@ export function useSellFlowState(urlItemId: string | null) {
       // Declutter trades (owner 10-31, 11-08): a new priced listing is "Open to trades" when the seller left the posting
       // row on (it starts from Settings > Listing defaults; OFF unless turned on). After it is up, not awaited.
       if (!urlItemId && !form.free) void notBlocking(() => tradesOnIfChosen(id, tradesWanted), "trades");
+      // VD-4: the photo draft's box guess goes with the new listing to its Ship it row.
+      moveShipGuess(id);
       void keptWork.finish();
       if (!urlItemId) void prefs.rememberChoices(keepUpWanted, autoFreeWanted);
       void qc.invalidateQueries({ queryKey: ["declutter"] });

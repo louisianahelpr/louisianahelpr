@@ -81,6 +81,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { KidsSafetyLine } from "./KidsSafetyLine";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
@@ -543,6 +544,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <Detail label={t("decl.item.category")}>{categoryName}</Detail>
               <Detail label={t("decl.item.size")}>{SIZE_LABEL[it.delivery_size] ? t(`decl.size.${it.delivery_size}` as MsgKey) : null}</Detail>
             </dl>
+            {/* VD-8: a short safety line on kids and toy listings; blocks nothing. */}
+            <KidsSafetyLine category={it.category} seller={false} />
           </section>
 
           {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" buyer={!isSeller} />}

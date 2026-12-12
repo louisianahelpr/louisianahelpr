@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   pending_approval: "ddw.add.st.check", |   pending_approval: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | disputed: "ddw.add.st.problem", | disputed: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | job.n > 1 ? t("dsl.haul.putBackOne") | false ? t("dsl.haul.putBackOne")
- * @mutate src/lib/declutter/movingDayJob.ts |   { key: "truck", label: "Truck needed", placeholder: "[yes or no]" }, |   { key: "truck", label: "Truck needed", placeholder: "" },
+ * @mutate src/lib/declutter/movingDayJob.ts |   { key: "truck", label: "Truck needed", placeholder: "[yes or no]", | { key: "truck", label: "Truck needed", placeholder: "",
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |       } else if (createdId.current) { |       } else if (false) {
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |                     onClick={() => setAsking(r)}>{t("lfs.delete")}</Button> |                     onClick={() => remove.mutate(r.item_id)}>{t("lfs.delete")}</Button>
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>} |         <TabletSellRow />

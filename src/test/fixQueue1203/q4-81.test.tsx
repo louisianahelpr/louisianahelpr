@@ -14,10 +14,10 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {r.pickup_at ? t("free.giverPicksBy", { time: pickedTimeLabel(r.pickup_at) }) : t("free.giverPicks")} | {t("free.giverPicks")}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeRuleSteps(offered).map((step) => <li key={step}>{step}</li>)} | <li>{freeRuleSteps(offered).join(" ")}</li>
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-13 text-muted-foreground" data-free-ask-note=""> |       <p className="text-xs text-muted-foreground" data-free-ask-note="">
- * @mutate src/components/declutter/DeclutterHaulAway.tsx |       {donatePath ? ( |       {false ? (
+ * @mutate src/components/declutter/DeclutterHaulAway.tsx |       ) : donatePath ? ( |       ) : false ? (
  * @mutate src/components/declutter/DeclutterDonate.tsx |           const next = id === HELPR_CHOICE ? null : id; |           const next = id;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | t("dsl.haul.jobOne", { n: pay }) | t("dsl.haul.postedOne")
- * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(40, sum); |   return sum;
+ * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(HAUL_AWAY_MIN_SUGGEST, haulAwayItemsSum(sizes)); |   return haulAwayItemsSum(sizes);
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |             {t("dsl.haul.finishPaying")} |             {t("dsl.haul.seeJob")}
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |         {!hasPartners && ( |         {true && (
  * @mutate src/components/declutter/DeclutterDonate.tsx |     onHasPartners?.(hasPartners); |     onHasPartners?.(false);

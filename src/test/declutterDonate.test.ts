@@ -10,9 +10,9 @@
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql | OR v_miles > (public.declutter_donation_rules() ->> 'near_miles')::integer | OR false
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |      WHERE (p_item_ids IS NULL OR d.item_id = ANY (p_item_ids))\n |      WHERE p_item_ids IS NULL OR d.item_id = ANY (p_item_ids)\n
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |   WHEN (NEW.status = 'completed' AND OLD.status IS DISTINCT FROM NEW.status) |   WHEN (NEW.status = 'completed')
- * @mutate src/lib/declutter/haulAway.ts |       `Drop off at ${partner.name}, ${partner.address}.`,\n |
+ * @mutate src/lib/declutter/haulAway.ts |     dropAt: (name: string, address: string) => `Drop off at ${name}, ${address}.`, |     dropAt: (_name: string, _address: string) => "",
  * @mutate src/lib/declutter/donate.ts |   return mine.every((r) => r!.partner_name === first.partner_name && r!.partner_address === first.partner_address) |   return true
- * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (picked) p = d.buildDonationPrefill(rows, picked) ?? p; |
+ * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p; |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

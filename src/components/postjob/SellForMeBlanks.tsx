@@ -115,6 +115,7 @@ export function MovingDayBlanks({ description, setDescription, refused = false }
   refused?: boolean;
 }) {
   const { lang } = useLanguage();
+  const answerThis = t("sf.bl.missing");
   const values = MOVING_DAY_BLANKS.map((b) => jobBlankValue(description, b));
   if (values.some((v) => v === null)) return null;
   return (
@@ -123,10 +124,10 @@ export function MovingDayBlanks({ description, setDescription, refused = false }
         const value = values[i] ?? "";
         const id = `moving-day-${b.key}`;
         const shown = blankIn(b, lang);
-        const missing = refused && value === "" ? <FieldError id={`${id}-missing`}>{t("sf.bl.missing")}</FieldError> : null;
+        const missing = value === "" && refused ? <FieldError id={`${id}-missing`}>{answerThis}</FieldError> : null;
         if (!("choices" in b)) {
           return (
-            <div key={b.key} className="space-y-1.5" data-blank={b.key}>
+            <div key={b.key} data-blank={b.key} className="space-y-1.5">
               <label htmlFor={id} className="block text-ds-15 font-semibold">{shown.label}</label>
               <Input id={id} maxLength={120} value={value}
                 aria-invalid={missing ? true : undefined} aria-describedby={missing ? `${id}-missing` : undefined}

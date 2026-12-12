@@ -34,7 +34,7 @@ describe("sell it for me", () => {
   });
 
   // POST-H15 (posting audit 10-30 #15): Continue went on with the template's three blanks empty.
-  // @mutate src/lib/declutter/sellForMe.ts | label: "How many items", placeholder: "[about how many]" }, | label: "How many items", placeholder: "about " },
+  // @mutate src/lib/declutter/sellForMe.ts | label: "How many items", placeholder: "[about how many]", | label: "How many items", placeholder: "about ",
   // @mutate src/lib/declutter/sellForMe.ts | placeholder: "[small things, furniture or a mix]", choices | placeholder: "", choices
   it("every blank in the template is a placeholder, so Details refuses it until each is filled", () => {
     const p = buildSellForMePrefill();

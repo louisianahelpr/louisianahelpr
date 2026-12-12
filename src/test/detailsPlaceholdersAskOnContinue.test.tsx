@@ -11,7 +11,7 @@
  * @mutate src/pages/post-job/FormStep.tsx |   const pagePressable = pageReady \|\| (placeholdersOnly && !atOpenJobLimit && !underAge); |   const pagePressable = pageReady;
  * @mutate src/pages/post-job/FormStep.tsx |     else if (placeholdersOnly && pagePressable) refusePlaceholders(); |     else if (placeholdersOnly && pagePressable) setPage?.(page + 1);
  * @mutate src/components/postjob/detailsSection/DescriptionField.tsx |   const placeholderError = placeholders && placeholdersRefused; |   const placeholderError = placeholders;
- * @mutate src/pages/post-job/focusFirstPlaceholder.ts |       if (sellForMeBlankValue(description, b) !== "") continue; |       if (sellForMeBlankValue(description, b) === null) continue;
+ * @mutate src/pages/post-job/focusFirstPlaceholder.ts |       if (jobBlankValue(description, b) !== "") continue; |       if (jobBlankValue(description, b) === null) continue;
  * @mutate src/pages/post-job/focusFirstPlaceholder.ts |   box.setSelectionRange(m.index, m.index + m[0].length); |   void m;
  * @mutate src/components/postjob/SellForMeBlanks.tsx |             <div key={b.key} className="space-y-1.5" data-blank={b.key}> |             <div key={b.key} className="space-y-1.5">
  * @mutate src/components/postjob/SellForMeBlanks.tsx |         const missing = refused && value === "" ? | const missing = false && value === "" ?

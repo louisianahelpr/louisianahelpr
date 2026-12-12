@@ -12,7 +12,7 @@
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, MOVING_DAY_PARAM, "rebook"] as const;
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, "haulAway", "rebook"] as const;
  * @mutate src/pages/post-job/usePostJobForm.ts | searchParams.get(MATCHMAKER_PARAM) \|\| searchParams.get(MOVING_DAY_PARAM)); | searchParams.get(MATCHMAKER_PARAM));
- * @mutate src/pages/post-job/useJobFormEffects.ts |     const p = buildMovingDayPrefill(raw, todayYmd()); |     const p = buildMovingDayPrefill(raw, todayYmd()); return;
+ * @mutate src/pages/post-job/useJobFormEffects.ts |     const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); |     const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); return;
  * @mutate src/pages/post-job/FormStep.tsx |           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && ( |           {false && (
  * @mutate src/lib/declutter/movingDayJob.ts |   const date = YMD.test(param) && param >= today ? param : null; |   const date = YMD.test(param) ? param : null;
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.bc.pricePh": "Set a price", |   "lp.bc.pricePh": "40",
@@ -72,7 +72,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("Post a job reads the param: skips the start screen and fills the job", () => {
     expect(code("src/pages/post-job/usePostJobForm.ts")).toContain("searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));");
     const fx = code("src/pages/post-job/useJobFormEffects.ts");
-    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
+    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\), getLang\(\)\);[^\n]*\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
   });
 });
 
@@ -90,7 +90,8 @@ describe("D4-7: the haul-away and moving-day links open at Details and say what 
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeGreaterThan(0);
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeLessThan(details.indexOf("<DetailsSection"));
     expect(step).toContain("{form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (");
-    expect(step).toMatch(/Haul-away for \{form\.haulAwayItemIds\.length\} \{form\.haulAwayItemIds\.length === 1 \? "item" : "items"\}/);
+    // FTUD-153: the line is in the member's language (postJob.haul.lineOne / lineMany).
+    expect(step).toMatch(/form\.haulAwayItemIds\.length === 1 \? t\("postJob\.haul\.lineOne"\) : t\("postJob\.haul\.lineMany", \{ n: form\.haulAwayItemIds\.length \}\)/);
   });
 });
 

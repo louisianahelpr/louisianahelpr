@@ -41,7 +41,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -194,7 +194,8 @@ describe("What do you want to sell?", () => {
     // FTU-0843: the one "Get help selling" row opens the choice sheet; Hire a local Helpr then explains itself.
     expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Get help selling A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
-    const sheet = await screen.findByRole("dialog", { name: /How hiring a local Helpr works/ });
+    // FTUD-108: it folds open inside the Get help selling sheet (no second sheet).
+    const sheet = await waitFor(() => { const el = document.querySelector<HTMLElement>("[data-helpr-explain]"); expect(el).not.toBeNull(); return el!; });
     expect(within(sheet).getByText("How hiring a local Helpr works")).toBeTruthy();
     for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");

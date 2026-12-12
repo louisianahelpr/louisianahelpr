@@ -23,7 +23,7 @@
  * @mutate src/components/declutter/SellItForMe.tsx | navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`) | navigate(`/shops/${shopId}?talk=${talkId}`)
  * @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   if (!loading && !shops.isError && list.length === 0) return <button type="button">Hire a Helpr instead</button>;
  * @mutate src/components/declutter/SellItForMe.tsx |     if (underAge) {\n      explain("post");\n      return;\n    } | 
- * @mutate src/components/declutter/SellItForMe.tsx |     close(false);\n    setExplaining(true);\n |     close(false);\n
+ * @mutate src/components/declutter/SellItForMe.tsx |     }\n    setExplaining(true);\n  }; |     }\n  };
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | navigate(sellForMePostJobPath()); | navigate("/post-job");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <SellChooserEntry movingOutOn={movingOutOn} />\n | \n
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setCategory(p.category);\n    setTitle(kept?.title \|\| p.title); |     setTitle(kept?.title \|\| p.title);

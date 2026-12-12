@@ -184,7 +184,7 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
     expect(sell).toContain("hidePickup={!!(first.needs?.pickup || first.needs?.times)}");
     expect(sell).toContain('changeTo="/declutter/settings?from=sell"');
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
-    expect(page).toContain('new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling"');
+    expect(page).toContain('const backTo = params.get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";');
     expect(page).toContain("backTo={backTo}");
   });
 });

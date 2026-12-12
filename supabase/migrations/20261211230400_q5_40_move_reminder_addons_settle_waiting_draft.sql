@@ -1,6 +1,8 @@
 -- Q5-40 (DEC-553, DEC-549). Restates declutter_move_reminder_sweep (newest before this: 20261030221156) with two changes:
 -- both notices name the two add-ons built for the moment (a Helpr for moving day, a haul-away) and open the moving-sale
 -- screen where those buttons are (/declutter/sell?mode=moving). Nothing else about who is told, or when, changes.
+-- Haul-away is opt-in only (owner 2026-11-20, 20261120152652): the haul-away is named only when at least one of the
+-- seller's moving-sale listings has haul-away turned on (declutter_haul_away_opted_in); otherwise only the Helpr.
 -- Also: a draft the seller posts herself while her manager's submission is still "waiting" settles that submission, so
 -- it leaves "Waiting for your OK" and the manager is no longer blocked (waiting_for_seller).
 CREATE OR REPLACE FUNCTION public.declutter_move_reminder_sweep()
@@ -15,6 +17,8 @@ DECLARE
   r record;
   v_kind text;
   v_claimed uuid;
+  v_haul boolean;
+  v_next text;
   v_told integer := 0;
   v_errors integer := 0;
   v_locked integer := 0;
@@ -58,16 +62,23 @@ BEGIN
         ON CONFLICT (seller_id, move_out_on, kind) DO NOTHING
         RETURNING seller_id INTO v_claimed;
       CONTINUE WHEN v_claimed IS NULL;
+      v_haul := EXISTS (
+        SELECT 1 FROM public.declutter_items i
+         WHERE i.seller_id = r.seller_id AND i.in_moving_sale
+           AND i.status IN ('draft', 'pending_review', 'live', 'paused', 'reserved')
+           AND public.declutter_haul_away_opted_in(i.id));
+      v_next := CASE WHEN v_haul
+        THEN 'Take down what''s left, book a Helpr for moving day, or have a Helpr haul away what didn''t sell.'
+        ELSE 'Take down what''s left or book a Helpr for moving day.' END;
       IF v_kind = 'day_before' THEN
         PERFORM public.declutter_notify(r.seller_id, 'declutter_listings',
-          'Your move is tomorrow',
-          'Take down what''s left, book a Helpr for moving day, or have a Helpr haul away what didn''t sell.',
+          'Your move is tomorrow', v_next,
           '/declutter/sell?mode=moving', NULL);
       ELSE
         PERFORM public.declutter_notify(r.seller_id, 'declutter_listings',
           'Your move date has passed',
-          format('%s still up. Take down what''s left, book a Helpr for moving day, or have a Helpr haul away what didn''t sell.',
-                 CASE WHEN r.live = 1 THEN '1 listing is' ELSE r.live || ' listings are' END),
+          format('%s still up. %s',
+                 CASE WHEN r.live = 1 THEN '1 listing is' ELSE r.live || ' listings are' END, v_next),
           '/declutter/sell?mode=moving', NULL);
       END IF;
       v_told := v_told + 1;

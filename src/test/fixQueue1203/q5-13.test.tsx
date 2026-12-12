@@ -75,7 +75,7 @@ describe("Q5-13", () => {
   it("DEC-149: Total and the Pay label keep their cents", () => {
     render(<CheckoutPriceSummary itemCount={1} itemsCents={2600} discountCents={0} way="pickup_home" wayCents={0} serviceFeeCents={200} taxCents={0} payCents={2800} />);
     expect(document.querySelector("[data-summary-line=total] dd")?.textContent).toBe("$28.00");
-    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain('t("dbuy.co.pay", { amount: exact(split ? split.onCardCents : payCents) })');
+    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain('t("dbuy.co.pay", { amount: exact(payButtonCents(split, payCents)) })');
   });
 
   const line = (id: string, title: string, source: "buy" | "offer", by: string) => ({

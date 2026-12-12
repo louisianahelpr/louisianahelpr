@@ -122,7 +122,8 @@ describe("Q4-52", () => {
   });
 
   it("FTU-1309 (client part): Wanted says offer, the free no-show says pickup", () => {
-    const wanted = code("src/components/declutter/DeclutterWantedViews.tsx");
+    // FTUD L7: the card's next-step words moved to wantedCardWords.ts; both files are the Wanted screen's words.
+    const wanted = code("src/components/declutter/DeclutterWantedViews.tsx") + code("src/components/declutter/wantedCardWords.ts");
     for (const gone of ["No replies from sellers yet.", "1 reply from a seller:", "replies from sellers:", "Any answer you already have", "Waiting on sellers near you to answer\""]) {
       expect(wanted).not.toContain(gone);
     }

@@ -129,7 +129,7 @@ describe("Q4-44", () => {
     expect(document.querySelector("[data-guest-offer]")).toBeNull();
     expect(screen.getByText("Someone is buying this item.")).toBeInTheDocument();
     expect(screen.getByText("If they don’t check out in time, it goes back up for sale. Sign up free to save it and hear if it does.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup?redirect=" + encodeURIComponent("/declutter/item/i1"));
+    expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup?reason=save_item&redirect=" + encodeURIComponent("/declutter/item/i1?save=1"));
     cleanup();
     // A live item keeps the real buttons.
     wrap(<DeclutterGuestJoin free={false} />);

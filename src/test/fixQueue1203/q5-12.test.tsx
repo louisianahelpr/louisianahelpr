@@ -28,6 +28,7 @@ vi.mock("@/components/declutter/useMyTrades", () => ({ useMyTrades: () => ({ dat
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
   fetchMyOffers: async () => state.offers,
+  fetchMyLastOfferCents: async () => null,
   fetchMyCart: async () => state.cart,
   fetchItemHandovers: async () => [],
   respondOffer: async () => "countered",

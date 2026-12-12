@@ -474,14 +474,17 @@ describe("Q3-38 guests are told who posts and how pay works in the intro they al
     }
     expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
     expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/Neighbors sell used things/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/pay in the app/);
+    // FTUD-221: who sells moved to Declutter's bold lead line; the intro line keeps how pay and pickup work.
+    expect(GUEST_INTRO_EN.leadDeclutter).toMatch(/Louisiana neighbors/);
+    expect(GUEST_INTRO_EN.declutter).toMatch(/Pay in the app/);
     expect(GUEST_INTRO_EN.declutter).toMatch(/pick it up/);
     for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.declutter]) expect(l).not.toMatch(/sign up|—/i);
     expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
     expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);
     expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk", "pub.guest.intro.declutter"] as const) {
+    expect(esPublic["pub.guest.intro.declutter"]).toMatch(/Pague en la app/);
+    expect(esPublic["pub.guest.intro.declutter"]).not.toMatch(/reg[ií]strese/i);
+    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk"] as const) {
       expect(esPublic[k]).toMatch(/Vecinos/);
       expect(esPublic[k]).not.toMatch(/reg[ií]strese/i);
     }

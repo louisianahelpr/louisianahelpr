@@ -263,7 +263,7 @@ describe("F052: a guest sees the heart and count on every card; pressing it open
     expect(href).toBe("/signup?reason=save_item&redirect=%2Fdeclutter%3Ffree%3D1");
     const r = render(<MemoryRouter><ItemCard item={card()} miles={null} approximate={false} saves={3} guestSaveTo={href} /></MemoryRouter>);
     const heart = r.getByRole("link", { name: "Sign up to save Kinetic Sand SquishBlossom Set, saved by 3" });
-    expect(heart.getAttribute("href")).toBe(guestSaveItemHref(card().id));
+    expect(heart.getAttribute("href")).toBe(guestSaveItemHref("i9"));
     expect(heart.getAttribute("href")).toMatch(/redirect=%2Fdeclutter%2Fitem%2F[^&]+%3Fsave%3D1$/);
     expect(heart.textContent).toBe("3");
     r.unmount();

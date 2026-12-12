@@ -318,7 +318,7 @@ export interface ShareSale { order_id: string; items_cents: number; item_count: 
 export async function fetchShareSales(orderIds: string[]): Promise<ShareSale[]> {
   if (orderIds.length === 0) return [];
   const { data, error } = await supabase.rpc("declutter_manager_share_sales", { p_order_ids: orderIds });
-  if (error) throw new Error(rpcErrorMessage("declutter_manager_share_sales", error));
+  if (error) throw new Error(rpcErrorMessage("declutter_manager_share_sales", error) ?? error.message);
   return data ?? [];
 }
 

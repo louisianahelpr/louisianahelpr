@@ -1701,6 +1701,9 @@ export const RPC_ERROR_COPY = {
   declutter_my_offers: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q5-01 DEC-020 (20261211191500): the saved items the member can no longer open. It raises nothing (a signed-out
+  // caller gets no rows), so only the generic words apply.
+  declutter_my_watch_gone: {},
   // Audit 1028 D1-1 (20261029205908): editing a live listing.
   declutter_edit_listing: {
     account_restricted: DC.account_restricted,

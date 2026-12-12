@@ -163,7 +163,9 @@ const distinctive = distinctiveColumns(schema);
 // a Declutter order row is still attributed by its own columns (gift_cents, delivery_cents, handover, ...).
 // `language` (profiles, F260q 20261111213927) is every pg_proc fixture's `{ language: "plpgsql" }` (raceClassGuard);
 // a profile row is still attributed by its own columns (full_name, user_id, ...).
-const NOT_A_ROW_MARKER = ["state", "step", "gift_card_id", "language"];
+// `days` (declutter_bumps, VD-10 Bump 1211) is every fixture's `{ days: 20 }` (card holds, gift-guide and giveaway
+// countdowns); a bump row is still attributed by its own columns (bump_id, amount_cents, stripe_session_id, ...).
+const NOT_A_ROW_MARKER = ["state", "step", "gift_card_id", "language", "days"];
 for (const k of NOT_A_ROW_MARKER) distinctive.delete(k);
 
 // ---------------------------------------------------------------------------

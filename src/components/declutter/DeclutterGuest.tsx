@@ -6,6 +6,7 @@
  * While Declutter is not open to everyone, a guest still gets the login wall, as before. A read that FAILED (H2, audit
  * 11-08) shows the page: the wall is only for a definite "not open".
  */
+import { guestSaveHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Flag, Star } from "lucide-react";
@@ -167,7 +168,8 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
       <section data-guest-join="reserved" className="space-y-3">
         <Notice title={gw(free ? "g.reservedFreeTitle" : "g.reservedTitle")}>{gw(free ? "g.reservedFreeBody" : "g.reservedBody")}</Notice>
         <Button asChild variant="outline" size="wrap" className="rounded-full px-3">
-          <Link to={signup} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
+          {/* FTUD-66: "Sign up free to save it" saves it: back to this item with ?save=1, and remembered here too. */}
+          <Link to={guestSaveHref(`${location.pathname}?save=1`)} onClick={() => rememberPendingDeclutterSave(location.pathname.split("/").pop() ?? "")} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
         </Button>
       </section>
     );

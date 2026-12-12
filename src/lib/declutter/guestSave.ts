@@ -31,3 +31,11 @@ export function takePendingDeclutterSave(): string | null {
 export function guestSaveHref(here: string): string {
   return `/signup?reason=${SAVE_ITEM_REASON}&redirect=${encodeURIComponent(here)}`;
 }
+
+/**
+ * FTUD-66: the sign-up link for a guest's heart on one item. It comes back to the item with ?save=1, so the item is
+ * saved even when the confirm email opens in Safari (the Facebook browser's stored pending save is not there).
+ */
+export function guestSaveItemHref(itemId: string): string {
+  return guestSaveHref(`/declutter/item/${itemId}?save=1`);
+}

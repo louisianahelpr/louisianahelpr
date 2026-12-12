@@ -20,7 +20,7 @@ import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
 import { PRICE_BASE, PRICE_DEAL, PRICE_PAID } from "@/components/ui/designScale";
 import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
 import { useLanguage } from "@/lib/i18n/language";
-import { rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
+import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 
@@ -244,7 +244,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         {card}
         <PhotoCorner>
         <Link
-          to={guestSaveTo}
+          to={guestSaveItemHref(item.id)}
           onClick={() => rememberPendingDeclutterSave(item.id)}
           data-card-heart=""
           data-card-guest-heart=""

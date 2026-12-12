@@ -28,7 +28,7 @@ import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { HANDOVER_TITLE } from "@/components/declutter/handoverCopy";
 import { OTHER_WAYS } from "@/lib/declutter/browseFilters";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { guestSaveHref } from "@/lib/declutter/guestSave";
+import { guestSaveHref, guestSaveItemHref } from "@/lib/declutter/guestSave";
 import { wantedAskHref } from "@/lib/declutter/sellChooser";
 import { ListingChoiceFields } from "@/components/declutter/DeclutterListingDefaults";
 import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
@@ -255,12 +255,14 @@ describe("F119: on a computer the item page's Make offer / Buy now stay pinned w
 });
 
 describe("F052: a guest sees the heart and count on every card; pressing it opens sign-up", () => {
-  it("the heart is a link to sign-up with the save reason, coming back to Browse; the count shows beside it", () => {
+  // FTUD-66 (12-11): it comes back to the ITEM with ?save=1 (was Browse), so the save survives the confirm email.
+  it("the heart is a link to sign-up with the save reason, coming back to the item with save=1; the count shows beside it", () => {
     const href = guestSaveHref("/declutter?free=1");
     expect(href).toBe("/signup?reason=save_item&redirect=%2Fdeclutter%3Ffree%3D1");
     const r = render(<MemoryRouter><ItemCard item={card()} miles={null} approximate={false} saves={3} guestSaveTo={href} /></MemoryRouter>);
     const heart = r.getByRole("link", { name: "Sign up to save Kinetic Sand SquishBlossom Set, saved by 3" });
-    expect(heart.getAttribute("href")).toBe(href);
+    expect(heart.getAttribute("href")).toBe(guestSaveItemHref(card().id));
+    expect(heart.getAttribute("href")).toMatch(/redirect=%2Fdeclutter%2Fitem%2F[^&]+%3Fsave%3D1$/);
     expect(heart.textContent).toBe("3");
     r.unmount();
     // No saves yet: the heart still shows (a guest learns saving exists).

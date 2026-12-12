@@ -62,6 +62,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const state = {
   manageReads: 0,
   soldReads: 0,
+  watchCalls: [] as [string, boolean][],
   categoryReads: [] as string[],
   buys: 0,
   item: null as unknown,
@@ -187,7 +188,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchMyCard: async () => null,
     fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
-    setWatch: async () => "watching",
+    setWatch: async (id: string, on: boolean) => { state.watchCalls.push([id, on]); return "watching"; },
     askQuestion: async () => "q",
     answerQuestion: async () => "a",
     makeOffer: async () => "o",
@@ -1141,6 +1142,27 @@ describe("the photo-first Declutter item page", () => {
     expect(screen.queryByRole("region", { name: "New on Declutter" })).toBeNull();
     const more = screen.getByRole("link", { name: "See more Furniture" });
     expect(more.getAttribute("href")).toBe("/declutter?cat=furniture");
+  });
+
+  // FTUD-66 (12-11): a guest on the item page (most arrive from Facebook) had no heart. It opens sign-up and comes back
+  // with ?save=1, which saves the item once even when the stored pending save is missing (the confirm email opened in
+  // Safari), then drops the param.
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       {canAct && !user && ( |       {false && (
+  // @mutate src/components/declutter/DeclutterItemView.tsx |   const saveFromLink = wantsSave && !!user && !!item.data && !ownListing ? itemId : null; |   const saveFromLink = null;
+  // @mutate src/lib/declutter/guestSave.ts |   return guestSaveHref(`/declutter/item/${itemId}?save=1`); |   return guestSaveHref("/declutter");
+  it("FTUD-66: a guest's heart on the item page opens sign-up and comes back here with save=1", async () => {
+    guest.on = true;
+    open();
+    const heart = await screen.findByRole("link", { name: "Save this item" });
+    expect(heart.getAttribute("href")).toBe(`/signup?reason=save_item&redirect=${encodeURIComponent(`/declutter/item/${ID}?save=1`)}`);
+  });
+
+  it("FTUD-66: back as a member with save=1, the item is saved once and the param is dropped", async () => {
+    state.watchCalls = [];
+    open("?save=1");
+    await vi.waitFor(() => expect(state.watchCalls).toEqual([[ID, true]]));
+    await act(async () => { await Promise.resolve(); });
+    expect(state.watchCalls).toEqual([[ID, true]]);
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".

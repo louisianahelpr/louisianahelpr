@@ -83,6 +83,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
@@ -192,7 +193,17 @@ export default function ItemView({ itemId }: { itemId: string }) {
     && item.data.status === "live");
   const isWatching = watching.data?.has(itemId) ?? false;
   // SS-5: a new heart says where to find the item again. The heart fills on the tap (Q2018).
-  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate));
+  // FTUD-66: a guest's heart came back through sign-up as ?save=1: saved once (with any stored pending save), then
+  // the param is dropped so a reload or a shared link never saves again.
+  const wantsSave = params.get("save") === "1";
+  const saveFromLink = wantsSave && !!user && !!item.data && !ownListing ? itemId : null;
+  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate), saveFromLink);
+  useEffect(() => {
+    if (!wantsSave || !user || !item.data) return;
+    const next = new URLSearchParams(params);
+    next.delete("save");
+    setParams(next, { replace: true });
+  }, [wantsSave, !!user, !!item.data]);
   // Owner request 11-05: one view per person, reported once the page has settled; never for the seller's own listing
   // (the server also drops admins, test accounts and test listings). Fire-and-forget: it never holds the page.
   const viewable = !!item.data && !ownListing && (item.data.status === "live" || item.data.status === "reserved");
@@ -287,6 +298,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // differently drawn 44px circles; owner 11-21: no circles on header icons).
   const saveShare = (
     <div className="flex shrink-0 items-center gap-1" data-item-save-share="">
+      {/* FTUD-66: a guest (most arrive from a Facebook link) gets the heart too; it opens sign-up and saves this item. */}
+      {canAct && !user && (
+        <Button asChild variant="ghost" size="iconCompact">
+          <Link to={guestSaveItemHref(itemId)} onClick={() => rememberPendingDeclutterSave(itemId)} aria-label={t("decl.item.save")} data-item-guest-heart="">
+            <Heart className="!h-[22px] !w-[22px]" fill="none" />
+          </Link>
+        </Button>
+      )}
       {canAct && user && (
         <Button
           type="button"

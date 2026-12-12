@@ -8,7 +8,9 @@
 --    either is banned (declutter_names_hidden).
 --
 -- 17. declutter_order_buyer_town(p_order_id): the buyer's town for the top of a new order chat, to the order's SELLER
---    only, on a paid order. The town is the part of the profile's place before the first comma, and only when it holds
+--    only, on a paid order that is not refunded (lead 12-12, review note 8): status 'paid' or 'handed_over', and no
+--    declutter_refunds row for it other than a failed one (a refund after handover leaves the order handed_over, so
+--    the refund row is the only sign). The town is the part of the profile's place before the first comma, and only when it holds
 --    no digit (a street number or zip is never shown). Never the address, zip, parish or coordinates. Nothing when a
 --    block or ban stands between the two.
 --
@@ -59,6 +61,7 @@ DECLARE
   v_buyer uuid;
   v_seller uuid;
   v_paid timestamptz;
+  v_status text;
   v_town text;
 BEGIN
   IF v_uid IS NULL THEN
@@ -67,8 +70,13 @@ BEGIN
   IF p_order_id IS NULL THEN
     RETURN NULL;
   END IF;
-  SELECT o.buyer_id, o.seller_id, o.paid_at INTO v_buyer, v_seller, v_paid FROM public.declutter_orders o WHERE o.id = p_order_id;
-  IF NOT FOUND OR v_seller IS DISTINCT FROM v_uid OR v_buyer IS NULL OR v_paid IS NULL THEN
+  SELECT o.buyer_id, o.seller_id, o.paid_at, o.status INTO v_buyer, v_seller, v_paid, v_status
+    FROM public.declutter_orders o WHERE o.id = p_order_id;
+  IF NOT FOUND OR v_seller IS DISTINCT FROM v_uid OR v_buyer IS NULL OR v_paid IS NULL
+     OR v_status IS NULL OR v_status NOT IN ('paid', 'handed_over') THEN
+    RETURN NULL;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.declutter_refunds r WHERE r.order_id = p_order_id AND r.status IS DISTINCT FROM 'failed') THEN
     RETURN NULL;
   END IF;
   IF public.declutter_names_hidden(v_uid, v_buyer) THEN

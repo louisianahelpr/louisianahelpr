@@ -24,7 +24,7 @@ let fail = 0;
 const ok = (cond, msg) => { if (cond) { pass++; console.log(`PASS ${msg}`); } else { fail++; console.log(`FAIL ${msg}`); } };
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [BUYER, SELLER, STRANGER] = [1, 2, 3].map(id);
-const [ORDER, UNPAID] = [50, 51].map(id);
+const [ORDER, UNPAID, REFUNDED, RETURNED, HANDED, KEPT] = [50, 51, 52, 53, 54, 55].map(id);
 
 const db = new PGlite();
 await db.exec(`
@@ -35,7 +35,8 @@ CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, phone text, phone_conf
 CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, ban_status text, auto_suspended_until timestamptz,
   email_verified boolean, location text, zip_code text, id_verification_status text);
 CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
-CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, paid_at timestamptz);
+CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, paid_at timestamptz, status text);
+CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, status text);
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, seller_id uuid, status text);
 INSERT INTO auth.users VALUES ('${BUYER}', 'b@x.test', '5550001111', NULL), ('${SELLER}', 's@x.test', '5550002222', now()), ('${STRANGER}', 'z@x.test', NULL, NULL);
 INSERT INTO public.profiles (user_id, full_name, email_verified, location, zip_code, id_verification_status) VALUES
@@ -43,7 +44,11 @@ INSERT INTO public.profiles (user_id, full_name, email_verified, location, zip_c
   ('${SELLER}', 'Ann S', true, 'Broussard', '70518', 'verified'),
   ('${STRANGER}', 'Zed Z', false, NULL, NULL, NULL);
 INSERT INTO public.declutter_items VALUES ('${id(70)}', '${SELLER}', 'live'), ('${id(71)}', '${STRANGER}', 'sold'), ('${id(72)}', '${BUYER}', 'draft');
-INSERT INTO public.declutter_orders VALUES ('${ORDER}', '${BUYER}', '${SELLER}', now()), ('${UNPAID}', '${BUYER}', '${SELLER}', NULL);
+INSERT INTO public.declutter_orders VALUES ('${ORDER}', '${BUYER}', '${SELLER}', now(), 'paid'), ('${UNPAID}', '${BUYER}', '${SELLER}', NULL, 'awaiting_payment'),
+  ('${REFUNDED}', '${BUYER}', '${SELLER}', now(), 'refunded'), ('${RETURNED}', '${BUYER}', '${SELLER}', now(), 'handed_over'),
+  ('${HANDED}', '${BUYER}', '${SELLER}', now(), 'handed_over'), ('${KEPT}', '${BUYER}', '${SELLER}', now(), 'handed_over');
+-- A refund after handover (a refund request) leaves the order handed_over; only the refund row says so.
+INSERT INTO public.declutter_refunds (order_id, status) VALUES ('${RETURNED}', 'succeeded'), ('${KEPT}', 'failed');
 `);
 await db.exec(HIDDEN);
 if (!skip) {
@@ -81,6 +86,11 @@ ok((await town(SELLER)) === "Lafayette", `the seller sees the buyer's town only 
 ok((await town(BUYER)) === null, "the buyer does not get their own town back through it");
 ok((await town(STRANGER)) === null, "a member who is not a party gets nothing");
 ok((await town(SELLER, UNPAID)) === null, "an unpaid order gives no town");
+// Lead 12-12 (6to10 review note 8): paid AND not refunded.
+ok((await town(SELLER, REFUNDED)) === null, "a refunded order gives no town, though it was paid");
+ok((await town(SELLER, RETURNED)) === null, "a handed-over order with a refund after it gives no town");
+ok((await town(SELLER, HANDED)) === "Lafayette", "a handed-over order with no refund still shows the town");
+ok((await town(SELLER, KEPT)) === "Lafayette", "a failed refund attempt does not hide the town");
 await db.exec(`UPDATE public.profiles SET location = '12 Oak St, Lafayette' WHERE user_id = '${BUYER}'`);
 ok((await town(SELLER)) === null, "a place with a street number is never shown");
 await db.exec(`UPDATE public.profiles SET location = 'Lafayette, LA', ban_status = 'banned' WHERE user_id = '${BUYER}'`);

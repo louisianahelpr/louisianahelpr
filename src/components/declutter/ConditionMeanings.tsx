@@ -9,7 +9,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclVd2";
 
-export const CONDITION_STARS = [5, 4, 3, 2, 1] as const;
+const CONDITION_STARS = [5, 4, 3, 2, 1] as const;
 
 export function ConditionMeanings() {
   const { t } = useLanguage();

@@ -38,7 +38,7 @@ const ADMIN_ACTIVITY_KINDS = ["admin_activity"] as const;
 const GIVEAWAY_KINDS = ["giveaway_reminders"] as const;
 
 /** #16: the "most a day" choices for saved-search and price-drop alerts. */
-export const DAILY_MAX_COLUMNS = ["saved_search_daily_max", "price_drop_daily_max"] as const;
+const DAILY_MAX_COLUMNS = ["saved_search_daily_max", "price_drop_daily_max"] as const;
 
 const DEPLOY_LAG_COLUMNS = [
   "email_enabled", "saved_helper_availability", "email_quote_reminders",

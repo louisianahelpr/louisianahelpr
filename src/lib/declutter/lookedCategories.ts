@@ -8,7 +8,7 @@ export { noteLookedCategory, readLookedCategories } from "./lookedCategoriesStor
 
 /** A row needs at least this many listings, and shows at most ROW_MAX. */
 export const LOOKED_ROW_MIN = 3;
-export const LOOKED_ROW_MAX = 10;
+const LOOKED_ROW_MAX = 10;
 /** A heart says more than a look. */
 const HEART_WEIGHT = 2;
 

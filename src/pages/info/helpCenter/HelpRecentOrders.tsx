@@ -17,7 +17,7 @@ export interface HelpOrder { id: string; title: string }
 /** The order's link: its card on Buying, going on to Report a problem. */
 export const helpOrderPath = (orderId: string) => `/declutter?tab=buying&order=${encodeURIComponent(orderId)}&report=1`;
 
-export async function fetchHelpRecentOrders(userId: string): Promise<HelpOrder[]> {
+async function fetchHelpRecentOrders(userId: string): Promise<HelpOrder[]> {
   const orders = (unwrap(
     await supabase.from("declutter_orders").select("id, paid_at").eq("buyer_id", userId).not("paid_at", "is", null)
       .order("paid_at", { ascending: false }).limit(3),
@@ -48,7 +48,7 @@ export default function HelpRecentOrders({ userId }: { userId: string }) {
           <li key={o.id}>
             <Link to={helpOrderPath(o.id)} data-help-order="" className="flex min-h-12 items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-ds-15 font-semibold text-foreground">{o.title}</span>
+                <span className="block truncate text-ds-15 font-semibold text-foreground" title={o.title}>{o.title}</span>
                 <span className="block text-ds-13 text-muted-foreground">{wl("fd.help.orderReport", "Report a problem")}</span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -26,7 +26,7 @@
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | day={booking?.pickup_day ?? null}\n          itemsCents={items} | day={booking?.pickup_day ?? null}\n          itemsCents={order.lines[0]?.total_cents ?? 0}
 import { readFileSync } from "node:fs";
 import { blankComments } from "@/test/helpers/blankNonCode";
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach, onTestFinished } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -1607,6 +1607,12 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {
+    // The slot starts two hours before "now": run between midnight and 2 AM Central and it falls on the day before, the
+    // porch photo day is over (porchPhotoDayOver) and the "post the porch photo" line rightly hides (red in CI at 1:17 AM
+    // CST, 12-12). A fixed 3 PM Central keeps the slot on today.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T21:00:00Z"));
+    onTestFinished(() => { vi.useRealTimers(); });
     const outUntil = (minsFromNow: number) => ({ ...slot(120), porch_mode: "until", porch_until: new Date(Date.now() + minsFromNow * 60_000).toISOString() });
     let checked = 0;
     for (const [mins, offered] of [[60, false], [-20, true]] as const) {

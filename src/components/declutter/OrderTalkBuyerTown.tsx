@@ -11,7 +11,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 
-export async function fetchOrderBuyerTown(orderId: string): Promise<string | null> {
+async function fetchOrderBuyerTown(orderId: string): Promise<string | null> {
   const res = await supabase.rpc("declutter_order_buyer_town", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_order_buyer_town")) return null;
   const town = unwrap(res);

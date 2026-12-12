@@ -41,6 +41,9 @@ const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { defa
 const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
 const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
 const MapShowListPill = lazy(() => import("@/components/dashboard/MapShowListPill").then((m) => ({ default: m.MapShowListPill })));
+// Owner 12-12: the round "+" (Post a job) loads after the list, outside /browse's critical path (measured: in the page
+// chunk it cost /browse +2,236 B gz); a failed load draws nothing rather than the error screen.
+const SectionCreateFab = optionalLazy(() => import("@/components/sections/SectionCreateFab").then((m) => ({ default: m.SectionCreateFab })), "SectionCreateFab");
 const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
@@ -55,7 +58,6 @@ import { signupUrlFor, NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
-import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
 import { GuestIntro } from "@/components/sections/GuestIntro";
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
@@ -542,7 +544,9 @@ const DashboardGuest = () => {
         {/* Owner 12-12 (Marketplace / Vinted): ONE round "+" at the bottom right, over the dock on the shared clearance
             (bottom-safe-nav, safe-area insets), named "Post a job" (sectionsConfig). Guard:
             src/test/homeOpensOnDeclutter1212.test.tsx. */}
-        <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />
+        <Suspense fallback={null}>
+          <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />
+        </Suspense>
       </PageScaffold>
     );
   }

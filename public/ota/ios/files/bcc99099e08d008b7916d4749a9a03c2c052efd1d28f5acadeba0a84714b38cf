@@ -1,0 +1,1 @@
+import{o as e}from"./tanstack-CwvmiofY.js";import{m as t,u as n}from"./decl-buying-first-DJsv8Jnj.js";var r=e=>e.trim().replace(/\s+/g,` `).toLowerCase();function i({orderId:i,address:a,enabled:o=!0}){return e({queryKey:n,queryFn:t,enabled:o}).data?.find(e=>i?e.order_ids.includes(i):!!a&&r(e.address)===r(a))??null}export{i as n,r as t};

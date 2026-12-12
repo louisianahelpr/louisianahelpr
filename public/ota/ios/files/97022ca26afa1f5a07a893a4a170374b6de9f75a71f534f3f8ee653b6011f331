@@ -1,0 +1,1 @@
+import{dr as e,yi as t,yt as n}from"./app-shared-B4oT4BGu.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r(),a=()=>{let{user:r,isLoading:a}=e();return a?(0,i.jsx)(`div`,{className:`min-h-screen bg-premium-page`}):(0,i.jsx)(t,{to:r?`/home`:n(),replace:!0})};export{a as default};

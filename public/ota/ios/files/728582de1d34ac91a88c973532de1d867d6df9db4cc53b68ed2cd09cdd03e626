@@ -1,0 +1,1 @@
+import{o as e}from"./tanstack-CwvmiofY.js";import{t}from"./publicPageQuery-BeXlcpYv.js";function n(n){let{data:r}=e({...t(n??``),enabled:!!n});return!!n&&r===null}export{n as t};

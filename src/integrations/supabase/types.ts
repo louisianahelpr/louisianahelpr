@@ -10175,6 +10175,7 @@ export type Database = {
           messages: boolean
           new_offers: boolean
           payments: boolean
+          price_drop_daily_max: number | null
           promotions: boolean
           push_enabled: boolean
           quiet_end: string | null
@@ -10189,6 +10190,7 @@ export type Database = {
           reviews: boolean
           saved_helper_availability: boolean
           saved_searches_paused: boolean
+          saved_search_daily_max: number | null
           shops_messages: boolean
           shops_orders: boolean
           giveaway_reminders: boolean
@@ -10250,6 +10252,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10264,6 +10267,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean
@@ -10325,6 +10329,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10339,6 +10344,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean

@@ -473,7 +473,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
               {saveSearch(true)}
             </div>
             {chips}
-            <DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
+            <DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== ""} onFilters={(section) => { setFiltersOpen(true); if (section) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-filter-section="${section}"]`)?.scrollIntoView({ block: "start" }))); }} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
           </div>
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,

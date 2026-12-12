@@ -95,6 +95,12 @@ export const enDeclBrowse = {
   "decl.sort.newest": "Newest",
   "decl.sort.price_low": "Lowest price",
   "decl.sort.price_high": "Highest price",
+  "decl.how.closest": "How we sort: closest to you first.",
+  "decl.how.newest": "How we sort: newest first.",
+  "decl.how.price_low": "How we sort: lowest price first.",
+  "decl.how.price_high": "How we sort: highest price first.",
+  "decl.how.words": "Items with your words in the title come first.",
+  "decl.how.held": "Items on hold for someone else go last.",
   "decl.results.one": "1 item",
   "decl.results.many": "{n} items",
   // Owner 11-21 ("the button just goes away"): after "Use my location" works, the line over the cards says so.

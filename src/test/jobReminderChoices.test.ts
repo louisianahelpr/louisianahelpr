@@ -12,7 +12,7 @@
  *   can write (types, defaults, deploy-lag list, the group's keys), exact both ways;
  * - the screen renders the Job reminders group.
  *
- * @mutate supabase/migrations/20261209214121_q4_61_test_push_checks_the_device.sql | IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN | IF false THEN
+ * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql | IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN | IF false THEN
  * @mutate supabase/migrations/20261030031059_job_reminder_choices.sql | IF public.job_reminder_switched_off(NEW.user_id, NEW.type, NEW.title, NEW.message) THEN | IF false THEN
  * @mutate supabase/migrations/20261031220849_id_check_asked_when_hired_restated.sql | WHERE np.user_id = h.uid AND np.remind_payout_followups IS FALSE) | WHERE false)
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx | "remind_starting_soon", "remind_finish_job", "remind_payout_followups", | "remind_starting_soon", "remind_finish_job",

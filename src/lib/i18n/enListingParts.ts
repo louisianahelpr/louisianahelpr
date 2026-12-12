@@ -303,6 +303,8 @@ export const enListingParts = {
   "lp.sh.loadFail": "We couldn't load this setting.",
   "lp.sh.restricted": "Nothing in it is on the USPS restricted list: no sprays, perfume, nail polish, batteries, matches or lighters.",
   "lp.sh.label": "Ship it",
+  "lp.sh.pickupOnly": "Pickup only. We can't mail electronics or appliances yet, because many have batteries.",
+  "lp.sh.guess": "Our guess from the photos. Tap another box to change it.",
   "lp.sh.p.envelope": "Envelope, up to 8 oz",
   "lp.sh.p.small_box": "Small box, up to 1 lb",
   "lp.sh.p.medium_box": "Medium box, up to 3 lb",

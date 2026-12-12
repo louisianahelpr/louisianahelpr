@@ -28,6 +28,11 @@ vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null }
 // src/test/giftGuideRailCounts1122.test.tsx unmocks it.
 vi.mock("@/lib/sbsFeaturedCount", () => ({ featuredLocalCount: async () => 0 }));
 
+// VD-7 (owner 12-11): the sell form's price field reads the seller's bundle discount (src/lib/declutter/sellBundlePct.ts).
+// Tests not ABOUT that get "off" (null), so the ~100 files that render the sell screen never reach Supabase for it;
+// src/test/vintedVsDeclutter1211.test.tsx loads the real one.
+vi.mock("@/lib/declutter/sellBundlePct", () => ({ useSellBundlePct: () => null }));
+
 // Unmount every render after every test, in every file. RTL only registers its
 // own auto-cleanup when a test file imports it statically; a file that loads it
 // with `await import(...)` left its renders mounted, and a React update fired

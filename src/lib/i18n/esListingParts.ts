@@ -295,6 +295,8 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sh.loadFail": "No pudimos cargar este ajuste.",
   "lp.sh.restricted": "Nada en él está en la lista de restringidos de USPS: ni aerosoles, perfume, esmalte de uñas, baterías, fósforos ni encendedores.",
   "lp.sh.label": "Enviarlo",
+  "lp.sh.pickupOnly": "Solo para recoger. Todavía no podemos enviar por correo aparatos electrónicos ni electrodomésticos, porque muchos tienen baterías.",
+  "lp.sh.guess": "Lo que calculamos por las fotos. Toque otra caja para cambiarla.",
   "lp.sh.p.envelope": "Sobre, hasta 8 oz",
   "lp.sh.p.small_box": "Caja pequeña, hasta 1 lb",
   "lp.sh.p.medium_box": "Caja mediana, hasta 3 lb",

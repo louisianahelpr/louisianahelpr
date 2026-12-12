@@ -6,7 +6,7 @@
  * stubbed; the backend proof is src/test/pglite/shippingListingShipIt.pglite.mjs.
  *
  * @mutate src/components/declutter/ShipItRow.tsx | const on = useFeature("declutter_shipping"); | const on = true;
- * @mutate src/components/declutter/ShipItRow.tsx | const allowed = small && !SHIP_PICKUP_ONLY_CATEGORIES.has(category); | const allowed = !SHIP_PICKUP_ONLY_CATEGORIES.has(category);
+ * @mutate src/components/declutter/ShipItRow.tsx | const allowed = small && !pickupOnly; | const allowed = !pickupOnly;
  * @mutate src/components/declutter/ShipItRow.tsx |     if (preset !== null && !confirmed) { |     if (false) {
  * @mutate src/components/declutter/ShipItRow.tsx |         {cur.preset === null && pending !== null && ( |         {cur.preset === null && (
  * @mutate src/components/declutter/ShipItRow.tsx |     if (v && pending && !save.isPending) { |     if (false) {

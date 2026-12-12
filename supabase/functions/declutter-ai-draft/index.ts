@@ -122,6 +122,9 @@ const PRICE_RULE = `Suggest a starting price in whole US dollars (1 to 1000) for
  * ("Item photo unclear - please retake photos", $5), and the form filled them in, ready to go live. It now says so in
  * its own field, and the form fills nothing from that answer.
  */
+/** VD-4 (owner 12-11): a mailing box guess from what the photos show; the seller can always change it. */
+const SHIP_BOX_RULE = `Set pieces to how many separate pieces the listing is (a set of 4 mugs is 4). Set ship_box to the smallest box all of it would mail in: envelope (flat and soft, up to 8 oz, like a shirt), small_box (up to 1 lb, like a mug), medium_box (up to 3 lb, like shoes) or large_box (up to 10 lb, like a small lamp); none when it is bigger or heavier than that.`;
+
 const NO_ITEM_RULE = `If the photos show no sellable item at all (a blank wall, floor or surface, a blurry or dark frame, only a person or a pet), set no_item to true, title to "No item seen", description empty, category other, price_dollars 1 and possibly_banned false. Never put advice about the photos into the title, description or details; use photo_tip for that. Otherwise set no_item to false.`;
 
 const PHOTO_COACH_RULE = `Read any labels, tags or markings in the photos: put the brand, model, size or measurements you can actually read into details as one short line (for example "Brand: KitchenAid. Model: KSM150. 5 quart."); leave details empty when nothing is readable, and never guess. Set cover_photo to the number of the photo (0 for the first one sent) that shows the whole item best for a listing's cover. Set photo_tip to at most ONE short tip for one more photo that would help a buyer (for example "A photo of the label" or "A photo of the back"), or leave it empty when the photos are enough.`;
@@ -140,6 +143,7 @@ Write a short, honest title (80 characters or fewer, no prices, no contact detai
 ${CATEGORY_RULE}
 ${PRICE_RULE}
 ${PHOTO_COACH_RULE}
+${SHIP_BOX_RULE}
 ${NO_ITEM_RULE}
 ${BANNED_RULE}`;
 
@@ -155,8 +159,11 @@ const DRAFT_SCHEMA = {
     cover_photo: { type: "integer", minimum: 0 },
     photo_tip: { type: "string" },
     no_item: { type: "boolean" },
+    // VD-4 (owner 12-11): the box it would mail in and how many pieces; the form preselects the box, easy to change.
+    ship_box: { type: "string", enum: ["envelope", "small_box", "medium_box", "large_box", "none"] },
+    pieces: { type: "integer", minimum: 1 },
   },
-  required: [...ITEM_SCHEMA.required, "details", "cover_photo", "photo_tip", "no_item"],
+  required: [...ITEM_SCHEMA.required, "details", "cover_photo", "photo_tip", "no_item", "ship_box", "pieces"],
 };
 
 const ITEM_TOOL = { name: "draft_listing", description: "A draft listing for one used household item", parameters: DRAFT_SCHEMA };
@@ -670,6 +677,8 @@ function draftAnswer(draft: DeclutterDraft) {
     coverPhoto: draft.coverPhoto,
     photoTip: draft.photoTip,
     noItem: draft.noItem,
+    shipBox: draft.shipBox ?? null,
+    pieces: draft.pieces ?? null,
   };
 }
 

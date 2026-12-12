@@ -1277,6 +1277,9 @@ export interface AiDraft {
   photoTip?: string | null;
   /** Audit 11-10 F326: the photos showed no sellable item; the form fills nothing from this answer. Absent from an older function. */
   noItem?: boolean | null;
+  /** VD-4: the mailing box Claude would pick (null = none) and the piece count; absent from an older function. */
+  shipBox?: "envelope" | "small_box" | "medium_box" | "large_box" | null;
+  pieces?: number | null;
 }
 
 /** Where the fair-price hint looks, sent so the server can ground Claude's price in our sold prices. */

@@ -25,6 +25,8 @@ import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
 import { dropsValue, makeFreeValue, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
 import { SellFreeNote, SellOffersToggle, SellTaxBox } from "./SellFormParts";
+import { SellBundleLine } from "./SellBundleLine";
+import { KidsSafetyLine } from "./KidsSafetyLine";
 import { SellProgress } from "./SellProgress";
 import { SellSummaryCard, type SummaryField } from "./SellSummaryCard";
 import { useSellFlowState, type SellFlow } from "./useSellFlowState";
@@ -356,7 +358,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           // LEAD-FREE-MOVE (owner 2026-10-31): "Give it away free" is a choice on the sell chooser's first screen
           // (?free=1), not a tick on the Price row; a free listing's row says what free means and offers "Charge for it".
           // LEAD-OFFERS-CHOICE part (2): a priced listing's row has its own Accept offers switch.
-          priceExtras={form.free ? <div className="pt-1"><SellFreeNote /></div> : <div className="pt-1"><SellOffersToggle s={s} /></div>}
+          priceExtras={form.free ? <div className="pt-1"><SellFreeNote /></div> : <div className="space-y-2 pt-1"><SellBundleLine /><SellOffersToggle s={s} /></div>}
           // What will happen, before Post (owner 2026-11-01): the seller's settings as rows of this card, one Change to
           // Settings. The choices themselves are made ahead (owner 2026-10-30).
           settingsRows={s.isGuest ? null : (
@@ -380,6 +382,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             />
           )}
         />
+
+        <KidsSafetyLine category={form.category} seller />
 
         {first.needs && !folded && (
           <FirstSalePickup s={s} needs={first.needs} saved={pickup}

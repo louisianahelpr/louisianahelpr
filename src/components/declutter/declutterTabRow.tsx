@@ -21,3 +21,19 @@ export function withTabHints<L extends { value: string }>(lists: readonly L[], t
     return key ? { ...l, hint: tr(key) } : l;
   });
 }
+
+/**
+ * FTUD-40 (first-time-user audit 12-11): after opening a to-do ("Hand over Lamp", &order=...), tapping Buying jumped
+ * straight back to Selling, because the order link stayed in the address and useLinkedOrderOutcome moved the tab to
+ * the order's side again. A tab switch now takes off every "open this one thing" link: the order, the offer, and the
+ * two chats, along with the view and the status filter it already dropped.
+ */
+const TAB_SWITCH_DROPS = ["view", "status", "order", "offer", "talk", "order_talk"] as const;
+
+export function tabSwitchParams(p: URLSearchParams, tab: string): URLSearchParams {
+  const next = new URLSearchParams(p);
+  for (const k of TAB_SWITCH_DROPS) next.delete(k);
+  if (tab === "browse") next.delete("tab");
+  else next.set("tab", tab);
+  return next;
+}

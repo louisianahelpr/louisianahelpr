@@ -44,6 +44,14 @@ export const enQuestions = {
   "dq.ai.fromChoice": "Written from your answer. Check it before you send.",
   // FTU-1059 (fix queue 1203, Q4-44): the asker is told when the seller answers (bell, push, email), so the toast says so.
   "dq.questionPostedTold": "Question posted. We'll let you know when the seller answers.",
+  // FTUD-41/42 (first-time-user audit 12-11): the contact filter's refusal on a question or an answer, picked by its
+  // reason (errors.ts questionLeakWords), in plain words that say what to do instead. Never "detected".
+  "dq.leak.contactAsk": "Phone numbers and emails can't go in questions, since everyone can see them. Once you buy, you can message the seller privately.",
+  "dq.leak.payAsk": "You pay in the app with a card when you buy. The seller can't take cash or Venmo here.",
+  "dq.leak.contactAnswer": "Phone numbers and emails can't go in answers, since everyone can see them. Once someone buys, you can message them privately.",
+  "dq.leak.payAnswer": "Buyers pay in the app with a card. You can't take cash or Venmo here.",
+  // FTUD-42: said under the Ask box before anyone asks how to pay.
+  "dq.payByCard": "You pay by card in the app.",
 } as const;
 
 addEnglish(enQuestions);

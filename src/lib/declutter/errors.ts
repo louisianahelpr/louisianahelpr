@@ -15,6 +15,7 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { isConfirmedOffline } from "@/lib/connectivity";
 import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
+import "@/lib/i18n/enQuestions";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
@@ -505,7 +506,27 @@ export function declutterErrorMessage(err: unknown): string {
   // The contact-leak filter (check_violation) speaks to the member already.
   // Other check_violations are table constraints written for developers.
   // NOID-20: the Declutter chats' objectionable-words refusal speaks to the member too (20261030144615, 20261103203202).
+  // FTUD-41/42: on a question or an answer, the refusal is said in plain words picked by its reason, in the app language.
+  if (e.code === "23514") { const leak = questionLeakWords(message); if (leak) return leak; }
   if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return message;
   if (e.code === "23514") return inLang("check", "Check the details: the title needs 3 to 80 characters and each field must be filled in.");
   return inLang("generic", GENERIC);
+}
+
+/**
+ * FTUD-41/42 (first-time-user audit 12-11): reject_contact_leak_in_declutter() raises "<reason> in the <where>. Keep
+ * contact details and payment off the listing; ..." on a question too. That read like a machine accusation ("Phone
+ * number detected", "Off-platform payment intent detected"), said "listing" about a question, and was English only.
+ * On a question or an answer the words are now picked by the reason: contact details get "they can't go in questions,
+ * message the seller once you buy"; payment ("cash only?", "Venmo?") gets how paying works, "You pay in the app with a
+ * card". The server stays the authority; only the words change.
+ */
+const QUESTION_LEAK = /^(Phone number detected|Email address detected|Off-platform payment service mentioned|Off-platform payment intent detected) in the (question|answer)\./;
+
+export function questionLeakWords(message: string): string | null {
+  const m = QUESTION_LEAK.exec(message);
+  if (!m) return null;
+  const pay = m[1].startsWith("Off-platform");
+  const answer = m[2] === "answer";
+  return t(pay ? (answer ? "dq.leak.payAnswer" : "dq.leak.payAsk") : answer ? "dq.leak.contactAnswer" : "dq.leak.contactAsk");
 }

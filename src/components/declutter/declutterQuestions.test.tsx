@@ -92,7 +92,7 @@ const QS = [
   { id: "q2", item_id: "i1", question: "Will it fit in an SUV?", answer: null, created_at: TODAY, answered_at: null },
 ];
 
-function renderIt(props: { isSeller: boolean; canAsk: boolean }) {
+function renderIt(props: { isSeller: boolean; canAsk: boolean; free?: boolean }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -209,6 +209,18 @@ describe("board 162: public questions", () => {
     fireEvent.change(await screen.findByLabelText("Ask a question"), { target: { value: "  Is it oak?  " } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(calls.ask).toEqual([["i1", "Is it oak?"]]));
+  });
+
+  // FTUD-42 (first-time-user audit 12-11): how paying works is said under the Ask box before anyone asks "cash?".
+  // @mutate src/components/declutter/DeclutterQuestions.tsx |           {!free && <p className="text-ds-13 text-muted-foreground" data-question-pay-by-card="">{t("dq.payByCard")}</p>} |
+  it("FTUD-42: the Ask box says you pay by card in the app; a free item does not", async () => {
+    const { container, unmount } = renderIt({ isSeller: false, canAsk: true });
+    await screen.findByLabelText("Ask a question");
+    expect(container.querySelector("[data-question-pay-by-card]")?.textContent).toBe("You pay by card in the app.");
+    unmount();
+    const free = renderIt({ isSeller: false, canAsk: true, free: true });
+    await screen.findByLabelText("Ask a question");
+    expect(free.container.querySelector("[data-question-pay-by-card]")).toBeNull();
   });
 
   it("D2-13: a refused question says why under the box (no toast over it); typing again clears it", async () => {

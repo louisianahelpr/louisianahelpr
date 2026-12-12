@@ -538,6 +538,9 @@ export function WantedView() {
 
   // DEC-443: one gate. Until the area and your posts are in, one skeleton, not three status lines that push the page down in turn.
   if (!underAge && (origin.status === "pending" || mine.isLoading)) return <DeclutterTabBones />;
+  // FTU-1328: with no posts of their own yet, the list of other people's asks comes first; once they have posts, today's order.
+  const noPostsYet = !mine.isError && (mine.data ?? []).length === 0;
+  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id} /> : null;
   return (
     <div className="space-y-6" data-wanted-hub="">
       {!underAge && <WantedIntro />}
@@ -566,6 +569,7 @@ export function WantedView() {
             : <Button asChild variant="outline" size="sm" className="mt-2 ml-2 rounded-full"><Link to="/profile/edit">{t("dsl.wh.addZip")}</Link></Button>)}
         </DeclutterNotice>
       )}
+      {noPostsYet && nearSection}
       <section className="space-y-2" aria-labelledby="wanted-mine-title">
         <h2 id="wanted-mine-title" className="text-base font-semibold">{t("dsl.wh.mine")}</h2>
         {mine.isError ? (
@@ -581,7 +585,7 @@ export function WantedView() {
         )}
       </section>
       {/* Q2267: other members' open posts near you that you can answer with one of your listings. */}
-      {!underAge && user && <WantedNearSection at={at} userId={user.id} />}
+      {!noPostsYet && nearSection}
       {user && (at || editing) && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
     </div>
   );

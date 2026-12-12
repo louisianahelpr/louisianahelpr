@@ -1472,7 +1472,7 @@ serve(async (req) => {
 
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-    // Paying for an item, raising a pay offer and tipping are commitments: the
+    // Paying for an item, raising a pay offer, tipping and paying for a Bump are commitments: the
     // caller must have accepted the current Terms (_shared/requireCurrentTerms.ts).
     if (body.action === "pay" || body.action === "raise_pay" || body.action === "delivery_tip" || body.action === "bump") {
       const staleTerms = await refuseStaleTerms(admin, user, corsHeaders);

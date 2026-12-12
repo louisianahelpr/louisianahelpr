@@ -21,6 +21,7 @@
  * @mutate scripts/lib/stripeRestoreReconcile.mjs |     if (dbIds.has(o.id)) { |     if (true) {
  * @mutate scripts/lib/stripeRestoreReconcile.mjs |     if (!/^(sk\|rk)_test_/.test(key)) throw | if (false) throw
  * @mutate scripts/lib/stripeRestoreReconcile.mjs |   if (md.kind === "platform_topup" \|\| | if (false &&
+ * @mutate scripts/lib/stripeRestoreReconcile.mjs |   if (md.kind === "declutter_bump") return | if (false) return
  * @mutate scripts/lib/stripeRestoreReconcile.mjs |   if (pi?.id && Object.hasOwn(KNOWN_ONE_OFF_PIS, pi.id)) | if (false)
  */
 // @mutate scripts/lib/stripeRestoreReconcile.mjs |     { table: "tip_hold_redrives", column: "transfer_id", orderBy: "tip_id" }, |     { table: "tip_hold_redrives", column: "transfer_id" },
@@ -79,6 +80,7 @@ describe("gradeKind", () => {
       [
         { id: "pi_abandoned", status: "requires_payment_method", metadata: {} },
         { id: "pi_boost", status: "succeeded", amount: 500, created: 1, metadata: { kind: "job_boost", job_id: "j1" } },
+        { id: "pi_bump", status: "succeeded", amount: 100, created: 1, metadata: { kind: "declutter_bump", bump_id: "b1" } },
         { id: "pi_sub", status: "succeeded", amount: 999, created: 1, invoice: "in_1", metadata: {} },
         { id: "pi_onb", status: "succeeded", amount: 500, created: 1, metadata: { kind: "onboarding_fee" } },
         { id: "pi_topup", status: "succeeded", amount: 50000, created: 1, metadata: { kind: "platform_topup" } },
@@ -89,7 +91,7 @@ describe("gradeKind", () => {
       new Set(),
     );
     expect(g.ignored).toBe(1);
-    expect(g.unlinkable.map((u) => u.id)).toEqual(["pi_boost", "pi_sub", "pi_onb", "pi_topup", "pi_topup_old", "pi_3UIpdrKp2H4b7tEC1666cTsf"]);
+    expect(g.unlinkable.map((u) => u.id)).toEqual(["pi_boost", "pi_bump", "pi_sub", "pi_onb", "pi_topup", "pi_topup_old", "pi_3UIpdrKp2H4b7tEC1666cTsf"]);
     expect(g.missing.map((m) => m.id)).toEqual(["pi_job"]);
   });
 

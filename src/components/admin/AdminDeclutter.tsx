@@ -7,6 +7,7 @@ import { DeclutterFlaggedSalesCard } from "./settings/DeclutterFlaggedSalesCard"
 import { DeclutterOrderLookupCard } from "./settings/DeclutterOrderLookupCard";
 import { MeetupSpotsCard } from "./settings/MeetupSpotsCard";
 import { DeclutterShippingClaimsCard } from "./settings/DeclutterShippingClaimsCard";
+import { DeclutterShippingTroubleCard } from "./settings/DeclutterShippingTroubleCard";
 import { DonationPartnersCard } from "./settings/DonationPartnersCard";
 import { DeclutterFunnelCard } from "./settings/DeclutterFunnelCard";
 import { DeclutterPreviewCard } from "./settings/DeclutterPreviewCard";
@@ -31,6 +32,8 @@ export default function AdminDeclutter() {
       <DeclutterWaitingOrdersCard includeTest={showTest} />
       {/* DEC-570 (12-03): look up any order by name, email, item or id; the Problems card's order links here. */}
       <DeclutterOrderLookupCard includeTest={showTest} />
+      {/* FTUD-62 (12-11): failed labels, missed ship-by times and parcels with no scan for 5 days. */}
+      <DeclutterShippingTroubleCard includeTest={showTest} />
       <MeetupSpotsCard />
       <DeclutterShippingClaimsCard />
       <DonationPartnersCard />

@@ -26,6 +26,8 @@ import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblem
 import { ProblemPeople } from "./DeclutterProblemPeople";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
+import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
+import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -127,8 +129,11 @@ function SidePhoto({ path, alt }: { path: string; alt: string }) {
   return <SignedProblemPhoto queryKey={["declutter", "problem-photo", path]} sign={() => handoverPhotoUrl(path)} alt={alt} />;
 }
 
-function ProblemItem({ row }: { row: ProblemRow }) {
+function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?: (sellerId: string, sellerName: string | null) => void }) {
   const qc = useQueryClient();
+  // FTUD-62 / FTUD-63: tracking and delivery proof on a shipped order, and the seller's manager with their share.
+  const extras = useOrderExtras([row.order_id]);
+  const x = extras.data?.[row.order_id];
   // DEC-581: no fault is picked to start with. "Nobody's" used to be preselected, so a forgotten choice kept the card fee
   // from a buyer the seller let down. Every decision that uses the fault waits until one is picked.
   const [fault, setFault] = useState<"" | "seller" | "buyer" | "none" | "helpr">("");
@@ -172,6 +177,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           : "Decided: the seller is paid.";
       // DEC-576: toast.success is suppressed app-wide (toastPolicy); a money decision is the sanctioned exception.
       confirmConsequential(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
+      // FTUD-59: a failed-check sale's hold stays on after any decision here, so the card asks about it next.
+      if (isCheckProblem(row) && row.detail?.seller_id) onCheckDecided?.(row.detail.seller_id, row.detail.seller_name ?? null);
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -241,8 +248,10 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       ) : null}
       {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
           hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
-      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
+      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. The seller's payout hold holds all their pay, Helpr jobs too. Once you decide, we'll ask if you want to lift it.</p>}
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
+      <ManagerShare x={x} />
+      <ShipmentFacts handover={row.detail?.handover ?? ""} x={x} />
       {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
       {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
       {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
@@ -378,6 +387,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
 /** `includeTest`: the "Show test listings" switch on the Declutter review card (AdminDeclutter holds it, D2-4). */
 export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: boolean }) {
   const on = useFeature("declutter");
+  // FTUD-59: the seller whose failed-check sale was just decided, so the card asks about their payout hold.
+  const [holdAsk, setHoldAsk] = useState<{ sellerId: string; sellerName: string | null } | null>(null);
   const open = useQuery({
     // ["declutter", "admin-problems"] stays the prefix a decision invalidates.
     queryKey: ["declutter", "admin-problems", includeTest ? "with-test" : "real-only"],
@@ -387,11 +398,12 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
   });
   // Row 62: paid sales (and their problems) carry on with the switch off, so an open problem always shows
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.
-  if (!on && !(open.data?.length)) return null;
+  if (!on && !(open.data?.length) && !holdAsk) return null;
   return (
     <AdminCard title="Problems on paid sales" subtitle={includeTest
       ? "Reported problems on paid sales, test accounts' included. The money waits for your decision."
       : "Reported problems on paid sales. The money waits for your decision."}>
+      {holdAsk ? <CheckHoldPrompt sellerId={holdAsk.sellerId} sellerName={holdAsk.sellerName} onDone={() => setHoldAsk(null)} /> : null}
       {open.isError ? (
         <p className="text-ds-13" role="alert">{declutterErrorMessage(open.error)}</p>
       ) : open.isLoading ? (
@@ -400,7 +412,7 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
         <p className="text-ds-13 text-muted-foreground">No open problems.</p>
       ) : (
         <ul className="space-y-3">
-          {(open.data ?? []).map((row) => <ProblemItem key={row.id} row={row} />)}
+          {(open.data ?? []).map((row) => <ProblemItem key={row.id} row={row} onCheckDecided={(sellerId, sellerName) => setHoldAsk({ sellerId, sellerName })} />)}
         </ul>
       )}
     </AdminCard>

@@ -67,6 +67,8 @@ vi.mock("@/lib/declutter/handover", () => ({
 }));
 const DECIDE_BY = "2020-01-02T03:00:00Z";
 
+// FTUD-62/63: the shipment and manager facts have their own test (src/test/ftudH8AdminAndManagers.test.tsx).
+vi.mock("@/lib/declutter/adminShipping", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/adminShipping")>()), fetchOrderExtras: async () => ({}) }));
 vi.mock("@/lib/declutter/adminProblemCase", () => ({
   fetchProblemTalk: async () => { state.talkAsked += 1; if (state.talkError) throw new Error("not_admin"); return state.talk; },
   fetchProblemCase: async () => state.kase,

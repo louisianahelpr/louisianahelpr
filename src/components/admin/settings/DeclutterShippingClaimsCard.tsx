@@ -16,6 +16,8 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { rpcErrorMessage } from "@/components/admin/adminRpcErrorCopy";
 import { AdminCard } from "../AdminViewShell";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
+import { report } from "@/lib/errorLogger";
+import { fetchClaimableOrders, uspsTrackingUrl } from "@/lib/declutter/adminShipping";
 
 /**
  * Declutter shipping, the admin's hand steps (owner 11-03: the rest of a carrier claim reaches the seller BY AN ADMIN
@@ -51,7 +53,7 @@ export async function resolveOrderId(raw: string): Promise<string | null> {
 }
 const DUE_KEY = ["admin", "declutter-ship-claims-due"] as const;
 
-async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<string, string> }> {
+async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<string, string>; accounts: Record<string, string> }> {
   const res = await supabase.rpc("declutter_admin_ship_claims_due");
   let rows: ClaimDue[];
   try {
@@ -64,23 +66,32 @@ async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<strin
   // Owner 2026-11-04: a test seller's claim never shows on a real admin screen.
   rows = await withoutTestPeople(rows, (r) => [r.seller_id]);
   const ids = [...new Set(rows.map((r) => r.seller_id).filter(Boolean))];
-  if (ids.length === 0) return { rows, names: {} };
+  if (ids.length === 0) return { rows, names: {}, accounts: {} };
   const profs = unwrap(await supabase.from("profiles").select("user_id, full_name").in("user_id", ids)) ?? [];
   const names: Record<string, string> = {};
   for (const p of profs as { user_id: string; full_name: string | null }[]) if (p.full_name) names[p.user_id] = p.full_name;
-  return { rows, names };
+  // FTUD-61: each seller's Stripe payout account, for the "Open their payout account" link. Read on its own, so a refused
+  // read only drops the link (the row still says to find them in Stripe), never the list.
+  const accounts: Record<string, string> = {};
+  const acc = await supabase.from("profiles").select("user_id, stripe_account_id").in("user_id", ids);
+  if (acc.error) report(acc.error, { tags: { source: "DeclutterShippingClaimsCard.accounts" } });
+  for (const p of (acc.data ?? []) as { user_id: string; stripe_account_id: string | null }[]) if (p.stripe_account_id) accounts[p.user_id] = p.stripe_account_id;
+  return { rows, names, accounts };
 }
 
 const FAILED = "That didn't go through. Try again.";
 
 export function DeclutterShippingClaimsCard() {
   const on = useFeature("declutter_shipping");
+  // FTUD-61: "Record claim" on a listed order fills the form below with it.
+  const [claimFor, setClaimFor] = useState<{ orderId: string; n: number } | null>(null);
   if (!on) return null;
   return (
     <AdminCard title="Shipping claims and returns" subtitle="Carrier claims are sent to the seller by hand. Nothing here moves money by itself.">
       <div className="space-y-6">
         <ClaimsDue />
-        <RecordClaim />
+        <ClaimableOrders onPick={(orderId) => setClaimFor((c) => ({ orderId, n: (c?.n ?? 0) + 1 }))} />
+        <RecordClaim key={claimFor?.n ?? 0} initialOrderId={claimFor?.orderId ?? ""} />
         <ReturnLabelRequest />
       </div>
     </AdminCard>
@@ -141,6 +152,29 @@ function ClaimsDue() {
             <p className="text-ds-12 text-muted-foreground [overflow-wrap:anywhere]">
               Claim {c.claim_ref} · order {c.order_id.slice(0, 8)} · recorded {new Date(c.created_at).toLocaleDateString()}
             </p>
+            {due.data.names[c.seller_id] ? (
+              <div className="text-ds-12 space-y-1" data-send-how="">
+                <p className="font-medium">How to send it</p>
+                <ol className="list-decimal space-y-0.5 pl-5">
+                  <li>
+                    Open their payout account in Stripe:{" "}
+                    {due.data.accounts[c.seller_id] ? (
+                      <a href={`https://dashboard.stripe.com/connect/accounts/${encodeURIComponent(due.data.accounts[c.seller_id])}`} target="_blank" rel="noopener noreferrer" className="link-standard" data-payout-account-link="">
+                        {due.data.names[c.seller_id]}'s Stripe account
+                      </a>
+                    ) : (
+                      <span>search Stripe Connect for {due.data.names[c.seller_id]}. They haven't set up payouts yet, so message them to add a bank first.</span>
+                    )}
+                  </li>
+                  <li>Send a transfer of {formatPrice(c.seller_due_cents)} to that account from the Louisiana Helpr balance.</li>
+                  <li>Copy the transfer id (it starts with tr_), tap Mark sent and paste it. The seller is told.</li>
+                </ol>
+              </div>
+            ) : (
+              <p className="text-ds-12" data-send-deleted="">
+                This seller deleted their account, so there's nowhere to send it. Tap Mark sent and write "Seller deleted their account" so it leaves this list.
+              </p>
+            )}
             {marking === c.claim_id ? (
               <div className="space-y-2">
                 <Input aria-label="Transfer id or check number" placeholder="Transfer id or check number" value={ref} maxLength={200} onChange={(e) => setRef(e.target.value)} />
@@ -161,9 +195,55 @@ function ClaimsDue() {
   );
 }
 
-function RecordClaim() {
+const CLAIMABLE_KEY = ["admin", "declutter-claimable-orders"] as const;
+const PROBLEM_WORDS: Record<string, string> = { not_received: "Lost in the mail", damaged: "Damaged", not_as_described: "Not as described" };
+
+/**
+ * FTUD-61: the shipped orders refunded as lost or damaged with no claim recorded yet (declutter_admin_claimable_orders,
+ * the same rule the record RPC applies; test sellers left out), each with "Record claim", plus where to file the claim.
+ */
+function ClaimableOrders({ onPick }: { onPick: (orderId: string) => void }) {
+  const list = useQuery({ queryKey: CLAIMABLE_KEY, queryFn: () => fetchClaimableOrders(false) });
+  // Before the read is on the server the section stays hidden.
+  if (list.data === null) return null;
+  return (
+    <section className="space-y-2" data-testid="ship-claimable-orders">
+      <h3 className="text-ds-14 font-semibold">Lost or damaged, no claim yet</h3>
+      <p className="text-ds-12 text-muted-foreground">
+        File the claim first: sign in to EasyPost at easypost.com, find the shipment by its tracking code and file a claim there. When the carrier pays it, tap Record claim and enter the claim number and amount.
+      </p>
+      {list.isPending ? (
+        <p className="text-ds-13 text-muted-foreground">Loading…</p>
+      ) : list.isError ? (
+        <p className="text-ds-13 text-destructive-ink" role="alert">Couldn't load these orders. {(list.error as { userMessage?: string }).userMessage ?? ""}</p>
+      ) : list.data.length === 0 ? (
+        <p className="text-ds-13 text-muted-foreground">No shipped orders are waiting for a claim.</p>
+      ) : (
+        <ul className="space-y-2">
+          {list.data.map((o) => (
+            <li key={o.order_id} className="rounded-ds-sm border border-border p-3 space-y-1" data-claimable-order={o.order_id}>
+              <p className="text-ds-14 font-medium [overflow-wrap:anywhere]">{o.items}</p>
+              <p className="text-ds-12 text-muted-foreground [overflow-wrap:anywhere]">
+                {PROBLEM_WORDS[o.problem_reason ?? ""] ?? "Refunded"} · {formatPrice(o.total_cents)} · seller {o.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL} · order {o.order_id.slice(0, 8)}
+                {o.refunded_at ? ` · refunded ${new Date(o.refunded_at).toLocaleDateString()}` : ""}
+              </p>
+              {o.tracking_code ? (
+                <p className="text-ds-12">Tracking: <a href={uspsTrackingUrl(o.tracking_code)} target="_blank" rel="noopener noreferrer" className="link-standard break-all">{o.tracking_code}</a></p>
+              ) : null}
+              <div className="flex justify-end">
+                <Button variant="outline" size="sm" onClick={() => onPick(o.order_id)}>Record claim</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function RecordClaim({ initialOrderId = "" }: { initialOrderId?: string }) {
   const qc = useQueryClient();
-  const [orderId, setOrderId] = useState("");
+  const [orderId, setOrderId] = useState(initialOrderId);
   const [claimRef, setClaimRef] = useState("");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -200,12 +280,13 @@ function RecordClaim() {
     toast(`${first}${paid}${rest}`);
     setOrderId(""); setClaimRef(""); setAmount(""); setNote("");
     void qc.invalidateQueries({ queryKey: DUE_KEY });
+    void qc.invalidateQueries({ queryKey: CLAIMABLE_KEY });
   };
 
   return (
     <section className="space-y-2" data-testid="ship-claim-record">
       <h3 className="text-ds-14 font-semibold">Record a carrier claim</h3>
-      <p className="text-ds-12 text-muted-foreground">For a shipped order refunded as lost or broken in the mail, once the carrier pays the claim.</p>
+      <p className="text-ds-12 text-muted-foreground">For a shipped order refunded as lost or broken in the mail, once the carrier pays the claim. Pick one from the list above, or paste its order id.</p>
       <Input aria-label="Order id" placeholder="Order id" value={orderId} onChange={(e) => setOrderId(e.target.value)} />
       <Input aria-label="Claim number" placeholder="Claim number" value={claimRef} maxLength={200} onChange={(e) => setClaimRef(e.target.value)} />
       <Input aria-label="Amount the claim paid" placeholder="Amount paid, like 24.50" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />

@@ -377,6 +377,18 @@ export const ADMIN_RPC_ERROR_COPY = {
     not_authorized: "You're part of this sale, so another admin has to decide it. Nothing was changed.",
     not_waiting: "This sale isn't waiting on a check anymore. Refresh the list.",
   },
+  // FTUD-61/62/63 (20261212024256): tracking and managers on admin screens, the Shipping trouble list, claimable orders.
+  declutter_admin_order_extras: { not_admin: DC.not_admin },
+  declutter_admin_shipping_trouble: { not_admin: DC.not_admin },
+  declutter_admin_claimable_orders: { not_admin: DC.not_admin },
+  declutter_admin_member_managers: { not_admin: DC.not_admin },
+  declutter_admin_end_manager_grant: {
+    not_admin: DC.not_admin,
+    account_restricted: DC.account_restricted,
+    invalid_note: "Say why you're ending it first, in under 500 characters.",
+    not_found: "That manager arrangement is gone. Refresh the page.",
+    not_authorized: "You're one of the two people in this, so another admin has to end it. Nothing was changed.",
+  },
   // DEC-570 (fix queue 12-03 Q1-05, 20261207103238): Admin > Declutter "Find an order".
   declutter_admin_orders: { not_admin: DC.not_admin },
   // DEC-204 (fix queue Q4-02, 20261207034903): "Send it to another Helpr" after a Helpr's "the seller wasn't there".

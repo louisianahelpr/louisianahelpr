@@ -18995,6 +18995,68 @@ export type Database = {
           total_cents: number
         }[]
       }
+      declutter_admin_order_extras: {
+        Args: { p_order_ids: string[] }
+        Returns: {
+          accepted_at: string | null
+          delivered_at: string | null
+          label_state: string | null
+          last_update_at: string | null
+          manager_id: string | null
+          manager_name: string | null
+          manager_share_cents: number | null
+          order_id: string
+          service: string | null
+          ship_by: string | null
+          tracking_code: string | null
+          tracking_status: string | null
+        }[]
+      }
+      declutter_admin_shipping_trouble: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          items: string
+          order_id: string
+          seller_id: string | null
+          seller_name: string | null
+          since: string
+          tracking_code: string | null
+          tracking_status: string | null
+          trouble: string
+        }[]
+      }
+      declutter_admin_claimable_orders: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          items: string
+          order_id: string
+          problem_reason: string | null
+          refunded_at: string | null
+          seller_id: string | null
+          seller_name: string | null
+          total_cents: number
+          tracking_code: string | null
+        }[]
+      }
+      declutter_admin_member_managers: {
+        Args: { p_user_id: string }
+        Returns: {
+          ended_at: string | null
+          grant_id: string
+          other_id: string
+          other_name: string
+          role: string
+          share_cents: number | null
+          share_pct: number | null
+          share_type: string
+          since: string
+          status: string
+        }[]
+      }
+      declutter_admin_end_manager_grant: {
+        Args: { p_grant_id: string; p_reason: string }
+        Returns: string
+      }
       declutter_admin_flagged_sales: {
         Args: { p_include_test?: boolean }
         Returns: {

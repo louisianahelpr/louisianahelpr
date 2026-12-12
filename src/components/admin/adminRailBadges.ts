@@ -211,7 +211,7 @@ async function fetchOpenDisputeCount(): Promise<number> {
 
 /**
  * Design audit area 10 #2 (11-18): the Declutter row's number. Open problems (the same RPC the Declutter problems
- * card reads, test accounts left out), listings held for a look (DEC-568), plus shipping claims due to a seller (the claims card's RPC, test sellers left
+ * card reads, test accounts left out), listings held for a look (DEC-568), sales waiting on a check (FTUD-60), plus shipping claims due to a seller (the claims card's RPC, test sellers left
  * out). The claims RPC is behind declutter_shipping; with that switch off its card is hidden and it counts as none.
  * Each key sits under its card's own prefix, so a decision there refreshes the badge. A failed read throws.
  */
@@ -259,9 +259,23 @@ function useDeclutterQueueCount(enabled: boolean) {
     enabled: enabled && shippingOn,
     staleTime: 60_000,
   });
+  // FTUD-60 (first-time-user Declutter audit 12-11): "Sales waiting on a check" count too, since each one freezes the
+  // seller's pay. The card's own read (real accounts only), under its ["declutter", "admin-flagged-sales"] prefix so a
+  // decision there refreshes the badge. A sale already sent to Problems is counted there, not twice. Null (the read not
+  // on the server yet) counts as none.
+  const flagged = useQuery({
+    queryKey: ["declutter", "admin-flagged-sales", "rail-count"],
+    queryFn: async () => {
+      const m = await loadModule(() => import("@/lib/declutter/adminFlaggedSales"));
+      if (!m) return untilReload();
+      return ((await m.fetchFlaggedSales(false)) ?? []).filter((s) => !s.problem_open).length;
+    },
+    enabled,
+    staleTime: 60_000,
+  });
   const data = problems.data === undefined ? undefined
-    : problems.data + (shippingOn ? (claims.data ?? 0) : 0) + (declutterOn ? (held.data ?? 0) : 0);
-  return { data, isError: problems.isError || (shippingOn && claims.isError) || (declutterOn && held.isError) };
+    : problems.data + (shippingOn ? (claims.data ?? 0) : 0) + (declutterOn ? (held.data ?? 0) : 0) + (flagged.data ?? 0);
+  return { data, isError: problems.isError || (shippingOn && claims.isError) || (declutterOn && held.isError) || flagged.isError };
 }
 
 /**

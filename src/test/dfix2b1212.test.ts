@@ -21,6 +21,12 @@
  * src/test/pglite/declutterItemViewsOnePerson.pglite.mjs (3x replay; NEW_MIGRATION=skip RED).
  *
  * @mutate supabase/migrations/20261212191645_declutter_item_views_one_person_per_device.sql | AND (i.id = p_item_id OR i.seller_id = v_uid); | AND false;
+ *
+ * DEC-031 (part): a saved search's name was fixed to the default; its sheet now has a Name field and Save name, which
+ * updates saved_searches.name (prod 12-12: authenticated holds UPDATE on name; policy = own rows). Changing the
+ * filters in place is still open.
+ *
+ * @mutate src/pages/profile/SavedSearchesTab.tsx | mutationFn: () => updateSavedSearch(userId, search!.id, { name: newName }), | mutationFn: async () => {},
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -94,5 +100,19 @@ describe("DEC-033: one person, one view, and never the seller's own signed-out l
     const src = read("src/lib/declutter/itemViews.ts");
     expect(src).toContain("const device = viewerDeviceId();");
     expect(src).not.toContain("signedIn ? null : viewerDeviceId()");
+  });
+});
+
+describe("DEC-031: a saved search can be renamed from its sheet", () => {
+  const src = read("src/pages/profile/SavedSearchesTab.tsx");
+  const sheet = src.slice(src.indexOf("function SearchSheet("));
+  it("the sheet has a Name field that saves the trimmed name", () => {
+    expect(sheet.length).toBeGreaterThan(500);
+    expect(sheet).toContain("mutationFn: () => updateSavedSearch(userId, search!.id, { name: newName }),");
+    expect(sheet).toContain('const newName = (draft ?? "").trim().slice(0, SAVED_SEARCH_NAME_MAX);');
+    expect(sheet).toContain('data-saved-search-rename=""');
+    expect(sheet).toContain("<Input value={draft ?? search.name} maxLength={SAVED_SEARCH_NAME_MAX}");
+    expect(sheet).toContain("disabled={busy || !newName || newName === search.name}");
+    expect(read("src/lib/savedSearches.ts")).toMatch(/patch: \{ notify_enabled\?: boolean; notify_email\?: boolean; name\?: string \}/);
   });
 });

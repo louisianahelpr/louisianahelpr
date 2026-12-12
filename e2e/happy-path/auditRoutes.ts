@@ -315,6 +315,7 @@ export const AUTHED_SCREENS: ScreenSpec[] = [
   { name: "declutter-sell-moving", url: "/declutter/sell?mode=moving" },
   { name: "declutter-move-redirect", url: "/declutter/move", redirectsTo: "/declutter/sell?mode=moving" },
   { name: "declutter-settings", url: "/declutter/settings" },
+  { name: "declutter-how-it-works", url: "/declutter/how-it-works" }, // VD2 item 5 (owner 12-12)
   { name: "declutter-item-missing", url: "/declutter/item/10000000-0000-4000-8000-00000000dead" },
   // Quotes on jobs (hidden switch 'quotes', created OFF). The /quotes hub is
   // retired (owner 2026-10-19): the route is QuotesHubRedirect, which sends a

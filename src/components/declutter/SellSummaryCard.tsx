@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
+import { ConditionMeanings } from "./ConditionMeanings";
 import { ChipGroup } from "./DeclutterSellSteps";
 import PriceHint from "./DeclutterPriceHint";
 import { AiPriceLine } from "./SellAiDraft";
@@ -168,6 +169,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         </Row>
         <Row {...row("condition")} title={t("sell.condition")} value={CONDITION_LABEL[form.conditionStars] ? t(`decl.cond.${form.conditionStars}` as MsgKey) : ""} empty={!conditionKnown}>
           <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={conditionKnown ? String(form.conditionStars) : ""} onChange={(v) => { set("conditionStars", Number(v)); setConditionKnown(true); }} />
+          <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
         </Row>
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
         <SellTradesRow s={s} />

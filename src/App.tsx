@@ -123,6 +123,8 @@ const DeclutterGuestOrMember = lazy(() => import("./components/declutter/Declutt
 const DeclutterSellPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSellPage"));
 const DeclutterMovePage = lazyWithPreload(() => import("./pages/declutter/DeclutterMovePage"));
 const DeclutterSettingsPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSettingsPage"));
+// VD2 item 5 (owner 12-12): the short "How Declutter works" page Browse's "How it works" link opens; guests too.
+const DeclutterHowItWorks = lazyWithPreload(() => import("./pages/declutter/DeclutterHowItWorks"));
 // Quotes on jobs (owner Q1-Q8): each page renders the 404 unless the hidden 'quotes' switch is on for the member (QuotesGate).
 const QuoteRequestPage = lazyWithPreload(() => import("./pages/quotes/QuoteRequestPage"));
 // Board 181: the Helpr's "X tipped you" moment (the tip notification opens it).
@@ -264,6 +266,7 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/helpdesk" element={<Navigate to="/help" replace />} />
       <Route path="/settings" element={<Navigate to="/profile?tab=settings" replace />} />
       <Route path="/profile/security" element={<Navigate to="/profile?tab=security" replace />} />
+      <Route path="/declutter/how-it-works" element={<RouteErrorBoundary>{routeEl(<PageTransition><DeclutterHowItWorks /></PageTransition>)}</RouteErrorBoundary>} />
       <Route path="/declutter/settings" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><DeclutterSettingsPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/declutter/item/:id" element={<RouteErrorBoundary>{routeEl(<DeclutterGuestOrMember><DeclutterItemPage /></DeclutterGuestOrMember>)}</RouteErrorBoundary>} />
       <Route path="/quotes" element={routeEl(<QuotesHubRedirect />)} />

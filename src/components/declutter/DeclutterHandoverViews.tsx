@@ -81,6 +81,7 @@ import { DeliveryDoneStatus, onDay, PickupStatus, PorchOutPhoto, SellerDeliveryM
 import { gotItOpen, gotItOpensAt, refundIsOpen } from "./OrderSteps";
 import { PorchOutTime } from "./DeclutterPorchOutTime";
 import { ProblemForm } from "./DeclutterProblemForm";
+import { PaidOrderNoCancel, TradeAfterNote } from "./DeclutterOrderNoCancel";
 import { BookingPanel } from "./DeclutterBookingPanel";
 import { DeclutterProblemDecided, DeclutterProblemSides, DeclutterRefundPanel, OrderDeliveryPanel, ReturnLabelPanel, SellerDeliveryOrderPanel, ShipOrderPanel } from "./handoverLazyPanels";
 import type { CardAsk } from "./SellerDeliveryOrder";
@@ -301,10 +302,12 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}</p>}
           {refundRequests && items > 0 && (
             <Suspense fallback={null}>
-              <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} />
+              <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} shipped={order.handover === "ship"} />
             </Suspense>
           )}
-          {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
+          {/* FTUD-45: a trade has no money to give back and no server-side 24-hour report, so it says what to do instead. */}
+          {order.side === "buyer" && trade && !problem && <TradeAfterNote orderId={order.orderId} who={who} title={title} />}
+          {order.side === "buyer" && !trade && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
           <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} />
         </>
       ) : cancelled ? (
@@ -372,7 +375,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
             const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
-              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
+              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} trade={trade} /> : null;
             const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>
@@ -388,6 +391,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           by stage; it is now the body's LAST control on every card (openpr-8); the open pickup sale keeps it in SellerAfterActions. */}
       {!sellerNextFirst && !(cancelled && order.side === "seller") && !(view && !cancelled) && <div data-order-talk-row=""><OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} /></div>}
       </div>}
+      {/* FTUD-8: paid orders are moved, never cancelled; said from payment on, with a way to tell us. */}
+      {order.status === "paid" && !isFreeClaim(order) && !trade && !problem && <PaidOrderNoCancel title={title} />}
       {/* CMP-3: outside Details, so it is one tap from the card; BUY-22: only on an order with a problem open. */}
       <OrderGetHelpNow order={{ orderId: order.orderId, title, status: order.status }} problemOpen={!!problem} />
     </article>

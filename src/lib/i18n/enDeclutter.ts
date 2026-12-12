@@ -142,7 +142,7 @@ export const enDeclutter = {
   "decl.pay.after24": "Paid 24 hours after the handover",
   "decl.pay.paidOn": "Paid out {day}",
   "decl.pay.paid": "Paid out",
-  "decl.pay.pending": "Payout once the sale is final",
+  "decl.pay.pending": "Sent 24 hours after the handover",
   "decl.pay.failed": "Payout didn't go through yet",
   "decl.pay.nothing": "Nothing to pay out",
   // The buyer's no-delivery total words (pickupWords.ts).
@@ -359,7 +359,7 @@ export const enDeclutter = {
   "decl.mine.free": "Free near you",
   "decl.sl.how1": "List it free: photos, a price, and how buyers can get it.",
   "decl.sl.how2": "A buyer pays in the app. You keep your whole price, and the buyer pays a small fee on top.",
-  "decl.sl.how3": "Hand it over. Your money is sent 24 hours later. You set up payouts at your first sale.",
+  "decl.sl.how3": "Hand it over. We send it 24 hours after the handover. Your bank usually shows it in about 2 business days. Your very first payout can take up to 2 weeks. You add your bank at your first sale.",
   "decl.sl.howTitle": "How selling works",
   "decl.guestDeliver.signUp": "Sign up to deliver",
   "decl.guestDeliver.logIn": "Log in",

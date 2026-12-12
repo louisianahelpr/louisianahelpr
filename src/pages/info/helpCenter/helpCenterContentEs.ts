@@ -257,7 +257,15 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Y si algo está mal con mi artículo?",
-        a: "Tiene 24 horas después de recogerlo para pedirle un reembolso al vendedor: puede devolverle todo, ofrecerle una parte o decir que no, y entonces usted puede reportar un problema para que nosotros decidamos. Cualquiera de los dos puede reportar un problema hasta que la venta sea definitiva, y el dinero sigue retenido mientras revisamos las dos partes. Si el artículo no es como se describió, o si el vendedor no se presenta, se le devuelve todo a costa del vendedor. Una vez que la venta es definitiva, el artículo es suyo tal como está.",
+        a: "Tiene 24 horas después de recogerlo para pedirle un reembolso al vendedor. Puede devolverle todo, ofrecerle una parte y usted se queda con el artículo, o decir que no, y entonces usted nos puede pedir que decidamos. Para un reembolso completo, primero devuelve el artículo: lo lleva a la dirección de recogida del vendedor y toma una foto allí, o el vendedor pasa a buscarlo. Cuando el vendedor lo tiene, se le devuelve todo lo que pagó (una entrega que le pagó el viaje a un Helpr queda pagada). El pequeño costo de la tarjeta sale del pago al vendedor, no de su reembolso. Si se lo enviaron por correo, reporte un problema y le mandamos una etiqueta de devolución gratis. Cualquiera de los dos puede reportar un problema hasta que la venta sea definitiva, y el dinero sigue retenido mientras revisamos las dos partes. Una vez que la venta es definitiva, el artículo es suyo tal como está.",
+      },
+      {
+        q: "¿Puedo cancelar después de pagar?",
+        a: "No. Una vez que paga, ni usted ni el vendedor pueden cancelar. Puede cambiar la hora de recogida una vez. Si le surge algo y no puede seguir con la compra, abra el pedido y toque \"¿No puede seguir?\" para avisarnos, y lo resolvemos con los dos.",
+      },
+      {
+        q: "¿Cuándo me pagan por una venta?",
+        a: "Se lo enviamos 24 horas después de la entrega. Su banco normalmente lo muestra en unos 2 días hábiles. Su primer pago puede tardar hasta 2 semanas. Los pagos van a su banco. En una recogida en la puerta o en un lugar seguro, toque Marcar como recogido (o Marcar como entregado) cuando ya lo tengan, para que empiecen las 24 horas.",
       },
       {
         q: "¿Puedo hacer entregas de Declutter?",
@@ -415,7 +423,7 @@ const HELP_SHIPPING_ITEMS_ES: FaqItemEs[] = [
   },
   {
     q: "¿Y si mi paquete no llega, o llega roto?",
-    a: "Después de que se entrega, tiene 2 días para revisarlo. Si llegó roto o no es como se describió, reporte un problema en su pedido dentro de esos 2 días: lo revisamos, y se le devuelve todo, envío incluido. Si el vendedor no lo envía a tiempo, la venta se cancela y se le devuelve todo. Si nunca se entrega 10 días después de que la compañía de envíos lo recibió, también se le devuelve todo. Si la compañía de envíos lo devuelve o no lo puede entregar, revisamos el pedido y el dinero sigue retenido hasta que decidamos. Si se pierde o se rompe en el correo, el costo es del vendedor, nunca suyo.",
+    a: "Después de que se entrega, tiene 2 días para revisarlo. Si llegó roto o no es como se describió, reporte un problema en su pedido dentro de esos 2 días: lo revisamos, le mandamos una etiqueta de devolución gratis para devolverlo por correo, y se le devuelve todo, envío incluido. Si el vendedor no lo envía a tiempo, la venta se cancela y se le devuelve todo. Si nunca se entrega 10 días después de que la compañía de envíos lo recibió, también se le devuelve todo. Si la compañía de envíos lo devuelve o no lo puede entregar, revisamos el pedido y el dinero sigue retenido hasta que decidamos. Si se pierde o se rompe en el correo, el costo es del vendedor, nunca suyo.",
   },
   {
     q: "¿Cómo envío algo que vendí?",

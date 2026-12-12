@@ -39,7 +39,8 @@ const NO_SHOW_REASONS: readonly ProblemReason[] = ["no_show", "not_received"];
 /** `trigger={false}`: the caller has its own "Report a problem" button (seller delivery), so this one shows only the open form (#51). */
 /** `triggerLabel`: owner 11-11 (F382), after a seller says no to a refund the same report reads "Ask Louisiana Helpr to look". */
 /** `noShow`: DEC-249 / FTU-0809, the card shows "They didn't show" ("show") or the porch buyer's "It wasn't put out" ("porch") right now, so the no-show reason is left out here and the form points to that button. */
-export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange, trigger = true, triggerLabel, quiet = false, noShow }: { orderId: string; side: "buyer" | "seller"; stage: ProblemStage; open?: boolean; onOpenChange?: (open: boolean) => void; trigger?: boolean; triggerLabel?: string; /** Polish audit 11-27 #12: the trigger is a 14px text button in the seller card's secondary row. */ quiet?: boolean; noShow?: "show" | "porch" }) {
+/** `trade` (FTUD-45): a trade moves no money, so "Refund me" is never offered on one. */
+export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange, trigger = true, triggerLabel, quiet = false, noShow, trade = false }: { orderId: string; side: "buyer" | "seller"; stage: ProblemStage; open?: boolean; onOpenChange?: (open: boolean) => void; trigger?: boolean; triggerLabel?: string; /** Polish audit 11-27 #12: the trigger is a 14px text button in the seller card's secondary row. */ quiet?: boolean; noShow?: "show" | "porch"; trade?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const [openState, setOpenState] = useState(false);
@@ -56,7 +57,7 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
   const [note, setNote] = useState("");
   const [photos, setPhotos] = useState<File[]>([]); // D2-7: up to 3, uploaded on Send (once the server takes them)
   const [wantsPicked, setWants] = useState<ProblemWants | null>(null);
-  const asksWants = side === "buyer" && !!reason && WANTS_REASONS.includes(reason);
+  const asksWants = side === "buyer" && !trade && !!reason && WANTS_REASONS.includes(reason);
   const wants = asksWants ? wantsPicked : null;
   const send = useMutation({
     mutationFn: async () => {

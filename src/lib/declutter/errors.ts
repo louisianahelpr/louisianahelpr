@@ -162,7 +162,10 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_drop_pct: "Pick a price drop of 5, 10, 15 or 20 percent, or turn price drops off.",
   order_not_payable: "This checkout is no longer open. Start checkout again.",
   no_sale_to_cancel: "There's no sale to cancel on this item.",
-  sale_already_paid: "The buyer already paid. Contact support to cancel.",
+  // FTUD-8 (12-11): paid orders are never cancelled (owner Q2477), so the words no longer send anyone to cancel.
+  sale_already_paid: "The buyer already paid, so this sale can't be cancelled. You can move the time once. Can't go through with it? Tell us from the order.",
+  // FTUD-9 (12-11): declutter_ask_refund on a shipped order: report a problem for a free return label.
+  ship_refund_by_report: "It came by mail, so it goes back by mail. Report a problem on your order and we send you a free return label.",
   // Slice 4 (20261015042253): pickup, handover, porch, no-shows, problems, reviews, money queues.
   order_not_paid: "This sale isn't paid, so this can't be done.",
   problem_open: "A problem was reported on this sale. Our team will decide it before anyone is paid.",

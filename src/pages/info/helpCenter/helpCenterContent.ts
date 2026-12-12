@@ -312,7 +312,20 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "What if something's wrong with my item?",
-        a: "You have 24 hours after pickup to ask the seller for a refund: they can refund all of it, offer part, or decline, and then you can report a problem for us to decide. Either of you can report a problem until the sale is final, and the money stays held while we look at both sides. An item that isn't as described, or a seller who doesn't show, means everything back at the seller's cost. Once the sale is final the item is yours as is.",
+        // FTUD-7 / FTUD-9 (12-11): one rule with the order card's refund panel (enDeclRefund.ts drf.*) and the item page's
+        // protection box (ip.protected): a full refund is everything you paid, the return trip is said, and a shipped
+        // order goes back by mail with a free label (declutter_ask_refund refuses a shipped order: report a problem).
+        a: "You have 24 hours after pickup to ask the seller for a refund. They can refund all of it, offer part and you keep the item, or say no, and then you can ask us to decide. For a full refund you give the item back first: you take it to the seller's pickup address and take a photo there, or the seller comes to get it. Once they have it, you get back everything you paid (a delivery that paid a Helpr for the trip stays paid). The small card cost comes out of the seller's payout, not your refund. If it was shipped to you, report a problem instead and we send you a free return label. Either of you can report a problem until the sale is final, and the money stays held while we look at both sides. Once the sale is final the item is yours as is.",
+      },
+      {
+        // FTUD-8 (12-11): the owner's rule (Q2477, 10-29): once paid, an order can be moved once, never cancelled.
+        q: "Can I cancel after I pay?",
+        a: "No. Once you pay, neither you nor the seller can cancel. You can move the pickup time once. If something comes up and you can't go through with it, open the order and tap \"Can't go through with it?\" to tell us, and we'll sort it out with both of you.",
+      },
+      {
+        // FTUD-10 (12-11): the one payout-timing sentence (enDeclPayout.ts dpo.when), bank only.
+        q: "When do I get paid for a sale?",
+        a: "We send it 24 hours after the handover. Your bank usually shows it in about 2 business days. Your very first payout can take up to 2 weeks. Payouts go to your bank. At a door pickup or a meetup, tap Mark picked up (or Mark handed over) once they have it, so the 24 hours start.",
       },
       {
         q: "Can I deliver Declutter items?",

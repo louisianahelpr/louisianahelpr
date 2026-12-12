@@ -191,7 +191,7 @@ export const enMoneyPages = {
   "mny.ps.default": "Default",
   "mny.ps.removeAria": "Remove payout method ending in {last4}",
   "mny.ps.manage": "Manage payouts on Stripe",
-  "mny.ps.autoRun": "Job pay goes to your Stripe balance 3 days after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank within 2 business days. Nothing to press.",
+  "mny.ps.autoRun": "Job pay goes to your Stripe balance 3 days after the job is approved. A Declutter sale goes there 24 hours after the handover, and a delivery once it's done. Stripe then sends it to your default bank within 2 business days. Your very first payout can take up to 2 weeks. Nothing to press.",
   "mny.ps.resetTitle": "Reset your payout account?",
   "mny.ps.resetBody": "This deletes your current payout account and starts a new one. You'll need to finish setting up again before payouts can run. Only do this if setup is stuck.",
   "mny.ps.resetGo": "Reset and start over",

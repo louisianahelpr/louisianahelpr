@@ -558,13 +558,17 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
     // card fee (fee * total / (total + setup fee)). Reasons, policies and the CHECKs are unchanged.
     // Q2556 (20261102080936): restated verbatim from 20261102061022; only an out seller's refused payment
     // (seller_out on a payment the order never took) skips record_refund's own notice. Amounts, policies, reasons unchanged.
-    functionMigration: "20261105042758_declutter_gift_refund_rows.sql",
-    proofs: ["src/test/pglite/declutterSellerDeliveryBookBy.pglite.mjs", "src/test/pglite/a3StackReconcile.pglite.mjs", "src/test/pglite/declutterCardFeeSetupShare.pglite.mjs", "src/test/pglite/declutterSellerOutAfterPayment.pglite.mjs", "src/test/pglite/helprDeliveryCantFinish.pglite.mjs", "src/test/pglite/declutterSlice3b.pglite.mjs", "src/test/pglite/declutterSlice4.pglite.mjs", "src/test/pglite/declutterDelivery.pglite.mjs",
+    // FTUD-7 (audit 12-11, 20261211233922; lh-money-escrow review owed): declutter_record_refund restated verbatim from
+    // 20261105042758 and the declutter_refunds_policy CHECK from 20261103203204, each with ONE change: 'refund_request_full'
+    // (a full refund the seller agreed to on "Not as described" / "Damaged") moves from keep_card_fee to
+    // full_seller_pays_fee, the team's rule for those reasons. Proof: src/test/pglite/ftudH2RefundShipReminders.pglite.mjs.
+    functionMigration: "20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql",
+    proofs: ["src/test/pglite/ftudH2RefundShipReminders.pglite.mjs", "src/test/pglite/declutterSellerDeliveryBookBy.pglite.mjs", "src/test/pglite/a3StackReconcile.pglite.mjs", "src/test/pglite/declutterCardFeeSetupShare.pglite.mjs", "src/test/pglite/declutterSellerOutAfterPayment.pglite.mjs", "src/test/pglite/helprDeliveryCantFinish.pglite.mjs", "src/test/pglite/declutterSlice3b.pglite.mjs", "src/test/pglite/declutterSlice4.pglite.mjs", "src/test/pglite/declutterDelivery.pglite.mjs",
       "src/test/pglite/declutterSellerOutPaysFee.pglite.mjs", "src/test/pglite/declutterRefundRequests.pglite.mjs", "src/test/pglite/shippingLostSweep.pglite.mjs",
       "src/test/pglite/declutterGiftRefundRows.pglite.mjs", "src/test/pglite/declutterGiftRecordRefund.pglite.mjs"],
     reasonCheck: "declutter_refunds_reason_check",
     policySources: [
-      { where: "declutter_refunds_policy", kind: "constraint", name: "declutter_refunds_policy", pattern: /^fee_policy\s*=\s*(CASE\b.*\bEND)$/i, subject: "reason" },
+      { where: "declutter_refunds_policy", kind: "constraint", name: "declutter_refunds_policy", pattern: /^fee_policy\s*=\s*(CASE\b.*\bEND)$/i, subject: "reason", migration: "20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql" },
       { where: "declutter_record_refund v_policy", kind: "function", name: "declutter_record_refund", pattern: /v_policy\s*:=\s*(CASE\b.*?\bEND)\s*;/i, subject: "p_reason" },
     ],
     reasons: {
@@ -587,9 +591,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Row 43 (owner 2026-10-14): damaged in a Helpr delivery = the buyer gets everything back and
       // Louisiana Helpr absorbs it (the seller is still paid, the Helpr is not).
       delivery_damage: "full_platform_absorbs",
-      // Board 141, Declutter side (owner 2026-10-22 #3): the seller refunds in full after the handover =
-      // everything back EXCEPT the card fee (the buyer's fee included).
-      refund_request_full: "keep_card_fee",
+      // Board 141, Declutter side: the seller refunds in full after the handover. FTUD-7 (audit 12-11,
+      // 20261211233922): a request is only ever "Not as described" or "Damaged" here, so it follows the team's rule for
+      // those reasons: everything back, and the card fee is the seller's debt (it kept the card fee before).
+      refund_request_full: "full_seller_pays_fee",
       // Owner 2026-10-21: a part refund is EXACTLY the amount the seller offered, below the item price, out of the
       // seller's payout. No card fee is refunded or kept on it (CHECK: card_fee_cents = 0, refund < paid); the
       // platform keeps the buyer's fee, which covers the card fee on the payment (B48).
@@ -879,7 +884,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // of a payment the order never took (mark_order_paid tells that seller). Amounts, policies and the debt row unchanged.
       // Q2259 lost sweep (20261103203204, lead PASS 11-03): verbatim (prod md5 ffe25aeb); only ship_lost joins full_seller_pays_fee.
       // Q2106 S3b (20261105042758): the gift share; the card fee on the card part only (see migration above).
-      declutter_record_refund: "20261105042758_declutter_gift_refund_rows.sql 7a1149d2482fbbb0",
+      // FTUD-7 (12-11): refund_request_full -> full_seller_pays_fee; nothing else changed (was 20261105042758 7a1149d2482fbbb0).
+      declutter_record_refund: "20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql cb8c6e8fed09e0e6",
       // Q2838 (20261130030445, lh-money-escrow reviewed): read-only of refunds. referral_member_has_completed_job only stops a
       // fully refunded handed-over order from qualifying a referral; the AFTER INSERT trigger on declutter_refunds takes the
       // referral credit back (referral_unsettle_for). Neither records a refund nor reads or changes its amount, fee or policy.
@@ -965,7 +971,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // order's own payment held for review (not delivery_damage) holds the payout. Reads declutter_refunds' status only.
       declutter_payouts_due: "20261111211749_declutter_payout_waits_for_held_refund.sql 4b5b891fd69f5c69",
       // Board 141: reads what a full refund would return (keep_card_fee's own formula, for the screen); writes nothing.
-      declutter_full_refund_cents: "20261209171446_q4_46_declutter_refund_reads_and_notices.sql b7264ad70cbcd95e", // DEC-234 (fix queue 12-03 Q4-46): the shown amount now equals declutter_record_refund's keep_card_fee result; records none
+      declutter_full_refund_cents: "20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql 9b0a8c230c3374a1", // FTUD-7 (12-11): the whole paid amount (full_seller_pays_fee) unless a whole refund already kept the card fee, where the old amount stays (was 20261209171446 b7264ad70cbcd95e). // DEC-234 (fix queue 12-03 Q4-46): the shown amount now equals declutter_record_refund's keep_card_fee result; records none
       // Board 141: a party's view of the refund request; reads the settled refund row's amount and status only.
       // D2-5 (20261029224147): + admin_decided (the request ended with an admin decision); still reads the settled refund row's amount and status only.
       // D2-3 (20261029225634): + the request's photo_paths; still reads the settled refund row's amount and status only.
@@ -1085,6 +1091,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // row per order. No amount, fee or policy CHECK changes.
       // Q2838 (20261130030445): an AFTER INSERT trigger that takes back a referral credit; the refund row is already written.
       "declutter_refunds 20261130030445_referral_bonus_reversed_on_refund.sql": ["aa98f4aaa9478965"],
+      // FTUD-7 (12-11): the reason -> policy CHECK swapped (DROP + ADD in one DO block); only 'refund_request_full' moves
+      // from keep_card_fee to full_seller_pays_fee, to match declutter_record_refund's CASE (read again above).
+      "declutter_refunds 20261211233922_ftud_h2_full_refund_ship_returns_trade_reports_mark_reminders.sql": ["afb94a44f9fb4011", "42fc0fc524a1476e"],
       "declutter_refunds 20261105042758_declutter_gift_refund_rows.sql": ["01a4c9b634c92a93","81bb8bb4a3ee795a","ae954ccab6a92c38","d7f39ce10abc7070","86cf365eaf9d155b","2983c1cd97534153"],
       "declutter_refunds 20261103203204_shipping_lost_sweep.sql": ["1192c0e245b11665", "586eca928b6d3894", "afb94a44f9fb4011", "95c01ec626194161"],
       "declutter_refunds 20261102031000_declutter_seller_delivery_book_by.sql": ["1192c0e245b11665", "ee6fde0ace2bcc93", "afb94a44f9fb4011", "a6c1e85c039a7127"],

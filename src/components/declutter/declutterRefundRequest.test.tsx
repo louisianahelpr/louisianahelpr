@@ -174,7 +174,7 @@ describe("DeclutterRefundPanel: taking a refund request back asks first (DB-11)"
     fireEvent.click(await screen.findByRole("button", { name: "Take back my request" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Take back your refund request?");
-    expect(sheet).toHaveTextContent("Nikki is told, and is paid once the sale is final. You can't ask for a refund on this sale again.");
+    expect(sheet).toHaveTextContent("Nikki is told, and is paid 24 hours after the handover. You can't ask for a refund on this sale again.");
     expect(state.withdrawn).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "Keep my request" }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -239,7 +239,7 @@ describe("DeclutterRefundPanel", () => {
     expect(screen.getByText(/A full refund is \$41\.20/)).toBeTruthy();
     // #5: why it is less than what was paid, in words, never a fee figure.
     const why = document.querySelector("[data-full-refund-why]")!;
-    expect(why.textContent).toBe("That's all you paid, less the small part the card network kept for the payment, which it doesn't give back.");
+    expect(why.textContent).toBe("That's everything you paid. The small card cost comes out of the seller's payout, not your refund.");
     expect(why.textContent).not.toMatch(/\$|\d|fee/i);
     fireEvent.click(screen.getByRole("radio", { name: "Damaged" }));
     fireEvent.change(screen.getByLabelText("Tell Nikki what's wrong (needed)"), { target: { value: "  The leg is cracked.  " } });
@@ -322,13 +322,13 @@ describe("DeclutterRefundPanel", () => {
     // Area 06 L10 (11-18): one short line that says what the amount is.
     // @mutate src/lib/i18n/enDeclRefund.ts | back once you have it (what they paid for the item, | back once you have it. (what they paid for the item,
     const sub = await screen.findByText(/returns it and gets \$41\.20 back once you have it/);
-    expect(sub.textContent).toContain("returns it and gets $41.20 back once you have it (what they paid, less the card network's small part). You get no payout.");
+    expect(sub.textContent).toContain("returns it and gets $41.20 back once you have it (everything they paid). You get no payout, and the small card cost comes out of your next sale's payout.");
   });
 
   it("F395: with a Helpr delivery kept, the seller's Refund in full names the item price instead", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, delivery_kept_cents: 1500, request: REQ });
     const sub = await screen.findByText(/returns it and gets \$41\.20 back once you have it/);
-    expect(sub.textContent).toContain("(what they paid for the item, less the card network's small part)");
+    expect(sub.textContent).toContain("(everything they paid but the delivery)");
   });
 
   it("seller: Refund in full sends no amount (the server decides it), even after typing an offer", async () => {
@@ -449,20 +449,20 @@ describe("DeclutterRefundPanel", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Damaged" }));
     expect(screen.getByText(/the delivery stays paid: the Helpr made the trip/)).toBeTruthy();
     const why = document.querySelector("[data-full-refund-why]")!;
-    expect(why.textContent).toBe("That's what you paid for the item, less the small part the card network kept for the payment, which it doesn't give back.");
+    expect(why.textContent).toBe("That's everything else you paid. The small card cost comes out of the seller's payout, not your refund.");
     expect(why.textContent).not.toMatch(/\$|\d|fee/i);
   });
 
   it("AUD31-37: the item going back on a Helpr-delivery order says the same", async () => {
     show({ ...BASE, delivery_kept_cents: 1500, can_ask: false, request: { ...REQ, status: "returning", return_by: "2026-10-26T18:00:00Z" } });
     await screen.findByText(/Your refund is sent as soon as Nikki confirms they have it\./);
-    expect(document.querySelector("[data-full-refund-why]")?.textContent).toMatch(/^That's what you paid for the item, less the small part/);
+    expect(document.querySelector("[data-full-refund-why]")?.textContent).toMatch(/^That's everything else you paid\. The small card cost comes out of the seller's payout/);
   });
 
   it("buyer: while the item goes back, the refund is promised on the seller's confirmation, with no button to press", async () => {
     show({ ...BASE, can_ask: false, request: { ...REQ, status: "returning", return_by: "2026-10-26T18:00:00Z" } });
     expect(await screen.findByText(/Give the item back; message Nikki from your order\. Your refund is sent as soon as Nikki confirms they have it\./)).toBeTruthy();
-    expect(document.querySelector("[data-full-refund-why]")?.textContent).toMatch(/^That's all you paid, less the small part the card network kept/);
+    expect(document.querySelector("[data-full-refund-why]")?.textContent).toMatch(/^That's everything you paid\. The small card cost comes out of the seller's payout/);
     expect(screen.queryByRole("button", { name: "I got it back" })).toBeNull();
   });
 

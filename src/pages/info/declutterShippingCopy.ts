@@ -32,7 +32,7 @@ export const HELP_SHIPPING_ITEMS: { q: string; a: string }[] = [
     // admin; return-to-sender / failure scans open a problem (20261103204805); decision 6: a lost or broken parcel is
     // the seller's, the spent label is a seller debt (e17e47e0b5, 20261102045553, 20261103203204).
     q: "What if my package doesn't come, or arrives broken?",
-    a: "After it's delivered you have 2 days to check it. If it arrived broken or isn't as described, report a problem on your order within those 2 days: we check, and you get everything back, shipping included. If the seller doesn't ship it in time, the sale is cancelled and you get everything back. If it's never delivered 10 days after the carrier took it, you get everything back too. If the carrier sends it back or can't deliver it, we look at the order and the money stays held until we decide. Lost or broken in the mail is the seller's cost, never yours.",
+    a: "After it's delivered you have 2 days to check it. If it arrived broken or isn't as described, report a problem on your order within those 2 days: we check, send you a free return label to mail it back, and you get everything back, shipping included. If the seller doesn't ship it in time, the sale is cancelled and you get everything back. If it's never delivered 10 days after the carrier took it, you get everything back too. If the carrier sends it back or can't deliver it, we look at the order and the money stays held until we decide. Lost or broken in the mail is the seller's cost, never yours.",
   },
   {
     // ShipItRow + 20261103201144 (restricted-items tick, electronics/appliances pickup only, small only); label

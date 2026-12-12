@@ -81,8 +81,10 @@ const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
-export function DeclutterRefundPanel({ orderId, who, problemOpen = false }: {
+export function DeclutterRefundPanel({ orderId, who, problemOpen = false, shipped = false }: {
   orderId: string;
+  /** FTUD-9: a shipped order goes back by mail, so the buyer reports a problem (free return label) instead of asking. */
+  shipped?: boolean;
   /** The other person by first name, or "the buyer" / "the seller". */
   who: string;
   /** DEC-235: a problem is already open on the order, so the report-other form is not offered again. */
@@ -98,7 +100,7 @@ export function DeclutterRefundPanel({ orderId, who, problemOpen = false }: {
   if (!v.handed_over) return null;
   return (
     <div className="space-y-2" data-refund-request="">
-      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemOpen={problemOpen} /> : <DeclutterRefundSeller v={v} who={who} />}
+      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemOpen={problemOpen} shipped={shipped} /> : <DeclutterRefundSeller v={v} who={who} />}
     </div>
   );
 }
@@ -139,7 +141,7 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   return <p className="text-sm" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
-function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; who: string; problemOpen: boolean }) {
+function DeclutterRefundBuyer({ v, who, problemOpen, shipped = false }: { v: RefundRequestView; who: string; problemOpen: boolean; shipped?: boolean }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
   // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
@@ -190,6 +192,17 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
   // after the seller says no. Not while a problem is already open (the card passes problemOpen).
   const reportOther = v.can_report && !problemOpen ? <ReportOther orderId={v.order_id} /> : null;
   if (!r) {
+    // FTUD-9: a refund request's return ways are the seller's door or the seller coming for it, so a shipped order is
+    // reported instead: our team decides and sends a free return label (declutter_ask_refund refuses it:
+    // ship_refund_by_report).
+    if (shipped) {
+      return v.can_report && !problemOpen ? (
+        <div className="space-y-1" data-refund-ship-report="">
+          <p className="text-sm">{t("drf.shipReport")}</p>
+          <ProblemForm orderId={v.order_id} side="buyer" stage="handover" />
+        </div>
+      ) : null;
+    }
     if (!v.can_ask) return reportOther;
     if (!open) {
       return (

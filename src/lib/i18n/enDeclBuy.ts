@@ -149,6 +149,8 @@ export const enDeclBuy = {
   "dbuy.co.paidOnShip": "It's paid to the seller about 48 hours after the carrier delivers it, unless you report a problem.",
   "dbuy.co.paidSd": "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered.",
   "dbuy.co.paidPickup": "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it.",
+  "dbuy.co.noCancel": "Once you pay, you can't cancel. You can move the time once.",
+  "dbuy.co.noCancelShip": "Once you pay, you can't cancel.",
   "dbuy.co.waitTrade": "First choose how you'll get your trade ({title}) below, then pay here.",
   "dbuy.co.waitPlace": "Choose a pickup place above to pay.",
   "dbuy.co.waitDelivery": "Get the delivery price above to pay.",

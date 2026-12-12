@@ -368,6 +368,8 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             ? t("dbuy.co.paidSd")
             : t("dbuy.co.paidPickup")}
       </p>
+      {/* FTUD-8 (12-11): the owner's rule (Q2477), said before Pay: a paid order is moved once, never cancelled. */}
+      <p className="text-ds-13 font-semibold text-foreground" data-checkout-no-cancel="">{t(shipping ? "dbuy.co.noCancelShip" : "dbuy.co.noCancel")}</p>
       {/* Owner 11-07 (Vinted review): ONE Pay button; on a phone it stays in reach at the bottom of the screen while the
           buyer scrolls the choices, above the floating dock (AppShell's own bottom clearance; measured 11-07: a bottom-3
           bar sat under the dock at 375). lg: it sits in the summary column on the right. F361/F352 (audit 11-10): while

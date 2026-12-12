@@ -7,8 +7,8 @@
 import { addEnglish } from "./enRegistry";
 
 export const enItemPage = {
-  "ip.protected": "You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.",
-  "ip.protectedPorch": "No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.",
+  "ip.protected": "You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described, give it back and you get everything you paid. If the seller doesn't show, you get your money back.",
+  "ip.protectedPorch": "No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described, give it back and you get everything you paid. If the seller doesn't show, you get your money back.",
   // Declutter top 5 #3 (owner 11-19, 20261120012729): "in demand" lines, real counts past a threshold only.
   "ip.demand.offers": "{n} offers this week",
   "ip.demand.saves": "{n} people saved this",

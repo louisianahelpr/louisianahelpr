@@ -177,7 +177,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.default": "Predeterminado",
   "mny.ps.removeAria": "Quitar el método de pago que termina en {last4}",
   "mny.ps.manage": "Administrar los pagos en Stripe",
-  "mny.ps.autoRun": "El pago de un trabajo va a su saldo de Stripe 3 días después de que se aprueba. Las ventas de Declutter y las entregas van ahí cuando se terminan. Luego Stripe lo manda a su banco predeterminado en un plazo de 2 días hábiles. No tiene que hacer nada.",
+  "mny.ps.autoRun": "El pago de un trabajo va a su saldo de Stripe 3 días después de que se aprueba. Una venta de Declutter va ahí 24 horas después de la entrega, y una entrega cuando se termina. Luego Stripe lo manda a su banco predeterminado en un plazo de 2 días hábiles. Su primer pago puede tardar hasta 2 semanas. No tiene que hacer nada.",
   "mny.ps.resetTitle": "¿Reiniciar su cuenta de pagos?",
   "mny.ps.resetBody": "Esto borra su cuenta de pagos actual y empieza una nueva. Tendrá que terminar la configuración otra vez antes de que los pagos puedan salir. Hágalo solo si la configuración está atascada.",
   "mny.ps.resetGo": "Reiniciar y empezar de nuevo",

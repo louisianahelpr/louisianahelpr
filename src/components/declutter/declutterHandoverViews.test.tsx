@@ -293,21 +293,21 @@ describe("Q2425: a safe-spot meetup order", () => {
   it("Q2632: at the meeting time the seller gets Handed over (the door keeps Picked up)", async () => {
     state.bookings = [slot(5)];
     let v = show([line({ handover: "meetup", my_side: "seller" })]);
-    fireEvent.click(await screen.findByRole("button", { name: "Handed over" }));
-    expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Mark handed over" }));
+    expect(screen.queryByRole("button", { name: "Mark picked up" })).toBeNull();
     const sheet = await waitFor(() => { const el = document.querySelector("[data-picked-up-sheet]"); expect(el).not.toBeNull(); return el as HTMLElement; });
-    expect(within(sheet).getByRole("button", { name: "Handed over" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Mark handed over" })).toBeInTheDocument();
     v.unmount();
     // Before the meeting: the move and the wait say meeting.
     state.bookings = [slot(-120)];
     v = show([line({ handover: "meetup", my_side: "seller" })]);
-    expect(await screen.findByText(/^You can tap "Handed over" from .+\d.+\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Mark handed over" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the meeting" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
     v.unmount();
     // The door: unchanged.
     v = show([line({ handover: "pickup_home", my_side: "seller" })]);
-    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Mark picked up" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the pickup" })).toBeInTheDocument();
     v.unmount();
   });
@@ -476,7 +476,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     // The time has started: Picked up is the step; no Move. The buyer keeps theirs (the rule named the seller's card).
     state.bookings = [{ ...slot(5), buyer_reschedules: 0, seller_reschedules: 0 }];
     v = show([line({ my_side: "seller" })]);
-    expect(await screen.findByRole("button", { name: "Picked up" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Mark picked up" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
     const tips = screen.getByText("Before you meet").parentElement!;
     expect(tips.textContent).not.toMatch(/Pick a daytime slot/);
@@ -627,18 +627,18 @@ describe("Declutter slice 4: paid-order cards", () => {
     // @mutate src/lib/i18n/enDeclSell.ts | "dsl.youGetAfter": "You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.", | "dsl.youGetAfter": "You get {amount}{parts}. Paid after you tap Picked up.",
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | onClick={() => setRuleOpen((o) => !o)}> | onClick={() => undefined}>
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | <InlineTextButton className="font-semibold underline underline-offset-2" aria-expanded={ruleOpen} | <InlineTextButton aria-expanded={ruleOpen}
-    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
+    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. After they take it, tap Mark picked up so you get paid. Details");
     // It reads as a control: underlined, as the other in-line text links on Declutter cards ("How it works").
     expect(document.querySelector("[data-payout-details]")!.className).toMatch(/\bunderline\b/);
-    expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it", unless they ask for a refund. If you tap "Picked up" and the buyer says nothing, you\'re paid about 48 hours later. Tap "Picked up" after the handover so you get paid.');
+    expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it", unless they ask for a refund. If you tap "Mark picked up" and the buyer says nothing, you\'re paid about 48 hours later. Tap "Mark picked up" after the handover so you get paid. We send it 24 hours after the handover. Your bank usually shows it in about 2 business days. Your very first payout can take up to 2 weeks.');
     expect(document.body.textContent).not.toMatch(/24 hours after you tap|paid 24 hours after the handover/);
     expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
     expect(screen.queryByLabelText(/code/i)).toBeNull();
     expect(screen.getByText("Before you meet")).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: "Picked up" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Mark picked up" }));
     const picked = await screen.findByRole("dialog");
     expect(within(picked).getByText("Did Dana take it?")).toBeInTheDocument();
-    fireEvent.click(within(picked).getByRole("button", { name: "Picked up" }));
+    fireEvent.click(within(picked).getByRole("button", { name: "Mark picked up" }));
     // No photo: no position asked for (the photo is optional; its place is checked only when there is one).
     await waitFor(() => expect(state.calls).toContainEqual(["seller_picked_up", "o1", null, null]));
   });
@@ -654,14 +654,14 @@ describe("Declutter slice 4: paid-order cards", () => {
     await openPayoutRule();
     expect(await screen.findByText(/the later of the pickup time and your porch photo/)).toBeInTheDocument();
     expect(screen.queryByText("Before you meet")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mark picked up" })).toBeNull();
   });
 
   it("door pickup: the seller's \"Picked up\" appears only from the booked time (lh-money-escrow review #1)", async () => {
     state.bookings = [slot(-60)];
     show([line({ my_side: "seller" })]);
-    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
+    expect(await screen.findByText(/^You can tap "Mark picked up" from .+\d.+\.$/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark picked up" })).toBeNull();
   });
 
   // FTU-1146 (Q3-18 review): "I got it" is the porch buyer card's one way to finish; the pickup photo is inside its sheet.
@@ -792,7 +792,7 @@ describe("Declutter slice 4: paid-order cards", () => {
       state.bookings = [slot(minsIn)];
       state.handover = handover;
       const { unmount } = show([line({ my_side: side })]);
-      await screen.findByRole("button", { name: side === "buyer" ? "I got it" : "Picked up" });
+      await screen.findByRole("button", { name: side === "buyer" ? "I got it" : "Mark picked up" });
       if (minsIn > 15) await screen.findByRole("button", { name: handover ? "Report a problem" : "They didn't show" });
       if (handover) expect(screen.queryByRole("button", { name: "They didn't show" })).toBeNull();
       const body = document.querySelector("[data-order-body]")!;
@@ -1006,7 +1006,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {sellerPayoutRule(kind)} | You're paid when the buyer marks it picked up.
     // VERIFY 11-20: a paid card mounts once its booking is in, so its own money read starts then (wait for it).
     expect((await screen.findByText(/You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
-    expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it" or takes their pickup photo, unless they ask for a refund. If the buyer says nothing, you\'re paid about 48 hours after the later of the pickup time and your porch photo. With no porch photo, the money stays held until the buyer confirms.');
+    expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it" or takes their pickup photo, unless they ask for a refund. If the buyer says nothing, you\'re paid about 48 hours after the later of the pickup time and your porch photo. With no porch photo, the money stays held until the buyer confirms. We send it 24 hours after the handover. Your bank usually shows it in about 2 business days. Your very first payout can take up to 2 weeks.');
   });
 
   // Audit 1028 D1-5 (1a-s-porch-after-375): after the porch photo the seller's card still asked for it ("Take the porch
@@ -1396,9 +1396,9 @@ describe("#6: a free claim never reads like a paid order", () => {
           // Wait for the booking read: a booked door pickup moves to its second step.
           // Polish audit 11-27 #12 (date once): the seller's Next line no longer repeats the booked time the booking
           // panel's "Pickup:" line says right below it.
-          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · seller's home/ : at > 0 ? /The pickup time passed\. Tap Picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
+          if (at !== null && handover === "pickup_home") await waitFor(() => expect(card.textContent).toMatch(side === "buyer" ? /Pickup .* · seller's home/ : at > 0 ? /The pickup time passed\. Tap Mark picked up if they came, or They didn't show\./ : /Next: have it ready at the door/));
           if (at !== null && handover === "pickup_home" && side === "seller") expect(card.textContent).not.toMatch(/ready at the door · Pickup /);
-          const name = side === "buyer" ? "I got it" : "Picked up";
+          const name = side === "buyer" ? "I got it" : "Mark picked up";
           // BUY-17: a porch buyer's "I got it" waits for the porch photo (none here), so it is greyed out, never opened.
           const acts = side === "buyer" ? at !== null && handover !== "porch" : handover === "pickup_home" && at === 30;
           const action = acts ? await within(card).findByRole("button", { name }) : null;
@@ -1885,13 +1885,13 @@ describe("DB-2: no I got it while a problem is open", () => {
   it("T9: the seller's Picked up is gone while any problem is open, the 60-day one too", async () => {
     state.bookings = [slot(5)];
     const before = show([line({ my_side: "seller" })]);
-    expect(await screen.findByRole("button", { name: "Picked up" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Mark picked up" })).toBeInTheDocument();
     before.unmount();
     for (const p of [damaged, { id: "p2", order_id: "o1", reporter_side: "system", reason: "other" }]) {
       state.problems = [p];
       const r = show([line({ my_side: "seller" })]);
       await screen.findByText("Problem reported. We're looking at it.");
-      expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Mark picked up" })).toBeNull();
       r.unmount();
     }
   });
@@ -1998,7 +1998,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* 24 hours after the handover, if the buyer reports no problem\. Details$/));
+    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* 24 hours after the handover, if the buyer reports no problem\. (After (they take it|you hand it over), tap Mark (picked up|handed over) so you get paid\. )?Details$/));
     expect(await openPayoutRule()).toMatch(/^You're paid 24 hours after the buyer taps "I got it"/);
     return steps;
   };

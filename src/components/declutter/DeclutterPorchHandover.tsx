@@ -60,6 +60,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclPayout";
 
 type Pickup = "porch" | "pickup_home" | "meetup";
 
@@ -361,8 +362,11 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
         // Q2634 (owner 11-02): one line; the 10-30 rule, word for word, opens under "Details".
         // DEC-289: less the manager's share and any amount owed, which the handover takes off (PreHandoverYouGet).
         : <><PreHandoverYouGet orderId={orderId} grossCents={sellerCents} itemsCents={itemsCents} itemCount={itemCount} deliveryParts={parts} />{" "}
+          {/* FTUD-11 (12-11): at a door pickup or a meetup nothing pays the seller until someone taps, so the step that
+              gets them paid is on the card itself, not only under Details (declutter_mark_handover_reminders nudges too). */}
+          {(kind === "pickup_home" || kind === "meetup") && <><span data-mark-to-get-paid="">{t(kind === "meetup" ? "dsl.tapHanded" : "dsl.tapPicked")}</span>{" "}</>}
           <InlineTextButton className="font-semibold underline underline-offset-2" aria-expanded={ruleOpen} data-payout-details="" onClick={() => setRuleOpen((o) => !o)}>{ruleOpen ? t("dbuy.order.hideDetails") : t("dbuy.order.details")}</InlineTextButton>
-          {ruleOpen && <span className="mt-1 block" data-payout-rule="">{sellerPayoutRule(kind)}</span>}</>;
+          {ruleOpen && <span className="mt-1 block" data-payout-rule="">{sellerPayoutRule(kind)} <span data-payout-when="">{t("dpo.when")}</span></span>}</>;
   // The seller's "You get $X once the sale is final" is good news: the sage tint, not the rust one a held payout
   // keeps (audit 1030 DC-13).
   const goodNews = side === "seller" && !problemOpen;

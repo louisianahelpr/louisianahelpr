@@ -38,6 +38,7 @@ import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
+import { isTradeOrder } from "./paidOrders";
 import { buyerPaidOrders, endedLines, finishesByItself, meetsFromChat, openCheckouts } from "./buyingCart";
 import { ORDER_BUCKETS, OrderSteps, gotItOpen, orderBucket, orderStepAt, orderWaitsOnYou, type OrderBucket, type OrderFacts, type OrderHandover } from "./OrderSteps";
 
@@ -389,7 +390,8 @@ export function useBuyingTracker(): BuyingTracker {
       problemAwaitsYou: problemAwaitsBuyer(problemRows[problemIds.indexOf(o.orderId)]?.data ?? null),
     };
     const checkUntil = facts.done ? checkWindowEnds(doneRows[handedOver.indexOf(o)]?.data?.confirmed_at) : null;
-    facts.checkOpen = !!checkUntil;
+    // FTUD-45: a trade has no refund and no 24-hour report on the server (no payout row), so it never shows "Checking it".
+    facts.checkOpen = !!checkUntil && !isTradeOrder(o);
     const ruled = orderBucket(facts);
     const bucket: OrderBucket = needsYouOrders.has(o.orderId) ? "needs_you" : ruled !== "needs_you" ? ruled : facts.done && !facts.problem ? "done" : "waiting";
     if (bucket !== "needs_you") counts[bucket]++;

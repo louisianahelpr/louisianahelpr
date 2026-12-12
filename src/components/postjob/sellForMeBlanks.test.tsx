@@ -1,8 +1,8 @@
 /**
  * POST-H15 (posting audit 10-30 #15): the "Have a Helpr list it for me" job's three blanks, each its own field.
  *
- * @mutate src/lib/declutter/sellForMe.ts |   return description.replace(blankLine(b), () => `${b.label}: ${v \|\| b.placeholder}`); |   return description;
- * @mutate src/lib/declutter/sellForMe.ts |   return v === b.placeholder ? "" : v; |   return v;
+ * @mutate src/lib/declutter/jobBlanks.ts |     return `${label}: ${v \|\| placeholder}`; |     return `${label}: ${placeholder}`;
+ * @mutate src/lib/declutter/jobBlanks.ts |   return v === b.placeholder \|\| v === b.es.placeholder ? "" : v; |   return v;
  * @mutate src/components/postjob/SellForMeBlanks.tsx |               <Input id={id} inputMode="numeric" |               <input id={id} inputMode="numeric"
  * @mutate src/pages/post-job/FormStep.tsx |           {isSellForMeJob(form.category) && <SellForMeBlanks | {false && <SellForMeBlanks
  */

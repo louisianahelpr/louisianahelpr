@@ -7,6 +7,10 @@
  * Post-merge check 11-20 (~/.lh-shots/declutter-top5-1120): #2 "1 week", never "1 weeks"; #8 the sheet is the plain
  * one with Not now and the action side by side, as the Sale and bulk sheets are; #13 while its read is on the way the
  * card holds its place (ShopToolBones), so it never pops in.
+ *
+ * FTUD-241 (first-time-user audit 12-11): the button says what it does ("Pause while I'm away"), and beside the three
+ * quick lengths a "Pick a date" chip opens a date field, from tomorrow to 90 days out (the server's own range,
+ * declutter_go_away in 20261120015456), for a trip that is not 3 days, a week or two weeks.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +21,7 @@ import { fetchMyAway, fetchMyCart, fetchSellerAwayUntil } from "@/lib/declutter/
 import { calendarDayWords, comeBack, dateInDays, goAway } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
@@ -26,6 +31,14 @@ import "@/lib/i18n/enDeclTop5";
 import { getLang, t } from "@/lib/i18n/language";
 
 const AWAY_CHOICES = [3, 7, 14] as const;
+/** declutter_go_away takes tomorrow up to 90 days out. */
+const AWAY_MAX_DAYS = 90;
+
+/** A picked YYYY-MM-DD the server will take: tomorrow to 90 days out. Anything else is null. */
+export function awayPickedDate(ymd: string, from = new Date()): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+  return ymd >= dateInDays(1, from) && ymd <= dateInDays(AWAY_MAX_DAYS, from) ? ymd : null;
+}
 
 /** "3 days", "1 week", "2 weeks" (11-20 #2: the chip said "1 weeks"). */
 export function awayChoiceWords(days: number): string {
@@ -67,21 +80,23 @@ export function AwayCard({ userId }: { userId: string }) {
 }
 
 function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [days, setDays] = useState<number>(7);
-  const backOn = dateInDays(days);
+  const [days, setDays] = useState<number | "pick">(7);
+  const [picked, setPicked] = useState("");
+  const pickedOk = awayPickedDate(picked);
+  const backOn = days === "pick" ? pickedOk : dateInDays(days);
   // DEC-349: away mode pauses listings, not sales already made. A paid sale still to hand over, or a buyer still paying,
   // is said here before the seller confirms, with a way to the sales (the cart's own read and key: no new request).
   const handOver = useSalesToHandOver() ?? 0;
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   const paying = (cart.data ?? []).filter((l) => l.my_side === "seller" && l.status === "in_cart").length;
   const go = useMutation({
-    mutationFn: () => goAway(backOn),
+    mutationFn: () => goAway(backOn as string),
     onSuccess: () => { toast(t("dt5.away.paused")); onDone(); onClose(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   return (
     <ConfirmSheet pair open plain title={t("dt5.away.sheetTitle")} confirmLabel={t("dt5.away.confirm")} pending={go.isPending}
-      onConfirm={() => go.mutate()} onClose={onClose} testId="declutter-go-away">
+      confirmDisabled={!backOn} onConfirm={() => { if (backOn) go.mutate(); }} onClose={onClose} testId="declutter-go-away">
       <span className="block space-y-3">
         <span className="block">{t("dt5.away.sheetBody")}</span>
         {(handOver > 0 || paying > 0) && (
@@ -97,8 +112,18 @@ function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => v
           {AWAY_CHOICES.map((d) => (
             <ToggleChip key={d} pressed={days === d} onClick={() => setDays(d)} data-away-days={d}>{awayChoiceWords(d)}</ToggleChip>
           ))}
+          <ToggleChip pressed={days === "pick"} onClick={() => setDays("pick")} data-away-days="pick">{t("dt5.away.pickDate")}</ToggleChip>
         </span>
-        <span className="block font-semibold text-foreground" data-away-back-on="">{t("dt5.away.backOn", { when: dayWords(backOn) })}</span>
+        {days === "pick" && (
+          <label className="block space-y-1">
+            <span className="block text-ds-13 text-muted-foreground">{t("dt5.away.pickLabel")}</span>
+            <Input type="date" look="card" className="min-w-0" value={picked}
+              min={dateInDays(1)} max={dateInDays(AWAY_MAX_DAYS)} onChange={(e) => setPicked(e.target.value)} data-away-date="" />
+          </label>
+        )}
+        <span className="block font-semibold text-foreground" data-away-back-on="">
+          {backOn ? t("dt5.away.backOn", { when: dayWords(backOn) }) : picked ? t("dt5.away.pickRange") : t("dt5.away.pickFirst")}
+        </span>
       </span>
     </ConfirmSheet>
   );

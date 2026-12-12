@@ -17,8 +17,8 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | {t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })} | {t("dsl.wr.noneListed", { who: whoWords(who) })}
  * @mutate src/lib/i18n/esDeclSell.ts |   "dsl.wr.which": "¿Cuál de sus anuncios?", |   "dsl.wr.which": "Which of your listings?",
  * @mutate src/lib/i18n/esDeclSell.ts |   "dsl.free.toGive": "Cosas gratis para regalar", |   "dsl.free.toGive": "Free items to give",
- * @mutate supabase/migrations/20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql |      AND i.current_price_cents >= 100\n |
- * @mutate supabase/migrations/20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql |      AND NOT EXISTS (SELECT 1 FROM public.declutter_offers o WHERE o.wanted_id = w.id AND o.item_id = i.id)\n |
+ * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |      AND i.current_price_cents >= 100\n |
+ * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |      AND NOT EXISTS (SELECT 1 FROM public.declutter_offers o WHERE o.wanted_id = w.id AND o.item_id = i.id)\n |
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,6 +36,7 @@ const state = {
   hang: false,
 };
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn() }) }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchPhotos: async () => [] })); // FreeAsksToPick now reads each item's cover photo
 vi.mock("@/lib/declutter/wanted", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/wanted")>()),
   fetchWantedNear: async () => [POST],
@@ -170,7 +171,7 @@ describe("Q4-97 FTU-1311 Wanted and free asks in Spanish", () => {
   it("FTU-1311: the Wanted card and I have this sheet read Spanish", async () => {
     await inSpanish(async () => {
       const sheet = await openSheet();
-      expect(within(sheet).getByRole("heading", { name: "Lo tengo" })).toBeInTheDocument();
+      expect(within(sheet).getByRole("heading", { name: "Ofrézcales su artículo" })).toBeInTheDocument();
       expect(await within(sheet).findByText("¿Cuál de sus anuncios?")).toBeInTheDocument();
       expect(within(sheet).getByRole("button", { name: "Reportar" })).toBeInTheDocument();
       expect(within(sheet).getByRole("button", { name: "Bloquear" })).toBeInTheDocument();
@@ -181,7 +182,7 @@ describe("Q4-97 FTU-1311 Wanted and free asks in Spanish", () => {
 
   it("FTU-1311: Selling's free asks read Spanish", async () => {
     await inSpanish(async () => {
-      render(<MemoryRouter><FreeAsksToPick rows={[{ item_id: "f1", title: "Caja", asked: 2, first_pickup_at: null } as never]} /></MemoryRouter>);
+      render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><FreeAsksToPick rows={[{ item_id: "f1", title: "Caja", asked: 2, first_pickup_at: null } as never]} /></MemoryRouter></QueryClientProvider>);
       expect(screen.getByText("Cosas gratis para regalar")).toBeInTheDocument();
       expect(screen.getByText("Gratis · 2 pidieron")).toBeInTheDocument();
       expect(screen.getByText("Elegir")).toBeInTheDocument();
@@ -209,7 +210,7 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
   const body = blankSqlComments(def?.stmt ?? "");
 
   it("DEC-417: a free listing never alerts its seller, and the poster reads 'free', never '$0'", () => {
-    expect(def?.file).toBe("20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql");
+    expect(def?.file).toBe("20261212000000_q5_35_wanted_seller_alert_next_step.sql"); // Q5-35 restated it (DEC-447); the DEC-417/418 lines below still hold
     expect(body).toMatch(/v_floor <= w\.max_price_cents\s+AND i\.current_price_cents >= 100/);
     expect(body).toContain(`CASE WHEN i.current_price_cents = 0 THEN '"' || i.title || '" is free near you.'`);
   });

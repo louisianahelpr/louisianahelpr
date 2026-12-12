@@ -103,6 +103,20 @@ export const NOTIFICATION_TYPE_MAP: Record<string, { prefCol: string; category: 
 /** The route for a type nobody mapped: the platform-alerts switch, logged as System. */
 export const UNMAPPED_NOTIFICATION_ROUTE = { prefCol: 'email_system_alerts', category: 'system' } as const
 
+/**
+ * FTUD-147 (20261212015807): a Declutter chat alert keeps the type `declutter_sales` (its link, bell, log category and
+ * email trigger are unchanged) but Settings files it under "New messages", so both channels gate it with the messages
+ * switch: fan_out_push_on_notification for push, this for email. The titles are the four the chat writers use.
+ */
+export const DECLUTTER_CHAT_TITLES: readonly string[] = [
+  'New message about your order', 'New message about a handover', 'New message about a delivery', 'Unread message',
+]
+
+/** The email switch for a Declutter chat alert ("New messages"), or null for every other notice (its type's switch). */
+export function declutterChatEmailPrefCol(type: string | null | undefined, title: string | null | undefined): string | null {
+  return type === 'declutter_sales' && title != null && DECLUTTER_CHAT_TITLES.includes(title) ? NOTIFICATION_TYPE_MAP.message.prefCol : null
+}
+
 /** The `notification_logs.category` for a type, on every channel. */
 export function notificationLogCategory(type?: string | null): string {
   if (!type) return UNMAPPED_NOTIFICATION_ROUTE.category

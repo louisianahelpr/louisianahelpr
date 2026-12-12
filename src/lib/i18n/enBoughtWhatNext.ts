@@ -17,6 +17,12 @@ export const enBoughtWhatNext = {
   "dbuy.wn.gotLabel": "You tap I got it",
   "dbuy.wn.gotDetail": "You have 24 hours to check it. Then the seller is paid.",
   "dbuy.wn.seeOrder": "See my order",
+  // FTUD-14: another seller's checkout still waiting after this one is paid.
+  "dbuy.wn.waitOne": "1 more checkout waiting: {what}, held until {time}. It's a separate payment.",
+  "dbuy.wn.waitMany": "{n} more checkouts waiting. The first: {what}, held until {time}. Each is a separate payment.",
+  "dbuy.wn.waitFrom": "{item} from {name}",
+  "dbuy.wn.waitItems": "{item} and {n} more",
+  "dbuy.wn.payNext": "Pay for it now",
   "dbuy.wn.address": "The address is on your order in Buying.",
   "dbuy.wn.dGo": "A local Helpr brings it",
   "dbuy.wn.dGoDetail": "You'll see when it's on the way",
@@ -39,6 +45,8 @@ export const enBoughtWhatNext = {
   "dbuy.wn.doorGoDetail": "At the time you booked",
   "dbuy.wn.doorBook": "Book a pickup time",
   "dbuy.wn.doorBookDetail": "In Buying, from the seller's times",
+  // FTUD-364: only for a buyer who joined with a friend's code and has not had their $5 yet, on a paid order.
+  "dbuy.wn.referral": "This purchase counts toward your $5 referral bonus once it's picked up or delivered.",
 } as const;
 
 addEnglish(enBoughtWhatNext);

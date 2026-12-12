@@ -73,6 +73,8 @@ export interface UseDeleteAccount {
     /** SHO-478: why the server refused (409), shown in the dialog; null when nothing was refused. FTU-0609: also the
      *  read-only check's answer when step 1 opens, which hides Continue. */
     refusal: DeleteRefusal | null;
+    /** FTUD-367: the read-only check answered and found nothing open, so step 1 says that instead of the long rule. */
+    checkClear: boolean;
   };
 }
 
@@ -91,12 +93,15 @@ export function useDeleteAccount(): UseDeleteAccount {
   // never clears it. `checkRun` drops an answer from an earlier opening.
   const [checkRefusal, setCheckRefusal] = useState<DeleteRefusal | null>(null);
   const checkRun = useRef(0);
+  // FTUD-367: true only once this opening's check answered with no refusal (false while it runs or when it failed).
+  const [checkClear, setCheckClear] = useState(false);
 
   const runCheck = async () => {
     const run = ++checkRun.current;
     try {
       const res = await supabase.functions.invoke("delete-own-account", { body: { check: true } });
-      if (!res?.error || run !== checkRun.current) return;
+      if (run !== checkRun.current) return;
+      if (!res?.error) { setCheckClear(true); return; }
       const message = await functionErrorMessage(res.error, "");
       const refused = readDeleteRefusal(res.error, await functionErrorBody(res.error), message);
       if (refused && run === checkRun.current) setCheckRefusal(refused);
@@ -224,6 +229,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       setDeleted(false);
       setRefusal(null);
       setCheckRefusal(null);
+      setCheckClear(false);
       setOpen(true);
       void runCheck();
     },
@@ -248,6 +254,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       accountDeleted: deleted,
       onAcknowledgeDeleted: () => { void finish(); },
       refusal: refusal ?? checkRefusal,
+      checkClear: checkClear && !refusal && !checkRefusal,
     },
   };
 }

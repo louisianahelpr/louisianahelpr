@@ -129,7 +129,7 @@ describe("FTU-0862 FTU-1230: what can't be sold, and what a flag really does", (
   });
 
   it("FTU-1230: the flag says the listing goes up now and comes down only if the check flags it", () => {
-    const words = "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it.";
+    const words = "This might not be allowed. You can still post it, and it goes up now. If our check agrees, it's hidden until someone from Louisiana Helpr looks. Nothing is deleted.";
     expect(enAiDraft["aid.flagged"]).toBe(words);
     expect(enListingParts["lp.bc.flagged"].startsWith(words)).toBe(true);
     for (const w of [enAiDraft["aid.flagged"], enListingParts["lp.bc.flagged"], esAiDraft["aid.flagged"], esListingParts["lp.bc.flagged"]]) {
@@ -139,14 +139,14 @@ describe("FTU-0862 FTU-1230: what can't be sold, and what a flag really does", (
 });
 
 const rows = (props: Partial<Parameters<typeof SellingSettingsRows>[0]>) => show(
-  <ul><SellingSettingsRows pickup={["Porch · Every day 5:00 PM–8:00 PM"]} drops="5% each evening, lowest $6" makeFree="Off" {...props} /></ul>,
+  <ul><SellingSettingsRows pickup={["Porch · Every day 5:00 PM–8:00 PM"]} drops="Lowers 5% each evening until it sells, never below $6" makeFree="Off" {...props} /></ul>,
 );
 
 describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing", () => {
   it("FTU-1778: with nothing saved the head says starting choices and the drops are spelled out", () => {
     // FTU-0847: $20 or more keeps the percent words (under $20 they are in dollars, q3-31.test.tsx).
     const form = { free: false, price: "24", floor: "6", drops: true, dropPct: 5 };
-    expect(dropsValue(form)).toMatch(/^5% each evening, lowest \$6/);
+    expect(dropsValue(form)).toMatch(/^Lowers 5% each evening until it sells, never below \$6/);
     const starting = dropsValue(form, true)!;
     expect(starting).toMatch(/^Your price drops 5% each evening it doesn't sell, never below \$6/);
     rows({ starting: true, drops: starting });
@@ -184,7 +184,7 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
     expect(sell).toContain("hidePickup={!!(first.needs?.pickup || first.needs?.times)}");
     expect(sell).toContain('changeTo="/declutter/settings?from=sell"');
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
-    expect(page).toContain('new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling"');
+    expect(page).toContain('const backTo = params.get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling";');
     expect(page).toContain("backTo={backTo}");
   });
 });

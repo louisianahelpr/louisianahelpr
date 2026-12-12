@@ -20,7 +20,7 @@ import { fetchPhotos, type DeclutterItem } from "@/lib/declutter/api";
 import { ListingThumb } from "./ListingThumb";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { offerSwap, tradeableListings } from "@/lib/declutter/trades";
+import { offerSwap, tradePickupReady, tradeableListings } from "@/lib/declutter/trades";
 import { focusSheetItself } from "./focusSheetItself";
 import { myItemsQuery } from "./myItemsQuery";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
@@ -40,13 +40,17 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
   useCloseOnBack(open, () => onOpenChange(false));
   const [picked, setPicked] = useState("");
   const mine = useQuery({ ...myItemsQuery(userId), enabled: open });
-  const choices = tradeableListings(mine.data ?? [], item.id);
+  // FTUD-44: a listing with no porch or home pickup can't be traded (the server refuses it at Send). It shows greyed,
+  // with the reason, instead of failing after the whole sheet with "one of these items".
+  const listed = tradeableListings(mine.data ?? [], item.id);
+  const choices = listed.filter(tradePickupReady);
+  const notReady = listed.filter((c) => !tradePickupReady(c));
   // Walk 3 (12-1) DB3-2: most buyers have nothing listed. The sheet then ends in "List an item" (the way forward), not
   // a greyed "Send trade offer" that can never be pressed.
-  const nothingToTrade = mine.isSuccess && choices.length === 0;
+  const nothingToTrade = mine.isSuccess && choices.length === 0 && notReady.length === 0;
   // Design audit r3 #10: each row shows its listing's cover, so "Throw pillows" and "Table lamp" don't look alike. The
   // photos read the Selling list uses (fetchPhotos), only while the sheet is open.
-  const choiceIds = choices.map((c) => c.id);
+  const choiceIds = listed.map((c) => c.id);
   const photos = useQuery({ queryKey: ["declutter", "photos", choiceIds.join(",")], queryFn: () => fetchPhotos(choiceIds), enabled: open && choiceIds.length > 0 });
   const cover = useMemo(() => {
     const out = new Map<string, string>();
@@ -66,7 +70,12 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
       setPicked("");
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    // FTUD-44: name the item that isn't set up for pickup (the server's words can only say "one of these items").
+    onError: (err, offeredId) => {
+      const offered = (mine.data ?? []).find((m) => m.id === offeredId);
+      const needsPickup = err instanceof Error && err.message === "trade_needs_pickup";
+      toast.error(needsPickup ? t("dp.tradeNeedsPickup", { title: offered && !tradePickupReady(offered) ? offered.title : item.title }) : declutterErrorMessage(err));
+    },
   });
   if (item.accepts_trades !== true) return null;
   if (myOpen) {
@@ -100,8 +109,10 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
           <p className="text-ds-14 text-muted-foreground [overflow-wrap:anywhere]">
             {t("dp.tradePick", { title: item.title })}
           </p>
-          {mine.isLoading && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("dp.loadingListings")}</p>}
-          {mine.isError && <p role="alert" className="mt-3 text-sm text-destructive-ink">{declutterErrorMessage(mine.error)}</p>}
+          {/* FTUD-46: what keeps each side safe in a trade, before anyone sends one. */}
+          <p className="mt-2 text-ds-13 text-muted-foreground" data-offer-trade-safety="">{t("dp.tradeSafety")}</p>
+          {mine.isLoading && <p role="status" className="mt-3 text-ds-13 text-muted-foreground">{t("dp.loadingListings")}</p>}
+          {mine.isError && <p role="alert" className="mt-3 text-ds-13 text-destructive-ink">{declutterErrorMessage(mine.error)}</p>}
           {nothingToTrade && (
             <p className="mt-3 text-ds-14" data-offer-trade-empty="">
               {t("dp.noListings")} {t("dp.listAnItem")} {t("dp.first")}
@@ -116,6 +127,22 @@ export function OfferTradeButton({ item, userId }: { item: Pick<DeclutterItem, "
                 value={picked}
                 onChange={(v) => setPicked(v)}
               />
+            </div>
+          )}
+          {notReady.length > 0 && (
+            <div className="mt-3 space-y-1" data-offer-trade-not-ready="">
+              <p className="text-ds-13 font-semibold text-muted-foreground">{t("dp.tradeNotReadyHead")}</p>
+              <ul className="space-y-1">
+                {notReady.map((c) => (
+                  <li key={c.id} aria-disabled="true" className="flex items-center gap-3 rounded-2xl border border-dashed border-border bg-muted p-3 text-muted-foreground" data-offer-trade-not-ready-item={c.id}>
+                    <ListingThumb small path={cover.get(c.id)} category={c.category} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-ds-14 font-semibold">{c.title}</span>
+                      <span className="block text-ds-13 text-muted-foreground">{t("dp.tradeNotReadyWhy")}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {/* Design audit r3 #2: Cancel left + Send right side by side, pinned to the bottom of the scrolling sheet like

@@ -2,7 +2,7 @@
 // @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} | <DeclutterActiveFilters filters={filters} maxMiles={maxMiles}
 // @mutate src/pages/auth/signup/SignupStep1.tsx | <AuthModeTabs active="signup" loginHref={loginHref} | <AuthModeTabs active="signup" loginHref="/login"
 // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | , "Pickup places": "[data-porch-places-card]" | 
-// @mutate src/lib/i18n/enListingParts.ts | is under History in Selling if you want it back. | is under Taken down in Selling if you want it back.
+// @mutate src/lib/i18n/enListingParts.ts | is under History in Selling. To sell it again | is under Taken down in Selling. To sell it again
 /**
  * App audit 2026-11-20 night, quick Lows (findings 19, 13, 26, 7, 5):
  *  19 the applicants error button reads "Try again", as its own words say;
@@ -77,9 +77,9 @@ describe("audit 11-20 night quick Lows", () => {
   it("5: the delete toast names History, not a Taken down section", () => {
     const en = readSource("src/lib/i18n/enListingParts.ts");
     const es = readSource("src/lib/i18n/esListingParts.ts");
-    expect(en).toContain("is under History in Selling if you want it back.");
+    expect(en).toContain("is under History in Selling. To sell it again, you'll add new photos.");
     expect(en).not.toContain("Taken down in Selling");
-    expect(es).toContain("está en Historial, en Vendiendo, si la quiere de nuevo.");
+    expect(es).toContain("está en Historial, en Vendiendo. Para venderla de nuevo");
     expect(es).not.toContain("Retirado, en Vendiendo");
   });
   it("27: Messages failure toasts come from the dictionary, with Spanish words", () => {
@@ -99,7 +99,10 @@ describe("audit 11-20 night quick Lows", () => {
     const down = readSource("src/components/declutter/DeclutterTakenDown.tsx");
     expect(down).toContain('t("dsl.hist.title")');
     expect(down).not.toContain('"Sold elsewhere."');
-    expect(readSource("src/components/declutter/DeclutterReopenListing.tsx")).toContain('t("dsl.hist.relist")');
+    // FTUD-48..57 (50b03c340b): Relist's words sit in REOPEN_WORDS (relist / fix / again) and the button reads them through t().
+    const reopen = readSource("src/components/declutter/DeclutterReopenListing.tsx");
+    expect(reopen).toContain('relist: { label: "dsl.hist.relist"');
+    expect(reopen).toContain("t(words.label)");
     expect(readSource("src/components/declutter/DeclutterSalesWaiting.tsx")).not.toContain('" · Trade"');
     expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Publicar de nuevo con fotos nuevas"');
     expect(readSource("src/components/declutter/DeclutterEndedSales.tsx")).not.toContain("Nothing was charged.");

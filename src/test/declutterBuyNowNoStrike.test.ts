@@ -9,9 +9,9 @@
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |       ELSIF v_line.source = 'buy' THEN |       ELSIF false THEN
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Check out within 24 hours',
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     ELSIF r.source = 'buy' THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out', |     ELSIF false THEN\n      -- DB-5: a Buy now line has no strike to threaten either.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to check out',
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |   ELSIF p_source = 'buy' THEN |   ELSIF false THEN
- * @mutate supabase/migrations/20261211030100_q4_98_declutter_my_cart_pickup_booked.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | NULL::text,  -- DB-5;
- * @mutate src/lib/i18n/enDeclBuy.ts | Not ready? Remove it anytime, no strike.", | If you don't, you get a strike.",
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |   ELSIF p_source = 'buy' THEN |   ELSIF false THEN
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | NULL::text,  -- DB-5;
+ * @mutate src/lib/i18n/enDeclBuy.ts | "dbuy.heldUntil": "Held for you until {by}. Not ready? Remove it anytime, no strike.", | "dbuy.heldUntil": "Held for you until {by}. If you don't buy it in time, you get a strike.",
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -75,7 +75,7 @@ describe("Buy now gives no strike for not paying (DB-5)", () => {
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${cart.file}`, "utf8"));
     const heads = [...sql.matchAll(/FUNCTION public\.declutter_my_cart\(\)\s+RETURNS TABLE\s*\(([^)]*)\)/gi)];
     expect(heads.length).toBeGreaterThan(0);
-    expect(heads[heads.length - 1][1]).toMatch(/\bsource text, photo_path text, pay_until timestamp with time zone, pickup_booked boolean, book_by timestamp with time zone, pickup_at timestamp with time zone\s*$/); // + DEC-122's pay_until (20261203181503), then Q4-98 DEC-475's booking state (20261211030100)
+    expect(heads[heads.length - 1][1]).toMatch(/\bsource text, photo_path text, pay_until timestamp with time zone, pickup_booked boolean, book_by timestamp with time zone, pickup_at timestamp with time zone, seller_name text\s*$/); // + DEC-122's pay_until (20261203181503), then Q4-98 DEC-475's booking state (20261211030100)
     // Audit 11-10 F351: the cart hold says it is held and that Remove costs nothing; the item page keeps its line.
     const files: [string, string][] = [
       // Area 05 #1 (11-18): the cart hold's words moved to the dictionary (dbuy.heldUntil) for Spanish.

@@ -51,7 +51,7 @@ const show = () =>
 const text = () => document.body.textContent ?? "";
 
 const ENGLISH_LEFT = [
-  "Where should we send your money?", "Add a bank once", "Your bank login", "Handled by our payments partner",
+  "Where should we send your money?", "Add a bank once", "Your bank login", "Handled by Stripe, our payments partner",
   "days after the job is approved", "registered business", "Add your bank", "Refresh status", "Payouts are on",
   "Bank ending", "Default", "Manage payouts on Stripe", "Nothing to press",
 ];

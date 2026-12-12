@@ -24,6 +24,18 @@ export function dayOffAllowed(day: string, now: Date = new Date()): boolean {
   return day >= min && day <= max;
 }
 
+/** The most days off the schedule keeps (declutter_set_delivery_schedule). */
+const DAYS_OFF_MAX = 60;
+
+/**
+ * FTUD-344: picking a date adds it at once (no second "Add" tap). The list with the picked day in order, or null when the
+ * day can't be taken (outside the rule, already there, or the list is full).
+ */
+export function withDayOff(days: readonly string[], day: string, now: Date = new Date()): string[] | null {
+  if (!dayOffAllowed(day, now) || days.includes(day) || days.length >= DAYS_OFF_MAX) return null;
+  return [...days, day].sort();
+}
+
 /** "Thu, Nov 26", or "Wed, Jan 6, 2027" when the day is not in this year. */
 export function dayOffLabel(day: string, now: Date = new Date()): string {
   const sameYear = day.slice(0, 4) === dayOffBounds(now).min.slice(0, 4);

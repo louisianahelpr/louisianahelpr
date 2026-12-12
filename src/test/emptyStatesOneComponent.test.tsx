@@ -10,7 +10,7 @@
  *
  * @mutate src/components/declutter/DeclutterEmptyCard.tsx |       <EmptyState variant="compact" icon={icon} title={title} body={children} action={action} /> |       <div className="border-dashed"><p>{title}</p>{children}{action}</div>
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |           <Button asChild variant="outline" size="sm" className="rounded-full">\n            <Link to="/declutter" data-ended-browse="">{t("decl.mv.findBrowse")}</Link>\n          </Button> |           <Link to="/declutter" data-ended-browse="">{t("decl.mv.findBrowse")}</Link>
- * @mutate src/components/declutter/DeclutterHomeView.tsx |         <DeclutterEmptyCard icon={Search} title={t("decl.sl.noMatch", { q: search.trim() })} |         <div className="border-dashed" /><DeclutterEmptyCard icon={Search} title={t("decl.sl.noMatch", { q: search.trim() })}
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |         <DeclutterEmptyCard icon={Search} title={t("decl.sl.noMatch", { q: search.trim() })} |         <div className="border-dashed" /><DeclutterEmptyCard icon={Search} title={t("decl.sl.noMatch", { q: search.trim() })}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -22,8 +22,9 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { DeclutterEmptyCard } from "@/components/declutter/DeclutterEmptyCard";
 
 const DIR = "src/components/declutter";
-// The photo pickers' "add a photo" squares are drop targets, not empty states.
-const NOT_EMPTY_STATES = new Set(["DeclutterBunchPhotos.tsx", "DeclutterSellPhotos.tsx", "DeclutterSuggestedReply.tsx", "DeclutterBundleRow.tsx", "DeclutterBundleRequests.tsx"]);
+// The photo pickers' "add a photo" squares are drop targets, not empty states. DeclutterOfferTrade's dashed rows are the
+// member's own listings that cannot be offered yet (aria-disabled items in a list), not an empty list.
+const NOT_EMPTY_STATES = new Set(["DeclutterBunchPhotos.tsx", "DeclutterSellPhotos.tsx", "DeclutterSuggestedReply.tsx", "DeclutterBundleRow.tsx", "DeclutterBundleRequests.tsx", "DeclutterOfferTrade.tsx"]);
 const files = readdirSync(DIR).filter((f) => f.endsWith(".tsx") && !f.includes(".test."));
 const code = (f: string) => blankComments(readFileSync(join(DIR, f), "utf8"));
 

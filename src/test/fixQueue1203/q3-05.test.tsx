@@ -1,7 +1,7 @@
 /**
  * Fix queue 12-03, packet Q3-05 (Jobs: HomeDashboard, GetStartedGuide, enOffer). One test per finding, named by its id.
  *
- * @mutate src/lib/i18n/enOffer.ts |  Not ready? Tap Remove in your cart, no strike. | 
+ * @mutate src/lib/i18n/enDeclOffers.ts |  Not ready? Tap Remove in your cart, no strike. | 
  * @mutate src/components/declutter/OfferSentWhatNext.tsx |  <span className="block">{t("osw.removeNoStrike")}</span></>, state: "later" }, | </>, state: "later" },
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (opts.tour) out.unshift("tour"); |
  * @mutate src/components/tour/TourReplayHost.tsx | onDone={() => { markTourSeen(userId); setOpen(false); }} | onDone={() => { setOpen(false); }}
@@ -15,9 +15,9 @@
  * @mutate src/pages/home/homeDashboard/homePlace.ts |     enabled: !device && profileHasPlace, |     enabled: false,
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | onClick={() => navigate("/fees")} | onClick={() => {}}
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | onClick={() => navigate("/safety")} | onClick={() => navigate("/fees")}
- * @mutate src/lib/i18n/enDeclBuy.ts |  3 strikes pause buying and selling until one goes away. | 
- * @mutate src/lib/i18n/esDeclPanels.ts |  3 faltas pausan comprar y vender hasta que una se borre. | 
- * @mutate src/lib/i18n/enOffer.ts |  (3 strikes pause Declutter for you) | 
+ * @mutate src/lib/i18n/enDeclBuy.ts | the item goes back up for sale. 3 strikes pause buying and selling until one goes away. | the item goes back up for sale.
+ * @mutate src/lib/i18n/esDeclPanels.ts | el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre. | el artículo vuelve a la venta.
+ * @mutate src/lib/i18n/enDeclOffers.ts |  3 strikes pause Declutter for you. Not ready? | Not ready? 
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: who ? t("home.wait.on", { name: who }) : t("home.wait.reply"), |       label: who ? `Waiting on ${who}` : "Waiting on a reply",
  */
 import { readFileSync } from "node:fs";
@@ -104,11 +104,14 @@ afterEach(() => {
 
 describe("Q3-05", () => {
   it("FTU-1050 FTU-0774 FTU-1766: before an offer goes, it says an accepted item not paid or removed is a strike, and Remove is not", () => {
-    expect(en["offer.help"]).toContain("check out in that time or it goes back up and you get a strike (3 strikes pause Declutter for you). Not ready? Tap Remove in your cart, no strike.");
-    expect(es["offer.help"]).toContain("recibe una falta (3 faltas pausan Declutter para usted). ¿No está listo? Toque Quitar en su carrito, sin falta");
+    // FTUD-136: the offer box says the strike in one short line; what strikes lead to and Remove sit on the accepted screen.
+    expect(en["offer.help"]).toContain("check out within 24 hours or you get a strike");
+    expect(es["offer.help"]).toContain("recibe una falta");
+    expect(en["dof.yo.checkoutBy"]).toContain("3 strikes pause Declutter for you. Not ready? Tap Remove in your cart, no strike.");
+    expect(es["dof.yo.checkoutBy"]).toContain("3 faltas pausan Declutter para usted. ¿No está listo? Toque Quitar en su carrito, sin penalización");
     // FTU-0774 FTU-1766 (review): the cart's strike line says what strikes lead to, the same rule as the account page.
-    expect(en["dbuy.checkOutBy"]).toBe("Check out by {by}. If you don't, you get a strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.");
-    expect(es["dbuy.checkOutBy"]).toBe("Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.");
+    expect(en["dbuy.checkOutBy"]).toBe("Check out by {by}. If you don't, you get a Declutter strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.");
+    expect(es["dbuy.checkOutBy"]).toBe("Pague antes de {by}. Si no, recibe una falta de Declutter y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.");
     expect(en["acct.declutterStrikeEnds"]).toContain("At 3 strikes you can't buy or sell on Declutter until one goes away.");
     for (const k of ["dbuy.checkOutBy", "offer.help"] as const) expect(en[k], k).not.toMatch(/—|!/);
     expect(es["osw.removeNoStrike"]).toBeTruthy();

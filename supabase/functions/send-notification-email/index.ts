@@ -13,7 +13,7 @@ import { getAppUrl } from '../_shared/appUrl.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
-import { NOTIFICATION_TYPE_MAP, UNMAPPED_NOTIFICATION_ROUTE } from '../_shared/notificationTypes.ts'
+import { NOTIFICATION_TYPE_MAP, UNMAPPED_NOTIFICATION_ROUTE, declutterChatEmailPrefCol } from '../_shared/notificationTypes.ts'
 
 // Type -> email switch and log category: ONE table shared with the push log
 // (_shared/notificationTypes.ts, audit E2-12).
@@ -56,11 +56,13 @@ async function renderNotificationEmail(
   lang: 'en' | 'es' = 'en',
   englishTitle: string = title,
   jobMatchStopUrl?: string,
+  category?: string,
 ): Promise<{ html: string; text: string }> {
   const siteUrl = getAppUrl()
   const actionUrl = link ? `${siteUrl}${link}` : siteUrl
   // The one link a recipient actually wants when this email is unwelcome.
-  const prefsUrl = `${siteUrl}/profile?tab=notifications`
+  // FTUD-262: a Declutter email's link opens the settings at the Declutter group (?show=declutter), not at the top.
+  const prefsUrl = `${siteUrl}/profile?tab=notifications${category?.startsWith('declutter_') ? '&show=declutter' : ''}`
 
   return await renderEmail(
     React.createElement(NotificationEmail, {
@@ -131,7 +133,8 @@ serve(async (req) => {
     const safeLink = link == null ? null : sanitizeSameOriginLink(link)
 
     const mapping = TYPE_MAP[type] || UNMAPPED_NOTIFICATION_ROUTE
-    const prefColumn = mapping.prefCol
+    // FTUD-147: a Declutter chat alert follows the "New messages" email switch, as Settings says.
+    const prefColumn = declutterChatEmailPrefCol(type, title) ?? mapping.prefCol
     const category = mapping.category
 
     // Q855: the notification log never blocks the send, but a failed write is
@@ -497,6 +500,7 @@ serve(async (req) => {
       lang,
       title,
       jobMatchStopUrl,
+      category,
     )
     const messageId = crypto.randomUUID()
 

@@ -46,6 +46,7 @@ export function ShipToMe({ sellerId, picked, onPick }: {
   onPick: (q: ShipQuote | null) => void;
 }) {
   const [street1, setStreet1] = useState("");
+  const [street2, setStreet2] = useState("");
   const [city, setCity] = useState("");
   // Louisiana first (most buyers are local); any of the 50 states or DC may be picked.
   const [usState, setUsState] = useState("LA");
@@ -55,7 +56,7 @@ export function ShipToMe({ sellerId, picked, onPick }: {
   const zipOk = isUsShipTo(usState, zip.trim());
   const ready = street1.trim().length >= 3 && city.trim().length >= 2 && zipOk;
   const getRates = useMutation({
-    mutationFn: () => fetchShipRates(sellerId, { street1: street1.trim(), city: city.trim(), state: usState, zip: zip.trim() }),
+    mutationFn: () => fetchShipRates(sellerId, { street1: street1.trim(), ...(street2.trim() ? { street2: street2.trim() } : {}), city: city.trim(), state: usState, zip: zip.trim() }),
     onSuccess: (q) => {
       setError(null);
       setQuotes(q);
@@ -73,6 +74,9 @@ export function ShipToMe({ sellerId, picked, onPick }: {
     <div className="space-y-2 rounded-xl border border-border p-3" data-ship-to-me="">
       <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-street`}>{t("ship.street")}</label>
       <Input id={`${id}-street`} autoComplete="address-line1" value={street1} onChange={typed(setStreet1)} />
+      {/* FTUD-111: an apartment or unit line, sent as street2 (ship-rates already accepts it). */}
+      <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-street2`}>{t("ship.street2")}</label>
+      <Input id={`${id}-street2`} autoComplete="address-line2" maxLength={100} value={street2} onChange={typed(setStreet2)} />
       <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-city`}>{t("ship.city")}</label>
       <Input id={`${id}-city`} autoComplete="address-level2" value={city} onChange={typed(setCity)} />
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">

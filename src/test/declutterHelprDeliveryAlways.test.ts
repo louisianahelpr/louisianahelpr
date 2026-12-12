@@ -7,10 +7,10 @@
  * Behaviour (red/green, 3x replay): src/test/pglite/declutterHelprDeliveryAlways.pglite.mjs (11 PASS after;
  * NEW_MIGRATION=skip 4 FAIL, measured 2026-10-30). The old refusal was measured on prod in a rolled-back transaction.
  *
- * @mutate supabase/migrations/20261030045905_declutter_helpr_delivery_always.sql |      AND NOT (p_handover = 'delivery' AND s.all_paid)\n |
+ * @mutate supabase/migrations/20261212040000_declutter_louisiana_checks_us_ship_only.sql |      AND NOT (p_handover = 'delivery' AND s.all_paid)\n |
  * @mutate supabase/functions/declutter-checkout/index.ts |   if (handover === "delivery" && allPaid) return false; |
  * @mutate src/lib/declutter/handovers.ts |   return (paid && way === "delivery") \|\| ways === null \|\| ways.includes(way); |   return ways === null \|\| ways.includes(way);
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | wayAllowed(ways, "delivery", true) | wayAllowed(ways, "delivery")
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | wayAllowed(ways, "delivery", true) | wayAllowed(ways, "delivery")
  * @mutate src/components/declutter/SellHandoverChoices.tsx | .filter((w) => w !== "delivery"); | ;
  */
 import { readFileSync } from "node:fs";
@@ -25,7 +25,8 @@ const code = (p: string) => blankComments(readFileSync(p, "utf8"));
 describe("DC-4: Helpr delivery is always a buyer's choice for what they buy", () => {
   it("the checkout RPC's rule never refuses Helpr delivery for paid lines (newest definition)", () => {
     const def = newestFunction("declutter_handover_refused");
-    expect(def.file).toContain("20261030045905");
+    // FTUD-4 (12-11) restated it with the Louisiana drop-off rule; the rule here is unchanged.
+    expect(def.file).toContain("20261212040000");
     const body = blankSqlComments(def.body).replace(/\s+/g, " ");
     expect(body).toContain("AND NOT (p_handover = 'delivery' AND s.all_paid)");
     expect(body).toContain("(c.price_cents > 0 AND i.price_cents > 0) AS paid");
@@ -41,7 +42,7 @@ describe("DC-4: Helpr delivery is always a buyer's choice for what they buy", ()
     expect(wayAllowed(["porch"], "delivery", true)).toBe(true);
     expect(wayAllowed(["porch"], "delivery")).toBe(false);
     expect(wayAllowed(["porch"], "meetup", true)).toBe(false);
-    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain('deliveryOpen && wayAllowed(ways, "delivery", true)');
+    expect([code("src/components/declutter/DeclutterTradeViews.tsx"), code("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain('deliveryOpen && wayAllowed(ways, "delivery", true)');
   });
 
   it("the sell form never offers it as a tick, and says plainly that buyers can choose it", () => {

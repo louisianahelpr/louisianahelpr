@@ -30,6 +30,8 @@ const ROOT = resolve(__dirname, "../..");
 
 /** Public government/agency lines quoted in specs (digits only), each found on the agency's own site. */
 const PUBLIC_LINES: Record<string, string> = {
+  "2253150127": "Habitat for Humanity ReStore (Baton Rouge) public store line; FTUD-102's migration 20261211235130 quotes the OLD donation-partner text only to match and remove it",
+  "2253554483": "Salvation Army Family Store (Baton Rouge) public store line; FTUD-102's migration 20261211235130 quotes the OLD donation-partner text only to match and remove it",
   "2252958420": "Louisiana Auctioneers Licensing Board, docs/specs/declutter-auctions.md (lalb.org)",
   "2259251923": "Louisiana Real Estate Commission, docs/specs/landlord-hub-prep.md",
   "2259253772": "LDAF egg program, docs/specs/local-shops-prep.md",

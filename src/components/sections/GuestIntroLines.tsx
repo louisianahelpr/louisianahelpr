@@ -7,9 +7,11 @@ import { wordInLang } from "@/lib/i18n/inLang";
 export const GUEST_INTRO_EN = {
   lead: "Hire help, find work, or buy and sell in Louisiana.",
   leadJobsOnly: "Hire help or find work in Louisiana.",
+  /** FTUD-221: on Declutter the bold line says what this page is (used things for sale), not jobs. */
+  leadDeclutter: "Used things for sale from Louisiana neighbors.",
   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
+  declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
 } as const;
 
 /**
@@ -24,7 +26,9 @@ export function GuestIntroLines({ at, desktop = false, jobsOnly = false, inGapCo
    *  too since visual check 12-03 (it said the price line over zero jobs). */
   hidePriceLine?: boolean;
 }) {
-  const lead = jobsOnly
+  const lead = at === "declutter"
+    ? wordInLang("pub.guest.intro.leadDeclutter", GUEST_INTRO_EN.leadDeclutter)
+    : jobsOnly
     ? wordInLang("pub.guest.intro.leadJobsOnly", GUEST_INTRO_EN.leadJobsOnly)
     : wordInLang("pub.guest.intro.lead", GUEST_INTRO_EN.lead);
   if (desktop) {

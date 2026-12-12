@@ -6,6 +6,8 @@ import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
 import { PRICE_DEAL } from "@/components/ui/designScale";
 import { FRESH_DECLUTTER_LIMIT, FRESH_GRID, FRESH_PRICE, FRESH_TITLE, FRESH_TOWN, type FreshItem } from "./FreshDeclutterSection";
+import { displayTitle } from "@/lib/declutter/displayTitle";
+import { useGuestSpanish } from "./useGuestSpanish";
 import { LANDING_CARD_PHOTO } from "@/lib/declutter/landingCardPhoto";
 import { DECLUTTER_SHELL, LandingBrowseShell, type BrowseShellCopy } from "./LandingBrowseShell";
 
@@ -14,10 +16,12 @@ import { DECLUTTER_SHELL, LandingBrowseShell, type BrowseShellCopy } from "./Lan
  * fetched with the listings, so the landing's page chunk carries only the loader and the placeholder.
  */
 export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: BrowseShellCopy }) {
+  // FTU-0054: the Spanish words, read like the shell around it (useGuestSpanish; English stays the default).
+  const es = useGuestSpanish();
   return (
     <LandingBrowseShell testId="landing-fresh-declutter-failed-section" titleId="landing-fresh-declutter-title" {...shell}>
       <p className="text-ds-15" style={{ color: "var(--lp-body)" }} data-testid="landing-fresh-declutter-failed">
-        We couldn’t load the Declutter listings just now.
+        {es?.["landing.declutterFailed"] ?? "We couldn’t load the Declutter listings just now."}
       </p>
     </LandingBrowseShell>
   );
@@ -42,7 +46,8 @@ export function FreshDeclutterFailed({ shell = DECLUTTER_SHELL }: { shell?: Brow
  */
 const FIRST_ROW = 2;
 
-function FreshCard({ it, showPorch, firstRow }: { it: FreshItem; showPorch: boolean; firstRow: boolean }) {
+function FreshCard({ it, showPorch, firstRow, es }: { it: FreshItem; showPorch: boolean; firstRow: boolean; es: Record<string, string> | null }) {
+  const free = es?.["landing.free"] ?? "Free";
   return (
     <Link to={`/declutter/item/${encodeURIComponent(it.id)}`} data-item-card="" className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-photo-empty">
@@ -67,12 +72,12 @@ function FreshCard({ it, showPorch, firstRow }: { it: FreshItem; showPorch: bool
         )}
         {showPorch && it.porch_ok && (
           <PhotoTagStack>
-            <PhotoTag data-card-porch="">Porch pickup</PhotoTag>
+            <PhotoTag data-card-porch="">{es?.["landing.porchPickup"] ?? "Porch pickup"}</PhotoTag>
           </PhotoTagStack>
         )}
       </span>
       <span className="block min-w-0 px-0.5 pt-2">
-        <span data-card-title className={`line-clamp-2 break-words ${FRESH_TITLE}`} style={{ color: "var(--lp-ink)" }} title={it.title}>{it.title}</span>
+        <span data-card-title className={`line-clamp-2 break-words ${FRESH_TITLE}`} style={{ color: "var(--lp-ink)" }} title={displayTitle(it.title)}>{displayTitle(it.title)}</span>
         <span data-card-town="" className={`block truncate ${FRESH_TOWN}`} style={{ color: "var(--lp-body)" }}>{it.area_label || "\u00a0"}</span>
         <span data-card-price="" className="mt-0.5 flex min-w-0 flex-col leading-tight">
           {it.current_price_cents > 0 ? (
@@ -82,13 +87,13 @@ function FreshCard({ it, showPorch, firstRow }: { it: FreshItem; showPorch: bool
               {buyerPriceLabel(it.current_price_cents)}
               {it.current_price_cents < it.price_cents && (
                 <span className="ml-1 text-ds-11 font-medium text-[color:var(--lp-body)]">
-                  <span className="sr-only">Price dropped, was </span>
+                  <span className="sr-only">{es?.["landing.priceDropped"] ?? "Price dropped, was"} {buyerPriceLabel(it.price_cents)}</span>
                   <s aria-hidden>{buyerPriceLabel(it.price_cents)}</s>
                 </span>
               )}
             </span>
           ) : (
-            <span data-card-free="" className={`${FRESH_PRICE} ${PRICE_DEAL}`}>{buyerPriceLabel(it.current_price_cents)}</span>
+            <span data-card-free="" className={`${FRESH_PRICE} ${PRICE_DEAL}`}>{buyerPriceLabel(it.current_price_cents, free)}</span>
           )}
         </span>
       </span>
@@ -107,6 +112,7 @@ export function porchTagTellsApart(items: Pick<FreshItem, "porch_ok">[]): boolea
  * up to 2 lines; the 11-18 three-across cut every title off at 375), then "See everything".
  */
 export default function FreshDeclutterStrip({ items, shell = DECLUTTER_SHELL }: { items: FreshItem[]; shell?: BrowseShellCopy }) {
+  const es = useGuestSpanish();
   const shown = items.slice(0, FRESH_DECLUTTER_LIMIT);
   const showPorch = porchTagTellsApart(shown);
   const listRef = useRef<HTMLUListElement>(null);
@@ -129,7 +135,7 @@ export default function FreshDeclutterStrip({ items, shell = DECLUTTER_SHELL }: 
       <ul ref={listRef} className={FRESH_GRID} data-testid="landing-fresh-declutter-list">
         {shown.map((it, i) => (
           <li key={it.id} className="min-w-0">
-            <FreshCard it={it} showPorch={showPorch} firstRow={i < FIRST_ROW} />
+            <FreshCard it={it} showPorch={showPorch} firstRow={i < FIRST_ROW} es={es} />
           </li>
         ))}
       </ul>

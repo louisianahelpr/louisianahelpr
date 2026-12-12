@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   const town = away ? null : item.area_label?.trim() \|\| null; |   const town = null as string \| null;
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | wordInLang("section.filters", "Filters") | "Filters"
- * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
+ * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="inline-flex h-5 | aria-hidden className="inline-flex h-5
  * @mutate src/components/sections/SectionTabs.tsx |               title={title}\n |
  * @mutate src/components/sections/SectionTabs.tsx |               aria-description={o.hint}\n |
  * @mutate src/components/sections/SectionTabs.tsx | countAsDot: t.countAsDot, hint: t.hint })) | countAsDot: t.countAsDot }))
@@ -20,12 +20,13 @@
  * @mutate src/components/declutter/declutterTabRow.tsx |   deliver: "decl.tabHint.deliver",\n |
  * @mutate src/components/declutter/DeclutterHomeView.tsx | top={<><DeclutterMemberIntro /><StrikeCount | top={<><StrikeCount
  * @mutate src/components/declutter/DeclutterMemberIntro.tsx | seenCount() < MEMBER_INTRO_SHOWS | true
- * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show) safeStorage.setItem( |     if (false) safeStorage.setItem(
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show && firstThisSession()) safeStorage.setItem( |     if (false) safeStorage.setItem(
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show && firstThisSession()) safeStorage.setItem( |     if (show) safeStorage.setItem(
  * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <HelprComing v={v} side={side} />\n |
  * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
  * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
  * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */
@@ -116,7 +117,7 @@ import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { SectionTabs } from "@/components/sections/SectionTabs";
 import { withTabHints } from "@/components/declutter/declutterTabRow";
-import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY } from "@/components/declutter/DeclutterMemberIntro";
+import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY, MEMBER_INTRO_SESSION_KEY } from "@/components/declutter/DeclutterMemberIntro";
 import { t as tEn, setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
@@ -366,7 +367,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const tab = (v: string) => document.querySelector(`[data-section-tab="${v}"]`) as HTMLElement;
     const lines = {
       deliver: "Drop off items for neighbors and get paid.",
-      wanted: "Things neighbors are looking for.",
+      wanted: "What neighbors want, and where you post what you need.", // FTUD-356
       free: "Things people are giving away. Ask and pick them up.",
     };
     for (const [v, line] of Object.entries(lines)) {
@@ -411,7 +412,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   });
 
   it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {
-    expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
+    expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
     expect(enGuest["g.want.wantedPost"]).not.toMatch(/a Wanted/);
     expect(src("src/components/declutter/DeclutterGuest.tsx")).toMatch(/className="link-standard font-semibold"[^>]*>\s*\{gw\("g\.want\.wantedPost"\)\}/);
   });
@@ -422,6 +423,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(line).toMatch(/^Used things for sale from people near you in Louisiana\./);
     expect(line).not.toMatch(/—|!/);
     for (let visit = 1; visit <= 3; visit++) {
+      sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY); // FTUD-355: each visit is its own app session
       const v = show(<DeclutterMemberIntro />);
       const p = document.querySelector("[data-declutter-member-intro]");
       expect(p?.textContent, `visit ${visit}`).toBe(`${line} How it works`);
@@ -431,6 +433,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
       expect(p?.querySelector("a")?.getAttribute("href")).toBe("/declutter/how-it-works"); // VD2 item 5 (owner 12-12): the short How it works page, was the Help FAQ.
       v.unmount();
     }
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
     show(<DeclutterMemberIntro />);
     expect(document.querySelector("[data-declutter-member-intro]")).toBeNull();
     // It is member Browse's top, above the strike count; the guest has GuestIntro's line (first launch 12-03).
@@ -441,13 +444,27 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
   });
 
+  it("FTUD-355: going back to Browse again and again in one sitting counts as one showing, not three", () => {
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
+    for (let visit = 1; visit <= 4; visit++) {
+      const v = show(<DeclutterMemberIntro />);
+      expect(document.querySelector("[data-declutter-member-intro]"), `Browse visit ${visit} in one session`).not.toBeNull();
+      v.unmount();
+    }
+    expect(localStorage.getItem(MEMBER_INTRO_SEEN_KEY)).toBe("1");
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    sessionStorage.removeItem(MEMBER_INTRO_SESSION_KEY);
+  });
+
   // FTU-1761, measured on prod (read-only, 12-09): free ask 5e3ad8be was picked while the asker had a card checkout
   // with the same giver on its payment page, so the asked time was thrown away and the claim went to the cart.
   // Proof with the DB rules: src/test/pglite/freePickBesidePendingCheckout.pglite.mjs (MUTANT=awaiting, insertawaiting).
   it("FTU-1761: the giver's pick books the asked time even when the asker has a checkout with them waiting on its payment page", () => {
     const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_pick_free_request");
-    // Restated by Q4-53 (20261209210000, DEC-085): only close_reason on the offers it closes.
-    expect(def?.file).toMatch(/_q4_53_declutter_offers_bundles_recheck\.sql$/);
+    // Restated by Q4-53 (20261209210000, DEC-085), Q5-31 (20261211230000) and FTUD-309 (20261211235500, the
+    // "It's yours" notice only) and FTUD H7 (20261212050000, the 2-hour pick lead).
+    expect(def?.file).toMatch(/_ftud_h7_free_pick_lead_listing_lifecycle\.sql$/);
     const body = blankSqlComments(def?.stmt ?? "");
     // The confirmed-time path is still there and still books the time.
     expect(body).toMatch(/INSERT INTO public\.declutter_bookings/);

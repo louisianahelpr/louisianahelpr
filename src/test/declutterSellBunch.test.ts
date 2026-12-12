@@ -22,7 +22,7 @@
  * @mutate src/lib/declutter/bunch.ts |         unusable.push({ key: p.key, name: p.file.name, error: made.error });\n      }\n    }\n    let made |         throw made.error;\n      }\n    }\n    let made
  * @mutate src/lib/declutter/bunch.ts |   const reworded = "title" in patch \|\| "description" in patch; |   const reworded = false;
  * @mutate src/lib/declutter/bunch.ts |   const kept = photos.filter((p) => held.has(p.key)); |   const kept = photos;
- * @mutate src/lib/declutter/bunch.ts |   const next = { ...blankItem(take), flagged: src.flagged }; |   const next = blankItem(take);
+ * @mutate src/lib/declutter/bunch.ts |   const next = { ...blankItem(take), flagged: src.flagged, flagReason: src.flagReason ?? null }; |   const next = blankItem(take);
  * @mutate src/lib/declutter/bunch.ts |       if (problem) throw Object.assign(new Error("bunch_item_not_ready"), { userMessage: problem }); |       void problem;
  * @mutate src/lib/declutter/bunch.ts |       out.set(it.key, { key: it.key, title: it.title, error, draftId: id, stays: true }); |       throw error;
  */

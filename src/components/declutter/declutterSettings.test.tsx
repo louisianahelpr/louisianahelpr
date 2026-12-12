@@ -6,29 +6,29 @@
  *
  * @mutate src/App.tsx |       <Route path="/declutter/settings" element= |       <Route path="/declutter/settings-old" element=
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |             <MeetupTimesCard userId={user.id} />\n |             <MeetupTimesCard userId={user.id} />\n            <section aria-label="Pickup times" />\n
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />} | {sellerDeliveryOpen && <SellerDeliveryDetails />}
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />} |
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const delivering = sellerDeliveryOpen && draft.handovers.includes("seller_delivery"); |   const delivering = sellerDeliveryOpen;
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {delivering && <SellerDeliveryDetails bind={{ ref: deliverySave, onState: onDeliveryState }} />} |
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |       {!embedded && (\n      <div className="flex items-center justify-between gap-3"> |       {(\n      <div className="flex items-center justify-between gap-3">
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |   const [enabled, setEnabled] = useState(embedded ? true : current.enabled); |   const [enabled, setEnabled] = useState(current.enabled);
  * Audit 11-10 F344: with no place saved, the card says which area and times new listings use now.
  * @mutate src/components/declutter/SellPorchPlaces.tsx |   const noPlaces = card && Array.isArray(mine.data) && mine.data.length === 0; |   const noPlaces = false;
  * @mutate src/components/declutter/SellPorchPlaces.tsx | t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) }) | t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |             <SellPorchPlaces card />\n |
- * @mutate src/components/declutter/SellPorchPlaces.tsx |     return card ? inCard(<><span className="block text-sm font-semibold">{t("lp.pp.title")}</span><span className="block text-xs text-muted-foreground">{t("lp.f.loading")}</span></>) : null; |     return null;
+ * @mutate src/components/declutter/SellPorchPlaces.tsx |     return card ? inCard(<><span className="block text-ds-13 font-semibold">{t("lp.pp.title")}</span><span className="block text-ds-11 text-muted-foreground">{t("lp.f.loading")}</span></>) : null; |     return null;
  * @mutate src/components/declutter/SellPorchPlaces.tsx | (card\n    ? <section className="rounded-[20px] border border-border bg-card p-4" aria-label={t("lp.pp.title")} data-porch-places-card="">{body}</section>\n    : body) | body
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |             to="/profile?tab=notifications&show=declutter"\n |             to="/profile?tab=notifications"\n
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | setWays={(w) => change({ handovers: w })} onSettingsPage /> | setWays={(w) => change({ handovers: w })} />
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (!done) {\n        toast.error(t("lp.ld.saveFail"));\n        return;\n      }\n |
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | disabled={save.isPending \|\| noWay \|\| !unsaved} | disabled={save.isPending \|\| !unsaved}
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx | disabled={save.isPending \|\| noWay \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked} | disabled={save.isPending \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked}
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | return [...new Set([...FLOOR_CHOICES, current])].sort | return [...FLOOR_CHOICES].sort
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData(["declutter", "seller-defaults", userId], draft);\n |
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData<SellerDefaults>(["declutter", "seller-defaults", userId], draft);\n      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | const shown = SELLER_WAYS.filter((w) => w !== "seller_delivery" \|\| sellerDeliveryOpen); | const shown = SELLER_WAYS;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useLeaveWarning(unsaved && !save.isPending);\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (pending.current) toast( |     if (false) toast(
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (!unsaved) return;\n |
  * Walk 3 DS3-16 (12-1): Back with an unsaved Listing defaults change asks before leaving.
- * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | onBack={unsaved ? () => setConfirmLeave(true) : undefined}> | >
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | onBack={anyUnsaved ? () => setConfirmLeave(true) : undefined}> | >
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]); |   useEffect(() => { onUnsaved?.(false); }, [unsaved, onUnsaved]);
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -64,6 +64,7 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
   },
   saveSellerDefaults: async (_u: string, d: SellerDefaults) => {
     state.saves.push(d);
+    if (state.saveResult) state.saved = d;
     return state.saveResult;
   },
 }));
@@ -74,7 +75,7 @@ vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
 });
 // One mock of the module (a second vi.mock of the same path replaces the first). LEAD-OFFERS-CHOICE: fetchMyItems is
 // the listings the "for all my listings" row counts (none here, so it stays hidden).
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => state.windows, fetchMyItems: async () => [] }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => state.windows, fetchMyItems: async () => [], fetchMyAway: async () => null }));
 // B110: the seller's own meet spots card reads its list and the suggestions (none here).
 vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/meetup")>()), fetchMyMeetupSpots: async () => [], fetchMeetupSuggestions: async () => [] }));
 // F344: the last listing's area, the one a new listing uses while no place is saved (useSavedPickup's read).
@@ -108,6 +109,8 @@ beforeEach(() => {
   vi.mocked(toast).mockClear();
   vi.mocked(toast.error).mockClear();
 });
+
+const DROPS_ON: SellerDefaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
 
 describe("Declutter settings", () => {
   it("is a route, declared before the item page", () => {
@@ -143,7 +146,8 @@ describe("Declutter settings", () => {
     const details = await screen.findByRole("group", { name: "Your delivery price and times" });
     expect(within(details).getByRole("radiogroup", { name: "Your delivery price, per order" })).toBeInTheDocument();
     expect(within(details).getByText("When you can deliver")).toBeInTheDocument();
-    expect(within(details).getByRole("button", { name: "Save delivery" })).toBeInTheDocument();
+    // FTUD-27: the page's one Save saves the price and times too; the form has no Save of its own.
+    expect(within(details).queryByRole("button", { name: "Save delivery" })).toBeNull();
     expect(within(details).queryByRole("switch", { name: "Offer delivery to buyers" })).toBeNull();
     expect(within(details).queryByRole("button", { name: "Cancel" })).toBeNull();
     fireEvent.click(box);
@@ -154,6 +158,9 @@ describe("Declutter settings", () => {
     open();
     const button = await save();
     expect(button).toBeDisabled();
+    // FTUD-85 (M4): price drops start off; turning them on shows the choices at the app's defaults.
+    expect(screen.queryByRole("radiogroup", { name: "How much each evening" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: /Lower the price/ }));
     expect(radio("How much each evening", "5%")).toHaveAttribute("aria-checked", "true");
     expect(radio("Lowest price (part of your asking price)", "50%")).toHaveAttribute("aria-checked", "true");
     // Q2571 (audit 1102a): the five % chips are the compact size, so they fit one row of a 375 card ("75%" wrapped alone).
@@ -190,6 +197,7 @@ describe("Declutter settings", () => {
   });
 
   it("turning drops off hides its choices and is saved", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     open();
     const button = await save();
     fireEvent.click(screen.getByRole("switch", { name: /Lower the price/ }));
@@ -226,13 +234,15 @@ describe("Declutter settings", () => {
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx |           <SectionHeading title={t("dset.selling")} /> |           {null}
   // Audit 11-10 F346: the pointer line became a short index whose links reach each section, Notifications included.
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | document.querySelector(INDEX_TARGET[name] ?? `section[aria-label="${t(INDEX_LABEL[name])}"]`)?.scrollIntoView | document.querySelector(`[data-none="${name}"]`)?.scrollIntoView
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults"] as const;
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults"] as const;
   // Area 06b L6: Meet spots has its chip too, and it reaches the Meet spots card.
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Pickup places", "Meet spots", "Listing defaults", "Notifications"] as const; | const SETTINGS_INDEX = ["Pickup places", "Listing defaults", "Notifications"] as const;
-  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" } | { "Pickup places": "[data-porch-places-card]" }
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meet spots", "Meetup times", "Away mode", "Notifications"] as const; | const SETTINGS_INDEX = ["Listing defaults", "Pickup places", "Meetup times", "Away mode", "Notifications"] as const;
+  // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Meetup times": | { "Meetup times":
   it("Q2574: the seller setup is headed Selling and points a buyer to the notifications", async () => {
+    // FTUD-185: Meet spots (and its chip) show only while a meetup is offered.
+    state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const selling = screen.getByRole("region", { name: "Selling" });
     expect(within(selling).getByRole("heading", { level: 2, name: "Selling" })).toBeInTheDocument();
     expect(screen.queryByText("Notifications for buying and selling are at the end.")).toBeNull();
@@ -256,6 +266,7 @@ describe("Declutter settings", () => {
     setLang("es");
     await ensureLangLoaded();
     try {
+      state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
       open();
       await waitFor(() => expect(document.querySelector("[data-settings-index]")).not.toBeNull());
       expect(screen.getByRole("heading", { level: 1, name: "Ajustes de Declutter" })).toBeInTheDocument();
@@ -266,7 +277,7 @@ describe("Declutter settings", () => {
       const targets: Array<[string, () => Element | null]> = [
         ["Sus direcciones de recogida", () => document.querySelector("[data-porch-places-card]")],
         ["Lugares de encuentro seguros", () => document.querySelector('[data-testid="sell-meetup-spots"]')],
-        ["Valores iniciales de publicación", () => screen.getByRole("region", { name: "Valores iniciales de publicación" })],
+        ["Valores iniciales de anuncio", () => screen.getByRole("region", { name: "Valores iniciales de anuncio" })],
         ["Notificaciones", () => screen.getByRole("region", { name: "Notificaciones" })],
       ];
       const scrolled: Element[] = [];
@@ -287,12 +298,13 @@ describe("Declutter settings", () => {
     }
   });
 
-  it("pickup places have their own card, first on the page so a seller finds them", async () => {
+  it("pickup places have their own card, right after How buyers can get it (Listing defaults, FTUD-185)", async () => {
+    state.saved = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
-    await screen.findByRole("button", { name: "Add a pickup address" });
+    await screen.findByRole("button", { name: "Add your pickup address" });
     const card = screen.getByRole("region", { name: "Your pickup addresses" });
-    expect(card.previousElementSibling).toBeNull();
-    // B110: the seller's own meet spots come next, then the listing defaults.
+    expect(card.previousElementSibling).toBe(screen.getByRole("region", { name: "Listing defaults" }));
+    // B110: the seller's own meet spots come next.
     expect(card.nextElementSibling).toBe(await screen.findByRole("region", { name: "Safe meeting spots" }));
     expect(card.tagName).toBe("SECTION");
   });
@@ -307,11 +319,11 @@ describe("Declutter settings", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup address to set other days or hours.");
+    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing).");
     first.unmount();
     lastSetup.value = null;
     const second = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup address to set other days or hours."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM."));
     second.unmount();
     state.windows = [];
     const third = open();
@@ -370,6 +382,7 @@ describe("Declutter settings", () => {
 
   it("a save that did not happen says so and keeps the edit", async () => {
     state.saveResult = false;
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     open();
     const button = await save();
     fireEvent.click(radio("How much each evening", "20%"));
@@ -382,6 +395,7 @@ describe("Declutter settings", () => {
 
   // NIGHT-SET-Declutterse-8: edits were lost without a word on leaving.
   it("an edit not saved says so, a closing tab asks first, and leaving says it wasn't saved", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const view = open();
     await save();
     expect(screen.queryByText("Not saved yet. Tap Save to keep these.")).toBeNull();
@@ -398,6 +412,7 @@ describe("Declutter settings", () => {
   });
 
   it("DS3-16: Back with an unsaved change asks first; Keep editing stays with the change, Leave goes; untouched, Back just goes", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const where = { path: "" };
     const Probe = () => { const l = useLocation(); where.path = l.pathname + l.search; return null; };
     const at = () => render(
@@ -433,6 +448,7 @@ describe("Declutter settings", () => {
   });
 
   it("saved, or never touched: leaving says nothing", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const first = open();
     await save();
     first.unmount();

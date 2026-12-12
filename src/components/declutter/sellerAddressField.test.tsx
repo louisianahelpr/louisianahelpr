@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/SellPorchPlaces.tsx | const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address, { forPickup: true }); | const point = await place.locate(address);
  * @mutate src/components/declutter/SellerAddressField.tsx |             place.takePicked({ ...point, address });\n |
- * @mutate src/components/declutter/SellerAddressField.tsx | if (st && !/^(la\|louisiana)$/i.test(st)) { | if (false) {
+ * @mutate src/components/declutter/SellerAddressField.tsx | const outside = !!st && !/^(la\|louisiana)$/i.test(st); | const outside = false;
  * @mutate src/components/declutter/SellerAddressField.tsx | onChange(address, city.trim() \|\| areaFromAddress(address)); | onChange(address, street);
  * @mutate src/components/postjob/AddressAutocomplete.tsx | const houseFound = !!sub && !!thor && typeof lat | const houseFound = typeof lat
  * @mutate src/components/postjob/AddressAutocomplete.tsx | if (mapKitStatus !== "ready" && !plainWithoutMapKit) { | if (mapKitStatus !== "ready") {
@@ -114,7 +114,7 @@ describe("a pickup place's address", () => {
     await waitFor(() => expect(addressBox().value).toBe("123 Main St, Baton Rouge, LA 70808"));
     pressSave();
     await waitFor(() => expect(saved()).toHaveLength(1));
-    expect(saved()[0]).toMatchObject({ p_address: "123 Main St, Baton Rouge, LA 70808", p_area: "Baton Rouge", p_lat: 30.4512, p_lng: -91.1546, p_weekdays: [6] });
+    expect(saved()[0]).toMatchObject({ p_address: "123 Main St, Baton Rouge, LA 70808", p_area: "Baton Rouge", p_lat: 30.4512, p_lng: -91.1546, p_weekdays: [0, 1, 2, 3, 4, 5, 6] }); // FTU-0865: a new place starts every day 5-8 PM
     // The pick carried the point, so nothing else was asked.
     expect(h.lookup).not.toHaveBeenCalled();
   });

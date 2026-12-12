@@ -1378,6 +1378,17 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // The Pro tier perk table (supabase/functions/_shared/tierPerks.ts, zero imports): app-shared took it as a
+            // supabase/functions file shared by two lazy readers (applicant scoring, smart sort, product prices, the tier
+            // badge), so every page's boot carried it though boot never reads it (2026-12-12, land/ftud-1211: /home,
+            // /posts and /admin?kpi-sparkline sat just over their critical-path budgets). Its own chunk, with its readers.
+            {
+              name: "tier-perks",
+              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]tierPerks\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* zero imports */,
+            },
             // More supabase/functions files shared-late (every route's boot) took though only one area reads them
             // (2026-11-21: /login and /signup sat over their critical-path budgets after /shop-small and the header
             // follow-ups). Each gets its own chunk, so it loads with its readers only.
@@ -1757,7 +1768,7 @@ export default defineConfig(({ mode, command }) => ({
             },
             {
               name: "signed-in-chrome",
-              test: /[\\/]src[\\/](lib[\\/](capturedPayment|consent|helprTasks[\\/]online|helprTasks[\\/]onlineHandoff)\.ts|hooks[\\/](useInstantQuery\.ts|use-mobile\.tsx))$/,
+              test: /[\\/]src[\\/](lib[\\/](capturedPayment|consent|helprTasks[\\/]online|helprTasks[\\/]onlineHandoff)\.ts|lib[\\/]ownBottomBar\.ts|hooks[\\/](useInstantQuery\.ts|use-mobile\.tsx))$/,
               priority: 16.5, // above signed-in-deep (16)
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-deep */,

@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/pickupSlots.ts | Math.max(wStart, wEnd - PORCH_WINDOW_MIN) : m; | wEnd - PORCH_WINDOW_MIN : m;
  * @mutate src/lib/declutter/pickupSlots.ts |       for (let m = wStart; m + SLOT_MIN <= wEnd; m += PORCH_WINDOW_MIN) { |       for (let m = wStart; m + SLOT_MIN <= wEnd; m += SLOT_MIN) {
  * @mutate src/lib/declutter/api.ts |       : (handover === "porch" \|\| handover === "pickup_home" \|\| handover === "meetup") && slotStart ? { slot_start: slotStart } |       : false ? { slot_start: slotStart }
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const pickupTimeReady = !timedPickup \|\| pickupChoices.length === 0 \|\| pickupStart !== null; |   const pickupTimeReady = true;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const pickupTimeReady = !timedPickup \|\| pickupChoices.length === 0 \|\| pickupStart !== null; |   const pickupTimeReady = true;
  * @mutate supabase/functions/declutter-checkout/index.ts | slotChanged \|\| spotChanged \|\| bundleChanged \|\| pickupChanged \|\| feeChanged \|\| quoteChanged \|\| deliveryChanged)) { | slotChanged \|\| spotChanged \|\| bundleChanged \|\| feeChanged \|\| quoteChanged \|\| deliveryChanged)) {
  * @mutate supabase/functions/declutter-checkout/index.ts |   const slotStart = handover === "seller_delivery" \|\| PICKUP_TIMED.includes(handover) ? isoTime(body.slot_start) : null; |   const slotStart = handover === "seller_delivery" ? isoTime(body.slot_start) : null;
  */
@@ -104,7 +104,7 @@ describe("the checkout sends the pick", () => {
     expect(lastBody()).not.toHaveProperty("slot_start");
   });
   it("Pay waits on the pick, and each way's details sit inside its option", () => {
-    const s = read("src/components/declutter/DeclutterTradeViews.tsx");
+    const s = [read("src/components/declutter/DeclutterTradeViews.tsx"), read("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n");
     expect(s).toContain("const pickupTimeReady = !timedPickup || pickupChoices.length === 0 || pickupStart !== null;");
     expect(s).toMatch(/!placeReady \|\| !pickupTimeReady(\}| \|\|)/);
     const nest = s.indexOf("data-details-under={h}");

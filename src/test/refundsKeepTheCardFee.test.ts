@@ -93,7 +93,7 @@
  * (M1 fee zeroed for one reason, M8 kept fee shrunk, M4 a caller passing no fee, M9 a caller recording our-mistake,
  * M5 the fee estimate, note 1 the reader projection); table statements (M2 an UPDATE, M6 a trigger, an order
  * card-fee UPDATE); the site (M3 the fee handed to the SQL, M12 a second amount spread in).
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
  * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
@@ -368,6 +368,10 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q2170: the admin "Bill the Helpr" button READS whether the ruling is billed yet (no write; the bill is server-side).
   'src/components/admin/helprFault/BillHelprFaultButton.tsx: .select("card_fee_cents")',
   "src/components/admin/helprFault/BillHelprFaultButton.tsx: if (live) setUnbilled({ jobId, value: !error && !!data && data.card_fee_cents == null });",
+  // FTUD-120 (money review 12-12): the buyer's no-Helpr cancel sheet SHOWS what they paid for the item as
+  // refund_cents + card_fee_cents, the two sums declutter_no_helpr_choice returns (v_paid - v_fee and v_fee, so the sum is
+  // v_paid); shown, never written. The refund itself is still the server's, keeping the card fee.
+  'src/components/declutter/DeclutterNoHelpr.tsx: {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), paid: formatPrice(c.refund_cents + c.card_fee_cents), delivery: formatPrice(c.delivery_refunded_cents) })}',
   // FTU-0167 (fix queue 12-03 Q3-08): Browse's newcomer line COUNTS the member's own Declutter orders (head-only, id) to
   // tell whether they have used the section; no money column, no write.
   'src/components/sections/sectionUsed.ts: .from("declutter_orders").select("id", head).eq("buyer_id", userId), ])',
@@ -799,14 +803,16 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // DEC-135 second review (20261208003200, fix queue 1203 Q4-10): notice wording only. The add-your-bank sentence ends
       // "so nothing holds up your payout." instead of promising the money right after the handover; the body is otherwise
       // 20261208003100 byte for byte (the PGlite proof's part 3 compares prosrc). No reason, amount, fee or refund path changed.
-      declutter_mark_order_paid: "20261208003200_declutter_seller_paid_bank_line_no_promise.sql cc34ba04d46f9c9d",
+      // DEC-148 (Q5-16, money review 12-12): the late-pay notice says "strike removed" only when the UPDATE removed one (GET DIAGNOSTICS); the refund reason and amount are unchanged, and the buyer_cancelled words still say the card cost is not refunded.
+      declutter_mark_order_paid: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql f631dab6107c94ae",
       // Owner 11-01 (B103, 20261101181129; lh-money-escrow via the lead): the giver's pick turns the asked time into a
       // paid FREE order ($0, card_fee_cents = 0, no payment) with its booking; it records no refund and moves no money.
       // A3-57 (20261102011547, Builder 125; re-pinned by Builder 151 after a line diff against 20261101181129): ONE
       // refusal added before any write (request_time_passed when the ask's own pickup time has passed); the free order,
       // its $0 amounts and card_fee_cents 0 are verbatim. Still records no refund and moves no money.
       // Q2390 p39 (20261103224955): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
-      declutter_pick_free_request: "20261209210000_q4_53_declutter_offers_bundles_recheck.sql 7b5abce775585386", // FTU-1761 (12-03 Q3-19): the $0 free order is made already paid and a pending checkout no longer blocks booking the asked time; records no refund. Q4-53 DEC-085 (12-09): only close_reason 'hold' on the offers it closes; still no refund
+      // FTUD-48 / Q5-31 (money review 12-12): free items only (nothing charged): a 2-hour lead check, the order pickup window, notice words and links; no refund or fee change.
+      declutter_pick_free_request: "20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql 6e7431084ac632a6", // FTU-1761 (12-03 Q3-19): the $0 free order is made already paid and a pending checkout no longer blocks booking the asked time; records no refund. Q4-53 DEC-085 (12-09): only close_reason 'hold' on the offers it closes; still no refund
       // A3-112 (20261102033426, read by Builder 151): STABLE read of the CALLER's own orders (buyer_id = auth.uid(), at
       // most 200): sums what came back (succeeded declutter_refunds not settled by hand + live hand refunds + succeeded
       // delivery refunds) on the order's own payment. Writes nothing; decides no amount or fee.
@@ -867,7 +873,14 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // for you', 'Offer declined for you' under declutter_offers; 'Offer on your Wanted post' under declutter_wanted;
       // 'A problem was reported on your purchase' under declutter_refunds, the kind its 'warning' fallback already
       // gave), checked by a line diff; still a title-to-kind map, no amount.
-      declutter_notice_type: "20261209120008_wanted_reply_notice_says_offer.sql c0319ba41db311c7",
+      // 20261212065642 (money review 12-12): + notice titles mapped to their kinds; no money.
+      declutter_notice_type: "20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql 4b91be26ca402d1a",
+      // Q5-23 (20261211220100, money review 12-12): a seller's own unpaid fee debts, with the sale's item names read through
+      // declutter_refunds (a read, auth.uid() only); no write.
+      declutter_my_fee_debts: "20261211220100_q5_23_my_fee_debts_name_the_sale.sql 0aea4ce2e33f2983",
+      // FTUD H8 (20261212024256, money review 12-12): the admin shipping-claim list reads when an order was refunded and
+      // whether a not_as_described refund exists (admin only, a read); no write.
+      declutter_admin_claimable_orders: "20261212024256_ftud_h8_admin_shipping_and_managers.sql 1b1d3ccbfe684a6f",
       // Q2307 (20261021204947), reviewed: a payment on an order a party has left is refunded in full as 'order_closed'
       // (full_platform_absorbs: nobody at the table did anything wrong); a replay answers the same refund row, and the
       // payment that already paid a settled order answers already_paid (money re-review R1).
@@ -898,8 +911,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // leave that sale out of a review (leave_review raises sale_refunded), the visible reviews, the star rating, N sold and
       // the On-time handovers badge, and /u's same numbers. None records a refund or reads or changes its amount, fee or
       // policy; the only write is leave_review's INSERT into declutter_reviews.
-      declutter_leave_review: "20261208040000_declutter_reviews_badges_close_and_notify.sql bad4ae9ee471a74b",
-      declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
+      // FTUD-280 / DEC-511 (money review 12-12): + other_side_gone refusal and offered-tags check; no money.
+      declutter_leave_review: "20261212020404_ftud_280_281_with_q5_39_reviews.sql e796f5bf10d9a6a2",
+      // FTUD-281 (money review 12-12): + mine and response_text columns (a read); no money.
+      declutter_visible_reviews: "20261212020404_ftud_280_281_with_q5_39_reviews.sql 213a753a63c9b40e",
       // Owner 12-10 (20261210211744): N sold adds the items marked sold elsewhere, and declutter_seller_sold_items lists
       // the same rows on the profile. Both read refunds only as above (a sale refunded in full is left out); neither
       // records a refund or reads or changes its amount, fee or policy; neither writes anything.
@@ -920,10 +935,12 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // LEAD-TAKENBACK-LINK (20261031103443): restated verbatim; only the "taken back" notice link reads ?tab=. Still records no refund.
       // Q2390 p36 (20261103221614): restated with its two not-found raises as PT404 only (ERRCODE only); still records no refund.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      declutter_withdraw_problem: "20261109224952_notices_card_fee_and_our_team.sql 81c3efae142629c2",
+      // Q5-16 (money review 12-12): only the admin notice link changes; no refund change.
+      declutter_withdraw_problem: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 1b2a2fcc2680599e",
       // T9 (20261031004529): names declutter_refunds only as its notice kind, since the notice moved to that switch; records no refund and moves no money (the seller's answer becomes an open problem, which holds the money).
       // Q2390 p37 (20261103222939): restated with its not-found as PT404 only (ERRCODE only); still records no refund.
-      declutter_answer_no_show: "20261110205345_push_titles_fit_lock_screen.sql 15c7192fc52f2354", // F508 (11-10): one notice title shortened; the refund call is unchanged
+      // Q5-16 (money review 12-12): only the admin notice links change ("/admin" -> "/admin?view=declutter"); no refund change.
+      declutter_answer_no_show: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql a89ad99309e41c35", // F508 (11-10): one notice title shortened; the refund call is unchanged
       // BUY-2 (20261031133938, owner 10-31; money verdict owed): the buyer's cancel after no Helpr took the delivery. Its
       // only refund is declutter_close_paid_order(o.id, 'buyer_cancelled'), already pinned (keep_card_fee: the buyer bears
       // the card fee, as the owner chose); it refuses once a pickup is booked or a problem is open, and a replay answers already.
@@ -935,7 +952,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // soldstates-5 (20261031134217, owner 10-31; verdict owed): the Helpr's answer to the seller's "The Helpr didn't
       // come". Names declutter_refunds only as its notice kind; opens a problem (which holds the money) and records no refund.
       // Q2390 p37 (20261103222939): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
-      declutter_helpr_answer_no_show: "20261103222939_q2390_helpr_answer_take_item_report_problem_answer_no_show_fault_report_copy_not_found_is_404.sql 8213478bd3129eae",
+      // Q5-16 (money review 12-12): only the admin notice link changes; no refund change.
+      declutter_helpr_answer_no_show: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 3fe99b39fe3cc9b9",
       // T9 (20261031004529): names declutter_refunds only as a notice kind on the 60-day hold; its own refunds all go through declutter_close_paid_order with reasons already pinned (buyer_no_show, seller_no_show), and it writes no amount or fee.
       // 20261031181404 (Builder 16): restated verbatim but for the (d) delivery-reminder loop, which now locks its order and
       // re-reads the booking so its notice names the item; that loop records no refund. Every refund path above unchanged.
@@ -951,7 +969,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // unbooked order whose seller had no pickup time open between payment and book_by (declutter_order_had_open_slot)
       // closes through declutter_close_paid_order as admin_no_fault (keep_card_fee, already pinned) with no strike, in
       // place of buyer_no_show (keep_buyer_fee). It records no refund itself. Was 20261117041858 f74db8e876ba297e.
-      declutter_handover_sweep: "20261203191532_declutter_no_open_times_no_strike.sql 9805e3e6e7436256",
+      // Q5-16 (money review 12-12): only the 60-day admin notice link changes; no refund change.
+      declutter_handover_sweep: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 724abac533df0668",
       // Board 141: the ONE refund after the handover. Full = declutter_record_refund (keep_card_fee for the seller's
       // refund; the admin's fault reasons keep their policy) on the payment minus a delivery fee a Helpr earned (B69);
       // part = EXACTLY the offered amount (agreed_part, below the item price, card_fee_cents 0). Refuses a payout
@@ -987,7 +1006,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_refund_request_view: "20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql cf8ba0d18651a755",
       // D2-3 (20261029225634, lh-authz-rls approve 2026-10-29): the other side's words and photos on an open problem; names declutter_refunds only as its notice kind; records no refund and moves no money.
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
-      declutter_problem_add_side: "20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql f0e68e7879372488",
+      // Q5-16 (money review 12-12): only the admin notice link changes; no refund change.
+      declutter_problem_add_side: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 79a2219987eada8f",
       // Returns (20261030071818, builder 80; restated 20261030164712, Q2486: the distance reads the order's pickup points): names declutter_refunds only as its notice kind; records no refund and moves no money (the drop-off photo and time only).
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only, lead PASS); no refund logic changed.
       // FTU-0850 (20261211171158): within 40 km while the seller's spot is unconfirmed, marked return_spot_unchecked, and the seller's
@@ -1041,7 +1061,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q1931 raise refunds (builder 148, 20261102054153): + a delivery pay-raise refund that used its 12 tries
       // ('refunding', refund_attempts >= 12; kind 'raise_refund', gave_up), listed with refund_cents as recorded (a read).
       // Builder 187 (11-02, PR #3990): moved to 20261102150413_declutter_manager_admin_held_after_gave_up.sql: the newest train body (20261102054153) + the manager's 'declutter_manager' kind.
-      admin_payouts_held_for_review: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql 82a4eebafc967f6f", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
+      // DEC-301 (20261211220200, money review 12-12): + read-only order_id and item names for a held Declutter payout; no amount, status or refund change.
+      admin_payouts_held_for_review: "20261211220200_q5_24_held_payouts_name_the_sale.sql 3ceb0c4e83bb8869", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
       // puts a held refund back to 'pending' with its recorded refund_cents (the fee kept at record time is kept).
       // 20261019112103: + a held Shops refund / payout, refused while a refund made in Stripe stands (refunded_in_stripe)
       // or when the queue would not send it; a released Shops row starts its tries at 0. No amount changes.
@@ -1222,7 +1243,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q1931 raise refunds (builder 148, 20261102054153): + the 'raise_refund' kind; Shops branches unchanged.
       // Manager mode phase 2b (20261101234732): release and the held check take 'declutter_manager'; list and settle: 20261102150413_declutter_manager_admin_held_after_gave_up.sql (Builder 187).
       admin_payout_settle_by_hand: "20261203231748_payout_notices_say_what_happened.sql 6683ade477dbbab0", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents. DEC-294 (20261203231748): restated verbatim plus one payee notice after the UPDATEs; the refund lines are unchanged
-      admin_payouts_held_for_review: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql 82a4eebafc967f6f", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
+      // DEC-301 (20261211220200, money review 12-12): + read-only order_id and item names for a held Declutter payout; no amount, status or refund change.
+      admin_payouts_held_for_review: "20261211220200_q5_24_held_payouts_name_the_sale.sql 3ceb0c4e83bb8869", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
       payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
       shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",

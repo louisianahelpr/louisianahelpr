@@ -22,7 +22,7 @@ export const enAccount = {
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
   "acct.unblockName": "Unblock {name}",
-  "acct.goneName": "A deleted account",
+  "acct.goneName": "Former member", // FTUD-366: the one name a deleted member has everywhere; equals deletedPerson.ts FORMER_MEMBER_LABEL (ftudL12AccountReferral.test.tsx). Dictionaries import nothing but the registry (designAuditR2).
   // Color and text (was "Accessibility")
   "acct.colorTextTitle": "Color and text",
   "acct.colorMode": "Color mode",
@@ -37,8 +37,8 @@ export const enAccount = {
   "acct.strikeN": "Strike {n} of 3",
   "acct.good": "Good standing",
   "acct.goodBody": "No warnings or violations on record.",
-  "acct.goodBodyDeclutter": "No account warnings. Your Declutter strikes are below.",
-  "acct.declutterStrikes": "Declutter: {n} of 3 strikes",
+  "acct.goodBodyDeclutter": "Account: 0 of 3 strikes (jobs and messages). Your Declutter strikes are below.",
+  "acct.declutterStrikes": "Declutter: {n} of 3 strikes (buying and selling)",
   "acct.declutterStrikeEnds": "The next one goes away {day}. At 3 strikes you can't buy or sell on Declutter until one goes away.",
   "acct.strikesOf3": "{n} of 3 strikes",
   "acct.strikesOf3Label": "{n} of 3 strikes on the 3-strike system",
@@ -111,7 +111,7 @@ export const enAccount = {
   "ss.alertsThis": "Alerts for this search",
   "ss.alertsThisBody": "In the app when something new matches",
   "ss.email": "Email",
-  "ss.emailBody": "Once a day, only if there's something new",
+  "ss.emailBody": "At most one a day, when something new matches",
   "ss.deleteAsk": "Delete this search? Its alerts stop, and it can't be brought back.",
   "ss.keep": "Keep it",
   "ss.yesDelete": "Yes, delete it",
@@ -124,6 +124,7 @@ export const enAccount = {
   "ss.alertsOff": "Alerts off",
   "ss.appOnly": "App only",
   "ss.within": "within {n} mi",
+  "ss.or": "or",
   "ss.range": "${min} to ${max}",
   "ss.under": "under ${max}",
   "ss.andUp": "${min} and up",
@@ -332,7 +333,8 @@ export const enAccount = {
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
   "ref.ruleA": "When a friend joins with your code, ",
   "ref.ruleB": "you each get $5",
-  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. Up to $25 total, paid to your bank.",
+  // FTUD-53: the $5 only cashes out to a bank, which opens after a sale or a hire; said up front.
+  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total. It goes to your bank once you've sold something or been hired.",
   "ref.yourCode": "Your referral code",
   "ref.share": "Share",
   "ref.text": "Text",
@@ -348,7 +350,7 @@ export const enAccount = {
   "ref.step1": "Share your code with friends",
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
-  "ref.step4": "Cash out to your bank once your payout account is set up",
+  "ref.step4": "The $5 goes to your bank once you've sold something or been hired",
   // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
   "gc.shopDeclutter": "Shop Declutter",
   "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
@@ -567,7 +569,8 @@ export const enAccount = {
   "gc.needWho": "Choose who it's for to continue.",
   "gc.needAmount": "Pick an amount to continue.",
   // Fix queue 12-03 Q3-28 (V-384 FTU-0685 FTU-1361 FTU-1368 FTU-0631 V-342 V-375)
-  "ref.step3b": "When you have both finished a job, a sale or a purchase, you each get $5",
+  "ref.step3b": "When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count.",
+  "ref.stepRefund": "If that Declutter sale or purchase is refunded, the $5 comes back off",
   "ref.cashOutTitle2": "Cash out to your bank",
   "ref.toBank": "${amount} to your bank, through your payout account",
   "ref.shareText": "Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code {code} and we each get $5 once we have both done a job or a Declutter sale or purchase.",
@@ -579,6 +582,8 @@ export const enAccount = {
   "cred.insuranceIntro": "General liability insurance: the one-page certificate your insurance agent can email you. Add a photo or PDF.",
   "cred.insuranceAttach": "Attach your general liability certificate as a photo or PDF, then send it for review to earn the badge.",
   "pef.trustHeading": "Checks on your account",
+  // FTUD-279: a member who does not work jobs (no skills, no license or insurance on file) reads this instead.
+  "pef.trustSellerOnly": "Your name, photo and reviews are what buyers see.",
   "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
   "pef.trustBank": "Bank for getting paid",
   // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.
@@ -604,7 +609,7 @@ export const enAccount = {
   "gc.rp.since": "since {date}",
   "gc.rp.checkPerson": "Check it's the right person before you pay.",
   // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
-  "acct.declutterStrikesMany": "Declutter: {n} strikes",
+  "acct.declutterStrikesMany": "Declutter: {n} strikes (buying and selling)",
   "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
   "sh.saved.howHiring": "How hiring works",
   "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
@@ -684,6 +689,23 @@ export const enAccount = {
   // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
   "acct.appsPausedUntil": "Applications paused until {when}",
   "acct.appsPausedBody": "Our team paused your job applications. It ends on its own at that time. Questions? Message our team from Help.",
+  // DEC-507 / FTU-0588 (Q4-128).
+  "acct.goodDeclutterPaused": "Good standing, Declutter paused",
+  "acct.declutterSeeThem": "See them in Declutter",
+  "acct.disputeLink": "Think this is a mistake? Tell us",
+  "acct.disputeSubject": "Warning on {date}: {type}",
+  // FTUD-194: each friend's status and a dated history (ReferralFriends.tsx).
+  "refFriends.title": "Your friends",
+  "refFriends.someone": "A friend",
+  "refFriends.earned": "Earned $5",
+  "refFriends.removed": "Removed (a refund)",
+  "refFriends.waitingYou": "Waiting on you",
+  "refFriends.waitingThem": "Waiting on them",
+  "refFriends.joined": "Joined",
+  "refHistory.title": "History",
+  "refHistory.earned": "Earned ${amount}",
+  "refHistory.cashedOut": "Earned ${amount}, cashed out",
+  "refHistory.removed": "${amount} removed after a refund",
 } as const;
 
 addEnglish(enAccount);

@@ -93,7 +93,7 @@ describe("fetchSoldItemCard", () => {
 
   it("still answers the card when the read works (the floor)", async () => {
     db.answer = { data: { title: "Oak rocking chair", photo_id: null }, error: null };
-    await expect(fetchSoldItemCard(ITEM)).resolves.toEqual({ title: "Oak rocking chair", photo_id: null });
+    await expect(fetchSoldItemCard(ITEM)).resolves.toEqual({ title: "Oak rocking chair", photo_id: null, category: null });
   });
 });
 
@@ -111,7 +111,7 @@ describe("the sold card on the item page", () => {
     open();
     await screen.findByText("We couldn't load this item's details.");
     const shown = document.querySelector("[data-sold-item-error]")?.textContent ?? "";
-    expect(shown).toMatch(/Couldn't do that just now\. Check your connection and try again\./);
+    expect(shown).toMatch(/That didn't work on our end\. Try again in a minute\./);
     expect(shown).not.toMatch(/canceling statement|Cannot convert|undefined/);
     expect(document.querySelector("[data-sold-item]")).toBeNull();
 

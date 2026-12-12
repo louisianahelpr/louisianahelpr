@@ -13,9 +13,9 @@ import { formatDistanceToNow } from "date-fns";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
+import { DECLUTTER_NOT_ALLOWED, NOT_ALLOWED_HELP_PATH } from "@/lib/declutter/notAllowed";
 
 /**
  * Declutter listings waiting for an admin (spec row 33, build decision B8):
@@ -89,7 +89,8 @@ function PendingItem({ row }: { row: PendingRow }) {
       <p className="text-xs text-muted-foreground">{row.area_label} · {whyWaiting(row)}</p>
       {facts ? <p className="text-xs text-muted-foreground" data-review-facts="">{facts}</p> : null}
       <p className="text-xs text-muted-foreground" data-review-seller="">
-        Seller: <a href={memberProfilePath(row.seller_id)} className="link-standard">{row.seller_name ?? "their profile"}</a>
+        {/* FTUD-297: admin People, like every other Declutter admin card. */}
+        Seller: <a href={`/admin?view=people&user=${encodeURIComponent(row.seller_id)}`} className="link-standard">{row.seller_name ?? "their account"}</a>
         {" · "}{row.approved_listings === 1 ? "1 listing approved before" : `${row.approved_listings} listings approved before`}
       </p>
       {row.was_live ? <p className="text-xs font-medium" data-review-edited="">Edited after it went live</p> : null}
@@ -113,6 +114,8 @@ function PendingItem({ row }: { row: PendingRow }) {
 }
 
 /**
+ * FTUD-218 (12-11): on Admin > Declutter the page holds one "Show test accounts on this page" switch and passes it as
+ * `showTest`; the card then shows no switch of its own (it used to quietly control five cards), only its subtitle.
  * "Show test listings" is held by the parent (AdminDeclutter) when it passes `showTest`, so the same switch also
  * shows test accounts' problems on the Declutter problems card (audit 1028 part 2, D2-4). Alone, the card holds it.
  */
@@ -130,17 +133,23 @@ export function DeclutterReviewCard({ showTest: shown, onShowTestChange }: { sho
   if (!on) return null;
   return (
     <AdminCard
-      title="Declutter: listings to review"
+      title="Listings to review"
       subtitle={showTest
         ? "Test accounts' listings are included."
         : "Listings the automatic check flagged or could not check. Everything else goes live when posted."}
-      action={
+      action={shown === undefined ? (
         <label htmlFor="dcl-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-          Show test listings
+          Show test accounts
           <Switch id="dcl-show-test" checked={showTest} onCheckedChange={setShowTest} />
         </label>
-      }
+      ) : undefined}
     >
+      {/* FTUD-212 (12-11): the reviewer had no list of what can't be sold. The same words sellers read (Terms, Help). */}
+      <details className="mb-3 text-xs text-muted-foreground" data-review-not-allowed="">
+        <summary className="cursor-pointer font-medium text-foreground">What's not allowed</summary>
+        <p className="mt-1">{DECLUTTER_NOT_ALLOWED}</p>
+        <a href={NOT_ALLOWED_HELP_PATH} className="link-standard">See it in Help</a>
+      </details>
       {pending.isError ? (
         <p className="text-sm" role="alert">{declutterErrorMessage(pending.error)}</p>
       ) : pending.isLoading ? (

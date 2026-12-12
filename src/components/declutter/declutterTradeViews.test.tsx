@@ -21,12 +21,12 @@
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (item.status === "live" && !underAge) { |     if (false) {
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | useState<AfterCardAction \| null>(() => afterCardFromState(location.state)); | useState<AfterCardAction \| null>(() => null);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     refetchInterval: resume ? CARD_POLL_MS : false, |     refetchInterval: false,
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel();\n    }, CARD_WAIT_MS); |       showPanel();\n    }, CARD_WAIT_MS);
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel();\n    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS); |       showPanel();\n    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |   useEffect(() => { if (resume) showPanel(); }, [resume]); |   useEffect(() => {}, [resume]);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel(); |       setNeedCard(resume === "offer" ? resume : null);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |         setCardSaved(true); |         setCardSaved(false);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null }); |       void navigate;
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | {offersOff && !myOffer && <p | <p className="text-xs">You're only charged when you buy.</p>{offersOff && !myOffer && <p
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | {offersOff && !myOffer && <p | <p className="text-ds-11">You're only charged when you buy.</p>{offersOff && !myOffer && <p
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |   if (underAge) { |   if (false) {
  * DB-5 (owner 2026-10-30): Buy now goes straight to that seller's checkout: no reserve sheet, never window.confirm.
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (!buy.isPending) buy.mutate(); |     if (window.confirm("Buy?")) buy.mutate();
@@ -41,13 +41,13 @@
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   if (n === 0) return null; |   if (n === 0) return <p>You have 0 of 3 strikes.</p>;
  * Slice 3b (B39, B44, B45): the working Save a card / Pay buttons and the switch-off view.
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |               const url = await startCardSave(); |               const url = "https://example.invalid";
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |             const res = await startCheckoutPayment(sellerId, chosen, sellerDelivering ? slot : timedPickup ? pickupStart : null, sellerDelivering ? handoff : null,\n              sellerDelivering ? sdRate : delivering ? liveQuote?.delivery_cents ?? null : null, shipping ? shipQuote?.quote_id ?? null : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |             const res = await startCheckoutPayment(sellerId, "pickup_home");
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |             const res = await startCheckoutPayment(sellerId, chosen, sellerDelivering ? slot : timedPickup ? pickupStart : null, sellerDelivering ? handoff : null,\n              sellerDelivering ? sdRate : delivering ? liveQuote?.delivery_cents ?? null : null, shipping ? shipQuote?.quote_id ?? null : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |             const res = await startCheckoutPayment(sellerId, "pickup_home");
  * Row 101 (porch is the default; a seller can turn it off per item).
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const chosen = picked ?? offered[0];
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const chosen = picked ?? offered[0];
  * Slice 5 (Helpr delivery, rows 29-30): offered while Declutter is open, priced by the server.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |         disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 \|\| (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} |         disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 \|\| (shipping && !shipQuote) \|\| (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver}
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : sdAmounts ? sdAmounts.totalCents : totalCents);
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchOk={lines.every((l) => l.porch_ok !== false)} onBack= | porchOk={true} onBack=
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |       <CartView hideEmpty />\n      <FinishBuyerOrders />\n      <SalesWaiting /> |       <FinishBuyerOrders />\n      <SalesWaiting />
  */
@@ -392,7 +392,7 @@ describe("Declutter slice 3 screens", () => {
     const buy = await screen.findByRole("button", { name: "Buy now" });
     expect(screen.getByRole("button", { name: "Make offer" })).toBeInTheDocument();
     // LEAD-ITEM-PAGE-LAYOUT (owner 2026-10-31): neither line under the buttons, and no box in their place.
-    // @mutate src/components/declutter/DeclutterOfferPanel.tsx | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>} | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}<p className="text-xs text-muted-foreground">You see one total before you pay. The seller keeps the whole price.</p>
+    // @mutate src/components/declutter/DeclutterOfferPanel.tsx | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>} | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}<p className="text-ds-11 text-muted-foreground">You see one total before you pay. The seller keeps the whole price.</p>
     expect(screen.queryByText("You're only charged when you buy.")).toBeNull();
     expect(screen.queryByText("You see one total before you pay. The seller keeps the whole price.")).toBeNull();
     expect(screen.queryByText("Save a card to buy or make offers.")).toBeNull();
@@ -563,7 +563,7 @@ describe("Declutter slice 3 screens", () => {
       show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer" } });
       expect(await screen.findByText("Checking for your card…")).toBeInTheDocument();
       await act(async () => {
-        vi.advanceTimersByTime(10_001);
+        vi.advanceTimersByTime(60_001);
       });
       expect(await screen.findByText(/Then you send your offer\./)).toBeInTheDocument();
       expect(screen.queryByText("Checking for your card…")).toBeNull();
@@ -655,7 +655,7 @@ describe("Declutter slice 3 screens", () => {
       await waitFor(() => expect(seen).toContain(panelEl));
       const before = seen.filter((e) => e === panelEl).length;
       await act(async () => {
-        vi.advanceTimersByTime(10_001);
+        vi.advanceTimersByTime(60_001);
       });
       expect(await screen.findByRole("button", { name: "Add a card" })).toBeInTheDocument();
       expect(seen.filter((e) => e === panelEl).length).toBeGreaterThan(before);
@@ -737,9 +737,9 @@ describe("Declutter slice 3 screens", () => {
     // Half of $25 is a $12.50 item price: $12.50 + 63c + 70c = $13.83 with the fee.
     expect(input.placeholder).toBe("Custom amount, at least $13.83");
     // The 10% tile says $24.33 and fills $24.33 (a $22.50 offer).
-    fireEvent.click(screen.getByRole("radio", { name: /^10% off/ }));
+    fireEvent.click(screen.getByRole("radio", { name: "An offer of $24.33" }));
     expect(input.value).toBe("24.33");
-    expect(screen.getByRole("radio", { name: /^10% off/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "An offer of $24.33" })).toHaveAttribute("aria-checked", "true");
     // The page's own price is not an offer.
     fireEvent.change(input, { target: { value: "26.95" } });
     expect(screen.getByText("Offer less than the price. To pay the price, tap Buy now.")).toBeInTheDocument();
@@ -787,7 +787,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getAllByRole("button", { name: "Say no" })).toHaveLength(2);
     expect(screen.getByText(/under your lowest price \(\$30\)/)).toBeInTheDocument();
     // The shared next-step line (owner 11-01): the seller's two to answer say "Next: answer their offer"; the buyer's waits.
-    // @mutate src/components/declutter/DeclutterOffersSection.tsx |             ? { who: "you", text: t("dof.answerOffer"), by: timeLeft(o.respond_by) } |             ? { who: "info", text: "Your turn to answer.", by: timeLeft(o.respond_by) }
+    // @mutate src/components/declutter/DeclutterOffersSection.tsx |             ? { who: "you", text: t("dof.answerOffer"), by: deadlineWords(o.respond_by) } |             ? { who: "info", text: "Your turn to answer.", by: deadlineWords(o.respond_by) }
     expect(screen.getByText("Waiting on the seller to answer")).toBeInTheDocument();
     expect(screen.getAllByText("Next: answer their offer")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Take back my offer" })).toBeInTheDocument();
@@ -1042,7 +1042,7 @@ describe("Declutter slice 3 screens", () => {
 
   // Owner 2026-11-20: a Declutter purchase never carries the one-time setup fee (Q2352's first-purchase $2 is removed),
   // even for a member who still owes it for Jobs. Audit 1a #6 / owner 11-07: every line is shown and they add up.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : (delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents) + 200);
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     : delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents); |     : (delivering && liveQuote ? totalCents + liveQuote.delivery_cents : sdAmounts ? sdAmounts.totalCents : totalCents) + 200);
   it("owner 11-20: no setup fee line or amount for a member who owes it, and the lines add up to the Total", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1056,10 +1056,10 @@ describe("Declutter slice 3 screens", () => {
     expect(bill.querySelector("dl")?.querySelector("p")).toBeNull();
     expect(bill.querySelector("dl dd")).not.toBeNull();
     const rows = Array.from(bill.querySelectorAll("dt")).map((dt) => dt.textContent ?? "");
-    expect(rows).toEqual(["Seller's price (2 items)", "Service fee", "Pickup", "Sales tax", "Total"]);
+    expect(rows).toEqual(["Seller's price (2 items)", "Service fee", "Pickup", "Total"]);
     const cents = (k: string) => Math.round(Number((bill.querySelector(`[data-summary-line="${k}"] dd`)?.textContent ?? "").replace(/[^0-9.]/g, "") || "0") * 100);
     expect(cents("service-fee")).toBe(105);
-    expect(cents("items") + cents("service-fee") + cents("tax")).toBe(cents("total"));
+    expect(cents("items") + cents("service-fee")).toBe(cents("total"));
     expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeInTheDocument();
     expect(bill.textContent).not.toMatch(/setup fee/i);
     state.setupFeeCents = 0;
@@ -1079,8 +1079,27 @@ describe("Declutter slice 3 screens", () => {
   });
 
   // A2-8 (audit 2 B2-4): a buyer could not take an item out of the cart. Each line has Remove; it asks in the app first.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <RemoveFromCart line={l} />\n |
+  // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <RemoveFromCart line={l} sellerId={l.seller_id} | {false && <RemoveFromCart line={l} sellerId={l.seller_id}
   // @mutate src/components/declutter/DeclutterCartRemove.tsx |     mutationFn: () => removeCartItem(line.line_id), |     mutationFn: async () => "removed" as const,
+  // FTUD-314 (2026-12-11): taking one of 2 paid items out says the bundle discount goes too; with 3 it stays, so no such line.
+  // @mutate src/components/declutter/DeclutterCartRemove.tsx | const dropsBundle = !trade && !!sellerId && paidCount === 2 | const dropsBundle = false
+  it("FTUD-314: removing one of 2 items from a bundle seller says the bundle discount goes away", async () => {
+    const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
+      checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
+    state.bundleRule = 10;
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", price_cents: 400 }];
+    const first = show(<CartView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Rug from your cart" }));
+    expect(await within(await screen.findByRole("dialog")).findByText(/Nothing is charged, and you get no strike\. Your 10% bundle discount on the other item goes away too\./)).toBeInTheDocument();
+    first.unmount();
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug" }, { ...line, line_id: "l3", item_id: "i3", item_title: "Vase" }];
+    show(<CartView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Rug from your cart" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText(/goes back on sale for everyone/)).toBeInTheDocument();
+    expect(sheet.textContent).not.toMatch(/bundle discount/);
+  });
+
   it("A2-8: each cart line has Remove; Keep it changes nothing, Remove takes that line out", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1103,11 +1122,11 @@ describe("Declutter slice 3 screens", () => {
   });
 
   it("lead 2026-10-28: a reserved line says \"Reserved for you, not paid yet\" with the time left; the bundle hint only when the seller has one", async () => {
-    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {allFree ? t("dbuy.reserved") : noStrike ? "" : t("dbuy.reservedUnpaid")} |         {allFree ? t("dbuy.reserved") : noStrike ? "" : t("dbuy.reserved")}
+    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {allFree ? t("dbuy.reserved") : noStrike \|\| mixed ? "" : t("dbuy.reservedUnpaid")} |         {allFree ? t("dbuy.reserved") : noStrike \|\| mixed ? "" : t("dbuy.reserved")}
     // Next-step line (owner 2026-11-01): the hold opens with the buyer's move and its deadline.
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx |       <NextStep value={cartNextStep(allFree, timeLeft)} /> |       <NextStep value={null} />
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx | allFree ? t("dbuy.next.free") : t("dbuy.next.pay"), by: timeLeft \|\| null | allFree ? t("dbuy.next.free") : t("dbuy.next.pay"), by: null
-    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {!allFree && rule.data ? |         {!allFree ?
+    // @mutate src/components/declutter/DeclutterReserveSheet.tsx |         {!allFree && rule.data && lines.filter( |         {!allFree && lines.filter(
     // @mutate src/components/declutter/DeclutterReserveSheet.tsx |             <Link to={memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })} data-cart-bundle-more="" |             <Link to="/declutter" data-cart-bundle-more=""
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20.5 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1118,21 +1137,29 @@ describe("Declutter slice 3 screens", () => {
     expect(hold.querySelector("[data-next-step]")?.getAttribute("data-next-step")).toBe("you");
     expect(hold.textContent).toMatch(/^Next: choose how you get it, then pay · 20 hours left/);
     expect(hold.textContent).toMatch(/Reserved for you, not paid yet\. Check out by /);
-    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/);
+    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a Declutter strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/);
     expect(hold.textContent).not.toMatch(/bundle/i);
     first.unmount();
     state.bundleRule = 10;
-    show(<CartView />);
-    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/Add more from this seller first to save with their bundle discount\. See their other items$/));
+    const second = show(<CartView />);
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/Buy 2 or more, get 10% off\. Add 1 more from this seller\. See their other items$/));
     // BUY-12: the hint links to the seller's other items (their profile's "Selling now").
     expect(screen.getByRole("link", { name: "See their other items" })).toHaveAttribute("href", "/user/s2?from=declutter");
+    second.unmount();
+    // FTUD-313: two paid lines from the seller: the discount already applies, so no hint.
+    // @mutate src/components/declutter/DeclutterReserveSheet.tsx | && l.source !== "swap").length < 2 ? | && l.source !== "swap").length < 99 ?
+    state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug" }];
+    show(<CartView />);
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")).not.toBeNull());
+    expect(document.querySelector("[data-cart-hold]")?.textContent).not.toMatch(/get 10% off/);
+    expect(document.querySelector("[data-cart-bundle-more]")).toBeNull();
   });
 
   // Audit 11-10 F350 (High): a buyer with a trade AND a priced line from one seller got two cards, and Pay on the
   // priced one failed every time (declutter_start_checkout links the trade line in; the swap_free_only trigger refuses
   // it, trade_checkout_first) with only a toast. Pay is off and says why, with a jump to the trade card.
   // @mutate src/components/declutter/DeclutterTradeViews.tsx | const tradeWaiting = !trade && tradeSellers.has(sellerId) ? | const tradeWaiting = false ?
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| | disabled={held \|\| opening \|\|
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| | disabled={held \|\| opening \|\|
   // @mutate src/components/declutter/DeclutterTradeViews.tsx | data-checkout-kind={trade ? "trade" : "paid"} | data-checkout-kind="paid"
   it("F350: the paid card of a seller whose trade still waits has Pay off, says why, and jumps to the trade", async () => {
     const seen: string[] = [];
@@ -1161,7 +1188,7 @@ describe("Declutter slice 3 screens", () => {
   // DEC-122 (fix queue 1203 Q1-05 review): no new payment page starts after a line's hold + 10 min unless its order already
   // has one, so the cart's time and Pay follow declutter_my_cart.pay_until (20261203181503), never the stretched hold.
   // @mutate src/components/declutter/DeclutterTradeViews.tsx | ? soonest : payUntilOf(lines); | ? soonest : soonest;
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | !!split?.cardPartTooSmall \|\| payOver} | !!split?.cardPartTooSmall}
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | !!split?.cardPartTooSmall \|\| payOver} | !!split?.cardPartTooSmall}
   // @mutate src/components/declutter/payWindow.ts |   return Number.isFinite(at) && at <= now; |   return false;
   // @mutate src/components/declutter/payWindow.ts |     const iso = l.pay_until ?? l.checkout_by; |     const iso = l.checkout_by;
   it("DEC-122: the cart's time is pay_until, and Pay turns off with plain words the moment it passes", async () => {
@@ -1180,7 +1207,7 @@ describe("Declutter slice 3 screens", () => {
     const pay = await screen.findByRole("button", { name: /^Pay \$/ });
     await waitFor(() => expect(pay).toBeEnabled());
     expect(document.querySelector("[data-pay-waits-on]")).toBeNull();
-    await waitFor(() => expect(document.querySelector("[data-pay-waits-on]")?.textContent).toBe("The time to pay for this ran out, so Pay is off."),
+    await waitFor(() => expect(document.querySelector("[data-pay-waits-on]")?.textContent).toBe("The time to pay for this ran out, so Pay is off. The item goes back up for sale soon. Still want it? Buy it again from its page once it's back."),
       { timeout: 4000 });
     expect(pay).toBeDisabled();
   });
@@ -1233,7 +1260,7 @@ describe("Declutter slice 3 screens", () => {
   // DB-5 (owner 2026-10-30): a Buy now line (source "buy") is no strike; a checkout holding an accepted offer keeps it.
   // Audit 11-10 F351 (High): the Buy now hold is "Held for you until …. Not ready? Remove it anytime, no strike."
   // @mutate src/components/declutter/DeclutterReserveSheet.tsx |           : noStrike ? t("dbuy.heldUntil", { by }) |           : false ? t("dbuy.heldUntil", { by })
-  // @mutate src/components/declutter/DeclutterReserveSheet.tsx | : noStrike ? "" : t("dbuy.reservedUnpaid") | : t("dbuy.reservedUnpaid")
+  // @mutate src/components/declutter/DeclutterReserveSheet.tsx | : noStrike \|\| mixed ? "" : t("dbuy.reservedUnpaid") | : t("dbuy.reservedUnpaid")
   // @mutate src/lib/declutter/buyNowHold.ts |   return lines.length > 0 && lines.every((l) => l.price_cents === 0 \|\| l.source === "buy"); |   return lines.length > 0;
   // @mutate src/components/declutter/DeclutterTradeViews.tsx | allFree={allFree} lines={lines} timeLeft= | allFree={allFree} lines={[]} timeLeft=
   it("DB-5: a Buy now checkout says No strike; one with an accepted offer still warns of the strike", async () => {
@@ -1247,9 +1274,10 @@ describe("Declutter slice 3 screens", () => {
     expect(hold.textContent).toMatch(/Held for you until .+\. Not ready\? Remove it anytime, no strike\.$/);
     expect(hold.textContent).not.toMatch(/you get a strike|goes back up|Reserved for you, not paid yet/);
     first.unmount();
+    // DEC-142: the Buy now line has no strike at its own deadline; only the offer line does.
     state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", source: "offer" }];
     show(<CartView />);
-    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/));
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/Lamp is held for you until .+\. Not ready\? Remove it anytime, no strike\. Check out Rug by .+\. If you don't, you get a strike and it goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/));
   });
 
   // DB-5: Buy now lands on /declutter?tab=buying&checkout=<seller>; that seller's checkout is scrolled into view.
@@ -1283,15 +1311,16 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByText("$8.05")).toBeInTheDocument();
     // Board 30: the breakdown ends in the Total = the real checkout total, the seller keeps the whole item price,
     // and no vendor is named (spec §1.7).
-    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {formatPrice(payCents)}\n |           {formatPrice(itemsCents)}\n
+    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {exact(payCents)} |           {exact(itemsCents)}
     const bill = document.querySelector("[data-checkout-breakdown]")!;
     expect(bill.textContent).toMatch(/Total\$8\.05/);
     // Q2352: an account that already paid the setup fee is never shown it.
     expect(document.querySelector("[data-checkout-setup-fee]")).toBeNull();
     // Board 161: two items, one checkout, ONE service fee. Owner 11-07 ~5:10 PM (Vinted review, Declutter only): every
-    // line shown, the service fee named "Service fee" with its amount, pickup Free, sales tax $0.00, then the Total.
-    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |       <Line data="tax" label={t("dbuy.sum.tax")} tip={tipWords("tax")} value={exact(taxCents)} /> | {null}
-    expect(bill.textContent).toMatch(/^Seller's price \(2 items\)\$7\.00Service fee\$1\.05PickupFreeSales tax\$0\.00Total\$8\.05$/);
+    // line shown, the service fee named "Service fee" with its amount, pickup Free, then the Total. FTUD-235: no
+    // "Sales tax $0.00" row (no sales tax is charged on Declutter).
+    // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |       {taxCents > 0 && <Line | {taxCents >= 0 && <Line
+    expect(bill.textContent).toMatch(/^Seller's price \(2 items\)\$7\.00Service fee\$1\.05PickupFreeTotal\$8\.05$/);
     // Lead 2026-10-28: the card says it once, the heading the checkout, the line what the items share.
     // @mutate src/lib/i18n/enDeclBuy.ts | "dbuy.card.paidShared": "From the same seller: one pickup, one payment.", | "dbuy.card.paidShared": "One checkout, one pickup, one payment.",
     expect(screen.getByText("From the same seller: one pickup, one payment.")).toBeInTheDocument();
@@ -1302,7 +1331,8 @@ describe("Declutter slice 3 screens", () => {
     // unless a problem is open.
     // Area 05 #7 (11-18): the plainer words, the same rule.
     // @mutate src/lib/i18n/enDeclBuy.ts | If you don't tap it, they're paid about 48 hours after the seller says you have it." | Then the seller is paid once you have your items."
-    expect(note.textContent).toMatch(/The seller gets the full \$7\. After you tap I got it, you have 24 hours to report a problem\. Then the seller is paid\. If you don't tap it, they're paid about 48 hours after the seller says you have it\./);
+    // FTUD-233: porch (the first way) is paid 24 h after the later of the pickup time and the porch photo.
+    expect(note.textContent).toMatch(/The seller gets the full \$7\. After you tap I got it, you have 24 hours to report a problem\. Then the seller is paid\. If you don't tap it, they're paid about a day after your pickup time and the porch photo\./);
     // Owner: no codes or QR for Declutter pickup.
     expect(document.body.textContent).not.toMatch(/\bcode\b|QR/i);
     // Never the false promise the money review found (the sweep can pay the seller with no buyer step).
@@ -1324,7 +1354,7 @@ describe("Declutter slice 3 screens", () => {
 
   // Q2709 packet 17 (lead 11-04): Pay moved onto the shared Button; a second tap while the pay request is out must not
   // start a second checkout. Pay turns off ("Opening…") the moment it is tapped.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| offered.length === 0 | disabled={held \|\| !!tradeFirst \|\| offered.length === 0
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | disabled={held \|\| opening \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0 | disabled={held \|\| !!tradeFirst \|\| !!discountWait \|\| offered.length === 0
   it("a double tap on Pay starts one checkout, not two", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1341,8 +1371,8 @@ describe("Declutter slice 3 screens", () => {
 
   // Phase W (owner 11-27: "checkout should never leave the app/site"): with the switch on, the website asks for an
   // embedded page; an embedded answer opens our own sheet (never openExternalUrl), and closing it unpaid frees Pay.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               gift?.id ?? null, false);
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     {checkoutPage.sheet} |     {null}
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               gift?.id ?? null, false);
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     {checkoutPage.sheet} |     {null}
   it("phase W: Pay asks for an embedded page while the switch is on, and an embedded answer opens our own sheet", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1365,7 +1395,7 @@ describe("Declutter slice 3 screens", () => {
   });
 
   // lh-silent-failure review 11-27: an answer with neither paid nor a page we can show is an error, never "paid".
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (res.paid) { |             if (res.paid \|\| !res.page) {
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |             if (res.paid) { |             if (res.paid \|\| !res.page) {
   it("phase W: an answer with no page and not paid says the payment page could not open, never 'already paid'", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null };
@@ -1394,7 +1424,7 @@ describe("Declutter slice 3 screens", () => {
 
   // Owner 2026-11-01 (checkout screenshot): the seller's pickup places sat after Helpr delivery in a box of their own.
   // They go UNDER the chosen way that uses them: porch pickup (the default), a door pickup or Helpr delivery.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |               {needsPlace && ( |               {false && (
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |               {needsPlace && ( |               {false && (
   it("the pickup places sit under Porch pickup, inside its option, while it is chosen", async () => {
     state.sellerPlaces = [
       { id: "p1", label: null, area: "New Iberia", weekdays: [6], chosen: false },
@@ -1448,7 +1478,7 @@ describe("Declutter slice 3 screens", () => {
 
   // F361/F352 (audit 11-10): the phone's sticky Pay box floated over the porch choices and the bill while it still
   // said "Choose a pickup day and time above to pay." While Pay waits it stays in place; it sticks once it can be pressed.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | className={`${payWaitsOn ? "" : "max-lg:sticky | className={`${"" ? "" : "max-lg:sticky
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | className={`${payWaitsOn ? "" : "max-lg:sticky | className={`${"" ? "" : "max-lg:sticky
   it("F361: the phone Pay box does not float over the choices while Pay still waits on one", async () => {
     state.pickupWindows = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "09:00", ends: "17:00" }));
     state.cart = [{ line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
@@ -1471,7 +1501,7 @@ describe("Declutter slice 3 screens", () => {
 
   // B112 (B110 leftover 2): a porch pickup with no place of its own offers only the seller's porch days, so Pay never
   // carries a day the server refuses ("Pick a time inside the seller's pickup times"). A door pickup keeps every day.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     : porchNoPlace ? onPorchDays(sellerTimes.data ?? [], porchDays.data) : (sellerTimes.data ?? [])) |     : (sellerTimes.data ?? []))
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     : porchNoPlace ? onPorchDays(sellerTimes.data ?? [], porchDays.data) : (sellerTimes.data ?? [])) |     : (sellerTimes.data ?? []))
   // @mutate src/lib/declutter/porchDays.ts |   return days ? windows.filter((w) => days.includes(w.weekday)) : [...windows]; |   return [...windows];
   it("B112: porch chips keep to the seller's porch days when no porch place is chosen", async () => {
     state.pickupWindows = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "09:00", ends: "17:00" }));
@@ -1494,7 +1524,7 @@ describe("Declutter slice 3 screens", () => {
 
   // A3-53 (audit 11-01): the delivery price list marks the size this checkout is priced at BEFORE any quote: the
   // largest of its items, as the server prices it (xl, else large, else small).
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |                   <DeliveryPriceList quote={liveQuote} size={checkoutSize.data ?? null} /> |                   <DeliveryPriceList quote={liveQuote} />
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |                   <DeliveryPriceList quote={liveQuote} size={checkoutSize.data ?? null} /> |                   <DeliveryPriceList quote={liveQuote} />
   // @mutate src/lib/declutter/checkoutSize.ts |   if (sizes.includes("xl")) return "xl"; |   if (false) return "xl";
   it("A3-53: before any quote, the delivery list marks the checkout's largest size", async () => {
     state.deliveryOn = true;
@@ -1510,6 +1540,20 @@ describe("Declutter slice 3 screens", () => {
     state.deliveryOn = false;
   });
 
+  it("FTUD-64: the Helpr delivery card shows the flat $5 or $50 at once, before any address", async () => {
+    state.deliveryOn = true;
+    const at = new Date(Date.now() + 20 * 3_600_000).toISOString();
+    const base = { my_side: "buyer", seller_id: "s2", status: "in_cart", checkout_by: at, order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, porch_ok: true };
+    state.cart = [{ ...base, line_id: "l1", item_id: "i1", item_title: "Lamp", price_cents: 300 }, { ...base, line_id: "l2", item_id: "i2", item_title: "Wardrobe", price_cents: 900 }];
+    state.sizes = { i1: "small", i2: "xl" };
+    show(<CartView />);
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx | : checkoutSize.data ? <span data-delivery-flat-price=""> | : false ? <span data-delivery-flat-price="">
+    await waitFor(() => expect(document.querySelector("[data-handover-option='delivery'] [data-delivery-flat-price]")?.textContent).toBe("$50"));
+    expect(document.querySelector("[data-handover-option='delivery']")!.textContent).not.toMatch(/Get a price/);
+    expect(state.quotes).toEqual([]);
+    state.deliveryOn = false;
+  });
+
   it("slice 5: Helpr delivery is offered, priced by the server for the typed address, and Pay carries the delivery fee", async () => {
     state.deliveryOn = true;
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
@@ -1521,17 +1565,17 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByLabelText(/Porch pickup/)).toBeChecked();
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     // No price yet: Pay waits for the server's quote.
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx | : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst") | : opening ? t("dbuy.co.opening") : false ? t("dbuy.co.deliveryFirst")
-    expect(screen.getByRole("button", { name: "Get the delivery price first" })).toBeDisabled(); // area 05 #19
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx | : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst") | : opening ? t("dbuy.co.opening") : false ? t("dbuy.co.deliveryFirst")
+    expect(screen.getByRole("button", { name: "Add your address first" })).toBeDisabled(); // area 05 #19
     // ...and the bill says the total is not complete yet (money review #4).
     // @mutate src/components/declutter/DeclutterCheckoutSummary.tsx |           {unpriced && <span | {false && <span
     expect(document.querySelector("[data-checkout-breakdown]")!.textContent).toMatch(/Total\$3\.85\+ delivery/);
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     // Owner 2026-11-01: the price list by size, then the priced total under it (DeliveryPriceList).
     expect(await screen.findByText(/^Delivery: \$40$/)).toBeInTheDocument();
     // The quote joins the bill as its own line: $3 item + $0.85 service fee + $40 delivery, $43.85 in all.
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx |         wayCents={delivering ? liveQuote?.delivery_cents ?? null : | wayCents={delivering ? null :
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx |         wayCents={delivering ? liveQuote?.delivery_cents ?? null : | wayCents={delivering ? null :
     const bill = document.querySelector("[data-checkout-breakdown]")!;
     expect(bill.textContent).toMatch(/Service fee\$0\.85Helpr delivery\$40\.00/);
     expect(bill.textContent).toMatch(/Total\$43\.85/);
@@ -1544,7 +1588,7 @@ describe("Declutter slice 3 screens", () => {
   // Q1930 (lead re-review 11-04): the price frozen at Pay can differ
   //  from the one shown, up or down. Pay carries the shown price; the server refuses a different one
   // (delivery_rate_changed) and the screen prices it again before the buyer taps Pay again.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |               if (delivering && (err as { message?: string } \| null)?.message === "delivery_rate_changed") priceIt.mutate(undefined); | ;
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |               if (delivering && (err as { message?: string } \| null)?.message === "delivery_rate_changed") priceIt.mutate(undefined); | ;
   for (const [dir, now, pay] of [["higher", 5200, "Pay $55.85"], ["lower", 3000, "Pay $33.85"]] as const) {
     it(`Q1930: a Helpr delivery price that moved ${dir} since the quote is refused at Pay, priced again, then paid at the new price`, async () => {
       state.deliveryOn = true;
@@ -1554,7 +1598,7 @@ describe("Declutter slice 3 screens", () => {
       show(<CartView />);
       fireEvent.click(await screen.findByLabelText(/Helpr delivery/));
       fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-      fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+      fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
       await screen.findByRole("button", { name: "Pay $43.85" });
       // The server now prices it differently (a larger size, a new price).
       state.serverDeliveryCents = now;
@@ -1573,9 +1617,9 @@ describe("Declutter slice 3 screens", () => {
 
   // BUY-9 (buying audit 10-30 #9): "Deliver to" was typed from nothing on every order. The buyer's newest drop-off
   // (their own rows only) fills it once; it is asked only when a way that delivers is chosen, and never over typing.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     if (!addressTouched && lastDropoff.data && address === "") setAddress(lastDropoff.data); |     void 0;
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     enabled: !!me?.id && (delivering \|\| sellerDelivering), staleTime: 5 * 60_000 }); |     enabled: !!me?.id, staleTime: 5 * 60_000 });
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | onTyped={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); }}\n                    onPicked | onTyped={(a) => { setAddress(a); setQuote(null); }}\n                    onPicked
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     if (!addressTouched && lastDropoff.data && address === "") setAddress(lastDropoff.data); |     void 0;
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     enabled: !!me?.id && (delivering \|\| sellerDelivering), staleTime: 5 * 60_000 }); |     enabled: !!me?.id, staleTime: 5 * 60_000 });
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | onTyped={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); }}\n                    onPicked | onTyped={(a) => { setAddress(a); setQuote(null); }}\n                    onPicked
   it("BUY-9: Helpr delivery's Deliver to starts with the buyer's last drop-off, read only once delivery is chosen", async () => {
     state.deliveryOn = true;
     state.lastDropoff = "12 Oak St, Baton Rouge, LA";
@@ -1588,7 +1632,7 @@ describe("Declutter slice 3 screens", () => {
     expect(state.lastDropoffReads).toBe(0);
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     await waitFor(() => expect((screen.getByLabelText(/^Deliver to/) as HTMLInputElement).value).toBe("12 Oak St, Baton Rouge, LA"));
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await waitFor(() => expect(state.quotes).toEqual([{ sellerId: "s2", address: "12 Oak St, Baton Rouge, LA" }]));
     state.deliveryOn = false;
   });
@@ -1611,9 +1655,9 @@ describe("Declutter slice 3 screens", () => {
 
   // Owner 2026-10-28: checkout offers only the ways the seller ticked for EVERY item in it (20261028235247;
   // the server refuses the rest with handover_not_offered).
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     ...(sdState !== "hidden" ? ["seller_delivery" as const] : [])] as Handover[]).filter((h) => wayAllowed(ways, h)); |     ...(sdState !== "hidden" ? ["seller_delivery" as const] : [])] as Handover[]);
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     ...(sdState !== "hidden" ? ["seller_delivery" as const] : [])] as Handover[]).filter((h) => wayAllowed(ways, h)); |     ...(sdState !== "hidden" ? ["seller_delivery" as const] : [])] as Handover[]);
   // DC-4 (owner 2026-10-29): Helpr delivery is offered on a paid checkout whatever was ticked.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery") ? [...order, "delivery"] : order;
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery", true) ? [...order, "delivery"] : order; |   const ticked: Handover[] = deliveryOpen && wayAllowed(ways, "delivery") ? [...order, "delivery"] : order;
   // @mutate src/lib/declutter/handovers.ts |   return (paid && way === "delivery") \|\| ways === null \|\| ways.includes(way); |   return ways === null \|\| ways.includes(way);
   it("the seller's ticked ways: only those every item allows are offered (Helpr delivery always), and none shared says so", async () => {
     state.deliveryOn = true;
@@ -1644,7 +1688,7 @@ describe("Declutter slice 3 screens", () => {
     // this buyer (its switch): when it is, it is always shared (DC-4).
     state.deliveryOn = false;
     // @mutate src/lib/declutter/handovers.ts |   return sets.reduce((acc, s) => acc.filter((w) => s.includes(w)));\n} |   const shared = sets.reduce((acc, s) => acc.filter((w) => s.includes(w)));\n  return shared.length > 0 ? shared : null;\n}
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx |         {offered.length === 0 && <NoWayWorks sellerId={sellerId} />} |
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx |         {offered.length === 0 && <NoWayWorks sellerId={sellerId} />} |
     state.cart = [
       { ...base, line_id: "l1", item_id: "i1", item_title: "Lamp", handovers: ["porch"] },
       { ...base, line_id: "l2", item_id: "i2", item_title: "Rug", handovers: ["delivery"], porch_ok: false },
@@ -1678,7 +1722,7 @@ describe("Declutter slice 3 screens", () => {
     await waitFor(async () => expect((await screen.findAllByRole("radio")).map((r) => (r as HTMLInputElement).value)).toEqual(["porch", "pickup_home", "meetup", "delivery"]));
     fireEvent.click(screen.getByLabelText(/Meet at a safe spot/));
     expect(screen.getByText("BRPD Safe Exchange Zone")).toBeInTheDocument();
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx |   const meetupReady = !meetingUp \|\| spotsNear.some((s) => s.chosen); |   const meetupReady = true;
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const meetupReady = !meetingUp \|\| spotsNear.some((s) => s.chosen); |   const meetupReady = true;
     expect(screen.getByRole("button", { name: "Pay $3.85" })).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/BRPD Safe Exchange Zone/));
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay $3.85" })).toBeEnabled());
@@ -1690,7 +1734,7 @@ describe("Declutter slice 3 screens", () => {
 
   // Audit 1030 DB-15: a seller who allows only a safe spot and Helpr delivery. The spots load after the first render,
   // when Helpr delivery was the only way, and useState(offered[0]) froze it as the pick (Pay disabled until a quote).
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const [frozen] = useState(offered[0]); const chosen = picked && offered.includes(picked) ? picked : frozen;
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const chosen = picked && offered.includes(picked) ? picked : offered[0]; |   const [frozen] = useState(offered[0]); const chosen = picked && offered.includes(picked) ? picked : frozen;
   it("DB-15: nothing the buyer tapped is preselected from before the ways loaded; the first way offered once they have", async () => {
     state.deliveryOn = true;
     state.cart = [{ line_id: "l1", item_id: "i1", item_title: "Mug", my_side: "buyer", seller_id: "s2", price_cents: 2800, status: "in_cart",
@@ -1752,7 +1796,7 @@ describe("Declutter slice 3 screens", () => {
       checkout_by: new Date(Date.now() + 20 * 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: null, total_cents: null, porch_ok: true }];
     show(<CartView />);
     const radios = await screen.findAllByRole("radio");
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx | ...(spotsNear.length > 0 ? ["meetup" as const] : []), | "meetup" as const,
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx | ...(spotsNear.length > 0 ? ["meetup" as const] : []), | "meetup" as const,
     expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual(["porch", "pickup_home", "delivery"]);
     state.deliveryOn = false;
   });
@@ -1782,7 +1826,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByRole("button", { name: "Pay $24.85" })).toBeDisabled();
     fireEvent.click(screen.getByRole("radio", { name: /Leave it at my door/ }));
     const bill = document.querySelector("[data-checkout-breakdown]")!;
-    expect(bill.textContent).toMatch(/^Seller's price\$3\.00Service fee\$1\.85Seller delivery\$20\.00Sales tax\$0\.00Total\$24\.85$/);
+    expect(bill.textContent).toMatch(/^Seller's price\$3\.00Service fee\$1\.85Seller delivery\$20\.00Total\$24\.85$/);
     fireEvent.click(screen.getByRole("button", { name: "Pay $24.85" }));
     await waitFor(() => expect(state.paid).toEqual([{ sellerId: "s2", handover: "seller_delivery", slot: slots[0], handoff: "leave" }]));
   });
@@ -1790,12 +1834,12 @@ describe("Declutter slice 3 screens", () => {
   // Shipping S3 checkout (B131, Q2259): "Ship it to me" only while declutter_shipping is on and every item has a parcel;
   // the buyer's Louisiana address gets ship-rates' options (cheapest pre-picked); You pay = items + f1_ship fee + postage;
   // Pay sends the picked quote's id.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |     enabled: shipOn && itemIds.length > 0, staleTime: 60_000 }); |     enabled: itemIds.length > 0, staleTime: 60_000 });
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   if (shipOn && canShip.data === true) ticked.push("ship"); |   if (shipOn) ticked.push("ship");
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   const payCents = (shipRate !== null ? netItemsCents + buyerFeeCentsShip(netItemsCents, shipRate) + shipRate | const payCents = (shipRate !== null ? netItemsCents + shipRate
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | sellerDelivering ? sdRate : delivering ? liveQuote?.delivery_cents ?? null : null, shipping ? shipQuote?.quote_id ?? null : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); | sellerDelivering ? sdRate : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn));
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| | (delivering && !liveQuote) \|\|
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |           : shipping ? t("dbuy.co.paidOnShip") |           : false ? t("dbuy.co.paidOnShip")
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |     enabled: shipOn && itemIds.length > 0, staleTime: 60_000 }); |     enabled: itemIds.length > 0, staleTime: 60_000 });
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   if (shipOn && canShip.data === true) ticked.push("ship"); |   if (shipOn) ticked.push("ship");
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const payCents = (shipRate !== null ? netItemsCents + buyerFeeCentsShip(netItemsCents, shipRate) + shipRate | const payCents = (shipRate !== null ? netItemsCents + shipRate
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | sellerDelivering ? sdRate : delivering ? liveQuote?.delivery_cents ?? null : null, shipping ? shipQuote?.quote_id ?? null : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); | sellerDelivering ? sdRate : null,\n              gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn));
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | (delivering && !liveQuote) \|\| (shipping && !shipQuote) \|\| | (delivering && !liveQuote) \|\|
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |           : shipping ? t("dbuy.co.paidOnShip") |           : false ? t("dbuy.co.paidOnShip")
   // @mutate src/components/declutter/ShipToMe.tsx |       onPick(q.find((x) => x.preselected) ?? q[0] ?? null); |       onPick(null);
   // @mutate src/components/declutter/ShipToMe.tsx |     if (quotes.length > 0 \|\| picked) { setQuotes([]); onPick(null); } |     if (false) { setQuotes([]); onPick(null); }
   it("Shipping: Ship it to me shows only when on and shippable, prices the address, totals items + fee + postage, and pays with the quote", async () => {
@@ -1852,8 +1896,8 @@ describe("Declutter slice 3 screens", () => {
 
   // Audit 2026-10-30 DB-9: the server keeps the last drop-off per buyer and seller (the Helpr delivery box writes the
   // same row). The box opened empty with Pay on and the order went to an address the buyer never saw here.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | && !!handoff && sdChecked !== null; | && !!handoff;
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |       {!held && !opening && payWaitsOn && ( |       {false && (
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | && !!handoff && sdChecked !== null; | && !!handoff;
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |       {!held && !opening && payWaitsOn && ( |       {false && (
   // @mutate src/components/declutter/SellerDeliveryChoice.tsx |       {state === "pick" && shownDay && checked !== null && ( |       {state === "pick" && shownDay && (
   // @mutate src/components/declutter/SellerDeliveryChoice.tsx |     onSuccess: (o, typed) => { onSlot(null); setDay(null); onOffer(o); onChecked(typed); }, |     onSuccess: (o) => { onSlot(null); setDay(null); onOffer(o); },
   it("DB-9: a stored drop-off is never used silently: the buyer types and checks the full address here, sees it, and only then can pay", async () => {
@@ -1890,7 +1934,7 @@ describe("Declutter slice 3 screens", () => {
     expect(screen.getByRole("button", { name: /^Pay / })).toBeDisabled();
   });
 
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | setQuotedFor(itemsTotalCents); setSdChecked(null); }, | setQuotedFor(itemsTotalCents); },
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | setQuotedFor(itemsTotalCents); setSdChecked(null); }, | setQuotedFor(itemsTotalCents); },
   it("DB-9: pricing Helpr delivery to another address (it replaces the stored drop-off) makes seller delivery check its address again", async () => {
     state.sellerDeliveryOn = true;
     state.deliveryOn = true;
@@ -1906,7 +1950,7 @@ describe("Declutter slice 3 screens", () => {
     // The Helpr delivery box stores a different address on the server.
     fireEvent.click(screen.getByLabelText(/Helpr delivery/));
     fireEvent.change(screen.getByLabelText(/^Deliver to/), { target: { value: "900 Far Rd, Baker" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await waitFor(() => expect(state.quotes).toEqual([{ sellerId: "s2", address: "900 Far Rd, Baker" }]));
     fireEvent.click(screen.getByLabelText(/Seller delivers/));
     await waitFor(() => expect(document.querySelector("[data-sd-address-needed]")).not.toBeNull());
@@ -1939,10 +1983,10 @@ describe("Declutter slice 3 screens", () => {
     show(<CartView />);
     fireEvent.click(await screen.findByLabelText(/Helpr delivery/));
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
-    fireEvent.click(screen.getByRole("button", { name: "Get price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }));
     await screen.findByRole("button", { name: "Pay $43.85" });
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "12 Other St, Zachary, LA" } });
-    expect(screen.getByRole("button", { name: "Get the delivery price first" })).toBeDisabled(); // area 05 #19
+    expect(screen.getByRole("button", { name: "Add your address first" })).toBeDisabled(); // area 05 #19
     state.deliveryOn = false;
   });
 
@@ -1965,7 +2009,8 @@ describe("Declutter slice 3 screens", () => {
     expect(await screen.findByLabelText(/Porch pickup/)).toBeChecked();
     state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Mirror", price_cents: 400, porch_ok: false }];
     await qc.invalidateQueries();
-    await screen.findByRole("button", { name: "Pay $8.05" });
+    // FTUD-79: with 2 paid lines Pay waits for the bundle discount read, then can be pressed.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Pay $8.05" }));
     await waitFor(() => expect(state.paid).toEqual([{ sellerId: "s2", handover: "pickup_home" }]));
   });
@@ -2002,7 +2047,7 @@ describe("Declutter slice 3 screens", () => {
   it("strike count reads 'You have N of 3 strikes' and is absent at 0", async () => {
     state.strikes = 2;
     const { unmount } = show(<StrikeCount userId="u1" />);
-    expect(await screen.findByText("You have 2 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 2 of 3 Declutter strikes.")).toBeInTheDocument();
     unmount();
     state.strikes = 0;
     show(<StrikeCount userId="u1" />);
@@ -2014,7 +2059,7 @@ describe("Declutter slice 3 screens", () => {
   it("strike count off Selling is one line under 3 strikes, the full card at 3", async () => {
     state.strikes = 2;
     const { container, unmount } = show(<StrikeCount userId="u1" full={false} />);
-    expect(await screen.findByText("You have 2 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 2 of 3 Declutter strikes.")).toBeInTheDocument();
     expect(container.querySelector("[data-strike-line]")).not.toBeNull();
     expect(screen.queryByText(/goes away 1 year/)).toBeNull();
     unmount();
@@ -2036,11 +2081,11 @@ describe("Declutter slice 3 screens", () => {
 // B-1 (deep audit 2026-10-28, CRITICAL): back from the payment page (?paid=1) the cart showed the unpaid checkout and a
 // live Pay for 10+ s while the order was already paid: a buyer could pay twice. Now "Payment received" shows at once,
 // the paid checkout's Pay is off until the cart (read again, every 2 s) shows it paid, and another seller's stays usable.
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |         disabled={held \|\| opening \|\| | disabled={opening \|\|
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |       <PaySettlingNotice s={settling} />\n |
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |           rememberPaying(sellerId);\n |
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx |         disabled={held \|\| opening \|\| | disabled={opening \|\|
+// @mutate src/components/declutter/DeclutterTradeViews.tsx |       <PaySettlingNotice s={settling} holdBy={ |       <PaySettlingNotice s={{ ...settling, settling: false, back: false }} holdBy={
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx |           rememberPaying(sellerId);\n |
 // @mutate src/components/declutter/DeclutterPaySettling.tsx |       returnedAt !== null && !settledBy(q.state.data, q.state.dataUpdatedAt, returnedAt, sellerId) ? SETTLE_POLL_MS : false, |       false,
-// @mutate src/components/declutter/DeclutterPaySettling.tsx |     settling: !settled && !(slow && sellerId === null), |     settling: false,
+// @mutate src/components/declutter/DeclutterPaySettling.tsx |     settling: !settled && !(gaveUp && sellerId === null), |     settling: false,
 describe("B-1: the return from the payment page never offers Pay again for what was just paid", () => {
   const soon = () => new Date(Date.now() + 20 * 3_600_000).toISOString();
   const lamp = () => ({ line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",
@@ -2101,12 +2146,12 @@ describe("B-1: the return from the payment page never offers Pay again for what 
 // thumbnail). From lg the choices and the bill with Pay are two columns; each cart line shows its item's photo.
 // NIGHT-BUYINGpresse-3: the line's title link was 20 px tall on a phone; it is a 44 px tap now.
 // jsdom has no layout: the case pins the structure the lg grid lays out (the 375/1440 look is in the commit).
-// @mutate src/components/declutter/DeclutterTradeViews.tsx | lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] | lg:block
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |       </fieldset>\n    </div>\n    {/* max-lg:contents: | {/* max-lg:contents:
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx | lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] | lg:block
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx |       </fieldset>\n    </div>\n    {/* max-lg:contents: | {/* max-lg:contents:
 // Owner 11-07 (Vinted review): on a phone Pay is sticky at the bottom, within the whole checkout (the summary column
 // has no box of its own there), above the floating dock; from lg it sits in the right column.
-// @mutate src/components/declutter/DeclutterTradeViews.tsx | min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4 | min-w-0 space-y-3 lg:sticky lg:top-4
-// @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:bottom-3 max-lg:z-20
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx | min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4 | min-w-0 space-y-3 lg:sticky lg:top-4
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:bottom-3 max-lg:z-20
 // @mutate src/components/declutter/DeclutterTradeViews.tsx |                     <CartThumb path={l.item_id ? cover.get(l.item_id) : undefined} />\n |
 // @mutate src/components/declutter/CartThumb.tsx |       {path && stage !== "failed" && <img | {false && <img
 // @mutate src/components/declutter/DeclutterTradeViews.tsx | className="flex min-h-11 min-w-0 items-center" title={l.item_title}> | className="line-clamp-2" title={l.item_title}>
@@ -2143,7 +2188,7 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
   // of the page scroller's own bottom padding (AppShell, 112 px measured), so Pay floated 208 px above the screen bottom,
   // over the pickup choices (measured in Chromium and WebKit at 375/390). The scroller's padding alone clears the dock.
   // jsdom has no layout: the case pins that the bar adds no dock offset of its own.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:sticky max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))] max-lg:z-20
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | max-lg:sticky max-lg:bottom-0 max-lg:z-20 | max-lg:sticky max-lg:bottom-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px))] max-lg:z-20
   it("DB3-1: the phone Pay bar sticks to the bottom of the page area and adds no second dock offset", async () => {
     cartPhotos.length = 0;
     state.cart = [line];
@@ -2159,7 +2204,7 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
   });
   // DEC-218 (review): on plain /declutter?tab=buying (no ?checkout=) the pinned Pay bar marks the page, so the floating
   // "Online for deliveries" chip (DeliveryOnlinePill) stays off it; the mark goes when Pay waits again or the cart closes.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   useOwnBottomBar(!payWaitsOn); |   useOwnBottomBar(false);
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |   useOwnBottomBar(!payWaitsOn); |   useOwnBottomBar(false);
   it("DEC-218: the pinned Pay bar on ?tab=buying marks the page as having its own bottom bar", async () => {
     cartPhotos.length = 0;
     state.cart = [line];
@@ -2172,8 +2217,8 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
   });
   // Q2633 (audit 1102c R8; owner rule: no line under the buttons): Pay is the last thing in the bill, and the seller's
   // payout promise is neutral, never the rust warning box.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |       <p className="text-ds-13 text-muted-foreground" data-checkout-note=""> |       <p className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.10)] px-3 py-2 text-ds-13 text-[hsl(var(--sienna-ink))]" data-checkout-note="">
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |           the Add a Helpr offer is on the paid order card (DeclutterAddHelpr), so it no longer sits under Pay. */} |           the Add a Helpr offer is on the paid order card (DeclutterAddHelpr), so it no longer sits under Pay. */}<p>You pay on a secure payment page.</p>
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |       <p className="text-ds-13 text-muted-foreground" data-checkout-note=""> |       <p className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.10)] px-3 py-2 text-ds-13 text-[hsl(var(--sienna-ink))]" data-checkout-note="">
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |           the Add a Helpr offer is on the paid order card (DeclutterAddHelpr), so it no longer sits under Pay. */} |           the Add a Helpr offer is on the paid order card (DeclutterAddHelpr), so it no longer sits under Pay. */}<p>You pay on a secure payment page.</p>
   it("Q2633: nothing sits under Pay, and the seller's payout line is not in a warning tone", async () => {
     state.cart = [line];
     show(<CartView />, "/declutter?tab=buying");
@@ -2208,8 +2253,8 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
   // starts above it): it was bg-card, and index.css's T2 rule (`:where(.bg-card)`, border-color transparent !important)
   // left a white box on the white checkout card with only a soft shadow; the chosen way's 2px primary border was
   // transparent the same way. Both keep the card colour without the bg-card class, so their borders draw.
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | rounded-[20px] border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown | rounded-[20px] border border-border bg-card p-4 text-ds-14" data-checkout-breakdown
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx | items-start gap-3 rounded-[20px] border bg-[hsl(var(--card))] px-4 py-3.5 | items-start gap-3 rounded-[20px] border bg-card px-4 py-3.5
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | rounded-2xl border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown | rounded-2xl border border-border bg-card p-4 text-ds-14" data-checkout-breakdown
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx | items-start gap-3 rounded-2xl border bg-[hsl(var(--card))] px-4 py-3.5 | items-start gap-3 rounded-2xl border bg-card px-4 py-3.5
   it("Q2637: the bill box and the ways to get it are not bg-card, so their borders draw", async () => {
     state.cart = [line];
     show(<CartView />, "/declutter?tab=buying");
@@ -2248,11 +2293,11 @@ describe("BUY-15: checkout is two columns from lg, and each cart line shows its 
 /**
  * Q2106 S5: the buyer's own gift card at Declutter checkout. Only gifts the server takes are offered (claimed by the
  * buyer), the split is shown before Pay, Pay carries the gift and the card part, and a refusal is shown in its words.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               null, asksForEmbeddedCheckout(embeddedOn));
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) }) | t("dbuy.co.pay", { amount: formatPrice(payCents) })
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} | !pickupTimeReady \|\| payOver}
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (giftWords) { |             if (false) {
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); | void 0;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn)); |               null, asksForEmbeddedCheckout(embeddedOn));
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: exact(payButtonCents(split, payCents)) }) | t("dbuy.co.pay", { amount: exact(payCents) })
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | !pickupTimeReady \|\| !!split?.cardPartTooSmall \|\| payOver} | !pickupTimeReady \|\| payOver}
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |             if (giftWords) { |             if (false) {
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); | void 0;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   return !words.startsWith("A card payment for this order is already open"); |   return true;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx | return cards.filter((c) => c.claimed && c.amountCents > 0 && | return cards.filter((c) => c.amountCents > 0 &&
  */
@@ -2284,13 +2329,15 @@ describe("Q2106 S5: paying with a gift card", () => {
     expect(state.giftSent).toEqual([null]);
   });
 
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |         gift={split && !split.cardPartTooSmall ? split : null} /> |         gift={null} />
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |         gift={split && !split.cardPartTooSmall ? split : null} /> |         gift={null} />
   it("offers only the buyer's claimed gifts, shows the split, and pays the card part with the gift", async () => {
     state.gifts = [gift("g1", 500), gift("g-email-only", 2000, false)];
     show(<CartView />);
     const group = await screen.findByRole("radiogroup", { name: "Gift card" });
     expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Use my $5 gift card", "Pay by card only"]);
-    expect(within(group).getByRole("radio", { name: "Pay by card only" })).toBeChecked();
+    // FTU-0789: the buyer's gift is applied until they choose "Pay by card only".
+    expect(within(group).getByRole("radio", { name: "Use my $5 gift card" })).toBeChecked();
+    expect(within(group).getByRole("radio", { name: "Pay by card only" })).not.toBeChecked();
     fireEvent.click(within(group).getByRole("radio", { name: "Use my $5 gift card" }));
     expect(screen.getByText("$5 from your gift card, $3.05 on your card.")).toBeTruthy();
     // Lead money review 11-07: the summary takes the gift's part off and ends with what goes on the card.
@@ -2321,7 +2368,9 @@ describe("Q2106 S5: paying with a gift card", () => {
     show(<CartView />);
     fireEvent.click(await screen.findByRole("radio", { name: "Use my $7.80 gift card" }));
     expect(screen.getByText(/Your gift card covers all but \$0\.25, and a card payment has to be at least \$0\.50\./)).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $0.25" })).toBeDisabled());
+    // FTUD-80: the button shows the full total, never "Pay $0.25" beside an $8.05 bill; it waits for another choice.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeDisabled());
+    expect(screen.queryByRole("button", { name: "Pay $0.25" })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Pay by card only" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay $8.05" })).toBeEnabled());
   });
@@ -2370,9 +2419,9 @@ describe("Q2106 S5: paying with a gift card", () => {
  * DEC-123 (fix queue 1203 Q1-05 review 2): after Back from Stripe, a gift set aside on the open order no longer counted
  * as spendable, so the screen said the full price while the order's page charged only what the gift left. It is now
  * offered first, picked, under a line that says it is set aside; the split matches that page and Pay sends the gift.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards); |   const gifts = giftsForCheckout(spendable.cards);
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |               setGiftPick(undefined); |               void 0;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const giftPick = giftChoice === undefined ? setAside?.id ?? (totalWhole ? soonestUsableGift(gifts, giftRefused, payCents)?.id : null) ?? null : giftChoice; |   const giftPick = giftChoice ?? null;
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards); |   const gifts = giftsForCheckout(spendable.cards);
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |               setGiftPick(undefined); |               void 0;
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |       {setAside && ( |       {false && setAside && (
  */
 describe("DEC-123: a gift set aside on the open order", () => {

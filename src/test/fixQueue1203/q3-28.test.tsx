@@ -73,7 +73,7 @@ describe("Referrals (Q3-28)", () => {
   it("V-384 FTU-1361: the reward is money paid to your bank, never 'credits' or 'Stripe payout account'", async () => {
     wrap(<ReferralSection userId="u1" />);
     const rule = await waitFor(() => document.querySelector("[data-referral-rule]")!);
-    expect(rule.textContent).toContain("Up to $25 total, paid to your bank.");
+    expect(rule.textContent).toContain("Up to $25 total. It goes to your bank once you've sold something or been hired.");
     expect(rule.textContent).not.toMatch(/credits/i);
     expect(screen.getByText("Cash out to your bank")).toBeTruthy();
     const line = document.querySelector("[data-referral-cash-out-line]")!;
@@ -83,7 +83,7 @@ describe("Referrals (Q3-28)", () => {
     expect(page).not.toMatch(/Stripe/);
     expect(page).not.toMatch(/Cash out credits|referral credits/);
     // Spanish says the same thing.
-    expect(esAccount["ref.ruleC"]).toContain("pagados a su banco");
+    expect(esAccount["ref.ruleC"]).toContain("Va a su banco");
     expect(esAccount["ref.ruleC"]).not.toMatch(/créditos/);
     expect(esAccount["ref.toBank"]).toContain("banco");
     expect(esAccount["ref.cashOutTitle2"]).toBe("Cobrar a su banco");
@@ -101,7 +101,7 @@ describe("Referrals (Q3-28)", () => {
     expect(card.textContent).toContain("Referral code"); // owner 10-25 title kept
     const page = (document.body.textContent ?? "").replace(/\s+/g, " ");
     expect(page.match(/once you have both finished/g)?.length).toBe(1);
-    expect(page).toContain("When you have both finished a job, a sale or a purchase, you each get $5");
+    expect(page).toContain("When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count.");
     expect(esReferral["referral.bodyMany"]).toContain("{n}");
     expect(enReferral["referral.bodyOne"]).toBe("Got a code from a friend? Add it in the next {n} day.");
   });
@@ -167,7 +167,8 @@ describe("Edit profile (Q3-28)", () => {
   const P = (over: Partial<Profile> = {}) => ({ idv_status: null, stripe_payouts_enabled: true, ...over }) as unknown as Profile;
 
   it("V-375: the card is named in plain words, in the same style as Recent work, says what shows as a badge, and names the bank plainly", () => {
-    render(<MemoryRouter><TrustMarksCard profile={P()} phone="(337) 555-0142" /></MemoryRouter>);
+    // FTUD-279: the badge line is for members who work jobs (skills set); Declutter-only sellers read another line.
+    render(<MemoryRouter><TrustMarksCard profile={P({ skills: "Yard work" } as Partial<Profile>)} phone="(337) 555-0142" /></MemoryRouter>);
     const heading = document.querySelector("[data-trust-heading]")!;
     expect(heading.tagName).toBe("H2");
     expect(heading.textContent?.trim()).toBe("Checks on your account");

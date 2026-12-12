@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx | <DeliveryEstimateLine size={it.delivery_size} /> | <DeliveryEstimateLine size="small" />
  * @mutate src/components/declutter/DeliveryPriceList.tsx | formatPrice(quote.delivery_cents) | formatPrice(DELIVERY_PRICE_CENTS.small)
  * @mutate src/lib/i18n/enDeclBuy.ts | It's $5, or $50 if any item is large, at any distance. | The price is set by road miles and size.
- * @mutate src/lib/i18n/esDeclPanels.ts | Precio según el tamaño, a cualquier distancia. | Precio según el tamaño y las millas por carretera.
+ * @mutate src/lib/i18n/esDeclPanels.ts | Entrega con Helpr: $5 hasta su puerta ($50 si el artículo es grande) | Precio según el tamaño y las millas por carretera.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

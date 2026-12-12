@@ -21,7 +21,7 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, PickupTimesQuickChoice, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
 import { SELL_INPUT } from "./SellFormParts";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
@@ -107,7 +107,7 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
   if (!anyNeeded(needs)) return null;
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-sell-row="pickup" data-first-sale="" aria-labelledby="first-sale-head">
-      <h2 id="first-sale-head" className="text-base font-semibold text-foreground">{tr("sf.fs.head")}</h2>
+      <h2 id="first-sale-head" className="text-ds-15 font-semibold text-foreground">{tr("sf.fs.head")}</h2>
       {needs.pickup && (
         <div className="space-y-2" data-first-sale-address="">
           <label htmlFor="first-sale-address" className="block text-ds-14 font-semibold text-foreground">{tr("sf.fs.address")}</label>
@@ -129,9 +129,11 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
         <div className="space-y-1" data-first-sale-porch="">
           {/* The address box above already says only the buyer who pays sees it, so the short line is used there. */}
           <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeansSaved")}</p>
+          {/* DEC-339: a newcomer is told a Helpr may come for delivery (a free listing has no delivery). */}
+          <p className="text-ds-14 text-foreground" data-first-sale-helpr="">{tr("sf.fs.helprMay")}</p>
           <p className="text-ds-14 text-foreground">
             {tr("sf.fs.safeSpotAsk")}{" "}
-            <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
+            <Link to="/declutter/settings?from=sell&focus=meetup" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
               {tr("sf.fs.safeSpotLink")}
             </Link>
           </p>
@@ -139,6 +141,8 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
       )}
       {needs.times && (
         <div className="space-y-3" data-first-sale-times="">
+          {/* FTUD-86: asked as a choice, not left at a silent every-evening start. */}
+          <PickupTimesQuickChoice windows={windows} picked={picked} onPick={(ws) => pickTimes(() => ws)} />
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="min-w-0 flex-1 text-ds-14 text-foreground">
               <span className="font-semibold" data-first-sale-times-label="">{tr(picked ? "sf.fs.times" : "sf.fs.timesNone")}</span> <span data-first-sale-times-line="">{daysAndHours(windows)}</span>

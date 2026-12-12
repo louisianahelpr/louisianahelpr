@@ -127,7 +127,8 @@ describe("Q3-08 review", () => {
     expect(jobs).toContain('const newcomer = tab === "browse" ? <SectionNewcomerSubtitle section="jobs" /> : undefined;');
     expect(jobs.match(/subtitle=\{newcomer\}/g)?.length).toBe(2);
     const decl = code("src/components/declutter/DeclutterBrowseView.tsx");
-    expect(decl).toContain('const newcomer = member ? <SectionNewcomerSubtitle section="declutter" /> : undefined;');
+    // FTUD-158: a member still gets the lazy newcomer line; a Spanish guest gets a plain line saying what Declutter is.
+    expect(decl).toContain('const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />');
     expect(decl).toMatch(/<SectionScreen section="declutter" title="Declutter" subtitle=\{newcomer\} /);
     // Off first paint: the line, its reads and its words load in their own chunk.
     const lazyFile = code("src/components/sections/sectionNewcomerLazy.tsx");

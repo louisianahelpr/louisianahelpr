@@ -263,7 +263,10 @@ describe("every pop-up title is sentence case", () => {
     // 276 (bank only, owner 2026-12-11, OWN-7): -2, InstantPayoutDialog deleted with its "Cash out didn't finish" and
     // "Cash out instantly" titles. Before that 278: +1 "Block {name}?" in BlockUserDialog, now read from the dictionary (Q4-48, FTU-0473).
     // 277 (Dec 11 train, land/decl-1211): +1 title from the train's own features after OWN-7's -2.
-    expect(all.length).toBe(277);
+    // 278 (FTUD batch, land #5259, 12-11): +1 "Take back your request for {n} items?", the bundle request's
+    // take-back confirm (DeclutterBundleRequests' ConfirmSheet, t("dof.bq.takeBackQ"); 5de17214d1). The edit
+    // listing's leave confirm reuses the existing "Leave without saving?" (dset.leaveQ), so it adds no title.
+    expect(all.length).toBe(278);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

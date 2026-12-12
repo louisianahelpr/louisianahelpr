@@ -117,8 +117,11 @@ export function porchPhotoDay(booking: { pickup_day?: string | null; slot_start?
  * opened "They didn't show" and "Report a problem" 15 minutes after the start, while the item was still out
  * ("out until 7:03 AM"), which broke D2-9, and the server then refused the tap (too_early).
  */
-export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null }, porchSeller = false): string | null {
+export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }, porchSeller = false, porchBuyer = false): string | null {
   if (!booking.slot_start) return null;
+  // FTUD-72: the porch BUYER's "It wasn't put out" (and Report a problem) waits for the window's end, like the seller's.
+  const buyerEnd = porchBuyer ? porchBuyerWindowEnd(booking) : null;
+  if (buyerEnd) return new Date(new Date(buyerEnd).getTime() - 15 * 60_000).toISOString();
   if (porchSeller) {
     const until = booking.porch_until ? new Date(booking.porch_until) : louisianaDayEnd(louisianaDayKey(new Date(booking.slot_start)));
     return new Date(until.getTime() - 15 * 60_000).toISOString();
@@ -128,13 +131,25 @@ export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day">
 }
 
 /**
+ * FTUD-67..77 lane (FTUD-72): when the porch BUYER's window ends. "It wasn't put out" opened 15 minutes into a
+ * 2-hour porch window, while the seller still had time to put the item out. The buyer's button now waits for the
+ * window's end: the seller's "out until" time, else the booked time's end, else the end of the pickup day.
+ */
+export function porchBuyerWindowEnd(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }): string | null {
+  if (!booking.slot_start) return null;
+  if (booking.porch_until) return booking.porch_until;
+  if (booking.pickup_day) return louisianaDayEnd(booking.pickup_day).toISOString();
+  return booking.slot_end ?? null;
+}
+
+/**
  * True once the booked pickup is over (owner 2026-10-29, D2-9: no "Report a problem" while the order waits for
  * pickup): 15 minutes after a booked time, or the end of a porch day, the moment "They didn't show" opens. The
  * "I got it" sheet's "Something's not right" (the handover itself) still opens the form. No booking yet: false.
  * The porch seller's moment is the end of the porch window (Q2627, noShowFrom).
  */
-export function pickupTimeOver(booking: (Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null }) | null, now = Date.now(), porchSeller = false): boolean {
-  const from = booking ? noShowFrom(booking, porchSeller) : null;
+export function pickupTimeOver(booking: (Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }) | null, now = Date.now(), porchSeller = false, porchBuyer = false): boolean {
+  const from = booking ? noShowFrom(booking, porchSeller, porchBuyer) : null;
   return !!from && now >= new Date(from).getTime() + 15 * 60_000;
 }
 
@@ -175,7 +190,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   if (days.isError) {
     return <ErrorState variant="inline" title={t("dpk.loadErr")} body={declutterErrorMessage(days.error)} onRetry={() => void days.refetch()} />;
   }
-  if (days.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dpk.loading")}</p>;
+  if (days.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dpk.loading")}</p>;
   // The server does not know porch days yet: the time picker, as before.
   if (days.data === null) return <>{fallback}</>;
   const movedAlready = side === "buyer" ? (booking?.buyer_reschedules ?? 0) >= 1 : (booking?.seller_reschedules ?? 0) >= 1;
@@ -185,23 +200,23 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   return (
     <div className="space-y-2" data-porch-day={booked ?? ""}>
       {booked ? (
-        <p className="text-sm">
+        <p className="text-ds-13">
           {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
           {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (
-        <InlineTextButton className="text-sm font-semibold underline underline-offset-2" data-porch-day-move="" onClick={() => setMoving(true)}>
+        <InlineTextButton className="text-ds-13 font-semibold underline underline-offset-2" data-porch-day-move="" onClick={() => setMoving(true)}>
           {t("dpk.moveOnce")}
         </InlineTextButton>
       )}
       {choosing && (
         <fieldset className="space-y-2">
-          <legend className="text-xs font-medium">{booked ? t("dpk.pickAnother") : t("dpk.pickDay")}</legend>
+          <legend className="text-ds-11 font-medium">{booked ? t("dpk.pickAnother") : t("dpk.pickDay")}</legend>
           {otherDays.length === 0 ? (
             <div className="space-y-2">
               {/* Night audit sold states #8: the seller read the buyer's line about "the seller". */}
-              <p className="text-sm text-muted-foreground">
+              <p className="text-ds-13 text-muted-foreground">
                 {side === "seller"
                   ? t("dpk.noneSeller")
                   : t("dpk.noneBuyer")}
@@ -218,14 +233,14 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold"
+            {otherDays.length > 0 && <Button type="button" variant="primary" size="sm" className="px-5 text-ds-13 font-semibold"
               disabled={!pick || book.isPending} onClick={() => { if (pick) book.mutate(pick); }}>
               {book.isPending ? t("dpk.saving") : booked ? t("dpk.moveTo") : t("dpk.book")}
-            </Button>
-            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
+            </Button>}
+            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
           </div>
           {side === "buyer" && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-ds-11 text-muted-foreground">
               {t("dpk.dontGo")}
             </p>
           )}

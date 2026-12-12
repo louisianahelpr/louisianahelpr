@@ -8,19 +8,23 @@ import { addEnglish } from "./enRegistry";
 
 export const enAiDraft = {
   "aid.busy": "We're writing your listing…",
-  "aid.busyBody": "It looks at your photos for the name, details, category, size, condition and a fair price. This takes a few seconds.",
-  "aid.busyBodyFree": "It looks at your photos for the name, details, category, size, condition. This takes a few seconds.",
+  "aid.busyBody": "It looks at your photos for the name, details, category, size, condition and a fair price. This usually takes under 20 seconds.",
+  "aid.busyBodyFree": "It looks at your photos for the name, details, category, size and condition. This usually takes under 20 seconds.",
+  "aid.slow": "Taking longer than usual. You can post it now and fill in the rest yourself.",
+  "aid.skip": "Skip, I'll fill it in",
   "aid.tryAgain": "Try again",
   "aid.errTitle": "We couldn't write your listing",
   "aid.noItem": "We couldn't see an item in this photo. Try another photo in good light.",
-  "aid.done": "We wrote your listing. Check it before you post",
+  "aid.done": "We wrote your listing. Check it before you post.",
   "aid.photoTip": "One more photo would help:",
   "aid.price": "Suggested price: ${amount}",
-  "aid.flagged": "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it.",
+  "aid.flagged": "This might not be allowed. You can still post it, and it goes up now. If our check agrees, it's hidden until someone from Louisiana Helpr looks. Nothing is deleted.",
+  // FTUD-170: the photo tool's own short reason (declutter-ai-draft flagReason).
+  "aid.flagWhy": "What our check saw: {reason}",
   "aid.hintOne": "Check it below and change anything.",
   "aid.hintSteps": "Check it and change anything on the next steps.",
   "aid.again": "Write it again",
-  "aid.idle": "We can write the name, details, category, size and condition from your photos.",
+  "aid.idle": "We can write the name, details, category, size, condition and a fair price from your photos.",
   "aid.write": "Write my listing",
   "aid.notAllowed": "What you can't sell",
 } as const;

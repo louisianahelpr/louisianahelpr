@@ -19,7 +19,7 @@
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |        AND o.is_seed IS NOT TRUE\n |
- * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
  * @mutate supabase/migrations/20261203222802_declutter_open_slot_counts_times_from_their_save.sql |        AND (v_live_from IS NULL OR s.t >= v_live_from)); |        );
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? | noTimes={order.handover === "porch" && order.side === "buyer" ?
@@ -34,7 +34,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
  * @mutate src/components/admin/settings/DeclutterWaitingOrdersCard.tsx | linked={o.order_id === linked} | linked={false}
- * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
+ * @mutate src/components/admin/AdminDeclutter.tsx | <div id="dcl-waiting"><DeclutterWaitingOrdersCard includeTest={showTest} /></div> |
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "@/test/helpers/trackedFiles";

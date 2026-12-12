@@ -1,4 +1,5 @@
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link, Navigate } from "react-router-dom";
+import { bareListingPath } from "@/components/declutter/DeclutterBareIdRedirect";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -232,4 +233,11 @@ const NotFound = () => {
   );
 };
 
-export default NotFound;
+/** FTUD-286: /declutter/<listing id> has no route of its own; it lands here and goes to the item page. */
+const NotFoundOrListing = () => {
+  const { pathname, search, hash } = useLocation();
+  const to = bareListingPath(pathname);
+  return to ? <Navigate to={`${to}${search}${hash}`} replace /> : <NotFound />;
+};
+
+export default NotFoundOrListing;

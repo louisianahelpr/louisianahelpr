@@ -126,7 +126,7 @@ export async function fetchWaitingDrafts(sellerId: string): Promise<WaitingDraft
     .eq("seller_id", sellerId).eq("status", "waiting").order("submitted_at", { ascending: true }));
   const rows = (subs ?? []) as { item_id: string; submitted_at: string }[];
   if (rows.length === 0) return [];
-  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents").in("id", rows.map((r) => r.item_id)));
+  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents, status").in("id", rows.map((r) => r.item_id)).eq("status", "draft"));
   const byId = new Map(((items ?? []) as { id: string; title: string; price_cents: number }[]).map((i) => [i.id, i]));
   return rows.flatMap((r) => {
     const i = byId.get(r.item_id);
@@ -273,27 +273,64 @@ export interface OrderManagerShare {
   share_cents: number | null;
   /** The manager's payout row, once the sale is paid out: what was actually sent (after any refund). */
   paid_cents: number | null;
-  payout_status: "pending" | "succeeded" | "failed" | "nothing_due" | null;
+  /** DEC-278: every status the payout row can hold (the table's CHECK allows these six). */
+  payout_status: ManagerPayoutStatus | null;
+  /** DEC-278: tries so far; 12 is the last (no queue offers a failed row after that). Null when the column can't be read. */
+  payout_attempts?: number | null;
+  /** DEC-532: when the share was locked (the sale). */
+  locked_at?: string | null;
 }
+
+export type ManagerPayoutStatus = "pending" | "succeeded" | "failed" | "nothing_due" | "held_for_review" | "settled_by_hand";
 
 /** Every sale share the caller is a party to: the terms locked at paid, plus the manager payout once it exists. */
 /** The caller's sale shares (useOrderManagerShares; Home's lazy sales read, homeMoney.fetchSalesToSend). */
 export async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
   const shares = unwrap(await supabase.from("declutter_order_manager_shares")
-    .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents"));
-  const pays = unwrap(await supabase.from("declutter_manager_payouts").select("order_id, amount_cents, status"));
-  const byOrder = new Map(((pays ?? []) as { order_id: string; amount_cents: number; status: OrderManagerShare["payout_status"] }[])
-    .map((p) => [p.order_id, p]));
+    .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents, locked_at"));
+  type Pay = { order_id: string; amount_cents: number; status: ManagerPayoutStatus; attempts?: number };
+  // DEC-278: attempts is a granted column from 20261211200000; until that is on this database the read still works without it.
+  const readPays = async (cols: string) =>
+    (await supabase.from("declutter_manager_payouts").select(cols)) as unknown as { data: Pay[] | null; error: { message: string } | null };
+  let pays = await readPays("order_id, amount_cents, status, attempts");
+  if (pays.error) pays = await readPays("order_id, amount_cents, status");
+  const byOrder = new Map((unwrap(pays) ?? []).map((p) => [p.order_id, p]));
   return ((shares ?? []) as Omit<OrderManagerShare, "paid_cents" | "payout_status">[]).map((s) => {
     const p = byOrder.get(s.order_id);
-    return { ...s, paid_cents: p ? p.amount_cents : null, payout_status: p ? p.status : null };
+    return { ...s, paid_cents: p ? p.amount_cents : null, payout_status: p ? p.status : null, payout_attempts: p?.attempts ?? null };
   });
 }
 
 /** The caller's sale shares; no request while the switch is off. */
-export function useOrderManagerShares() {
-  const on = useFeature("declutter_manager");
+export function useOrderManagerShares(enabled = true) {
+  const on = useFeature("declutter_manager") && enabled;
   return useQuery({ queryKey: ["declutter-manager-shares"], queryFn: fetchOrderManagerShares, enabled: on, staleTime: 60_000 });
+}
+
+/** DEC-565: an offer's answer-by time as "Sat 3:00 PM" in Louisiana time, the buyer's clock, wherever the manager is. */
+export function respondByWords(iso: string, lang: string): string {
+  return new Date(iso).toLocaleString(lang === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+}
+
+/** DEC-557: what a manager share was a share of: the sale's items total and its first item's title. */
+export interface ShareSale { order_id: string; items_cents: number; item_count: number; first_title: string | null }
+
+export async function fetchShareSales(orderIds: string[]): Promise<ShareSale[]> {
+  if (orderIds.length === 0) return [];
+  const res = await supabase.rpc("declutter_manager_share_sales", { p_order_ids: orderIds });
+  if (res.error) {
+    // Its own words when it has them; otherwise the error itself, so the screen's error words read its code (never the raw message).
+    // Both go through unwrap() so the retry policy keeps the HTTP status (Q1182).
+    const words = rpcErrorMessage("declutter_manager_share_sales", res.error);
+    unwrap(words ? { ...res, error: { ...res.error, message: words } } : res);
+  }
+  return res.data ?? [];
+}
+
+/** The sales behind a list of shares; the share rows still show without it while it loads or if it fails. */
+export function useShareSales(orderIds: string[]) {
+  const key = [...orderIds].sort();
+  return useQuery({ queryKey: ["declutter-manager-share-sales", key], queryFn: () => fetchShareSales(key), enabled: key.length > 0, staleTime: 60_000 });
 }
 
 /** The manager's cents of one sale: the payout once it exists, else the locked terms over these items. */

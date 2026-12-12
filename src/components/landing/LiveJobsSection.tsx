@@ -255,7 +255,7 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
                   <span className="flex flex-col gap-1 lg:gap-3 min-w-0">
                     {j.category && (
                       <span className="hidden lg:block text-ds-13 font-semibold" style={{ color: "var(--lp-action-strong)" }}>
-                        {jobCategoryLabel(j.category)}
+                        {w(`jc.${j.category}`, jobCategoryLabel(j.category))}
                       </span>
                     )}
                     <span className="text-ds-16 lg:text-ds-18 font-semibold line-clamp-2 break-words lg:min-h-[2lh]" title={j.title}>{j.title}</span>

@@ -138,7 +138,7 @@
       "input": 1
     },
     "src/components/admin/settings/MeetupSpotsCard.tsx": {
-      "input": 7
+      "input": 6
     },
     "src/components/admin/userDetail/DetailHeader.tsx": {
       "button": 1
@@ -196,9 +196,6 @@
       "input": 1
     },
     "src/components/declutter/DeclutterWantedViews.tsx": {
-      "input": 1
-    },
-    "src/components/declutter/DeliveryRaisePanel.tsx": {
       "input": 1
     },
     "src/components/declutter/SellFormParts.tsx": {

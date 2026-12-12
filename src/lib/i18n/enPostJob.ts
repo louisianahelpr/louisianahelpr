@@ -63,6 +63,17 @@ export const enPostJob = {
   "postJob.kindQ.pets": "What kind of pets job?",
   "postJob.kindQ.other": "What kind of something else job?",
   "postJob.detailsQ": "Tell us about it",
+  // FTUD-153: haul-away's banner and toasts on Post a job.
+  "postJob.haul.lineOne": "Haul-away for 1 item from your Declutter listings. Check the details, then set the pay.",
+  "postJob.haul.lineMany": "Haul-away for {n} items from your Declutter listings. Check the details, then set the pay.",
+  "postJob.haul.badLink": "That haul-away link didn't name your items. Open Haul it away from your listing again.",
+  "postJob.haul.loadFailed": "Couldn't load your items: {why}",
+  "postJob.haul.noCharity": "Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate.",
+  "postJob.haul.alreadyBooked": "A Helpr is already booked, or a checkout is open, for this haul-away.",
+  "postJob.haul.cantNow": "These items can't be hauled away right now.",
+  "postJob.haul.leftOne": "1 item couldn't be included (sold, booked, or not ready yet).",
+  "postJob.haul.leftMany": "{n} items couldn't be included (sold, booked, or not ready yet).",
+  "postJob.haul.noAddress": "Couldn't load the pickup address. Type it in below.",
   "postJob.detailsH": "A few words and a photo help Helprs say yes.",
   "postJob.priceQ": "What will you pay?",
   "postJob.whereQ": "When and where?",
@@ -271,6 +282,9 @@ export const enPostJob = {
   "postJob.gift.useHere": "Use it on this job",
   // JOB-065: what a repost really copies (useJobFormEffects' rebook load): no day, time or photos.
   "postJob.repostLine": "We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again.",
+  // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
+  "postJob.haulDonate": "Donating to {name}, {address}. You'll get a receipt when the Helpr marks it done. This line stays at the top of the job so the Helpr knows where to go.",
+  "postJob.haulNotNow": "These items can't be hauled away yet. A listing has to be up for 14 days first, and paused ones need to go back on sale.",
   // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
   "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
   "postJob.rep.starts": "Starts {date}.",

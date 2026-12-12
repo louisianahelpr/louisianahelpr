@@ -4,15 +4,15 @@
  * Behaviour is proven in src/test/pglite/declutterDonate.pglite.mjs (33 checks); this pins the rules it proves
  * on the newest definitions, and the client half (the prefill names the charity, the receipt states no value).
  *
- * @mutate supabase/migrations/20261027222743_declutter_donate.sql |          AND strpos(lower(COALESCE(NEW.description, '')), lower('Drop off at ' \|\| d.partner_name \|\| ',')) > 0\n |
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |          AND strpos(lower(COALESCE(NEW.description, '')), lower('Drop off at ' \|\| d.partner_name \|\| ',')) > 0\n |
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |   UPDATE public.declutter_donations d SET job_id = NULL, donated_at = NULL\n   WHERE d.item_id = ANY (v_ids) AND d.donated_at IS NOT NULL | PERFORM 1 FROM public.declutter_donations d WHERE d.item_id = ANY (v_ids) AND d.donated_at IS NOT NULL
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |     IF public.declutter_haul_job_hold(v_job) <> 'none' THEN |     IF false THEN
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql | OR v_miles > (public.declutter_donation_rules() ->> 'near_miles')::integer | OR false
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |      WHERE (p_item_ids IS NULL OR d.item_id = ANY (p_item_ids))\n |      WHERE p_item_ids IS NULL OR d.item_id = ANY (p_item_ids)\n
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |   WHEN (NEW.status = 'completed' AND OLD.status IS DISTINCT FROM NEW.status) |   WHEN (NEW.status = 'completed')
- * @mutate src/lib/declutter/haulAway.ts |       `Drop off at ${partner.name}, ${partner.address}.`,\n |
+ * @mutate src/lib/declutter/haulAway.ts |     dropAt: (name: string, address: string) => `Drop off at ${name}, ${address}.`, |     dropAt: (_name: string, _address: string) => "",
  * @mutate src/lib/declutter/donate.ts |   return mine.every((r) => r!.partner_name === first.partner_name && r!.partner_address === first.partner_address) |   return true
- * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (picked) p = d.buildDonationPrefill(rows, picked) ?? p; |
+ * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p; |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -35,6 +35,9 @@ describe("Q2428 donate what doesn't sell: the server", () => {
     // admin_declutter_save_donation_partner: restated by Q2390 packet 11 (20261103055505, ERRCODE-only) with every line kept.
     for (const n of names) {
       if (n === "admin_declutter_save_donation_partner") expect(newestFunction(n).file >= FILE, n).toBe(true);
+      // Q5-31 (20261211230000) restated the trigger to name the haul-away in the receipt words; the receipt rules below
+      // are read from that newest body.
+      else if (n === "declutter_donation_job_completed") expect(newestFunction(n).file, n).toContain("20261211230000");
       else expect(newestFunction(n).file, n).toContain(FILE);
     }
     expect(names.length).toBeGreaterThan(5);
@@ -105,6 +108,6 @@ describe("Q2428 donate what doesn't sell: the client", () => {
   it("Post a Job applies the donation prefill on ?donate=1", () => {
     const s = read("src/pages/post-job/useHaulAwayPrefill.ts");
     expect(s).toContain('const donate = searchParams.get("donate") === "1";');
-    expect(s).toContain("if (picked) p = d.buildDonationPrefill(rows, picked) ?? p;");
+    expect(s).toContain("if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p;");
   });
 });

@@ -31,7 +31,8 @@ const FILES: Record<string, { n: number; peer?: boolean }> = {
   "src/components/declutter/DeclutterBunchPhotos.tsx": { n: 1, peer: true },
   "src/components/declutter/DeclutterProblemPhotos.tsx": { n: 1 },
   "src/components/declutter/DeclutterWantedViews.tsx": { n: 1 },
-  "src/components/declutter/DeclutterBunchView.tsx": { n: 1 },
+  // Add photos only: "Fill it in myself" is OWN-9's switch (DeclutterBunchPile), not a second picker (H4's FTUD-19 picker dropped, 12-11).
+  "src/components/declutter/DeclutterBunchPhotosStep.tsx": { n: 1 }, // moved out of DeclutterBunchView (600-line ratchet, 12-12)
   "src/components/declutter/DeclutterSellPhotos.tsx": { n: 1 },
 };
 

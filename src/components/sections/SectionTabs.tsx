@@ -88,6 +88,7 @@ export function SectionTabs<T extends string>({
   end,
   browseCount,
   onlySelected = false,
+  showHint = false,
 }: {
   label: string;
   tabs: readonly SectionTabDef<T>[];
@@ -99,6 +100,8 @@ export function SectionTabs<T extends string>({
   browseCount?: number;
   /** A phone's open search takes the row: only the selected tab stays, whole, as Posted / Working's lit chip does (audit F20). */
   onlySelected?: boolean;
+  /** FTUD-190: the selected tab's one-line `hint` shows under the row (a phone has no hover for its title). */
+  showHint?: boolean;
 }) {
   const { t: tr } = useLanguage();
   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map((t) => ({ value: t.value as string, label: t.labelKey ? tr(t.labelKey) : t.label, count: t.count, quiet: t.quiet, countAsDot: t.countAsDot, hint: t.hint }))] as Array<{ value: string; label: string; count?: number; quiet?: number; countAsDot?: boolean; hint?: string }>;
@@ -139,7 +142,8 @@ export function SectionTabs<T extends string>({
     if (options[next].value !== value) { hapticLight(); onChange(options[next].value); }
     refs.current[next]?.focus();
   };
-  return (
+  const selectedHint = showHint && !onlySelected ? options.find((o) => o.value === value)?.hint : undefined;
+  const row = (
     <div data-testid="section-tabs" className="flex items-end gap-1 border-b border-border/60">
       {/* A row that also carries controls at its end (Jobs: search, filters, gear; owner 2026-10-28) packs its tabs
           8px apart below 420px, so "Browse Posted Working" and three 44px controls fit a 375 phone without the last
@@ -193,7 +197,8 @@ export function SectionTabs<T extends string>({
               )}
               {o.countAsDot && o.count !== undefined && o.count > 0 && (
                 <>
-                  <span data-testid="tab-todo-dot" aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--burnt-sienna))]" />
+                  {/* FTUD-191: the to-do count sits IN the dot, so a number beside the label never reads as the to-dos. */}
+                  <span data-testid="tab-todo-dot" aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--burnt-sienna))] px-1 text-ds-11 font-bold leading-none tabular-nums text-white">{o.count}</span>
                   <span className="sr-only">{tr("tabs.nToDo", { n: o.count })}</span>
                 </>
               )}
@@ -205,6 +210,13 @@ export function SectionTabs<T extends string>({
         })}
       </div>
       {end}
+    </div>
+  );
+  if (!selectedHint) return row;
+  return (
+    <div>
+      {row}
+      <p className="pt-1.5 text-ds-13 text-muted-foreground" data-tab-hint="">{selectedHint}</p>
     </div>
   );
 }

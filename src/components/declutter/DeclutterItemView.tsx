@@ -9,7 +9,7 @@
  * scroll; the condition chip and ONE icon row (Buyer protection, place + porch pickup, listed) replace three stacked
  * lines; titles show in smart title case (displayTitle, display only).
  */
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircleQuestion, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -20,16 +20,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { seedItemFromBrowse, seedPhotosFromBrowse } from "./itemSeedFromBrowse";
 import { DeclutterItemSkeleton, DeclutterItemUnavailable, isItemId } from "./DeclutterSkeletons";
-import {
-  fetchItem,
-  fetchItemDropState,
-  fetchManageState,
-  fetchMySales,
-  fetchMyItemReview,
-  fetchPhotos,
-  fetchWatching,
-  photoPublicUrl,
-} from "@/lib/declutter/api";
+import { fetchItem, fetchPhotos, fetchSoldItemCard, fetchWatching, photoPublicUrl } from "@/lib/declutter/api";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, milesBetween, milesLabel } from "@/lib/declutter/distance";
@@ -43,7 +34,6 @@ import {
   sellerStatusLabel,
 } from "./declutterUi";
 import { isFreeItem } from "./freeItem";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
@@ -52,9 +42,10 @@ import { Detail } from "./DeclutterItemDetail";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
-import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
+import { goneCategoryWords } from "@/lib/declutter/goneCategoryWords";
+import { AdminTakeDownLazy, DeclutterItemRows, DeclutterQuestions, DemandLine, FreeClaimPanel, FreeGiverPicked, FreeRequestsForGiver, ItemBoughtNotice, ItemOrderProblemLink, ItemTradeOffers, NewestItemsRow, OfferTradeButton, SellerListingPanel, SimilarToGoneRow, SoldItemCard } from "./declutterItemLazy";
+import { useItemSellerReads } from "./useItemSellerReads";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
-import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { ItemHeaderPrice } from "./ItemHeaderPrice";
@@ -62,7 +53,7 @@ import { ItemTotalPickupNote } from "./ItemTotalPickupNote";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
-import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
+import { HeldTakeDownButton, PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { DeclutterReportListing } from "./DeclutterReportListing";
 import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
@@ -82,38 +73,13 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { KidsSafetyLine } from "./KidsSafetyLine";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-// B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
-// loads when it shows, not on every buyer's and guest's cold item page.
-const SellerListingPanel = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.SellerListingPanel })));
-// Off the critical path (Q178: the item page went 400 -> 441 KB gz with it eager). The button shows only after its own
-// "open to trades" read answers, so loading its chunk alongside that read adds no visible wait.
-const ItemTradeOffers = lazy(() => import("./DeclutterTradeOffers").then((m) => ({ default: m.ItemTradeOffers })));
-const OfferTradeButton = lazy(() => import("./DeclutterOfferTrade").then((m) => ({ default: m.OfferTradeButton })));
-// Q178 (Builder 2, 11-11): the free-item panels (DeclutterFreeClaim.tsx, 26 KB source) load only on a free listing, not on
-// every paid item page. The claim panel holds its place with a bone of its own height while its chunk arrives.
-// Q178 (11-20): the "In demand" / shop-sale line (#4779) loads on use. It waits on its own read after the page is up and
-// draws nothing below its thresholds, so it never needed to ride the item page's first chunk.
-const DemandLine = lazy(() => import("./DemandLine").then((m) => ({ default: m.DemandLine })));
-const FreeClaimPanelLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeClaimPanel })));
-const FreeRequestsForGiverLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeRequestsForGiver })));
-function FreeClaimPanel({ item }: { item: DeclutterItem }) {
-  return (
-    <Suspense fallback={<div className="rounded-2xl border border-border bg-card p-4 space-y-2" aria-hidden="true"><Skeleton className="h-11 w-full rounded-full" /><Skeleton className="h-4 w-2/3" /></div>}>
-      <FreeClaimPanelLazy item={item} />
-    </Suspense>
-  );
-}
-function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
-  return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
-}
-// FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
-const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
-  const { user } = useCurrentUser();
+  const { user, isAdmin } = useCurrentUser();
   const navigate = useNavigate();
   // F260q (owner 11-11): the item page's own words from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
@@ -140,48 +106,45 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // "See what buyers see" (owner 2026-10-30, ?preview=buyer): the seller's own listing as a buyer reads it. The seller's
   // panels and private reads are off, as for anyone else; actions show but only say this is their listing. Only the
   // seller gets it: the same link for anyone else is the ordinary page. No server read changes.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const preview = ownListing && params.get("preview") === "buyer";
   const [previewPressed, setPreviewPressed] = useState(false);
   // Owner 11-20 #5: "Buyer protection" in the meta row opens the protection words under it (no popover library).
   const [protectionOpen, setProtectionOpen] = useState(false);
   // AUD31-15: the Questions hint's "Make an offer" opens the offer box (OfferPanel's askSignal).
   const [offerAsk, setOfferAsk] = useState(0);
+  // DEC-109: a guest's Make offer comes back from sign-up as ?do=offer; the offer box opens once and the param is dropped.
+  const wantsOffer = params.get("do") === "offer";
+  useEffect(() => {
+    if (!wantsOffer || !user || !item.data) return;
+    setOfferAsk((n) => n + 1);
+    const next = new URLSearchParams(params);
+    next.delete("do");
+    setParams(next, { replace: true });
+  }, [wantsOffer, !!user, !!item.data]);
   const isSeller = ownListing && !preview;
   // Audit 1110 F359e: the owner's listing in an accepted trade said "Someone is buying it"; it says what it is traded
   // for, as the Selling row does (lead 11-08). Read only for the owner of a reserved or sold listing.
   const tradedFor = useTradedFor(isSeller && ["reserved", "sold", "completed"].includes(item.data?.status ?? "") ? user?.id ?? null : null);
-  // A failed read hides the drop line (nothing is promised); the item itself still shows.
-  const dropState = useQuery({
-    queryKey: ["declutter", "item-drop", itemId],
-    queryFn: () => fetchItemDropState(itemId),
-    enabled: validId && item.data?.status === "live",
-  });
-  // Board 158: the seller who stopped the drops is never told "Could drop" (same key as the Manage sheet).
-  const sellerDrops = useQuery({
-    queryKey: ["declutter", "manage", itemId],
-    queryFn: () => fetchManageState(itemId),
-    enabled: isSeller && item.data?.status === "live",
-  });
-  // DEC-050: the seller's own sold listing says what it sold for (the paid cart line), not its list price.
-  const sales = useQuery({
-    queryKey: ["declutter", "sales", user?.id],
-    queryFn: () => fetchMySales(user!.id),
-    enabled: !!user && isSeller && (item.data?.status === "sold" || item.data?.status === "completed"),
-  });
-  const review = useQuery({
-    queryKey: ["declutter", "my-review", itemId],
-    queryFn: () => fetchMyItemReview(itemId),
-    enabled: isSeller && (item.data?.status === "rejected" || item.data?.status === "removed"),
-  });
+  const { dropState, sellerDrops, sales, review } = useItemSellerReads(itemId, validId, isSeller, user, item);
   // DEC-518 review: the seller's own ended listing asks whether it can go back on sale (no haul-away holds it).
   const endedPutBack = useEndedPutBack(user?.id, isSeller && item.data?.status === "ended");
   // Owner mockup 11-01: "12+ more items · check out together" folded into the seller card (the same reads as before).
   const bundle = useBundleSummary(item.data ?? null, user?.id ?? null, !!user && !!item.data && item.data.seller_id !== user.id
-    && (item.data.status === "live" || item.data.status === "reserved"));
+    && item.data.status === "live");
   const isWatching = watching.data?.has(itemId) ?? false;
   // SS-5: a new heart says where to find the item again. The heart fills on the tap (Q2018).
-  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate));
+  // FTUD-66: a guest's heart came back through sign-up as ?save=1: saved once (with any stored pending save), then
+  // the param is dropped so a reload or a shared link never saves again.
+  const wantsSave = params.get("save") === "1";
+  const saveFromLink = wantsSave && !!user && !!item.data && !ownListing ? itemId : null;
+  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate), saveFromLink);
+  useEffect(() => {
+    if (!wantsSave || !user || !item.data) return;
+    const next = new URLSearchParams(params);
+    next.delete("save");
+    setParams(next, { replace: true });
+  }, [wantsSave, !!user, !!item.data]);
   // Owner request 11-05: one view per person, reported once the page has settled; never for the seller's own listing
   // (the server also drops admins, test accounts and test listings). Fire-and-forget: it never holds the page.
   const viewable = !!item.data && !ownListing && (item.data.status === "live" || item.data.status === "reserved");
@@ -193,15 +156,31 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);
 
+  // FTUD-139: an item that is gone says whether it sold (the sold card answers) or was taken down, and a sold one
+  // offers its category's other items. Same query key as SoldItemCard, so it is one read.
+  const goneItem = validId && !item.isLoading && !item.isError && !item.data;
+  const goneCard = useQuery({ queryKey: ["declutter", "sold-card", itemId], queryFn: () => fetchSoldItemCard(itemId), enabled: goneItem });
+
   // Audit 11-10 F316: a malformed link never asks the server for anything (the sold-card RPC answered a 400 for
   // "abc") and says the link is broken, not that the item sold.
-  if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+  if (!validId) return <DeclutterItemUnavailable notFound more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;
   // One gate for the item and its photos: the gallery paints once, never a placeholder that pops into a photo.
   if (item.isLoading || photos.isLoading) return <DeclutterItemSkeleton />;
   if (item.isError || !item.data) {
     // Deep audit 11-22 #19: a failed read is "couldn't load" with Try again, never "No longer available".
-    return <DeclutterItemUnavailable detail={item.isError ? declutterErrorMessage(item.error) : undefined} onRetry={item.isError ? () => void item.refetch() : undefined}
-      top={item.isError ? null : <SoldItemCard itemId={itemId} />} more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+    if (item.isError) {
+      return <DeclutterItemUnavailable detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()}
+        more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;
+    }
+    const known = goneCard.isSuccess;
+    const sold = known ? goneCard.data : null;
+    const catWords = goneCategoryWords(sold?.category);
+    return <DeclutterItemUnavailable
+      title={!known ? undefined : sold ? wordInLang("ip.gone.soldTitle", "This sold.") : wordInLang("ip.gone.downTitle", "This was taken down.")}
+      detail={!known ? undefined : sold ? wordInLang("ip.gone.soldBody", "Someone bought it. Here are similar things for sale.") : wordInLang("ip.gone.downBody", "It's not for sale anymore.")}
+      onward={sold?.category && catWords ? { to: `/declutter?cat=${encodeURIComponent(sold.category)}`, label: wordInLang("ip.gone.seeMoreCat", `See more ${catWords}`, { cat: catWords }) } : undefined}
+      top={<Suspense fallback={null}><SoldItemCard itemId={itemId} /></Suspense>}
+      more={<Suspense fallback={null}>{sold?.category ? <SimilarToGoneRow category={sold.category} itemId={itemId} viewerId={user?.id ?? null} /> : (known ? <NewestItemsRow viewerId={user?.id ?? null} /> : null)}</Suspense>} />;
   }
   const it = item.data;
   // Owner 11-20 #7: the title as shown (smart title case); the stored title and its share text are the seller's own.
@@ -261,6 +240,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // differently drawn 44px circles; owner 11-21: no circles on header icons).
   const saveShare = (
     <div className="flex shrink-0 items-center gap-1" data-item-save-share="">
+      {/* FTUD-66: a guest (most arrive from a Facebook link) gets the heart too; it opens sign-up and saves this item. */}
+      {canAct && !user && (
+        <Button asChild variant="ghost" size="iconCompact">
+          <Link to={guestSaveItemHref(itemId)} onClick={() => rememberPendingDeclutterSave(itemId)} aria-label={t("decl.item.save")} data-item-guest-heart="">
+            <Heart className="!h-[22px] !w-[22px]" fill="none" />
+          </Link>
+        </Button>
+      )}
       {canAct && user && (
         <Button
           type="button"
@@ -310,7 +297,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           back, audit 1110 F333), not a card mid-page under the price where a seller missed it. */}
       {preview && (
         <div data-item-preview="" className="mb-3 flex min-h-11 items-center justify-between gap-3 border-b border-border pb-2">
-          <p className="min-w-0 text-ds-14 font-semibold text-foreground">{t("decl.item.previewTitle")}</p>
+          <p className="min-w-0 text-ds-14 font-semibold text-foreground">{t(it.status === "paused" ? "decl.item.previewPaused" : "decl.item.previewTitle")}</p>
           <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
             <Link to={`/declutter/item/${it.id}`} data-preview-back="">{t("decl.item.previewBack")}</Link>
           </Button>
@@ -441,7 +428,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
             )}
             {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
               <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
-                <p>{it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}</p>
+                <p>{t("ip.protected")}</p>
+                <p>{t("ip.protected2")}</p>
                 {/* FTU-0773 / V-210: the full answer is the Help center's Declutter section. */}
                 <Link to="/help#faq-declutter" data-item-protection-how="" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-2">
                   {t("ip.protectionHow")}
@@ -456,13 +444,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">
                 <ItemViewsCount sellerId={it.seller_id} itemId={it.id} />
                 {/* Area 06b M9: the seller's own item page has no seller card; a link to the public page buyers see instead. */}
-                <Link to={memberProfilePath(it.seller_id, { from: PROFILE_FROM_DECLUTTER })} data-item-public-page="" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2">
+                <Link to={memberProfilePath(it.seller_id, { from: PROFILE_FROM_DECLUTTER })} data-item-public-page="" className="inline-flex min-h-11 items-center text-ds-13 font-semibold text-primary underline underline-offset-2">
                   {t("dsl.item.publicPage")}
                 </Link>
               </div>
             )}
             {drop && (
-              <PriceDropBanner lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} />
+              <PriceDropBanner lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller}
+                onMakeOffer={!!user && canAct && !preview && it.accepts_offers !== false && it.status === "live" ? () => setOfferAsk((n) => n + 1) : undefined} />
             )}
           </section>
 
@@ -481,7 +470,17 @@ export default function ItemView({ itemId }: { itemId: string }) {
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
               {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">{t("decl.reviewReason", { note: review.data.review_note })}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
+              {/* FTUD-169: a held listing says why (flag or unfinished check), how long, and lets her take it down. */}
+              {it.status === "pending_review" && (
+                <div className="mt-1 space-y-1" data-held-why="">
+                  {review.data ? <p>{t(review.data.ai_flagged ? "decl.held.flagged" : "decl.held.unfinished")}</p> : null}
+                  <p>{t("decl.held.change")}</p>
+                  <div className="mt-2"><HeldTakeDownButton itemId={it.id} /></div>
+                </div>
+              )}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
+              {/* FTUD-50: a listing that wasn't approved comes back to a draft with its photos. */}
+              {it.status === "rejected" && <div className="mt-3"><ReopenListingButton itemId={it.id} kind="fix" /></div>}
               {/* DEC-518 review: an ended listing no haul-away holds can go back on sale from its own page too. */}
               {it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}
               {/* DEC-050: each of these says what to do next, with the way to do it. */}
@@ -495,14 +494,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </DeclutterNotice>
           )}
 
-          {boughtByMe && (
-            <div data-item-bought="">
-              <DeclutterNotice title={free ? t("decl.item.claimed") : t("decl.item.bought")}>
-                {free ? t("decl.item.pickupIn") : t("ip.paidPickupIn")}{" "}
-                <Link to="/declutter?tab=buying" className="font-semibold underline underline-offset-2">{t("decl.tab.buying")}</Link>.
-              </DeclutterNotice>
-            </div>
-          )}
+          {boughtByMe && <Suspense fallback={null}><ItemBoughtNotice itemId={it.id} free={free} /></Suspense>}
 
           {/* A preview shows what a buyer would press; pressing it only says whose listing this is (the server refuses
               a seller's own listing anyway). Capture: no click or submit reaches the real panels. */}
@@ -540,7 +532,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           )}
           {/* Owner 11-07: "Bundle and save" when the seller's bundle discount can apply here. */}
           {!isSeller && user && bundle && canAct && <BundleSaveBox summary={bundle} />}
-          {/* BUY-16 + F227/F319: a guest sees a small seller card ("Ann S.", rating, ID checked), no photo or link. */}
+          {/* BUY-16 + F227/F319: a guest sees a small seller card ("Ann S.", rating), no photo or link. */}
           {!user && <DeclutterGuestSeller itemId={it.id} free={free} />}
           {!isSeller && user && <DeclutterMovingSaleNote itemId={it.id} sellerId={it.seller_id} />}
 
@@ -575,11 +567,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {/* V-213: a guest reads the questions and answers too (declutter_guest_item_questions, read-only), and asks after
               logging in (DeclutterGuestAskReport below). */}
           {(user || (canAct && !signedOutOwner)) && (
-            <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} />
+            <Suspense fallback={null}><DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} closed={["sold", "completed", "removed", "rejected", "ended", "sold_elsewhere"].includes(it.status)} /></Suspense>
           )}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
-          {!ownListing && user && <DeclutterReportListing itemId={itemId} />}
+          {/* FTU-0788: a buyer's problem with an order goes through Buying, not the moderation report. */}
+          {!ownListing && user && (boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing itemId={itemId} />)}
+          {/* DEC-590: an admin who is not the seller can take a listing down from its own page (no report needed). */}
+          {isAdmin && !ownListing && it.status === "live" && <Suspense fallback={null}><AdminTakeDownLazy itemId={it.id} title={shownTitle} onDone={() => void qc.invalidateQueries({ queryKey: ["declutter", "item", itemId] })} /></Suspense>}
           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}
         </div>
       </div>
@@ -589,7 +584,9 @@ export default function ItemView({ itemId }: { itemId: string }) {
       {!isSeller && (
         <div id="declutter-more-from-seller" data-item-rows-mount="" className="mt-8 scroll-mt-20">
           {afterPaint ? (
-            <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+            <Suspense fallback={<div className="min-h-48" aria-hidden="true" />}>
+              <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+            </Suspense>
           ) : (
             <div className="min-h-48" aria-hidden="true" />
           )}

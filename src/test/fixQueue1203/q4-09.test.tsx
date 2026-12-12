@@ -390,7 +390,8 @@ describe("fix queue 12-3 Q4-09", () => {
     };
     const { unmount } = render(
       <MemoryRouter initialEntries={["/profile?tab=profile"]}>
-        <TrustMarksCard profile={SAVED} phone="(337) 555-0142" />
+        {/* FTUD-279: the Licensed / Insured row is for a member who works jobs (skills set). */}
+        <TrustMarksCard profile={{ ...SAVED, skills: "lawn_care" } as Profile} phone="(337) 555-0142" />
         <Where />
       </MemoryRouter>,
     );

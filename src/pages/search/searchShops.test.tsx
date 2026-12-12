@@ -9,7 +9,7 @@
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.browseShops({ lat, lng })
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.browseShops({ lat: null, lng: null, query: q })
  * @mutate src/pages/search/SearchPage.tsx |              <Row key={s.id} to={`/shops/${s.id}`} |              <Row key={s.id} to={`/shop/${s.id}`}
- * @mutate src/lib/declutter/searchMatch.ts |    return `or(${t}.ilike.*${loose}*,${d}.ilike.*${loose}*,${c}.ilike.*${loose}*)`; |    return `or(title.ilike.*${loose}*,description.ilike.*${loose}*,category.ilike.*${loose}*)`;
+ * @mutate src/lib/declutter/searchMatch.ts | return `or(${t}.imatch.${loose},${d}.imatch.${loose},${c}.imatch.${loose})`; | return `or(title.imatch.${loose},description.imatch.${loose},category.imatch.${loose})`;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -102,8 +102,8 @@ describe("Q2725: /search finds Shops once the switch is on", () => {
 
   it("searchOrFilter asks the columns it is given", () => {
     const f = searchOrFilter("cake", ["name", "about", "category"]);
-    expect(f).toContain("name.ilike.*cake*");
-    expect(f).toContain("about.ilike.*cake*");
+    expect(f).toContain("name.imatch.[cç][aàáâãä]k[eèéêë]");
+    expect(f).toContain("about.imatch.[cç][aàáâãä]k[eèéêë]");
     expect(f).not.toContain("title.ilike");
   });
 

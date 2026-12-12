@@ -19,7 +19,7 @@ import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { PhotoArrowButton } from "@/components/ui/PhotoArrowButton";
 import { PhotoDotButton } from "@/components/ui/PhotoDotButton";
 import { PHOTO_THUMB_IMG, PhotoThumbButton } from "@/components/ui/PhotoThumbButton";
-import { PHONE_PHOTO_MEDIA, PHONE_PHOTO_SIZES, pageThumbUrl } from "@/lib/declutter/pagePhoto";
+import { PHONE_PHOTO_MEDIA, PHONE_PHOTO_SIZES, pagePhotoUrl, pageThumbUrl } from "@/lib/declutter/pagePhoto";
 import { safePhotoSrc } from "@/lib/declutter/safePhotoSrc";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -138,7 +138,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
         </div>
         {urls.length > 1 && (
           <>
-            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold tabular-nums text-white" aria-live="polite">
+            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-ds-11 font-semibold tabular-nums text-white" aria-live="polite">
               <span className="sr-only">{wordInLang("ip.photo", "Photo")} </span>{at + 1}/{urls.length}
             </span>
             {/* Arrows for a mouse (no swipe on a desktop); a phone swipes. */}
@@ -193,7 +193,8 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
       )}
       {open !== null && (
         <Suspense fallback={null}>
-          <PhotoLightbox photos={urls} lightboxIndex={open} setLightboxIndex={setOpen} />
+          {/* FTUD-252: full screen opens a phone-size copy (1080 wide), not the original; a copy that fails swaps back. */}
+          <PhotoLightbox photos={urls.map((u) => pagePhotoUrl(u, 1080) ?? u)} fallbacks={urls} lightboxIndex={open} setLightboxIndex={setOpen} />
         </Suspense>
       )}
     </div>

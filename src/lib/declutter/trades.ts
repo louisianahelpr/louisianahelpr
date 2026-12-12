@@ -55,6 +55,16 @@ export function tradeableListings<T extends { id: string; status: string; curren
   return mine.filter((it) => it.status === "live" && it.current_price_cents > 0 && it.id !== excludeId);
 }
 
+/**
+ * FTUD-44: whether a listing can be traded: a trade is only ever a porch or home pickup (the server's
+ * declutter_item_free_pickup_ok). No ways saved (an older item) = every way. A ship-only or delivery-only listing can't.
+ */
+export function tradePickupReady(it: { handovers?: readonly string[] | null; porch_ok?: boolean | null }): boolean {
+  const ways = it.handovers;
+  if (ways === null || ways === undefined) return true;
+  return ways.includes("pickup_home") || (ways.includes("porch") && it.porch_ok !== false);
+}
+
 export type SwapAction = "accept" | "decline" | "withdraw";
 
 /** The seller accepts or declines; the buyer takes it back. Returns the new status. */
@@ -65,7 +75,21 @@ export async function respondSwap(swapId: string, action: SwapAction): Promise<s
   ) as string;
 }
 
-type TradeItem = { id: string; title: string; current_price_cents: number };
+/**
+ * FTUD-164: the offered item also brings its first photo, condition and pickup area, and the seller's item its area,
+ * so the seller can judge an offer (what it looks like, how worn, how far to fetch it) without leaving the card.
+ * Optional: older fixtures and reads leave them out.
+ */
+type TradeItem = {
+  id: string;
+  title: string;
+  current_price_cents: number;
+  condition_stars?: number | null;
+  area_label?: string | null;
+  area_lat?: number | null;
+  area_lng?: number | null;
+  photos?: { storage_path: string; position: number }[] | null;
+};
 type TradeLine = { status: string; order_id: string | null } | null;
 
 /** One trade offer as a side reads it (RLS: the two sides read their own rows). */
@@ -81,6 +105,8 @@ export interface MyTrade {
   offered: TradeItem | null;
   /** Once accepted: this member's own $0 line for the item they get ('in_cart' until they check out, then 'paid'). */
   my_line_status: string | null;
+  /** FTUD-165: the other side's $0 line, so one timeline shows both pickups. Absent in older fixtures. */
+  their_line_status?: string | null;
   /**
    * Trades audit 11-08 #10: the ONE order chat both sides use for this trade (no new chat): the checked-out $0 order of
    * the wanted item's line, else of the offered item's line. Both members are the two sides of both orders, so either
@@ -95,7 +121,7 @@ export interface MyTrade {
 }
 
 const TRADE_COLUMNS =
-  "id, status, respond_by, created_at, item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents), offered:declutter_items!declutter_swap_offers_offered_item_id_fkey(id, title, current_price_cents), buyer_line:declutter_cart_items!declutter_swap_offers_buyer_line_id_fkey(status, order_id), seller_line:declutter_cart_items!declutter_swap_offers_seller_line_id_fkey(status, order_id)";
+  "id, status, respond_by, created_at, item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, area_lat, area_lng), offered:declutter_items!declutter_swap_offers_offered_item_id_fkey(id, title, current_price_cents, condition_stars, area_label, area_lat, area_lng, photos:declutter_item_photos(storage_path, position)), buyer_line:declutter_cart_items!declutter_swap_offers_buyer_line_id_fkey(status, order_id), seller_line:declutter_cart_items!declutter_swap_offers_seller_line_id_fkey(status, order_id)";
 
 type TradeRow = Omit<MyTrade, "my_side" | "my_line_status" | "talk_order_id" | "buyer_display"> & { buyer_line: TradeLine; seller_line: TradeLine };
 
@@ -103,14 +129,17 @@ type TradeRow = Omit<MyTrade, "my_side" | "my_line_status" | "talk_order_id" | "
 const checkedOutOrder = (l: TradeLine) => (l && l.status === "paid" && l.order_id ? l.order_id : null);
 
 /**
- * Selling (side "seller"): the open trade offers to answer and the accepted ones. Buying (side "buyer"): the member's
- * trade offers from the last 7 days, whatever became of them. Before 20261106163703 is on prod: none.
+ * Selling (side "seller"): the open trade offers to answer and the accepted ones, plus (FTUD-166) every trade from the
+ * last 7 days whatever became of it, the same history Buying has, so a finished trade no longer vanishes. Buying (side
+ * "buyer"): the member's trade offers from the last 7 days. Before 20261106163703 is on prod: none.
  */
+const TRADE_HISTORY_DAYS = 7;
 export async function fetchMyTrades(side: "buyer" | "seller", userId: string): Promise<MyTrade[]> {
   const base = supabase.from("declutter_swap_offers").select(TRADE_COLUMNS).eq(side === "seller" ? "seller_id" : "buyer_id", userId);
+  const since = new Date(Date.now() - TRADE_HISTORY_DAYS * 86_400_000).toISOString();
   const res = side === "seller"
-    ? await base.in("status", ["open", "accepted"]).order("created_at", { ascending: false }).limit(50)
-    : await base.gte("created_at", new Date(Date.now() - 7 * 86_400_000).toISOString()).order("created_at", { ascending: false }).limit(50);
+    ? await base.or(`status.in.(open,accepted),created_at.gte.${since}`).order("created_at", { ascending: false }).limit(50)
+    : await base.gte("created_at", since).order("created_at", { ascending: false }).limit(50);
   if (res.error && (res.error.code === "PGRST205" || res.error.code === "PGRST200" || res.error.code === "42P01")) return [];
   const rows = (unwrap(res) ?? []) as unknown as TradeRow[];
   const names = side === "seller" && rows.length > 0 ? await fetchTradeBuyerNames() : new Map<string, string>();
@@ -119,6 +148,7 @@ export async function fetchMyTrades(side: "buyer" | "seller", userId: string): P
     my_side: side,
     buyer_display: names.get(r.id) ?? null, // names is empty on the buyer's side (never read there)
     my_line_status: (side === "seller" ? seller_line : buyer_line)?.status ?? null,
+    their_line_status: (side === "seller" ? buyer_line : seller_line)?.status ?? null,
     talk_order_id: r.status === "accepted" || r.status === "completed" ? checkedOutOrder(buyer_line) ?? checkedOutOrder(seller_line) : null,
   }));
 }

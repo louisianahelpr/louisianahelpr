@@ -35,6 +35,8 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/lib/i18n/esDeclSell.ts::{seller}.": "the same toasts in Spanish: the seller's first name only",
   "src/lib/i18n/enFree.ts::{name}.": "free.youPicked (FTU-1763, Q4-80): {name} is the first word of member_display_name, cut in SQL (declutter_order_other_first_name / declutter_free_picked_for_item), never a First L. name",
   "src/lib/i18n/esFree.ts::{name}.": "the same free.youPicked in Spanish: the first name only",
+  "src/lib/i18n/esFreeAsk.ts::{name}.": "fask.fromName in Spanish (FTUD batch 12-11): {name} is giverFirstName, formatName(name).split(\" \")[0] in DeclutterFreeClaim, the first word only, or \"the giver\"",
+  "src/components/admin/settings/DeclutterCheckHoldPrompt.tsx::${others === 1 ? \"it\" : \"them\"}.": "two pronoun literals (\"it\" / \"them\"); `others` is a count, not a person",
   "src/lib/i18n/enFrontDoor.ts::{who}.": "Unsubscribe's Spanish-ready copy (fd.unsub.*, round 2 12-01): {who} is an email address or \"this address\", never a person's name",
   "src/lib/i18n/enListForSeller.ts::{name}.": "lfs.loadFailed (ListForSellerPanelOpen): {name} is posterFirstName(), the seller's first name only, or \"the seller\"",
   "src/lib/i18n/esListForSeller.ts::{name}.": "the same lfs.loadFailed in Spanish: the seller's first name only",

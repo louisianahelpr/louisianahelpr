@@ -42,14 +42,14 @@ export function CancelledOrderNote({ side, userId = "", itemIds = [], orderId = 
   const owed = debt.data?.get(orderId) ?? 0;
   if (side === "buyer") {
     // FTU-0833: the head line already says it was cancelled and refunded; this only adds what it means for the buyer.
-    return <p className="text-sm text-muted-foreground" data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>;
   }
   const items = (mine.data ?? []).filter((i) => ids.includes(i.id));
   const listing = cancelledListingWords(items);
   const down = items.filter((i) => i.status === "withdrawn");
   return (
     <div className="space-y-2" data-cancelled-order="">
-      <p className="text-sm text-muted-foreground">{t("drf.cx.sellerNote")}{listing ? ` ${listing}` : ""}{owed > 0 ? ` ${t("drf.cx.feeDebt", { amount: formatPrice(owed) })}` : ""}</p>
+      <p className="text-ds-13 text-muted-foreground">{t("drf.cx.sellerNote")}{listing ? ` ${listing}` : ""}{owed > 0 ? ` ${t("drf.cx.feeDebt", { amount: formatPrice(owed) })}` : ""}</p>
       {down.length > 0 && (
         <div className="flex flex-wrap gap-2" data-cancelled-relist="">
           {down.map((i) => <ReopenListingButton key={i.id} itemId={i.id} quiet />)}

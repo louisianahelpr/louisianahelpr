@@ -17,5 +17,5 @@ export default function ManagerSaleShare({ orderId, itemsCents, itemCount }: { o
   const cents = shareCentsOf(s, itemsCents, itemCount);
   if (cents <= 0) return null;
   const name = (grants.data ?? []).find((g) => g.manager_id === s.manager_id)?.manager_first_name || t("dsl.mgr.yourManager");
-  return <p className="text-sm" data-manager-sale-share={orderId}>{splitLine(itemsCents, cents, name)}</p>;
+  return <p className="text-ds-13" data-manager-sale-share={orderId}>{splitLine(itemsCents, cents, name)}</p>;
 }

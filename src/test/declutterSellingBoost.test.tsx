@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterShareCard.tsx |   if (!win) void shareNative({ text: url, url }); |
  * @mutate src/lib/declutter/newThisWeek.ts |     .filter((i) => i.status === "live" && i.is_seed !== true && i.seller_id !== viewerId) |     .filter((i) => i.status === "live" && i.seller_id !== viewerId)
  * @mutate src/lib/declutter/newThisWeek.ts |       return Number.isFinite(t) && t >= since && t <= now + 60_000; |       return Number.isFinite(t);
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const showFresh = !searched && !preview && !hadPreview && freshRows.length > 0; |   const showFresh = !preview && !hadPreview && freshRows.length > 0;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const showFresh = !searched && !preview && !hadPreview && filters.sort === NO_FILTERS.sort && freshRows.length > 0; // DEC-023: a price or Newest sort has no row above it |   const showFresh = !preview && !hadPreview && freshRows.length > 0;
  * @mutate src/lib/declutter/listingShare.ts |   track(SHARE_CLICK_EVENT, { method, surface }); |   track(SHARE_CLICK_EVENT, { method });
  * @mutate src/components/declutter/ListedWhatNext.tsx |           <ShareListingRow item={it} surface="listed" facebook={false} /> |
  */
@@ -43,6 +43,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchDropStates: async () => new Map(),
   fetchWatching: async () => new Set(),
   fetchMapPins: async () => new Map(),
+  fetchItemShips: async () => new Set<string>(), // FTUD-3: Browse's "Can ship" read
 }));
 vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleSellers: async () => new Set() }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({

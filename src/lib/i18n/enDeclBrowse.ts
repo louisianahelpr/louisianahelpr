@@ -21,10 +21,13 @@ export const enDeclBrowse = {
 
   "decl.price.range": "${min} to ${max}",
   "decl.price.andUp": "${min} and up",
-  "decl.price.under": "Under ${max}",
+  "decl.price.under": "Up to ${max}",
   "decl.within": "Within {miles} mi",
   "decl.filter.drops": "Price drops",
   "decl.filter.trades": "Open to trades",
+  // FTUD-3: shipping on Browse and the item page.
+  "decl.filter.ships": "Ships",
+  "decl.canShip": "Can ship",
   "decl.filtersOn": "Filters on",
   "decl.removeFilter": "Remove filter: {label}",
 
@@ -46,7 +49,7 @@ export const enDeclBrowse = {
   "decl.empty.none": "Nothing for sale near you yet.",
   "decl.empty.close": "Nothing for sale this close.",
   "decl.emptyBody.zip": "Search looks at the words in a listing. Use this ZIP code to see items near it.",
-  "decl.emptyBody.search": "Try another word.",
+  "decl.emptyBody.search": "Search looks at item names and descriptions. Try another word.",
   "decl.emptyBody.free": "Check back soon, or give something away yourself.",
   "decl.emptyBody.trades": "Check back soon, or open your own listings to trades.",
   "decl.emptyBody.category": "Try another category.",
@@ -142,13 +145,16 @@ export const enDeclBrowse = {
   "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
   // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
   "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
+  "decl.fv.search": "Search or filter free items",
   "decl.fv.giveAway": "Give something away",
+  "decl.fv.asksOne": "Someone asked for one of your free items. Pick who gets it in Selling.",
+  "decl.fv.asksMany": "{n} of your free items have asks. Pick who gets them in Selling.",
   "decl.fv.farther": "Farther away",
   // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
   "decl.mf.addZip": "Add your ZIP",
   // V-202: what Deliver, Wanted and Free are, on the tab button (title, aria-description) and Free's first line.
   "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
-  "decl.tabHint.wanted": "Things neighbors are looking for.",
+  "decl.tabHint.wanted": "What neighbors want, and where you post what you need.", // FTUD-356: one description
   "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
   // FTU-0703 (fix queue 12-03 Q3-19): a new member's Browse says what Declutter is (first 3 visits).
   "decl.memberIntro": "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.",
@@ -158,6 +164,19 @@ export const enDeclBrowse = {
   "decl.zipNotFound": "We couldn't find that ZIP code. Try another one.",
   "decl.sortNow": "Sort: {sort}",
   "decl.zipLookupFailed": "We couldn't look up that ZIP code just now. Try again in a minute.",
+  // FTUD-31/32: a town or ZIP typed into the place box, or a search that names a town.
+  "decl.mf.useLocOrZip": "Use my location or type a ZIP to see what's close",
+  "decl.mf.typeZip": "Type a ZIP or town to see what's close",
+  "decl.place.label": "ZIP code or town",
+  "decl.place.placeholder": "ZIP or town",
+  "decl.place.go": "Show near",
+  "decl.place.notFound": "We couldn't find that place. Try a 5-digit ZIP code.",
+  "decl.allItems": "All items",
+  "decl.own.one": "Your listing isn't shown here.",
+  "decl.own.many": "Your {n} listings aren't shown here.",
+  "decl.own.linkOne": "See it in Selling.",
+  "decl.own.link": "See them in Selling.",
+  "decl.empty.withinN": "Nothing for sale within {miles} mi.",
 } as const;
 
 addEnglish(enDeclBrowse);

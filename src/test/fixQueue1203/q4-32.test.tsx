@@ -21,7 +21,7 @@
  * @mutate src/lib/declutter/soldPayout.ts | return t(wait.sellerSaid ? "decl.pay.after48" : "decl.pay.after24"); | return t("decl.pay.after24");
  * @mutate src/components/declutter/useSoldPayouts.ts |   const needsBank = !!profile && !setupPaused && !payoutAccountReady(profile); |   const needsBank = false;
  * @mutate src/components/declutter/useSoldPayouts.ts | (q.data?.seller_confirmed_at ? [q.data.order_id] : []) | ([] as string[])
- * @mutate src/components/declutter/DeclutterHomeView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
  * @mutate src/hooks/useStartPayoutSetup.ts | return_url: getMoneyReturnUrl(), | return_url: window.location.href,
  * @mutate src/components/AwardGateDialog.tsx | return_url: getMoneyReturnUrl(), collect | return_url: window.location.href, collect
  * @mutate src/lib/authRedirects.ts | const MONEY_PATH = "/profile?tab=earnings"; | const MONEY_PATH = "/jobs";
@@ -276,7 +276,7 @@ describe("DEC-277: Selling's payout words", () => {
     hooks.paused = true;
     const paused = renderHook(() => useSoldPayouts("u1", items, sales, true), { wrapper: wrap });
     expect(paused.result.current.waitOf("i-wait").needsBank).toBe(false);
-    expect(code("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/listingNextStep\(item, [^;]*waitOf\(item\.id\)\);/);
+    expect([code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/listingNextStep\(item, [^;]*waitOf\(item\.id\)\);/);
     expect(code("src/components/declutter/listingStatusLine.ts")).toMatch(/soldPayoutWords\(item\.status, saleCents, payout, undefined, problemOpen, wait\)/);
   });
 });

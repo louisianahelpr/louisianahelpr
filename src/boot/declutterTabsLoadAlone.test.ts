@@ -20,7 +20,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | import { useArrivalGate } from "@/hooks/useArrivalGate"; | import { useArrivalGate } from "@/hooks/useArrivalGate";\nimport { BuyingDash as _B } from "./DeclutterMineViews";
  * @mutate src/components/declutter/DeclutterHomeView.tsx | import type { DeclutterBrowseHeader, DeclutterChrome } from "./DeclutterBrowseView"; | import { type DeclutterBrowseHeader, type DeclutterChrome } from "./DeclutterBrowseView";
  * @mutate src/pages/declutter/DeclutterPage.tsx | import { lazy, Suspense, useEffect } from "react"; | import { lazy, Suspense, useEffect } from "react";\nimport "@/components/declutter/DeclutterTradeViews";
- * @mutate src/components/declutter/DeclutterHomeView.tsx | import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads"; | import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabParts";
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | import { SellerHiddenNotice, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads"; | import { SellerHiddenNotice, StrikeCount, useDeclutterTodo } from "./DeclutterTabParts";
  * @mutate src/boot/declutterRoute.ts |   if (tab === "free") return () => import("@/components/declutter/DeclutterFreeView"); |
  * @mutate src/boot/declutterRoute.ts |   if (tab === "selling") return () => import("@/components/declutter/DeclutterMineViews"); |   if (tab === "selling") return () => import("@/components/declutter/DeclutterBrowseView");
  * @mutate src/boot/declutterRoute.ts |   if (tab === "buying") return () => import("@/components/declutter/DeclutterBuyingViews"); |   if (tab === "buying") return () => Promise.all([import("@/components/declutter/DeclutterMineViews"), import("@/components/declutter/DeclutterBuyingViews")]);
@@ -86,7 +86,9 @@ describe("each /declutter tab downloads only its own code", () => {
     ["", "DeclutterBrowseView"],
     ["?tab=selling", "DeclutterMineViews"],
     ["?tab=buying", "DeclutterBuyingViews"],
-    ["?view=cart", "DeclutterBuyingViews"],
+    ["?view=cart", "DeclutterMineViews+DeclutterBuyingViews"], // DEC-026: cart may open Selling, so both start, as offers does
+    ["?view=sales", "DeclutterMineViews"],
+    ["?view=bought", "DeclutterBuyingViews"],
     ["?view=mine", "DeclutterMineViews"],
     ["?view=offers", "DeclutterMineViews+DeclutterBuyingViews"],
     ["?tab=free", "DeclutterFreeView"],

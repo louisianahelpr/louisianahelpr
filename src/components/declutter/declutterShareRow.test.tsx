@@ -17,6 +17,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 const shareNative = vi.fn(async (_c: unknown) => "shared" as const);
 vi.mock("@/lib/nativeShare", () => ({ shareNative: (c: unknown) => shareNative(c), copyToClipboard: vi.fn(async () => true) }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
+// DEC-073 (91e179da90): the seller panel reads the listing's drop state; answer it here, never over the network.
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchItemDropState: async () => ({ sale_mode: "fixed", last_price_drop_on: null, drop_pct: 0, drops_stopped: false }),
+}));
 
 const ITEM = { id: "3f2a1b0c-1111-4222-8333-444455556666", title: "Oak rocking chair", current_price_cents: 0 };
 

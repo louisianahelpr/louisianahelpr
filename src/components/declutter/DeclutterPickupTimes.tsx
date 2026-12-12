@@ -57,6 +57,40 @@ export function daysAndHours(windows: readonly PickupWindow[] | null | undefined
 /** Every day, 5:00-8:00 PM: after work, before dark most of the year. Seven windows (the server takes 1-21). */
 export const FIRST_SALE_WINDOWS: PickupWindow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" }));
 
+/**
+ * FTUD-86: the times a first-time seller is ASKED to pick from, instead of a silent every-evening start. Weekdays are
+ * 1-5 (0 is Sunday). "Other times" is the Change editor below the line.
+ */
+export const PICKUP_TIME_PRESETS: readonly { key: "weekdayEvenings" | "weekends" | "everyEvening"; windows: PickupWindow[] }[] = [
+  { key: "weekdayEvenings", windows: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" })) },
+  { key: "weekends", windows: [0, 6].map((weekday) => ({ weekday, starts: "09:00", ends: "17:00" })) },
+  { key: "everyEvening", windows: FIRST_SALE_WINDOWS },
+];
+
+const sameWindows = (a: readonly PickupWindow[], b: readonly PickupWindow[]) => {
+  const w = (x: PickupWindow) => `${x.weekday} ${x.starts} ${x.ends}`;
+  const aa = a.map(w).sort();
+  const bb = b.map(w).sort();
+  return aa.length === bb.length && aa.every((x, i) => x === bb[i]);
+};
+
+/** FTUD-86: "When can buyers pick up?" as three choices. None shows chosen until the seller taps one. */
+export function PickupTimesQuickChoice({ windows, picked, onPick }: { windows: readonly PickupWindow[]; picked: boolean; onPick: (ws: PickupWindow[]) => void }) {
+  return (
+    <div className="space-y-2" role="group" aria-labelledby="pickup-quick-head" data-pickup-quick="">
+      <p id="pickup-quick-head" className="text-ds-14 font-semibold text-foreground">{t("lp.pt.quickHead")}</p>
+      <div className="flex flex-wrap gap-2">
+        {PICKUP_TIME_PRESETS.map((p) => (
+          <ToggleChip key={p.key} type="button" pressed={picked && sameWindows(windows, p.windows)} data-pickup-quick-choice={p.key}
+            onClick={() => onPick(p.windows.map((w) => ({ ...w })))}>
+            {t(`lp.pt.quick.${p.key}` as MsgKey)}
+          </ToggleChip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Half-hour steps from 6:00 AM to 10:00 PM, as "HH:MM". */
 export const TIME_STEPS: string[] = Array.from({ length: 33 }, (_, i) => {
   const m = 6 * 60 + i * 30;

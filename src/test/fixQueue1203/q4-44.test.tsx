@@ -100,7 +100,8 @@ describe("Q4-44", () => {
 
   it("DEC-012: every old ?view= link and ?tab=deliver shows a signed-out member the log-in card for it", () => {
     const want: Record<string, string> = {
-      cart: "Log in to see your order", bought: "Log in to see your order", buying: "Log in to see your order",
+      // FTUD-237: the Buying tab says what you're buying, not "your order".
+      cart: "Log in to see what you’re buying", bought: "Log in to see what you’re buying", buying: "Log in to see what you’re buying",
       sales: "Log in to see your sales", mine: "Log in to see your sales", selling: "Log in to see your sales",
       offers: "Log in to see your offer", deliver: "Log in to see your deliveries",
     };
@@ -128,7 +129,7 @@ describe("Q4-44", () => {
     expect(document.querySelector("[data-guest-offer]")).toBeNull();
     expect(screen.getByText("Someone is buying this item.")).toBeInTheDocument();
     expect(screen.getByText("If they don’t check out in time, it goes back up for sale. Sign up free to save it and hear if it does.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup?redirect=" + encodeURIComponent("/declutter/item/i1"));
+    expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup?reason=save_item&redirect=" + encodeURIComponent("/declutter/item/i1?save=1"));
     cleanup();
     // A live item keeps the real buttons.
     wrap(<DeclutterGuestJoin free={false} />);
@@ -211,8 +212,12 @@ describe("Q4-44", () => {
     h.ways = ["porch"];
     wrap(block({ deliveryAlways: true }));
     await waitFor(() => expect(document.querySelector('[data-pickup-way="delivery"]')).not.toBeNull());
-    expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery");
-    expect(document.querySelector('[data-item-pickup-hours="delivery"]')?.textContent).toBe("Priced by size, at any distance.");
+    // FTUD-65: the line names the flat price itself, under "Ways to get it"; no "Best for big items", no hours line.
+    // @mutate src/components/declutter/ItemPickupBlock.tsx | const heading = rows.some((r) => r.way === "delivery" \|\| r.way === "ship") ? t("pb.waysToGet") : plainHeading; | const heading = plainHeading;
+    expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery: $5 to your door ($50 for large items)");
+    expect(document.querySelector("#declutter-pickup")?.textContent).toBe("Ways to get it");
+    expect(document.querySelector('[data-item-pickup-hours="delivery"]')).toBeNull();
+    expect(document.querySelector("[data-item-pickup-block]")?.textContent).not.toMatch(/Best for big items|at any distance/);
     cleanup();
     // Not for the seller's own view or a free item (no deliveryAlways), and never twice.
     wrap(block({ deliveryAlways: false }));

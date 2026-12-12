@@ -56,6 +56,10 @@ const state = {
 // Q2471: the offer box asks declutter-ai-reply for a suggested amount; no suggestion here (the box works without it).
 vi.mock("@/lib/declutter/aiReply", async (orig) => ({ ...(await orig<object>()), requestSuggestedOffer: async () => null }));
 // The Ask sheet's read (owner 11-01, Mockup 3): one place, open 7 AM to 9 PM every day.
+// DEC-412: the sheet reads the usual times and weekdays together with the places, so a test that mocks the places mocks these too.
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<object>()), fetchItemPickupWindows: async () => [], fetchFreeAskWeekdays: async () => null,
+}));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null,
   fetchItemPickupPlaces: async () => [{
@@ -211,19 +215,19 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     expect(screen.queryByText("The giver picked someone for this item.")).toBeNull();
   });
 
-  it("asking for a free item stays on the page (the giver picks), and the cart says Confirm and pick a time", async () => {
+  it("asking for a free item stays on the page (the giver picks), and the cart says Confirm pickup", async () => {
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);
     const ask = await screen.findByRole("button", { name: "Ask for it" });
     await waitFor(() => expect(ask).not.toBeDisabled());
     fireEvent.click(ask);
     // Owner 11-01 (Mockup 3): the button opens the sheet; the asker picks a time, and the ask carries it.
     // @mutate src/components/declutter/FreeAskSheet.tsx |     mutationFn: (iso: string) => requestFreeAt(item.id, iso), |     mutationFn: (iso: string) => requestFreeAt(item.id, new Date().toISOString()),
-    // @mutate src/lib/i18n/enFreeAsk.ts |   "fask.noteTail": " is already set, and you'll get the address.", |   "fask.noteTail": ". If it's you, you'll confirm the pickup and get the address.",
+    // @mutate src/lib/i18n/enFreeAsk.ts |   "fask.noteTail": " is already set, and you'll get the address. If you miss it, you get one new time. Miss again and free asks pause for 30 days.", |   "fask.noteTail": ". If it's you, you'll confirm the pickup and get the address.",
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     const firstTime = within(times).getAllByRole("button")[0];
     fireEvent.click(firstTime);
     const note = document.querySelector("[data-sheet-note]")!;
-    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(note.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
     expect(state.claimed).toBe(0);
     const send = screen.getByRole("button", { name: /^Ask for it · / });
     expect(send.textContent).toContain(note.querySelector("strong")!.textContent!);
@@ -235,14 +239,14 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     expect(where).not.toBe("/declutter?tab=buying");
     show(<FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => undefined} />);
     // Porch comes first; it is picked by a time in the place's hours (LEAD-PLACE-TIMES; was a day, BUY-18).
-    expect(screen.getByRole("button", { name: "Confirm and pick a time" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm pickup" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Ask for it" })).toHaveLength(1);
   });
 
   // Owner 2026-11-20: a free claimer never has an ID check or a setup fee, so a first-timer reads exactly what everyone
   // reads: nothing is charged, and the asked time is set (it said "a one-time ID check first" from 11-07).
   // @mutate src/components/declutter/FreeAskSheet.tsx |           {t("fask.noteLead", { name: giverFirstName })} |           {"Asking is free. "}{t("fask.noteLead", { name: giverFirstName })}
-  it("owner 11-20: a first-timer's ask sheet and How it works say nothing is charged and the time is set", async () => {
+  it("owner 11-20: a first-timer's How it works says nothing is charged and the ask sheet says the time is set", async () => {
     state.profile = { onboarding_fee_paid: false };
     state.ticks = ["porch"];
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);
@@ -256,7 +260,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
     fireEvent.click(screen.getByRole("button", { name: /^Ask for it · / }));
     await waitFor(() => expect(state.claimed).toBe(1));
   });
@@ -269,7 +273,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
   });
 
   // B106 (item page shots 11-01): the note under Ask for it had a tall gap between its two lines (noteH 60 for two
@@ -343,7 +347,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     state.asks = [{ id: "r1", item_id: "i1", status: "open", created_at: "2026-10-30T00:00:00Z", pickup_at: "2027-11-13T16:00:00Z" }];
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);
     expect(await screen.findByText("You asked for this.")).toBeInTheDocument();
-    expect(document.querySelector("[data-my-ask-time]")?.textContent).toBe("Pickup Sat, 11/13, 10 AM");
+    expect(document.querySelector("[data-my-ask-time]")?.textContent).toBe("Pickup Sat, Nov 13, 10 AM");
   });
 
   // Audit 1110 F359c: Change time opens the same sheet; the new time goes to declutter_request_free_at, which moves the
@@ -377,7 +381,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
 });
 
 // The giver's request list says the giver's move once someone asked (owner 11-01 12:02 PM: the shared next-step line).
-// @mutate src/components/declutter/DeclutterFreeClaim.tsx |         <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} /> |         null
+// @mutate src/components/declutter/DeclutterFreeClaim.tsx |         <NextStep className="!text-ds-13" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} /> |         null
 describe("the giver's request list: Next: pick who gets it", () => {
   it("with asks: 'Next: pick who gets it'; with none: it stays up, no step", async () => {
     state.giverAsks = [{ request_id: "r1", requester_id: "u1", display_name: "Kaci B.", avg_rating: 5, review_count: 3, created_at: "2026-10-30T00:00:00Z", pickup_at: null }];
@@ -421,7 +425,7 @@ describe("the item page knows the buyer's own open offer (#4)", () => {
     show(<OfferPanel item={ITEM} userId="u1" />);
     expect(await screen.findByText("The seller answered")).toBeInTheDocument();
     expect(screen.getByText("$34.30")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Answer it" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(screen.getByRole("link", { name: "Answer it" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
     expect(screen.queryByRole("button", { name: "Make offer" })).toBeNull();
   });
 
@@ -529,15 +533,15 @@ describe("owner 11-07: offer chips, the total incl. fee, one Send offer", () => 
     await waitFor(() => expect(offerBtn).toBeEnabled());
     fireEvent.click(offerBtn);
     const chips = await within(region).findByRole("radiogroup", { name: "Quick offer amounts" });
-    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["10% off, an offer of $38.50", "20% off, an offer of $34.30", "Custom"]);
-    fireEvent.click(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" }));
+    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["An offer of $38.50", "An offer of $34.30", "Custom"]);
+    fireEvent.click(within(chips).getByRole("radio", { name: "An offer of $38.50" }));
     const box = screen.getByLabelText("Your offer") as HTMLInputElement;
     // Audit 11-30 #6: the box takes the fee-included figure the chip shows ($36 item price + fee = $38.50).
     expect(box.value).toBe("38.50");
-    expect(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" })).toHaveAttribute("aria-checked", "true");
+    expect(within(chips).getByRole("radio", { name: "An offer of $38.50" })).toHaveAttribute("aria-checked", "true");
     // Owner 11-27 (polish audit #2): the chip shows ONE price, what the buyer pays with the fee in it; no second line.
-    expect(within(chips).getByRole("radio", { name: /^10% off/ }).textContent).toBe("10% off$38.50");
-    const amt = within(chips).getByRole("radio", { name: /^10% off/ }).querySelector("[data-offer-chip-amount]")!;
+    expect(within(chips).getByRole("radio", { name: "An offer of $38.50" }).textContent).toBe("Offer$38.50");
+    const amt = within(chips).getByRole("radio", { name: "An offer of $38.50" }).querySelector("[data-offer-chip-amount]")!;
     expect(amt.textContent).toBe("$38.50");
     expect(amt.className).toContain("text-ds-13 font-bold");
     // $36 + round($36 x 5%) + 70c = $38.50, from the same rule as checkout.

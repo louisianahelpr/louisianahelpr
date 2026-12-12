@@ -85,7 +85,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
             <span className="block truncate font-semibold" title={name}>{name}</span>
             {/* Two short lines, never one that wraps a stray "·" at 320. */}
             {reviews > 0 && (
-              <span data-seller-rating="" className="flex items-center gap-1 text-xs text-foreground">
+              <span data-seller-rating="" className="flex items-center gap-1 text-ds-11 text-foreground">
                 <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
                 <span className="font-semibold">{(stats.data?.avg ?? 0).toFixed(1)}</span>
                 <span className="text-muted-foreground">
@@ -95,16 +95,20 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
               </span>
             )}
             {top.length > 0 && (
-              <span data-seller-tags="" className="block truncate text-xs text-foreground">
-                {top.map((t) => `${t.label} (${t.count})`).join(" · ")}
+              <span data-seller-tags="" className="block truncate text-ds-11 text-foreground">
+                {top.map((x) => wordInLang(x.count === 1 ? "dcr.profile.tagCount1" : "dcr.profile.tagCount", x.count === 1 ? `1 said ${x.label}` : `${x.count} said ${x.label}`, { n: x.count, tag: x.label })).join(" · ")}
               </span>
             )}
-            {pickupCount > 0 && <span data-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(pickupCount)}</span>}
+            {pickupCount > 0 && <span data-seller-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(pickupCount)}</span>}
             {/* V-214 (fix queue 1203 Q4-17): a seller with no reviews and no pickups yet says so plainly, not nothing. */}
             {noun === "seller" && reviews === 0 && !stats.isError && !pickups.isLoading && !pickups.isError && pickupCount === 0 && (
-              <span data-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>
+              // FTUD-250: a new seller also shows "Email confirmed", which is always true here: the server refuses every
+              // write (listing included) from an account whose email is unconfirmed (20260927234313). No ID check.
+              <span data-seller-new="" className="block text-ds-11 text-foreground">
+                {wordInLang("ip.newSeller", "New seller")} <span aria-hidden>·</span> <span data-seller-email-ok="">{wordInLang("ip.emailConfirmed", "Email confirmed")}</span>
+              </span>
             )}
-            {joined && <span className="block text-xs text-muted-foreground">{joined}</span>}
+            {joined && <span className="block text-ds-11 text-muted-foreground">{joined}</span>}
             {noun === "seller" && <Suspense fallback={null}><SellerChecksRow sellerId={sellerId} /></Suspense>}
             {extra}
           </span>

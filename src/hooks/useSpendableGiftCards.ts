@@ -41,16 +41,23 @@ export interface SpendableGiftCards {
   settled: boolean;
   /** DEC-123: this user's gifts set aside on an open Declutter order (never counted in `cards` or `ids`). */
   setAside: SetAsideGift[];
+  /** FTUD-319: the read failed (shown as none, but a checkout says so and offers `readAgain`). */
+  readFailed: boolean;
+  /** Reads the gifts again. */
+  readAgain: () => void;
 }
 
 interface GiftRead {
   cards: SpendableGift[];
   setAside: SetAsideGift[];
+  failed?: boolean;
 }
 
 const NONE: SpendableGift[] = [];
 const NONE_SET_ASIDE: SetAsideGift[] = [];
 const NOTHING: GiftRead = { cards: NONE, setAside: NONE_SET_ASIDE };
+/** FTUD-319: a failed read: still none (the safe default), but marked so a checkout can offer a retry. */
+const FAILED: GiftRead = { cards: NONE, setAside: NONE_SET_ASIDE, failed: true };
 
 /**
  * Gift cards this user can actually spend, for the gift card banner
@@ -108,7 +115,7 @@ export function useSpendableGiftCards(): SpendableGiftCards {
         // a dropped error made a broken count look like "no credits here".
         if (error) {
           report(error, { severity: "warning", tags: { source: "useSpendableGiftCards" } });
-          return NOTHING;
+          return FAILED;
         }
         const rows = (data ?? []) as Array<{
           id: string;
@@ -147,7 +154,7 @@ export function useSpendableGiftCards(): SpendableGiftCards {
         return { cards, setAside };
       } catch (e) {
         report(e, { severity: "warning", tags: { source: "useSpendableGiftCards" } });
-        return NOTHING;
+        return FAILED;
       }
     },
     enabled: !!userId,
@@ -162,5 +169,7 @@ export function useSpendableGiftCards(): SpendableGiftCards {
     // A disabled query (no user) is idle and counts as answered.
     settled: query.fetchStatus === "idle" || query.status !== "pending",
     setAside: query.data?.setAside ?? NONE_SET_ASIDE,
+    readFailed: query.data?.failed === true,
+    readAgain: () => void query.refetch(),
   };
 }

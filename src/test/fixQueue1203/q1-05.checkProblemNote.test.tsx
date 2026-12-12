@@ -109,7 +109,8 @@ describe("DEC-569: the buyer and seller view of a sale sent to Problems after it
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
     expect(problems).toContain('return isCheckProblem({ reporter_side: "system", note }) ?');
     expect(problems).not.toContain("Our automatic check flagged");
-    // Deciding a check problem never lifts the check's payout hold, so the card says where to lift it.
-    expect(problems).toMatch(/\{isCheckProblem\(row\) && <p [^>]*data-check-hold-note="">The check's flag is on Sales waiting on a check, below\. Deciding here doesn't lift the seller's payout hold/);
+    // Deciding a check problem never lifts the check's payout hold by itself: the card says where the flag is, that
+    // the hold freezes all the seller's pay, and that the admin is asked about lifting it (FTUD DeclutterCheckHoldPrompt).
+    expect(problems).toMatch(/\{isCheckProblem\(row\) && <p [^>]*data-check-hold-note="">The check's flag is on Sales waiting on a check, below\. The seller's payout hold holds all their pay, Helpr jobs too\. Once you decide, we'll ask if you want to lift it\./);
   });
 });

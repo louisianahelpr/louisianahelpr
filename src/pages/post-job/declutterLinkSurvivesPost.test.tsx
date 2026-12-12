@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   const [intent] = useState(() => readDeclutterIntent(searchParams));\n  return intent; |   return readDeclutterIntent(searchParams);
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   return { declutterOrderId, noDraft: !!(declutterOrderId \|\| searchParams.get("haulAway")) }; |   return { declutterOrderId, noDraft: !!declutterOrderId };
- * @mutate src/pages/post-job/usePostJobForm.ts |     declutterOrderId,\n |     declutterOrderId: searchParams.get("declutterOrder"),\n
+ * @mutate src/pages/post-job/usePostJobForm.ts | haulAwayDonation,\n    declutterOrderId,\n | haulAwayDonation,\n    declutterOrderId: searchParams.get("declutterOrder"),\n
  * @mutate src/pages/post-job/usePostJobForm.ts |   const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams); |   const { declutterOrderId } = useDeclutterIntent(searchParams);\n  const noDraft = !!(searchParams.get("haulAway") \|\| searchParams.get("declutterOrder"));
  * @mutate src/pages/post-job/PostJob.tsx |   return <PostJob key={postJobIntentKey(searchParams)} />; |   return <PostJob />;
  */

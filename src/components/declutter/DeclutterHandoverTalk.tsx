@@ -70,7 +70,7 @@ export function NoWayWorks({ sellerId, who = "seller" }: { sellerId: string; who
   return (
     <div className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-no-way-works="">
       <p className="text-ds-14 text-foreground">{tr(who === "giver" ? "cp.ht.noWayGiver" : "cp.ht.noWaySeller")}</p>
-      <Button type="button" variant="ghost" size="sm" className="border border-border py-2 text-sm font-semibold tracking-normal disabled:opacity-100"
+      <Button type="button" variant="ghost" size="sm" className="border border-border py-2 text-ds-13 font-semibold tracking-normal disabled:opacity-100"
         disabled={start.isPending} onClick={() => start.mutate()}>
         {start.isPending ? tr("cp.ht.opening") : tr(who === "giver" ? "cp.ht.msgGiver" : "cp.ot.msgSeller")}
       </Button>
@@ -98,8 +98,8 @@ export function SellerTalks() {
       <ul className="space-y-3">
         {mine.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
-            <p className="min-w-0 flex-1 text-sm">{tr("cp.ht.sellerRow", { when: when(t.expires_at) })}</p>
-            <Button type="button" variant="outline" size="sm" className="shrink-0 text-sm font-semibold" onClick={() => open(t.id)}>
+            <p className="min-w-0 flex-1 text-ds-13">{tr("cp.ht.sellerRow", { when: when(t.expires_at) })}</p>
+            <Button type="button" variant="outline" size="sm" className="shrink-0 text-ds-13 font-semibold" onClick={() => open(t.id)}>
               {tr("cp.ht.openChat")}
             </Button>
           </li>

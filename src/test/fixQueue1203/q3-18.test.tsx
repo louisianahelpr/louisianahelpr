@@ -6,7 +6,7 @@
  * @mutate src/components/sections/MySectionSheet.tsx | {i.caption && <span | {false && <span
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey) | tr(l.labelKey)
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
- * @mutate src/components/declutter/DeclutterHomeView.tsx |         {!returning && <SellingHowSteps />}\n |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |         {!returning && <SellingHowSteps />}\n |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())) | import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro }))
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | !(view && !cancelled) && <div data-order-talk-row=""> | <div data-order-talk-row="">
@@ -192,7 +192,7 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     }
     // Q3-18 review: the strip speaks to usted with commands, this last sentence too.
     expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.");
-    const src = code(HOME);
+    const src = [code(HOME), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n"); // MyListingsView moved out of HomeView (12-12)
     expect(src).toContain("{!returning && <SellingHowSteps />}");
     expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");
   });
@@ -344,8 +344,8 @@ describe("Q3-18 the porch pickup moment", () => {
   it("FTU-1146: one Report a problem, I got it first and full width; the card has no pickup photo of its own", () => {
     const src = code(CARD);
     expect(src).toContain('const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at;');
-    expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
-    expect(src).toContain('size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined}');
+    expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)}");
+    expect(src).toContain('size="md" className="w-full"');
     // The porch panel on the card is the seller's only: no buyer PorchPanel, and it has no pickup photo button.
     // OWN-3 (FTU-0850): the seller's porch panel waits for the confirmed pickup spot (AfterSpotConfirmed).
     expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel');
@@ -438,7 +438,7 @@ describe("Q3-18 the item page", () => {
     expect(enItemPage["ip.totalPickup"]).toBe("That's the total if you pick it up. Delivery costs extra.");
     expect(esItemPage["ip.totalPickup"]).toBeTruthy();
     plain(enItemPage["ip.totalPickup"]);
-    const item = code("src/components/declutter/DeclutterItemView.tsx");
+    const item = [code("src/components/declutter/DeclutterItemView.tsx"), code("src/components/declutter/declutterItemLazy.tsx"), code("src/components/declutter/useItemSellerReads.ts")].join("\n");
     expect(item).toContain("{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <ItemTotalPickupNote itemId={itemId} />}");
   });
 

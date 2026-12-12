@@ -3,7 +3,7 @@
 // @mutate src/pages/info/legal/TermsSection.tsx | <strong className="text-foreground">Meet at a safe spot</strong> | <strong className="text-foreground">pickup at the seller&apos;s door</strong>
 // @mutate src/components/declutter/DeclutterItemCard.tsx |   if (!save && guestSaveTo) { |   if (!save && guestSaveTo && saves === -1) {
 // @mutate src/lib/jobIntent.ts |   if (reason === SAVE_ITEM_REASON) return t("signup.saveItemSubtitle"); |
-// @mutate src/components/declutter/DeclutterItemCard.tsx |             alt={photoLoaded ? item.title : ""} |             alt=""
+// @mutate src/components/declutter/DeclutterItemCard.tsx |             alt="" |             alt={item.title}
 // @mutate src/lib/i18n/enDeclutter.ts | "decl.mv.pickups": "To hand over", | "decl.mv.pickups": "Hand over",
 // @mutate src/components/declutter/ManagerPanel.tsx |       <h2 id="manager-setup-title" className="text-base font-semibold">{t("dsl.mgr.title")}</h2> |       <h2 id="manager-setup-title" className="text-base font-semibold">Get help selling</h2>
 // @mutate src/App.tsx | <Route path="/declutter/wanted/new" element={<Navigate to="/declutter?tab=wanted&post=1" replace />} /> |
@@ -28,7 +28,7 @@ import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { HANDOVER_TITLE } from "@/components/declutter/handoverCopy";
 import { OTHER_WAYS } from "@/lib/declutter/browseFilters";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { guestSaveHref } from "@/lib/declutter/guestSave";
+import { guestSaveHref, guestSaveItemHref } from "@/lib/declutter/guestSave";
 import { wantedAskHref } from "@/lib/declutter/sellChooser";
 import { ListingChoiceFields } from "@/components/declutter/DeclutterListingDefaults";
 import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
@@ -81,14 +81,15 @@ describe("F050 / L008: every Declutter card link is named by what it shows (titl
   });
 });
 
-describe("F056: every card photo's alt text is the item's title", () => {
-  it("the photo is described by the title", () => {
+describe("F056 / FTUD-284: the card photo has empty alt; the card's title names it once", () => {
+  it("the photo is decorative (the link already reads the title), before and after it loads", () => {
     const r = render(<MemoryRouter><ItemCard item={card()} photoPath="u2/declutter/i9/a.png" miles={null} approximate={false} firstRow /></MemoryRouter>);
     const img = r.container.querySelector("img") as HTMLImageElement;
-    // Until it loads, no alt (a broken or slow photo never paints the glyph and the title over the tile).
+    // Empty alt always: no glyph-and-title paint over a slow tile, and no second reading of the title.
     expect(img.getAttribute("alt")).toBe("");
     fireEvent.load(img);
-    expect(r.container.querySelector("img")?.getAttribute("alt")).toBe("Kinetic Sand SquishBlossom Set");
+    expect(r.container.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(r.container.querySelector("[data-card-title]")?.textContent).toBe("Kinetic Sand SquishBlossom Set");
     r.unmount();
   });
 });
@@ -122,7 +123,8 @@ describe("F130: /declutter/wanted/new opens the Wanted composer, never the 404",
 
 describe("F125: the selling choices read in plain words", () => {
   it("'Lowers 5% each evening', 'Lowest price: 50% of your asking price', and no 'nothing to do with price drops'", () => {
-    const r = render(<MemoryRouter><ListingChoiceFields draft={{ ...SELLER_DEFAULTS }} change={() => {}} /></MemoryRouter>);
+    // FTUD-85 (281be32842): price drops start off (SELLER_DEFAULTS.drops = false); these are the words once a seller turns them on.
+    const r = render(<MemoryRouter><ListingChoiceFields draft={{ ...SELLER_DEFAULTS, drops: true }} change={() => {}} /></MemoryRouter>);
     const text = r.container.textContent ?? "";
     expect(text).toContain("Lowers 5% each evening, never below your lowest price.");
     expect(r.container.querySelector("[data-floor-words]")?.textContent).toMatch(/^Lowest price: 50% of your asking price\./);
@@ -211,7 +213,7 @@ describe("F121: Similar near you (same category, nearest first when we know wher
   });
   it("the row is titled 'Similar near you' with a position, 'Similar items' without", () => {
     const rowsSrc = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterItemRows.tsx"), "utf8"));
-    expect(rowsSrc).toContain('title={from ? wordInLang("ip.rows.similarNear", "Similar near you") : wordInLang("ip.rows.similar", "Similar items")}');
+    expect(rowsSrc).toContain('title={from ? wordInLang("ip.rows.similarNear", "More from this category near you") : wordInLang("ip.rows.similar", "More from this category")}');
     expect(rowsSrc).toContain("const similarRows = from ? nearestOf(notMine(similar.data), from) : notMine(similar.data);");
   });
 });
@@ -255,12 +257,14 @@ describe("F119: on a computer the item page's Make offer / Buy now stay pinned w
 });
 
 describe("F052: a guest sees the heart and count on every card; pressing it opens sign-up", () => {
-  it("the heart is a link to sign-up with the save reason, coming back to Browse; the count shows beside it", () => {
+  // FTUD-66 (12-11): it comes back to the ITEM with ?save=1 (was Browse), so the save survives the confirm email.
+  it("the heart is a link to sign-up with the save reason, coming back to the item with save=1; the count shows beside it", () => {
     const href = guestSaveHref("/declutter?free=1");
     expect(href).toBe("/signup?reason=save_item&redirect=%2Fdeclutter%3Ffree%3D1");
     const r = render(<MemoryRouter><ItemCard item={card()} miles={null} approximate={false} saves={3} guestSaveTo={href} /></MemoryRouter>);
     const heart = r.getByRole("link", { name: "Sign up to save Kinetic Sand SquishBlossom Set, saved by 3" });
-    expect(heart.getAttribute("href")).toBe(href);
+    expect(heart.getAttribute("href")).toBe(guestSaveItemHref("i9"));
+    expect(heart.getAttribute("href")).toMatch(/redirect=%2Fdeclutter%2Fitem%2F[^&]+%3Fsave%3D1$/);
     expect(heart.textContent).toBe("3");
     r.unmount();
     // No saves yet: the heart still shows (a guest learns saving exists).

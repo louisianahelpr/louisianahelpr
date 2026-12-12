@@ -11,11 +11,12 @@
  * too, or a guest is sent through sign-up to a tab they cannot see.
  */
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { useFeature } from "@/hooks/useFeature";
-import { SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
+import { SELL_START_PATH, WANTED_POST_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
@@ -35,7 +36,7 @@ export function WantedLink({ query = "", category = null, guest = false }: { que
   if (!on && !guest) return null;
   // A3-99: the search words go with it, into the open form (wantedAskHref).
   const what = query.trim();
-  const to = what || category ? wantedAskHref(what, category) : "/declutter?tab=wanted";
+  const to = what || category ? wantedAskHref(what, category) : WANTED_POST_PATH; // DEC-451: the form, not the hub
   return (
     <p className="flex min-h-11 items-center justify-center text-center">
       {/* One run of text (it wraps as a sentence at 320); link-standard's ::before gives it the 44px tap height. */}
@@ -68,9 +69,37 @@ export function NothingForSaleActions({ guest }: { guest: boolean }) {
       <HideSectionCreateFab active={!guest} />
       <EmptyStateActions
         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }}
-        secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: "/declutter?tab=wanted" } : null}
+        secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: WANTED_POST_PATH } : null}
         secondaryIcon={Search}
       />
+    </div>
+  );
+}
+
+/**
+ * DEC-032: on a phone the map replaces the list, so a search or filter that matches nothing needs the list's own ways
+ * out beside "No items on the map here." (Show all, the near-spelling search, Wanted).
+ */
+export function MapEmptyActions({ query, category, guest, nearSearch, onNear, onShowAll }: {
+  query: string;
+  category: string | null;
+  guest: boolean;
+  nearSearch: string | null;
+  onNear: () => void;
+  onShowAll: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-center gap-2" data-map-empty-actions="">
+      {nearSearch && (
+        <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={onNear}>
+          {t("decl.searchInstead", { word: nearSearch })}
+        </Button>
+      )}
+      <Button type="button" variant="outline" size="sm" className="rounded-full" data-testid="declutter-map-show-all" onClick={onShowAll}>
+        {t("decl.showAll")}
+      </Button>
+      <WantedLink query={query} category={category} guest={guest} />
     </div>
   );
 }

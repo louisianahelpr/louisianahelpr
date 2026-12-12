@@ -186,7 +186,7 @@ describe("/declutter's tab-row reads start from the entry (B81)", () => {
  * the entry as soon as the listings answer (lab: Selling and Buying waited ~0.6 s on it after the app drew).
  *
  * @mutate src/lib/declutter/api.ts |   const prefetched = await takeMineQuestions(itemIds, signedInUserIdForQuestions);\n  if (prefetched) return prefetched as Pick<DeclutterQuestion, "id" \| "item_id" \| "question" \| "created_at">[]; |
- * @mutate src/boot/declutterMinePrefetch.ts | export const ASKABLE_STATUSES = ["live", "paused"]; | export const ASKABLE_STATUSES = ["live"];
+ * @mutate src/boot/declutterMinePrefetch.ts | export const ASKABLE_STATUSES = ["live", "paused", "reserved"]; | export const ASKABLE_STATUSES = ["live", "paused"];
  */
 describe("the questions on the listings on sale start from the entry too (B82)", () => {
   const listed = (url: string) =>
@@ -217,6 +217,18 @@ describe("the questions on the listings on sale start from the entry too (B82)",
     expect(asked).toBe(unansweredQuestionsUrl(BASE, ["a", "b"]));
     await api.fetchUnansweredQuestions(["a", "b"]);
     expect(db.calls, "a refetch reaches the server").toEqual(["declutter_questions"]);
+  });
+
+  it("FTUD-163: a question on a reserved listing is read from the entry too (the page asks about reserved)", async () => {
+    signIn();
+    const f = answering((u) =>
+      u.includes("declutter_questions") ? [{ id: "q9", item_id: "r" }]
+      : u.includes("declutter_items") ? [{ id: "r", status: "reserved" }, { id: "c", status: "sold" }]
+      : []);
+    vi.stubGlobal("fetch", f);
+    startDeclutterPrefetch("/declutter");
+    expect(await api.fetchUnansweredQuestions(["r"])).toEqual([{ id: "q9", item_id: "r" }]);
+    expect(db.calls, "no second read").toEqual([]);
   });
 
   it("other listings, another member, or nothing on sale: the page asks for itself", async () => {

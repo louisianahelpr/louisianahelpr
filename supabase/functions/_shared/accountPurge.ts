@@ -176,7 +176,14 @@ export interface ActiveWorkResult {
    * job's Helpr, or dates held on a series).
    */
   side?: "buyer" | "seller" | "poster" | "worker";
+  /** DEC-508: which Declutter check blocked (reason "declutter"), so the dialog says that one's words, not the jobs ones. */
+  why?: DeclutterWhy;
+  /** FTUD-56: the Declutter order that blocks it, when there is one, so the dialog's button opens that order. */
+  orderId?: string;
 }
+
+/** FTUD-56: payout_failed (fix bank details), delivery (a Helpr delivery or its pay still running), raise (a delivery pay raise not settled). */
+export type DeclutterWhy = "cart_buyer" | "cart_seller" | "payout" | "payout_failed" | "problem" | "refund" | "refund_declined" | "delivery" | "raise";
 
 /** What the person is told when a running series blocks deleting their account. */
 export const SERIES_BLOCKS_DELETION_MESSAGE =
@@ -434,6 +441,19 @@ export const SHOP_ORDER_OPEN_STATUSES = ["awaiting_hold", "held", "accepted"];
 /** Owner 10-30: a paid Declutter sale nobody has confirmed holds the account too, and the member is told what ends it. */
 export const DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE =
   "You have a Declutter sale with money held, because the handover hasn't been confirmed yet. Ask the other person to confirm it, or report a problem on the order in Buying or Selling. You can delete your account once it's settled.";
+
+/** DEC-508: what the member is told for each Declutter check that blocks, instead of the jobs sentence. */
+export const DECLUTTER_WHY_MESSAGES: Readonly<Record<DeclutterWhy, string>> = {
+  cart_buyer: "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
+  cart_seller: "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
+  payout: "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  payout_failed: "Your payout for a Declutter sale didn't go through. Fix your bank details in Earnings so we can send it. Then you can delete your account.",
+  delivery: "You have a Declutter delivery you took that isn't finished, or your pay for one is still on its way. Finish the delivery and let the pay arrive. Then you can delete your account.",
+  raise: "A delivery pay raise on one of your Declutter orders isn't settled yet. It's paid to the Helpr or refunded when the delivery ends. Then you can delete your account.",
+  problem: "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",
+  refund: "A refund request on one of your Declutter sales is still open. You can delete your account once it's settled.",
+  refund_declined: "A refund request on one of your Declutter sales was declined less than 24 hours ago. You can delete your account after 24 hours have passed.",
+};
 
 /** SHO-478: a shop still owed a payout for an order (shop_payouts pending, failed or held for review). */
 export const SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =
@@ -796,36 +816,43 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
   // only while its ORDER still holds the money (order status 'paid', before handover or refund). Counting every paid
   // line blocked a buyer or seller from ever deleting their account after their first sale (Q2307, 2026-10-21).
   // Once settled, the order and its lines outlive the account with the party SET NULL (20261021204947).
-  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string; buyer_id?: string | null }[]>> }> = [
+  // FTUD-56: each check also reads the order (and the member's side on it), so the dialog's button opens that order.
+  type Row = { id: string; buyer_id?: string | null; order_id?: string | null; declutter_orders?: { buyer_id?: string | null } | null };
+  const checks: Array<{ label: string; why?: DeclutterWhy; build: () => PromiseLike<PostgrestLike<Row[]>> }> = [
     { label: "waiting for checkout", build: () => admin
-      .from("declutter_cart_items").select("id")
+      .from("declutter_cart_items").select("id, buyer_id")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "in_cart").limit(1) },
     { label: HELD_LABEL, build: () => admin
-      .from("declutter_cart_items").select("id, buyer_id, declutter_orders!inner(status)")
+      .from("declutter_cart_items").select("id, buyer_id, order_id, declutter_orders!inner(status)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "paid").eq("declutter_orders.status", "paid").limit(1) },
     // The seller's own payout still to go: it can only be sent to their account (seller_id is SET NULL with it).
-    { label: "seller payout owed", build: () => admin
-      .from("declutter_payouts").select("id")
+    { label: "seller payout owed", why: "payout", build: () => admin
+      .from("declutter_payouts").select("id, order_id")
       .eq("seller_id", userId)
-      .in("status", ["pending", "failed", "held_for_review"]).limit(1) },
+      .in("status", ["pending", "held_for_review"]).limit(1) },
+    // FTUD-56: a payout that failed waits on the seller's bank details, not on time: its own words and button.
+    { label: "seller payout failed", why: "payout_failed", build: () => admin
+      .from("declutter_payouts").select("id, order_id")
+      .eq("seller_id", userId)
+      .eq("status", "failed").limit(1) },
     // A problem still open on one of their sales: an admin's decision refunds, pays or strikes a party, which needs
     // both parties to still exist (a strike's user_id is NOT NULL).
-    { label: "problem being decided", build: () => admin
-      .from("declutter_problems").select("id, declutter_orders!inner(buyer_id, seller_id)")
+    { label: "problem being decided", why: "problem", build: () => admin
+      .from("declutter_problems").select("id, order_id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .eq("status", "open").limit(1) },
     // Board 141 (20261026155251): a refund request after the handover still waiting for an answer moves money
     // when it is answered (the seller's payout is held until then), which needs both parties to still exist.
-    { label: "refund request waiting", build: () => admin
-      .from("declutter_refund_requests").select("id, declutter_orders!inner(buyer_id, seller_id)")
+    { label: "refund request waiting", why: "refund", build: () => admin
+      .from("declutter_refund_requests").select("id, order_id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .in("status", ["open", "offered", "returning"]).limit(1) },
     // After the seller's "no" the buyer may still report a problem for 24 hours, and an admin's decision may strike
     // either party (lh-authz-rls review of 141d, should-fix 2).
-    { label: "refund request declined, report window open", build: () => admin
-      .from("declutter_refund_requests").select("id, declutter_orders!inner(buyer_id, seller_id)")
+    { label: "refund request declined, report window open", why: "refund_declined", build: () => admin
+      .from("declutter_refund_requests").select("id, order_id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .eq("status", "declined").gt("declined_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()).limit(1) },
   ];
@@ -841,9 +868,21 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
     if (lines.data && lines.data.length > 0) {
       if (c.label === HELD_LABEL) {
         // FTU-0609: the buyer waits on Buying, the seller on Selling.
-        return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter_held", side: lines.data[0].buyer_id === userId ? "buyer" : "seller" };
+        const held = lines.data[0];
+        return { ok: true, active: true, detail: `declutter sale ${held.id} (${c.label})`, reason: "declutter_held", side: held.buyer_id === userId ? "buyer" : "seller",
+          ...(held.order_id ? { orderId: held.order_id } : {}) };
       }
-      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter" };
+      // DEC-508: the cart check says which side the member is on; every other check names itself.
+      const why: DeclutterWhy | undefined = c.label === "waiting for checkout"
+        ? (lines.data[0].buyer_id === userId ? "cart_buyer" : "cart_seller")
+        : c.why;
+      const row = lines.data[0];
+      // FTUD-56: the member's side (a payout is always the seller's; a cart line or an order's buyer says which).
+      const buyer = row.buyer_id ?? row.declutter_orders?.buyer_id;
+      const side: "buyer" | "seller" | undefined = why === "payout" || why === "payout_failed" ? "seller"
+        : buyer === undefined ? undefined : buyer === userId ? "buyer" : "seller";
+      return { ok: true, active: true, detail: `declutter sale ${row.id} (${c.label})`, reason: "declutter", ...(why ? { why } : {}),
+        ...(side ? { side } : {}), ...(row.order_id ? { orderId: row.order_id } : {}) };
     }
   }
   // Slice 5, Helpr delivery (20261017055505): a Helpr who has taken a delivery
@@ -851,9 +890,9 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
   // pending or being retried ('failed' is retried with back-off) is owed money the payout can only send to their account
   // (helpr_task_payouts.helpr_id is SET NULL with the account).
   const tasks = await activeHelprRows(admin, "helpr_tasks", userId, ["accepted", "picked_up", "delivered"]);
-  if (!tasks.ok || tasks.active) return tasks.active ? { ...tasks, detail: `helpr delivery ${tasks.detail}` } : tasks;
+  if (!tasks.ok || tasks.active) return tasks.active ? { ...tasks, detail: `helpr delivery ${tasks.detail}`, why: "delivery" } : tasks;
   const pay = await activeHelprRows(admin, "helpr_task_payouts", userId, ["pending", "failed", "held_for_review"]);
-  if (!pay.ok || pay.active) return pay.active ? { ...pay, detail: `helpr delivery pay ${pay.detail}` } : pay;
+  if (!pay.ok || pay.active) return pay.active ? { ...pay, detail: `helpr delivery pay ${pay.detail}`, why: "delivery" } : pay;
   // Q1929: a delivery-pay raise not settled yet on an order this member is part of. In flight means: a raise
   // page still payable (a Checkout page lives 31 minutes, so an abandoned one stops counting after that), a
   // paid raise on a delivery that is still running (open, taken, picked up or delivered: it is either paid to
@@ -877,7 +916,7 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
       return { ok: false, active: false, detail: raises.error.message };
     }
     if (raises.data && raises.data.length > 0) {
-      return { ok: true, active: true, detail: `declutter delivery raise ${raises.data[0].id} (${c.label})`, reason: "declutter" };
+      return { ok: true, active: true, detail: `declutter delivery raise ${raises.data[0].id} (${c.label})`, reason: "declutter", why: "raise" };
     }
   }
   return { ok: true, active: false };

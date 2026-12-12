@@ -16,13 +16,16 @@ export const enGuest = {
   // Exec review 12-07 E10: a guest on a free item (DeclutterGuestFreeHow).
   "g.freeHow": "Free to ask. {giver} picks who gets it, so it’s not first come, first served.",
   "g.theGiver": "The giver",
-  "g.trades": "Log in and list an item to offer a trade.",
+  "g.trades": "Swap one of your things for this, no money. Sign up and list an item to offer a trade.",
   "g.want.offer": "Log in to see your offer",
   "g.want.order": "Log in to see your order",
+  "g.want.buying": "Log in to see what you’re buying", // FTUD-237: the Buying tab
   "g.want.sales": "Log in to see your sales",
   "g.want.post": "Log in to post what you want",
   "g.want.wanted": "Log in to see your Wanted posts",
-  "g.want.wantedPost": "Log in to post what you’re looking for",
+  "g.want.wantedPost": "Looking for something? Join free to post what you want",
+  // FTU-0785: "Sold by" can read as already sold; a guest sees the item is for sale.
+  "g.sellerLabel": "Seller",
   "g.joinAria": "Join to buy or sell",
   "g.newHere": "New here?",
   // G1 (app audit 1123): guest Jobs on the web counts its list, as member Browse does.
@@ -30,8 +33,9 @@ export const enGuest = {
   "g.openJob": "1 open job",
   "g.guidesShort": "Guides", // audit 11-30 High #1: the phone header's gift guides link (480 to md)
   "g.askTitle": "Questions", // V-213: the guest item page's Questions and Report line
-  "g.askBody": "Log in to ask the seller a question.",
-  "g.askLogin": "Log in to ask",
+  "g.askBody": "Join free to ask the seller. Questions and answers are public.",
+  "g.askSignUp": "Join free to ask",
+  "g.askLogin": "Log in",
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
   // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
   "g.notifyWorkLands": "Notify me when work lands",

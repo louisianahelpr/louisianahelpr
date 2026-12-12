@@ -9,7 +9,7 @@
  * @mutate src/components/notificationPreferences/constants.tsx |  description: "The hold and charge on your card for a job you post, payout setup, payouts and tips.", |
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Buying & selling", | label: "Sales",
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Pickups", description: "Pickup and delivery times, reminders and updates.", | label: "Pickups",
- * @mutate src/components/notificationPreferences/constants.tsx | label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.", | label: "New messages",
+ * @mutate src/components/notificationPreferences/constants.tsx | label: "New messages", description: "Job messages and Declutter chats. A job message you haven't read gets a reminder after 15 minutes and again after 2 hours; a Declutter chat gets one reminder. Texts only come if Text alerts are on. A chat is emailed with the first reminder.", | label: "New messages",
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -73,7 +73,7 @@ describe("the money rows' descriptions", () => {
   // row now says they exist and what controls their texts.
   it("Messages names the unread reminders and says texts follow Text alerts", () => {
     show("messages");
-    expect(screen.getByText(/reminder at 15\u00a0min and 2\u00a0h if a job message is still unread\. Texts follow Text alerts\./, { normalizer: (x) => x })).toBeInTheDocument();
+    expect(screen.getByText(/Declutter chats\. A job message you haven't read gets a reminder after 15 minutes and again after 2 hours; a Declutter chat gets one reminder\. Texts only come if Text alerts are on\./, { normalizer: (x) => x })).toBeInTheDocument();
   });
 });
 

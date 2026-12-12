@@ -33,8 +33,9 @@ export interface SellerDefaults {
   acceptsTrades?: boolean;
 }
 
-/** No saved row: keep it up ON, drops ON at 5% a night down to half the price, never free, porch pickup. */
-export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
+/** No saved row: keep it up ON, drops OFF (FTUD-85: a first listing and Sell several at once start without them; the
+ * seller turns them on with a plain yes/no, then 5% a night down to half the price), never free, porch pickup. */
+export const SELLER_DEFAULTS: SellerDefaults = { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
 
 interface Row {
   keep_up: boolean;
@@ -103,14 +104,16 @@ export async function saveSellerDefaults(userId: string, d: SellerDefaults): Pro
   const upsert = (r: typeof row & { accepts_offers?: boolean; accepts_trades?: boolean }) => table().upsert(r, { onConflict: "member_id" }).select("member_id");
   // accepts_trades only when this save chose it, so a save without it never turns trades off.
   const trades = d.acceptsTrades === undefined ? {} : { accepts_trades: d.acceptsTrades };
-  let { error } = await upsert({ ...row, accepts_offers: d.acceptsOffers, ...trades });
-  if (noTradesColumn(error)) ({ error } = await upsert({ ...row, accepts_offers: d.acceptsOffers }));
+  let { data, error } = await upsert({ ...row, accepts_offers: d.acceptsOffers, ...trades });
+  if (noTradesColumn(error)) ({ data, error } = await upsert({ ...row, accepts_offers: d.acceptsOffers }));
   // Before 20261031201036 the rest is still saved; the offers choice waits for the column.
-  if (noOffersColumn(error)) ({ error } = await upsert(row));
+  if (noOffersColumn(error)) ({ data, error } = await upsert(row));
   if (error) {
     if (notDeployed(error.code)) return false;
     throw error;
   }
+  // DEC-371: a null error is not a write. A save that touched no row must not read "Saved".
+  if (!data || data.length === 0) throw new Error("seller_defaults_not_saved");
   return true;
 }
 

@@ -13,11 +13,11 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |         {myAsk.pickup_at ? ( |         {false ? (
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {r.pickup_at ? t("free.giverPicksBy", { time: pickedTimeLabel(r.pickup_at) }) : t("free.giverPicks")} | {t("free.giverPicks")}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeRuleSteps(offered).map((step) => <li key={step}>{step}</li>)} | <li>{freeRuleSteps(offered).join(" ")}</li>
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-13 text-muted-foreground" data-free-ask-note=""> |       <p className="text-xs text-muted-foreground" data-free-ask-note="">
- * @mutate src/components/declutter/DeclutterHaulAway.tsx |       {donatePath ? ( |       {false ? (
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       <p className="text-ds-14 text-foreground" data-free-ask-note=""> |       <p className="text-ds-11 text-foreground" data-free-ask-note="">
+ * @mutate src/components/declutter/DeclutterHaulAway.tsx |       ) : donatePath ? ( |       ) : false ? (
  * @mutate src/components/declutter/DeclutterDonate.tsx |           const next = id === HELPR_CHOICE ? null : id; |           const next = id;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | t("dsl.haul.jobOne", { n: pay }) | t("dsl.haul.postedOne")
- * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(40, sum); |   return sum;
+ * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(HAUL_AWAY_MIN_SUGGEST, haulAwayItemsSum(sizes)); |   return haulAwayItemsSum(sizes);
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |             {t("dsl.haul.finishPaying")} |             {t("dsl.haul.seeJob")}
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |         {!hasPartners && ( |         {true && (
  * @mutate src/components/declutter/DeclutterDonate.tsx |     onHasPartners?.(hasPartners); |     onHasPartners?.(false);
@@ -165,8 +165,10 @@ describe("Q4-81 free items", () => {
     const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(soon)).replace(":00", "");
     expect(line?.textContent).toContain("Next: pick who gets it · by ");
     expect(line?.textContent).toContain(when);
-    expect(line?.querySelector("[data-next-step-body]")?.textContent).toBe("Each ask ends at its pickup time if you haven't picked by then.");
-    expect(screen.getByRole("heading", { name: "Who asked (3)" })).toBeTruthy();
+    expect(line?.querySelector("[data-next-step-body]")?.textContent).toBe("Pick by then or the first ask ends. Each ask ends at its own pickup time if you haven't picked.");
+    // FTUD-308: Al M.'s pickup time has passed, so the ask can't be picked and is hidden (no grey row); two remain.
+    expect(screen.getByRole("heading", { name: "Who asked (2)" })).toBeTruthy();
+    expect(screen.queryByText("Al M.")).toBeNull();
   });
 
   it("DEC-389 FTU-1300: the asker reads that the ask ends at their time, here and on Buying", async () => {
@@ -184,7 +186,8 @@ describe("Q4-81 free items", () => {
     show(<FreeClaimPanel item={ITEM} />);
     const how = await screen.findByRole("button", { name: "How it works" });
     const note = how.closest("[data-free-ask-note]")!;
-    expect(note.className).toMatch(/\btext-ds-13\b/);
+    // FTU-0727 (3bf7c02344): the key line went up to text-ds-14 in the foreground colour; still never 12px.
+    expect(note.className).toMatch(/\btext-ds-14\b/);
     expect(note.className).not.toMatch(/\btext-xs\b/);
     expect(how.className).not.toMatch(/\btext-xs\b/);
     fireEvent.click(how);
@@ -195,7 +198,7 @@ describe("Q4-81 free items", () => {
     expect(steps[0]).toMatch(/nothing is charged/);
     expect(steps[1]).toMatch(/sees your name, your rating and how many pickups/);
     expect(steps[2]).toMatch(/If they haven't picked by your time, your ask ends\./);
-    expect(steps[3]).toMatch(/If you miss it, free asks pause for 30 days\./);
+    expect(steps[3]).toMatch(/Miss it and you get one new time\. Miss again and free asks pause for 30 days\./);
     expect(steps[4]).toMatch(/take back an ask any time/);
   });
 
@@ -221,7 +224,7 @@ describe("Q4-81 Haul it away", () => {
     const group = await screen.findByRole("radiogroup", { name: "Pick where it goes" });
     expect(within(group).getAllByRole("radio")).toHaveLength(2);
     expect(within(group).getByRole("radio", { name: /Helpr's choice/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("You get a receipt here")).toBeTruthy();
+    expect(screen.getByText("You get a receipt on your Selling tab")).toBeTruthy();
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Post a haul-away job" }).getAttribute("href")).toBe("/post-job?haulAway=i1");
 
@@ -240,8 +243,8 @@ describe("Q4-81 Haul it away", () => {
   it("DEC-542: the card says the suggested pay and that it's a job you post, not that it was posted", async () => {
     show(<HaulAwayCard group={[haulRow({ item_id: "a", delivery_size: "small" })]} />);
     expect(await screen.findByText(/we suggest \$40\)/)).toBeTruthy();
-    expect(screen.getByText(/^It's a job you post: .*Any dump or drop-off fee comes out of that pay\. Once it's booked, it comes off sale\.$/)).toBeTruthy();
-    expect(screen.getByText("Book a Helpr to pick up what didn't sell and take it away.")).toBeTruthy();
+    expect(screen.getByText(/^It's a job you post: .*The pay covers any dump or drop-off fee\. You won't be charged more\. Once it's booked, it comes off sale\.$/)).toBeTruthy();
+    expect(screen.getByText("Book a Helpr to pick up what didn't sell. Donate it to a charity (with a receipt) or have it taken away.")).toBeTruthy();
     expect(screen.queryByText(/Posted as a job/)).toBeNull();
     cleanup();
     show(<HaulAwayCard group={[haulRow({ item_id: "a", delivery_size: "xl" }), haulRow({ item_id: "b", delivery_size: "large" })]} />);
@@ -309,7 +312,8 @@ describe("Q4-81 Selling's free items to give", () => {
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 2, first_at: "2026-12-01T00:00:00Z", first_pickup_at: soon }]} />);
     const sub = document.querySelector("[data-free-ask-sub]") as HTMLElement;
     expect(sub.textContent).toBe(`Free · 2 asked · ${firstPickupWords(soon)}`);
-    expect(firstPickupWords(soon)).toMatch(/^first pickup (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \d{1,2}\/\d{1,2}, \d{1,2}(:\d{2})?\s[AP]M)$/);
+    // DEC-405 (Q5-31): one date style everywhere; FTUD (M10) words it as when to pick by.
+    expect(firstPickupWords(soon)).toMatch(/^pick by (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \w{3} \d{1,2}, \d{1,2}(:\d{2})?\s[AP]M) or the first ask ends$/);
     cleanup();
     // No pickup time on file (an older ask): the line as before.
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 1, first_at: "2026-12-01T00:00:00Z" }]} />);

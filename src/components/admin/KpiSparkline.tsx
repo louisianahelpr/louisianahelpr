@@ -19,19 +19,12 @@ interface KpiSparklineProps {
   tone?: "primary" | "accent" | "destructive";
 }
 
-const STROKE: Record<string, string> = {
-  primary: "hsl(var(--primary))",
-  accent: "hsl(var(--accent))",
-  destructive: "hsl(var(--destructive))",
-};
 
 /** viewBox size; the SVG stretches to the tile (preserveAspectRatio="none"). */
 const W = 100;
 const H = 28;
 /** recharts' margin top of 1 px, so the peak's stroke is not clipped. */
 const TOP = 1;
-
-const sign = (n: number) => (n < 0 ? -1 : 1);
 
 /**
  * d3's curveMonotoneX tangents (Fritsch-Carlson / Steffen): interior points
@@ -50,7 +43,8 @@ export function monotoneTangents(xs: number[], ys: number[]): number[] {
     const h0 = xs[i] - xs[i - 1], h1 = xs[i + 1] - xs[i];
     const s0 = (ys[i] - ys[i - 1]) / h0, s1 = (ys[i + 1] - ys[i]) / h1;
     const p = (s0 * h1 + s1 * h0) / (h0 + h1);
-    t[i] = (sign(s0) + sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0;
+    // Math.sign(0) is 0 where d3's sign() is 1; the min() below is 0 then anyway (it includes |s0| and |s1|).
+    t[i] = (Math.sign(s0) + Math.sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0;
   }
   const end = (i: number, j: number, tj: number) => {
     const h = xs[j] - xs[i];
@@ -87,12 +81,12 @@ const KpiSparkline = ({ data, tone = "primary" }: KpiSparklineProps) => {
   // document, so every tile of a given tone was painting with the first tile's
   // gradient node and would inherit its colour if the tones ever diverged.
   const uid = useId();
-  if (!data || data.length === 0) return null;
-  const allZero = data.every((n) => !n);
-  if (allZero) return null;
+  // Empty or all-zero: nothing to draw.
+  if (!data?.some((n) => n)) return null;
 
-  const colour = STROKE[tone] ?? STROKE.primary;
-  const gradientId = `kpiSpark-${tone}-${uid.replace(/:/g, "")}`;
+  // The tile's accent token, e.g. hsl(var(--primary)).
+  const colour = `hsl(var(--${tone}))`;
+  const gradientId = `kpiSpark${uid.replace(/:/g, "")}`; // useId is unique per tile
   const { line, area } = sparkPaths(data);
 
   // Decorative: the numbers are printed beside it. No tab stop and nothing

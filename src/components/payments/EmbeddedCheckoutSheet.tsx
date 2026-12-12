@@ -9,6 +9,8 @@ import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe
 import { Dialog, DialogContent, DialogDescription, DialogHero } from "@/components/ui/dialog";
 import { report } from "@/lib/errorLogger";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** One Stripe.js instance per publishable key (test accounts pay on the test key). */
 const stripeByKey = new Map<string, ReturnType<typeof loadStripe>>();
@@ -50,14 +52,16 @@ export default function EmbeddedCheckoutSheet({ clientSecret, publishableKey, on
     );
     return () => { live = false; };
   }, [stripe]);
+  // FTUD-289: the phone's Back closes this sheet (back to the checkout page), never leaves checkout under it.
+  useCloseOnBack(true, onClose);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto" data-embedded-checkout="">
-        <DialogHero title="Pay securely" />
-        <DialogDescription>Your card is handled by Stripe. You stay on Louisiana Helpr.</DialogDescription>
+        <DialogHero title={wordInLang("dck.ec.title", "Pay securely")} />
+        <DialogDescription>{wordInLang("dck.ec.body", "Your card is handled by Stripe. You stay on Louisiana Helpr.")}</DialogDescription>
         {failed ? (
-          <ErrorState variant="inline" title="We couldn't load the payment form."
-            body="You have not been charged." onRetry={() => { setFailed(false); setAttempt((a) => a + 1); }} />
+          <ErrorState variant="inline" title={wordInLang("dck.ec.loadFail", "We couldn't load the payment form.")}
+            body={wordInLang("dck.ec.notCharged", "You have not been charged.")} onRetry={() => { setFailed(false); setAttempt((a) => a + 1); }} />
         ) : (
           <div className="min-h-[420px]">
             <EmbeddedCheckoutProvider stripe={stripe} options={options}>

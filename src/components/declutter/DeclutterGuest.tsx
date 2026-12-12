@@ -6,6 +6,7 @@
  * While Declutter is not open to everyone, a guest still gets the login wall, as before. A read that FAILED (H2, audit
  * 11-08) shows the page: the wall is only for a definite "not open".
  */
+import { guestSaveHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Flag, Star } from "lucide-react";
@@ -66,7 +67,7 @@ export function useSignedOutOwner(ownListing: boolean, signedIn: boolean): boole
 export function DeclutterSignedOutOwner() {
   const location = useLocation();
   return (
-    <div data-signed-out-owner="" role="status" className="space-y-2 rounded-2xl border border-border bg-card p-3 text-sm">
+    <div data-signed-out-owner="" role="status" className="space-y-2 rounded-2xl border border-border bg-card p-3 text-ds-13">
       <p>{gw("g.signedOut")}</p>
       <Button asChild size="sm">
         <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>
@@ -157,6 +158,8 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
   const loginShown = barShown || publicFrame;
   const label = free ? gw("g.askItem") : offers ? gw("g.buyOrOffer") : gw("g.buyItem");
   const signup = `/signup?redirect=${here(location)}`;
+  // DEC-109: Make offer comes back from sign-up with the offer box open (DeclutterItemView reads ?do=offer once).
+  const signupOffer = `/signup?redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.search ? "&" : "?"}do=offer`)}`;
   // DEC-054 (fix queue 1203, Q4-44): someone is checking out. A member reads "Someone is buying this item." (OfferPanel),
   // so a guest does too, with no Buy or Offer button that would send them through sign-up for an item they can't buy.
   // A free item the giver already picked someone for reads like the members' free.pickedSomeone words, not "buying".
@@ -165,7 +168,8 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
       <section data-guest-join="reserved" className="space-y-3">
         <Notice title={gw(free ? "g.reservedFreeTitle" : "g.reservedTitle")}>{gw(free ? "g.reservedFreeBody" : "g.reservedBody")}</Notice>
         <Button asChild variant="outline" size="wrap" className="rounded-full px-3">
-          <Link to={signup} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
+          {/* FTUD-66: "Sign up free to save it" saves it: back to this item with ?save=1, and remembered here too. */}
+          <Link to={guestSaveHref(`${location.pathname}?save=1`)} onClick={() => rememberPendingDeclutterSave(location.pathname.split("/").pop() ?? "")} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
         </Button>
       </section>
     );
@@ -175,7 +179,7 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
       <StickyActionBar label={label} spacer={false} data-guest-buttons="" pinWide>
         {!free && offers && (
           <Button asChild variant="outline" size="wrap" className="rounded-full px-3 font-semibold">
-            <Link to={signup} data-guest-offer="" onClick={() => track(AhaEvent.DeclutterGuestTap, { action: "offer" })}>{gw("g.makeOffer")}</Link>
+            <Link to={signupOffer} data-guest-offer="" onClick={() => track(AhaEvent.DeclutterGuestTap, { action: "offer" })}>{gw("g.makeOffer")}</Link>
           </Button>
         )}
         <Button asChild size="wrap" className="rounded-full px-3">
@@ -198,7 +202,7 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
         )}
       </div>
       {/* Trades audit 11-08 #3: a trade is one of the member's own listings, so a guest needs both. */}
-      {trades && <p data-guest-trades="" className="text-xs text-muted-foreground">{gw("g.trades")}</p>}
+      {trades && <p data-guest-trades="" className="text-ds-11 text-muted-foreground">{gw("g.trades")}</p>}
       {/* V-213: a guest sees the delivery prices by size too (the members' line under the buy buttons). */}
       {footer}
     </section>
@@ -213,13 +217,19 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
 export function DeclutterGuestAskReport() {
   const location = useLocation();
   const login = `/login?redirect=${here(location)}`;
+  // FTUD-160: a guest usually has no account, so "Log in to ask" was a dead end. Join free comes first and lands back
+  // on the Questions list; that questions are public is said before they start. Log in stays as the second link.
+  const back = encodeURIComponent(`${location.pathname}${location.search}#declutter-questions`);
   return (
     <div className="space-y-2">
       <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
-        <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
-        <Button asChild variant="outline" size="sm" className="rounded-full">
-          <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
-        </Button>
+        <p className="text-ds-13 text-muted-foreground">{gw("g.askBody")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link to={`/signup?redirect=${back}`} data-guest-ask-signup="">{gw("g.askSignUp")}</Link>
+          </Button>
+          <Link to={`/login?redirect=${back}`} data-guest-ask-login="" className="link-standard text-ds-13 font-medium">{gw("g.askLogin")}</Link>
+        </div>
       </section>
       <div className="flex justify-center pt-2">
         <Button asChild variant="ghost" size="sm" className="border border-border font-medium tracking-normal text-muted-foreground [&_svg]:size-4">
@@ -235,8 +245,9 @@ export function DeclutterGuestAskReport() {
 
 /** DEC-012: what each old ?view= link is about, for a signed-out visitor. */
 const OLD_VIEW_WANT: Record<OldDeclutterView, keyof typeof enGuest> = {
-  cart: "g.want.order",
-  bought: "g.want.order",
+  // FTUD-237: the Buying tab is what they're buying, not one order.
+  cart: "g.want.buying",
+  bought: "g.want.buying",
   sales: "g.want.sales",
   mine: "g.want.sales",
   offers: "g.want.offer",
@@ -253,11 +264,12 @@ function guestWants(search: string): string | null {
   const view = q.get("view");
   const viewWant = view && (OLD_DECLUTTER_VIEWS as readonly string[]).includes(view) ? OLD_VIEW_WANT[view as OldDeclutterView] : null;
   if (viewWant) return gw(viewWant);
-  if (view === "buying") return gw("g.want.order");
+  if (view === "buying") return gw("g.want.buying");
   if (view === "selling") return gw("g.want.sales");
   if (view === "deliver" || q.get("tab") === "deliver") return gw("g.want.deliver");
   if (q.has("offer")) return gw("g.want.offer");
-  if (q.has("order") || q.has("order_talk") || q.has("talk") || q.get("tab") === "buying") return gw("g.want.order");
+  if (q.has("order") || q.has("order_talk") || q.has("talk")) return gw("g.want.order");
+  if (q.get("tab") === "buying") return gw("g.want.buying");
   if (q.get("tab") === "selling") return gw("g.want.sales");
   // F359k: the "post what you want" link (?tab=wanted&post=1) and the Wanted tab itself.
   if (q.has("post")) return gw("g.want.post");
@@ -280,7 +292,7 @@ export function DeclutterGuestBrowseJoin() {
   // to something of theirs (F402, below) keeps the full card: there Log in is the main way in.
   // Guard: src/test/phoneCompactBrowse1125.test.tsx.
   // Polish audit 11-27 #5: the signed-out Wanted tab drew a boxed "Log in to see your Wanted posts. New here? [Log in]
-  // [Sign up]". It is one 15px link now, "Log in to post what you’re looking for" (FTU-1305); the header's Join / Log in covers sign-up.
+  // [Sign up]". It is one 15px link now, the g.want.wantedPost link, "Join free" (FTU-1337); the header's Join / Log in covers sign-up.
   if (new URLSearchParams(location.search).get("tab") === "wanted" && !new URLSearchParams(location.search).has("post")) {
     // V-204 (fix queue 1203, Q4-62): someone who followed a Wanted link saw only the for-sale grid with no word why.
     // Wanted posts are members-only (declutter_wanted_browse), so the guest is told that, then the grid gets its name.
@@ -289,7 +301,8 @@ export function DeclutterGuestBrowseJoin() {
         <h2 className="text-base font-semibold">{gw("g.q462.wantedHead")}</h2>
         <p className="text-ds-15 text-muted-foreground">{gw("g.q462.wantedMembers")}</p>
         <p data-guest-join="wanted" className="text-ds-15">
-          <Link to={`/login?redirect=${here(location)}`} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
+          {/* FTU-0731: a newcomer has no account to log in with; sign-up links to Log in. */}
+          <Link to={`/signup?redirect=${encodeURIComponent("/declutter?tab=wanted&post=1")}`} data-guest-wanted-signup="" className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
             {gw("g.want.wantedPost")}
           </Link>
         </p>
@@ -301,7 +314,7 @@ export function DeclutterGuestBrowseJoin() {
   return (
     <section data-guest-join="browse" aria-label={gw("g.joinAria")} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card p-3">
       {!barShown && <GuestBrand />}
-      <p className="min-w-0 flex-1 basis-48 text-sm">
+      <p className="min-w-0 flex-1 basis-48 text-ds-13">
         {/* F402: the link is to something of theirs; Log in is the main button, Sign up the aside. */}
         <span className="font-semibold">{want}</span>{" "}
         <span className="text-muted-foreground">{gw("g.newHere")}</span>
@@ -341,10 +354,10 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
-        <span className="block text-xs text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")}</span>
+        <span className="block text-ds-11 text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")}</span>
         <span className="block truncate font-semibold">{c.name}</span>
         {c.avg !== null && c.count > 0 && (
-          <span data-guest-seller-rating="" className="flex items-center gap-1 text-xs text-foreground">
+          <span data-guest-seller-rating="" className="flex items-center gap-1 text-ds-11 text-foreground">
             <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
             <span className="font-semibold">{c.avg.toFixed(1)}</span>
             <span className="text-muted-foreground">
@@ -354,10 +367,10 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
           </span>
         )}
         {/* F359d (owner 11-11): the completed pickup count, nothing else about them; none at 0. */}
-        {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(c.pickups)}</span>}
+        {c.pickups > 0 && <span data-guest-seller-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(c.pickups)}</span>}
         {/* V-214: no reviews and no pickups yet reads "New seller", never an empty card. */}
-        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-xs text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
-        {since && <span data-guest-seller-since="" className="block text-xs text-muted-foreground">{since}</span>}
+        {!free && c.count === 0 && c.pickups === 0 && <span data-guest-seller-new="" className="block text-ds-11 text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>}
+        {since && <span data-guest-seller-since="" className="block text-ds-11 text-muted-foreground">{since}</span>}
       </span>
     </>
   );

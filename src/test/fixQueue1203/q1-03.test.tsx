@@ -17,15 +17,15 @@
  *   src/test/pglite/declutterPayoutGaveUpIsHeld.pglite.mjs    part 3 (DEC-274 only a gave-up hold unblocks the manager: 21 PASS; part 3's 'banned' case FAILs with NEW_MIGRATION=gate_any)
  *   src/test/pglite/managedOverviewShowsSentBackNotes.pglite.mjs (DEC-516 point b, submissions in the overview: 10 PASS; 4 FAIL with NEW_MIGRATION=skip)
  *
- * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |         IF v_photos BETWEEN 1 AND 12 THEN |         IF v_photos BETWEEN 3 AND 12 THEN
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |         IF v_photos BETWEEN 1 AND 12 THEN |         IF v_photos BETWEEN 3 AND 12 THEN
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | disabled={pick.isPending} onClick={() => setPicking(r)}> | disabled={pick.isPending} onClick={() => pick.mutate(r)}>
  * @mutate src/components/declutter/ManagerPanel.tsx | if (picked && anyPart && valueOk) setConfirming(true); | if (picked && anyPart && valueOk) send.mutate();
  * @mutate src/components/declutter/ManagerPanel.tsx |   if (block === "needs_hire") return null;\n |
  * @mutate src/components/declutter/DeclutterDonate.tsx | onClick={() => void save()} data-donation-save=""> | onClick={() => window.print()} data-donation-save="">
  * @mutate src/components/declutter/ListedForYouCard.tsx |       await times.saveIfNeeded();\n |
  * @mutate src/components/declutter/ListedForYouCard.tsx | <Link to={`/declutter/item/${r.item_id}?preview=buyer`} | <Link to={`/declutter/item/${r.item_id}`}
- * @mutate supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql | UPDATE public.declutter_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | UPDATE public.declutter_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
- * @mutate supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
+ * @mutate supabase/migrations/20261211220000_q5_23_payout_sent_rings_the_bell.sql | UPDATE public.declutter_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | UPDATE public.declutter_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
+ * @mutate supabase/migrations/20261211220000_q5_23_payout_sent_rings_the_bell.sql | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END, | UPDATE public.declutter_manager_payouts\n     -- CHANGED (DEC-274): the failure that uses the 12th try holds the row for review instead of leaving it 'failed'.\n     SET status = CASE WHEN p_succeeded THEN 'succeeded' ELSE 'failed' END,
  * @mutate src/components/admin/adminPayoutBatches/heldReason.ts |   if (m[1] === "gave_up" && /charge is not whole/.test(detail)) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />} | {payout.status === "failed" && <FailedPayoutLink />}
  * @mutate src/lib/declutter/donationReceiptsDocument.ts |       doc.addPage();\n      y = MARGIN + 16;\n    }\n    doc.setFont | break;\n    }\n    doc.setFont
@@ -53,6 +53,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { newestFunction } from "@/test/helpers/parityReaders";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -293,6 +294,7 @@ describe("Q1-03", () => {
       <Route path="/declutter/sell" element={<Where />} />
     </Routes></QueryClientProvider></MemoryRouter>);
     const row = (await screen.findByText("Oak dresser")).closest("[data-listed-row]") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "More choices for Oak dresser" })); // FTUD-353: behind "..."
     fireEvent.click(within(row).getByRole("button", { name: "Edit Oak dresser before approving" }));
     await waitFor(() => expect(st.calls).toEqual(["edit:i1"]));
     expect((await screen.findByText("/declutter/sell?item=i1")).hasAttribute("data-where")).toBe(true);
@@ -383,10 +385,15 @@ describe("Q1-03", () => {
     for (const [fn, old] of Object.entries(before)) {
       // Q4-49 (DEC-535) restated the refund trigger's function later; that newest body must keep the 1-12 rule too.
       const newestFile = newestFunction(fn).file;
-      if (fn === "declutter_haul_away_job_refunded" && newestFile.includes("20261209180500_declutter_addons_q4_49.sql")) {
-        const later = bodyIn("20261209180500_declutter_addons_q4_49.sql", fn);
+      if (fn === "declutter_haul_away_job_refunded" && /20261209180500_declutter_addons_q4_49|20261211230000_q5_31/.test(newestFile)) {
+        // Q5-31 (DEC-566) restated it again, only its notices' words changed (the Selling tab).
+        const later = bodyIn(newestFile, fn);
         expect(later, fn).not.toContain("BETWEEN 3 AND 12");
         expect(later.match(/BETWEEN 1 AND 12/g)?.length, fn).toBe(1);
+      } else if (fn === "declutter_haul_away_sweep" && newestFile.includes("20261211230000_q5_31")) {
+        // Q5-31 (DEC-566) restated the sweep with only its notices' words changed: the Selling tab, not My listings.
+        const later = bodyIn("20261211230000_q5_31_free_ask_times_and_haul_away_words.sql", fn);
+        expect(later, fn).toBe(bodyIn(NEW, fn).split("from My listings.").join("from the Selling tab.").split("take it down in My listings.").join("take it down in the Selling tab."));
       } else expect(newestFile, fn).toContain(NEW);
       const now = bodyIn(NEW, fn);
       expect(now, fn).not.toContain("BETWEEN 3 AND 12");
@@ -408,9 +415,9 @@ describe("Q1-03", () => {
     expect(newestFunction("declutter_my_ended_put_back").file).toContain("20261203171627_ended_listing_put_back_on_sale.sql");
     // Both screens draw the button for an ended row the server lists.
     const src = (f: string) => blankComments(readFileSync(resolve(__dirname, "../../components/declutter", f), "utf8"));
-    expect(src("DeclutterHomeView.tsx")).toContain(`{item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (`);
-    expect(src("DeclutterHomeView.tsx")).toContain("<PutBackOnSaleButton itemId={item.id} quiet />");
-    expect(src("DeclutterItemView.tsx")).toContain(`{it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}`);
+    expect([src("DeclutterHomeView.tsx"), src("DeclutterMyListingsView.tsx")].join("\n")).toContain(`{item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (`);
+    expect([src("DeclutterHomeView.tsx"), src("DeclutterMyListingsView.tsx")].join("\n")).toContain("<PutBackOnSaleButton itemId={item.id} quiet />");
+    expect([src("DeclutterItemView.tsx"), src("declutterItemLazy.tsx"), src("useItemSellerReads.ts")].join("\n")).toContain(`{it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}`);
     // App: with a photo it goes live; with none it opens the sell form on her draft.
     const Where = () => <p data-where="">{useLocation().pathname + useLocation().search}</p>;
     const put = (entry: string) => {
@@ -434,13 +441,18 @@ describe("Q1-03", () => {
 
   it("DEC-274: a payout's 12th failure is held for review, so staff can release it or record it settled by hand", () => {
     for (const fn of ["declutter_payout_executed", "declutter_manager_payout_executed"]) {
-      expect(newestFunction(fn).file, fn).toContain("20261203155413_declutter_payout_gave_up_is_held.sql");
+      // Restated since by Q5-23 (20261211220000, "payout sent" rings the bell); the 12-tries hold is unchanged.
+      expect(newestFunction(fn).file, fn).toContain("20261211220000_q5_23_payout_sent_rings_the_bell.sql");
       const body = flat(fn);
       expect(body, fn).toContain("SET status = CASE WHEN p_succeeded THEN 'succeeded' WHEN attempts + 1 >= 12 THEN 'held_for_review' ELSE 'failed' END,");
       expect(body, fn).toContain("review_reason = CASE WHEN NOT p_succeeded AND attempts + 1 >= 12 THEN left('gave_up: ' || COALESCE(p_error, 'no reason recorded'), 500)");
     }
     // Rows already stuck the old way are held once.
-    const sql = blankSqlComments(readFileSync(resolve(__dirname, "../../../supabase/migrations/20261203155413_declutter_payout_gave_up_is_held.sql"), "utf8"));
+    // (one-time UPDATEs, never restated: read the migration that holds them)
+    const MIG = resolve(__dirname, "../../../supabase/migrations");
+    const holdOnce = readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
+      .find((f) => /WHERE status = 'failed' AND attempts >= 12;/.test(readFileSync(resolve(MIG, f), "utf8")));
+    const sql = blankSqlComments(readFileSync(resolve(MIG, holdOnce ?? "missing.sql"), "utf8"));
     expect(sql.match(/SET status = 'held_for_review'[\s\S]*?WHERE status = 'failed' AND attempts >= 12;/g)?.length).toBe(2);
     // The admin words: a charge refunded or disputed is never paid by hand; any other gave_up says send it by hand.
     expect(heldReasonWords("gave_up: charge is not whole (refunded)")).toMatch(/Do NOT pay it by hand; decide the order first/);

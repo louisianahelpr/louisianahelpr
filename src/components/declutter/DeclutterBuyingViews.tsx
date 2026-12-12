@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import { fetchMyOffers } from "@/lib/declutter/api";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
-import { CartView, OffersSection, PaidOrders, SectionHeading } from "./DeclutterTradeViews";
+import { PaidOrders, SectionHeading } from "./DeclutterTabParts";
+import { OffersSection } from "./DeclutterOffersSection";
 import { bucketChips, EndedLine, pickupDayHeld, useBuyingTracker } from "./BuyingOrders";
 import { fetchMyEndedLineStrikes } from "@/lib/declutter/strikes";
 import { PickupDayCard } from "./DeclutterPickupDayCard";
@@ -26,13 +27,17 @@ import { ShoppingBag } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { FreePauseLine, MyFreeAsks, useMyFreeAsks } from "./DeclutterFreeClaim";
-import { BundleRequestsSection } from "./DeclutterBundleRequests";
+import { BundleRequestsSection, useBuyerBundleAskCount } from "./DeclutterBundleRequests";
 import { TradeOffersSection } from "./DeclutterTradeOffers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyTrades } from "./useMyTrades";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+
+// Q178 (critical-path budget, 12-12): the cart (checkout, delivery, meetup, porch and address search, ~45 KB gz with
+// what it pulls) shows only while a checkout waits to be paid, so it loads then, not with every Buying tab.
+const CartView = lazy(() => import("./DeclutterTradeViews").then((m) => ({ default: m.CartView })));
 
 // SS-5 hearted items load on their own: VD2's saved sold/ended rows put Buying 0.50 KB gz over its critical-path
 // budget once main's vd-1211 train landed (Q178; the budget is never raised). Data-driven list, below everything else.
@@ -82,6 +87,8 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
   const freeAsks = useMyFreeAsks();
   const { user } = useCurrentUser();
   const buyerTrades = useMyTrades("buyer", user?.id ?? null);
+  // DEC-111: never "Nothing bought yet." above the buyer's own bundle request either.
+  const bundleAsks = useBuyerBundleAskCount(user?.id ?? null);
   // FTU-1175: the ran-out lines whose miss gave a strike (read only while one is listed). DEC-174: and a paid order
   // closed as the buyer's no-show (its 'not_picked_up' strike), so its line says the fee and the strike.
   const missedLines = ended.filter((l) => l.status === "missed").map((l) => l.line_id).sort();
@@ -113,7 +120,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           repeating All; the chips show once there are two groups to choose between. */}
       {chips.length > 1 && <StatusBoxes boxes={chips} value={only} onToggle={toggle} allCount={chips.reduce((n, c) => n + c.count, 0)} />}
       {/* Lead 11-08: never "Nothing bought yet." above the buyer's own trade offers. */}
-      {trk.ready && !orders && offers.has === false && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading && !buyerTrades.data?.length && (
+      {trk.ready && !orders && offers.has === false && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading && !buyerTrades.data?.length && bundleAsks === 0 && (
         // FTU-1149 / FTU-1078 (fix queue 12-03 Q3-48): the same iconed card as Selling's empty, how buying works, and
         // the one way on: Browse (it was a notice card with no button).
         <DeclutterEmptyCard icon={ShoppingBag} title={t("decl.mv.noneBought")} data-buying-empty=""
@@ -121,7 +128,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           {t("decl.mv.noneBoughtHow")}
         </DeclutterEmptyCard>
       )}
-      {showCart && <CartView />}
+      {showCart && <Suspense fallback={<DeclutterTabBones />}><CartView /></Suspense>}
       {/* Audit 11-10 F374: the chip on narrows the offers and trade offers too (buyingBucket), not only the orders. */}
       {offers.has && offers.toAnswer && <OffersSection side="buyer" only={only} />}
       {/* Q2268: the buyer's asks for several items, and what the seller answered. */}

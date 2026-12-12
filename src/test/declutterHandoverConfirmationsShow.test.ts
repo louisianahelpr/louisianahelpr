@@ -32,7 +32,7 @@ const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")
  * cancel-rule "saved" toasts became the settings' inline "Saved. New orders use it." line (ShopSettingSaved).
  * 81 on 10-31 after LEAD-TOAST2, SS-2 and LEAD-TOAST3. Never raise it.
  */
-const SUPPRESSED_CEILING = 75; // 75 on 2026-12-07 (land #5187): -2, Admin > Declutter problems' two decision toasts render now (DeclutterProblemsCard, money decisions confirmed in place); +1, Check your email's "Email confirmed" toast (SignupPending fd.pend.confirmedHere, Q3-40) is suppressed. 76 on 2026-12-03: the shop FAQ and pickup-address "saved" toasts went (train ftux-1203); the referral cash-out and referral-added ones now render or are said inline. 78 on 2026-11-20 (#4820)
+const SUPPRESSED_CEILING = 74; // 74 on 2026-12-12 (train ftud-1211): -1, SuggestCategory.tsx's suppressed toast went in the FTUD batch. 75 on 2026-12-07 (land #5187): -2, Admin > Declutter problems' two decision toasts render now (DeclutterProblemsCard, money decisions confirmed in place); +1, Check your email's "Email confirmed" toast (SignupPending fd.pend.confirmedHere, Q3-40) is suppressed. 76 on 2026-12-03: the shop FAQ and pickup-address "saved" toasts went (train ftux-1203); the referral cash-out and referral-added ones now render or are said inline. 78 on 2026-11-20 (#4820)
 
 describe("Declutter handover, problem and refund confirmations are shown", () => {
   it("reads the screens (floor: they raise toasts)", () => {

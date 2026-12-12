@@ -5,7 +5,7 @@
  * F260q: the words are dictionary words now. Selling's sheet reads enDeclutter (decl.sl.takeDownWords), Manage listing
  * reads enListingParts (lp.m.takeDownWords): two chunks, so two keys, held equal in both languages here.
  *
- * @mutate src/components/declutter/DeclutterHomeView.tsx | t("decl.sl.draftWords") : t("decl.sl.takeDownWords")} | t("decl.sl.draftWords") : "Buyers can't see it any more."}
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | t("decl.sl.draftWords") : t("decl.sl.takeDownWords")} | t("decl.sl.draftWords") : "Buyers can't see it any more."}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |                 : t("lp.m.takeDownWords")} |                 : "This can't be undone."}
  * @mutate src/lib/i18n/enListingParts.ts | "lp.m.takeDownWords": "Its photos are removed and open offers close. Nothing is charged. You can relist it from History, but you'll need new photos.", | "lp.m.takeDownWords": "Its photos are removed. This can't be undone.",
  * @mutate src/lib/i18n/esDeclutter.ts | Puede volver a publicarlo desde Historial, pero necesitará fotos nuevas." | No se puede deshacer."
@@ -36,7 +36,7 @@ describe("Sellinglist-1: Delete and Take down say the same thing", () => {
   });
 
   it("both sheets show them", () => {
-    const home = code("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     const manage = code("src/components/declutter/DeclutterManageListing.tsx");
     expect(home).toMatch(/testId="declutter-take-down"[\s\S]{0,400}: t\("decl\.sl\.takeDownWords"\)\}/);
     expect(manage).toMatch(/view === "sold"\s+\? t\("lp\.m\.soldWords"\)\s+: t\("lp\.m\.takeDownWords"\)\}/);

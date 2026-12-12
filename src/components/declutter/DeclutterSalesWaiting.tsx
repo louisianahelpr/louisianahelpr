@@ -9,16 +9,19 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyCart, sellerCancelSale, type CartLine } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
-import { byClock, timeLeft } from "@/lib/declutter/timeLeft";
+import { orderWhen, timeLeft } from "@/lib/declutter/timeLeft";
 import { NextStep } from "@/components/ui/NextStep";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { SellerTalks } from "./DeclutterHandoverTalk";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
+import { SectionHeading } from "./DeclutterTabHeads";
+import { ListingThumb } from "./ListingThumb";
 import { HandCoins } from "lucide-react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -89,24 +92,40 @@ export function SalesWaiting({ emptyNotice = false }: { emptyNotice?: boolean } 
       <SellerTalks />
       {groups.map(([kind, lines]) => lines.length > 0 && (
         <section key={kind} className="space-y-2" aria-label={WORDS[kind].heading} data-waiting-kind={kind}>
-          <h2 className="text-base font-semibold">{WORDS[kind].heading}</h2>
+          <SectionHeading title={WORDS[kind].heading} />
           <ul className="space-y-3">
             {lines.map((l) => (
-              <li key={l.line_id} className="rounded-[20px] border border-border bg-card p-4 space-y-2">
-                <p className="font-semibold">{l.item_title}{kind === "swap" ? ` · ${t("dsl.trade")}` : ` · ${itemPriceLabel(l.price_cents)}`}</p>
-                {/* A3-24 (audit 11-01): the shared next-step line with the hold's end ("by 7:45 PM": 30 minutes for Buy
-                    now, 24 hours after an accepted offer, the line's checkout_by); the button below is the way out. */}
-                <NextStep className="!text-sm" value={{ who: "them", text: WORDS[kind].line, by: kind === "paid" ? byClock(l.checkout_by) : timeLeft(l.checkout_by) }} />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="border border-border py-2 text-sm font-semibold tracking-normal disabled:opacity-100"
-                  disabled={cancel.isPending || !l.item_id}
-                  onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}
-                >
-                  {WORDS[kind].cancel}
-                </Button>
+              <li key={l.line_id} className="flex items-start gap-3 rounded-[20px] border border-border bg-card p-4" data-waiting-line="">
+                {/* FTU-1217 / DEC-151: the same picture the buyer's cart shows, at the left of the card. */}
+                <ListingThumb row path={l.photo_path ?? undefined} category="other" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="font-semibold">{l.item_title}{kind === "swap" ? ` · ${t("dsl.trade")}` : ` · ${itemPriceLabel(l.price_cents)}`}</p>
+                  {/* A3-24 (audit 11-01): the shared next-step line with the hold's end (30 minutes for Buy now, 24 hours
+                      after an accepted offer, the line's checkout_by); the button below is the way out.
+                      DEC-151: a paid sale says the end in the buyer's own format (orderWhen, Central), once, in the sentence. */}
+                  <NextStep className="!text-ds-13" value={kind === "paid"
+                    ? { who: "them", text: t("dsl.sw.paid.line", { by: orderWhen(l.checkout_by) }) }
+                    : { who: "them", text: WORDS[kind].line, by: timeLeft(l.checkout_by) }} />
+                  {/* FTUD-121: a paid sale needs nothing from the seller (it goes back on sale by itself), and cancelling
+                      costs a strike and the photos, so Cancel is a quiet link there, not a button. */}
+                  {kind === "paid" ? (
+                    <InlineTextButton className="text-ds-13 text-muted-foreground underline underline-offset-2" data-waiting-cancel-quiet=""
+                      disabled={cancel.isPending || !l.item_id} onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}>
+                      {WORDS[kind].cancel}
+                    </InlineTextButton>
+                  ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full text-ds-13 font-semibold tracking-normal disabled:opacity-100"
+                    disabled={cancel.isPending || !l.item_id}
+                    onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}
+                  >
+                    {WORDS[kind].cancel}
+                  </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

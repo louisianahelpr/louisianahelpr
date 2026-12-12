@@ -22,14 +22,14 @@
  * @mutate src/lib/i18n/enDeclSell.ts | "dsc.bunchLine": "Photos of everything; we write each one.", | "dsc.bunchLine": "Add photos of everything, and we write each one of the listings for you.",
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />\n | 
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <nav aria-label={t("dsc.moreWays")} data-sell-other="" | <nav aria-label={t("dsc.moreWays")} hidden data-sell-other=""
- * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {movingOut && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {(movingOut \|\| !user) && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {wanted && <Link data-sell-choice="wanted" |               {true && <Link data-sell-choice="wanted"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | to={SELL_FREE_PATH} | to={SELL_ONE_PATH}
  * @mutate src/lib/i18n/enDeclSell.ts | "dsc.oneLine": "Photos first; we write the listing.", | "dsc.oneLine": "Photos first; Claude writes the listing.",
  * @mutate src/lib/declutter/sellChooser.ts |   return mode === "bunch" \|\| mode === "moving"; |   return mode === "bunch";
  * @mutate src/pages/declutter/DeclutterMovePage.tsx |   return <Navigate to={SELL_MOVE_PATH} replace />; |   return <Navigate to="/declutter" replace />;
  * @mutate src/lib/declutter/sellChooser.ts |   return params.get("mode") === "choose"; |   return params.get("mode") !== "bunch";
- * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", path: SELL_START_PATH } | add: { label: "Sell an item", path: SELL_CHOOSER_PATH }
+ * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", labelKey: "decl.hv.sellOne", path: SELL_START_PATH } | add: { label: "Sell an item", labelKey: "decl.hv.sellOne", path: SELL_CHOOSER_PATH }
  * @mutate src/components/create/CreateSheet.tsx |       { label: t("cs.sellItem"), path: SELL_START_PATH }, |       { label: t("cs.sellItem"), path: "/declutter/sell" },
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
  * @mutate src/lib/declutter/sellChooser.ts | export const SELL_START_PATH = "/declutter/sell"; | export const SELL_START_PATH = "/declutter/sell?mode=choose";
@@ -41,7 +41,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -59,6 +59,7 @@ vi.mock("@/lib/declutter/trades", async (orig) => ({
   fetchAcceptsTrades: async () => false,
 }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/hooks/useFeature", () => ({
   useFeature: (k: string) => state.switches[k] ?? false,
@@ -194,7 +195,8 @@ describe("What do you want to sell?", () => {
     // FTU-0843: the one "Get help selling" row opens the choice sheet; Hire a local Helpr then explains itself.
     expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Get help selling A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
-    const sheet = await screen.findByRole("dialog", { name: /How hiring a local Helpr works/ });
+    // FTUD-108: it folds open inside the Get help selling sheet (no second sheet).
+    const sheet = await waitFor(() => { const el = document.querySelector<HTMLElement>("[data-helpr-explain]"); expect(el).not.toBeNull(); return el!; });
     expect(within(sheet).getByText("How hiring a local Helpr works")).toBeTruthy();
     for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");
@@ -256,7 +258,8 @@ describe("every Sell button opens one item; the chooser is one tap away (ease ba
     for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseWanted.tsx", "src/components/sections/sectionsConfig.ts"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_START_PATH/);
     }
-    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
+    // FTUD-357: TabletSellRow is Sell an item only; "More ways to sell" (SellChooserEntry) is the one way to the chooser.
+    for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_CHOOSER_PATH/);
     }
   });
@@ -270,7 +273,8 @@ describe("one shared first-step card", () => {
     expect(chooser.match(/<ChoiceCard\b/g)?.length ?? 0).toBeGreaterThan(5);
     // Owner pick 5 (11-08): the only hand-written controls are the "More ways" text links, each in the one tertiary
     // link style (MORE_LINK), never a hand-drawn card.
-    const plain = [...chooser.matchAll(/<(button|Link)\b/g)].map((m) => chooser.slice(m.index, m.index! + 220));
+    // The "not allowed" help link sits inside a sentence (an inline text link, not a way to sell), so it is not one.
+    const plain = [...chooser.matchAll(/<(button|Link)\b/g)].map((m) => chooser.slice(m.index, m.index! + 220)).filter((tag) => !/^<Link to=\{NOT_ALLOWED_HELP_PATH\}/.test(tag));
     expect(plain.length).toBeGreaterThan(2);
     for (const tag of plain) expect(tag).toMatch(/className=\{MORE_LINK\}/);
     expect(entry).toMatch(/const startCard = [^\n]*\n\s*<ChoiceCard\b/);

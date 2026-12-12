@@ -52,7 +52,7 @@ beforeEach(() => {
 describe("useSpendableGiftCards", () => {
   it("signed out: settled with no gifts and no read", () => {
     const { result: r } = renderHook(() => useSpendableGiftCards(), { wrapper });
-    expect(r.current).toEqual({ userId: undefined, ids: [], cards: [], settled: true, setAside: [] });
+    expect(r.current).toEqual({ userId: undefined, ids: [], cards: [], settled: true, setAside: [], readFailed: false, readAgain: expect.any(Function) });
     expect(orSpy).not.toHaveBeenCalled();
   });
 
@@ -98,5 +98,8 @@ describe("useSpendableGiftCards", () => {
     await waitFor(() => expect(report).toHaveBeenCalledTimes(1));
     expect(report.mock.calls[0][1]).toMatchObject({ tags: { source: "useSpendableGiftCards" } });
     expect(r.current.ids).toEqual([]);
+    // FTUD-319: still none, but marked so a checkout can say so and offer Try again.
+    // @mutate src/hooks/useSpendableGiftCards.ts | tags: { source: "useSpendableGiftCards" } });\n          return FAILED; | tags: { source: "useSpendableGiftCards" } });\n          return NOTHING;
+    await waitFor(() => expect(r.current.readFailed).toBe(true));
   });
 });

@@ -24,7 +24,6 @@ export type PostStepKey = "sf.ps.adding" | "sf.ps.uploading" | "sf.ps.retrying" 
 /** The progress row's step from the posting step's KEY (F260q: never its words, which may be Spanish). */
 export function postStepOf(key: PostStepKey | null): ProgressStep {
   if (!key || key === "sf.ps.adding" || key === "sf.ps.uploading" || key === "sf.ps.retrying") return "photos";
-  if (key === "sf.ps.puttingUp") return "live";
   return "checking";
 }
 
@@ -84,10 +83,12 @@ export function SellProgress({ title, rows, note }: { title: string; rows: { nam
  * Sell a bunch, while the photos are read and sorted (owner 2026-11-01: "show the photos as thumbnails with 'Reading
  * your photos…' and steps or a progress indicator"). The thumbnails are BunchIntake's, right under this.
  */
-export function ReadingPhotos({ adding, sorting, found }: {
+export function ReadingPhotos({ adding, sorting, found, left }: {
   adding: { ready: number; total: number } | null;
   sorting: { done: number; total: number };
   found: number;
+  /** FTUD-94: "About N minutes left." (sortTimeLeftLine), worked out by the page that knows the pace. */
+  left?: string | null;
 }) {
   useLanguage();
   const added = !adding || adding.ready >= adding.total;
@@ -106,6 +107,7 @@ export function ReadingPhotos({ adding, sorting, found }: {
       <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={t("sf.pg.reading")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <div className="h-full rounded-full bg-[hsl(var(--bark))] transition-[width] duration-500" style={{ width: `${Math.max(4, pct)}%` }} />
       </div>
+      {left && <p className="text-ds-13 text-muted-foreground" data-reading-left="">{left}</p>}
       <ol className="space-y-1.5">
         {steps.map((s) => (
           <li key={s.name} className={`flex items-center gap-2 text-ds-14 ${s.state === "next" ? "text-muted-foreground" : "text-foreground"}`} data-reading-step={s.state}>

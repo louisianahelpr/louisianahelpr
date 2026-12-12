@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {false && (
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {!problem && buyerOnWayToday(booking) && (
  * @mutate src/lib/declutter/pickupDay.ts |   return !!booking?.buyer_on_way_at && ymd(new Date(booking.buyer_on_way_at)) === ymd(now); |   return !!booking?.buyer_on_way_at;
- * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null; |
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) { | if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (order.handover !== "pickup_home" && order.handover !== "meetup") { |     if (true) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (Date.now() < new Date(slotStart).getTime()) { |     if (false) {
@@ -206,7 +206,7 @@ const slot = (minsAgo: number) => ({
 
 describe("the seller's order card, I'm on my way (D-NEW11)", () => {
   // Waiting for this line proves the booking has loaded, so the "not shown" checks below are not vacuous.
-  const bookingShown = () => screen.findByText(/You can tap "I'm here" from an hour before the meeting time/);
+  const bookingShown = () => screen.findByText(/"I'm here" opens .+, an hour before you meet\./);
   const said = () => document.querySelector("[data-buyer-on-way]");
   beforeEach(() => {
     state.refundRequest = null;
@@ -268,7 +268,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   it("more than an hour before: no I'm here button yet; the seller can mark it Picked up once the time comes", async () => {
     state.bookings = [slot(-180)];
     show([line({ handover: "meetup", my_side: "seller" })]);
-    expect(await screen.findByText(/You can tap "I'm here" from an hour before the meeting time/)).toBeInTheDocument();
+    expect(await screen.findByText(/"I'm here" opens .+, an hour before you meet\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I'm here" })).toBeNull();
   });
 
@@ -287,7 +287,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   // Q2632 (audit 1102c R7): the tracker said "Met" and the time line "Meeting", but the seller's buttons and help said
   // pickup ("Move the pickup", "Picked up", "from the pickup time"). A meeting reads as a meeting; the door is unchanged.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const done = meet ? t("dho.handedOver") : t("dho.pickedUp"); |     const done = t("dho.pickedUp");
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const from = meet ? t("dho.meetingTime") : t("dho.pickupTime"); |     const from = t("dho.pickupTime");
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     const from = orderWhen(slotStart); |     const from = t("dho.pickupTime");
   // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const meet = order.handover === "meetup"; |   const meet = false;
   // @mutate src/components/declutter/DeclutterHandoverSheets.tsx | disabled={pending}>{label}</SheetPrimaryAction> | disabled={pending}>Picked up</SheetPrimaryAction>
   it("Q2632: at the meeting time the seller gets Handed over (the door keeps Picked up)", async () => {
@@ -301,13 +301,13 @@ describe("Q2425: a safe-spot meetup order", () => {
     // Before the meeting: the move and the wait say meeting.
     state.bookings = [slot(-120)];
     v = show([line({ handover: "meetup", my_side: "seller" })]);
-    expect(await screen.findByText('You can tap "Handed over" from the meeting time.')).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Handed over" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the meeting" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
     v.unmount();
     // The door: unchanged.
     v = show([line({ handover: "pickup_home", my_side: "seller" })]);
-    expect(await screen.findByText('You can tap "Picked up" from the pickup time.')).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the pickup" })).toBeInTheDocument();
     v.unmount();
   });
@@ -387,15 +387,20 @@ describe("Declutter slice 4: paid-order cards", () => {
     // Q2432: the buyer is told about the 1-hour reminder and the existing no-show rule, in one line, no money words.
     // Q2635 (audit 1102c R10): before a time is booked the picker comes first; the rule shows under it once a time is
     // chosen, never above the picker.
-    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const noShowRule = order.side === "buyer" && <p | const noShowRule = false && <p
+    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const noShowRule = order.side === "buyer" && ( |   const noShowRule = false && (
     // @mutate src/components/declutter/DeclutterBookingPanel.tsx |         {!booked && !!(slot ?? localInputToIso(value)) && noShowRule} |         {!booked && noShowRule}
     // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       {booked && noShowRule}\n |       {noShowRule}\n
     expect(screen.queryByTestId("declutter-no-show-warning")).toBeNull();
     const picker = screen.getByLabelText("Pick a pickup time");
     fireEvent.change(picker, { target: { value: "2026-10-20T12:00" } });
     const warn = screen.getByTestId("declutter-no-show-warning");
-    expect(warn).toHaveTextContent("We'll remind you 1 hour before.");
-    expect(warn).toHaveTextContent("Miss that too and the sale is cancelled: you get the item price back and a strike.");
+    // FTUD-234: a short confirmation up front, the strike rules folded behind "What if I miss it?".
+    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       <details className="group" data-no-show-rules=""> |       <details open className="group" data-no-show-rules="">
+    expect(warn.querySelector("[data-remind-short]")?.textContent).toBe("We'll remind you an hour before. Can't make it? Move it once.");
+    const rules = warn.querySelector("details[data-no-show-rules]") as HTMLDetailsElement;
+    expect(rules.open).toBe(false);
+    expect(rules.querySelector("summary")?.textContent).toBe("What if I miss it?");
+    expect(warn).toHaveTextContent("Miss that too and the sale is cancelled: you get the item price back and a Declutter strike."); // FTUD-173 names the kind; declutter_report_no_show refunds the item price and strikes the buyer
     expect(warn.textContent).not.toMatch(/\$|fee|refund/i);
     expect(picker.compareDocumentPosition(warn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getAllByTestId("declutter-no-show-warning")).toHaveLength(1);
@@ -660,7 +665,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   it("door pickup: the seller's \"Picked up\" appears only from the booked time (lh-money-escrow review #1)", async () => {
     state.bookings = [slot(-60)];
     show([line({ my_side: "seller" })]);
-    expect(await screen.findByText(/^You can tap "Picked up" from the pickup time\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
   });
 
@@ -779,7 +784,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Audit 1028 D1-12 (1a-b-pday-booked-p1-375): "I got it" and "Report a problem" sat edge to edge. Two inline buttons
   // that are neighbours in the card's stacked body share one line with no gap, so each action sits in its own block.
   // A wrapper with no box of its own (display: contents, or a fragment) counts as its children.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending}
   // @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |     <div>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" |     <div style={{ display: "contents" }}>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm"
   it("no two action buttons sit edge to edge in the card body, either side (D1-12)", async () => {
     const boxes = (el: Element): Element[] => (getComputedStyle(el).display === "contents" ? [...el.children].flatMap(boxes) : [el]);
@@ -814,7 +819,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     // BUY-35: the shared pick-one list, and one letter isn't a report.
-    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t("dpf.send")} | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>{t("dpf.send")}
+    // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")} | disabled={send.isPending \|\| !reason \|\| !note.trim()} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}
     fireEvent.click(screen.getByRole("radio", { name: "I didn't get it" }));
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "x" } });
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
@@ -1163,7 +1168,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them(wl("dho.nx.notOutYetGo", "Not out yet. We'll tell you when it's on the porch. Don't go before then.")); |       return them("Booked. Pick it up on your day.");
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you(wl("dho.nx.pickUpToday", "Pick it up today")) | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {!booking.pickup_day && <PorchOutTime | {true && <PorchOutTime
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
     const tomorrow = jobLocalDateISO(1);
@@ -1355,7 +1360,7 @@ describe("boards 159 + 160: handover sheets", () => {
 // pick it up"), and the handover words promised a refund window and a payout on $0.
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const money = free ? null |   const money = false ? null
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |     handover, side, free, booked: !!slot, |     handover, side, free: false, booked: !!slot,
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | free ? <p className="text-sm text-muted-foreground">{words}</p> : null; | <p className="text-sm text-muted-foreground">{"You're paid 24 hours after the handover. "}{words}</p>;
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | free ? <p className="text-ds-13 text-muted-foreground">{words}</p> : null; | <p className="text-ds-13 text-muted-foreground">{"You're paid 24 hours after the handover. "}{words}</p>;
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |         porch={order.handover === "porch"} free={free} |         porch={order.handover === "porch"}
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} free={free} pending={pickedUp.isPending} | who={who} pending={pickedUp.isPending}
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {refundRequests && items > 0 && ( |           {refundRequests && (
@@ -1539,7 +1544,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // order waits for pickup. Its button shows once the booked pickup is over (the "They didn't show" moment: 15 minutes
 // after a booked time, the end of a porch day). The one exception: the place has no pickup times left (LEAD-PLACE-TIMES; was: no pickup days
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
@@ -1566,12 +1571,14 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
     const todayNow = key(new Date());
     const slotDayOver = key(new Date(Date.now() - 16 * 60_000)) !== todayNow;
     const slot5DayOver = key(new Date(Date.now() - 5 * 60_000)) !== todayNow;
-    const cases: { name: string; handover: string; booking: unknown; offered: boolean; sellerOffered?: boolean }[] = [];
+    const cases: { name: string; handover: string; booking: unknown; offered: boolean; sellerOffered?: boolean; buyerOffered?: boolean }[] = [];
     for (const handover of ["pickup_home", "porch"]) {
       cases.push({ name: `${handover}, not booked`, handover, booking: null, offered: false });
       cases.push({ name: `${handover}, booked time 5 min in`, handover, booking: slot(5), offered: false, sellerOffered: handover === "porch" ? slot5DayOver : false });
       cases.push({ name: `${handover}, booked time in an hour`, handover, booking: slot(-60), offered: false });
-      cases.push({ name: `${handover}, booked time 16 min in`, handover, booking: slot(16), offered: true, sellerOffered: handover === "porch" ? slotDayOver : true });
+      // FTUD-72: the porch BUYER waits for the 30-minute window's end too (16 min in: not yet; 31 min in: over).
+      cases.push({ name: `${handover}, booked time 16 min in`, handover, booking: slot(16), offered: true, sellerOffered: handover === "porch" ? slotDayOver : true, buyerOffered: handover !== "porch" });
+      if (handover === "porch") cases.push({ name: "porch, booked time 31 min in", handover, booking: slot(31), offered: true, sellerOffered: key(new Date(Date.now() - 31 * 60_000)) !== todayNow });
     }
     // slot(0), not slot(60): the porch seller's moment is the end of the slot's day (Q2627), so a slot that began an
     // hour ago fell on yesterday from 00:00 to 01:00 local and the seller was offered the button.
@@ -1590,7 +1597,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
         const dayCard = c.handover === "porch" && !!c.booking && "pickup_day" in (c.booking as object);
         if (dayCard) expect((await screen.findAllByText(/pick a pickup day|Pickup day:/i)).length).toBeGreaterThan(0);
         const offered = !!screen.queryByRole("button", { name: "Report a problem" });
-        const want = side === "seller" && c.sellerOffered !== undefined ? c.sellerOffered : c.offered;
+        const want = side === "seller" && c.sellerOffered !== undefined ? c.sellerOffered : side === "buyer" && c.buyerOffered !== undefined ? c.buyerOffered : c.offered;
         expect(`${c.name} (${side}): ${offered}`).toBe(`${c.name} (${side}): ${want}`);
         if (!offered) hidden++;
         unmount();
@@ -1603,7 +1610,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // no "Report a problem" (the server refuses the no-show until porch_until: declutter_report_no_show); after it, both.
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   if (porchSeller) { |   if (false) {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const porchSeller = order.handover === "porch" && order.side === "seller"; |   const porchSeller = false;
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet= | trigger={!porchOutBuyer && pickupTimeOver(booking)} quiet=
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet= | trigger={!porchOutBuyer && pickupTimeOver(booking)} quiet=
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {
@@ -1923,7 +1930,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     state.handover = { no_show_reported_at: "2026-10-30T12:00:00Z", no_show_answer_by: "2026-10-31T12:00:00Z" };
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      await screen.findByText(/has until|^Answer by/);
+      await screen.findByText(/^If they don't, you get|^Answer by/);
       expect(screen.getByText(/^Pickup:/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
       expect(screen.queryByTestId("declutter-no-show-warning")).toBeNull();
@@ -1943,7 +1950,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     state.handover = { no_show_reported_at: "2026-10-30T12:00:00Z", no_show_answer_by: "2026-10-31T12:00:00Z" };
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      await screen.findByText(/has until|^Answer by/);
+      await screen.findByText(/^If they don't, you get|^Answer by/);
       expect(screen.queryByText("Before you meet")).toBeNull();
       expect(screen.queryByText(/Bring someone with you|Have someone home with you/)).toBeNull();
       r.unmount();
@@ -2372,7 +2379,7 @@ describe("audit 11-10: the buyer's Report a problem form", () => {
 // Audit 11-10 F407: on a wide screen the order cards ran ~1,590px wide. Deep audit 11-22 #46: the 768px cap that fixed it
 // left a ~376px dead band beside full-width blocks at 1440. The section runs the tab's width, and the cards keep a
 // reading width by sitting two to a row from lg (never one 1,144px card).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | export const PAID_GRID = "grid gap-3 lg:grid-cols-2 lg:items-start"; | export const PAID_GRID = "grid gap-3";
+// @mutate src/components/declutter/paidGrid.ts | export const PAID_GRID = "grid gap-3 lg:grid-cols-2 lg:items-start"; | export const PAID_GRID = "grid gap-3";
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     <section className="space-y-3 min-h-[calc(var(--paid-rows) |     <section className="max-w-3xl space-y-3 min-h-[calc(var(--paid-rows)
 describe("F407 / #46: the paid orders list is the tab's width, its cards a reading width", () => {
   it("no 768px cap on the section; the cards sit two to a row from lg", async () => {

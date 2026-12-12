@@ -38,12 +38,15 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclShip";
 
 
+/** A label being cancelled, cancelled, or refused a refund by the carrier: the sale is off, so nothing to print or ship. */
+const isVoided = (state: string | null | undefined) => state === "void_requested" || state === "voided" || state === "void_rejected";
+
 /** The seller's next-step line for a shipped order. Pure: tested apart from the screen. */
 export function sellerShipNext(l: Pick<ShipLabel, "label_url" | "label_state" | "service" | "ship_by" | "packed_at" | "accepted_at" | "delivered_at" | "tracking_status"> | null): NextStepValue {
   if (!l) return { who: "info", text: t("ship.loadingLabel") };
   if (l.delivered_at) return { who: "info", text: t("ship.delivered") };
   if (l.accepted_at) return { who: "info", text: t("ship.onItsWay", { status: trackingStatusWords(l.tracking_status) ?? t("ship.inTransit") }) };
-  if (l.label_state === "void_requested" || l.label_state === "voided" || l.label_state === "void_rejected") {
+  if (isVoided(l.label_state)) {
     return { who: "info", text: t("ship.voided") };
   }
   if (!l.label_url) return { who: "info", text: t("ship.making") };
@@ -73,13 +76,24 @@ function SellerShip({ orderId }: { orderId: string }) {
     return <ErrorState variant="inline" title={t("ship.labelLoadFail")} body={declutterErrorMessage(label.error)} onRetry={() => void label.refetch()} />;
   }
   const l = label.data;
-  const canPack = !!l.label_url && !l.packed_at && !l.accepted_at;
+  const voided = isVoided(l.label_state);
+  const canPack = !!l.label_url && !l.packed_at && !l.accepted_at && !voided;
   return (
     <div className="space-y-2" data-ship-panel="seller">
       <OrderSteps facts={{ handover: "ship", side: "seller", booked: false, packed: !!l.packed_at, pickedUp: !!l.accepted_at, delivered: !!l.delivered_at, done: l.order_status === "handed_over" }} />
       <NextStep value={sellerShipNext(l)} className="!text-ds-14" />
-      {l.tracking_code && <p className="text-ds-13 text-muted-foreground">{t("ship.tracking")} <span className="font-mono">{l.tracking_code}</span></p>}
-      {l.label_url && !l.accepted_at && (
+      {/* FTUD-240: the seller can follow the parcel too (the buyer's Track, the same carrier page); none once the label is cancelled. */}
+      {l.tracking_code && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-ds-13 text-muted-foreground">{t("ship.tracking")} <span className="font-mono">{l.tracking_code}</span></p>
+          {!voided && (
+            <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => void openExternalUrl(trackingUrl(l.service, l.tracking_code as string))} data-seller-track="">
+              {t("ship.track")}
+            </Button>
+          )}
+        </div>
+      )}
+      {l.label_url && !l.accepted_at && !voided && (
         <div className="flex flex-wrap items-center justify-end gap-3">
           <Button type="button" variant="outline" size="sm" onClick={() => void openExternalUrl(l.label_url as string)} data-print-label="">
             {t("ship.printLabel")}
@@ -89,6 +103,8 @@ function SellerShip({ orderId }: { orderId: string }) {
               {t("ship.packed")}
             </Button>
           )}
+          {/* FTUD-113: "Print label" assumes a printer; this says where to print without one. */}
+          <p className="w-full text-right text-ds-12 text-muted-foreground" data-no-printer="">{t("ship.noPrinter")}</p>
         </div>
       )}
     </div>

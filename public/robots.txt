@@ -31,3 +31,4 @@ Allow: /shops/
 Disallow: /tools/
 
 Sitemap: https://www.louisianahelpr.com/sitemap.xml
+Sitemap: https://www.louisianahelpr.com/sitemap-items.xml

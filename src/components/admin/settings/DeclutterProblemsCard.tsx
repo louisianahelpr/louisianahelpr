@@ -5,6 +5,8 @@ import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
+import { OrderFindLink } from "./DeclutterOrderFindLink";
 import { adminDecideDeliveryDamage, adminDecideStuckDelivery, adminDecideProblem, fetchOpenProblemsWithDetail, handoverPhotoUrl, withDecideBy, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
 import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
@@ -25,6 +27,8 @@ import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblem
 import { ProblemPeople } from "./DeclutterProblemPeople";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
+import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
+import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -52,19 +56,19 @@ import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest
  */
 type ProblemRow = AdminProblem;
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : null);
+const when = problemWhen;
 
 /**
  * A2-13 (audit2 SH2-4): the item, the money, both people and the handover
  * photos, so the admin decides from the card. Absent until
  * declutter_admin_open_problems is on prod (detail is null then).
  */
-function ProblemDetail({ d }: { d: AdminProblemDetail }) {
+function ProblemDetail({ d, orderId }: { d: AdminProblemDetail; orderId: string }) {
   const title = d.item_titles[0] ?? "Item";
   const more = d.item_titles.length - 1;
   const money = [
-    d.items_cents != null && `items ${formatPrice(d.items_cents)}`,
-    d.bundle_discount_cents ? `bundle discount -${formatPrice(d.bundle_discount_cents)}` : null,
+    // DEC-589: items_cents is already net of the bundle discount, so the discount is a note on the items, never a minus.
+    d.items_cents != null && `items ${formatPrice(d.items_cents)}${d.bundle_discount_cents ? ` (after a ${formatPrice(d.bundle_discount_cents)} bundle discount)` : ""}`,
     d.delivery_cents ? `delivery ${formatPrice(d.delivery_cents)}` : null,
     d.premium_cents != null && `buyer fee ${formatPrice(d.premium_cents)}`,
     d.tax_cents ? `tax ${formatPrice(d.tax_cents)}` : null,
@@ -81,7 +85,7 @@ function ProblemDetail({ d }: { d: AdminProblemDetail }) {
             <p className="text-ds-13">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
           )}
           {/* DEC-577: each name opens the profile, with that side's strikes and a message button. */}
-          <ProblemPeople d={d} />
+          <ProblemPeople d={d} orderId={orderId} />
         </div>
       </div>
       {d.confirmed_at ? (
@@ -126,8 +130,11 @@ function SidePhoto({ path, alt }: { path: string; alt: string }) {
   return <SignedProblemPhoto queryKey={["declutter", "problem-photo", path]} sign={() => handoverPhotoUrl(path)} alt={alt} />;
 }
 
-function ProblemItem({ row }: { row: ProblemRow }) {
+function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?: (sellerId: string, sellerName: string | null) => void }) {
   const qc = useQueryClient();
+  // FTUD-62 / FTUD-63: tracking and delivery proof on a shipped order, and the seller's manager with their share.
+  const extras = useOrderExtras([row.order_id]);
+  const x = extras.data?.[row.order_id];
   // DEC-581: no fault is picked to start with. "Nobody's" used to be preselected, so a forgotten choice kept the card fee
   // from a buyer the seller let down. Every decision that uses the fault waits until one is picked.
   const [fault, setFault] = useState<"" | "seller" | "buyer" | "none" | "helpr">("");
@@ -171,6 +178,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           : "Decided: the seller is paid.";
       // DEC-576: toast.success is suppressed app-wide (toastPolicy); a money decision is the sanctioned exception.
       confirmConsequential(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
+      // FTUD-59: a failed-check sale's hold stays on after any decision here, so the card asks about it next.
+      if (isCheckProblem(row) && row.detail?.seller_id) onCheckDecided?.(row.detail.seller_id, row.detail.seller_name ?? null);
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -223,7 +232,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
       <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{row.reason === "safety" ? <span className="mr-1 rounded bg-destructive px-1.5 py-0.5 text-ds-11 font-semibold text-destructive-foreground" data-safety-tag="">Safety</span> : null}{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
-      <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> · {new Date(row.created_at).toLocaleString()}</p>
+      <p className="text-ds-11 text-muted-foreground"><OrderFindLink orderId={row.order_id} /> · {problemWhen(row.created_at)}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}
@@ -240,25 +249,34 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       ) : null}
       {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
           hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
-      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
-      {row.detail ? <ProblemDetail d={row.detail} /> : null}
-      {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
-      {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
-      {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
-      {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
-      {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)}
-      {/* D2-3: the reporter's photos, and the other side's words and photos. */}
-      {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo ${i + 1}`} />)}
-      {row.detail?.other_side_note ? (
-        <div className="space-y-1" data-admin-other-side="">
-          <p className="text-ds-13 [overflow-wrap:anywhere]">
-            <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
-          </p>
-          {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
+      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. The seller's payout hold holds all their pay, Helpr jobs too. Once you decide, we'll ask if you want to lift it.</p>}
+      {row.detail ? <ProblemDetail d={row.detail} orderId={row.order_id} /> : null}
+      <ManagerShare x={x} />
+      <ShipmentFacts handover={row.detail?.handover ?? ""} x={x} />
+      {/* FTUD-210 (12-11): the card was a wall. The evidence (refund request, steps, photos, the other side, the chat)
+          is folded under one line; open it to read the case. */}
+      <details className="rounded-lg border border-border p-2" data-problem-evidence="">
+        <summary className="cursor-pointer text-ds-13 font-medium">Evidence: photos, steps, both sides and the chat</summary>
+        <div className="mt-2 space-y-2">
+          {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
+          {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
+          {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
+          {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
+          {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)}
+          {/* D2-3: the reporter's photos, and the other side's words and photos. */}
+          {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo ${i + 1}`} />)}
+          {row.detail?.other_side_note ? (
+            <div className="space-y-1" data-admin-other-side="">
+              <p className="text-ds-13 [overflow-wrap:anywhere]">
+                <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
+              </p>
+              {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
+            </div>
+          ) : null}
+          {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
+          <ProblemTalk problemId={row.id} />
         </div>
-      ) : null}
-      {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
-      <ProblemTalk problemId={row.id} />
+      </details>
       {reporter ? (
         <fieldset className="space-y-1">
           <legend className="text-ds-11 font-medium">Was the report true?</legend>
@@ -290,8 +308,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       </NativeSelect>
       {!faultPicked ? <p className="text-ds-11 font-medium" data-pick-fault-first="">Pick whose fault it was first. It decides who pays the card fee.</p> : null}
       <p className="text-ds-11 text-muted-foreground">
-        If you refund: the seller's fault = the whole payment back (the seller owes the card fee); the buyer's fault = the
-        item price back (the buyer's fee is kept); nobody's = the payment back minus the card fee.
+        If you refund. Seller's fault: all of it back, the seller owes the card fee. Buyer's fault: the item price back.
+        Nobody's: all of it back minus the card fee.
         {helprNeverPickedUp ? " The Helpr's fault (they took it and never picked it up) = the whole payment back, delivery included; the Helpr isn't paid and owes the card fee." : ""}
       </p>
       <label className="flex min-h-11 items-center gap-2 text-ds-13">
@@ -309,9 +327,11 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           declutter_problems.admin_note only: no decision notice carries it and declutter_order_problem leaves it out (kept
           internal on purpose, guarded by declutterProblemDecisionNotices.test.ts and declutterOrderProblemDecision.test.ts).
           So the label says it isn't sent to them. It was a bare <input> that preflight drew with no border; now the shared Textarea. */}
-      <label htmlFor={id("note")} className="block text-ds-11 font-medium">Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one.</label>
-      <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
+      {/* FTUD-295: a short label; the data-download fact stays as a quiet hint under the box. */}
+      <label htmlFor={id("note")} className="block text-ds-11 font-medium">Private note (not sent to either side)</label>
+      <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]" aria-describedby={id("note-hint")}
         value={note} onChange={(e) => setNote(e.target.value)} />
+      <p id={id("note-hint")} className="text-ds-11 text-muted-foreground" data-admin-note-hint="">It's only in their data download if they ask for one.</p>
       <ProblemDecisionConfirm busy={busy} onCancel={() => setAsk(null)} onConfirm={(d) => void confirmed(d)}
         facts={ask ? { decision: ask, fault: sentFault, strike: falseOn ? false : strike, falseReporter: falseOn ? reporter : null, partCents, detail: row.detail ?? null } : null} />
       <fieldset disabled={busy} className="contents">
@@ -332,9 +352,14 @@ function ProblemItem({ row }: { row: ProblemRow }) {
         <div className="space-y-1" data-admin-part-refund="">
           <label htmlFor={id("part")} className="block text-ds-11 font-medium">Or refund part of the price (the buyer keeps the item)</label>
           {offer ? <p className="text-ds-11 text-muted-foreground">The seller offered {formatPrice(offer)}.</p> : null}
-          <div data-admin-part-row="" className="flex flex-wrap gap-2">
-            <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
-              value={part} onChange={(e) => setPart(e.target.value)} placeholder="$" />
+          {/* FTUD-296: a "$" in front of the box and the item price beside it, so the admin knows the ceiling. */}
+          <div data-admin-part-row="" className="flex flex-wrap items-center gap-2">
+            <div className="relative w-32">
+              <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ds-13 text-muted-foreground" data-admin-part-dollar="">$</span>
+              <input id={id("part")} inputMode="decimal" className="w-full rounded-lg border border-input bg-background py-2 pl-7 pr-3 text-ds-13"
+                value={part} onChange={(e) => setPart(e.target.value)} placeholder="0.00" />
+            </div>
+            {itemsCents ? <span className="text-ds-11 text-muted-foreground" data-admin-part-of="">of {formatPrice(itemsCents)} item price</span> : null}
             <Button variant="outline" onClick={() => setAsk("refund_part")} disabled={busy || !partOk || !faultPicked}>Refund part</Button>
           </div>
           {part.trim() && !partOk ? (
@@ -377,6 +402,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
 /** `includeTest`: the "Show test listings" switch on the Declutter review card (AdminDeclutter holds it, D2-4). */
 export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: boolean }) {
   const on = useFeature("declutter");
+  // FTUD-59: the seller whose failed-check sale was just decided, so the card asks about their payout hold.
+  const [holdAsk, setHoldAsk] = useState<{ sellerId: string; sellerName: string | null } | null>(null);
   const open = useQuery({
     // ["declutter", "admin-problems"] stays the prefix a decision invalidates.
     queryKey: ["declutter", "admin-problems", includeTest ? "with-test" : "real-only"],
@@ -386,11 +413,12 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
   });
   // Row 62: paid sales (and their problems) carry on with the switch off, so an open problem always shows
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.
-  if (!on && !(open.data?.length)) return null;
+  if (!on && !(open.data?.length) && !holdAsk) return null;
   return (
-    <AdminCard title="Declutter problems" subtitle={includeTest
+    <AdminCard title="Problems on paid sales" subtitle={includeTest
       ? "Reported problems on paid sales, test accounts' included. The money waits for your decision."
       : "Reported problems on paid sales. The money waits for your decision."}>
+      {holdAsk ? <CheckHoldPrompt sellerId={holdAsk.sellerId} sellerName={holdAsk.sellerName} onDone={() => setHoldAsk(null)} /> : null}
       {open.isError ? (
         <p className="text-ds-13" role="alert">{declutterErrorMessage(open.error)}</p>
       ) : open.isLoading ? (
@@ -399,7 +427,7 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
         <p className="text-ds-13 text-muted-foreground">No open problems.</p>
       ) : (
         <ul className="space-y-3">
-          {(open.data ?? []).map((row) => <ProblemItem key={row.id} row={row} />)}
+          {(open.data ?? []).map((row) => <ProblemItem key={row.id} row={row} onCheckDecided={(sellerId, sellerName) => setHoldAsk({ sellerId, sellerName })} />)}
         </ul>
       )}
     </AdminCard>

@@ -4,9 +4,9 @@
  * body that counts test accounts' offers 2 FAIL). Here: the newest definition keeps those rules, the thresholds hold,
  * and the item page draws only what passes them.
  *
- * @mutate supabase/migrations/20261122134941_declutter_demand_offers_off.sql |                AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = o.buyer_id)) |                AND true)
+ * @mutate supabase/migrations/20261212021000_ftud_m6_sale_real_percent.sql |                AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = o.buyer_id)) |                AND true)
  * Deep audit 11-22 #56: an offers-off listing never reports offers, on the server (the newest definition) and on the page.
- * @mutate supabase/migrations/20261122134941_declutter_demand_offers_off.sql |            CASE WHEN i.accepts_offers THEN |            CASE WHEN true THEN
+ * @mutate supabase/migrations/20261212021000_ftud_m6_sale_real_percent.sql |            CASE WHEN i.accepts_offers THEN |            CASE WHEN true THEN
  * @mutate src/lib/declutter/demand.ts |   if (offersOn && d.offers_week >= DEMAND_MIN.offersWeek) | if (d.offers_week >= DEMAND_MIN.offersWeek)
  * @mutate src/components/declutter/DeclutterItemView.tsx | <DemandLine itemId={it.id} offersOn={it.accepts_offers !== false} /> | <DemandLine itemId={it.id} />
  * @mutate src/lib/declutter/demand.ts |   if (d.saves >= DEMAND_MIN.saves) out.push({ key: "saves", n: d.saves }); |   if (d.saves >= 1) out.push({ key: "saves", n: d.saves });
@@ -38,7 +38,7 @@ const draw = () => render(
 describe("Declutter top 5 #3: in demand", () => {
   it("the newest declutter_item_demand: save counts' visibility, test people never counted, numbers only", () => {
     const d = newestFunction("declutter_item_demand");
-    expect(d.file).toContain("20261122134941"); // restated by the shop sale (#4), the uuid views fix (42804), then #56
+    expect(d.file).toContain("20261212021000"); // restated by the shop sale (#4), the uuid views fix (42804), #56, DEC-025, then FTUD-131
     const b = flat(d.body);
     for (const part of [
       "IF NOT public.declutter_open_to_guests() THEN RETURN;",

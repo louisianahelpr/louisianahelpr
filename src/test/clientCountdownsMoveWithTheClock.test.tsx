@@ -30,6 +30,7 @@
 // @mutate src/components/job-card/CountdownRows.tsx |         {left <= 0 ? ( |         {left < -60_000 ? (
 // @mutate src/components/job-card/JobCountdown.tsx |   if (diffMs <= 0) { |   if (diffMs <= -60_000) {
 // @mutate src/lib/useExpiryClock.ts |   if (left <= 60_000) return left; |   if (left <= 60_000) return 60_000 * 5;
+// @mutate src/hooks/useNow.ts |     const id = setInterval(() => setNow(Date.now()), everyMs); |     const id = setInterval(() => setNow(Date.now()), everyMs * 10);
 // @mutate src/components/job-card/useDoneFloor.ts |     const t = setTimeout(() => setNow(Date.now()), wait + 250); |     const t = setTimeout(() => setNow(Date.now()), wait + 120_000);
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, renderHook } from "@testing-library/react";
@@ -41,6 +42,7 @@ import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRo
 import { JobCountdown } from "@/components/job-card/JobCountdown";
 import { useExpiryClock } from "@/lib/useExpiryClock";
 import { useDoneFloorActive } from "@/components/job-card/useDoneFloor";
+import { useNow } from "@/hooks/useNow";
 import { blankComments } from "./helpers/blankNonCode";
 
 const ROOT = join(__dirname, "..", "..");
@@ -159,12 +161,29 @@ describe("useDoneFloorActive (Mark it done's 30-minute floor)", () => {
   });
 });
 
+describe("useNow (DEC-219: Declutter delivery controls that appear at a minute)", () => {
+  it("re-reads the wall clock on its own tick: 1 ms before the instant it reads before, within one tick it reads past", () => {
+    at(DEADLINE - 1);
+    const { result } = renderHook(() => useNow(30_000));
+    expect(result.current).toBeLessThan(DEADLINE);
+    tick(30_000);
+    expect(result.current).toBeGreaterThanOrEqual(DEADLINE);
+    expect(result.current).toBeLessThan(DEADLINE + 30_000);
+  });
+  it("mounted at the instant: reads the instant", () => {
+    at(DEADLINE);
+    const { result } = renderHook(() => useNow());
+    expect(result.current).toBe(DEADLINE);
+  });
+});
+
 /** Modules with their own clock state, each a primitive proven above or a decision. */
 const PROVEN_PRIMITIVES = [
   "src/components/job-card/CountdownRows.tsx",
   "src/components/job-card/DeadlineCountdown.tsx",
   "src/components/job-card/JobCountdown.tsx",
   "src/components/job-card/useDoneFloor.ts",
+  "src/hooks/useNow.ts",
   "src/lib/useExpiryClock.ts",
 ];
 // @two-way src/test/clientCountdownsMoveWithTheClock.test.tsx:a NOT_PROVEN module that keeps no clock state any more

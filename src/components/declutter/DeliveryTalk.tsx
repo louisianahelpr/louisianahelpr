@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
@@ -14,9 +15,12 @@ import { fetchDeliveryTalk, sendDeliveryMessage, type TalkSide } from "@/lib/hel
 import { focusSheetItself } from "./focusSheetItself";
 import { Textarea } from "@/components/ui/textarea";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { orderWhen } from "@/lib/declutter/timeLeft";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import "@/lib/i18n/enDeclDeliver";
 
-const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+// FTUD-152: the time in the reader's language (was the device's, so English weekdays for a Spanish reader).
+const when = (iso: string) => orderWhen(iso);
 const WHO: Record<TalkSide, "ddw.talk.helpr" | "ddw.talk.buyer" | "ddw.talk.seller"> = { helpr: "ddw.talk.helpr", buyer: "ddw.talk.buyer", seller: "ddw.talk.seller" };
 
 /** FTU-0981: the button says who is in this chat (all three people), so it never reads like the order's two-person chat. */
@@ -34,6 +38,26 @@ export function DeliveryTalkButton({ taskId, side, label, quiet = false }: { tas
       {open && <DeliveryTalkSheet taskId={taskId} onClose={() => setOpen(false)} />}
     </>
   );
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * FTUD-150: a delivery chat alert (helpr_task_send_message, 20261212015807) links with &delivery_talk=<task id>; this
+ * opens that chat over the page, like the order chat's ?order_talk=. Closing it takes the parameter off. The server
+ * decides who may read it (the delivery's Helpr, buyer and seller only).
+ */
+export function DeliveryTalkFromLink() {
+  const [params, setParams] = useSearchParams();
+  const { user } = useCurrentUser();
+  const taskId = params.get("delivery_talk");
+  if (!user || !taskId || !UUID.test(taskId)) return null;
+  const close = () => {
+    const next = new URLSearchParams(params);
+    next.delete("delivery_talk");
+    setParams(next, { replace: true });
+  };
+  return <DeliveryTalkSheet taskId={taskId} onClose={close} />;
 }
 
 function DeliveryTalkSheet({ taskId, onClose }: { taskId: string; onClose: () => void }) {

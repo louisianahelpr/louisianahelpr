@@ -22,7 +22,7 @@ export function SellerSideFields({ id, note, onNote, photos, onPhotos, disabled 
   useLanguage();
   return (
     <div className="space-y-2" data-refund-seller-side="">
-      <label htmlFor={`${id}-why`} className="block text-xs font-medium">{t("drf.side.why")}</label>
+      <label htmlFor={`${id}-why`} className="block text-ds-11 font-medium">{t("drf.side.why")}</label>
       <Textarea id={`${id}-why`} maxLength={1000} rows={3} value={note} disabled={disabled} onChange={(e) => onNote(e.target.value)} />
       <ProblemPhotoPicker files={photos} onChange={onPhotos} disabled={disabled} />
       <p className="text-ds-12 text-muted-foreground">{t("drf.side.yours")}</p>
@@ -35,7 +35,7 @@ export function SellerSideShown({ note, photos, who }: { note?: string | null; p
   if (!note && !photos?.length) return null;
   return (
     <div className="space-y-1" data-refund-seller-said="">
-      {note && <p className="text-sm [overflow-wrap:anywhere]">{t("drf.side.says", { who: who.charAt(0).toUpperCase() + who.slice(1), note })}</p>}
+      {note && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("drf.side.says", { who: who.charAt(0).toUpperCase() + who.slice(1), note })}</p>}
       <ProblemPhotos paths={photos ?? []} />
     </div>
   );

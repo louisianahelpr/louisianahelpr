@@ -11,8 +11,8 @@
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 
- * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
- * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | \|\| '. Open the chat to answer.', | \|\| '. Next: open the message and reply.',
+ * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
+ * @mutate supabase/migrations/20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql | \|\| '. Reply when you get a chance.', | \|\| '. Next: open the message and reply.',
  */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -135,18 +135,20 @@ describe("Q4-99 DEC-467 / DEC-473: Declutter notices in Spanish", () => {
     const sweep = newest("sweep_declutter_talk_reminders");
     const hand = newest("declutter_send_handover_message");
     const order = newest("declutter_send_order_message");
+    // FTUD-149 (20261212015807) restated the sweep: one reminder, softer words; the item and the person stay named.
+    expect(sweep.f).toBe("20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql");
     for (const w of [sweep, hand, order]) {
-      expect(w.f).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
+      if (w !== sweep) expect(w.f).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
       expect(w.body).toContain("declutter_talk_who(");
     }
     expect(sweep.body).toContain("declutter_order_items_named(r.order_id)");
     expect(sweep.body).toContain("declutter_pair_items_named(r.buyer_id, r.seller_id)");
-    expect(sweep.body).toContain("'. Open the chat to answer.'");
+    expect(sweep.body).toContain("'. Reply when you get a chance.'");
     expect(sweep.body).not.toContain("Next: open the message and reply.");
     expect(hand.body).toContain("declutter_pair_items_named(v_talk.buyer_id, v_talk.seller_id)");
     expect(order.body).toContain("declutter_order_items_named(o.id)");
     // The person is hidden across a block or ban and without a name.
-    const who = blankSqlComments(readFileSync(dir + sweep.f, "utf8"));
+    const who = blankSqlComments(readFileSync(dir + hand.f, "utf8"));
     expect(who).toContain("NOT public.declutter_names_hidden(p_sender, p_recipient)");
     expect(who).toContain("'The ' || CASE WHEN p_side = 'seller' THEN 'seller' ELSE 'buyer' END");
   });
@@ -154,11 +156,12 @@ describe("Q4-99 DEC-467 / DEC-473: Declutter notices in Spanish", () => {
   it("DEC-469 the delivery chat alert opens the buyer's and the seller's order, not the bare tab", () => {
     const dir = "supabase/migrations/";
     const f = readdirSync(dir).filter((x) => x.endsWith(".sql") && readFileSync(dir + x, "utf8").includes("FUNCTION public.helpr_task_send_message(")).sort().pop()!;
-    expect(f).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
+    // FTUD-150 (20261212015807) restated it to add &delivery_talk=<task> after the order.
+    expect(f).toBe("20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql");
     const t = blankSqlComments(readFileSync(dir + f, "utf8"));
     const body = t.slice(t.lastIndexOf("CREATE OR REPLACE FUNCTION public.helpr_task_send_message("));
-    expect(body).toContain("'/declutter?tab=buying' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text ELSE '' END");
-    expect(body).toContain("'/declutter?tab=selling' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text ELSE '' END");
+    expect(body).toContain("'/declutter?tab=buying' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text || ");
+    expect(body).toContain("'/declutter?tab=selling' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text || ");
     expect(body).toContain("WHEN v_to = t.customer_id THEN");
   });
 });

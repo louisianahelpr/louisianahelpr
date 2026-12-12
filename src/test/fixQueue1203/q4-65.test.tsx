@@ -5,7 +5,7 @@
  * @mutate src/components/declutter/myItemsQuery.ts | new Set(["reserved", "sold", "completed"]) | new Set(["sold", "completed"])
  * @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]) | new Set(["withdrawn", "sold_elsewhere"])
  * @mutate src/components/declutter/DeclutterTakenDown.tsx | : item.status === "removed" ? t("dsl.hist.removed") | : false ? t("dsl.hist.removed")
- * @mutate src/components/declutter/DeclutterHomeView.tsx |  destructive={asking?.status === "draft"} |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |  destructive={asking?.status === "draft"} |
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <span className="block text-ds-13 text-muted-foreground">{t("lp.m.takeDownBody")}</span> |
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |      SET price_cents = greatest(price_cents, p_price_cents), |      SET
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     OR EXISTS (SELECT 1 FROM public.declutter_item_price_drops d WHERE d.item_id = p_item_id) |
@@ -50,7 +50,7 @@ describe("Q4-65 Selling tab and seller tools", () => {
       expect(isListingsRow({ status: s })).toBe(false);
     }
     render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><TakenDownSection items={[item("r1", "removed"), item("r2", "rejected"), item("w1", "withdrawn")]} /></MemoryRouter></QueryClientProvider>);
-    expect(screen.getByText("Taken down after a report. Open it to see why.")).toBeTruthy();
+    expect(screen.getByText("Taken down by Louisiana Helpr. Open it to see why.")).toBeTruthy();
     expect(screen.getByText("Not approved. Open it to see why.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Lamp r1" }).getAttribute("href")).toBe("/declutter/item/r1");
     expect(screen.getByRole("link", { name: "Lamp r2" }).getAttribute("href")).toBe("/declutter/item/r2");
@@ -63,9 +63,9 @@ describe("Q4-65 Selling tab and seller tools", () => {
 
   it("DEC-358 FTU-1187: Manage says Take down, not Delete, for what is a take-down kept in history", () => {
     expect(enListingParts["lp.m.delete"]).toBe("Take down");
-    expect(enListingParts["lp.m.takeDownBody"]).toBe("Off Declutter now. It stays in your Selling history.");
+    expect(enListingParts["lp.m.takeDownBody"]).toBe("Photos deleted, can't be undone. Pausing keeps everything."); // FTUD-122
     expect(enListingParts["lp.m.tDelete"]).toBe("Take this listing down?");
-    expect(enListingParts["lp.m.tDeleted"]).toBe("Taken down. {title} is under History in Selling if you want it back.");
+    expect(enListingParts["lp.m.tDeleted"]).toBe("Taken down. {title} is under History in Selling. To sell it again, you'll add new photos."); // FTUD-122
     // FTU-0854 (this packet, later): a price listed too low is raised in place, so lp.m.pRaise no longer sends the
     // seller to take it down; the loop below still holds it to no "Delete".
     for (const k of ["lp.m.delete", "lp.m.tDelete", "lp.m.tDeleted", "lp.m.deleting", "lp.m.pRaise"] as const) {
@@ -80,7 +80,7 @@ describe("Q4-65 Selling tab and seller tools", () => {
     expect(enDeclutter["decl.sl.draftWords"]).toBe("Its photos and details are deleted for good. This can't be undone.");
     expect(enDeclutter["decl.sl.draftWords"]).not.toMatch(/history/i);
     expect(esDeclutter["decl.sl.draftWords"]).not.toMatch(/historial/i);
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/testId="declutter-take-down" destructive=\{asking\?\.status === "draft"\}/);
+    expect([src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/testId="declutter-take-down" destructive=\{asking\?\.status === "draft"\}/);
   });
 
   it("FTU-1190: the lowest price note and Answer offers for me say lower offers get countered at it", () => {

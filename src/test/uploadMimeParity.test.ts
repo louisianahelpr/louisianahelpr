@@ -139,7 +139,7 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   // ListForSellerPanelOpen (the Helpr lists for a seller) uses DeclutterSellPhotos's picker since Q4-57 (DEC-548).
   // Sell a bunch (owner 2026-10-29): the photos go up as listing photos through addPhotoSteadily (src/lib/declutter/bunch.ts listBunch).
   "src/components/declutter/DeclutterBunchPhotos.tsx": { bucket: "job-photos" },
-  "src/components/declutter/DeclutterBunchView.tsx": { bucket: "job-photos" },
+  "src/components/declutter/DeclutterBunchPhotosStep.tsx": { bucket: "job-photos" }, // the bunch picker moved out of DeclutterBunchView (12-12)
   "src/components/declutter/DeclutterHandoverViews.tsx": { bucket: "declutter-handover" },
   // FTU-1146 (fix queue 12-03 Q3-18): the porch buyer's pickup photo in the "I got it" sheet goes up through uploadHandoverPhoto.
   "src/components/declutter/GotItPickupPhoto.tsx": { bucket: "declutter-handover" },

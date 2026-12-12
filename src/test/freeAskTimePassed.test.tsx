@@ -4,14 +4,15 @@
  * ask with a notice to the asker and the giver, reminds the giver ~2 h before the earliest asked time, and the pick
  * refuses a passed ask (request_time_passed). Behaviour is proved in
  * src/test/pglite/freeAskClosesWhenItsTimePasses.pglite.mjs (27 PASS 3x; 13 FAIL with NEW_MIGRATION=skip; 12 mutants
- * red). Here: the giver's list marks a passed time and offers no Pick, the refusal has words, and the source anchors.
+ * red). Here: the giver's list hides a passed ask (FTUD-308, was a grey row with no button), the refusal has words,
+ * and the source anchors.
  *
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const passed = !!r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now(); | const passed = false;
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {passed ? t("free.timePassed") : ""} |
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx |               {passed ? null : ( |               {false ? null : (
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const rows = (asks.data ?? []).filter((r) => !(r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now())); | const rows = asks.data ?? [];
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {tooSoon ? t("free.timeTooSoon") : ""} | {""}
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx |               {tooSoon ? null : ( |               {false ? null : (
  * @mutate src/lib/lifecycleErrorCopy.ts |     request_time_passed: DC.request_time_passed,\n |
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |     v_free_asks := public.sweep_declutter_free_asks(p_now); |     v_free_asks := 0;
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_req.pickup_at IS NOT NULL AND v_req.pickup_at <= now() THEN | IF false THEN
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql |   IF v_req.pickup_at IS NOT NULL AND v_req.pickup_at <= now() THEN | IF false THEN
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -48,18 +49,17 @@ function newestFunctionBody(fn: string): string {
 }
 
 describe("A3-57: the giver's Requests list", () => {
-  it("marks a passed time and offers Pick only for asks still ahead", async () => {
+  it("FTUD-308: hides an ask whose time passed and offers Pick for the asks still ahead", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><FreeRequestsForGiver item={{ id: "i1" } as never} /></MemoryRouter></QueryClientProvider>);
-    const passed = await screen.findByText(/time passed/);
-    expect(passed.textContent).toMatch(/^Pickup .+ · time passed$/);
+    await screen.findByText("Bo T.");
+    expect(screen.queryByText("Ann G.")).toBeNull();
     const rows = document.querySelectorAll("[data-free-requests] li");
-    expect(rows.length).toBe(2);
-    expect(rows[0].hasAttribute("data-free-ask-passed")).toBe(true);
-    expect(rows[0].querySelector("button")).toBeNull();
-    expect(rows[1].hasAttribute("data-free-ask-passed")).toBe(false);
-    expect(rows[1].querySelector("button")?.textContent).toBe("Pick");
-    expect(rows[1].textContent).not.toMatch(/time passed/);
+    expect(rows.length).toBe(1);
+    expect(rows[0].querySelector("button")?.textContent).toBe("Pick");
+    expect(screen.getByRole("heading", { name: "Who asked (1)" })).toBeTruthy();
+    // FTUD-307: each row says when they asked.
+    expect(rows[0].querySelector("[data-free-ask-asked]")?.textContent).toMatch(/^Asked: .+/);
   });
 });
 
@@ -82,7 +82,9 @@ describe("A3-57: the refusal and the server anchors", () => {
     const sweep = newestFunctionBody("sweep_declutter_free_asks");
     // M3 (Declutter buy audit 11-08, 20261108202546): an ask with no time also ends, 48 hours after it was made.
     expect(sweep).toContain("SET status = 'expired', closed_at = p_now WHERE q.status = 'open' AND ((q.pickup_at IS NOT NULL AND q.pickup_at <= p_now) OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours'))");
-    expect(sweep).toContain("'Your pickup time passed'");
+    // FTUD-180 (20261212100000): the giver simply didn't pick anyone, so it says so, and no strike.
+    expect(sweep).toContain("'Nobody was picked in time'");
+    expect(sweep).toContain("before your pickup time. No strike.");
     expect(sweep).toContain("q.pickup_at <= p_now + interval '2 hours'");
     expect(sweep).toContain("IF public.needs_you_reminder_quiet(p_now) THEN");
   });

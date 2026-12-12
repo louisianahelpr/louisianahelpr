@@ -2,7 +2,7 @@
  * F260q (owner 11-11 "Spanish EVERYTHING now"): Sell a bunch's "Your saved drafts" card (the count line, the tick
  * reminder, the list button, what was listed) in the member's language. Words in enListingParts (lp.dr.*).
  *
- * @mutate src/components/declutter/BunchDraftsSection.tsx | className="text-base font-semibold">{t("lp.dr.head")}</h2> | className="text-base font-semibold">Your saved drafts</h2>
+ * @mutate src/components/declutter/BunchDraftsSection.tsx | className="text-base font-semibold">{t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")}</h2> | className="text-base font-semibold">{listStepShown ? t("lp.dr.headAlso") : "Your saved drafts"}</h2>
  * @mutate src/components/declutter/BunchDraftsSection.tsx | {t("lp.dr.together")}{tax.askBox | List them together, or finish each one under Selling.{tax.askBox
  * @mutate src/components/declutter/BunchDraftsSection.tsx | going.length === drafts.length ? t("lp.dr.listAll") : | going.length === drafts.length ? "List all my drafts" :
  * @mutate src/components/declutter/BunchDraftsSection.tsx | setProblem(listStepShown ? t("lp.dr.tickBelow") : t("lp.dr.tick")); | setProblem(listStepShown ? t("lp.dr.tickBelow") : "Tick the box under the four statements before you list your drafts.");
@@ -67,7 +67,7 @@ describe("Sell a bunch's saved drafts card follows the member's language (F260q)
     const { container } = show();
     const button = await screen.findByRole("button", { name: "Publicar todos mis borradores" });
     expect(container.textContent).toContain("Sus borradores guardados");
-    expect(container.textContent).toContain("Tiene 2 publicaciones sin terminar. Publíquelas juntas, o termine cada una en Vendiendo.");
+    expect(container.textContent).toContain("Tiene 2 anuncios sin terminar. Publíquelos juntos, o termine cada uno en Vendiendo.");
     fireEvent.click(button);
     expect((await screen.findByRole("alert")).textContent).toBe("Marque la casilla debajo de las cuatro declaraciones antes de publicar sus borradores.");
     expect(container.textContent).not.toMatch(/saved drafts|unfinished|List them|Tick the box/);

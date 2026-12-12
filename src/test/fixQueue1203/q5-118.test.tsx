@@ -201,7 +201,7 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
     const pp = read("src/pages/u/PublicProfilePage.tsx");
     expect(pp).toContain("<Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined}");
     expect(wantedAnswerHref({ id: "p1" })).toBe("/declutter?tab=wanted&answer=p1");
-    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('useWantedAnswerLink(near, setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });');
+    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });'); // the posts read is passed only once the place is known (at)
     expect(enDeclSell["dsl.wh.answerGone"]).toBe("That post has closed, or it's too far from you to answer.");
     expect(esDeclSell["dsl.wh.answerGone"]).toBeTruthy();
   });

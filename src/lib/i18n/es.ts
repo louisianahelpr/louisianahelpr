@@ -60,6 +60,7 @@ import { esNextStep } from "./esNextStep";
 import { esJobLines } from "./esJobLines";
 import { esCardLines } from "./esCardLines";
 import { esDeclErrors } from "./esDeclErrors";
+import { esDeclTableErrors } from "./esDeclTableErrors";
 import { esSellerDeliveryErrors } from "./esSellerDeliveryErrors";
 import { esAiDraft } from "./esAiDraft";
 import { esListForSeller } from "./esListForSeller";
@@ -134,6 +135,7 @@ export const es: Record<MsgKey, string> = {
   ...esJobLines,
   ...esCardLines,
   ...esDeclErrors,
+  ...esDeclTableErrors,
   ...esSellerDeliveryErrors,
   ...esAiDraft,
   ...esListForSeller,
@@ -325,7 +327,7 @@ export const es: Record<MsgKey, string> = {
   "signup.referralAsk": "¿Tiene un código de referido?",
   "signup.referral": "Código de referido",
   "signup.referralExample": "p. ej. FUHNW3",
-  "signup.referralHelp": "¿Un amigo le dio un código? Escríbalo y cada uno recibirá $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter.",
+  "signup.referralHelp": "¿Un amigo le dio un código? Escríbalo y cada uno recibirá $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter. Los $5 van a su banco cuando haya vendido algo o lo hayan contratado.",
 
   // Sign up (the page: step titles, checks, messages)
   "signup.firstNameToast": "Escriba su nombre.",
@@ -427,23 +429,33 @@ export const es: Record<MsgKey, string> = {
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Primero se termina el trabajo pendiente. No puede borrar su cuenta mientras un trabajo esté reservado, en curso o en disputa, una venta o un pedido esté en marcha, el pago de un trabajo esté retenido o esperando a pagarse, o todavía le llegue dinero.",
+  "deleteAccount.nothingOpen": "No tiene nada abierto, así que puede borrarla ahora.",
   "deleteAccount.whatMembership": "Si tiene una membresía, se deja de cobrar.",
+  "dataExport.about": "Este archivo es una copia de lo que guarda su cuenta de Louisiana Helpr. Cada sección debajo de este resumen es un tipo de registro, completo. Los enlaces a sus fotos y archivos están en storage_objects y dejan de funcionar después de un tiempo.",
+  "dataExport.none": "ninguno",
+  "dataExport.oneRecord": "1 registro",
+  "dataExport.records": "{n} registros",
+  "dataExport.included": "incluido",
   "deleteAccount.downloadFirst": "¿Quiere una copia de sus datos antes?",
   "deleteAccount.downloadNow": "Descargar mis datos",
   "deleteAccount.downloading": "Preparando su archivo…",
   "deleteAccount.breakLead": "¿Solo necesita un descanso?",
   "deleteAccount.breakLink": "Mejor apague las notificaciones",
+  "deleteAccount.awayLead": "¿Vende en Declutter? Sus anuncios siguen publicados hasta que elimine la cuenta.",
+  "deleteAccount.awayLink": "Active el modo ausente para pausarlos",
   "deleteAccount.erasedHeading": "Borrado para siempre",
   "deleteAccount.erasedContact": "Su nombre, foto, teléfono, correo electrónico y dirección",
   "deleteAccount.erasedId": "Su documento de identidad y los archivos de verificación",
   "deleteAccount.erasedMessages": "Los mensajes que envió, sus notificaciones, trabajos guardados y dispositivos",
   "deleteAccount.erasedReviewsAbout": "Las reseñas que otras personas dejaron sobre usted",
   "deleteAccount.erasedUnusedJobs": "Los trabajos que publicó a los que nadie se postuló y que no tuvieron pago",
-  "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
+  "deleteAccount.erasedCredit": "Cualquier bono de referido que no haya cobrado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
   "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de la otra persona)",
   "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
+  "deleteAccount.keptStrikes": "Las faltas activas de Declutter, guardadas solo con una huella de su identificación hasta que se borren. Vuelven a contar si se registra otra vez",
+  "deleteAccount.keptSales": "Sus ventas terminadas en Declutter, que muestran Former member en lugar de su nombre",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
   "deleteAccount.signedOut": "Estamos cerrando su sesión en este dispositivo. No tiene que hacer nada más.",
@@ -508,6 +520,11 @@ export const es: Record<MsgKey, string> = {
   "core.reloadPage": "Volver a cargar la página",
   "core.stillStuck": "¿Sigue sin funcionar? Cuéntenos qué pasó",
   "core.errStateBody": "Intente de nuevo. Si sigue pasando, el problema es nuestro.",
+  "core.errStateTitle": "No pudimos cargar esto.",
+  "core.errStateOffline": "Está sin conexión. Esto se vuelve a cargar en cuanto se conecte.",
+  "core.errStateOfflineNoRetry": "Está sin conexión. Conéctese para cargar esto.",
+  "core.photoTake": "Tomar una foto",
+  "core.photoTakeAnother": "Tomar otra",
 
   // Post a job (A3-3 part 2, 11-01). Money wording stays English (enPostJob.ts).
   "postJob.progress": "Progreso de publicar un trabajo",
@@ -573,6 +590,16 @@ export const es: Record<MsgKey, string> = {
   "postJob.kindQ.pets": "¿Qué tipo de trabajo con mascotas?",
   "postJob.kindQ.other": "¿Qué tipo de trabajo?",
   "postJob.detailsQ": "Cuéntenos del trabajo",
+  "postJob.haul.lineOne": "Llevar 1 cosa de sus anuncios de Declutter. Revise los detalles y luego ponga el pago.",
+  "postJob.haul.lineMany": "Llevar {n} cosas de sus anuncios de Declutter. Revise los detalles y luego ponga el pago.",
+  "postJob.haul.badLink": "Ese enlace para llevárselo no nombró sus cosas. Abra Que se lo lleven desde su anuncio otra vez.",
+  "postJob.haul.loadFailed": "No pudimos cargar sus cosas: {why}",
+  "postJob.haul.noCharity": "No encontramos la caridad que eligió, así que esto es para llevárselo sin más. Elíjala otra vez en Que se lo lleven para donarlo.",
+  "postJob.haul.alreadyBooked": "Ya hay un Helpr reservado, o un pago abierto, para llevarse esto.",
+  "postJob.haul.cantNow": "No se pueden llevar estas cosas ahora mismo.",
+  "postJob.haul.leftOne": "1 cosa no se pudo incluir (vendida, reservada o todavía no lista).",
+  "postJob.haul.leftMany": "{n} cosas no se pudieron incluir (vendidas, reservadas o todavía no listas).",
+  "postJob.haul.noAddress": "No pudimos cargar la dirección para recoger. Escríbala abajo.",
   "postJob.detailsH": "Unas palabras y una foto ayudan a que los Helprs digan que sí.",
   "postJob.priceQ": "¿Cuánto va a pagar?",
   "postJob.whereQ": "¿Cuándo y dónde?",
@@ -825,7 +852,7 @@ export const es: Record<MsgKey, string> = {
   "settings.deleteSub": "Permanente",
   "settings.membership": "Membresía",
   "settings.referrals": "Invitaciones",
-  "settings.referralsSub": "Invite a sus amigos y gane créditos",
+  "settings.referralsSub": "Invite a sus amigos y gane $5 en efectivo",
   "settings.giftCard": "Tarjetas de regalo",
   "settings.giftCardSub": "Envíe una, o use una que le dieron",
   "settings.reportBug": "Reportar un error",
@@ -890,6 +917,9 @@ export const es: Record<MsgKey, string> = {
   "chat.postJob": "Publicar un trabajo",
   "nav.toDo": "por hacer",
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
+  // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
+  "postJob.haulDonate": "Se dona a {name}, {address}. Recibirá un recibo cuando el Helpr lo marque como hecho. Esta línea se queda arriba en el trabajo para que el Helpr sepa adónde ir.",
+  "postJob.haulNotNow": "Todavía no se pueden llevar estos artículos. Un anuncio tiene que estar 14 días primero, y las pausadas tienen que volver a la venta.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
   "postJob.photos.reorderHint": "Arrastre para cambiar el orden. La primera foto es la portada.",
@@ -959,6 +989,22 @@ export const es: Record<MsgKey, string> = {
   // Q2-04 review.
   "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
   "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
+  // DEC-508.
+  "deleteRefusal.declutterCartBuyer": "Tiene un artículo de Declutter esperando el pago. Pague o sáquelo de su carrito en Declutter > Compras, y vuelva a intentar.",
+  "deleteRefusal.declutterCartSeller": "Alguien tiene su artículo de Declutter en su carrito. Cuando pague o el artículo vuelva a estar disponible (en un máximo de 24 horas), podrá eliminar su cuenta.",
+  "deleteRefusal.declutterPayout": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague (configure los pagos en Ajustes si no lo ha hecho), podrá eliminar su cuenta.",
+  "deleteRefusal.declutterPayoutPaused": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague, podrá eliminar su cuenta.",
+  "deleteRefusal.declutterProblem": "Un problema en una de sus ventas de Declutter todavía se está decidiendo. Podrá eliminar su cuenta cuando Louisiana Helpr decida.",
+  "deleteRefusal.declutterRefund": "Una solicitud de reembolso en una de sus ventas de Declutter sigue abierta. Podrá eliminar su cuenta cuando se resuelva.",
+  "deleteRefusal.declutterPayoutFailed": "Su pago por una venta en Declutter no se pudo enviar. Corrija los datos de su banco en Ganancias para que podamos enviarlo. Después puede eliminar su cuenta.",
+  "deleteRefusal.declutterDelivery": "Tiene una entrega de Declutter que aceptó y no ha terminado, o su pago por una todavía está en camino. Termine la entrega y espere el pago. Después puede eliminar su cuenta.",
+  "deleteRefusal.declutterRaise": "Un aumento de pago de entrega en uno de sus pedidos de Declutter todavía no se ha resuelto. Se le paga al Helpr o se reembolsa cuando termina la entrega. Después puede eliminar su cuenta.",
+  "deleteRefusal.fixBank": "Corregir mis datos de banco",
+  "deleteRefusal.openDeliveries": "Abrir mis entregas",
+  "deleteRefusal.openCart": "Abrir mi carrito",
+  "deleteRefusal.openSelling": "Abrir Vendiendo",
+  "deleteRefusal.openOrder": "Abrir el pedido",
+  "deleteRefusal.declutterRefundDeclined": "Una solicitud de reembolso en una de sus ventas de Declutter se rechazó hace menos de 24 horas. Podrá eliminar su cuenta cuando pasen 24 horas.",
   // FTU-0019.
   "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y elija Abrir en el navegador.",
   "auth.inAppCopy": "Copiar enlace",

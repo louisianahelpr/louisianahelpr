@@ -33,6 +33,7 @@ export const enSearch = {
   "srch.and": "and",
   "srch.everySection": "Find jobs and items for sale across Louisiana.",
   "srch.recent": "Recent searches",
+  "srch.recentClear": "Clear",
   "srch.saved": "Your saved searches",
   "srch.byCategory": "Browse by category",
   "srch.save": "Save this search",
@@ -61,8 +62,27 @@ export const enSearch = {
   "srch.ss.paused": "Paused",
   "srch.ss.pausedLine": "Turn alerts back on in Saved searches.",
   // Fix queue 1203 Q4-93 (DEC-018): the compact Save on a phone search's head row.
-  "srch.saveShort": "Save",
-  "srch.savedShort": "Saved",
+  // FTUD-244: "Save" by a search read like saving an item; it sets an alert.
+  "srch.saveShort": "Alert me",
+  "srch.savedShort": "Alert on",
+  "srch.guestAlert": "Get an alert when one is listed",
+  // Fix queue 1203 Q5-01 (FTU-0230, DEC-030, DEC-021): the save-search sheet's own words.
+  "srch.ss.title": "Save this search",
+  "srch.ss.tellMe": "Tell me about new matches by",
+  "srch.ss.inApp": "In the app",
+  "srch.ss.on": "On",
+  "srch.ss.off": "Off",
+  "srch.ss.wantedOffLine": "Off. Wanted and saved searches is turned off in your notification settings.",
+  "srch.ss.wantedOffGo": "Open notification settings",
+  "srch.ss.email": "Email",
+  "srch.ss.emailBody": "At most one a day, when something new matches",
+  "srch.ss.save": "Save search",
+  "srch.ss.whichSection": "Which section",
+  "srch.ss.already": "You already saved this search",
+  "srch.ss.findIt": "Find it in You › Settings › Saved searches.",
+  "srch.ss.view": "View",
+  "srch.ss.saveFailed": "We couldn't save your search. Please try again.",
+  "srch.ss.saved": "Search saved",
 } as const;
 
 addEnglish(enSearch);

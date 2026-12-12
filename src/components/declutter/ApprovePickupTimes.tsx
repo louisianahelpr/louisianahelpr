@@ -13,7 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { saveSellerSetup } from "@/lib/declutter/sellerSetupSave";
-import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, PickupTimesQuickChoice, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import "@/lib/i18n/enSellForm";
 import "@/lib/i18n/enListForSeller";
 import { t } from "@/lib/i18n/language";
@@ -61,10 +61,13 @@ export function useApprovePickupTimes(userId: string | undefined): ApprovePickup
 /** The "Buyers can come: every day 5-8 PM · Change" row. Nothing when times are already saved. */
 export function ApprovePickupTimesRow({ p, id }: { p: ApprovePickupTimes; id: string }) {
   const [changing, setChanging] = useState(false);
+  const [picked, setPicked] = useState(false);
   if (!p.needed) return null;
   return (
     <div className="mt-3 space-y-2 rounded-2xl bg-muted/50 p-3" data-approve-pickup-times={id}>
       <p className="text-ds-13 text-muted-foreground">{t("lfs.ap.timesWhy")}</p>
+      {/* FTUD-86: asked as a choice, the same three as the Sell screen. */}
+      <PickupTimesQuickChoice windows={p.windows} picked={picked} onPick={(ws) => { setPicked(true); p.setWindows(() => ws); }} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="min-w-0 flex-1 text-ds-14 text-foreground">
           <span className="font-semibold">{t("sf.fs.times")}</span> <span data-approve-times-line="">{daysAndHours(p.windows)}</span>

@@ -37,7 +37,7 @@ import {
   type DeclutterPreviewSample, type DeclutterPreviewSide, type DeclutterPreviewStage,
 } from "./declutterPreviewSamples";
 import { declutterPreviewChecks, installDeclutterPreviewFetch } from "./declutterPreviewBackend";
-import { previewBlockedWords } from "./declutterPreviewReads";
+import { previewNote } from "./declutterPreviewReads";
 // Audit 1102c P2: a crash inside the views stays INSIDE the backend and the inert navigation (the shared preview boundary).
 import { PreviewErrorBoundary } from "./previewParts";
 
@@ -47,12 +47,6 @@ function sayWouldHave(what: string) {
   toast(`Preview: this would ${what}.`, { id: `preview-${what}` });
 }
 
-
-function toText(to: To | number): string {
-  if (typeof to === "number") return to < 0 ? "the previous screen" : "the next screen";
-  if (typeof to === "string") return to;
-  return `${to.pathname ?? ""}${to.search ?? ""}` || "another screen";
-}
 
 /**
  * Audit 1102c P4 (Q2622): true only for a move that stays on this page (a search-param change, such as the Buying and
@@ -75,9 +69,9 @@ function InertNavigation({ children }: { children: ReactNode }) {
       ...outer,
       navigator: {
         ...outer.navigator,
-        push: (...a: Opts) => (samePage(a[0]) ? outer.navigator.push(...a) : sayWouldHave(`open ${toText(a[0])}`)),
-        replace: (...a: Opts) => (samePage(a[0]) ? outer.navigator.replace(...a) : sayWouldHave(`open ${toText(a[0])}`)),
-        go: (n: number) => sayWouldHave(`go to ${toText(n)}`),
+        push: (...a: Opts) => (samePage(a[0]) ? outer.navigator.push(...a) : sayWouldHave("open another page")),
+        replace: (...a: Opts) => (samePage(a[0]) ? outer.navigator.replace(...a) : sayWouldHave("open another page")),
+        go: () => sayWouldHave("go to another page"),
       },
     };
   }, [outer, here]);
@@ -86,7 +80,7 @@ function InertNavigation({ children }: { children: ReactNode }) {
       const a = (e.target as Element | null)?.closest?.("a[href]");
       if (!a || a.closest("[data-preview-controls]")) return;
       e.preventDefault();
-      sayWouldHave(`open ${a.getAttribute("href")}`);
+      sayWouldHave("open another page");
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -113,7 +107,7 @@ function PreviewBackend({ sample, children }: { sample: DeclutterPreviewSample; 
       sample: () => sampleRef.current,
       ownUserId: () => ownRef.current,
       onBlocked: (what, kind) => {
-        if (Date.now() - lastGesture < 2000) toast(previewBlockedWords(what, kind), { id: `preview-${kind}-${what}` });
+        if (Date.now() - lastGesture < 2000) toast(previewNote(what, kind), { id: `preview-${kind}-${what}` });
       },
       onUnlisted: (what) => declutterPreviewChecks.onUnlisted?.(what),
     });
@@ -217,7 +211,7 @@ export default function DeclutterPreviewPage() {
   if (!sample) return null;
   const label = DECLUTTER_PREVIEW_STAGES.find((s) => s.key === stage)?.label ?? stage;
   return (
-    <AppPage title={`Declutter preview: ${label}, ${side === "buyer" ? "buyer" : "seller"}`} backTo="/admin?tab=settings">
+    <AppPage title={`Declutter preview: ${label}, ${side === "buyer" ? "buyer" : "seller"}`} backTo="/admin?view=declutter">
       {/* The backend wraps everything the page draws, the controls too, and stays in place until the route unmounts. */}
       <PreviewBackend sample={sample}>
         <InertNavigation>

@@ -12,9 +12,9 @@
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken; |   const feeLine = false;
  * @mutate src/components/declutter/deliveryEndLine.ts |     if (t.payout_status === "failed") return tl("ddv.q118.endReturnedFailed"); |     if (t.payout_status === "failed") return confirmedPayLine(t.payout_status);
  * @mutate src/components/declutter/deliveryEndLine.ts |     case "buyer_collected":\n      return tl("ddv.q118.endBuyerCollected"); |     case "buyer_collected":\n      return tl("ddv.q118.endDamaged");
- * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |   IF t.handed_over_to IS NOT DISTINCT FROM v_uid THEN\n    IF p_lat | IF false THEN\n    IF p_lat
- * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |         PERFORM public.declutter_notify_strict(t.helpr_id, 'declutter_pickups', 'Pickup coming up', |         PERFORM public.declutter_notify(t.helpr_id, 'declutter_pickups', 'Pickup coming up',
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         PERFORM public.declutter_notify_strict(t.helpr_id, 'declutter_pickups', 'Pickup coming up', |         PERFORM public.declutter_notify(t.helpr_id, 'declutter_pickups', 'Pickup coming up',
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |               WHEN t.status = 'failed' AND t.close_note = 'The buyer collected it from the Helpr' THEN 'buyer_collected' |               WHEN t.status = 'failed' AND t.close_note = 'The buyer collected it from the Helpr' THEN 'damaged'
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -109,14 +109,14 @@ describe("DEC-198: 3 Declutter strikes never hide the deliveries a Helpr already
     const near = screen.getByRole("region", { name: enDeclSell["ddv.nearAria"] });
     await waitFor(() => expect(near.textContent).toContain(enDeclSell["ddv.ny.closed"]));
     // No "go online" to be offered deliveries they can't take, and no sorting button.
-    expect(screen.queryByRole("region", { name: "Go online for deliveries" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Get new deliveries as they come in" })).toBeNull();
     expect(screen.queryByRole("button", { name: enDeclSell["ddv.nearest"] })).toBeNull();
   });
 
   it("DEC-198: (control) without a refusal, Go online and the open list show", async () => {
     state.mine = [{ ...MINE, status: "picked_up", payout_status: null }];
     show(<DeliverView />);
-    expect(await screen.findByRole("region", { name: "Go online for deliveries" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Get new deliveries as they come in" })).toBeInTheDocument();
     expect(screen.queryByText(enDeclSell["ddv.ny.closed"])).toBeNull();
   });
 
@@ -203,7 +203,9 @@ describe("DEC-201: a finished delivery says how it really ended", () => {
     expect(line({ end_reason: null })).toBe("Closed. Not paid.");
     expect(line({ status: "confirmed", end_reason: "returned_paid", payout_status: "pending" })).toBe("Taken back to the seller. You're paid for the trip.");
     expect(line({ status: "confirmed", end_reason: null, payout_status: "succeeded" })).toBe(confirmedPayLine("succeeded"));
-    expect(line({ status: "cancelled" })).toBe("Closed.");
+    // FTU-1285 (Q5-18): a cancelled delivery says so; any other end says no pay.
+    expect(line({ status: "cancelled" })).toBe("Cancelled. The sale was cancelled, so you don't need to go, and there's no pay.");
+    expect(line({ status: "unfilled" })).toBe("Closed. No pay.");
     for (const k of ["endDamaged", "endHelprFault", "endBuyerCollected", "endBackWithSeller", "endReturnedPaid", "endClosedUnpaid"] as const) {
       expect(esDeclSell[`ddv.q118.${k}`]).toBeTruthy();
     }

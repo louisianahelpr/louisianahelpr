@@ -10,6 +10,10 @@
  *     each call site to read its copy through this file's `rpcErrorMessage("<rpc>", e)`.
  */
 import { DECLUTTER_ERROR_COPY as DC, declutterErrorMessage } from "./errors";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** FTUD-152: a meetup refusal in the reader's language (esDeclTableErrors.ts dmt.<code>). */
+const say = (code: string, english: string) => wordInLang(`dmt.${code}`, wordInLang(`de.${code}`, english));
 
 /** Server codes only the meetup RPCs raise. */
 export const MEETUP_ERROR_COPY: Record<string, string> = {
@@ -86,7 +90,7 @@ export function rpcErrorMessage(rpc: MeetupRpc, error: unknown): string | null {
   if (!raw) return null;
   const table: Record<string, string> = MEETUP_RPC_ERROR_COPY[rpc];
   for (const code of Object.keys(table).sort((a, b) => b.length - a.length)) {
-    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
+    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return say(code, table[code]);
   }
   return null;
 }
@@ -96,6 +100,6 @@ export function meetupErrorMessage(err: unknown): string {
   const e = err as { message?: unknown; userMessage?: unknown } | null;
   if (typeof e?.userMessage === "string" && e.userMessage) return e.userMessage;
   const message = typeof e?.message === "string" ? e.message.trim() : "";
-  if (message && Object.prototype.hasOwnProperty.call(MEETUP_ERROR_COPY, message)) return MEETUP_ERROR_COPY[message];
+  if (message && Object.prototype.hasOwnProperty.call(MEETUP_ERROR_COPY, message)) return say(message, MEETUP_ERROR_COPY[message]);
   return declutterErrorMessage(err);
 }

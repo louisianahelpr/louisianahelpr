@@ -88,7 +88,7 @@ describe("VD-4: a suggested box from the photo draft", () => {
     expect(shipGuessFor("i9")).toBe("medium_box");
     expect(shipGuessFor(PENDING_GUESS)).toBeNull();
     wrap(<ul><ShipItRow itemId="i9" small category="kitchen" rowClassName="row" /></ul>);
-    const box = await screen.findByRole("radio", { name: "Medium box, up to 3 lb" });
+    const box = await screen.findByRole("radio", { name: "Medium box, 12 × 9 × 6 in, up to 3 lb" });
     expect(box.getAttribute("aria-checked")).toBe("true");
     expect(screen.getByText("Our guess from the photos. Tap another box to change it.")).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe("VD-6 and VD-9: after posting a listing that waits on a check", () => {
     await ensureLangLoaded();
     try {
       const { t } = await import("@/lib/i18n/language");
-      expect(t("decl.lwn.checks")).toBe("Hacemos una revisión automática rápida. La mayoría de las publicaciones salen enseguida.");
+      expect(t("decl.lwn.checks")).toBe("Hacemos una revisión automática rápida. La mayoría de los anuncios salen enseguida.");
       expect(t("decl.lwn.another")).toBe("Publicar otro artículo");
     } finally {
       __resetLangForTests();

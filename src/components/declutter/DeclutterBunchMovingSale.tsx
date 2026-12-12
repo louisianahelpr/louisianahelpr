@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
+import { haulAwayPostJobPath, movingSaleHaulPlan } from "@/lib/declutter/haulAwayLink";
 import { movingDayPostJobPath } from "@/lib/declutter/movingDayJob";
 import { fetchMyMoveItems, fetchMyMoveOutDate, formatMoveDate, moveDateProblem, setMoveOutDate } from "@/lib/declutter/moves";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
@@ -34,6 +34,7 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
   const [note, setNote] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const [askEnd, setAskEnd] = useState(false);
+  const [naming, setNaming] = useState(false);
 
   // A seller with a sale adds to it, on its date.
   const prefilled = useRef(false);
@@ -66,13 +67,15 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-move" data-bunch-move="">
       <h2 id="bunch-move" className="text-base font-semibold">{t("lp.mv.head")}</h2>
       <div className="min-w-0">
-        <label className="block text-sm font-medium" htmlFor="bunch-move-date">{t("lp.mv.date")} <span className="font-normal text-muted-foreground">{t("lp.mv.optional")}</span></label>
+        {/* FTUD-91: the date is the one required question on the moving sale page (no "(optional)", no "No date" warning). */}
+        <label className="block text-ds-13 font-medium" htmlFor="bunch-move-date">{t("lp.mv.date")}</label>
         <DatePickerField id="bunch-move-date" value={date} min={today} onChange={setDate} placeholder={t("lp.mv.pick")} />
       </div>
-      <p className="text-xs text-muted-foreground">{t("lp.mv.how")}</p>
-      {/* DEC-327: on the moving sale, a blank date is said plainly: these won't be a sale. */}
-      {!date && <p className="text-sm font-semibold text-foreground" data-bunch-move-no-date="">{t("lp.mv.noDate")}</p>}
-      {problem && <p className="text-xs text-destructive-ink" role="status" data-bunch-move-problem="">{problem}</p>}
+      {/* FTUD-91: one line for what the date does, instead of "ends" here and "nothing is taken down" there. */}
+      {date && !moveDateProblem(date, today) && (
+        <p className="text-ds-11 text-muted-foreground" data-bunch-move-after="">{t("lp.mv.after", { date: formatMoveDate(date, getLang() === "es") })}</p>
+      )}
+      {problem && <p className="text-ds-11 text-destructive-ink" role="status" data-bunch-move-problem="">{problem}</p>}
       {current && date && date !== current && !problem && (
         <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={changing} onClick={() => void change(date)}>
           {changing ? t("lp.mv.changing") : t("lp.mv.change", { date: formatMoveDate(date, getLang() === "es") })}
@@ -80,17 +83,22 @@ export function BunchMovingSale({ userId, date, setDate, today, first }: {
       )}
       {current && <MovingSaleDetails userId={userId} moveOutOn={current} today={today} />}
       {/* DEC-327: no sale yet, so the name can be set now; it is saved right after the first List. */}
-      {!current && myDate.isSuccess && first && (
+      {/* FTUD-91: the name and start date are folded under "Add a name (optional)". */}
+      {!current && myDate.isSuccess && first && (naming || first.name.trim() !== "" ? (
         <FirstMovingSaleDetails name={first.name} setName={first.setName} startsOn={first.startsOn} setStartsOn={first.setStartsOn}
           moveOutOn={date || null} today={today} />
-      )}
+      ) : (
+        <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-bunch-move-add-name="" onClick={() => setNaming(true)}>
+          {t("lp.mv.addName")}
+        </Button>
+      ))}
       {/* Area 06b L9: hiring help and hauling away moved below the photo step (BunchMovingDayHelp); End the sale stays. */}
       {current && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={changing} onClick={() => setAskEnd(true)}>{t("lp.mv.end")}</Button>
         </div>
       )}
-      {note && <p className="text-sm text-foreground" role="status" data-bunch-move-note="">{note}</p>}
+      {note && <p className="text-ds-13 text-foreground" role="status" data-bunch-move-note="">{note}</p>}
       <ConfirmSheet open={askEnd} title={t("lp.mv.endQ")} confirmLabel={t("lp.mv.end")} pending={changing}
         onConfirm={() => { setAskEnd(false); void change(null); }} onClose={() => setAskEnd(false)} testId="move-end-sale">
         {t("lp.mv.endBody")}
@@ -111,11 +119,13 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
   const myDate = useQuery({ queryKey: ["declutter", "my-move-date", userId], queryFn: fetchMyMoveOutDate });
   const items = useQuery({ queryKey: ["declutter", "move-items", userId], queryFn: () => fetchMyMoveItems(userId) });
   const current = myDate.data ?? null;
-  // D4-6: the listed, unsold sale items "Haul away what's left" pre-fills (Post a job keeps the ones a haul-away takes).
-  const haulIds = useMemo(() => (items.data ?? []).filter((i) => i.status === "live" || i.status === "paused").map((i) => i.id), [items.data]);
+  // D4-6 / FTUD-20 / FTUD-21: the unsold sale items "Haul away what's left" pre-fills, by the server's rule (14 days on
+  // sale, or off sale; paused ones refused), at most one trip's 10. None ready yet: the button waits and says the day.
+  const listed = useMemo(() => (items.data ?? []).filter((i) => i.status === "live" || i.status === "paused" || i.status === "ended"), [items.data]);
+  const plan = useMemo(() => movingSaleHaulPlan(listed), [listed]);
   return (
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4" aria-label={t("lp.mv.hire")} data-bunch-moving-day="">
-      <p className="text-sm text-muted-foreground">{t("lp.mv.help")}</p>
+      <p className="text-ds-13 text-muted-foreground">{t("lp.mv.help")}</p>
       <div className="flex flex-wrap gap-2">
         {/* D4-6: both open a pre-filled job, never a blank Post a job. */}
         <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
@@ -123,12 +133,27 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
         </Button>
         {/* Audit 12-1 #202: with nothing listed there is nothing left to haul, and the button opened the same moving-day
             job as the one beside it; it shows only when it pre-fills a haul-away of the sale's items. */}
-        {haulIds.length > 0 && (
+        {plan.ids.length > 0 && (
           <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
-            <Link to={haulAwayPostJobPath(haulIds)}>{t("lp.mv.haul")}</Link>
+            <Link to={haulAwayPostJobPath(plan.ids)}>{t("lp.mv.haul")}</Link>
+          </Button>
+        )}
+        {plan.ids.length === 0 && plan.opensOn && (
+          <Button type="button" variant="outline" size="sm" className={MOVING_DAY_BUTTON} disabled data-bunch-haul-waits="">
+            {t("lp.mv.haul")}
           </Button>
         )}
       </div>
+      {plan.ids.length === 0 && plan.opensOn && (
+        <p className="text-ds-11 text-muted-foreground" data-bunch-haul-opens="">
+          {t("lp.mv.haulOpens", { date: formatMoveDate(plan.opensOn, getLang() === "es") })}
+        </p>
+      )}
+      {plan.more > 0 && (
+        <p className="text-ds-11 text-muted-foreground" data-bunch-haul-more="">
+          {t(plan.more === 1 ? "lp.mv.haulMoreOne" : "lp.mv.haulMore", { n: plan.more })}
+        </p>
+      )}
     </section>
   );
 }

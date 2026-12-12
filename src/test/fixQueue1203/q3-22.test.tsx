@@ -30,7 +30,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Job update", "Novedad del trabajo"], |
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} sent you a message about "{q}" on Louisiana Helpr. Open the conversation to read it and reply.', |   ['{name} sent you a message regarding "{q}" on Louisiana Helpr. Open the conversation to read it and reply.',
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{any}: Pickup is {win}. Put it out by then and post the porch photo.", |   ["{any}: Pickup at {win}. Put it out by then and post the porch photo.",
- * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
+ * @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -300,8 +300,9 @@ describe("Q3-22 review: the new notice words in Spanish, and their kind", () => 
 
   it("FTU-0813: 'Meeting booked' and 'Meeting time changed' are listed as pickups notices in the newest declutter_notice_type", () => {
     const { file, body } = fnBody("declutter_notice_type");
-    // Restated verbatim by 20261209120008 (FTU-1310 adds the Wanted reply's title); the meeting titles hold.
-    expect(file).toBe("20261209120008_wanted_reply_notice_says_offer.sql");
+    // Restated by 20261209120008 (FTU-1310 adds the Wanted reply's title), then by later FTUD restatements, newest
+    // 20261212065642 (two late titles listed); the meeting titles hold.
+    expect(file).toBe("20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql");
     const pickups = body.match(/WHEN p_title IN \('Pickup booked',[^)]*\) THEN 'declutter_pickups'/)?.[0] ?? "";
     expect(pickups).toContain("'Meeting booked'");
     expect(pickups).toContain("'Meeting time changed'");

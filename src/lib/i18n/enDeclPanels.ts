@@ -13,14 +13,17 @@ export const enDeclPanels = {
   "dp.minuteLeft": "1 minute left",
   "dp.minutesLeft": "{n} minutes left",
   "dp.byTime": "by {time}",
+  "dp.deadlineBy": "(by {when})",
 
   "dp.dropThisEvening": "this evening at {time}",
   "dp.dropTomorrow": "tomorrow at {time}",
   "dp.dropDay": "{day} at {time}",
-  "dp.nextDrop": "Next possible drop: {price}, {when}",
+  "dp.nextDrop": "Price may drop to {price} {when}.",
+  "dp.orOffer": "Or make an offer now",
   "dp.dropRuleMine": "Each evening it can drop {pct}%, rounded down to a whole dollar. It never goes below your lowest price, and may stop sooner.",
   "dp.dropRule": "Each evening it can drop {pct}%, rounded down to a whole dollar, until it reaches a price the seller chose.",
 
+  "dp.hintGuide": "No nearby sales to compare yet. A garage-sale rule of thumb: used things usually sell for about a quarter to a third of what they cost new.",
   "dp.hintAria": "Recent sale prices",
   "dp.hintNearYou": "Most items like this sold for {range} near you",
   "dp.hintInArea": "Most items like this sold for {range} in this area",
@@ -41,7 +44,7 @@ export const enDeclPanels = {
   "ho.words.porch": "The seller leaves it on their porch or another safe place, no need to meet. Address after you pay.",
   "ho.words.pickup_home": "Pick it up at the seller's door. Address after you pay.",
   "ho.words.seller_delivery": "The seller brings it to you at a time you pick.",
-  "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days. Best for big items.",
+  "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days.",
   "ho.words.meetup": "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.",
   "ho.words.ship": "The seller mails it to your address anywhere in the US. You pay the postage shown.",
 
@@ -99,6 +102,7 @@ export const enDeclPanels = {
   "drr.pickReason": "Pick what's wrong.",
   "drr.writeNote": "Write a few words so {who} knows what's wrong.",
   "drr.pickAnswer": "Pick your answer.",
+  "drr.offerBelow": "Offer less than {price}. To give it all back, choose Refund in full.",
   "drr.enterAmount": "Enter an amount below {price}.",
   "drr.pickWayBack": "Pick how it comes back and when.",
   "drr.writeSide": "Write your side to send it.",
@@ -114,10 +118,15 @@ export const enDeclPanels = {
   "dbuy.step.Checking it": "Checking it",
   "dp.dropRuleBuyer": "Each evening it can drop about {pct}% until it reaches a price the seller chose.",
   "pb.words.porch": "The seller leaves it on their porch or another safe place. No need to meet.",
+  // FTUD-3: shipping on the item page.
+  "pb.words.ship": "Mailed to your address. You see the postage at checkout.",
+  "pb.canShip": "Can ship",
+  "pb.shipOnly": "This seller is outside Louisiana, so it can only be shipped.",
   "pb.words.pickup_home": "You pick it up at the seller's door.",
   // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
   "pb.waysError": "We couldn't load how you can get it.",
-  "pb.deliveryPriced": "Priced by size, at any distance.",
+  "pb.deliveryPriced": "Helpr delivery: $5 to your door ($50 for large items)",
+  "pb.waysToGet": "Ways to get it",
   // V-215 (owner 2026-12-11): the delivery price list, every row a whole price.
   "dp.how": "How delivery pricing works",
   "dp.note": "You pay once per checkout, to one door, at any distance. If any item is large or extra large, the whole delivery costs the large price.",

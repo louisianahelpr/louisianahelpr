@@ -13,7 +13,7 @@
  * @mutate src/pages/admin/preview/previewParts.tsx |   forgetAllBlockReads();\n  forgetActivityCoresRead(); |   forgetAllBlockReads();
  * @mutate src/pages/admin/preview/previewParts.tsx |   forgetAllBlockReads();\n  forgetActivityCoresRead(); |   forgetActivityCoresRead();
  * @mutate src/pages/admin/preview/MessagesPreviewPage.tsx |   useLayoutEffect(() => {\n    forgetSharedReads();\n  }, [sample]); |   useLayoutEffect(() => {\n  }, [sample]);
- * @mutate src/pages/admin/preview/MessagesPreviewPage.tsx | onLeave={() => navigate("/admin?view=reports")} | onLeave={() => navigate("/admin?tab=settings")}
+ * @mutate src/pages/admin/preview/MessagesPreviewPage.tsx | onLeave={() => navigate("/admin?view=previews")} | onLeave={() => navigate("/admin?tab=settings")}
  * @mutate src/lib/userBlocks.ts | export function forgetAllBlockReads(): void {\n  blockReads.clear(); | export function forgetAllBlockReads(): void {\n  void blockReads;
  * @mutate src/lib/activityCores.ts | export function forgetActivityCoresRead(): void {\n  inFlight = null; | export function forgetActivityCoresRead(): void {\n  void inFlight;
  */
@@ -140,6 +140,6 @@ describe("the admin previews drop the app's shared reads when they open and clos
     openMessages();
     await drawn();
     fireEvent.click(screen.getByRole("button", { name: "Leave" }));
-    await waitFor(() => expect(where).toBe("/admin?view=reports"));
+    await waitFor(() => expect(where).toBe("/admin?view=previews"));
   }, 30000);
 });

@@ -185,7 +185,7 @@ describe("Q4-20: admin screens that touch Shops", () => {
     expect(screen.queryByText(/Payouts held for review/)).toBeNull();
     expect(screen.getByText("Refunds we started that Stripe hasn't finished. We try again every 10 minutes, so most clear on their own. Act only on one that keeps failing or is held for review. After 12 tries, settle it in Payout batches > Held for review.")).toBeTruthy();
     // The link's target exists: the Held for review card carries that id.
-    expect(src("src/components/admin/adminPayoutBatches/HeldForReview.tsx")).toContain("<AdminCard id={HELD_FOR_REVIEW_ID}>");
+    expect(src("src/components/admin/adminPayoutBatches/HeldForReview.tsx")).toContain("<AdminCard id={HELD_FOR_REVIEW_ID} ");
     expect(src("src/components/admin/adminPayoutBatches/heldReason.ts")).toContain('export const HELD_FOR_REVIEW_ID = "held-for-review";');
   });
 

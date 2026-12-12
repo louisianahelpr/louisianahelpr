@@ -48,9 +48,9 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
     : review > 0 ? { who: "info", text: `${t("lp.rs.beingChecked")} ${beingChecked()}` } : null;
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="bunch-done" data-bunch-results="">
-      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")}</h2>
+      <h2 id="bunch-done" ref={heading} tabIndex={-1} className="text-base font-semibold focus:outline-none">{resultsHeading(live, review)}</h2>
       {failed.length > 0 && (
-        <ul className="space-y-2 text-sm" data-bunch-failed="">
+        <ul className="space-y-2 text-ds-13" data-bunch-failed="">
           {failed.map((f) => (
             <li key={f.key}>
               <span className="font-semibold">{f.title || t("lp.rs.anItem")}</span> {t("lp.rs.notListed")} {declutterErrorMessage(f.error)}{" "}
@@ -66,11 +66,11 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
       )}
       {listed.length > 0 && (
         <>
-          <p className="text-sm" data-bunch-listed="">
+          <p className="text-ds-13" data-bunch-listed="">
             {[live > 0 ? t("lp.rs.forSale", { n: live }) : null, review > 0 ? t("lp.rs.checking", { n: review }) : null].filter(Boolean).join(", ")}.
             {review > 0 ? ` ${beingChecked()}` : ""}
           </p>
-          <ul className="space-y-1 text-sm" data-bunch-listed-items="">
+          <ul className="space-y-1 text-ds-13" data-bunch-listed-items="">
             {listed.map((r) => (
               <li key={r.key} className="break-words">
                 {r.id ? <Link className="underline" to={`/declutter/item/${r.id}`}>{r.title}</Link> : r.title}
@@ -81,17 +81,17 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
         </>
       )}
       {keepUpFailed > 0 && (
-        <p className="text-sm" data-bunch-keepup-failed="">
+        <p className="text-ds-13" data-bunch-keepup-failed="">
           {keepUpFailed === 1 ? t("lp.rs.keepUp1") : t("lp.rs.keepUpN", { n: keepUpFailed })}
         </p>
       )}
       {offersFailed > 0 && (
-        <p className="text-sm" data-bunch-offers-failed="">
+        <p className="text-ds-13" data-bunch-offers-failed="">
           {offersFailed === 1 ? t("lp.rs.offers1") : t("lp.rs.offersN", { n: offersFailed })}
         </p>
       )}
       {tradesFailed > 0 && (
-        <p className="text-sm" data-bunch-trades-failed="">
+        <p className="text-ds-13" data-bunch-trades-failed="">
           {tradesFailed === 1 ? t("lp.rs.trades1") : t("lp.rs.tradesN", { n: tradesFailed })}
         </p>
       )}
@@ -101,7 +101,7 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onListMore}>{t("lp.rs.listMore")}</Button>
         {shareable && (
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-bunch-share=""
-            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: `${getPublicOrigin()}${memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER })}` })}>
+            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: getPublicOrigin() + memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER }) })}>
             {inSale ? t("lp.rs.shareSale") : t("lp.rs.shareListings")}
           </Button>
         )}
@@ -113,4 +113,13 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
       </div>
     </section>
   );
+}
+
+/**
+ * FTUD-232: the heading leads with the live count (2 listings are up), never a bare what-happened line.
+ * Nothing live yet but some being checked: almost there, being checked. Nothing listed at all: these didn't list.
+ */
+export function resultsHeading(live: number, review: number): string {
+  if (live > 0) return live === 1 ? t("lp.rs.headUp1") : t("lp.rs.headUp", { n: live });
+  return review > 0 ? t("lp.rs.headChecking") : t("lp.rs.head");
 }

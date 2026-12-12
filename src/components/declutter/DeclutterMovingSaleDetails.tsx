@@ -61,7 +61,7 @@ function SaleFields({ name, startsOn, moveOutOn, today, setName, setStartsOn }: 
   return (
     <>
       <div className="min-w-0 space-y-1">
-        <label className="block text-sm font-medium" htmlFor="move-sale-name">
+        <label className="block text-ds-13 font-medium" htmlFor="move-sale-name">
           {t("dms.name")} <span className="font-normal text-muted-foreground">{t("dms.optional")}</span>
         </label>
         <Input
@@ -74,12 +74,12 @@ function SaleFields({ name, startsOn, moveOutOn, today, setName, setStartsOn }: 
         />
       </div>
       <div className="min-w-0 space-y-1">
-        <label className="block text-sm font-medium" htmlFor="move-sale-start">
+        <label className="block text-ds-13 font-medium" htmlFor="move-sale-start">
           {t("dms.starts")} <span className="font-normal text-muted-foreground">{t("dms.startsNote")}</span>
         </label>
         <DatePickerField id="move-sale-start" value={startsOn} min={monthBefore(today)} max={moveOutOn ?? undefined} onChange={setStartsOn} placeholder={t("dms.pickDate")} />
       </div>
-      <p className="text-xs text-muted-foreground">{t("dms.publicNote")}</p>
+      <p className="text-ds-11 text-muted-foreground">{t("dms.publicNote")}</p>
     </>
   );
 }

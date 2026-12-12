@@ -16,20 +16,31 @@ import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { useMyTrades } from "./useMyTrades";
-import { itemPriceLabel } from "@/lib/declutter/distance";
-import { orderWhen } from "@/lib/declutter/timeLeft";
+import { itemPriceLabel, milesBetween, milesLabel } from "@/lib/declutter/distance";
+import { photoPublicUrl } from "@/lib/declutter/api";
+import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
+import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
+import type { MsgKey } from "@/lib/i18n/en";
+import { deadlineWords, orderWhen } from "@/lib/declutter/timeLeft";
 import { respondSwap, tradeStatusWords, type MyTrade, type SwapAction } from "@/lib/declutter/trades";
 import { tradeBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSellTabs";
+import "@/lib/i18n/enDeclutter"; // FTUD-164: decl.cond.* for the offered item's condition
 
 
 /** Selling's "To answer" chip counts the open trade offers too (the same read and key the section uses). */
 export function useTradeOffersToAnswer(userId: string | null): number {
-  return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open").length;
+  // DEC-105: a trade past its answer-by time has no buttons (TradeCard), so it is not counted as waiting either.
+  const now = Date.now();
+  return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open" && new Date(t.respond_by).getTime() > now).length;
 }
 
 /** F360c: the cart checkout holding this trade's item, scrolled to and focused; false when it is not on this page. */
@@ -43,13 +54,52 @@ function goToTradeCheckout(itemId: string | null | undefined): boolean {
   return true;
 }
 
+type TradeItem = NonNullable<MyTrade["offered"]>;
+
+/**
+ * FTUD-164: what the seller needs to judge an offered item: its first photo, its condition and how far it is from the
+ * seller's own item (where both pickups start). Each part shows only when the read brought it.
+ */
+function offeredFacts(get: TradeItem, give: MyTrade["item"]): { photo: string | null; line: string } {
+  const first = [...(get.photos ?? [])].sort((a, b) => a.position - b.position)[0];
+  const original = first ? photoPublicUrl(first.storage_path) : null;
+  const photo = original ? squarePhotoUrl(original, 96) ?? original : null;
+  const cond = get.condition_stars && CONDITION_LABEL[get.condition_stars] ? tr(`decl.cond.${get.condition_stars}` as MsgKey) : null;
+  const where = [get.area_lat, get.area_lng, give?.area_lat, give?.area_lng].every((n) => typeof n === "number")
+    ? milesLabel(milesBetween({ lat: give!.area_lat as number, lng: give!.area_lng as number }, { lat: get.area_lat as number, lng: get.area_lng as number }), true)
+    : null;
+  return { photo, line: [cond, where ?? get.area_label ?? null].filter(Boolean).join(" · ") };
+}
+
+/**
+ * FTUD-165: one timeline for both pickups of an accepted trade, on the card itself (the seller's own pickup step used to
+ * hide in "your cart"). Each side's $0 line is in_cart until that side chooses how to pick up, then paid.
+ */
+function PickupTimeline({ t }: { t: MyTrade }) {
+  if (t.status !== "accepted" || !t.my_line_status) return null;
+  const give = (t.my_side === "seller" ? t.item : t.offered)?.title ?? tr("dsl.tr.anItem");
+  const get = (t.my_side === "seller" ? t.offered : t.item)?.title ?? tr("dsl.tr.anItem");
+  const mineSet = t.my_line_status === "paid";
+  const theirsSet = t.their_line_status === "paid";
+  return (
+    <ol className="space-y-1 text-ds-13" data-trade-timeline="">
+      <li data-trade-step="mine" data-done={mineSet ? "" : undefined}>{tr(mineSet ? "dsl.tr.tl.meDone" : "dsl.tr.tl.meTodo", { item: get })}</li>
+      {t.their_line_status != null && (
+        <li data-trade-step="theirs" data-done={theirsSet ? "" : undefined} className="text-muted-foreground">{tr(theirsSet ? "dsl.tr.tl.themDone" : "dsl.tr.tl.themTodo", { item: give })}</li>
+      )}
+    </ol>
+  );
+}
+
 function Pair({ t }: { t: MyTrade }) {
   const give = t.my_side === "seller" ? t.item : t.offered;
   const get = t.my_side === "seller" ? t.offered : t.item;
   // Area 06 L8 (11-18): a finished trade says what happened, not what will.
   const done = t.status === "completed";
+  // FTUD-164: only the seller judges an offered item; the buyer offered their own.
+  const facts = t.my_side === "seller" && get ? offeredFacts(get, give) : null;
   return (
-    <ul className="divide-y divide-border text-sm" data-trade-pair="">
+    <ul className="divide-y divide-border text-ds-13" data-trade-pair="">
       <li className="flex min-h-11 items-center gap-3 py-2">
         <span className="shrink-0 text-muted-foreground">{done ? tr("dsl.tr.youGave") : tr("dsl.tr.youGive")}</span>
         <span className="min-w-0 flex-1 break-words font-semibold">{give?.title ?? tr("dsl.tr.anItem")}</span>
@@ -57,8 +107,18 @@ function Pair({ t }: { t: MyTrade }) {
       </li>
       <li className="flex min-h-11 items-center gap-3 py-2">
         <span className="shrink-0 text-muted-foreground">{done ? tr("dsl.tr.youGot") : tr("dsl.tr.youGet")}</span>
+        {get && facts && (
+          // DA-15: an offered item with no photo shows the one missing-photo look, never a blank gap.
+          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-photo-empty" data-trade-tile="">
+            <PhotoPlaceholder icon={categoryIcon(null)} seed={get.title} className="absolute inset-0 h-full w-full" iconClassName="h-5 w-5" />
+            {facts.photo && <FallbackImg loading="lazy" src={facts.photo} alt="" width={44} height={44} className="relative h-full w-full object-cover" data-trade-photo="" />}
+          </span>
+        )}
         {get ? (
-          <Link to={`/declutter/item/${get.id}`} className="min-w-0 flex-1 break-words font-semibold underline-offset-2 hover:underline" title={get.title}>{get.title}</Link>
+          <span className="min-w-0 flex-1">
+            <Link to={`/declutter/item/${get.id}`} className="block break-words font-semibold underline-offset-2 hover:underline" title={get.title}>{get.title}</Link>
+            {facts?.line && <span className="block text-ds-13 text-muted-foreground" data-trade-facts="">{facts.line}</span>}
+          </span>
         ) : <span className="min-w-0 flex-1 font-semibold">{tr("dsl.tr.anItem")}</span>}
         {get && <span className="shrink-0 tabular-nums text-muted-foreground">{itemPriceLabel(get.current_price_cents)}</span>}
       </li>
@@ -85,7 +145,7 @@ function TradeCard({ t }: { t: MyTrade }) {
   const qc = useQueryClient();
   const open = t.status === "open" && new Date(t.respond_by).getTime() > Date.now();
   // Walk 3 DS3-2: the seller's two answers ask first, as a cash offer's do (DeclutterOffersSection's sheets).
-  const [asking, setAsking] = useState<"accept" | "decline" | null>(null);
+  const [asking, setAsking] = useState<"accept" | "decline" | "withdraw" | null>(null);
   const act = useMutation({
     mutationFn: (a: SwapAction) => respondSwap(t.id, a),
     onSettled: () => setAsking(null),
@@ -93,21 +153,22 @@ function TradeCard({ t }: { t: MyTrade }) {
       toast(a === "accept" ? tr("dsl.tr.accepted") : a === "decline" ? tr("dsl.tr.declined") : tr("dsl.tr.takenBack"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => toast.error(t.my_side === "seller" ? sellerErrorMessage(err) : declutterErrorMessage(err)),
   });
   return (
     <li data-trade-card={t.id} data-trade-status={t.status} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <p className="flex items-start gap-2 text-sm">
+      <p className="flex items-start gap-2 text-ds-13">
         <ArrowLeftRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
         <span>
           <span className="font-semibold">{t.my_side === "seller" ? tr("dsl.tr.offer") : tr("dsl.tr.yourOffer")}</span>
           {/* Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left" (a label with no value). */}
-          {" "}{open ? tr(t.my_side === "seller" ? "dsl.tr.answerBy" : "dsl.tr.waitingUntil", { when: orderWhen(t.respond_by) }) : tradeStatusWords(t)}
+          {" "}{open ? tr(t.my_side === "seller" ? "dsl.tr.answerBy" : "dsl.tr.waitingUntil", { when: t.my_side === "seller" ? deadlineWords(t.respond_by) : orderWhen(t.respond_by) }) : tradeStatusWords(t)}
         </span>
       </p>
       {/* F356 follow-up (owner 11-11): the seller sees who offered the trade, first name + last initial only, no link. */}
       {t.my_side === "seller" && t.buyer_display && <p className="text-ds-13 text-foreground" data-trade-buyer="">{tr("dsl.tr.from", { name: t.buyer_display })}</p>}
       <Pair t={t} />
+      <PickupTimeline t={t} />
       {open && t.my_side === "seller" && (
         <div className="flex flex-wrap gap-2">
           {/* F401: the no is a real outlined button, the same height as Accept, never plain text that looks disabled.
@@ -130,7 +191,14 @@ function TradeCard({ t }: { t: MyTrade }) {
         </>
       )}
       {open && t.my_side === "buyer" && (
-        <Button type="button" variant="outline" data-trade-withdraw="" disabled={act.isPending} onClick={() => act.mutate("withdraw")}>{tr("dsl.tr.takeBack")}</Button>
+        <Button type="button" variant="outline" data-trade-withdraw="" disabled={act.isPending} onClick={() => setAsking("withdraw")}>{tr("dsl.tr.takeBack")}</Button>
+      )}
+      {/* DEC-110: a trade offer asks before it is taken back, as a cash offer does. */}
+      {open && t.my_side === "buyer" && (
+        <ConfirmSheet open={asking === "withdraw"} pending={act.isPending} onConfirm={() => act.mutate("withdraw")} onClose={() => setAsking(null)}
+          title={tr("dsl.tr.takeBackQ")} confirmLabel={tr("dsl.tr.takeBack")} cancelLabel={tr("dsl.tr.keepIt")} testId="withdraw-trade" plain>
+          {tr("dsl.tr.takeBackBody")}
+        </ConfirmSheet>
       )}
       {/* Only while this member's own $0 line still waits for its pickup choice (checked out: the order card has it). */}
       {/* Audit 11-10 F360c: the accepted trade is also the cart's trade checkout, which holds the one pickup step. This

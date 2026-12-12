@@ -19,6 +19,10 @@ const FILE = readdirSync(new URL("../../../supabase/migrations/", import.meta.ur
 if (!FILE) throw new Error("migration *_notice_daily_max_for_alerts.sql not found");
 const VERSION = FILE.slice(0, 14);
 let FIX = readMigration(FILE);
+// A later migration that restates fan_out_push_on_notification (2026-12-12: 20261212072719 adds the type map's title_pref_columns)
+// is the definition prod ends on: it is applied 3x after this file, and the cap must still hold through it.
+const FINAL_FILE = newestFunctionSql("fan_out_push_on_notification").file;
+let LATER = FINAL_FILE > FILE ? readMigration(FINAL_FILE) : "";
 const MUTANTS = {
   // the cap counts one too many (sends max + 1)
   offbyone: ["    IF v_sent_today >= v_daily_max THEN", "    IF v_sent_today > v_daily_max THEN"],
@@ -31,13 +35,16 @@ const MUTANTS = {
   nocatch: ["    EXCEPTION WHEN undefined_column THEN", "    EXCEPTION WHEN division_by_zero THEN"],
   anytitle: ["       AND (v_daily_any_title OR n.title = NEW.title)", "       AND true"],
   // yesterday's alerts count against today
+  // the newest definition loses the type map's title routing (20261212072719): chat alerts follow Buying & selling
+  notitle: ["SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col", "SELECT pref_column INTO pref_col"],
   noday: ["       AND n.created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago');", "       AND true;"],
 };
 const MODE = process.env.NEW_MIGRATION ?? "";
 for (const m of (process.env.MUTANT ?? "").split(",").filter(Boolean)) {
   const [from, to] = MUTANTS[m] ?? [];
-  if (!from || !FIX.includes(from)) throw new Error(`mutant ${m}: anchor not found`);
+  if (!from || !(FIX.includes(from) || LATER.includes(from))) throw new Error(`mutant ${m}: anchor not found`);
   FIX = FIX.replace(from, to);
+  LATER = LATER.replace(from, to);
   console.log(`MUTANT=${m} (expect FAILs)`);
 }
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: before the fix (expect FAILs)`);
@@ -63,9 +70,11 @@ CREATE TABLE public.notifications (id uuid primary key default gen_random_uuid()
 CREATE TABLE public.notification_preferences (user_id uuid UNIQUE, push_enabled boolean NOT NULL DEFAULT true,
   work_status boolean NOT NULL DEFAULT true, remind_starting_soon boolean NOT NULL DEFAULT true,
   remind_finish_job boolean NOT NULL DEFAULT true, remind_payout_followups boolean NOT NULL DEFAULT true,
-  declutter_wanted boolean NOT NULL DEFAULT true, declutter_price_drops boolean NOT NULL DEFAULT true);
+  declutter_wanted boolean NOT NULL DEFAULT true, declutter_price_drops boolean NOT NULL DEFAULT true,
+  messages boolean NOT NULL DEFAULT true, declutter_sales boolean NOT NULL DEFAULT true);
 CREATE TABLE public.notification_type_pref_map (type text primary key, pref_column text);
-INSERT INTO public.notification_type_pref_map VALUES ('info', 'work_status'), ('declutter_wanted', 'declutter_wanted'), ('declutter_price_drops', 'declutter_price_drops');
+INSERT INTO public.notification_type_pref_map VALUES ('info', 'work_status'), ('declutter_wanted', 'declutter_wanted'), ('declutter_price_drops', 'declutter_price_drops'),
+  ('declutter_sales', 'declutter_sales');
 ${table}
 ${seed}
 ${kind.sql}
@@ -75,6 +84,10 @@ INSERT INTO public.notification_preferences (user_id) VALUES ('${U}');
 `);
 console.log(`real chain: ${fan.file}, ${kind.file}`);
 if (MODE !== "skip") for (let i = 0; i < 3; i++) await db.exec(FIX);
+if (MODE !== "skip" && LATER) {
+  for (let i = 0; i < 3; i++) await db.exec(LATER);
+  console.log(`then the newest definition, applied 3x: ${FINAL_FILE}`);
+}
 const has = async (col) => (await q(`SELECT 1 FROM information_schema.columns WHERE table_name = 'notification_preferences' AND column_name = $1`, [col])).length > 0;
 const set = async (sql) => { if (await has("price_drop_daily_max")) await db.exec(`UPDATE public.notification_preferences SET ${sql}`); };
 
@@ -114,6 +127,22 @@ if (MODE !== "skip") {
   let threw = "";
   try { await send("declutter_price_drops", "Price dropped", 2); } catch (e) { threw = String(e); }
   check("a bad cap column: the bell rows land and both push", !threw && (await pushCount("Price dropped")) === 2, threw || String(await pushCount("Price dropped")));
+}
+
+// The newest definition keeps the title routing too (20261212072719, FTUD-147): a Declutter chat alert's push follows
+// "New messages", any other sales notice follows "Buying & selling". Only when that later file exists.
+if (LATER && MODE !== "skip") {
+  await db.exec(`DELETE FROM public.notifications; DELETE FROM public.pushes;
+    UPDATE public.notification_preferences SET messages = false, declutter_sales = true;`);
+  await send("declutter_sales", "Unread message", 1);
+  await send("declutter_sales", "Buyer paid", 1);
+  check("title routing: a chat alert with New messages off does not push", (await pushCount("Unread message")) === 0, String(await pushCount("Unread message")));
+  check("title routing: another sales notice follows Buying & selling (on): pushed", (await pushCount("Buyer paid")) === 1, String(await pushCount("Buyer paid")));
+  await db.exec(`DELETE FROM public.pushes; UPDATE public.notification_preferences SET messages = true, declutter_sales = false;`);
+  await send("declutter_sales", "Unread message", 1);
+  await send("declutter_sales", "Buyer paid", 1);
+  check("title routing: a chat alert with New messages on and Buying & selling off: pushed", (await pushCount("Unread message")) === 1, String(await pushCount("Unread message")));
+  check("title routing: another sales notice with Buying & selling off does not push", (await pushCount("Buyer paid")) === 0, String(await pushCount("Buyer paid")));
 }
 
 // Only 1, 2, 5, 10, 20 or NULL.

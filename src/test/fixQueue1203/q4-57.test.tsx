@@ -5,15 +5,15 @@
  *
  * @mutate src/components/declutter/useHaulRowActions.ts |       const ids = finishBookingIds(row, rows); |       const ids = [row.item_id];
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   if (!job.lead) return | if (false) return
- * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {!bookedOnly && <h3 className="text-sm font-semibold"> | {!bookedOnly && <p className="text-sm font-semibold">
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {!bookedOnly && <h3 className="text-ds-13 font-semibold"> | {!bookedOnly && <p className="text-ds-13 font-semibold">
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | open: "ddw.add.st.waiting", | open: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   pending_approval: "ddw.add.st.check", |   pending_approval: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | disputed: "ddw.add.st.problem", | disputed: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | job.n > 1 ? t("dsl.haul.putBackOne") | false ? t("dsl.haul.putBackOne")
- * @mutate src/lib/declutter/movingDayJob.ts |   { key: "truck", label: "Truck needed", placeholder: "[yes or no]" }, |   { key: "truck", label: "Truck needed", placeholder: "" },
+ * @mutate src/lib/declutter/movingDayJob.ts |   { key: "truck", label: "Truck needed", placeholder: "[yes or no]", | { key: "truck", label: "Truck needed", placeholder: "",
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |       } else if (createdId.current) { |       } else if (false) {
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |                     onClick={() => setAsking(r)}>{t("lfs.delete")}</Button> |                     onClick={() => remove.mutate(r.item_id)}>{t("lfs.delete")}</Button>
- * @mutate src/components/declutter/DeclutterHomeView.tsx |         <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>} |         <TabletSellRow />
+ * @mutate src/components/declutter/DeclutterHomeView.tsx |         <TabletSellRow userId={userId} />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>} |         <TabletSellRow userId={userId} />
  * @mutate src/components/declutter/BulkActions.tsx |         {!bulk.selecting && action} |
  * @mutate src/components/declutter/YourMovingSaleCard.tsx | queryKey: ["declutter", "moving-sale", userId] | queryKey: ["declutter", "my-moving-sale", userId]
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx | useState(() => (editing ? "" : getCity(town ?? ""))) | useState("")
@@ -45,7 +45,7 @@ vi.mock("@/lib/declutter/listForSeller", () => lfs);
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), requestAiDraftFromPhotos: vi.fn(() => new Promise(() => {})) }));
 const setup = vi.hoisted(() => ({ fetchSetupHelpr: vi.fn() }));
 vi.mock("@/lib/declutter/setupHelpr", async (orig) => ({ ...(await orig<object>()), fetchSetupHelpr: setup.fetchSetupHelpr }));
-const moves = vi.hoisted(() => ({ fetchMyMoveOutDate: vi.fn(), setMoveOutDate: vi.fn() }));
+const moves = vi.hoisted(() => ({ fetchMyMoveOutDate: vi.fn(), setMoveOutDate: vi.fn(), fetchMyMoveItems: vi.fn(async () => []) }));
 vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), ...moves }));
 const sale = vi.hoisted(() => ({ fetchSellerMovingSale: vi.fn() }));
 vi.mock("@/lib/declutter/movingSale", async (orig) => ({ ...(await orig<object>()), ...sale }));
@@ -113,7 +113,7 @@ describe("Q4-57", () => {
     expect(haulJobLead(rows[1], rows, new Set(["b", "c"]))).toEqual({ lead: true, n: 3 });
     expect(haulJobLead(rows[2], rows, new Set(["b", "c"]))).toEqual({ lead: false, n: 3 });
     expect(haulJobLead(rows[1], rows)).toEqual({ lead: false, n: 3 });
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
+    expect([src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
     // Put back acts on one item, so a job with more items says "this one"; a single-item job keeps the plain words.
     cleanup();
     mount(<HaulAwayItemActions row={rows[0]} rows={rows} onFinishBooking={noop} onPutBack={noop} pending={false} />);
@@ -140,6 +140,10 @@ describe("Q4-57", () => {
     expect(panel.textContent).toContain(en["ddw.add.moveBody2"]);
     expect(panel.textContent).not.toMatch(/like any job|· Open/);
     expect(en["ddw.add.moveBody2"]).toMatch(/name your price on the next screen/);
+    // FTUD-100: a pickup order's "Move it to my place" says it is a separate priced job, not the $5/$50 Helpr delivery.
+    // @mutate src/components/declutter/DeclutterAddHelpr.tsx | {kinds.includes("move") && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery=""> | {false && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery="">
+    expect(panel.querySelector("[data-move-not-delivery]")?.textContent).toBe(
+      "This isn't Helpr delivery ($5, or $50 for large items), which you pick at checkout. Moving it now is a separate job that you price.");
   });
 
   it("DEC-538: a paid job waiting on the buyer, being fixed, or in a dispute says so instead of Posted", async () => {
@@ -173,7 +177,7 @@ describe("Q4-57", () => {
 
   it("DEC-546: the help option is 'Get help selling' everywhere it is offered, and each row says how the money works", () => {
     expect(en["sf.hl.title"]).toBe("Get help selling");
-    expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-sm">\{t\("sf\.hl\.title"\)\}/);
+    expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-ds-13">\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/<SheetHero title=\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/DeclutterSellChooser.tsx")).toMatch(/data-sell-choice="helpr"[^\n]*title=\{t\("sf\.hl\.title"\)\}/);
     expect(en["gh.hireMoney"]).toMatch(/pay for their time and keep every sale/i);
@@ -273,7 +277,7 @@ describe("Q4-57", () => {
     fireEvent.click(await screen.findByRole("button", { name: "End the moving sale" }));
     await waitFor(() => expect(moves.setMoveOutDate).toHaveBeenCalledWith(null));
     // Wired into Selling (above SellingDash's to-dos), only while the moving-out switch is on.
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     const at = home.indexOf("<YourMovingSaleCard userId={userId} />");
     expect(at).toBeGreaterThan(-1);
     expect(home.slice(at - 80, at)).toMatch(/movingOutOn && <Suspense/);
@@ -313,8 +317,8 @@ describe("Q4-57", () => {
     const bulk = { selecting: false, start: () => {}, stop: () => {} } as unknown as Parameters<typeof BulkHeading>[0]["bulk"];
     mount(<BulkHeading title="Your listings" items={[]} bulk={bulk} action={<button type="button">Sell an item</button>} />);
     expect(screen.getByRole("button", { name: "Sell an item" })).toBeTruthy();
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
-    expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{sectionByKey\("declutter"\)\.add\.label\}<\/SectionActionPill>\} \/>/);
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
+    expect(home).toMatch(/<BulkHeading title=\{searching \? t\("decl\.sl\.yours"\) : t\("decl\.sl\.yoursN", \{ n: liveListingCount\(all\) \}\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{t\("decl\.hv\.sellOne"\)\}<\/SectionActionPill>\} \/>/); // FTUD-192: the words in the reader's language
   });
 });
 

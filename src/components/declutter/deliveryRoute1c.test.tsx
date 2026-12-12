@@ -146,7 +146,10 @@ describe("My route (audit 1c D3-2, D3-9)", () => {
     ] };
     show();
     expect(await screen.findByText(/Pick up any time now/)).toBeInTheDocument();
-    expect(screen.getAllByText(/any time after the pickup/)).toHaveLength(1);
+    // FTUD-348: the drop-off line is the route's estimate, with no contradicting "any time after".
+    // FTU-1294 (Q5-20): it names the day first when the drop-off is not today.
+    expect(screen.getAllByText(/Drop off (.+ )?about .+ on this route/)).toHaveLength(1);
+    expect(screen.queryByText(/any time after the pickup/)).toBeNull();
     expect(screen.getByText(/Opens both stops in this order\./)).toBeInTheDocument();
   });
 });

@@ -8,9 +8,9 @@
  *   F509 the offer notice title carries no emoji, so the no-escrow copy guard needs no exemption for it.
  * Reads the NEWEST definition of each function (effectiveDefs) and the newest CREATE TRIGGER, comments blanked.
  *
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved: check out within 30 minutes', | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved for you: check out within 30 minutes',
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved: check out within 30 minutes', | PERFORM public.declutter_notify(p_buyer, 'declutter_sales', 'Reserved for you: check out within 30 minutes',
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | AND NEW.title = 'Revision deadline passed: dispute opened' THEN | AND NEW.title = 'Revision deadline passed — dispute opened' THEN
- * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | THEN format('%s ended your Declutter access', public.declutter_manager_first_name(v_uid)) | THEN 'Declutter managing ended'
+ * @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | THEN format('%s ended your Declutter access', public.declutter_manager_first_name(v_uid)) | THEN 'Declutter managing ended'
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

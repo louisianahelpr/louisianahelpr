@@ -96,6 +96,12 @@ export const enLanding = {
   "landing.faq.costQ": "What does it cost?",
   "landing.faq.costA": "Browsing is free, and so is posting a job or listing an item. Any fee is shown before you pay, and Helprs see their pay before they apply.",
   "landing.faq.more": "More answers in the Help center",
+  // FTU-0054: the Declutter strip's own words and the Apple sign-in toast.
+  "landing.declutterFailed": "We couldn’t load the Declutter listings just now.",
+  "landing.porchPickup": "Porch pickup",
+  "landing.free": "Free",
+  "landing.priceDropped": "Price dropped, was",
+  "landing.appleFailed": "Apple sign-in didn’t finish. Try again, or create an account with your email.",
 } as const;
 
 addEnglish(enLanding);

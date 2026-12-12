@@ -12,7 +12,7 @@
  */
 import { nextPriceDrop, type PriceDropFields } from "@/lib/declutter/priceDrop";
 import { buyNowTotalCents } from "@/lib/declutter/money";
-import { matchesSearch, searchWordRank, searchWords } from "@/lib/declutter/searchMatch";
+import { browseMatchStrength, searchWordRank, searchWords, splitFreeWords } from "@/lib/declutter/searchMatch";
 
 export type DeclutterSort = "closest" | "newest" | "price_low" | "price_high";
 
@@ -41,6 +41,11 @@ export interface DeclutterFilters {
   freeOnly: boolean;
   /** Trades audit 11-08 #3: only listings Open to trades (accepts_trades). */
   tradesOnly: boolean;
+  /**
+   * FTUD-3: "Ships", one of the "How you get it" ways (an item offering any picked way passes): the seller picked a box
+   * (declutter_items.ship_preset; Browse reads it while declutter_shipping is on). Optional: a saved search has none.
+   */
+  shipsOnly?: boolean;
 }
 
 export const NO_FILTERS: DeclutterFilters = {
@@ -54,6 +59,7 @@ export const NO_FILTERS: DeclutterFilters = {
   dropsOnly: false,
   freeOnly: false,
   tradesOnly: false,
+  shipsOnly: false,
 };
 
 export const SORT_LABEL: Record<DeclutterSort, string> = {
@@ -119,7 +125,7 @@ export function browseStateFromParams(p: URLSearchParams): BrowseState {
     query: p.get("q") ?? "",
     filters: { ...NO_FILTERS, category: p.get("cat") || null, minDollars: positive(p.get("min")), maxDollars: positive(p.get("max")),
       // FTU-1312 / FTU-0706: a shared /declutter?tab=free link (a member's Free tab address) opens Browse on free items.
-      freeOnly: p.get("free") === "1" || p.get("tab") === "free", tradesOnly: p.get("trades") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
+      freeOnly: p.get("free") === "1" || p.get("tab") === "free", tradesOnly: p.get("trades") === "1", shipsOnly: p.get("ships") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
       ways: OTHER_WAYS.filter((w) => (p.get("ways") ?? "").split(",").includes(w)),
       sort: sort && SORTS.includes(sort) ? sort : NO_FILTERS.sort,
       conditions: (p.get("cond") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5) },
@@ -156,6 +162,11 @@ export function droppedQueryFromParams(p: URLSearchParams): { since: string; max
   return Number.isFinite(Date.parse(since)) && maxDollars !== null ? { since, maxDollars } : null;
 }
 
+/** DEC-029: whether the member has changed the search (words, filters, distance) since Browse opened with `start`. */
+export function browseMovedFrom(start: BrowseState, now: BrowseState): boolean {
+  return JSON.stringify(start) !== JSON.stringify(now);
+}
+
 /**
  * Audit item 4 / BUY-35: Back from an item lost the search, because Browse read the URL once and never wrote it (Jobs
  * keeps its search in the URL, useDashboardFilters). A copy of `current` with Browse's state in it; a default is left
@@ -174,6 +185,7 @@ export function browseStateInParams(current: URLSearchParams, s: BrowseState): U
   put("mi", s.maxMiles);
   put("free", s.filters.freeOnly ? "1" : null);
   put("trades", s.filters.tradesOnly ? "1" : null);
+  put("ships", s.filters.shipsOnly ? "1" : null);
   put("porch", s.filters.porchOnly ? "1" : null);
   put("ways", s.filters.ways.length ? s.filters.ways.join(",") : null);
   put("drops", s.filters.dropsOnly ? "1" : null);
@@ -202,7 +214,7 @@ export function activeFilterCount(f: DeclutterFilters, maxMiles: number | null):
     + (f.minDollars !== null || f.maxDollars !== null ? 1 : 0)
     + (f.conditions.length > 0 ? 1 : 0)
     + (f.category ? 1 : 0)
-    + (f.porchOnly || f.ways.length > 0 ? 1 : 0)
+    + (f.porchOnly || f.ways.length > 0 || f.shipsOnly ? 1 : 0)
     + (f.dropsOnly ? 1 : 0)
     + (f.freeOnly ? 1 : 0)
     + (f.tradesOnly ? 1 : 0)
@@ -223,9 +235,11 @@ function offersWay(item: BrowseItem, way: "porch" | OtherWay, ticks: string[] | 
 }
 
 /** Whether the "How you get it" group is on and this item offers none of the ways picked. */
-function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways: ItemWays | undefined): boolean {
+function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways: ItemWays | undefined, ships: ReadonlySet<string> | undefined): boolean {
   const picked: ("porch" | OtherWay)[] = [...(f.porchOnly ? (["porch"] as const) : []), ...f.ways];
-  if (picked.length === 0) return false;
+  if (picked.length === 0 && !f.shipsOnly) return false;
+  // FTUD-3: Ships is one more way; a box not read yet (undefined) counts as not shipping, never a guess.
+  if (f.shipsOnly && item.current_price_cents > 0 && ships?.has(item.id) === true) return false;
   return !picked.some((w) => offersWay(item, w, ways?.get(item.id)));
 }
 
@@ -237,31 +251,40 @@ function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways:
 export function applyBrowseFilters<T extends BrowseItem & { id: string; title: string; description?: string | null }>(
   rows: { item: T; miles: number | null }[],
   f: DeclutterFilters,
-  query: string,
+  rawQuery: string,
   drops: Map<string, DropState> | undefined,
   now: Date = new Date(),
   ways?: ItemWays,
+  ships?: ReadonlySet<string>,
 ): { item: T; miles: number | null }[] {
   // A min above the max (audit 1110 F312) is read as the range the member meant: the lower bound is the min, the
   // higher the max, so the list keeps showing items in between while the sheet points out the mix-up.
   const [lo, hi] = priceBounds(f);
   const minC = lo !== null ? lo * 100 : null;
   const maxC = hi !== null ? hi * 100 : null;
-  const kept = rows.filter(({ item }) => {
-    // Every word, in the title, description or category, plurals folded (DA-1; the server's alerts use the same rule).
-    if (!matchesSearch(query, item)) return false;
+  // FTUD-143: "free" (or "gratis") in the search turns the Free filter on and is not matched as text.
+  const freeSplit = splitFreeWords(rawQuery);
+  const query = freeSplit.query;
+  const freeOnly = f.freeOnly || freeSplit.free;
+  // Every word, in the title, description or category, plurals folded (DA-1), plus synonyms and "ves" plurals
+  // (FTUD-141). FTUD-142: whole words or word starts first; inside-word matches only when nothing else matches.
+  const passesOther = (item: T): boolean => {
     if (f.category && item.category !== f.category) return false;
     // DEC-006: the price the buyer sees on the card (fee included, buyerPriceLabel); Free stays 0.
     const shown = shownPriceCents(item.current_price_cents);
     if (minC !== null && shown < minC) return false;
     if (maxC !== null && shown > maxC) return false;
     if (f.conditions.length > 0 && !f.conditions.includes(item.condition_stars)) return false;
-    if (failsWays(item, f, ways)) return false;
-    if (f.freeOnly && item.current_price_cents !== 0) return false;
+    if (failsWays(item, f, ways, ships)) return false;
+    if (freeOnly && item.current_price_cents !== 0) return false;
     if (f.tradesOnly && item.accepts_trades !== true) return false;
     if (f.dropsOnly && !dropOutlook(item, drops?.get(item.id), now).planned) return false;
     return true;
-  });
+  };
+  const strength = new Map<T, 0 | 1 | 2>();
+  for (const { item } of rows) strength.set(item, browseMatchStrength(query, item));
+  const minStrength = rows.some(({ item }) => strength.get(item) === 2 && passesOther(item)) ? 2 : 1;
+  const kept = rows.filter(({ item }) => (strength.get(item) ?? 0) >= minStrength && passesOther(item));
   if (f.sort === "price_low") return bumpedFirst(heldLast([...kept].sort((a, b) => a.item.current_price_cents - b.item.current_price_cents)), now);
   if (f.sort === "price_high") return bumpedFirst(heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents)), now);
   if (f.sort === "newest") {

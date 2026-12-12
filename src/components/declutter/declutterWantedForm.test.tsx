@@ -12,13 +12,13 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p>{t("dsl.w.stays")}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold text-[hsl(var(--burnt-sienna))] outline-none | className="w-full min-w-0 self-stretch rounded-xl bg-transparent font-semibold outline-none
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });\n      onClose(); |       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p />
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty=""> | <DeclutterEmptyCard icon={Search} title="">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const near = useQuery( |   const near = { isError: false, isLoading: false, data: [] as WantedNear[], error: null, refetch: () => {} }; void useQuery(
  * Owner 2026-10-30: replies on your posts, and photos on the form, your post and the near-you cards (20261030064727).
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |       <WantedReplies replies={post.replies} /> |       {null}
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | {(post.replies ?? []).length > 0 ? t("dsl.wv.noOtherMatch") : | {false ? t("dsl.wv.noOtherMatch") :
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <WantedReplies replies={post.replies} quietWhenEmpty={post.status === "open"} /> | {null}
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | (post.replies ?? []).length > 0 ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches=""> | false ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches="">
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by |   if (r.status === "open") return false ? (r.respond_by
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {yourTurn && <Link | {false && <Link
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | {answerTarget && <Link | {false && <Link
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {userId && <WantedPostPhotos post={post} userId={userId} />} |       {null}
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         try { await addWantedPhoto(userId, id, f); } |         try { void f; }
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | photos={editing ? null : <ProblemPhotoPicker files={files} onChange={setFiles} disabled={post.isPending} fieldLabel />} where= | photos={null} where=
@@ -27,14 +27,14 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (source === "device") return t("dsl.wv.whereDevice"); |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       toast(openReplies > 0 | toast(false
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard> | <p data-wanted-near-empty="" />
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="" | <DeclutterEmptyCard icon={MapPin} title="" data-wanted-near-empty=""
  * Q2568 (audit 1102a): both Wanted empties wear Selling's empty card, not a bare grey line.
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard> | <p>{t("dsl.wh.mineNone")} {t("dsl.wh.mineNoneBody")}</p>
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">\n            {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}\n          </DeclutterEmptyCard> | <p>{t("dsl.wh.mineNone")} {t("dsl.wh.mineNoneBody")}</p>
  * Tester 10-30: beside "Up to" at 375 the category picker sat in a half-width column, and opening it left an empty one.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="border-input" /> | groups={CATEGORY_PICKER_GROUPS} />
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <div className="min-w-0 space-y-1" data-wanted-category-row=""> | <div className="grid grid-cols-2 gap-3" data-wanted-category-row="">
  * Audit 10-30, one registration per finding:
- * @mutate src/lib/declutter/wanted.ts |   if (!f.category) out.category = "Pick a category."; |   if (!f.category && what === null) out.category = "Pick a category.";
+ * @mutate src/lib/declutter/wanted.ts |   if (!f.category) out.category = wordInLang("dwt.category", "Pick a category."); |   if (!f.category && what === null) out.category = wordInLang("dwt.category", "Pick a category.");
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | <FieldProblem id="wanted-what-problem" text={problems.what} /> |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const fee = feeLine(form.maxPrice); |   const fee = null;
  * Q2578 (audit 1102a), then polish audit 11-27 #2 (owner): with nothing typed there is no fee line at all (the
@@ -47,7 +47,7 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const payBy = accepted.find((r) => r.checkout_by && !r.paid); |   const payBy = undefined as WantedReply \| undefined;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou") | t("dsl.wv.waitingYou")
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && | {false &&
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const matches = post.matches.filter((m) => !answered.has(m.id)); |   const matches = post.matches;
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const matches = unansweredMatches(post); // DEC-416: a deal that fell through is a match again |   const matches = post.matches;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | onConfirm={() => remove.mutate()} | onConfirm={() => {}}
  * Audit 10-30 #13: the address drops post=1 once the form is open, and what was typed survives a reload.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |     next.delete(WANTED_POST_PARAM);\n |
@@ -126,11 +126,11 @@ describe("the Wanted hub", () => {
   it("#13: words typed survive a reload, a broken draft is ignored, and a successful post forgets them", async () => {
     open("/declutter?tab=wanted&post=1");
     fireEvent.change(await screen.findByLabelText("Item"), { target: { value: "Oak dresser" } });
-    fireEvent.change(screen.getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText("Most you'd pay (up to $1,000)"), { target: { value: "40" } });
     cleanup();
     open("/declutter?tab=wanted&post=1");
     expect(await screen.findByLabelText("Item")).toHaveValue("Oak dresser");
-    expect(screen.getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)")).toHaveValue("40");
+    expect(screen.getByLabelText("Most you'd pay (up to $1,000)")).toHaveValue("40");
     cleanup();
     localStorage.setItem("helpr_wanted_draft", "{not json");
     open("/declutter?tab=wanted&post=1");
@@ -163,10 +163,10 @@ describe("the Wanted hub", () => {
     expect(within(card as HTMLElement).getByText("2 offers from sellers:")).toBeInTheDocument();
     const first = card.querySelector('[data-wanted-reply="o1"]')!;
     // DEC-415 (owner 12-09, one price): a $25 offer reads at the buyer's one fee-included price, $26.95.
-    expect(first.textContent).toBe("Red bike · Sam G. · $26.95 · Waiting for you");
+    expect(first.textContent).toBe("Red bikeSam G. · $26.95 · Waiting for you");
     expect(within(first as HTMLElement).getByRole("link", { name: "Red bike" })).toHaveAttribute("href", "/declutter/item/i1");
     expect(card.querySelector('[data-wanted-reply="o2"]')!.textContent).toContain("Declined");
-    expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
   });
 
   it("your post shows its photos with Remove, and Add a photo while it has fewer than 3", async () => {
@@ -185,10 +185,10 @@ describe("the Wanted hub", () => {
     closed.length = 0;
     vi.mocked(toast).mockClear();
     open();
-    fireEvent.click(await screen.findByRole("button", { name: "Stop looking" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close post" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet.getAttribute("data-confirm-sheet")).toBe("wanted-stop");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith(
       "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline."));
@@ -202,7 +202,7 @@ describe("the Wanted hub", () => {
     expect(sheet.querySelector("[data-wanted-where]")!.textContent).toBe("Measured from your ZIP code on file (a rough area, never your address).");
     const dollar = sheet.querySelector("[data-wanted-dollar]")!;
     expect(dollar.className).toContain("text-muted-foreground");
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "30" } });
+    fireEvent.change(within(sheet).getByLabelText("Most you'd pay (up to $1,000)"), { target: { value: "30" } });
     expect(sheet.querySelector("[data-wanted-dollar]")!.className).toContain("--burnt-sienna");
     expect(wantedWhereWords("device")).toBe("Measured from where you are now (a rough area, never your address).");
     expect(wantedWhereWords("parish")).toContain("your parish");
@@ -251,7 +251,7 @@ describe("the Wanted hub", () => {
     // Polish audit 11-27 #2 (owner): with nothing typed there is no fee line (the "$30 item costs $32.20" example is gone).
     expect(sheet.querySelector("[data-wanted-fee]")).toBeNull();
     expect(sheet.textContent).not.toMatch(/For example/);
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "100" } });
+    fireEvent.change(within(sheet).getByLabelText("Most you'd pay (up to $1,000)"), { target: { value: "100" } });
     expect(sheet.querySelector("[data-wanted-fee]")!.textContent).toMatch(/^A \$100 item costs \$105\.70 with our fee\./);
   });
 
@@ -273,7 +273,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).getByText("Edit your post")).toBeInTheDocument();
     const what = within(sheet).getByLabelText("Item");
     expect(what).toHaveValue("Kids bike");
-    expect(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)")).toHaveValue("30");
+    expect(within(sheet).getByLabelText("Most you'd pay (up to $1,000)")).toHaveValue("30");
     fireEvent.change(what, { target: { value: "Blue bike" } });
     fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(edits).toEqual([["w9", "Blue bike", "30"]]));
@@ -287,7 +287,7 @@ describe("the Wanted hub", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Post again" }));
     await waitFor(() => expect(lifecycle).toEqual([["reopen", "w9"]]));
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Stop looking" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close post" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     const confirm = await screen.findByRole("dialog");
     expect(lifecycle).toHaveLength(1);
@@ -310,12 +310,12 @@ describe("the Wanted hub", () => {
   // "Close this post" though the real step is checking out (closing then left it unpaid); the post's end date was nowhere.
   it("A3-77: a reply says answer by when, an accepted one says check out by when, and the post says open until", async () => {
     const due = "2026-11-03T20:00:00Z";
-    const words = new Date(due).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const words = "Tue 2 PM"; // Q5-33 FTU-0728: Central time, no ":00", whatever zone the device is in
     const in20 = new Date(Date.now() + 20.5 * 86_400_000).toISOString();
     mine.rows = [{ ...POST, expires_at: in20, replies: [{ ...POST.replies[0], respond_by: due }] }];
     open();
     const card = (await screen.findByText("Red bike")).closest("li[data-wanted-post]") as HTMLElement;
-    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $26.95 · Answer by ${words}`);
+    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bikeSam G. · $26.95 · Answer by ${words}`);
     expect(within(card).getByText(`Next: answer Sam G.'s $26.95 offer · by ${words}`)).toBeInTheDocument();
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
@@ -326,7 +326,7 @@ describe("the Wanted hub", () => {
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: due, paid: false }] }];
     open();
     expect(await screen.findByText(`Next: check out by ${words}: choose pickup or delivery and pay`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(screen.getByRole("link", { name: "Check out" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
     expect(screen.queryByText(/Close this post/)).toBeNull();
     cleanup();
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: null, paid: true }] }];
@@ -347,9 +347,9 @@ describe("the Wanted hub", () => {
   // Next-step line (owner 2026-11-01: "people aren't told what to do next"): each of your posts says your move (a
   // reply waiting on you, an accepted answer, a post that ran out) or who it waits on and how long it stays up.
   // @mutate src/components/declutter/DeclutterWantedViews.tsx | {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />} | {null}
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (yours > 0) return { who: "you", |   if (yours < 0) return { who: "you",
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") }; |
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now); |   return timeLeft(expiresAt, now);
+  // @mutate src/components/declutter/wantedCardWords.ts | if (yours > 0) return { who: "you", | if (yours < 0) return { who: "you",
+  // @mutate src/components/declutter/wantedCardWords.ts | if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") }; |
+  // @mutate src/components/declutter/wantedCardWords.ts | return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now); | return timeLeft(expiresAt, now);
   it("Next-step line: your move on each post, or who it waits on and the days left", async () => {
     const line = async (rows: WantedPost[]) => {
       cleanup();
@@ -375,8 +375,10 @@ describe("the Wanted hub", () => {
   it("a post with no replies says so", async () => {
     mine.rows = [{ ...POST, replies: [] }];
     open();
-    expect(await screen.findByText("No offers from sellers yet.")).toBeInTheDocument();
-    expect(screen.getByText("Nothing for sale matches at or under your price right now.")).toBeInTheDocument();
+    // Q5-33 FTU-1315: the step line says it once; no two more grey "nothing yet" lines under it.
+    expect(await screen.findByText(/Waiting on sellers near you/)).toBeInTheDocument();
+    expect(screen.queryByText("No offers from sellers yet.")).toBeNull();
+    expect(screen.queryByText("Nothing for sale matches at or under your price right now.")).toBeNull();
   });
 
   it("A3-62: with a seller's reply and no other match, it says \"No other listings match yet.\", never \"Nothing for sale matches\"", async () => {
@@ -397,7 +399,7 @@ describe("the Wanted hub", () => {
     const file = new File(["x"], "bike.jpg", { type: "image/jpeg" });
     fireEvent.change(sheet.querySelector('input[type="file"]')!, { target: { files: [file] } });
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike" } });
-    fireEvent.change(within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)"), { target: { value: "30" } });
+    fireEvent.change(within(sheet).getByLabelText("Most you'd pay (up to $1,000)"), { target: { value: "30" } });
     fireEvent.click(within(sheet).getByLabelText("Category"));
     fireEvent.click(within(sheet).getByRole("button", { name: "Family" }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Baby and kids" }));
@@ -417,7 +419,7 @@ describe("the Wanted hub", () => {
     expect(await screen.findByRole("button", { name: "Post what you're looking for" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Item"), "the form is not inline").toBeNull();
     expect(screen.getByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
-    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days.")).toBeInTheDocument();
+    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days. Like \"a kids' bike, under $40, Lafayette area\"")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
     expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     // Q2568: each empty is Selling's empty card (icon, title, what shows here).
@@ -470,7 +472,7 @@ describe("the Wanted hub", () => {
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
     expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
     expect(within(sheet).getByText("Your Wanted post stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
-    const price = within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)");
+    const price = within(sheet).getByLabelText("Most you'd pay (up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike, 16 inch" } });
     fireEvent.change(price, { target: { value: "30" } });
@@ -499,7 +501,7 @@ describe("the Wanted hub", () => {
   // and "Stop looking" asks first.
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |         {post.status !== "open" && ( |         {true && (
   // @mutate src/components/declutter/DeclutterWantedViews.tsx | onClick={() => setConfirmStop(true)}> | onClick={() => close.mutate()}>
-  it("F349: an open post says the days left once, with no Open chip; Stop looking asks before closing", async () => {
+  it("F349: an open post says the days left once, with no Open chip; Close post asks before closing", async () => {
     const in29 = new Date(Date.now() + 29.5 * 86_400_000).toISOString();
     mine.rows = [{ ...POST, expires_at: in29, replies: [] }];
     closed.length = 0;
@@ -509,12 +511,12 @@ describe("the Wanted hub", () => {
     expect(card.textContent).not.toMatch(/Open until/);
     expect(card.textContent?.match(/29 days left/g)).toHaveLength(1);
     expect(within(card).queryByRole("button", { name: "Close" })).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Close post" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet.getAttribute("data-confirm-sheet")).toBe("wanted-stop");
-    expect(sheet.textContent).toContain("Stop looking?");
+    expect(sheet.textContent).toContain("Close this post?");
     expect(closed).toEqual([]);
-    fireEvent.click(within(sheet).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     cleanup();
     mine.rows = [{ ...POST, status: "closed", replies: [] }];

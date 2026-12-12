@@ -8,12 +8,15 @@
  * first and Pay waits for another choice. Any refusal the server still sends (expired meanwhile, set aside for another
  * order, not funded) is shown here in its own words, never as "Something went wrong".
  */
+import type { QueryClient } from "@tanstack/react-query";
 import type { SpendableGift } from "@/hooks/useSpendableGiftCards";
 import { formatPrice } from "@/lib/declutter/distance";
 import { formatShortDate } from "@/lib/format";
 import { RadioCardList } from "@/components/ui/RadioCardList";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclBuy";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 /** Stripe's smallest card charge (USD), the server's floor for what is left after a gift. */
 const CARD_MINIMUM_CENTS = 50;
@@ -41,11 +44,31 @@ export function giftSplit(payCents: number, giftCents: number): GiftSplit {
   };
 }
 
+/**
+ * FTUD-80: what the Pay button shows. A gift that would leave under $0.50 on the card cannot be used (Pay waits on
+ * another choice), so the button shows the full total, never "Pay $0.30" beside a $25.30 total.
+ */
+export function payButtonCents(split: GiftSplit | null, payCents: number): number {
+  return split && !split.cardPartTooSmall ? split.onCardCents : payCents;
+}
+
 /** The gifts this buyer can spend here: claimed by them, with something on them. */
 export function giftsForCheckout(cards: SpendableGift[], now = Date.now()): SpendableGift[] {
   // The read already drops expired gifts; checked again here so a gift that expired while the screen sat open is
   // never offered (the redeem refuses it: "This gift has expired").
   return cards.filter((c) => c.claimed && c.amountCents > 0 && (!c.expiresAt || new Date(c.expiresAt).getTime() > now));
+}
+
+/** FTU-0789: the gift to apply until the buyer chooses: the one that expires first, skipping any the server refused or that would leave under $0.50 on the card. */
+export function soonestUsableGift(gifts: SpendableGift[], refused: Record<string, string>, payCents: number): SpendableGift | null {
+  const at = (g: SpendableGift) => (g.expiresAt ? new Date(g.expiresAt).getTime() : Infinity);
+  return [...gifts].filter((g) => !(g.id in refused) && !giftSplit(payCents, g.amountCents).cardPartTooSmall).sort((a, b) => at(a) - at(b))[0] ?? null;
+}
+
+/** DEC-154: a gift spent here moves the balance Profile > Gift cards shows too, not only the count and the picker. */
+export function invalidateGiftBalances(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+  void qc.invalidateQueries({ queryKey: ["gift-cards-received"] });
 }
 
 /** A refusal about the gift itself (not "a card payment is already open"): the gift is marked unavailable here. */
@@ -69,9 +92,20 @@ const GIFT_REFUSALS: RegExp[] = [
   /^A card payment for this order is already open\. Finish it or wait a moment, then use the gift\.$/,
 ];
 
+/** The dictionary key for each GIFT_REFUSALS entry, in the same order (DEC-143). */
+const GIFT_REFUSAL_KEYS = [
+  "dbuy.gift.refuse.expired", "dbuy.gift.refuse.setAside", "dbuy.gift.refuse.notFunded", "dbuy.gift.refuse.unavailable",
+  "dbuy.gift.refuse.empty", "dbuy.gift.refuse.cantUse", "dbuy.gift.refuse.cantUse", "dbuy.gift.refuse.tooSmall", "dbuy.gift.refuse.cardOpen",
+] as const;
+
 export function giftPayErrorMessage(err: unknown): string | null {
   const message = typeof (err as { message?: unknown } | null)?.message === "string" ? (err as { message: string }).message.trim() : "";
-  if (!message || !GIFT_REFUSALS.some((re) => re.test(message))) return null;
+  const at = message ? GIFT_REFUSALS.findIndex((re) => re.test(message)) : -1;
+  if (at < 0) return null;
+  // DEC-143: the server's refusals are English sentences; a Spanish reader gets the same refusal in Spanish.
+  if (getLang() === "es") {
+    return t(GIFT_REFUSAL_KEYS[at] as MsgKey, { left: /\$(\d+\.\d{2})/.exec(message)?.[0] ?? "" });
+  }
   // Two refusals name no next step: give the buyer one.
   if (message === "Gift not found" || message === "This gift is not yours to redeem") return "This gift card can't be used here. Choose another, or pay by card.";
   return message;
@@ -88,7 +122,7 @@ export function giftSplitWords(split: GiftSplit | null): string {
   return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
-export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null }: {
+export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null, holding = false, readFailed = null }: {
   /** giftsForCheckout(...): the picker is not drawn without one. */
   gifts: SpendableGift[];
   /** Gifts the server refused in this checkout, with its words: shown unavailable, never picked again. */
@@ -102,8 +136,21 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   error: string | null;
   /** DEC-123: the gift already set aside on this buyer's open order (offered first, picked); null with none. */
   setAside?: SpendableGift | null;
+  /** DEC-147: the spendable read is pending and a gift is cached; keep the picker's place so Pay does not jump. */
+  holding?: boolean;
+  /** FTUD-319: the gift read failed; shown with a Try again (this retries it), never hidden silently. */
+  readFailed?: (() => void) | null;
 }) {
   useLanguage();
+  if (holding && gifts.length === 0) return <div className="h-[88px] animate-pulse rounded-2xl border border-border bg-muted" data-gift-loading="" aria-hidden="true" />;
+  if (readFailed && gifts.length === 0) {
+    return (
+      <p className="text-ds-13 text-muted-foreground" data-gift-read-failed="">
+        {t("dbuy.gift.readFailed")}{" "}
+        <InlineTextButton className="font-semibold text-foreground" onClick={readFailed}>{t("dbuy.gift.tryAgain")}</InlineTextButton>
+      </p>
+    );
+  }
   if (gifts.length === 0 && !error) return null;
   const usable = gifts.filter((g) => !(g.id in refused));
   const retired = gifts.filter((g) => g.id in refused);

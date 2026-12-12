@@ -30,7 +30,7 @@ describe("Q2269 sale details on the move page", () => {
     const name = screen.getByLabelText(/Sale name/);
     await waitFor(() => expect(name).toHaveValue("Old name"));
     fireEvent.change(name, { target: { value: "  Moving to Lafayette · everything goes  " } });
-    fireEvent.change(screen.getByLabelText(/Sale starts/), { target: { value: "2026-10-30" } });
+    fireEvent.change(screen.getByLabelText(/Start date to show on your sale/), { target: { value: "2026-10-30" } });
     fireEvent.click(screen.getByRole("button", { name: "Save sale details" }));
     await waitFor(() => expect(sent).toEqual([["Moving to Lafayette · everything goes", "2026-10-30"]]));
   });

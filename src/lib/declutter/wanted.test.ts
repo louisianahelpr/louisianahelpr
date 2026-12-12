@@ -5,7 +5,7 @@
  * Postgres in src/test/pglite/declutterWantedPriceHint.pglite.mjs.
  *
  * @mutate src/lib/declutter/priceHint.ts |   if (!h \|\| !Number.isInteger(h.sales) \|\| h.sales < 10 \|\| h.sales % 10 !== 0) return null; |   if (!h) return null;
- * @mutate src/lib/declutter/wanted.ts |   if (WANTED_LINK.test(what)) return "Leave out web addresses, or put a space after the dot."; |
+ * @mutate src/lib/declutter/wanted.ts |   if (WANTED_LINK.test(what)) return wordInLang("dwt.link", "Leave out web addresses, or put a space after the dot."); |
  * @mutate src/lib/declutter/priceHint.ts |     headline: t(place === "near_you" ? "dp.hintNearYou" : "dp.hintInArea", { range }), |     headline: t("dp.hintNearYou", { range }),
  */
 import { describe, expect, it } from "vitest";
@@ -15,6 +15,7 @@ import {
   dollarsToCents,
   parseMatches,
   wantedFormProblems,
+  wantedMaxCents,
   type WantedForm,
 } from "./wanted";
 
@@ -66,8 +67,10 @@ describe("wantedFormProblem (W8, mirrors declutter_create_wanted)", () => {
   it("needs a category, a price from $1 to $1,000 and a listed distance", () => {
     expect(wantedFormProblem(form({ category: "" }))).toMatch(/category/);
     expect(wantedFormProblem(form({ maxPrice: "0.50" }))).toMatch(/whole dollars/);
-    expect(wantedFormProblem(form({ maxPrice: "1000.01" }))).toMatch(/whole dollars/);
-    expect(wantedFormProblem(form({ maxPrice: "79.50" }))).toMatch(/whole dollars/);
+    expect(wantedFormProblem(form({ maxPrice: "1001" }))).toMatch(/whole dollars/);
+    // FTUD-257: cents are dropped quietly ("79.50" -> $79), never refused.
+    expect(wantedFormProblem(form({ maxPrice: "79.50" }))).toBeNull();
+    expect(wantedMaxCents("79.50")).toBe(7900);
     expect(wantedFormProblem(form({ radius: 7 as unknown as 10 }))).toMatch(/how far/);
   });
 });

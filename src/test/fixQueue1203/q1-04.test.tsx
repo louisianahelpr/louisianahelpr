@@ -25,7 +25,7 @@
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
  * @mutate src/pages/shops/ShopOrdersPage.tsx |  backTo="/shops" allowOpenOrders> |  backTo="/shops">
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' AND v_attempts >= 12) |      AND NOT (p_kind IN ('helpr_task', 'delivery_refund') AND v_status = 'failed' AND v_attempts >= 12)
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
+ * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE p.status = 'failed' AND p.attempts >= 12\n      UNION ALL\n      -- SHO-441: a Shops refund | WHERE false\n      UNION ALL\n      -- SHO-441: a Shops refund
  * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |   IF r.status IS DISTINCT FROM 'held_for_review' AND NOT (r.status = 'failed' AND r.attempts >= 12) THEN |   IF r.status IS DISTINCT FROM 'held_for_review' THEN
  * @mutate src/lib/shops/handover.ts |     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return | case "failed": if (false) return
  * @mutate src/components/admin/AdminShopsOrders.tsx |                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && ( |                 {false && (

@@ -233,6 +233,15 @@ describe("PayoutSetupForm — the gate on starting/continuing Stripe onboarding"
     await waitFor(() => expect(requireBiometricMock).toHaveBeenCalled());
     expect(String(requireBiometricMock.mock.calls[0][0])).toMatch(/payout account/i);
   });
+
+  // FTUD-282 (12-11): adding a FIRST bank is not "changes to your payout account".
+  it("FTUD-282: with no account yet, the prompt says it is to add your bank", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    renderForm();
+    fireEvent.click(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ }));
+    await waitFor(() => expect(requireBiometricMock).toHaveBeenCalled());
+    expect(String(requireBiometricMock.mock.calls[0][0])).toBe("Confirm it's you to add your bank");
+  });
 });
 
 describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () => {
@@ -411,7 +420,7 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
  * The real module returns true on web, so only the mocked refusals above can
  * see any of these lines disappear.
  */
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm changes to your payout account");
+// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(bioPrompt);\n    if (!ok) return; | const ok = await requireBiometric(bioPrompt);
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioDashboard", "Confirm access to your Stripe payout dashboard"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm removing this payout method");
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioReset", "Confirm resetting your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm resetting your payout account");
@@ -436,7 +445,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     renderForm();
     await screen.findByText("Where should we send your money?");
     expect(text()).toContain("Add a bank once. Every payout from Jobs goes there.");
-    expect(text()).toContain("Handled by our payments partner. Helpr never sees your login");
+    expect(text()).toContain("Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login");
     expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
   });
 

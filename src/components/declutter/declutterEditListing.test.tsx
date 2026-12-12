@@ -193,7 +193,7 @@ describe("DC-8: a live listing's photos", () => {
  * two screens (the sell form has the drill-down), the field was "Description" here and "Details" there, and the rule
  * line said some fields "save at once" while every field waits for Save. CLASS CHECK: the edit sheet and the sell form
  * use the same category picker and the same field name, and no line says anything saves before Save.
- * @mutate src/components/declutter/DeclutterEditListing.tsx |       <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} value={category} onChange={setCategory} /> |       <ChipGroup label={t("lp.ed.category")} options={[]} groups={CATEGORY_GROUPS} value={category} onChange={setCategory} />
+ * @mutate src/components/declutter/DeclutterEditListing.tsx |       <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={category} onChange={setCategory} /> |       <ChipGroup label={t("lp.ed.category")} options={[]} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={category} onChange={setCategory} />
  */
 describe("#54: the Edit listing sheet works like the sell form", () => {
   it("the category is the sell form's drill-down, already showing the chosen one, not a wall of chips", async () => {

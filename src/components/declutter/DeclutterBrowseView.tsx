@@ -25,21 +25,21 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useFeature } from "@/hooks/useFeature";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
-import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchDropStates, fetchDroppedIntoBudget, fetchItemShips, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
 import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
-import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
+import { shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
+import { nearestFirst } from "@/lib/declutter/distance";
 import { fetchBumpedUntil, withBumps } from "@/lib/declutter/bump";
-import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
+import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
 import { closeSearch, searchWords } from "@/lib/declutter/searchMatch";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { InlineListSearch } from "@/components/sections/InlineListSearch";
 import { SectionScreen } from "@/components/sections/SectionScreen";
-import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
+import { GuestAlertLink, SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
 import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
@@ -51,7 +51,6 @@ import { DeclutterResultsBar, DeclutterResultsHead } from "./DeclutterResultsBar
 import { DeclutterFilterSheet } from "./DeclutterBrowseBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
-import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { useFillHeight } from "./useMapFillHeight";
 import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
@@ -59,8 +58,9 @@ import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
-import { NothingForSaleActions, WantedLink } from "./DeclutterBrowseWanted";
+import { MapEmptyActions, NothingForSaleActions, WantedLink } from "./DeclutterBrowseWanted";
 import { placeForZip, withTypedZip, type TypedZipPlace } from "./declutterZipOrigin";
+import { townForSearch } from "./declutterTownPlace";
 import { toast } from "sonner";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
 import { readGuestPreview } from "@/lib/declutter/guestBootPrefetch";
@@ -75,46 +75,13 @@ import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
 import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExtrasLazy";
 import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
+import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
 
-/** What Browse hands the tabs row: the desktop end cluster and count, or the phone's search row under the tabs. */
-export interface DeclutterBrowseHeader {
-  end?: ReactNode;
-  count?: number;
-  /** A phone's open search takes the row, so only the selected tab stays beside it. */
-  onlySelected?: boolean;
-  /** Phone (owner 11-08, the Vinted header): Browse's own search bar, with Filters inside it, in the top bar. */
-  search?: ReactNode;
-}
-
-/** What the page hands Browse's section screen: the row under the bar, and on a phone the bar's search and "My …". */
-export interface DeclutterChrome {
-  tabs: ReactNode;
-  search?: ReactNode;
-  mine?: SectionMineMenu;
-}
-
-/** Persisted like Jobs' "helpr.jobsMapVisible", default ON (the split view is the desktop layout). */
-const MAP_KEY = "helpr.declutterMapVisible";
-// NIGHT-BUYINGrealma-1: the phone's List or Map choice is kept too (it was plain state, so a reload went back to List).
-const PHONE_VIEW_KEY = "helpr.declutterPhoneView";
-
-/** The hearts' numbers and, from the same read, which cards are "In demand" (Declutter top 5 #3, owner 11-19). */
-async function readSaves(ids: string[], mine: Set<string>) {
-  const inDemand = new Set<string>();
-  return { counts: await fetchSaveCounts(ids, inDemand), mine, inDemand };
-}
-
-/** The next DISTANCE_CHOICES step above `miles`; null = "Any distance". */
-function widerMiles(miles: number): number | null {
-  return DISTANCE_CHOICES.find((m): m is number => m !== null && m > miles) ?? null;
-}
-
-const BROWSE_URL_WAIT_MS = 300;
-/** Q2705 (11-07): the longest a guest's full list waits for the preview's first photos (see DeclutterBrowse). */
-const GUEST_FULL_LIST_WAIT_MS = 3000;
+import { BROWSE_URL_WAIT_MS, GUEST_FULL_LIST_WAIT_MS, MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
+export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowseParts";
 
 /**
  * userId null: a guest (BUY-16, owner 10-30 "Guests see Declutter Browse and item pages; sign up to buy or offer"). A
@@ -125,7 +92,7 @@ const GUEST_FULL_LIST_WAIT_MS = 3000;
 export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: string | null; chrome: (browse: DeclutterBrowseHeader) => DeclutterChrome; top?: ReactNode; fab?: ReactNode; after?: ReactNode }) {
   const desktop = useIsWebDesktop();
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const member = userId !== null;
   // FTU-0737: keep the server head's short description in the tab after load (publicPageMeta "/declutter"). This
   // component is SectionScreen's parent, so its effect runs after SectionScreen's "Declutter — Helpr" and wins.
@@ -136,12 +103,16 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const [params, setParams] = useSearchParams();
   const [start] = useState(() => browseStateFromParams(params));
   // BUY-53: from a saved search, the listings its "N new" counted wear the New tag.
-  const [newSince] = useState(() => newSinceFromParams(params));
+  const [newSinceAtOpen] = useState(() => newSinceFromParams(params));
   // BUY-52: and the ones whose price dropped into its top price since then (the count's same rule).
-  const [droppedAsk] = useState(() => droppedQueryFromParams(params));
+  const [droppedAskAtOpen] = useState(() => droppedQueryFromParams(params));
   const [maxMiles, setMaxMiles] = useState<number | null>(start.maxMiles);
   const [query, setQuery] = useState(start.query);
   const [filters, setFilters] = useState<DeclutterFilters>(start.filters);
+  // DEC-029: the New tags describe the saved search as it opened; once the words, filters or distance change they go.
+  const moved = browseMovedFrom(start, { query, filters, maxMiles });
+  const newSince = moved ? null : newSinceAtOpen;
+  const droppedAsk = moved ? null : droppedAskAtOpen;
   // Checkout offers "Seller delivers" only while its switch is on (DeclutterTradeViews); the filter follows it.
   const sellerDeliveryOn = useFeature("declutter_seller_delivery");
   // BUY-13: what Save this search keeps beyond words, category, price and distance.
@@ -152,10 +123,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   useEffect(() => {
     const t = setTimeout(() => {
       const next = browseStateInParams(params, { query, filters, maxMiles });
+      if (moved) next.delete("new");
       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
     }, BROWSE_URL_WAIT_MS);
     return () => clearTimeout(t);
-  }, [query, filters, maxMiles, params, setParams]);
+  }, [query, filters, maxMiles, moved, params, setParams]);
   // Audit 11-30 #36 (search-after-scroll-out-375.png): searching or filtering after scrolling down left the shorter
   // results above the screen, so only the footer showed. When the words or filters change and the results' top is out
   // of view, bring it back under the search bar. Never on the first paint, and never when the top is already in view.
@@ -238,6 +210,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // Owner 2026-11-25 (phone audit #40, reverses 11-16): Browse is for other people's items. The viewer's own
   // listings are left out here; they show under Selling. Guard: src/test/declutterBrowseShowsOwn.test.tsx.
   const others = useMemo(() => (listed ?? []).filter((i) => !userId || i.seller_id !== userId), [listed, userId]);
+  const ownCount = member ? (listed ?? []).length - others.length : 0; // FTU-0736: how many of the viewer's own are left out
   // keepPreviousData: when the full list replaces the preview the ids change, and the cards on screen keep their photos
   // and tags instead of going back to the bones. Below them, a card's photo comes with the next read.
   const photos = useQuery({
@@ -264,6 +237,14 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     enabled: needWays && others.length > 0,
     placeholderData: keepPreviousData,
   });
+  // FTUD-3: which listings can be mailed ("Can ship" on the card, the Ships filter), only while shipping is on.
+  const shippingOn = useFeature("declutter_shipping");
+  const itemShips = useQuery({
+    queryKey: ["declutter", "item-ships", others.map((i) => i.id).join(",")],
+    queryFn: () => fetchItemShips(others.map((i) => i.id)),
+    enabled: shippingOn && others.length > 0,
+    placeholderData: keepPreviousData,
+  });
   // D-NEW12: the sellers on this page with a bundle discount on (one read; no chip until it is deployed).
   const sellerIds = useMemo(() => [...new Set(others.map((i) => i.seller_id))].sort(), [others]);
   const bundles = useQuery({ queryKey: ["declutter", "bundle-sellers", sellerIds.join(",")], queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, placeholderData: keepPreviousData });
@@ -284,7 +265,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const firstOrder = useMemo(() => (capped ? new Map(capped.items.map((it, n) => [String(it.id), n])) : undefined), [capped]);
   // VD-10 Bump: the running bumps, their own read; a failed read shows the list unbumped (never empty).
   const nearest = nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null, firstOrder);
-  const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data);
+  const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data, itemShips.data);
   const q = query.trim().toLowerCase();
   // Audit 1110 F311: a zip code in the search box finds no listing (location lives in Filters > Distance), and a search
   // with no words in it (an emoji alone) matches everything; each gets told so instead of a blank "Nothing matches".
@@ -296,22 +277,35 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     setMaxMiles(null);
   };
   // FTU-0717: "Show items near 70560" measures from that ZIP's area, nearest first, and clears the search words.
-  const nearZip = (z: string) => void placeForZip(z).then((place) => {
-    if (!place) return void toast.error(t("decl.zipNotFound"));
+  const nearPlace = (place: TypedZipPlace) => {
     setTypedZip(place);
     setFilters((f) => ({ ...f, sort: "closest" }));
     setQuery("");
+  };
+  const nearZip = (z: string) => void placeForZip(z).then((place) => {
+    if (!place) return void toast.error(t("decl.zipNotFound"));
+    nearPlace(place);
   }, (err: unknown) => {
     console.warn("[declutter] ZIP lookup failed", err);
     toast.error(t("decl.zipLookupFailed"));
   });
+  // FTUD-31/32: the ZIP or town box (above the grid and in Filters > Distance): a ZIP as above, a town Declutter has
+  // listings in measured from that town (declutterTownPlace.ts).
+  const goToPlace = (text: string) => {
+    if (/^\d{5}$/.test(text.trim())) return nearZip(text.trim());
+    const town = townForSearch(text, others);
+    if (!town) return void toast.error(t("decl.place.notFound"));
+    nearPlace(town);
+  };
   // A search or a filter that found nothing is never "Opens soon" (lead walkthrough 2026-10-28, shot 04): it says
   // nothing matched, with a way to clear it and the Wanted link.
   const searched = q !== "" || filterCount > 0;
+  // DEC-037: a search narrowed only by distance gets the distance's own empty state and a one-step widen.
+  const distanceOnly = filterCount === 1 && from !== null && maxMiles !== null && q === "";
   // Selling boost (owner 11-20): "New this week", plain full list only. Owner 11-21 ("its listed twice"): cut from the
   // page's own rows, and its cards leave the grid, so no listing shows twice and the count stays rows.length.
   const freshRows = newThisWeek(rows.map((r) => r.item), userId, Date.now());
-  const showFresh = !searched && !preview && !hadPreview && freshRows.length > 0;
+  const showFresh = !searched && !preview && !hadPreview && filters.sort === NO_FILTERS.sort && freshRows.length > 0; // DEC-023: a price or Newest sort has no row above it
   const freshIds = new Set(showFresh ? freshRows.map((i) => i.id) : []);
   // Vinted vs Declutter part 2 #10: "Because you looked at <category>" under it, from the categories looked at on this
   // device or hearted; cut from the same rows, and its cards leave the grid too (no listing twice).
@@ -321,7 +315,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const gridRows = rows.filter((r) => !rowIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
   const nearSearch = rows.length === 0 && q !== "" && !zipSearch ? closeSearch(query, others) : null;
-  const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data).length > 0;
+  // FTUD-31: a search that names a town ("New Iberia") finds no words in the listings; it is offered the town instead.
+  const townSearch = rows.length === 0 && q !== "" && !zipSearch ? townForSearch(query, others) : null;
+  const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data, itemShips.data).length > 0;
   // ONE gate for the list and its cover photos, so the cards arrive in one paint instead of the list first and its
   // photos in a second wave (oneLoadingGatePerScreen.test.ts). The photos query is disabled (never loading) when
   // there is nothing to show.
@@ -364,7 +360,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={origin.status === "ready" && origin.approximate}
       firstRow={slot < firstRowN} aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))}
       tag={isNewSince(item, newSince, droppedIn.data) ? "new" : outlook.get(item.id)?.tonight ? "drop" : saveCounts.data?.inDemand?.has(item.id) ? "demand" : item.delivery_size !== "small" && item.current_price_cents > 0 ? "delivery" : null /* DEC-015: free items are never delivered */}
-      bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine={!!userId && item.seller_id === userId} saves={savesOf(item.id)}
+      bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine={!!userId && item.seller_id === userId} saves={savesOf(item.id)} ships={itemShips.data?.has(item.id) ?? false}
       save={member ? { on: !!watching.data?.has(item.id), toggle: () => toggleWatch.mutate({ id: item.id, on: !watching.data?.has(item.id) }), pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id } : undefined}
       guestSaveTo={guestSaveTo} />
   );
@@ -411,7 +407,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       open={filtersOpen}
       onOpenChange={setFiltersOpen}
       anchorRef={filtersButtonRef}
-      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn })}
+      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn, shipping: shippingOn, onPlace: goToPlace })}
       filterCount={filterCount}
       shown={listLoading || preview ? null : forSaleCount(rows)}
       onClearAll={clearAll}
@@ -419,6 +415,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     />
   );
 
+  // DEC-032: on a phone the map replaces the list, so a search that finds nothing gets the list's ways out beside it.
+  const mapEmptyActions: ReactNode = rows.length === 0 && searched && !desktop ? (
+    <MapEmptyActions query={query} category={filters.category} guest={!member} nearSearch={nearFinds ? nearSearch : null}
+      onNear={() => setQuery(nearSearch!)} onShowAll={() => { setQuery(""); clearAll(); }} />
+  ) : undefined;
   const map = (flush: boolean) => (
     <Suspense fallback={<Skeleton className="h-full w-full rounded-2xl" />}>
       <DeclutterMap
@@ -430,6 +431,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         cover={cover}
         approximate={origin.status === "ready" && origin.approximate}
         flush={flush}
+        emptyActions={mapEmptyActions}
       />
     </Suspense>
   );
@@ -459,6 +461,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     const chips = <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} onChange={(next) => { setFilters(next.filters); setMaxMiles(next.maxMiles); }} />;
     // The filters a saved search keeps: words, category, price, distance and (BUY-13) Free, porch pickup, price drops and
     // condition; the sheet shows them. Sort is how the list is ordered, not what it alerts on.
+    // FTUD-244: a guest's search gets "Get an alert when one is listed" (through sign-up) where a member gets Alert me.
+    const guestAlert = !member && q ? <GuestAlertLink to={`/declutter${window.location.search}`} /> : null;
     const saveSearch = (compact: boolean) => member && (q || filters.category || filters.minDollars !== null || filters.maxDollars !== null || (from && maxMiles !== null) || hasExtras(saveExtras)) && (
       <SaveSearchButton compact={compact} userId={userId}
         draft={{ section: "declutter", query, category: filters.category, minDollars: filters.minDollars, maxDollars: filters.maxDollars, radiusMiles: from ? maxMiles : null, origin: from ?? null, extras: saveExtras }} />
@@ -481,12 +485,13 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} /></>}
+        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (
           <p className="text-ds-13 text-muted-foreground" role="status" data-search-wordless="">{t("decl.wordless")}</p>
         )}
+        {member && !searched && !preview && <OwnItemsNote count={ownCount} />}
         {itemsPhase === "offline-empty" ? (
           <OfflineEmptyState body={t("decl.offline")} onRetry={() => void items.refetch()} />
         ) : rows.length === 0 ? (
@@ -496,10 +501,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
           <HideSectionCreateFab />
           <BrowseEmptyState
             icon={Sofa}
-            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere")) : t("decl.empty.close")}
+            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : distanceOnly ? t("decl.empty.withinN", { miles: maxMiles }) : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere")) : t("decl.empty.close")}
             // The category line no longer says "tap it again": the category chips left Browse for the filter sheet
             // (owner 2026-10-21); the Clear button below is the way back to everything.
-            body={zipSearch ? t("decl.emptyBody.zip") : q ? t("decl.emptyBody.search") : filters.freeOnly && filterCount === 1 ? t("decl.emptyBody.free") : filters.tradesOnly && filterCount === 1 ? t("decl.emptyBody.trades") : filters.category && filterCount === 1 ? t("decl.emptyBody.category") : filterCount > 0 ? t("decl.emptyBody.filters") : others.length === 0 ? t("decl.emptyBody.none") : t("decl.emptyBody.close")}
+            body={zipSearch ? t("decl.emptyBody.zip") : q ? t("decl.emptyBody.search") : filters.freeOnly && filterCount === 1 ? t("decl.emptyBody.free") : distanceOnly ? t("decl.emptyBody.close") : filters.tradesOnly && filterCount === 1 ? t("decl.emptyBody.trades") : filters.category && filterCount === 1 ? t("decl.emptyBody.category") : filterCount > 0 ? t("decl.emptyBody.filters") : others.length === 0 ? t("decl.emptyBody.none") : t("decl.emptyBody.close")}
             action={
               // Owner 2026-10-30 (via the lead): nothing for sale at all is a real empty state for everyone who has
               // Declutter, never "Opens soon": Sell something, and Post what you're looking for (NothingForSaleActions).
@@ -510,9 +515,19 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                     {t("decl.zipNear", { zip: q })}
                   </Button>
                 )}
+                {townSearch && (
+                  <Button type="button" variant="default" size="sm" className="rounded-full" data-testid="declutter-town-near" onClick={() => nearPlace(townSearch)}>
+                    {t("decl.zipNear", { zip: townSearch.zip })}
+                  </Button>
+                )}
                 {nearFinds && (
                   <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={() => setQuery(nearSearch!)}>
                     {t("decl.searchInstead", { word: nearSearch ?? "" })}
+                  </Button>
+                )}
+                {distanceOnly && maxMiles !== null && (
+                  <Button type="button" size="sm" className="rounded-full" data-widen-distance="" onClick={() => setMaxMiles(widerMiles(maxMiles))}>
+                    {widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })}
                   </Button>
                 )}
                 {/* FTU-0711: the free-only empty line says "give something away", so it carries the button for it. */}
@@ -525,6 +540,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                     {t("decl.showAll")}
                   </Button>
                 )}
+                {guestAlert}
                 <WantedLink query={query} category={filters.category} guest={!member} />
               </div>
             }
@@ -534,6 +550,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
           <>
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
           {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
+          {showFresh && <AllItemsHeading />}
           <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
             {gridRows.map(({ item, miles }, index) => (
               <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}</li>
@@ -547,7 +564,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             // 2026-10-19).
             onWiden={from && maxMiles !== null ? () => setMaxMiles(widerMiles(maxMiles)) : undefined}
             widenLabel={from && maxMiles !== null ? (widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })) : undefined}
-            footnote={<WantedLink query={query} category={filters.category} guest={!member} />}
+            // FTU-0738: after a search, the next step is an alert (the same Save button as above the cards).
+            footnote={<>{saveSearch(true)}{guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>}
           />
         )}
         {/* "How it works" not on a search, a filter (zip search included) or offline: those get the way out (spec 12-03
@@ -566,7 +584,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
 
   const head = chrome(header);
   // FTU-0167: Browse says what Declutter is until this member has listed or bought (lazy chunk, off first paint).
-  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" /> : undefined;
+  // FTUD-158: "Declutter" is an English word, so a Spanish guest gets a plain line under it saying what it is.
+  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" />
+    : lang === "es" ? <p className="text-ds-13 text-muted-foreground" data-guest-subtitle="declutter">{t("decl.guestSub")}</p> : undefined;
   return (
     <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />

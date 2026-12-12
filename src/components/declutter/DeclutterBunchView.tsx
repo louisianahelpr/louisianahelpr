@@ -34,10 +34,7 @@ import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
-import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
-  type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
-} from "@/lib/declutter/bunch";
+import { addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress } from "@/lib/declutter/bunch";
 import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
 import { moveRunningSale, saveFirstSale } from "./bunchSaleSave";
 import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
@@ -49,8 +46,9 @@ import { useWhereFolded } from "./bunchWhereFold";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
-import { BunchByHandChoice, BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
+import { BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
+import { HaulAwayAllOptIn } from "./HaulAwayAllOptIn";
 import { BunchResults } from "./DeclutterBunchResults";
 import { BunchRow } from "./DeclutterBunchRow";
 import { BunchDraftsSection } from "./BunchDraftsSection";
@@ -60,13 +58,11 @@ import { useBunchStartingPlace } from "./useBunchStartingPlace";
 import { BunchBar, type BunchUndo } from "./DeclutterBunchBar";
 import { BunchListStep } from "./DeclutterBunchListStep";
 import { BunchSection } from "./DeclutterBunchSection";
+import { BunchPhotosStep } from "./DeclutterBunchPhotosStep";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useSortingThumbs } from "./useBunchThumbs";
 import { useBunchStager } from "./useBunchStager";
 import { TAX_BY_LISTING } from "./useTaxTick";
-import { BunchIntake } from "./DeclutterBunchIntake";
-import { ReadingPhotos } from "./SellProgress";
-import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -175,6 +171,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const ready = bunchListable(items);
   // F337 (audit 11-10): a pile of photos not sorted yet is not an item; "0 of 1 ready" with no item shown read as a contradiction.
   const sortedCount = items.filter((it) => !it.notSorted).length;
+  const pileCount = items.length - sortedCount;
   const savedWays = ways.filter((w) => w !== "delivery" && (w !== "seller_delivery" || sellerDeliveryOpen));
   const busy = !!sorting || !!listing || listingDrafts || tax.checking;
   const blocked = busy;
@@ -257,6 +254,21 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     setSortNote(null);
     setUndo(null);
     setItems((its) => its.filter((it) => it.key !== key));
+    await sortPhotos(batch);
+  }
+
+  /** FTUD-93: every pile of unsorted photos, sorted again in one run (the top note's "Sort them all again"). */
+  async function onSortAllAgain() {
+    const piles = items.filter((it) => it.notSorted);
+    if (piles.length === 0) return;
+    const keys = new Set(piles.map((it) => it.key));
+    const batch = piles.flatMap((pile) => pile.photoKeys.flatMap((k) => {
+      const file = files.get(k);
+      return file ? [{ key: k, file }] : [];
+    }));
+    setSortNote(null);
+    setUndo(null);
+    setItems((its) => its.filter((it) => !keys.has(it.key)));
     await sortPhotos(batch);
   }
 
@@ -379,16 +391,18 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   async function onListAll(only?: BunchItem) {
     setProblem(null);
     const toList = only ? [only] : ready;
+    const dateAsked = !!moveDate || (moving && movingOpen);
     const p = placeProblem
       ?? (savedWays.length === 0 ? t("lp.bv.tickWay") : null)
-      ?? (moveDate ? moveDateProblem(moveDate, today) : null)
+      // FTUD-91: on the moving sale page the move-out date is the one required question.
+      ?? (dateAsked ? moveDateProblem(moveDate, today) : null)
       ?? (!(await tax.confirm()) ? t("lp.bv.tickBox") : null)
       ?? (only ? bunchItemProblem(only) : null)
       ?? (toList.length === 0 ? t("lp.bv.noneReady") : null);
     if (p) {
       setProblem(p);
       // Beside the thing it's about, so the seller isn't left hunting up the page.
-      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
+      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : dateAsked && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
       const show = () => (at ? document.getElementById(at) : null);
       if (show()) show()!.focus(); else requestAnimationFrame(() => show()?.focus()); // the tax box may only now be drawn
       return;
@@ -459,13 +473,15 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     <AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>
       {/* A3-69: once all is listed the result is the page; List more (or a failed item) brings the intro back. */}
       {!allListed && (
-      <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
+      <p className="text-ds-13 text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
+      {/* FTUD-23: the haul-away (and donate) choice, offered once for everything just listed. */}
+      {results && <HaulAwayAllOptIn itemIds={results.flatMap((r) => ("status" in r && r.id ? [r.id] : []))} />}
 
-      {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
+      {saved.note && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4 text-sm" role="status" data-bunch-restored="">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4 text-ds-13" role="status" data-bunch-restored="">
           <p className="min-w-0 flex-1">{t(items.some((it) => it.price.trim() !== "") ? (saved.restoredCount === 1 ? "lp.bv.keptPrices1" : "lp.bv.keptPricesN") : (saved.restoredCount === 1 ? "lp.bv.kept1" : "lp.bv.keptN"), { n: saved.restoredCount })}</p>
           <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => setAskingStartOver(true)}>{t("lp.bv.startOver")}</Button>
         </div>
@@ -481,7 +497,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       <BunchSection id="bunch-where" title={t("lp.bv.whereHead")}>
         {/* Q2492: the same rule and words as the one-item form; the server's rule is the same (declutter_start_checkout). */}
         <PlacesComeFirstLine />
-        <label className="block text-sm font-medium" htmlFor="bunch-address">{t("lp.bv.address")}</label>
+        <label className="block text-ds-13 font-medium" htmlFor="bunch-address">{t("lp.bv.address")}</label>
         <SellerAddressField id="bunch-address" ariaLabel={t("lp.bv.address")} className={input} value={pickupAddress} place={place}
           onChange={(a, city) => { setPickupAddress(a); setAreaLabel(city); }} onBlurred={() => {
             if (pickupAddress.trim().length < 5) return;
@@ -489,40 +505,19 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
             place.locate(pickupAddress).catch((e: unknown) => console.warn("[bunch] address check on blur:", e instanceof Error ? e.message : "unknown"));
           }} />
         <AddressNeedsExactSpot typedAddress={pickupAddress} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
-        <p className="text-xs text-muted-foreground">{t("lp.bv.sameForAll")}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("lp.bv.sameForAll")}</p>
       </BunchSection>
       )}
 
       {/* Polish audit 11-27 #130: "1. Add photos" with no step 2 read as unfinished; a step number shows only once the
           steps after it do (the address step or the items to check). */}
       {!allListed && (
-      <BunchSection id="bunch-photos" title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : t("lp.bv.photosHead", { step: firstStep })}>
-        <p className="text-xs text-muted-foreground">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
-        <HiddenFileInput ref={fileRef} accept="image/*" multiple id="bunch-files" aria-label={t("lp.bv.addPhotos")} disabled={blocked} onChange={(e) => void onPhotos(e.target.files)} />
-        {blocked ? (
-          <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
-        ) : (
-          // FTU-1246: before any photo, Add photos is the page's main action: full width and filled.
-          <Button asChild variant={photos.length > 0 ? "outline" : "default"} size={photos.length > 0 ? "sm" : "default"} className={photos.length > 0 ? "cursor-pointer" : "w-full cursor-pointer"}>
-            <label htmlFor="bunch-files">{photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")}</label>
-          </Button>
-        )}
-        {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <BunchByHandChoice on={byHand} disabled={blocked} onChange={setByHand} />
-        {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} />}
-        {sorting && (
-          <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
-            ready={adding?.ready ?? 0} total={adding?.total ?? 0} />
-        )}
-        {sortNote && <p className="text-sm text-foreground" role="alert" data-bunch-note="">{sortNote}</p>}
-      </BunchSection>
+        <BunchPhotosStep firstStep={firstStep} items={items} photos={photos} blocked={blocked} fileRef={fileRef} onPhotos={onPhotos} byHand={byHand} setByHand={setByHand}
+          sorting={sorting} adding={adding} found={found} thumbs={thumbs} sortNote={sortNote} pileCount={pileCount} busy={busy} onSortAllAgain={onSortAllAgain} />
       )}
-      {/* Area 06b L9: moving-day help after the photo step, not before step 1. */}
-      {showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />}
-
       {items.length > 0 && (
         <BunchSection id="bunch-check" title={sortedCount > 0 ? t("lp.bv.checkHeadN", { step: firstStep + 1, ready: ready.length, total: sortedCount }) : t("lp.bv.checkHead", { step: firstStep + 1 })}>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-ds-11 text-muted-foreground">
             {t("lp.bv.fixIt")}
           </p>
           {/* Nothing on a card can change while a run works on it: a draft dropped mid-run would be listed or lost. */}
@@ -534,6 +529,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
                 item={it}
                 urls={thumbs}
                 busy={busy}
+                showReason={!sortNote}
                 {...(byHand ? { onPick: (keys: string[]) => { setUndo(null); setItems((its) => itemFromPile(its, it.key, keys)); } } : { onSortAgain: () => void onSortAgain(it.key) })}
                 onOneItem={() => { setOpenRows((m) => new Map(m).set(it.key, true)); setItems((its) => editBunchItem(its, it.key, { notSorted: false, sortReason: undefined })); }}
                 onDrop={() => regroup((its) => dropItem(its, it.key), t(it.photoKeys.length === 1 ? "lp.bv.removedPhotos1" : "lp.bv.removedPhotosN", { n: it.photoKeys.length }))}
@@ -582,15 +578,18 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         </BunchSection>
       )}
 
-      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
-
       {items.length > 0 && (
         <BunchListStep
           step={firstStep + 2} items={items} pricedDraftsOffered={pricedDraftsOffered} readyCount={ready.length} savedSetup={savedSetup} savedWindows={savedWindows} savedWays={savedWays} windows={windows} setWindows={setWindows}
           choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} tax={tax} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
         />
       )}
+
+      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. FTUD-231: and
+          under the final List step, as "Also list your saved drafts", so its own List button isn't mid-page. */}
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
+      {/* Area 06b L9 / FTUD-266 (12-11): moving-day help comes after the List step, not mid-listing. */}
+      {showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />}
 
       <SellerPayoutPrompt />{/* F342: last, so its late arrival moves nothing */}
       <BunchBar sorting={sorting} found={found} listing={listing} runNames={runNames.current} undo={undo} itemCount={items.length} readyCount={ready.length} needs={needs} onNeeds={firstUnready ? () => { setItems(unreadyFirst); jumpTo(firstUnready.key); } : null} onNext={focusBunchListStep} onUndo={onUndo}

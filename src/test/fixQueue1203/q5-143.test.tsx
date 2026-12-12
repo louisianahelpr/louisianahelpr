@@ -72,7 +72,7 @@ describe("Q5-143 Declutter seller copy", () => {
       "dsl.sw.toBePaid": "Buyer paying", // FTU-1206
       "dsl.w.within": "How far you'd go", // FTU-1318
       "dsl.w.posted": "Posted. We'll tell you when a seller sends an offer or a match is listed.", // FTU-1319
-      "dt5.sale.title": "Sale on all my listings", // FTU-1785
+      "dt5.sale.title": "Sale on all your listings", // FTU-1785, FTUD-338 ("your" voice)
       "dt5.away.confirm": "Pause my listings", // FTU-1785
       "dt5.away.paused": "Your listings are paused.", // FTU-1785
       "ip.sale": "Sale: {pct}% off until {when}", // FTU-1785: the buyer's line on the item
@@ -85,7 +85,7 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(en["dsl.haul.whereMany"]).toMatch(/^The Helpr's pick of a donation center/);
     expect(en["dsl.noOffersBody"]).toMatch(/^Buyers can offer less than your price, but never under half\./); // FTU-1219
     expect(en["dsl.noOffersBody"]).toContain("Turn off Accept offers");
-    expect(en["dsl.w.most"]).toContain("(whole dollars, up to $1,000)"); // FTU-1318
+    expect(en["dsl.w.most"]).toBe("Most you'd pay (up to $1,000)"); // FTU-1318; FTUD-257: cents round quietly, so no "whole dollars"
     expect(en["dsl.photos.labelWanted"]).toBe("Photos of what you want (optional, up to {n})");
     expect(en["dsl.w.posted"].split(/\s+/).length).toBeLessThan(16); // FTU-1319: readable before the toast goes
     // FTU-1785: no "shop" for Declutter listings in the seller tools.
@@ -106,10 +106,10 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(es["dsl.sw.toBePaid"]).toBe("El comprador paga");
     expect(es["dt5.away.confirm"]).toBe("Pausar mis anuncios");
     expect(es["dt5.away.paused"]).toBe("Sus anuncios están en pausa.");
-    expect(es["ip.sale"]).toBe("Oferta: {pct}% menos hasta {when}");
-    expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su oferta.");
+    expect(es["ip.sale"]).toBe("Rebaja: {pct}% menos hasta {when}");
+    expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su rebaja.");
     expect(es["de.not_away"]).toBe("Sus anuncios no están en pausa.");
-    expect(es["decl.mv.sellerToolsSub"]).toBe("Oferta en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
+    expect(es["decl.mv.sellerToolsSub"]).toBe("Rebaja en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
     // The error the app actually shows reads from the code table, so it says the same.
     expect(DECLUTTER_ERROR_COPY.not_away).toBe(en["de.not_away"]);
     expect(changed.length).toBeGreaterThan(15);
@@ -153,7 +153,7 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(defaults.indexOf("<BundleDiscountCard")).toBeGreaterThan(ways);
 
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
-    const spots = page.indexOf("<SellMeetupSpots />");
+    const spots = page.indexOf("<SellMeetupSpots ");
     const note = page.indexOf("<MeetSpotsHiddenNote userId={user.id} />");
     expect(spots).toBeGreaterThan(0);
     expect(note).toBeGreaterThan(spots);
@@ -258,7 +258,7 @@ describe("Q5-143 Declutter seller copy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByText("Yes, it comes with a pack of filters.")).toBeTruthy();
     expect(mocks.reply).toHaveBeenLastCalledWith("q1", "yes");
-    expect(screen.getByText("Written from your answer. Check it before you send.")).toBeTruthy();
+    expect(screen.getByText("Written from your answer. Check it before you post.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Post this answer" }));
     expect(onSend).toHaveBeenCalledWith("Yes, it comes with a pack of filters.");
     cleanup();
@@ -290,12 +290,12 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // Behaviour runs verbatim in src/test/pglite/fixQueueQ5143.pglite.mjs (ALL PASS; 3 FAILED with NEW_MIGRATION=skip).
-  // @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
+  // @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
   it("FTU-1335: the giver's own fallback pick sends the giver nothing and tells the asker why they choose again", () => {
     const dir = path.join(ROOT, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
-    expect(newest).toMatch(/_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
+    expect(newest).toMatch(/_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));
     const free = sql.slice(sql.indexOf("IF p_price = 0 THEN"), sql.indexOf("ELSIF p_source = 'buy' THEN"));
     expect(free.length).toBeGreaterThan(200);

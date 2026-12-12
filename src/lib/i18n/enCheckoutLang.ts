@@ -36,6 +36,11 @@ export const enCheckoutLang = {
   "dck.sk.loadingListings": "Loading your listings",
   "dck.gal.photosOf": "Photos of {title}",
   "dck.gal.openPhoto": "Open photo {n} of {total} full screen",
+  // FTUD-289: the embedded payment sheet (EmbeddedCheckoutSheet.tsx).
+  "dck.ec.title": "Pay securely",
+  "dck.ec.body": "Your card is handled by Stripe. You stay on Louisiana Helpr.",
+  "dck.ec.loadFail": "We couldn't load the payment form.",
+  "dck.ec.notCharged": "You have not been charged.",
 } as const;
 
 addEnglish(enCheckoutLang);

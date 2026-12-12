@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Grid3x3 } from "lucide-react";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
@@ -20,6 +20,8 @@ interface PhotoLightboxProps {
   /** Per-photo alt text, same order as `photos` (owner 11-13: job photos open here, not in Safari). Missing or empty
    *  falls back to "Photo N". */
   alts?: readonly string[];
+  /** FTUD-252: when `photos` are phone-size copies, the originals (same order); a copy that fails to load swaps to it. */
+  fallbacks?: readonly string[];
 }
 
 type Mode = "single" | "grid";
@@ -28,6 +30,8 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.4;
 const DOUBLE_TAP_MS = 280;
+/** FTUD-140: how far (px) a finger must move sideways at 1x to turn to the next or previous photo. */
+const SWIPE_PX = 50;
 
 /**
  * PhotoLightbox — the fullscreen photo carousel for JobDetailDialog: a
@@ -44,7 +48,11 @@ const DOUBLE_TAP_MS = 280;
  *     a thumbnail wall. Tapping a thumb returns to single-image mode at
  *     that index.
  */
-export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInGridNonce, alts }: PhotoLightboxProps) {
+export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInGridNonce, alts, fallbacks }: PhotoLightboxProps) {
+  const swapToOriginal = (i: number) => (e: SyntheticEvent<HTMLImageElement>) => {
+    const original = fallbacks?.[i];
+    if (original && e.currentTarget.src !== original) e.currentTarget.src = original;
+  };
   const altFor = (i: number) => alts?.[i]?.trim() || `Photo ${i + 1}`;
   const [mode, setMode] = useState<Mode>("single");
   // When the caller requests a grid open (nonce changes), flip into
@@ -57,6 +65,8 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
   const lastTapRef = useRef(0);
   const pinchRef = useRef<{ startDist: number; startZoom: number; anchorX: number; anchorY: number; startPan: { x: number; y: number } } | null>(null);
   const panRef = useRef<{ startX: number; startY: number; startPan: { x: number; y: number } } | null>(null);
+  // FTUD-140: where a one-finger touch began at 1x, so a sideways swipe moves to the next or previous photo.
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
 
   // Reset zoom + mode whenever the lightbox opens or the photo index
   // changes — a zoomed-in image lingering across photos breaks layout
@@ -206,6 +216,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
   };
 
   const handleTouchStart: React.TouchEventHandler<HTMLImageElement> = (e) => {
+    swipeRef.current = e.touches.length === 1 && zoom <= 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     if (e.touches.length === 2) {
       // Pinch start — record the starting finger distance, zoom value,
       // and midpoint anchor so we can scale relative to where the user
@@ -241,6 +252,19 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
 
   const handleTouchEnd: React.TouchEventHandler<HTMLImageElement> = (e) => {
     if (e.touches.length < 2) pinchRef.current = null;
+    // FTUD-140: a sideways one-finger swipe at 1x (more across than down, past SWIPE_PX) turns the page.
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    const end = e.changedTouches?.[0];
+    if (start && end && e.touches.length === 0 && zoom <= 1) {
+      const dx = end.clientX - start.x;
+      const dy = end.clientY - start.y;
+      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        const step = dx < 0 ? 1 : -1;
+        setLightboxIndex((i) => (i === null ? null : Math.max(0, Math.min(i + step, photos.length - 1))));
+        return;
+      }
+    }
     if (e.touches.length === 0 && zoom <= MIN_ZOOM + 0.02) {
       // Drift cleanup: a barely-1x zoom after an unpinch should fully reset.
       resetZoom();
@@ -415,6 +439,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
           <img
             decoding="async"
             src={photoUrl}
+            onError={swapToOriginal(lightboxIndex)}
             alt={altFor(lightboxIndex)}
             className="max-h-[88vh] max-w-[92vw] object-contain rounded-ds-sm select-none"
             style={{
@@ -473,7 +498,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
                   aria-label={altFor(i)}
                   className={`shrink-0 w-10 h-10 rounded-md overflow-hidden transition-all ${i === lightboxIndex ? "ring-2 ring-white scale-105" : "opacity-60 hover:opacity-100"}`}
                 >
-                  <img loading="lazy" decoding="async" src={url} alt="" aria-hidden="true" className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={url} onError={swapToOriginal(i)} alt="" aria-hidden="true" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -507,6 +532,7 @@ export function PhotoLightbox({ photos, lightboxIndex, setLightboxIndex, openInG
                   loading="lazy"
                   decoding="async"
                   src={url}
+                  onError={swapToOriginal(i)}
                   alt={altFor(i)}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                 />

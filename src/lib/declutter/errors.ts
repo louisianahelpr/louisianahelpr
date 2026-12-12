@@ -15,12 +15,21 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { isConfirmedOffline } from "@/lib/connectivity";
 import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
+import { safeInternalRedirect } from "@/lib/authRedirects";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { toast } from "sonner";
+import type { ErrorActionToast } from "@/lib/toastPolicy";
 
 /**
  * F260q: the refusal in the member's language, by its CODE (de.<code>, esDeclErrors.ts rides es.ts only). English
  * readers, and a Spanish reader whose Spanish has not loaded yet, get the table's English (never a raw key).
  * Guard: src/test/declutterErrorsInSpanish.test.ts.
  */
+/** FTUD-152: "Connection trouble" in the reader's language (fd.auth.connection), the English until Spanish loads. */
+export function connectionTroubleInLang(): string {
+  return wordInLang("fd.auth.connection", CONNECTION_TROUBLE_COPY);
+}
+
 function inLang(code: string, english: string): string {
   if (getLang() !== "es") return english;
   const key = `de.${code}`;
@@ -42,10 +51,12 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   request_not_found: "That ask isn't open any more.",
   request_not_open: "That person took back their ask. Pick someone else.",
   request_time_passed: "Their pickup time has passed. Pick someone else.",
+  // FTUD-48 (20261212030000): a pick needs at least 2 hours before the asked time.
+  request_time_too_soon: "Their pickup is less than 2 hours away, too soon to plan. Pick someone else, or wait for them to pick a later time.",
   // DEC-383 (20261210180000): a free pickup is called off only before its time; after that, a miss is a no-show.
   free_pickup_time_came: "The pickup time has come, so it can't be cancelled now. Message them on the order.",
   requester_unavailable: "That person can't take items right now. Pick someone else.",
-  free_order: "These items are free. Choose a pickup and tap Confirm and pick a time.",
+  free_order: "These items are free. Choose a pickup and tap Confirm pickup.",
   not_free_order: "Some of these items have a price. Check out to pay for them.",
   checkout_page_open: "A payment page for this seller is still open. Close it, then try again in a few minutes.",
   feature_disabled: "Declutter isn't open for your account yet.",
@@ -111,7 +122,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // DEC-361 (fix queue 1203 Q4-80, 20261211004000): an older listing with no lowest price and no pickup address saved.
   listing_no_pickup_spot: "This listing has no pickup address saved. Take it down and post it again to change its price.",
   // Review 11-19 #3: no price cut on top of a running shop sale.
-  sale_running: "End your sale to change prices.",
+  sale_running: "End your sale to lower prices.",
   invalid_action: "That can't be done to this offer.",
   offer_not_found: "That offer isn't available.",
   offer_not_open: "This offer is already closed.",
@@ -263,6 +274,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   // Q4-34 (20261208040000): DEC-497 the review window closes when reviews go public; DEC-498 a full refund undid the sale.
   review_window_closed: "Reviews close 14 days after the handover.",
+  other_side_gone: "This member left Louisiana Helpr, so there is no one to review.",
   sale_refunded: "This sale was refunded in full, so it can't be reviewed.",
   refund_amount_unknown: "We couldn't work out this refund. Louisiana Helpr will sort it out.",
   refund_not_found: "That refund wasn't found.",
@@ -280,6 +292,11 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   not_a_collect: "The seller isn't picking this one up.",
   address_required: "Type the address (up to 300 characters).",
   address_not_found: "We couldn't find that address. Check the street number, street and town.",
+  // FTUD-4 / FTUD-12 (20261212040000): Louisiana only, and ship only from outside it.
+  pickup_address_not_in_louisiana: "Declutter pickup is in Louisiana only. Use an address in Louisiana.",
+  ship_only_outside_louisiana: "Outside Louisiana, buyers can only get it by mail. Pick the box it ships in first.",
+  ship_only_needs_box: "This listing is outside Louisiana, so it can only be shipped. Keep a box picked, or take it down.",
+  delivery_outside_louisiana: "Delivery is in Louisiana only. Choose shipping or pickup instead.",
   refund_answer_late: "The 24 hours to answer are over, so Louisiana Helpr decides this one.",
   invalid_answer: "Pick an answer.",
   invalid_amount: "Offer an amount above $0 and below the item price. To give it all back, choose Refund in full.",
@@ -302,9 +319,9 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_category: "Pick a category.",
   invalid_max_price: "Set your highest price in whole dollars, $1 to $1,000.",
   invalid_radius: "Pick how far you'd go: 5, 10, 25 or 50 miles.",
-  wanted_rate_limited: "You can post up to 5 wanted items a day. Try again tomorrow.",
-  wanted_open_limit: "You have 10 wanted posts open. Close one to post another.",
-  wanted_not_found: "That wanted post isn't available.",
+  wanted_rate_limited: "You can post up to 5 Wanted posts a day. Try again tomorrow.",
+  wanted_open_limit: "You have 10 Wanted posts open. Close one to post another.",
+  wanted_not_found: "That Wanted post isn't available.",
   // Audit 10-30 #8: a block from a Wanted post never cancels a job (declutter_block_wanted_poster).
   wanted_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   own_post: "This is your own post, so you can't act on it here.",
@@ -312,8 +329,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   report_not_for_post: "That report isn't about this post.",
   report_target_not_found: "We couldn't find that post. It may have been removed.",
   // Wanted photos (20261030064727).
-  wanted_not_open: "That wanted post is closed. Post a new one to add photos.",
-  wanted_too_many_photos: "A wanted post can have up to 3 photos.",
+  wanted_not_open: "That Wanted post has ended. Tap Post again on it, then add photos.",
+  wanted_too_many_photos: "A Wanted post can have up to 3 photos.",
   // "I have this" (audit W6, 20261030064727): the listing itself must be inside the post's distance.
   listing_too_far: "That listing is farther away than this buyer will travel. Answer with a listing closer to them.",
   wanted_area_unknown: "We couldn't work out your area. Use your location, or add your ZIP code in your profile.",
@@ -414,7 +431,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   drop_pct_unavailable: "Choosing how much the price drops isn't ready yet. Pick 5% for now, or turn price drops off.",
   // declutter-ai-draft draft mode for a NEW listing (photos in the request, owner 2026-10-28).
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
-  ai_rate_limited: "The photo tool needs a break. Wait a few minutes, then try again.",
+  ai_rate_limited: "The photo tool needs a break. Try again a little later, or fill these in yourself.",
   // DEC-128: declutter-checkout's Stripe mode refusals (code stripe_mode_refused, keyed by reason), its 429, and
   // shipping_test_only, in Declutter words (they fell to "check your connection" before).
   stripe_mode_mixed_parties: "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",
@@ -457,7 +474,78 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
  */
 export class ListingPhotoError extends Error {}
 
-const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+// FTUD-285: a server-side failure is ours, not the member's signal (a real connection drop has its own words below).
+const GENERIC = "That didn't work on our end. Try again in a minute.";
+
+/**
+ * FTUD-288: a table check that failed, by the constraint's name (Postgres names an inline column check
+ * <table>_<column>_check), so the member hears which detail to fix instead of a line about the title every time.
+ */
+const CHECK_COPY: ReadonlyArray<readonly [RegExp, string, string]> = [
+  [/_title_check$/, "check_title", "Check the title. It needs 3 to 80 characters."],
+  [/_floor_cap$/, "check_floor", "Check the lowest price. It needs to be $1 to $1,000."],
+  [/_price_cap$|_price_cents_check$/, "check_price", "Check the price. It needs to be $1 to $1,000."],
+  [/_description_check$/, "check_description", "Check the description. It can be up to 2,000 characters."],
+  [/_category_check$/, "check_category", "Pick a category for the item."],
+  [/_condition_stars_check$/, "check_condition", "Pick the item's condition."],
+];
+
+/** The constraint name in a check_violation ('... violates check constraint "<name>"'), or null. */
+function checkName(message: string): string | null {
+  return /violates check constraint "([^"]+)"/.exec(message)?.[1] ?? null;
+}
+
+/** FTUD-288: the words for a check_violation: the named check's own line, else a plain "look over each field". */
+function checkViolationWords(message: string): string {
+  const name = checkName(message);
+  for (const [re, code, english] of CHECK_COPY) if (name && re.test(name)) return inLang(code, english);
+  return inLang("check", "One of the details isn't allowed. Look over each field and try again.");
+}
+
+/**
+ * FTUD-287: "Please sign in again" carries a Sign in button that comes back to this same page after sign-in (a
+ * half-made listing and the bag are saved on the account, so they are there again). Only a same-site path.
+ */
+export function signInAgainUrl(path: string | null | undefined): string {
+  const safe = safeInternalRedirect(path ?? null);
+  return safe ? `/login?redirect=${encodeURIComponent(safe)}` : "/login";
+}
+
+/** The toast action for the sign-in-again refusal, in either language; null for every other message. */
+function signInAgainAction(message: unknown) {
+  if (typeof message !== "string") return null;
+  const english = DECLUTTER_ERROR_COPY.not_authenticated;
+  const words = new Set([english, inLang("not_authenticated", english)]);
+  if (!words.has(message)) return null;
+  return {
+    // A button label, not a refusal: read by its key directly (the toast inventory sweeps inLang lines as sentences).
+    label: wordInLang("de.sign_in_button", "Sign in"),
+    onClick: () => {
+      if (typeof window === "undefined") return;
+      window.location.assign(signInAgainUrl(window.location.pathname + window.location.search));
+    },
+  };
+}
+type ErrorToastAction = { label: string; onClick: () => void };
+/** FTUD-287: resolvers that give a failure toast its own button by its words ("sign in again" -> Sign in). */
+const errorActions: Array<(message: unknown) => ErrorToastAction | null> = [];
+
+export function registerErrorToastAction(resolve: (message: unknown) => ErrorToastAction | null): void {
+  if (!errorActions.includes(resolve)) errorActions.push(resolve);
+  // A test that mocks sonner without toast has nothing to hook.
+  if (toast) (toast as ErrorActionToast).addAction = withErrorAction;
+}
+
+/** A failure toast's options with a registered button added; a toast that brings its own action is left as it is. */
+export function withErrorAction(message: unknown, given?: unknown): unknown {
+  if (typeof given === "object" && given !== null && (given as { action?: unknown }).action) return given;
+  for (const resolve of errorActions) {
+    const action = resolve(message);
+    if (action) return { ...(typeof given === "object" && given !== null ? given : {}), action };
+  }
+  return given;
+}
+registerErrorToastAction(signInAgainAction);
 
 /** Audit 1d D4-14: the device is offline (the browser says so). Any typed text stays where it was. */
 export const DECLUTTER_OFFLINE_COPY = "You're offline. Try again when you're back online.";
@@ -491,6 +579,38 @@ export function designedWords(e: { userMessage?: unknown; designedCode?: unknown
   return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage;
 }
 
+/**
+ * FTUD-152: the server's own refusal sentences (the contact-leak trigger, the community-rules filter) in Spanish for
+ * a Spanish reader. The server writes "<reason> in the <where>. Keep contact details …"; each known part is re-written
+ * and anything unknown stays as the server wrote it.
+ */
+const LEAK_REASON_ES: Record<string, string> = {
+  "Email address detected": "Hay un correo electrónico",
+  "Phone number detected": "Hay un número de teléfono",
+  "Off-platform payment intent detected": "Hay una forma de pagar fuera de la app",
+  "Off-platform payment service mentioned": "Se nombra un servicio de pago fuera de la app",
+};
+const LEAK_WHERE_ES: Record<string, string> = {
+  about: "la sección Acerca de", answer: "la respuesta", area: "la zona", availability: "la disponibilidad",
+  description: "la descripción", name: "el nombre", note: "la nota", question: "la pregunta", title: "el título",
+};
+export function serverRefusalInLang(message: string): string {
+  if (getLang() !== "es") return message;
+  if (message === "That message breaks our community rules. Please reword it.") return "Ese mensaje no cumple las reglas de la comunidad. Escríbalo de otra forma.";
+  const m = /^(.+?) in (the message|what you want|the (\w+))\. Keep contact details and payment (out of the chat; agree the handover here|out of the chat|off the listing; questions, payment and pickup happen in the app|out; offers, payment and pickup happen in the app)\.$/.exec(message);
+  if (!m) return message;
+  const reason = LEAK_REASON_ES[m[1]];
+  const where = m[2] === "the message" ? "el mensaje" : m[2] === "what you want" ? "lo que busca" : LEAK_WHERE_ES[m[3] ?? ""];
+  if (!reason || !where) return message;
+  const tail: Record<string, string> = {
+    "out of the chat; agree the handover here": "No ponga datos de contacto ni de pago en el chat; acuerden la entrega aquí",
+    "out of the chat": "No ponga datos de contacto ni de pago en el chat",
+    "off the listing; questions, payment and pickup happen in the app": "No ponga datos de contacto ni de pago en el anuncio; las preguntas, el pago y la recogida se hacen en la app",
+    "out; offers, payment and pickup happen in the app": "No ponga datos de contacto ni de pago; las ofertas, el pago y la recogida se hacen en la app",
+  };
+  return `${reason} en ${where}. ${tail[m[4]]}.`;
+}
+
 /** The plain-words message for any error a Declutter call threw or returned. */
 export function declutterErrorMessage(err: unknown): string {
   if (!err) return inLang("generic", GENERIC);
@@ -508,11 +628,36 @@ export function declutterErrorMessage(err: unknown): string {
   }
   // D4-14: a call that never reached the server (offline, signal lost) says so, never "Something went wrong".
   if (deviceOffline()) return inLang("offline", DECLUTTER_OFFLINE_COPY);
-  if (isNetworkFailure(err)) return CONNECTION_TROUBLE_COPY;
+  if (isNetworkFailure(err)) return connectionTroubleInLang();
   // The contact-leak filter (check_violation) speaks to the member already.
   // Other check_violations are table constraints written for developers.
   // NOID-20: the Declutter chats' objectionable-words refusal speaks to the member too (20261030144615, 20261103203202).
-  if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return message;
-  if (e.code === "23514") return inLang("check", "Check the details: the title needs 3 to 80 characters and each field must be filled in.");
+  // FTUD-41/42: on a question or an answer, the refusal is said in plain words picked by its reason, in the app language.
+  if (e.code === "23514") { const leak = questionLeakWords(message); if (leak) return leak; }
+  if (e.code === "23514" && /Keep contact details and payment (off the listing|out)|breaks our community rules/.test(message)) return serverRefusalInLang(message);
+  if (e.code === "23514") return checkViolationWords(message);
   return inLang("generic", GENERIC);
+}
+
+/**
+ * FTUD-41/42 (first-time-user audit 12-11): reject_contact_leak_in_declutter() raises "<reason> in the <where>. Keep
+ * contact details and payment off the listing; ..." on a question too. That read like a machine accusation ("Phone
+ * number detected", "Off-platform payment intent detected"), said "listing" about a question, and was English only.
+ * On a question or an answer the words are now picked by the reason: contact details get "they can't go in questions,
+ * message the seller once you buy"; payment ("cash only?", "Venmo?") gets how paying works, "You pay in the app with a
+ * card". The server stays the authority; only the words change.
+ */
+const QUESTION_LEAK = /^(Phone number detected|Email address detected|Off-platform payment service mentioned|Off-platform payment intent detected) in the (question|answer)\./;
+
+export function questionLeakWords(message: string): string | null {
+  const m = QUESTION_LEAK.exec(message);
+  if (!m) return null;
+  const pay = m[1].startsWith("Off-platform");
+  const answer = m[2] === "answer";
+  // wordInLang, not t(): this module is on every Declutter screen, and enQuestions (the words' table) rides only with
+  // the questions list (i18nDictionariesRideWithTheirScreens; critical-path budget).
+  if (pay) return answer ? wordInLang("dq.leak.payAnswer", "Buyers pay in the app with a card. You can't take cash or Venmo here.")
+    : wordInLang("dq.leak.payAsk", "You pay in the app with a card when you buy. The seller can't take cash or Venmo here.");
+  return answer ? wordInLang("dq.leak.contactAnswer", "Phone numbers and emails can't go in answers, since everyone can see them. Once someone buys, you can message them privately.")
+    : wordInLang("dq.leak.contactAsk", "Phone numbers and emails can't go in questions, since everyone can see them. Once you buy, you can message the seller privately.");
 }

@@ -1,6 +1,6 @@
 /**
  * Under a Declutter item (owner, 2026-10-19, as on Marketplace / OfferUp /
- * Mercari): "More from this seller" and "Similar items", each a sideways row
+ * Mercari): "More from this seller" and "More from this category", each a sideways row
  * of the same card Browse uses. Both rows and their photos arrive in one
  * paint (one loading gate); an empty row is left out, never shown empty.
  * Never the member's own items (Browse leaves them out the same way).
@@ -10,11 +10,12 @@
  * within ~one screen of view (ROWS_NEAR_MARGIN); until then the same bones hold the space, so nothing moves.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { DeclutterRowArrows } from "./DeclutterRowArrows";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchNewestItems, fetchPhotos, fetchSellerItems, fetchSimilarItems, fetchSoldItemCard, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchCategoryItems, fetchNewestItems, fetchPhotos, fetchSellerItems, fetchSimilarItems, fetchSoldItemCard, type DeclutterItem } from "@/lib/declutter/api";
 import { listingPhotoUrl } from "@/lib/profileLink/api";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -29,17 +30,18 @@ const BundleAsk = lazy(() => import("./DeclutterBundleRequests").then((m) => ({ 
 type From = { lat: number; lng: number; approximate: boolean } | null;
 
 /** A row card's width: two and a bit on a phone (the next card peeks), more as the screen widens. */
-const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[18%]";
+const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[calc((100%-3rem)/5)]";
 
 /** A sideways row of Browse's card (the item page's rows; Browse's "New this week" row draws the grid's own card since owner 11-21). */
 function Row({ title, items, cover, from }: { title: string; items: DeclutterItem[]; cover: Map<string, string>; from: From }) {
+  const scroller = useRef<HTMLUListElement>(null);
   return (
-    <section className="scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
+    <section className="relative scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
       <h2 className="text-base font-semibold">{title}</h2>
       {/* Q2572 (audit 1102a): the cards snap to their start, and a snap point is measured from the scroller's edge
           less its scroll-padding, not its padding, so with px-3 alone the first card snapped 12px off the page
           gutter (x 8 at 375). scroll-px-3 makes the snap line the gutter the heading sits on. */}
-      <ul className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-item-row-scroller="">
+      <ul className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-item-row-scroller="" ref={scroller}>
         {items.map((it) => (
           <li key={it.id} className={ROW_CARD}>
             <ItemCard
@@ -52,6 +54,7 @@ function Row({ title, items, cover, from }: { title: string; items: DeclutterIte
           </li>
         ))}
       </ul>
+      <DeclutterRowArrows scroller={scroller} />
     </section>
   );
 }
@@ -70,6 +73,25 @@ export function NewestItemsRow({ viewerId }: { viewerId: string | null }) {
   if (rows.length === 0 || photos.isLoading) return null;
   return <div className="mt-6" data-newest-items=""><Row title={wordInLang("ip.rows.newest", "New on Declutter")} items={rows} cover={cover} from={null} /></div>;
 }
+
+/**
+ * FTUD-139: under a sold item, other items for sale in its category (the item's own row is gone), the same card as
+ * Browse. Falls back to New on Declutter when the category has nothing else.
+ */
+export function SimilarToGoneRow({ category, itemId, viewerId }: { category: string; itemId: string; viewerId: string | null }) {
+  const similar = useQuery({ queryKey: ["declutter", "gone-similar", category, itemId], queryFn: () => fetchCategoryItems(category, itemId) });
+  const rows = (similar.data ?? []).filter((r) => r.seller_id !== viewerId);
+  const ids = rows.map((r) => r.id);
+  const photos = useQuery({ queryKey: ["declutter", "photos", ids.join(",")], queryFn: () => fetchPhotos(ids), enabled: ids.length > 0 });
+  const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
+  if (similar.isLoading) return null;
+  if (rows.length === 0) return <NewestItemsRow viewerId={viewerId} />;
+  if (photos.isLoading) return null;
+  return <div className="mt-6" data-gone-similar=""><Row title={wordInLang("ip.rows.similar", "More from this category")} items={rows} cover={cover} from={null} /></div>;
+}
+
+// FTUD-139: goneCategoryWords lives on its own, so the item page's gone state reads it without loading these rows.
+export { goneCategoryWords } from "@/lib/declutter/goneCategoryWords";
 
 /** The rows nearest `from` first (items with no usable point last, in their order). */
 export function nearestOf(rows: DeclutterItem[], from: { lat: number; lng: number }): DeclutterItem[] {
@@ -150,7 +172,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
   });
   const notMine = (rows: DeclutterItem[] | undefined) => (rows ?? []).filter((r) => r.seller_id !== viewerId);
   const moreRows = notMine(more.data);
-  // F121 (UI audit 11-09): "Similar near you": with a known position the same-category row is nearest first.
+  // F121 (UI audit 11-09): "More from this category near you": with a known position the same-category row is nearest first.
   const similarRows = from ? nearestOf(notMine(similar.data), from) : notMine(similar.data);
   const ids = [...moreRows, ...similarRows].map((r) => r.id);
   const photos = useQuery({
@@ -185,7 +207,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
           <BundleAsk item={item} others={moreRows} viewerId={viewerId} saveBoxShown={bundleSaveShown} />
         </Suspense>
       )}
-      {similarRows.length > 0 && <Row title={from ? wordInLang("ip.rows.similarNear", "Similar near you") : wordInLang("ip.rows.similar", "Similar items")} items={similarRows} cover={cover} from={from} />}
+      {similarRows.length > 0 && <Row title={from ? wordInLang("ip.rows.similarNear", "More from this category near you") : wordInLang("ip.rows.similar", "More from this category")} items={similarRows} cover={cover} from={from} />}
     </div>
   );
 }

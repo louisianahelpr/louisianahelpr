@@ -17,12 +17,14 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { StepHead } from "./DeclutterSellSteps";
+import { SellForLouisianaLine } from "./SellForLouisiana";
+import { SellShipAsk } from "./SellShipAsk";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
-import { formProblemCode, formProblemWords, problemRow } from "./sellForm";
+import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
 import { dropsValue, makeFreeValue, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
 import { SellFreeNote, SellOffersToggle, SellTaxBox } from "./SellFormParts";
 import { SellBundleLine } from "./SellBundleLine";
@@ -68,7 +70,8 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   if (s.isGuest && s.photoTotal >= 1) return out;
   // formProblem says the first thing wrong; each answered in turn, so all of them are marked at once (audit posting 1030 #19).
   let probe = writing ? { ...s.form, title: s.form.title.trim() || "Being written", price: s.form.price || "100", floor: s.form.floor || "1" } : s.form;
-  for (let code = formProblemCode(probe); code; code = formProblemCode(probe)) {
+  const typed = titleIsSellers(s.form.title, s.ai.memory.current?.base.title);
+  for (let code = formProblemCode(probe, typed); code; code = formProblemCode(probe, typed)) {
     // The row keys off the code, never the words (F260q: Spanish words would all land on Settings).
     // A first sale asks the address in its own Pickup box (FirstSalePickup), so the address and city are marked there.
     const row = problemRow(code);
@@ -146,6 +149,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   const [askStartOver, setAskStartOver] = useState(false);
   // DEC-320: before any photo the listing card is folded to its heading; the first photo or "Fill it in myself" opens it.
   const [filling, setFilling] = useState(false);
+  // FTUD-88: a guest tapped "Fill it in myself" on the writer offer.
+  const [guestSelfFill, setGuestSelfFill] = useState(false);
   useEffect(() => {
     if (s.photoTotal > 0) setFilling(true);
   }, [s.photoTotal]);
@@ -219,7 +224,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
   const bad = problems[0] ?? null;
   // DEC-322: photos in and nothing typed yet, so sign-up is where the writing happens.
-  const guestCta = s.photoTotal >= 1 && !form.title.trim() ? "sf.gu.ctaWrite" : "sf.gu.cta";
+  // FTUD-88: a guest who chose "Fill it in myself" signs up to post, not to have it written.
+  const guestCta = s.photoTotal >= 1 && !form.title.trim() && !guestSelfFill ? "sf.gu.ctaWrite" : "sf.gu.cta";
   /** The words for what blocks Post, shown in the row they belong to once Post was tapped. */
   const problemAt = (at: Where): ReactNode => {
     const here = tried ? problems.find((p) => p.at === at) : null;
@@ -282,6 +288,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     // away ("<- Give it away"): the arrow beside the page's title at every width, the step head below it.
     <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
       <div className="space-y-6" data-sell-one-screen="">
+        {/* FTUD-12: who selling here is for, before any photo or sign-up. */}
+        <SellForLouisianaLine />
         {/* DEC-413: which Wanted post this listing answers; after Post the seller sees the offer and says Send. */}
         {s.answer && <WantedAnswerCard answer={s.answer} />}
         {s.answer && <WantedAnswerConfirm answer={s.answer} offer={s.answerOffer} sending={s.answerSending} onSend={(c) => void s.sendAnswer(c)} onSkip={s.skipAnswer} />}
@@ -333,24 +341,32 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             coverUndo={s.coverUndo ? s.undoCover : null}
             free={form.free}
             tipDone={ai.state.status === "done" || s.keptWork.restored}
-            aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} /> : null}
+            aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> : null}
           />
           {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
           {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
           {problemAt("photos")}
           {/* Every Sell button opens this screen now (ease batch 11-20); the other ways stay one tap away. */}
-          {s.photoTotal === 0 && !s.keptWork.restored && !s.isGuest && (
-            <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-              {kept.data?.bunch
-                ? <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
-                : <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>}
-            </Button>
+          {/* FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link without hiding them. */}
+          {s.photoTotal === 0 && !s.keptWork.restored && (
+            <div className="flex flex-col items-start">
+              {!s.isGuest && kept.data?.bunch && (
+                <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
+                  <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
+                </Button>
+              )}
+              <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
+                <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>
+              </Button>
+            </div>
           )}
         </section>
 
         <SellSummaryCard
           s={s}
           fold={folded ? { onOpen: () => setFilling(true) } : null}
+          selfFill={guestSelfFill}
+          onSelfFill={() => setGuestSelfFill(true)}
           open={open}
           setOpen={setOpen}
           problems={{ title: problemAt("title"), price: problemAt("price"), category: problemAt("category"), condition: problemAt("condition"), size: problemAt("size") }}
@@ -389,6 +405,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             problem={<>{problemAt("pickup")}{setupNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-first-sale-problem="">{setupNote}</p>}</>} />
         )}
 
+        {/* FTUD-3: a small item's one-time "Can you mail it?" (hidden unless declutter_shipping is on). */}
+        {!folded && <SellShipAsk s={s} />}
+
         {!s.isGuest && !folded && s.tax.askBox && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
 
         <BuyerPreview s={s} />
@@ -412,6 +431,11 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {postWhenWritten && (
           <div className="flex flex-wrap items-center justify-between gap-2" role="status" data-post-when-written="">
             <p className="min-w-0 flex-1 text-ds-14 text-foreground">{tr("sf.stillWriting")}</p>
+            {/* FTUD-89: the seller can stop waiting for the writer and post what they filled in (a missing line is
+                marked as usual). The setup wait stays: it is what keeps a saved setup from being overwritten. */}
+            {postWhenWritten === "ai" && ai.state.status === "busy" && (
+              <Button type="button" size="sm" className="btn-grad-primary rounded-full" data-post-it-now="" onClick={() => { ai.skip(); setPostWhenWritten("setup"); }}>{tr("sf.postItNow")}</Button>
+            )}
             <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setPostWhenWritten(null)}>{tr("sf.dontPostYet")}</Button>
           </div>
         )}

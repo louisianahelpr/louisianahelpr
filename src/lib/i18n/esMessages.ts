@@ -378,6 +378,7 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.blk.li2": "No podrá postularse a sus trabajos, ofrecerle un trabajo ni escribirle.",
   "msg.blk.li3": "No se le avisará que usted lo bloqueó.",
   "msg.blk.li4": "Las ofertas e intercambios abiertos de Declutter entre ustedes se cierran. Los pedidos pagados se completan.",
+  "msg.blk.li5": "En Declutter no verán los anuncios del otro, y ninguno podrá comprarle al otro.",
   "msg.blk.jobsCancelled": "Trabajos cancelados:",
   "msg.blk.jobsAria": "Trabajos que se cancelarán",
   "msg.blk.late": "(empieza en menos de 24 horas)",

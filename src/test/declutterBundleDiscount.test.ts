@@ -39,7 +39,7 @@ describe("Q2427 bundle discounts: the server", () => {
     // closed_at), and 20261101175510 (test items left out of the cart), the bundle rule kept (asserted below).
     // declutter_seller_delivery_check: restated by 20261102030012 (Q2491, the range from the seller's nearest saved place), the bundle total kept.
     const RESTATED: Record<string, string> = { declutter_start_checkout: "20261211060150", // FTU-1761 (20261211060150: free claims left out of the paid checkout; DEC-122 window kept) // DEC-122 (fix queue 1203): a line on the open order with a page passes the window; before it 20261120184430 (no ID gate, no setup fee); the bundle rule verbatim
-      declutter_my_cart: "20261211030100", // Q4-98 DEC-475 restated it after DEC-122 (20261203181503), bundle rule kept; DEC-122 pay_until on F372's photo_path (20261112054500), bundle rule kept
+      declutter_my_cart: "20261212030000", // FTUD-13 added seller_name; Q4-98 DEC-475 restated it after DEC-122 (20261203181503), bundle rule kept; DEC-122 pay_until on F372's photo_path (20261112054500), bundle rule kept
       declutter_seller_delivery_check: "20261102030012" };
     // declutter_start_checkout: restated again by 20261101191500 (B110: the pickup time, kept and frozen; the bundle rule verbatim), 20261101032626 (BUY-1 follow-up: no new page after the hold + 10 min, two predicates only), 20261030164712 (D-NEW14 porch places, insertion only) and 20261031164337
     // (LEAD-PLACE-TIMES: door pickup at the place, one condition), the bundle rule kept.
@@ -101,7 +101,7 @@ describe("Q2427 bundle discounts: the screens", () => {
     expect(read("src/components/declutter/DeclutterBundleRow.tsx")).toContain("{b.offer}.</span>");
     // LEAD-BUNDLE-DROPDOWN (2026-10-31): a row in Listing defaults (on Declutter settings), under the free-after row.
     expect(read("src/components/declutter/DeclutterListingDefaults.tsx")).toContain("<BundleDiscountCard pick={bundlePick} onPick={setBundlePick}");
-    expect(read("src/pages/declutter/DeclutterSettingsPage.tsx")).toContain("<ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} />");
+    expect(read("src/pages/declutter/DeclutterSettingsPage.tsx")).toContain("<ListingDefaultsCard userId={user.id} onUnsaved={setUnsaved} tickMeetup={addMeetSpot} />");
     const card = blankComments(readFileSync("src/components/declutter/BundleDiscountCard.tsx", "utf8"));
     expect(card).not.toMatch(/\bfees?\b|\$\d/i);
   });

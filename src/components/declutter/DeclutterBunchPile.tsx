@@ -30,7 +30,7 @@ export function BunchByHandChoice({ on, disabled, onChange }: { on: boolean; dis
         <Checkbox checked={on} disabled={disabled} onCheckedChange={(v) => onChange(v === true)} />
         {t("sf.fillMyself")}
       </label>
-      <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t(on ? "lp.bv.byHandPrivacy" : "lp.bv.privacy")}</p>
+      <p className="text-ds-11 text-muted-foreground" data-bunch-privacy="">{t(on ? "lp.bv.byHandPrivacy" : "lp.bv.privacy")}</p>
     </>
   );
 }
@@ -46,9 +46,11 @@ interface BunchPileCardProps {
   /** OWN-9, by hand: the photos are chosen, and the chosen ones become one item. */
   onPick?: (photoKeys: string[]) => void;
   onDrop: () => void;
+  /** FTUD-93: false while the page's top note already says why (it was said up to three times). */
+  showReason?: boolean;
 }
 
-export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onPick, onDrop }: BunchPileCardProps) {
+export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onPick, onDrop, showReason = true }: BunchPileCardProps) {
   const n = item.photoKeys.length;
   const [chosen, setChosen] = useState<string[]>([]);
   const picked = chosen.filter((k) => item.photoKeys.includes(k));
@@ -57,7 +59,7 @@ export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onPick
   return (
     <li className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-bunch-item="" data-bunch-not-sorted="">
       <h3 className="min-w-0 break-words text-ds-15 font-semibold">{heading}</h3>
-      <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{onPick ? t("lp.bp.byHand") : item.sortReason}</p>
+      {showReason && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{onPick ? t("lp.bp.byHand") : item.sortReason}</p>}
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {item.photoKeys.map((k, i) => {
           const url = urls.get(k);

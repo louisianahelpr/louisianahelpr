@@ -95,6 +95,7 @@ describe("area 06b: Declutter selling gaps", () => {
 
   it("L4: Mark sold says offers are told it's gone, in both languages", () => {
     expect(enListingParts["lp.m.soldWords"]).toMatch(/told it's gone\.$/);
+    expect(enListingParts["lp.m.soldWords"]).toContain("can't be put back on sale"); // FTUD-122
     expect(enListingParts["lp.m.soldWords"]).not.toMatch(/nothing was charged/i);
     expect(esListingParts["lp.m.soldWords"]).not.toMatch(/no se cobró nada/);
   });

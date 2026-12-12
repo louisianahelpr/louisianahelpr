@@ -79,7 +79,7 @@ describe("the moving sale mounts the sale details (Q2269)", () => {
     renderPage();
     const name = await screen.findByLabelText(/Sale name/);
     await waitFor(() => expect(name).toHaveValue("Moving to Lafayette"));
-    expect(screen.getByLabelText(/Sale starts/)).toHaveAttribute("max", "2026-11-01");
+    expect(screen.getByLabelText(/Start date to show on your sale/)).toHaveAttribute("max", "2026-11-01");
     expect(screen.getByRole("button", { name: "Save sale details" })).toBeInTheDocument();
   });
 
@@ -89,7 +89,7 @@ describe("the moving sale mounts the sale details (Q2269)", () => {
     // Wait for the move-date read itself to answer, so "absent" is not just "not loaded yet".
     await waitFor(() => expect(qc.getQueryState(["declutter", "my-move-date", "u1"])?.status).toBe("success"));
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); // let the answer re-render
-    expect(screen.getByRole("heading", { name: /Your move/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Moving sale/ })).toBeInTheDocument(); // FTUD-222..232: the section is "Moving sale"
     expect(screen.queryByLabelText(/Sale name/)).toBeNull();
   });
 });

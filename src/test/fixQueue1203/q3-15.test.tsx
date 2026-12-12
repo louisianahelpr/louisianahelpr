@@ -13,7 +13,7 @@
  * (declutter_order_talk_helper, 20261207163629). FTU-1305: the sell chooser, reply sheet, guest link, create sheet and
  * the server's Wanted notices (20261207163627) say "Wanted post" or plain words, never "a Wanted".
  *
- * @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.", | "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
+ * @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.", | "cp.ot.rule": "Only you two can read this. Meeting up? Pick a busy public place in daylight.",
  * @mutate src/lib/i18n/enChatParts.ts | "cp.ht.ruleSeller": "Only you and the seller can read this. If a problem is reported, our team reads it too. | "cp.ht.ruleSeller": "Only you and the seller can read this.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {!underAge && <WantedIntro />}\n |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       <p className="text-ds-14 text-muted-foreground" data-wanted-near-sub="">{tr("dsl.wh.nearSub")}</p>\n |
@@ -28,10 +28,10 @@
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("dsl.wh.post")} | <MoreText title="Post a Wanted"
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
- * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
+ * @mutate supabase/migrations/20261211213000_q5_36_wanted_takedown_next_step.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
- * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
+ * @mutate supabase/migrations/20261211213000_q5_36_wanted_takedown_next_step.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |               {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}\n |
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE g.seller_id = v_seller AND g.status = 'active' AND g.can_messages | WHERE g.seller_id = v_seller AND g.status = 'active'
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE o.id = p_order_id AND (o.buyer_id = v_uid OR o.seller_id = v_uid); | WHERE o.id = p_order_id;
@@ -71,7 +71,8 @@ describe("Q3-15", () => {
       expect(enChatParts[key]).toContain("If a problem is reported, our team reads it too.");
       expect(esChatParts[key]).toContain("Si se reporta un problema, nuestro equipo también lo lee.");
     }
-    expect(enChatParts["cp.ot.rule"]).toBe("Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.");
+    // FTUD-261: after paying, the order chat gives a meetup tip instead of "Keep payment in the app".
+    expect(enChatParts["cp.ot.rule"]).toBe("Only you two can read this. If a problem is reported, our team reads it too. Meeting up? Pick a busy public place in daylight.");
     // The two chats really show these keys.
     expect(code("src/components/declutter/DeclutterOrderTalk.tsx")).toContain('tr("cp.ot.rule")');
     expect(code("src/components/declutter/DeclutterHandoverTalk.tsx")).toContain('"cp.ht.ruleBuyer" : "cp.ht.ruleSeller"');
@@ -178,8 +179,8 @@ describe("Q3-15", () => {
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
     expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't answer a Wanted post, because there's no price to offer.");
     expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/publicación de Se busca/);
-    expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
-    expect(esGuest["g.want.wantedPost"]).toBe("Inicie sesión para publicar lo que busca");
+    expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
+    expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");
     expect(enCreateSheets["cs.postWanted"]).toBe("Post what you're looking for");
     const lines = [enDeclSell["dsl.wh.post"], enDeclSell["dsl.wr.freeNote"], enGuest["g.want.wantedPost"], enCreateSheets["cs.postWanted"], enSellForm["sf.t.freeNoWanted"]];
     for (const line of lines) expect(line, line).not.toMatch(/\b(a|your) Wanted(?! post)/i);
@@ -191,7 +192,8 @@ describe("Q3-15", () => {
     expect(sweep).toContain("'Your Wanted post for \"' || e.what || '\" ends '");
     expect(sweep).toContain("'. Tap to keep it up 30 more days.'");
     const down = fn("declutter_admin_take_down_wanted");
-    expect(down).toContain("format('Your Wanted post for \"%s\" was taken down: %s', w.what, v_note)");
+    // Q5-36 DEC-448 restated the take-down function and added the next-step sentence after the note.
+    expect(down).toContain("format('Your Wanted post for \"%s\" was taken down: %s");
     for (const body of [sweep, down]) expect(body).not.toMatch(/'Your Wanted (?!post)/);
     expect(DEFS.get("declutter_wanted_sweep")?.file).toBe("20261210230500_declutter_alerts_wait_for_photo_check.sql"); // Q4-79 DEC-307 restated it verbatim plus the check gate
   });

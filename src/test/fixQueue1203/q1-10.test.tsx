@@ -10,7 +10,7 @@
  * @mutate src/hooks/useImpersonation.ts | safeStorage.removeItem(IMPERSONATION_KEY);\n |
  * @mutate src/components/notificationPreferences/CategoryRow.tsx | item.key === "job_matches" ? "job-alerts" : null | null
  * @mutate src/components/notificationPreferences/useShowFollowScroll.ts |     setHighlighted(true);\n |
- * @mutate supabase/migrations/20261211190000_q4_48_sale_waiting_for_check_emailed.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => (card.none ? setNeedCard(true) : ask.mutate())} | onClick={() => ask.mutate()}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |       {live && card.none && <BundleCardStep | {false && <BundleCardStep
  * @mutate src/lib/declutter/afterCard.ts |     return { afterBundle: saved ? "saved" : "cancelled", ...(ids ? { afterBundleIds: ids } : {}) }; |     return null;
@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
   cardReads: 0,
 }));
 
+// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
 vi.mock("@/lib/savedSearches", async (orig) => ({

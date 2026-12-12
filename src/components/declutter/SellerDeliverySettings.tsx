@@ -10,7 +10,8 @@
  * choices shown come from the answer's `rules`, so the screen never says a
  * number the server does not use.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MutableRefObject } from "react";
+import { useReportUnsaved } from "./settingsUnsaved";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ import {
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { dayOffAllowed, dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";
+import { dayOffBounds, dayOffLabel, withDayOff } from "@/lib/declutter/daysOff";
 import { PickupTimesEditor } from "./DeclutterPickupTimes";
 import { Input } from "@/components/ui/input";
 import "@/lib/i18n/enListingParts";
@@ -45,6 +46,15 @@ import { t } from "@/lib/i18n/language";
 export const MY_SELLER_DELIVERY_KEY = ["declutter", "my-seller-delivery"] as const;
 const KEY = MY_SELLER_DELIVERY_KEY;
 const FIRST_WINDOW: DeliveryWindow = { weekday: 6, starts: "09:00", ends: "12:00" };
+
+/**
+ * FTUD-27 (12-11): on Declutter settings, ticking "I'll deliver" and tapping the card's one Save only saved the tick;
+ * delivery itself needed the form's own "Save delivery" below. Bound to that card, the form shows no Save of its own:
+ * the card's Save runs `save` (the schedule, then delivery ON with the price), and its state says whether there is
+ * anything to save (`dirty`), whether it can be (`ok`) and what is still missing (`missing`).
+ */
+export type DeliveryBinding = { dirty: boolean; ok: boolean; missing: string | null };
+export type DeliveryBind = { ref: MutableRefObject<(() => Promise<MySellerDelivery>) | null>; onState: (s: DeliveryBinding) => void };
 
 /** The seller's settings, read only while the switch is on for them. */
 function useMySellerDelivery(on: boolean) {
@@ -86,7 +96,7 @@ export function SellerDeliveryCard() {
  * second "I can deliver" row or on/off switch of its own: saving it turns delivery on with those terms.
  * Guard: src/components/declutter/declutterSettings.test.tsx.
  */
-export function SellerDeliveryDetails() {
+export function SellerDeliveryDetails({ bind }: { bind?: DeliveryBind } = {}) {
   const on = useFeature("declutter_seller_delivery");
   const mine = useMySellerDelivery(on);
   if (!on) return null;
@@ -97,12 +107,12 @@ export function SellerDeliveryDetails() {
   return (
     <div role="group" aria-label={t("lp.sd.priceAndTimes")} data-seller-delivery-details=""
       className="rounded-[16px] border border-border bg-card">
-      <SellerDeliveryForm current={mine.data} onDone={() => undefined} embedded />
+      <SellerDeliveryForm current={mine.data} onDone={() => undefined} embedded bind={bind} />
     </div>
   );
 }
 
-function SellerDeliveryForm({ current, onDone, embedded = false }: { current: MySellerDelivery; onDone: () => void; embedded?: boolean }) {
+function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { current: MySellerDelivery; onDone: () => void; embedded?: boolean; bind?: DeliveryBind }) {
   const qc = useQueryClient();
   const rules = current.rules ?? SELLER_DELIVERY_RULES;
   // Embedded under the ticked "I'll deliver": delivery is what the tick means, so there is no switch to turn it on.
@@ -117,6 +127,10 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
   const [daysOff, setDaysOff] = useState<string[]>(current.days_off);
   const [newDay, setNewDay] = useState("");
   useEffect(() => { setDaysOff(current.days_off); }, [current.days_off]);
+  // FTUD-187: changed delivery terms not yet saved hold Declutter settings' Back.
+  const snapshot = JSON.stringify({ enabled, priceMode, rate, freeOverOn, freeOver, radius, windows, daysOff });
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  useReportUnsaved("seller-delivery", snapshot !== savedSnapshot);
   const rateCents = priceMode === "free" ? rules.free_rate_cents : dollarsToCents(rate, 3);
   const freeOverCents = priceMode === "paid" && freeOverOn ? dollarsToCents(freeOver, 5) : null;
   const rateOk = rateIsValid(rateCents, rules) && (priceMode === "free" || rateCents > 0);
@@ -158,17 +172,32 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
     },
     onSuccess: (s) => {
       qc.setQueryData(KEY, s);
+      setSavedSnapshot(snapshot);
       toast(s.enabled ? t("lp.sd.savedOn") : t("lp.sd.savedOff"));
       onDone();
     },
     onError: (err) => toast.error(sellerDeliveryErrorMessage(err)),
   });
   const canSave = !enabled || formOk;
+  // FTUD-27: what the card's one Save needs to know. Delivery not yet on counts as something to save.
+  const savedFreeOver = current.free_over_cents ?? null;
+  const dirty = !current.enabled || current.rate_cents !== rateCents || savedFreeOver !== freeOverCents || current.radius_miles !== radius
+    || JSON.stringify(current.windows) !== JSON.stringify(windows) || JSON.stringify(current.days_off) !== JSON.stringify(daysOff);
+  if (bind) {
+    bind.ref.current = async () => {
+      await saveDeliverySchedule(windows, daysOff);
+      const s = await saveSellerDelivery(true, rateCents, radius, freeOverCents);
+      qc.setQueryData(KEY, s);
+      return s;
+    };
+  }
+  const onState = bind?.onState;
+  useEffect(() => { onState?.({ dirty, ok: formOk, missing }); }, [onState, dirty, formOk, missing]);
   return (
     <form className={`space-y-5 px-4 py-4 ${embedded ? "" : "border-t border-border"}`} onSubmit={(e) => { e.preventDefault(); if (canSave) save.mutate(); }}>
       {!embedded && (
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="sd-enabled" className="text-sm font-medium">{t("lp.sd.offer")}</label>
+        <label htmlFor="sd-enabled" className="text-ds-13 font-medium">{t("lp.sd.offer")}</label>
         <Switch id="sd-enabled" checked={enabled} onCheckedChange={setEnabled} />
       </div>
       )}
@@ -176,7 +205,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
       {enabled ? (
       <>
       <div className="space-y-2">
-        <p className="text-sm font-medium" id="sd-price-label">{t("lp.sd.priceLabel")}</p>
+        <p className="text-ds-13 font-medium" id="sd-price-label">{t("lp.sd.priceLabel")}</p>
         <div role="radiogroup" aria-labelledby="sd-price-label" className="flex flex-wrap gap-2">
           <ChoicePill selected={priceMode === "free"} onClick={() => setPriceMode("free")}>{t("lp.sd.free")}</ChoicePill>
           <ChoicePill selected={priceMode === "paid"} onClick={() => setPriceMode("paid")}>{t("lp.sd.setPrice")}</ChoicePill>
@@ -184,28 +213,28 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
         {priceMode === "paid" && (
           <>
             <div className="flex items-center gap-2">
-              <span className="text-sm" aria-hidden>$</span>
+              <span className="text-ds-13" aria-hidden>$</span>
               <Input id="sd-rate" inputMode="numeric" aria-label={t("lp.sd.rateAria")}
                 className="w-28"
                 value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d]/g, "").slice(0, 3))} aria-describedby="sd-rate-help" />
             </div>
-            <p id="sd-rate-help" className={`text-xs ${rate && !rateOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
+            <p id="sd-rate-help" className={`text-ds-11 ${rate && !rateOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
               {t("lp.sd.rateHelp", { min, max })}
             </p>
             <div className="flex items-center justify-between gap-3 pt-1">
-              <label htmlFor="sd-free-over-on" className="text-sm">{t("lp.sd.freeOverOn")}</label>
+              <label htmlFor="sd-free-over-on" className="text-ds-13">{t("lp.sd.freeOverOn")}</label>
               <Switch id="sd-free-over-on" checked={freeOverOn} onCheckedChange={setFreeOverOn} />
             </div>
             {freeOverOn && (
               <div className="space-y-1.5">
-                <label htmlFor="sd-free-over" className="flex flex-wrap items-center gap-2 text-sm">
+                <label htmlFor="sd-free-over" className="flex flex-wrap items-center gap-2 text-ds-13">
                   <span>{t("lp.sd.freeOverPre")}</span>
                   <Input id="sd-free-over" inputMode="numeric" className="w-24"
                     value={freeOver} onChange={(e) => setFreeOver(e.target.value.replace(/[^\d]/g, "").slice(0, 5))}
                     aria-describedby="sd-free-over-help" />
                   <span>{t("lp.sd.freeOverPost")}</span>
                 </label>
-                <p id="sd-free-over-help" className={`text-xs ${freeOver && !freeOverOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
+                <p id="sd-free-over-help" className={`text-ds-11 ${freeOver && !freeOverOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
                   {t("lp.sd.freeOverHelp")}
                 </p>
               </div>
@@ -213,31 +242,31 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
           </>
         )}
         {formOk && (
-          <p className="text-xs font-medium" data-sd-terms="">{t("lp.sd.buyersSee", { terms: deliveryTermsLabel(rateCents, freeOverCents) })}</p>
+          <p className="text-ds-11 font-medium" data-sd-terms="">{t("lp.sd.buyersSee", { terms: deliveryTermsLabel(rateCents, freeOverCents) })}</p>
         )}
       </div>
       <div className="space-y-1.5">
-        <p className="text-sm font-medium" id="sd-radius-label">{t("lp.sd.radiusLabel")}</p>
+        <p className="text-ds-13 font-medium" id="sd-radius-label">{t("lp.sd.radiusLabel")}</p>
         <div role="radiogroup" aria-labelledby="sd-radius-label" className="flex flex-wrap gap-2">
           {rules.radius_choices_miles.map((m) => (
             <ChoicePill key={m} selected={radius === m} onClick={() => setRadius(m)}>{t("lp.sd.miles", { n: m })}</ChoicePill>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t("lp.sd.radiusHelp")}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("lp.sd.radiusHelp")}</p>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-medium">{t("lp.sd.whenLabel")}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-ds-13 font-medium">{t("lp.sd.whenLabel")}</p>
+        <p className="text-ds-11 text-muted-foreground">
           {t(rules.slot_minutes === 60 ? "lp.sd.whenHelpHour" : "lp.sd.whenHelpMin", { min: rules.slot_minutes, lead: rules.lead_hours, days: rules.horizon_days })}
         </p>
         <PickupTimesEditor windows={windows} setWindows={setWindows} />
       </div>
       <div className="space-y-2">
-        <label htmlFor="sd-day-off" className="block text-sm font-medium">{t("lp.sd.daysOff")}</label>
+        <label htmlFor="sd-day-off" className="block text-ds-13 font-medium">{t("lp.sd.daysOff")}</label>
         {daysOff.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {daysOff.map((d) => (
-              <li key={d} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs">
+              <li key={d} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-ds-11">
                 {dayOffLabel(d)}
                 <InlineTextButton className="px-1 underline" aria-label={t("lp.sd.removeDayAria", { day: d })} onClick={() => setDaysOff((xs) => xs.filter((x) => x !== d))}>
                   {t("lp.sd.remove")}
@@ -246,29 +275,35 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
             ))}
           </ul>
         )}
-        <div className="flex gap-2">
-          <Input id="sd-day-off" type="date" className="min-w-0"
-            min={dayOffBounds().min} max={dayOffBounds().max} value={newDay} onChange={(e) => setNewDay(e.target.value)} />
-          <Button type="button" variant="outline" size="sm" disabled={!dayOffAllowed(newDay) || daysOff.includes(newDay) || daysOff.length >= 60}
-            onClick={() => { setDaysOff((xs) => [...xs, newDay].sort()); setNewDay(""); }}>
-            {t("lp.sd.addDayOff")}
-          </Button>
-        </div>
+        {/* FTUD-344: picking a date adds it (one step). A day the rule refuses stays in the box, so it can be changed. */}
+        <Input id="sd-day-off" type="date" className="min-w-0 max-w-[14rem]" aria-describedby="sd-day-off-help"
+          min={dayOffBounds().min} max={dayOffBounds().max} value={newDay}
+          onChange={(e) => {
+            const next = withDayOff(daysOff, e.target.value);
+            if (next) { setDaysOff(next); setNewDay(""); } else setNewDay(e.target.value);
+          }} />
+        <p id="sd-day-off-help" className="text-ds-11 text-muted-foreground">{t("lp.sd.daysOffHelp")}</p>
       </div>
       {/* DEC-216 (audit 12-03): what a seller signs up for: no cancelling, one move each, the 24-hour not-delivered
           rule, and the real payout timing (sellerPayoutRule("seller_delivery"), word for word). */}
-      <p className="text-xs text-muted-foreground" data-sd-signup-note="">{t("lp.sd.note")}</p>
+      {/* FTUD-344: the same rules as three short bullets, not one long paragraph. */}
+      <ul className="list-disc space-y-1 pl-4 text-ds-11 text-muted-foreground" data-sd-signup-note="">
+        <li>{t("lp.sd.note1")}</li>
+        <li>{t("lp.sd.note2")}</li>
+        <li>{t("lp.sd.note3")}</li>
+      </ul>
       </>
       ) : (
-        <p className="text-xs text-muted-foreground" data-sd-off-hint="">
+        <p className="text-ds-11 text-muted-foreground" data-sd-off-hint="">
           {t("lp.sd.offHint")}
         </p>
       )}
-      {missing && <p className="text-xs text-destructive-ink" role="status" data-sd-missing="">{missing}</p>}
-      <div className="flex flex-wrap gap-2">
+      {missing && <p className="text-ds-11 text-destructive-ink" role="status" data-sd-missing="">{missing}</p>}
+      {/* FTUD-27: bound to Declutter settings' card, its one Save saves this too; no second Save here. */}
+      {!bind && <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSave || save.isPending}>{save.isPending ? t("lp.sd.saving") : t("lp.sd.save")}</Button>
         {!embedded && <Button type="button" variant="outline" onClick={onDone} disabled={save.isPending}>{t("lp.sd.cancel")}</Button>}
-      </div>
+      </div>}
     </form>
   );
 }
@@ -295,8 +330,8 @@ export function ItemDeliveryRow({ itemId, rowClassName }: { itemId: string; rowC
   return (
     <li className={rowClassName}>
       <span className="min-w-0 flex-1" id={`sd-item-${itemId}`}>
-        <span className="block text-sm font-semibold">{t("lp.dl.title")}</span>
-        <span className="block text-xs text-muted-foreground">{deliverable ? t("lp.dl.onLine") : t("lp.dl.offLine")}</span>
+        <span className="block text-ds-15 font-semibold">{t("lp.dl.title")}</span>
+        <span className="block text-ds-13 text-muted-foreground">{deliverable ? t("lp.dl.onLine") : t("lp.dl.offLine")}</span>
       </span>
       <Switch aria-labelledby={`sd-item-${itemId}`} checked={deliverable} disabled={set.isPending} onCheckedChange={(v) => set.mutate(v)} />
     </li>

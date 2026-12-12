@@ -1,4 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { fetchOlderPayouts } from "@/pages/profile/olderPayouts";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
@@ -27,7 +30,8 @@ import { moneyWord, payoutLineWord } from "@/components/profile/earningsTab/mone
  * Board 177, PAYOUT HISTORY and ONE PAYOUT (You → Money → Payout history).
  *
  * The list is the bank payouts stripe-payouts already reads for the wallet
- * (Stripe's last 20, same query key, so it is usually cached). A row opens
+ * (Stripe's last 20, same query key, so it is usually cached). FTUD-273: when
+ * Stripe has more, "Show older payouts" reads the next 20 each time. A row opens
  * that payout's lines (`?payout=po_…`), which stripe-payouts names from the
  * caller's own ledgers (payoutDetail.ts): each job or sale it carried, any fee
  * owed it paid back, and the bank it went to.
@@ -230,7 +234,18 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
   const { stripeData, stripeLoading, stripeError, refreshing, handleRefresh } = useEarningsData(user?.id ?? "");
   // Owner ruling 2026-10-23: payout setup is paused; no "set up payouts" ask.
   const setupPaused = usePayoutSetupPaused();
-  const payouts = stripeData?.payouts ?? [];
+  // FTUD-273: older pages, read on "Show older payouts" (fetchOlderPayouts), after the first 20.
+  const [older, setOlder] = useState<StripePayout[]>([]);
+  const [olderHasMore, setOlderHasMore] = useState<boolean | null>(null);
+  const first = stripeData?.payouts ?? [];
+  const firstIds = new Set(first.map((p) => p.id));
+  const payouts = [...first, ...older.filter((p) => !firstIds.has(p.id))];
+  const hasMore = olderHasMore ?? !!stripeData?.payouts_has_more;
+  const more = useMutation({
+    mutationFn: (after: string) => fetchOlderPayouts(after),
+    onSuccess: (page) => { setOlder((o) => [...o, ...page.payouts]); setOlderHasMore(page.has_more); },
+    onError: (err) => { report(err, { severity: "warning", tags: { source: "PayoutHistory.older" } }); toast.error(t("mny.ph.olderFailed")); },
+  });
   const open = payoutId ? payouts.find((p) => p.id === payoutId) : undefined;
 
   const openPayout = (id: string) => {
@@ -286,6 +301,12 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
       ) : (
         <div className="space-y-2">
           {payouts.map((p) => <PayoutRow key={p.id} p={p} onOpen={() => openPayout(p.id)} />)}
+          {hasMore && (
+            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={more.isPending}
+              onClick={() => more.mutate(payouts[payouts.length - 1].id)} data-payout-history-older="">
+              {more.isPending ? t("mny.ph.olderLoading") : t("mny.ph.older")}
+            </Button>
+          )}
         </div>
       )}
     </ProfileTabBody>

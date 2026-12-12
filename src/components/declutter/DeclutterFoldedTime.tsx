@@ -28,31 +28,44 @@ export function FoldedTimePicker({ id, openLabel, title, fieldLabel, confirmLabe
   fieldLabel: string;
   confirmLabel: string;
   pending: boolean;
-  onConfirm: (iso: string) => void;
+  /** DEC-188: return the move's promise and the picker stays open until it is answered; a refusal keeps the chosen time. */
+  onConfirm: (iso: string) => void | Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
+  const [sending, setSending] = useState(false);
   const close = () => {
     setOpen(false);
     setValue("");
   };
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" aria-expanded={false} disabled={pending} onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" aria-expanded={false} disabled={pending} onClick={() => setOpen(true)}>
         {openLabel}
       </Button>
     );
   }
   const iso = toIso(value);
+  const confirm = async (at: string) => {
+    setSending(true);
+    try {
+      await onConfirm(at);
+      close();
+    } catch {
+      // Refused: the caller has already said why; the picker stays open with the time the seller chose.
+    } finally {
+      setSending(false);
+    }
+  };
   return (
     <div className="basis-full space-y-2" data-folded-time="">
-      <label htmlFor={id} className="block text-xs font-medium">{title}</label>
+      <label htmlFor={id} className="block text-ds-11 font-medium">{title}</label>
       <DateTimeField id={id} label={fieldLabel} value={value} onChange={setValue} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={pending || !iso} onClick={() => { if (iso) { onConfirm(iso); close(); } }}>
+        <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" disabled={pending || sending || !iso} onClick={() => { if (iso) void confirm(iso); }}>
           {confirmLabel}
         </Button>
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={close}>{t("dho.foldedCancel")}</Button>
+        <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" onClick={close}>{t("dho.foldedCancel")}</Button>
       </div>
     </div>
   );

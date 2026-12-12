@@ -28,7 +28,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const NEW_ID = "0f0e0d0c-0b0a-4908-8706-0504030201aa";
 const PLACE = { id: "pl", position: 1, label: "Home", address: "100 Main Street, Baton Rouge, LA 70802", area: "Baton Rouge", lat: 30.45, lng: -91.15, weekdays: [6] };
-const ROW = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false };
+// FTUD-85: a first-timer's saved settings start with drops off.
+const ROW = { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false };
 const WINDOW = { weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" };
 
 const state = vi.hoisted(() => ({
@@ -178,7 +179,7 @@ async function sellOneItem(): Promise<{ screens: Screen[]; actions: string[] }> 
     } else {
       fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
       actions.push("pick a photo");
-      await screen.findByText("We wrote your listing. Check it before you post");
+      await screen.findByText("We wrote your listing. Check it before you post.");
       const address = document.getElementById("first-sale-address") as HTMLInputElement | null;
       if (address) {
         fireEvent.change(address, { target: { value: "1 Main St, Baton Rouge, LA" } });
@@ -237,7 +238,7 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     await screen.findByRole("heading", { name: "Pickup" });
     expect(document.querySelector("[data-first-sale-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
     // FTU-1228: porch pickup is said once, in the porch box; the defaults line links to Declutter settings.
-    expect(document.querySelector("[data-first-sale-porch]")!.textContent).toContain("Porch pickup: you leave it outside");
+    expect(document.querySelector("[data-first-sale-porch]")!.textContent).toContain("Porch pickup: put it out at this address during your pickup times.");
     expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toContain("Declutter settings");
     expect(document.querySelector("[data-pickup-times]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
@@ -245,7 +246,7 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     // A seller who takes every day off cannot post: the box says so.
     for (const d of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]) fireEvent.click(screen.getByRole("button", { name: d }));
     fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.change(document.getElementById("first-sale-address")!, { target: { value: "1 Main St, Baton Rouge, LA" } });
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -278,6 +279,6 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     open("/declutter/sell");
     await screen.findByRole("heading", { name: "Show it off" });
     expect(document.querySelector("[data-sell-more-ways]")!.getAttribute("href")).toBe("/declutter/sell?mode=choose");
-    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Several things, or giving it away? More ways to sell");
+    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Moving out, several things, or free? More ways to sell");
   });
 });

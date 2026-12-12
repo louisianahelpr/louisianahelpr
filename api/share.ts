@@ -150,6 +150,11 @@ interface Meta {
   /** Absolute canonical URL for this route. */
   url: string;
   /**
+   * The `<link rel="canonical">` when it is not `url`: a noindex page that is not in the sitemap names the sitemap
+   * page it belongs to, while og:url and the app banner keep naming the page itself (its own share card).
+   */
+  canonical?: string;
+  /**
    * `<meta name="robots">` content. Omitted means "leave the shell's default
    * (index, follow) alone" — only sign-in-gated preview routes override it to
    * "noindex, follow", since those routes bounce an anonymous crawler through
@@ -258,6 +263,18 @@ function setMetaContent(
   return html.replace(re, (_match, head: string, tail: string) => head + escapeAttr(value) + tail);
 }
 
+/** FTUD-203: helpr:///<path> for a page URL (query and hash dropped: they can carry tokens), helpr:// for the home page. */
+export function appArgumentFor(url: string): string {
+  try {
+    const path = new URL(url).pathname.replace(/\/+$/, "");
+    return path ? `helpr://${path}` : "helpr://";
+  } catch {
+    // meta.url is built by this file from SITE_ORIGIN, so this never fires; if it did, the home-screen argument the
+    // shell already carries is the right answer (the banner still opens the app).
+    return "helpr://";
+  }
+}
+
 function applyMeta(html: string, meta: Meta): string {
   let out = html;
   out = out.replace(
@@ -266,7 +283,7 @@ function applyMeta(html: string, meta: Meta): string {
   );
   out = out.replace(
     /(<link rel="canonical" href=")[^"]*(">)/,
-    (_m, head: string, tail: string) => head + escapeAttr(meta.url) + tail,
+    (_m, head: string, tail: string) => head + escapeAttr(meta.canonical ?? meta.url) + tail,
   );
   out = setMetaContent(out, "name", "description", meta.description);
   out = setMetaContent(out, "property", "og:url", meta.url);
@@ -276,6 +293,12 @@ function applyMeta(html: string, meta: Meta): string {
   out = setMetaContent(out, "name", "twitter:title", meta.ogTitle);
   out = setMetaContent(out, "name", "twitter:description", meta.ogDescription ?? meta.description);
   if (meta.robots) out = setMetaContent(out, "name", "robots", meta.robots);
+  // FTUD-203: the Smart App Banner opens (or, after install, the banner's Open) the app on THIS page, not the home
+  // screen: app-argument is the page's path on the app's own scheme, which deepLinkRoute.ts passes through.
+  out = out.replace(
+    /(<meta name="apple-itunes-app" content="app-id=\d+, app-argument=)[^"]*(")/,
+    (_m, head: string, tail: string) => head + escapeAttr(appArgumentFor(meta.url)) + tail,
+  );
   if (meta.image) {
     out = setMetaContent(out, "property", "og:image", meta.image.url);
     out = setMetaContent(out, "property", "og:image:type", meta.image.type);
@@ -545,7 +568,7 @@ function unavailableShopMeta(url: string): Meta {
   return {
     title: "This shop isn't available — Helpr",
     ogTitle: "This shop isn't available",
-    description: "This shop may be paused or closed. Find local shops and Helprs on Louisiana Helpr.",
+    description: "This shop may be paused or closed. Hire local help or buy and sell on Louisiana Helpr.",
     url,
     robots: SHOP_ROBOTS,
     noindexHeader: true,
@@ -596,6 +619,8 @@ interface PublicItemCard {
   title: string;
   price_cents: number;
   area_label: string | null;
+  /** DEC-070: false when the seller offers delivery only. Missing (an older answer) reads as true. */
+  pickup?: boolean;
   photo_id: string | null;
 }
 
@@ -628,8 +653,13 @@ async function fetchPublicItemCard(id: string): Promise<ItemLookup> {
   }
 }
 
-/** The item page is sign-in only: the card is public, the page is not, so it is never indexed. */
-const DECLUTTER_ITEM_ROBOTS = "noindex, follow";
+/**
+ * FTUD-33 (12-11, SEO everywhere): a live item page is indexed, so a neighbor searching "rocking chair Lafayette" can
+ * find it. A sold, withdrawn, hidden or unknown item stays out (noindex in the page AND the header): the card answers
+ * NULL for those, so a listing leaves search the minute it is gone. The live ones are listed in /sitemap-items.xml.
+ */
+export const DECLUTTER_ITEM_ROBOTS_OPEN = "index, follow";
+export const DECLUTTER_ITEM_ROBOTS = "noindex, follow";
 /** Minutes, not a day: a sold or withdrawn item stops previewing as for sale. */
 const DECLUTTER_ITEM_CDN_CACHE = "public, s-maxage=60, stale-while-revalidate=60";
 
@@ -660,8 +690,29 @@ function unavailableItemMeta(url: string): Meta {
     description: "It may have sold or been taken down. Find more secondhand finds from neighbors on Louisiana Helpr.",
     url,
     robots: DECLUTTER_ITEM_ROBOTS,
+    noindexHeader: true,
     cdnCache: DECLUTTER_ITEM_CDN_CACHE,
   };
+}
+
+function itemCardDescription(town: string, priceCents: number, pickup: boolean): string {
+  const from = town ? ` in ${town}` : "";
+  if (priceCents === 0) {
+    return pickup
+      ? `Free from a neighbor${from} on Louisiana Helpr. Ask for it, then pick it up.`
+      : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and get it delivered.`;
+  }
+  // FTUD-201: a paid item can be picked up OR brought by a Helpr (flat $5 small, owner 12-11), so the card says both.
+  return pickup
+    ? `From a neighbor${from}. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.`
+    : `From a neighbor${from}. Pay safely on Louisiana Helpr and get it delivered.`;
+}
+
+/** FTUD-201: Facebook cuts a long bold title, so the price leads and the whole line stays near 45 characters. */
+const ITEM_OG_TITLE_MAX = 45;
+function itemOgTitle(title: string, price: string): string {
+  const head = `${price} · `;
+  return `${head}${clean(title, Math.max(12, ITEM_OG_TITLE_MAX - head.length))}`;
 }
 
 async function metaForDeclutterItem(id: string, url: string): Promise<Meta | null> {
@@ -681,12 +732,14 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
   return {
     productPrice: amount ? { amount, currency: "USD" } : undefined,
     title: `${title} — Helpr`,
-    // Facebook shows og:title in bold on the card: the price rides on it so it is seen at a glance.
-    ogTitle: clean(`${title} · ${price}`, 100),
-    // No "pay in the app" (F076): on the website a visitor can buy too.
-    description: clean(`From a neighbor${town ? ` in ${town}` : ""} on Louisiana Helpr. Pick it up nearby.`, 200),
+    // Facebook shows og:title in bold on the card: the price leads it so it is seen at a glance (FTUD-201).
+    ogTitle: itemOgTitle(title, price),
+    // No "pay in the app" (F076): on the website a visitor can buy too. DEC-070 / FTU-1081: no "pick it up" on a
+    // delivery-only item, and a free item is asked for, not paid for.
+    description: clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200),
     url,
-    robots: DECLUTTER_ITEM_ROBOTS,
+    robots: DECLUTTER_ITEM_ROBOTS_OPEN,
+    noindexHeader: false,
     image: itemImage(id, item, title),
     cdnCache: DECLUTTER_ITEM_CDN_CACHE,
   };
@@ -1132,7 +1185,40 @@ function metaForUser(url: string): Meta {
  * Vercel carries through the rewrite (the /signup ?ref= card relies on the
  * same behaviour); the Legal tab resolution is the page's own.
  */
+/**
+ * FTUD-290: two Declutter links that previewed as something else. /declutter/sell (a sign-in form, so never indexed)
+ * showed the generic homepage card, and /declutter?tab=free said "for sale". Each now has its own words, on
+ * Declutter's card picture. Not in PUBLIC_PAGE_META: neither is an indexed page of its own.
+ */
+const DECLUTTER_SELL_META = {
+  title: "Sell your used things — Helpr",
+  ogTitle: "Sell your used things on Louisiana Helpr",
+  description: "List it in a minute with a few photos. Sellers pay no fees. Neighbors pay in the app, then pick it up or meet up.",
+} as const;
+const DECLUTTER_FREE_META = {
+  title: "Free stuff from Louisiana neighbors — Helpr",
+  ogTitle: "Free stuff from Louisiana neighbors",
+  description: "Things neighbors are giving away near you. Ask for one, then pick it up. Nothing is charged.",
+} as const;
+
+function declutterExtraMeta(id: string, tab: string | null): Meta | null {
+  const words = id === "declutter/sell" ? DECLUTTER_SELL_META : id === "declutter" && tab === "free" ? DECLUTTER_FREE_META : null;
+  if (!words) return null;
+  const card = SECTION_CARDS.declutter;
+  return {
+    ...words,
+    url: id === "declutter/sell" ? `${SITE_ORIGIN}/declutter/sell` : `${SITE_ORIGIN}/declutter?tab=free`,
+    // The sell form is a sign-in page outside the sitemap: its canonical is Declutter's sitemap URL
+    // (src/test/publicRoutesServeOwnHead.test.ts); its card and app banner stay its own.
+    ...(id === "declutter/sell" ? { canonical: `${SITE_ORIGIN}/declutter` } : {}),
+    robots: "noindex, follow",
+    image: { url: `${SITE_ORIGIN}${card.path}`, type: "image/png", width: 1200, height: 630, alt: card.alt },
+  };
+}
+
 function metaForPublicPage(id: string, tab: string | null, finder = false): Meta | null {
+  const extra = declutterExtraMeta(id, tab);
+  if (extra) return extra;
   // Search pages (owner 11-23, src/content/guideSearchPages.mjs): their own indexed head, before the generic noindex
   // head publicPageMetaFor gives any other /gift-guides/<slug>.
   const search = searchPageBySlug(giftGuideSlug(id) ?? "");
@@ -1562,13 +1648,14 @@ const NOINDEX_CARDS: Record<string, { path: string; alt: string }> = {
  * invoked directly with a real route path — which is how the local harness and
  * the unit-style checks exercise it.
  */
-function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "noindex" | "shop" | "declutter" | "book" | "matchmaker" | "profile" | "wishlist" | "santa"; id: string } | null {
+function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "noindex" | "shop" | "declutter" | "book" | "matchmaker" | "profile" | "wishlist" | "santa" | "helprs"; id: string } | null {
   const declared = url.searchParams.get("_og");
   if (declared === "job" || declared === "user" || declared === "page" || declared === "noindex" || declared === "shop" || declared === "declutter" || declared === "book" || declared === "profile") {
     return { kind: declared, id: url.searchParams.get("_id") ?? "" };
   }
   if (declared === "signup") return { kind: "signup", id: "" };
   if (declared === "matchmaker") return { kind: "matchmaker", id: "" };
+  if (declared === "helprs") return { kind: "helprs", id: "" };
   if (declared === "wishlist") return { kind: "wishlist", id: url.searchParams.get("_id") ?? "" };
   if (declared === "santa") return { kind: "santa", id: `${url.searchParams.get("_code") ?? ""}/${url.searchParams.get("_tok") ?? ""}` };
 
@@ -1576,6 +1663,7 @@ function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "n
   const jobMatch = pathname.match(/^\/jobs\/([^/]+)$/);
   if (jobMatch) return { kind: "job", id: decodeURIComponent(jobMatch[1]) };
   if (pathname === "/signup") return { kind: "signup", id: "" };
+  if (pathname === "/helprs") return { kind: "helprs", id: "" };
   const itemMatch = pathname.match(/^\/declutter\/item\/([^/]+)$/);
   if (itemMatch) return { kind: "declutter", id: decodeURIComponent(itemMatch[1]) };
   const bookMatch = pathname.match(/^\/book\/([^/]+)$/);
@@ -1640,6 +1728,17 @@ async function resolveMeta(url: URL): Promise<Meta | null> {
 
   if (route.kind === "signup") {
     return metaForSignup(url.searchParams.get("ref"));
+  }
+
+  // FTU-0219: the Helpr directory is behind the app's sign-in gate for the sitemap (ProtectedRoute allowGuest), so it is
+  // not one of the table's public pages; its link card is its own, the words FindHelprs.tsx sets once the app loads.
+  if (route.kind === "helprs") {
+    return {
+      title: "Find a Helpr — Helpr",
+      ogTitle: "Find a Helpr",
+      description: "Find a Louisiana Helpr by skill and town, see their reviews, and offer them a job at your price.",
+      url: `${SITE_ORIGIN}/helprs`,
+    };
   }
 
   if (route.kind === "page") {
@@ -1757,6 +1856,57 @@ async function fetchDeclutterFirstPhotos(): Promise<string[] | null> {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * FTUD-33 (12-11): /sitemap-items.xml, every live Declutter item
+ * ------------------------------------------------------------------ */
+
+/** Google reads up to 50,000 URLs per sitemap file; the newest this many live items is far more than Declutter holds. */
+export const ITEM_SITEMAP_MAX = 5000;
+/** Ten minutes at the edge: a new listing reaches the sitemap soon, and a sold one leaves it soon. */
+const ITEM_SITEMAP_CDN_CACHE = "public, s-maxage=600, stale-while-revalidate=600";
+
+/**
+ * The live items a guest may read (the anon "guests read live" policy, 20261031060656: live or reserved, not a hidden
+ * seller's, not test data, only while Declutter is open to everyone). Only `live` goes in: a reserved item is on its way
+ * to a buyer. Null when the read failed, so the caller answers an error instead of an empty sitemap.
+ */
+async function fetchLiveItemIds(): Promise<{ id: string; live_at: string | null }[] | null> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  const base = SUPABASE_URL.replace(/\/$/, "");
+  const q = `select=id,live_at&status=eq.live&order=live_at.desc&limit=${ITEM_SITEMAP_MAX}`;
+  try {
+    const res = await fetch(`${base}/rest/v1/declutter_items?${q}`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as unknown;
+    return Array.isArray(rows) ? (rows as { id: string; live_at: string | null }[]) : null;
+  } catch {
+    // Timeout or network: the caller answers 503 so a crawler keeps its last copy rather than dropping every item.
+    return null;
+  }
+}
+
+export function itemSitemapXml(rows: readonly { id: unknown; live_at?: unknown }[]): string {
+  const urls = rows
+    .filter((r) => typeof r.id === "string" && UUID_RE.test(r.id))
+    .map((r) => {
+      const day = typeof r.live_at === "string" && /^\d{4}-\d{2}-\d{2}/.test(r.live_at) ? r.live_at.slice(0, 10) : null;
+      return `  <url>\n    <loc>${SITE_ORIGIN}/declutter/item/${(r.id as string).toLowerCase()}</loc>\n${day ? `    <lastmod>${day}</lastmod>\n` : ""}  </url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}${urls.length ? "\n" : ""}</urlset>\n`;
+}
+
+async function itemSitemapResponse(): Promise<Response> {
+  const rows = await fetchLiveItemIds();
+  if (!rows) return new Response("Try again soon", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "600" } });
+  return new Response(itemSitemapXml(rows), {
+    status: 200,
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Vercel-CDN-Cache-Control": ITEM_SITEMAP_CDN_CACHE },
+  });
+}
+
 function isDeclutterPage(url: URL): boolean {
   const route = resolveRoute(url);
   return !!route && route.kind === "page" && route.id === "declutter";
@@ -1766,8 +1916,9 @@ function isDeclutterPage(url: URL): boolean {
 function notFoundPage(body: string, unknownAddress = false): string {
   const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), null));
   const head = applyMeta(shell, {
-    title: "Page not found — Louisiana Helpr",
-    ogTitle: "Page not found",
+    // FTU-1619: the same tab title the app draws once it loads (NotFound.tsx), so the tab does not change.
+    title: "Not found — Helpr",
+    ogTitle: "Not found",
     description: "We couldn't find that page on Louisiana Helpr. See holiday gift guides, Declutter and local jobs.",
     url: `${SITE_ORIGIN}/`,
     robots: "noindex, follow",
@@ -1817,6 +1968,7 @@ export default {
       // Q2393: vercel.json sends every path App.tsx does not declare here. The
       // SPA still renders its Not Found page; crawlers see a real 404.
       if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody(), true), undefined, 404);
+      if (url.searchParams.get("_og") === "sitemap-items") return await itemSitemapResponse();
       // SEO P1 (owner 11-19): an unknown guide, service or town is a real 404 with a helpful page, an old guide slug a
       // 301 to its guide now (the page forwards it too), never the homepage under a 200.
       const seo = seoFor(url);
@@ -1827,7 +1979,11 @@ export default {
       const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), routePath(url)));
       // L7: a /u page whose card could not be read fails closed (noindex), like every other unknown.
       // SHO-008: a shop card that could not be read fails closed too (vercel.json no longer sends its header).
-      if (!meta) return respond(shell, undefined, 200, resolveRoute(url)?.kind === "profile" || resolveRoute(url)?.kind === "shop");
+      // FTUD-33: so does a Declutter item card (vercel.json no longer sends its header for an item id).
+      if (!meta) {
+        const kind = resolveRoute(url)?.kind;
+        return respond(shell, undefined, 200, kind === "profile" || kind === "shop" || kind === "declutter");
+      }
       // A shop card goes stale within minutes, never a day: a shop hidden,
       // paused or closed must stop previewing (lh-authz-rls should-fix 2).
       // A Declutter item card likewise: sold or withdrawn stops previewing (Q2426).

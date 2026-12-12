@@ -25,6 +25,7 @@ import { ShareListingRow, shareListing } from "./DeclutterShareCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { ListRow, LIST_ROW_FLUSH, LIST_ROW_TINT } from "@/components/ui/ListRow";
+import { LowerPriceWays } from "./LowerPriceWays";
 import {
   Sheet,
   SheetContent,
@@ -38,6 +39,7 @@ import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
 import { suggestedDropCents } from "@/lib/declutter/priceNudge";
 import {
   fetchItemDropState,
+  fetchItemHandovers,
   fetchManageState,
   pauseListing,
   relistListing,
@@ -50,6 +52,7 @@ import {
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
+import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
 import { ItemDeliveryRow } from "./SellerDeliverySettings";
 import { AutoFreeRow } from "./AutoFreeRow";
 import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
@@ -62,11 +65,15 @@ import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { DeclutterEditListing } from "./DeclutterEditListing";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enListingParts";
+import "@/lib/i18n/enDeclPanels";
+import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
+import { handoverWays } from "./manageListingWays";
 import { focusSheetItself } from "./focusSheetItself";
 import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
-import { DropPctChips, PauseConfirm, PutBackOnSale, useDropChoice, useOnSaleSince } from "./ManageListingParts";
+import { DropPctChips, PauseConfirm, PutBackOnSale, ShopSaleNote, useDropChoice, useOnSaleSince } from "./ManageListingParts";
 
 type View = "menu" | "price" | "sold" | "delete" | "edit";
 
@@ -136,6 +143,9 @@ export function ManageListingSheet({
   const [extras, setExtras] = useState(false);
   const extrasId = useId();
   const close = () => onOpenChange(false);
+  // DEC-376: typed edits and held photos in the edit view are not dropped without asking.
+  const [editDirty, setEditDirty] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<"close" | "menu" | null>(null);
   // C2 (flow audit 11-23): phone Back / swipe-back closes this overlay, not the page under it.
   useCloseOnBack(open, () => { onOpenChange(false); setView(startOn); });
   const state = useManageState(item.id, open);
@@ -174,6 +184,7 @@ export function ManageListingSheet({
     <Sheet
       open={open}
       onOpenChange={(o) => {
+        if (!o && view === "edit" && editDirty) { setLeaveTo("close"); return; }
         onOpenChange(o);
         if (!o) setView(startOn);
       }}
@@ -190,7 +201,8 @@ export function ManageListingSheet({
             {/* Audit 11-10 F336: 13 rows in one list; now grouped under Price, How it gets to buyers and Listing, with
                 Delete last. A group whose rows all render nothing (a setting not deployed, shipping off) hides itself. */}
             <ul className={`${MANAGE_GROUP} [&:not(:has(li))]:hidden`}>
-              {item.status === "live" ? (
+              {/* FTUD-127: a paused listing can be previewed too (the seller can still open its page). */}
+              {item.status === "live" || paused ? (
               <li>
                 <Link to={`/declutter/item/${item.id}?preview=buyer`} className={`${LIST_ROW_FLUSH} ${LIST_ROW_TINT}`} data-manage-preview="" onClick={close}>
                   <RowText title={t("lp.m.preview")}>{t("lp.m.previewBody")}</RowText>
@@ -248,6 +260,8 @@ export function ManageListingSheet({
                 {pct.floorAsk}
               </div></li>
               )}
+              {/* FTUD-276: one explainer for every way to lower a price, folded so the group stays short. */}
+              <LowerPriceWays />
               </ManageGroup>
               )}
               <ManageGroup title={t("lp.m.gListing")}>
@@ -285,7 +299,7 @@ export function ManageListingSheet({
                 <ManageGroup title={t("lp.m.gOffers")}>
               {autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}
               {/* Smart offers (owner 2026-10-29): Accept offers, Lowest you'll take (with Claude's suggestion), auto answers. */}
-              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} rowClassName={ROW} />
+              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} floorReady={state.isSuccess} rowClassName={ROW} />
               {/* Declutter trades (owner 10-31): this listing's own "Open to trades", beside Accept offers. */}
               <DeclutterTradeRules itemId={item.id} rowClassName={ROW} />
                 </ManageGroup>
@@ -293,13 +307,14 @@ export function ManageListingSheet({
                 <ManageGroup title={t("lp.m.gUnsold")}>
               {/* Owner 2026-10-29: renews every 30 days until it sells (free listings run in the same rounds). */}
               <KeepUpRow itemId={item.id} rowClassName={ROW} />
-                {!free && (<>
-              {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
+                {!free && (
+              /* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */
               <AutoFreeRow itemId={item.id} rowClassName={ROW}
                 listing={{ title: item.title, startedAt: onSaleSince, priceCents: item.current_price_cents }} />
-              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
+                )}
+              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default).
+                  DEC-375: free items too; a free item nobody claims is the likeliest haul-away case. */}
               <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
-                </>)}
                 </ManageGroup>
                 {!free && (
                 <ManageGroup title={t("lp.m.gWays")}>
@@ -314,7 +329,7 @@ export function ManageListingSheet({
               )}
           </div>
         )}
-        {view === "edit" && <DeclutterEditListing item={item} onDone={close} />}
+        {view === "edit" && <DeclutterEditListing item={item} onDone={close} onDirty={setEditDirty} onBack={() => (editDirty ? setLeaveTo("menu") : setView("menu"))} />}
         {view === "price" && !manage && (
           state.isError ? (
             <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{declutterErrorMessage(state.error)}</p>
@@ -348,14 +363,23 @@ export function ManageListingSheet({
                 ? t("lp.m.soldWords")
                 : t("lp.m.takeDownWords")}
             </p>
+            {/* FTUD-122: take down deletes the photos; pausing loses nothing, so offer it right here. */}
+            {view === "delete" && item.status === "live" && (
+              <div className="space-y-1" data-manage-pause-instead="">
+                <InlineTextButton className="text-ds-14 font-semibold underline underline-offset-2" onClick={() => pause.mutate(undefined)} disabled={takeDown.isPending || pause.isPending}>
+                  {t("lp.m.pauseInstead")}
+                </InlineTextButton>
+                <p className="text-ds-13 text-muted-foreground">{t("lp.m.pauseBodyKept")}</p>
+              </div>
+            )}
             <SheetFooter>
               <SheetSecondaryAction onClick={() => setView("menu")} disabled={takeDown.isPending}>
                 {t("lp.pp.keep")}
               </SheetSecondaryAction>
               {view === "sold" ? (
-                <SheetPrimaryAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
+                <SheetDestructiveAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
                   {takeDown.isPending ? t("lp.m.working") : t("lp.m.markSold")}
-                </SheetPrimaryAction>
+                </SheetDestructiveAction>
               ) : (
                 <SheetDestructiveAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
                   {takeDown.isPending ? t("lp.m.deleting") : t("lp.m.delete")}
@@ -365,11 +389,17 @@ export function ManageListingSheet({
           </div>
         )}
       </SheetContent>
+      <ConfirmSheet open={leaveTo !== null} onClose={() => setLeaveTo(null)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-edit-listing" plain
+        onConfirm={() => { const to = leaveTo; setLeaveTo(null); setEditDirty(false); if (to === "menu") setView("menu"); else { onOpenChange(false); setView(startOn); } }}>
+        {t("lp.ed.leaveBody")}
+      </ConfirmSheet>
     </Sheet>
   );
 }
 
 function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: string | null }) {
+  // The item page's read has no handovers column; read the ways the seller ticked when the row doesn't carry them.
+  const read = useQuery({ queryKey: ["declutter", "handovers", item.id], queryFn: () => fetchItemHandovers(item.id), enabled: item.handovers === undefined });
   return (
     <div className="flex items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3">
       <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
@@ -380,7 +410,7 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ds-15 font-semibold">{item.title}</span>
         <span className="block truncate text-ds-13 text-muted-foreground">
-          {[item.area_label, item.porch_ok !== false ? t("lp.m.porchPickup") : null].filter(Boolean).join(" · ")}
+          {[item.area_label, ...handoverWays(item, read.data)].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(item.current_price_cents)}</span>
@@ -413,11 +443,12 @@ function PriceEditor({
   onSaved: () => void;
 }) {
   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents));
-  // DEC-361: 0 = no lowest price saved yet; the box starts empty.
-  const [floor, setFloor] = useState(floorCents > 0 ? centsToDollars(floorCents) : "");
+  // DEC-361: 0 = no lowest price saved yet; the box starts empty. FTUD-128: a lowest price at the price is how "no
+  // lowest price" is saved (drops off, no counters), so that box starts empty too.
+  const [floor, setFloor] = useState(floorCents > 0 && floorCents < item.current_price_cents ? centsToDollars(floorCents) : "");
   const [touched, setTouched] = useState(false);
   const priceCents = dollarsToCents(price);
-  const floorC = dollarsToCents(floor);
+  const floorC = priceEditorFloorCents(floor, priceCents);
   const problem =
     priceCents == null || priceCents < 100 || priceCents > 100_000
       ? t("lp.m.pBetween")
@@ -452,20 +483,21 @@ function PriceEditor({
       }}
     >
       <div className="space-y-2">
-        <label htmlFor="manage-price" className="block text-sm font-semibold">{t("lp.m.gPrice")}</label>
+        <label htmlFor="manage-price" className="block text-ds-13 font-semibold">{t("lp.m.gPrice")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
           <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
         </div>
       </div>
       <div className="space-y-2">
-        <label htmlFor="manage-floor" className="block text-sm font-semibold">{t("lp.m.lowestLabel")}</label>
+        <label htmlFor="manage-floor" className="block text-ds-13 font-semibold">{t("lp.m.lowestLabel")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
           <input id="manage-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
         </div>
-        <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestNote")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestBlank")} {t("lp.m.lowestNote")}</p>
       </div>
+      <ShopSaleNote item={item} enabled={!relist} />
       {raising && !problem && (
         <p className="text-ds-13 text-muted-foreground" data-raise-note="">{t("lp.m.pRaise", { price: formatPrice(item.price_cents) })}</p>
       )}
@@ -499,6 +531,9 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
   const paused = item.status === "paused";
   // A free item (20261027170717) has no price and no drops (B106 found "Change the price, stop the drops" on one).
   const free = item.current_price_cents === 0;
+  // DEC-073: price drops are opt-in; the line only says "stop the drops" when they are on.
+  const drops = useQuery({ queryKey: ["declutter", "drop-state", item.id], queryFn: () => fetchItemDropState(item.id), enabled: !paused && !free });
+  const dropsOn = drops.data ? dropPctOf(drops.data) > 0 && drops.data.drops_stopped !== true : null;
   return (
     <section className="space-y-2" aria-label={t("lp.m.yours")} data-seller-panel={item.status}>
       <div className="rounded-[20px] border border-border bg-card px-4 py-4 space-y-3">
@@ -507,7 +542,7 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
           <p className="text-ds-13 text-muted-foreground" data-seller-panel-line="">
             {paused
               ? free ? t("lp.m.hidFree") : t("lp.m.hidPaid")
-              : free ? t("lp.m.lineFree") : t("lp.m.linePaid")}
+              : free ? t("lp.m.lineFree") : dropsOn === null ? t("lp.m.linePlain") : dropsOn ? t("lp.m.linePaid") : t("lp.m.lineDropsOff")}
           </p>
         </div>
         {/* Owner 11-14 (Depop/Vinted audit item 9): the owner's own actions ride the item page's bottom bar on a phone
@@ -516,9 +551,11 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
         <StickyActionBar label={t("lp.m.yours")} data-seller-bar="" spacer={false}>
           {paused ? (
             <>
+              {!free && (
               <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen("price")} disabled={relist.isPending}>
                 {t("lp.m.relistNew")}
               </Button>
+              )}
               <Button type="button" size="sm" className="rounded-full" onClick={() => relist.mutate(undefined)} disabled={relist.isPending}>
                 {relist.isPending ? t("lp.m.relisting") : t("lp.m.relist")}
               </Button>
@@ -539,7 +576,7 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
         )}
       </div>
       {paused && (
-        <p className="px-1 text-ds-13 text-muted-foreground">{t("lp.m.relistNote")}</p>
+        <p className="px-1 text-ds-13 text-muted-foreground">{t(free ? "lp.m.relistNoteFree" : "lp.m.relistNote")}</p>
       )}
       {open && (
         <ManageListingSheet

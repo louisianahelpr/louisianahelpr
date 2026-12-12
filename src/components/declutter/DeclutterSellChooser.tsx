@@ -24,8 +24,10 @@ import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { SPACE } from "@/components/ui/designScale";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
+import { NOT_ALLOWED_HELP_PATH } from "@/lib/declutter/notAllowed";
 import { SELL_BUNCH_PATH, SELL_FREE_PATH, SELL_MOVE_PATH, SELL_ONE_PATH, WANTED_POST_PATH } from "@/lib/declutter/sellChooser";
 import { DeclutterNotice } from "./declutterUi";
+import { SellerHiddenNotice } from "./DeclutterTabHeads";
 import { GetHelpSellingSheet, useGetHelpLine } from "./SellItForMe";
 import { focusSheetItself } from "./focusSheetItself";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
@@ -93,6 +95,8 @@ export default function DeclutterSellChooser() {
     // arrow alone on its own row, and 1440 showed "<- Sell" with a second "Sell something" under it.
     <AppPage title={t("dsc.title")} backTo="/declutter?tab=selling" narrow>
       <div className="space-y-5" data-sell-chooser="">
+        {/* FTUD-172: a seller whose listings are hidden from buyers hears it before listing more. */}
+        {user?.id && <SellerHiddenNotice userId={user.id} />}
         {underAge ? (
           <DeclutterNotice tone="warn" title={t("sf.underAgeTitle")}>
             {t("sf.underAgeBody")}
@@ -118,12 +122,18 @@ export default function DeclutterSellChooser() {
                   heading, so no colon. */}
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">{t("dsc.moreWays")}</span>
               {/* FTU-1236 (fix queue 12-03 Q3-43): each row has a line saying what it is; the Wanted row says it's for buying. */}
-              {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
+              {/* FTUD-90: a guest is shown the moving sale too (the switch reads false signed out; the move screen asks them to
+                  sign up, and every move call checks the switch on the server). */}
+              {(movingOut || !user) && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
               <button type="button" data-sell-choice="helpr" onClick={() => setGettingHelp(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={helpLine} /></button>
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>
             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />
             <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />
+            {/* FTUD-171: the not-allowed list before anything is posted, not only after a flag. */}
+            <p className="text-ds-13 text-muted-foreground">
+              <Link to={NOT_ALLOWED_HELP_PATH} className="font-semibold text-foreground underline underline-offset-2" data-sell-not-allowed="">{t("dsc.notAllowed")}</Link>
+            </p>
           </section>
         )}
       </div>

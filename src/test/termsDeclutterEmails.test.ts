@@ -29,7 +29,9 @@ describe("AUD31-25: the Terms say which Declutter notices are emailed", () => {
     expect(appOnly).toEqual([]);
     expect(sentence).toContain("So is a listing that needs a check or a change, or comes down; other listing updates come only as a push notification and in-app alert.");
     // DEC-035 (fix queue 1203): the "Wanted matches" row is now "Wanted and saved searches" (the save-search sheet names it).
-    expect(optional).toEqual(["listings", "offers", "questions", "buying & selling", "pickups", "refunds", "price drops", "wanted and saved searches"]);
+    // FTUD batch (land #5259, 12-11): the "Offers" row is now "Offers and free asks" (one switch, same email); the
+    // Terms' "Offers" still names it, as "Wanted matches" names the renamed Wanted row above.
+    expect(optional).toEqual(["listings", "offers and free asks", "questions", "buying & selling", "pickups", "refunds", "price drops", "wanted and saved searches"]);
     expect(sentence).toContain("Offers, questions, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings.");
     expect(sentence).toContain("always emails your sale, payout and refund receipts");
   });

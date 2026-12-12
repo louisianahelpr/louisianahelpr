@@ -17,6 +17,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 
@@ -36,7 +37,8 @@ const enDict = enDeclSell as Record<string, string>;
 const esDict = esDeclSell as Record<string, string>;
 
 const REPO = resolve(__dirname, "..", "..");
-const show = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
+// FTUD-326: the strike card links Help (a router Link), so it renders inside a router.
+const show = (ui: React.ReactNode) => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider></MemoryRouter>);
 
 /** The reasons the newest declutter_strikes_reason_check allows (any dollar tag; comments blanked). */
 function allowedReasons(): string[] {
@@ -82,7 +84,7 @@ describe("#40: strikes say why, and only where they come from", () => {
 
   it("the one line is not announced, and Why? opens the reason, the day it goes away and what happens at 3", async () => {
     const { container } = show(<StrikeCount userId="u1" full={false} />);
-    expect(await screen.findByText("You have 1 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 1 of 3 Declutter strikes.")).toBeInTheDocument();
     expect(container.querySelector('[role="status"], [aria-live]')).toBeNull();
     expect(screen.queryByText(/didn't pay in time/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Why?" }));

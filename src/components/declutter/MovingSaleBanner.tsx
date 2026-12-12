@@ -21,7 +21,7 @@ import { fetchPhotos, fetchWatching, photoPublicUrl, setWatch } from "@/lib/decl
 import { buyerPriceLabel } from "./BuyerPrice";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
-import { fetchSellerMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
+import { fetchSellerMovingSale, louisianaToday, movingSaleShareText, movingSaleWhen } from "@/lib/declutter/movingSale";
 import { FallbackImg } from "./FallbackImg";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 import { useLanguage } from "@/lib/i18n/language";
@@ -77,7 +77,8 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
   });
   // Shown only once there is something to show: no loading or error frame
   // for a section most profiles never have (its absence is the empty state).
-  if (!on || !sale.data || photos.isLoading) return null;
+  if (!on || !sale.data) return null;
+  const saleData = sale.data; // a const the Share tap closes over (the closure loses the narrowing on sale.data)
   const cover = new Map<string, string>();
   for (const p of photos.data ?? []) if (!cover.has(p.item_id)) cover.set(p.item_id, p.storage_path);
   const items = all ? sale.data.items : sale.data.items.slice(0, SHOWN);
@@ -89,7 +90,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       <div className="flex items-start gap-3">
         <Truck className="h-5 w-5 shrink-0 mt-1" aria-hidden />
         <div className="min-w-0">
-          <h2 id="moving-sale-title" className="text-ds-22 font-bold leading-snug [overflow-wrap:anywhere]">{sale.data.saleName ?? wordInLang("dms.title", "Moving sale")}</h2>
+          <h2 id="moving-sale-title" className="text-base font-semibold leading-snug [overflow-wrap:anywhere]">{sale.data.saleName ?? wordInLang("dms.title", "Moving sale")}</h2>
           <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
             {area ? `${area} · ` : ""}{movingSaleWhen(sale.data.startsOn, sale.data.moveOutOn, sale.data.items.length, louisianaToday(), sale.data.more)}
           </p>
@@ -121,7 +122,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         {sale.data.items.length > SHOWN && (
-          <Button type="button" variant="link" size="sm" className="px-2 text-sm font-semibold underline decoration-current text-[color:inherit]" onClick={() => setAll((v) => !v)}>
+          <Button type="button" variant="link" size="sm" className="px-2 text-ds-13 font-semibold underline decoration-current text-[color:inherit]" onClick={() => setAll((v) => !v)}>
             {all ? wordInLang("dms.showFewer", "Show fewer") : wordInLang("dms.showAll", `Show all ${sale.data.items.length}`, { n: sale.data.items.length })}
           </Button>
         )}
@@ -140,7 +141,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
+          onClick={() => void shareNative({ title: saleData.saleName ?? wordInLang("dms.title", "Moving sale"), text: movingSaleShareText(saleData.saleName, saleData.moveOutOn), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
           {wordInLang("dms.share", "Share sale")}

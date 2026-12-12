@@ -1468,6 +1468,7 @@ export type Database = {
           created_at: string
           id: string
           is_seed: boolean
+          reminded_at: string | null
           respond_by: string
           seller_id: string
           status: string
@@ -1479,6 +1480,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_seed?: boolean
+          reminded_at?: string | null
           respond_by: string
           seller_id: string
           status?: string
@@ -1490,6 +1492,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_seed?: boolean
+          reminded_at?: string | null
           respond_by?: string
           seller_id?: string
           status?: string
@@ -2495,6 +2498,7 @@ export type Database = {
           search_tsv: unknown
           seller_hidden: boolean
           seller_id: string
+          ship_only: boolean
           ship_preset: string | null
           status: string
           submitted_at: string | null
@@ -2536,6 +2540,7 @@ export type Database = {
           search_tsv?: never
           seller_hidden?: boolean
           seller_id: string
+          ship_only?: boolean
           ship_preset?: string | null
           status?: string
           submitted_at?: string | null
@@ -2577,6 +2582,7 @@ export type Database = {
           search_tsv?: never
           seller_hidden?: boolean
           seller_id?: string
+          ship_only?: boolean
           ship_preset?: string | null
           status?: string
           submitted_at?: string | null
@@ -2959,6 +2965,7 @@ export type Database = {
           id: string
           is_seed: boolean
           item_id: string
+          reminded_at: string | null
           respond_by: string
           saver_offer_id: string | null
           auto_liker: boolean
@@ -2979,6 +2986,7 @@ export type Database = {
           id?: string
           is_seed?: boolean
           item_id: string
+          reminded_at?: string | null
           respond_by: string
           saver_offer_id?: string | null
           auto_liker?: boolean
@@ -2999,6 +3007,7 @@ export type Database = {
           id?: string
           is_seed?: boolean
           item_id?: string
+          reminded_at?: string | null
           respond_by?: string
           saver_offer_id?: string | null
           auto_liker?: boolean
@@ -4464,6 +4473,8 @@ export type Database = {
           is_seed: boolean
           order_id: string
           removed_at: string | null
+          response_at: string | null
+          response_text: string | null
           reviewee_id: string | null
           reviewer_id: string | null
           reviewer_side: string
@@ -4477,6 +4488,8 @@ export type Database = {
           is_seed?: boolean
           order_id: string
           removed_at?: string | null
+          response_at?: string | null
+          response_text?: string | null
           reviewee_id?: string | null
           reviewer_id?: string | null
           reviewer_side: string
@@ -4490,6 +4503,8 @@ export type Database = {
           is_seed?: boolean
           order_id?: string
           removed_at?: string | null
+          response_at?: string | null
+          response_text?: string | null
           reviewee_id?: string | null
           reviewer_id?: string | null
           reviewer_side?: string
@@ -10409,18 +10424,21 @@ export type Database = {
           daily_max_columns: Json | null
           description: string | null
           pref_column: string | null
+          title_pref_columns: Json | null
           type: string
         }
         Insert: {
           daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
+          title_pref_columns?: Json | null
           type: string
         }
         Update: {
           daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
+          title_pref_columns?: Json | null
           type?: string
         }
         Relationships: []
@@ -12258,6 +12276,33 @@ export type Database = {
           created_at?: string
           id?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      referral_credit_removals: {
+        Row: {
+          amount: number
+          friend_id: string | null
+          id: string
+          reason: string
+          removed_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          friend_id?: string | null
+          id?: string
+          reason: string
+          removed_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          friend_id?: string | null
+          id?: string
+          reason?: string
+          removed_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -17927,7 +17972,15 @@ export type Database = {
         Returns: number
       }
       declutter_seller_away_until: { Args: { p_seller_id: string }; Returns: string }
+      declutter_saver_offer_floors: {
+        Args: { p_item_ids: string[] }
+        Returns: { item_id: string; floor_cents: number | null }[]
+      }
       declutter_selling_home: { Args: never; Returns: Json }
+      declutter_shop_sale_preview: {
+        Args: { p_percent_off: number }
+        Returns: Json
+      }
       declutter_send_saver_offer: {
         Args: { p_amount_cents: number; p_item_id: string; p_percent_off: number }
         Returns: Json
@@ -18738,6 +18791,15 @@ export type Database = {
         Args: { p_user: string }
         Returns: string
       }
+      declutter_manager_share_sales: {
+        Args: { p_order_ids: string[] }
+        Returns: {
+          first_title: string
+          item_count: number
+          items_cents: number
+          order_id: string
+        }[]
+      }
       declutter_manager_grant_for: {
         Args: { p_perm: string; p_seller: string }
         Returns: {
@@ -19094,6 +19156,68 @@ export type Database = {
           status: string
           total_cents: number
         }[]
+      }
+      declutter_admin_order_extras: {
+        Args: { p_order_ids: string[] }
+        Returns: {
+          accepted_at: string | null
+          delivered_at: string | null
+          label_state: string | null
+          last_update_at: string | null
+          manager_id: string | null
+          manager_name: string | null
+          manager_share_cents: number | null
+          order_id: string
+          service: string | null
+          ship_by: string | null
+          tracking_code: string | null
+          tracking_status: string | null
+        }[]
+      }
+      declutter_admin_shipping_trouble: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          items: string
+          order_id: string
+          seller_id: string | null
+          seller_name: string | null
+          since: string
+          tracking_code: string | null
+          tracking_status: string | null
+          trouble: string
+        }[]
+      }
+      declutter_admin_claimable_orders: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          items: string
+          order_id: string
+          problem_reason: string | null
+          refunded_at: string | null
+          seller_id: string | null
+          seller_name: string | null
+          total_cents: number
+          tracking_code: string | null
+        }[]
+      }
+      declutter_admin_member_managers: {
+        Args: { p_user_id: string }
+        Returns: {
+          ended_at: string | null
+          grant_id: string
+          other_id: string
+          other_name: string
+          role: string
+          share_cents: number | null
+          share_pct: number | null
+          share_type: string
+          since: string
+          status: string
+        }[]
+      }
+      declutter_admin_end_manager_grant: {
+        Args: { p_grant_id: string; p_reason: string }
+        Returns: string
       }
       declutter_admin_flagged_sales: {
         Args: { p_include_test?: boolean }
@@ -19539,6 +19663,7 @@ export type Database = {
         Returns: string
       }
       declutter_stop_my_seller_delivery: { Args: never; Returns: number }
+      declutter_stop_my_seller_delivery_to: { Args: { p_fallback: string }; Returns: number }
       declutter_withdraw_free_request: { Args: { p_request_id: string }; Returns: undefined }
       declutter_free_requests_for_item: {
         Args: { p_item_id: string }
@@ -19872,6 +19997,14 @@ export type Database = {
         Returns: undefined
       }
       declutter_is_porch_day: { Args: { p_dow: number; p_seller: string }; Returns: boolean }
+      declutter_my_watch_gone: {
+        Args: never
+        Returns: {
+          item_id: string
+          reason: string
+          title: string | null
+        }[]
+      }
       declutter_item_save_counts: {
         Args: { p_item_ids: string[] }
         Returns: {
@@ -19978,6 +20111,7 @@ export type Database = {
         Returns: number
       }
       declutter_bundle_sweep: { Args: never; Returns: number }
+      declutter_answer_reminders: { Args: never; Returns: number }
       declutter_request_bundle: {
         Args: { p_item_ids: string[] }
         Returns: string
@@ -20166,6 +20300,7 @@ export type Database = {
           premium_cents: number | null
           price_cents: number
           seller_id: string
+          seller_name: string | null
           source: string
           status: string
           total_cents: number | null
@@ -20187,6 +20322,7 @@ export type Database = {
       declutter_my_offers: {
         Args: never
         Returns: {
+          accepts_offers: boolean
           amount_cents: number
           awaiting: string
           buyer_display: string
@@ -20320,6 +20456,8 @@ export type Database = {
           matches: Json
           max_price_cents: number
           photo_paths: string[]
+          photos_cleared: string[]
+          photos_held: string[]
           public: boolean
           radius_miles: number
           replies: Json
@@ -20343,6 +20481,22 @@ export type Database = {
         Returns: string
       }
       declutter_delivery_tip_open: { Args: { p_order_id: string }; Returns: boolean }
+      declutter_my_fee_debts: {
+        Args: never
+        Returns: { id: string; remaining_cents: number; source_kind: string | null; items: string | null }[]
+      }
+      declutter_saver_floor: {
+        Args: { p_current: number; p_drop_pct: number; p_floor: number }
+        Returns: number
+      }
+      declutter_in_louisiana: {
+        Args: { p_address: string; p_lat: number; p_lng: number }
+        Returns: boolean
+      }
+      referral_my_friends: {
+        Args: never
+        Returns: { friend_first_name: string; joined_at: string; status: string; status_at: string }[]
+      }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
       declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }
       declutter_talk_who: { Args: { p_recipient: string; p_sender: string; p_side: string }; Returns: string }
@@ -20678,7 +20832,9 @@ export type Database = {
         Args: { p_buyer: string; p_order_id: string; p_session_id: string }
         Returns: boolean
       }
+      declutter_reply_to_review: { Args: { p_reply: string; p_review_id: string }; Returns: undefined }
       declutter_review_tags_for: { Args: { p_side: string }; Returns: string[] }
+      declutter_review_tags_offered: { Args: { p_side: string }; Returns: string[] }
       declutter_road_miles: { Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }; Returns: number }
       declutter_route_outage: { Args: { p_minutes: number }; Returns: undefined }
       declutter_record_quote_shown: {
@@ -20947,6 +21103,8 @@ export type Database = {
           comment: string
           created_at: string
           id: string
+          mine: boolean
+          response_text: string
           reviewer_side: string
           stars: number
           tags: string[]

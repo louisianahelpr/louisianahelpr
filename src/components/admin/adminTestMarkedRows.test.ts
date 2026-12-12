@@ -40,7 +40,7 @@ describe("test-marked admin rows (design audit area 10 #5)", () => {
     const reports = read("src/components/admin/AdminReports.tsx");
     expect(reports).toMatch(/const reports = showTest \? allReports : countedReports\(allReports\);/);
     expect(reports).toMatch(/\(rows\) => countedReports\(rows\)\.length/);
-    expect(reports).toMatch(/Show test rows/);
+    expect(reports).toMatch(/Show test accounts/);
     expect(read("src/components/admin/adminReports/fetchReports.ts")).toMatch(/test_marked: mentionsTestMarker\(r\.reason, r\.description\)/);
     expect(read("src/components/admin/adminRailBadges.ts")).toMatch(/reports\.data\.filter\(\(r\) => !r\.test_marked\)\.length/);
   });

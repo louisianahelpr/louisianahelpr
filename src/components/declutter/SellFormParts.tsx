@@ -16,6 +16,7 @@ import { ChipGroup, DropSchedule, StepperButton, dropRunTime } from "./Declutter
 import { PickupTimesEditor } from "./DeclutterPickupTimes";
 import { SellHandoverChoices } from "./SellHandoverChoices";
 import { SellerAddressField } from "./SellerAddressField";
+import { useShipOnlyOutsideLouisiana } from "./SellForLouisiana";
 import { SavedPlacesComeFirst, useHasPorchPlaces } from "./SellPorchPlaces";
 import { TaxStatementsCheck } from "./declutterUi";
 import { priceTooLowForDrops } from "./sellForm";
@@ -72,9 +73,10 @@ export function SellPriceInput({ s }: { s: SellFlow }) {
           inputMode="decimal"
           value={form.price}
           onChange={(e) => set("price", e.target.value.replace(/[^0-9.]/g, ""))}
-          placeholder="0"
-          style={{ width: `${Math.max(1, form.price.length || 1) + 0.5}ch` }}
-          className="max-w-[7ch] bg-transparent text-left text-ds-40 font-bold tabular-nums outline-none focus-visible:outline-none placeholder:text-muted-foreground"
+          // FTUD-225: an empty box with a light hint, never a big "$0" that reads as a price.
+          placeholder={t("sf.priceHint")}
+          style={{ width: `${Math.max(1, form.price.length || t("sf.priceHint").length) + 0.5}ch` }}
+          className="max-w-[7ch] bg-transparent text-left text-ds-40 font-bold tabular-nums outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-muted-foreground"
         />
       </div>
       <StepperButton label={t("sf.raise")} disabled={(priceCents ?? 0) >= 100_000} onClick={() => set("price", centsToDollars(Math.min(100_000, (priceCents ?? 0) + 100)))}>+</StepperButton>
@@ -115,8 +117,9 @@ export function SellOffersToggle({ s }: { s: SellFlow }) {
     // (11-25 #35): a hairline above it, so it reads as its own row under the price lines (no divider before).
     <div className="flex min-h-11 items-center gap-3 border-t border-border py-2 pt-3" data-sell-offers={offersWanted ? "on" : "off"}>
       <label htmlFor="sell-offers" className="min-w-0 flex-1">
-        <span className="block text-ds-15 font-semibold text-foreground">{t("sf.offersTitle")}</span>
-        <span className="block text-ds-13 text-muted-foreground">{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span>
+        {/* FTUD-227: a small grey label like every other row ("Open to trades?"), not a heading. */}
+        <span className="block text-ds-13 font-semibold text-muted-foreground" data-sell-offers-label="">{t("sf.offersTitle")}</span>
+        <span className="block text-ds-14 text-foreground">{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span>
       </label>
       <Switch id="sell-offers" checked={offersWanted} onCheckedChange={(v) => setOffersWanted(v === true)} />
     </div>
@@ -169,13 +172,15 @@ const PICKUP_TIMES_FREE_WITH_PLACES = () => t("sf.wy.timesFreePlaces");
 export function SellWaysFields({ s }: { s: SellFlow }) {
   const { form, set, ways, setWays, sellerDeliveryOpen, windows, setWindows, place } = s;
   const hasPlaces = useHasPorchPlaces();
+  // FTUD-12 / US ship only: with the switch on, a listing's own address may be outside Louisiana (it then ships only).
+  const shipOnlyOk = useShipOnlyOutsideLouisiana();
   return (<>
     <SellHandoverChoices ways={ways} setWays={(w: SellerHandover[]) => setWays(w)} free={form.free} sellerDeliveryOpen={sellerDeliveryOpen} pickupDays={windows.map((w) => w.weekday)} />
     {hasPlaces && <SavedPlacesComeFirst free={form.free} />}
     {/* Owner 10-30: no box for the area. Buyers see the city from this address (SellerAddressField). */}
     <div className="space-y-2">
       <FieldLabel htmlFor="sell-address" text={t("sf.wy.address")} />
-      <SellerAddressField id="sell-address" ariaLabel={t("sf.wy.address")} className={SELL_INPUT} value={form.pickupAddress} place={place}
+      <SellerAddressField id="sell-address" ariaLabel={t("sf.wy.address")} className={SELL_INPUT} value={form.pickupAddress} place={place} outsideOk={shipOnlyOk}
         onChange={(address, city) => { set("pickupAddress", address); set("areaLabel", city); }} />
       {/* DA-5: nobody pays for a free item; the address shows to the person it goes to once their pickup is set. */}
       <p className="text-ds-13 text-muted-foreground" data-sell-address-note="">

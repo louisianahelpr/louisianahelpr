@@ -22,6 +22,8 @@ import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { PLACE_CARD_EDGE } from "./SellPorchPlaces";
+import { useReportUnsaved } from "./settingsUnsaved";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclSell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -37,6 +39,8 @@ function SpotForm({ initial, onDone }: { initial: Draft; onDone: () => void }) {
   const qc = useQueryClient();
   const uid = useId();
   const [d, setD] = useState(initial);
+  // FTUD-187: a half-typed spot holds Declutter settings' Back.
+  useReportUnsaved("meet-spot", JSON.stringify(d) !== JSON.stringify(initial));
   const place = useExactAddressPoint();
   const [problem, setProblem] = useState<string | null>(null);
   const save = useMutation({
@@ -87,9 +91,11 @@ function SpotForm({ initial, onDone }: { initial: Draft; onDone: () => void }) {
 
 function SpotRow({ spot }: { spot: MyMeetupSpot }) {
   const qc = useQueryClient();
+  // FTUD-339: one tap on the bin removed the spot with no way back. It asks first, as a pickup address does.
+  const [asking, setAsking] = useState(false);
   const remove = useMutation({
     mutationFn: () => removeMyMeetupSpot(spot.id),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: MY_MEETUP_SPOTS_KEY }),
+    onSuccess: () => { setAsking(false); void qc.invalidateQueries({ queryKey: MY_MEETUP_SPOTS_KEY }); },
     onError: (err) => toast.error(meetupErrorMessage(err)),
   });
   return (
@@ -99,10 +105,15 @@ function SpotRow({ spot }: { spot: MyMeetupSpot }) {
         <p className="text-ds-13 text-muted-foreground">{spot.address}</p>
         {spot.windows && spot.windows.length > 0 && <p className="text-ds-13 text-muted-foreground">{placeHoursLine(spot.windows, [])}</p>}
       </div>
-      <Button type="button" variant="ghost" size="iconCompact" aria-label={t("lp.pp.remove", { name: spot.name })} disabled={remove.isPending} onClick={() => remove.mutate()}
+      <Button type="button" variant="ghost" size="iconCompact" aria-label={t("lp.pp.remove", { name: spot.name })} disabled={remove.isPending} onClick={() => setAsking(true)}
         className="text-muted-foreground">
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </Button>
+      <ConfirmSheet open={asking} onClose={() => setAsking(false)} title={t("lp.ms.removeQ", { name: spot.name })}
+        confirmLabel={remove.isPending ? t("lp.pp.removing") : t("lp.ms.removeBtn")} cancelLabel={t("lp.pp.keep")} pending={remove.isPending}
+        onConfirm={() => remove.mutate()}>
+        {t("lp.ms.removeBody")}
+      </ConfirmSheet>
     </li>
   );
 }
@@ -110,10 +121,11 @@ function SpotRow({ spot }: { spot: MyMeetupSpot }) {
 /** M6: how many suggested spots show before "Show more". */
 const SPOTS_SHOWN = 3;
 
-export function SellMeetupSpots() {
+/** `startAdding` (FTUD-185): opened from the first listing's "Choose a safe meeting spot", the add form is already open. */
+export function SellMeetupSpots({ startAdding = false }: { startAdding?: boolean } = {}) {
   const q = useQuery({ queryKey: MY_MEETUP_SPOTS_KEY, queryFn: fetchMyMeetupSpots });
   const sug = useQuery({ queryKey: ["declutter", "meetup-suggestions"], queryFn: fetchMeetupSuggestions, staleTime: 10 * 60_000 });
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(startAdding ? { name: "", address: "", area: "", windows: START_HOURS } : null);
   const [moreSpots, setMoreSpots] = useState(false);
   const { user, profile } = useCurrentUser();
   // V-242: the page asked for meet spots while Safe meeting spot was not ticked. Same query key as Listing defaults and

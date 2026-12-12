@@ -10,6 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { DELIVERY_PRICE_CENTS, helprTakeHomeCents } from "@/lib/declutter/delivery";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { fetchMyVehicle, saveVehicle, uploadVehiclePhoto } from "@/lib/helprTasks/api";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
@@ -56,10 +58,10 @@ export function VehicleForm({ userId }: { userId: string }) {
   }
   const photoId = `helpr-vehicle-photo-${userId}`;
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-2" aria-label={t("ddv.v.title")}>
+    <section id="your-vehicle" className="scroll-mt-20 rounded-2xl border border-border bg-card p-4 space-y-2" aria-label={t("ddv.v.title")}>
       <h2 className="text-base font-semibold">{t("ddv.v.title")}</h2>
       {/* Deep audit #38: say what THIS Helpr can take, never "need a truck" to someone whose truck is saved. */}
-      <p className="text-sm text-muted-foreground" data-vehicle-reach="">
+      <p className="text-ds-13 text-muted-foreground" data-vehicle-reach="">
         {hasTruck && twoPeople
           ? t("ddv.v.reachAll")
           : hasTruck
@@ -69,21 +71,21 @@ export function VehicleForm({ userId }: { userId: string }) {
       {/* The shared Checkbox (lead 2026-10-28: the raw box rendered as an empty square); the label is the 44px tap target. */}
       <div className="flex items-center gap-3 min-h-11">
         <Checkbox id={`helpr-car-${userId}`} checked={hasCar} disabled={hasTruck} aria-describedby={hasTruck ? `helpr-car-why-${userId}` : undefined} onCheckedChange={(v) => { save.reset(); setCar(v === true); }} />
-        <label htmlFor={`helpr-car-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.car")}</label>
+        <label htmlFor={`helpr-car-${userId}`} className="flex min-h-11 flex-1 items-center text-ds-13">{t("ddv.v.car")}</label>
       </div>
       {/* FTU-1277 (fix queue 12-03 Q3-43): the car box is ticked and locked while the truck is ticked; this says why. */}
       {hasTruck && <p id={`helpr-car-why-${userId}`} className="-mt-1 pl-8 text-ds-13 text-muted-foreground" data-vehicle-truck-is-car="">{t("ddv.v.truckIsCar")}</p>}
       <div className="flex items-center gap-3 min-h-11">
         <Checkbox id={`helpr-truck-${userId}`} checked={hasTruck} onCheckedChange={(v) => { save.reset(); setTruck(v === true); }} />
-        <label htmlFor={`helpr-truck-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.truck")}</label>
+        <label htmlFor={`helpr-truck-${userId}`} className="flex min-h-11 flex-1 items-center text-ds-13">{t("ddv.v.truck")}</label>
       </div>
       {hasTruck && (
         <>
           <div className="flex items-center gap-3 min-h-11">
             <Checkbox id={`helpr-second-${userId}`} checked={twoPeople} onCheckedChange={(v) => { save.reset(); setSecond(v === true); }} />
-            <label htmlFor={`helpr-second-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.second")}</label>
+            <label htmlFor={`helpr-second-${userId}`} className="flex min-h-11 flex-1 items-center text-ds-13">{t("ddv.v.second", { pay: formatPrice(helprTakeHomeCents(DELIVERY_PRICE_CENTS.xl)) })}</label>
           </div>
-          <label htmlFor={photoId} className="block text-xs font-medium">
+          <label htmlFor={photoId} className="block text-ds-11 font-medium">
             {vehicle.data?.photo_path ? t("ddv.v.photoSaved") : t("ddv.v.photo")}
           </label>
           {/* FTU-1277: why the photo, and who sees it (the helpr-tasks bucket: the Helpr's own vehicle folder, and admins). */}
@@ -91,14 +93,14 @@ export function VehicleForm({ userId }: { userId: string }) {
           <PhotoPickButton id={photoId} picked={photo} onPick={setPhoto} />
         </>
       )}
-      <Button type="button" variant="primary" size="sm" className="text-sm font-semibold"
+      <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold"
         aria-describedby={saveHint ? `helpr-vehicle-hint-${userId}` : undefined}
         disabled={save.isPending || vehicle.isLoading || !changed || needsTruckPhoto} onClick={() => save.mutate()}>
         {save.isPending ? t("ddv.v.saving") : t("ddv.v.save")}
       </Button>
-      {saveHint && <p id={`helpr-vehicle-hint-${userId}`} className="text-sm text-muted-foreground" data-vehicle-save-hint="">{saveHint}</p>}
+      {saveHint && <p id={`helpr-vehicle-hint-${userId}`} className="text-ds-13 text-muted-foreground" data-vehicle-save-hint="">{saveHint}</p>}
       {/* Audit 1c D3-8: a plain success toast renders nothing (toastPolicy), so "Saved." never showed. */}
-      {save.isSuccess && <p className="text-sm font-medium" role="status">{t("ddv.v.saved")}</p>}
+      {save.isSuccess && <p className="text-ds-13 font-medium" role="status">{t("ddv.v.saved")}</p>}
     </section>
   );
 }

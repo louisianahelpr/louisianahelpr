@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellLastSetup.tsx |     ...(s.dropPct !== null && !f.drops ? { drops: true, dropPct: s.dropPct } : {}), |
  * @mutate src/components/declutter/SellLastSetup.tsx |     if (s.ways.length > 0) setWays((w) => (w.length === 1 && w[0] === "porch" ? s.ways : w)); |
  * Remembered choices and the ON defaults (owner 2026-10-30; describe block at the bottom).
- * @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: false, drops: true, dropPct: 5,
+ * @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: false, dropPct: 5, | { keepUp: false, drops: false, dropPct: 5,
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |       setWays(() => row.handovers); |       void 0;
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |       setWays(() => row.handovers);\n    } else { |       setWays(() => row.handovers);\n      setForm((f) => ({ ...f, drops: true }));\n    } else {
  * A $1 listing: drops don't apply, no error, nothing remembered as off (lead 2026-10-30).
@@ -181,9 +181,9 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     // DEC-315: how long it stays up is said after Pickup.
     expect(rows.slice(-5)).toEqual(["description", "pickup", "stays", "drops", "free"]);
     const labels = [...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent);
-    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "Make it free"]);
-    expect(settingsValue("drops")).toBe("5% each evening, lowest $23");
-    expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
+    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "If it doesn't sell"]);
+    expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23");
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");
     expect(change.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings?from=sell"]]);
     const text = document.body.textContent ?? "";
@@ -196,11 +196,11 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
   it("no switches or address boxes; what will happen is said before Post, with a link to Settings; the tax box stays", async () => {
     open();
     await addPhotoAndWait();
-    expect(screen.queryByRole("switch", { name: /Lower the price over time/ })).toBeNull();
+    expect(screen.queryByRole("switch", { name: /Lower the price each night if it doesn't sell/ })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     expect(document.querySelector("[data-auto-free]")).toBeNull();
-    await waitFor(() => expect(settingsValue("drops")).toBe("5% each evening, lowest $23"));
-    expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
+    await waitFor(() => expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23"));
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     // FTU-1229: Change carries ?from=sell so Settings' Back returns to the listing.
     expect(screen.getByRole("link", { name: "Change your selling settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
     expect(document.getElementById("sell-tax")).not.toBeNull();
@@ -273,18 +273,19 @@ describe("a new listing starts from the seller's remembered choices", () => {
     URL.revokeObjectURL = vi.fn();
   });
 
-  it("nothing saved yet: keep it up ON, drops ON at 5%, lowest price half the asking price, and Post remembers it", async () => {
+  // FTUD-85 (12-11): a first listing starts with drops OFF; the seller turns them on with the switch.
+  it("nothing saved yet: keep it up ON, drops OFF, and Post remembers it", async () => {
     places.value = [PLACE];
     open();
     await addPhotoAndWait();
     // FTU-1778: no saved row, so the head says starting choices and the drops are spelled out.
-    await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $23"));
+    await waitFor(() => expect(document.querySelector("[data-sell-row-drops]")?.getAttribute("data-sell-row-drops")).toBe("off"));
     expect(screen.getByText("Starting choices (change any time)")).toBeTruthy();
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(remembered.saves).toHaveLength(1));
-    expect(remembered.saves[0]).toEqual({ keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false });
-    expect(drafts[0]).toMatchObject({ priceCents: 4500, floorPriceCents: 2300 });
+    expect(remembered.saves[0]).toEqual({ keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false });
+    expect(drafts[0]).toMatchObject({ priceCents: 4500 });
   });
 
   it("a saved row sets the step, the lowest price's share, free-after and the ways", async () => {
@@ -292,14 +293,14 @@ describe("a new listing starts from the seller's remembered choices", () => {
     remembered.value = { keepUp: false, drops: true, dropPct: 15, floorPct: 60, freeAfterDays: 14, handovers: ["porch", "meetup"], acceptsOffers: true };
     open();
     await addPhotoAndWait();
-    await waitFor(() => expect(settingsValue("drops")).toBe("15% each evening, lowest $27"));
-    expect(settingsValue("free")).toBe("After 14 days");
+    await waitFor(() => expect(settingsValue("drops")).toBe("Lowers 15% each evening until it sells, never below $27"));
+    expect(settingsValue("free")).toBe("Free after 14 days");
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(api.setHandovers).toHaveBeenCalledWith(NEW_ID, ["porch", "meetup"]));
   });
 
-  it("a $1 listing posts without an error: drops off for it, and the seller's choice stays remembered as on", async () => {
+  it("a $1 listing posts without an error: drops off for it, and the seller's choice is remembered", async () => {
     places.value = [PLACE];
     open();
     await addPhotoAndWait();
@@ -310,13 +311,13 @@ describe("a new listing starts from the seller's remembered choices", () => {
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(remembered.saves).toHaveLength(1));
     expect(drafts[0]).toMatchObject({ priceCents: 100, floorPriceCents: 100 });
-    expect(remembered.saves[0]).toMatchObject({ drops: true, floorPct: 50 });
+    expect(remembered.saves[0]).toMatchObject({ drops: false, floorPct: 50 });
   });
 
   it("a saved draft's drops card at $1: off, can't be turned on, and says why", () => {
     const s = { form: { ...EMPTY, price: "1", drops: true }, setForm: () => {}, set: () => {}, priceCents: 100, floorCents: null } as unknown as Parameters<typeof SellDropsCard>[0]["s"];
     render(<SellDropsCard s={s} />);
-    const sw = screen.getByRole("switch", { name: /Lower the price over time/ });
+    const sw = screen.getByRole("switch", { name: /Lower the price each night if it doesn't sell/ });
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(sw).toBeDisabled();
     expect(screen.getByText(/nothing lower to drop to/)).toBeInTheDocument();

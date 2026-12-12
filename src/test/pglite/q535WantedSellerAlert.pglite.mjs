@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * PGlite proof for 20261212000000_q5_35_wanted_seller_alert_next_step.sql (fix queue 12-03, packet Q4-97).
+ *
+ *   node src/test/pglite/q535WantedSellerAlert.pglite.mjs                     # GREEN: the migration applied 3x
+ *   NEW_MIGRATION=skip node src/test/pglite/q535WantedSellerAlert.pglite.mjs  # RED: the previous record_match (Q4-97)
+ *
+ * DEC-417: a free listing never alerts its seller about a Wanted post (it can't answer one), and the poster's alert
+ * about a free listing says "is free near you", never "for $0". A priced listing still alerts both sides.
+ * DEC-418: a seller who already answered the post is not alerted; the poster is not told again about the listing that
+ * already answered. The pair is still recorded either way.
+ * Real body: declutter_wanted_record_match (the old one from 20261030221255, the new one from this migration).
+ * Everything else it calls is stubbed. pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite.
+ */
+import { readFileSync } from "node:fs";
+import os from "node:os";
+
+const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
+const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
+const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
+const NEW = readFileSync(MIGDIR + "20261212000000_q5_35_wanted_seller_alert_next_step.sql", "utf8");
+const OLD = readFileSync(MIGDIR + "20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql", "utf8");
+const skip = process.env.NEW_MIGRATION === "skip";
+if (skip) console.log("NEW_MIGRATION=skip: the old record_match (expect FAILs)");
+
+let failures = 0;
+const check = (name, ok, detail = "") => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
+  if (!ok) failures++;
+};
+
+/** One CREATE OR REPLACE FUNCTION statement, whatever its dollar tag. */
+function fnBody(sql, name) {
+  const start = sql.search(new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\(`));
+  if (start < 0) throw new Error(`no ${name}`);
+  const tag = sql.slice(start).match(/AS (\$[a-z_]*\$)/)[1];
+  const open = sql.indexOf(tag, start);
+  const close = sql.indexOf(`${tag};`, open + tag.length);
+  return sql.slice(start, close + tag.length + 1);
+}
+
+const db = new PGlite();
+const P = "11111111-1111-4111-8111-111111111111"; // poster
+const S = "22222222-2222-4222-8222-222222222222"; // seller
+const W = "33333333-3333-4333-8333-333333333333"; // the Wanted post
+const item = (n) => `a0000000-0000-4000-8000-00000000000${n}`;
+await db.exec(`
+create role anon; create role authenticated; create role service_role;
+create table declutter_wanted(id uuid primary key, user_id uuid, what text, max_price_cents int);
+create table declutter_items(id uuid primary key, seller_id uuid, title text, current_price_cents int);
+create table declutter_item_private(item_id uuid, floor_price_cents int);
+create table declutter_wanted_matches(wanted_id uuid, item_id uuid, seller_notified_at timestamptz, poster_notified_at timestamptz, primary key (wanted_id, item_id));
+create table declutter_offers(id uuid primary key default gen_random_uuid(), item_id uuid, seller_id uuid, wanted_id uuid);
+create table notes(user_id uuid, title text, message text, link text);
+create function declutter_wanted_alert_block(u uuid) returns text language sql as $$ select null::text $$;
+create function declutter_wanted_notify(u uuid, t text, m text, l text) returns int language plpgsql as $$ begin insert into notes values (u,t,m,l); return 1; end $$;
+create function declutter_money_words(c int) returns text language sql as $$ select '$' || (c/100)::text $$;
+insert into declutter_wanted values ('${W}', '${P}', 'kids bike', 4000);
+`);
+if (skip) {
+  await db.exec(fnBody(OLD, "declutter_wanted_record_match"));
+} else {
+  for (let n = 0; n < 3; n++) await db.exec(NEW); // replay-safe: applied three times
+}
+
+const S2 = "44444444-4444-4444-8444-444444444444";
+await db.exec(`insert into declutter_items values ('${item(2)}', '${S2}', 'Oak dresser', 3000); insert into declutter_item_private values ('${item(2)}', 2500);`);
+await db.query(`select public.declutter_wanted_record_match('${W}', '${item(2)}', true, true)`);
+const r = (await db.query(`select title, message from notes where user_id = '${S2}'`)).rows;
+check("DEC-447 the seller's alert names the kind of thing", r.length === 1 && r[0].title === "Someone near you wants an item like yours", JSON.stringify(r));
+check("DEC-447 the message says what tapping does", r.length === 1 && r[0].message === 'Someone near you wants an item like your "Oak dresser" for $40 or less. Tap to offer it to them.', JSON.stringify(r));
+console.log(failures === 0 ? "ALL PASS" : `${failures} FAIL`);
+process.exit(failures === 0 ? 0 : 1);

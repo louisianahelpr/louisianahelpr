@@ -114,7 +114,7 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // FTU-0489 / V-363 (audit 12-3, fix queue Q3-16): every main row says what it sends, in one line.
 // FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
 export const rows: Row[] = [
-  { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
+  { key: "messages", emailKey: "email_messages", label: "New messages", description: "Job messages and Declutter chats. A job message you haven't read gets a reminder after 15 minutes and again after 2 hours; a Declutter chat gets one reminder. Texts only come if Text alerts are on. A chat is emailed with the first reminder.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
   { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", description: "When someone offers you a job directly.", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_applications", emailKey: "email_job_applications", label: "Applications", description: "When someone applies to a job you posted, or withdraws.", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
@@ -157,15 +157,15 @@ const NO_EMAIL = "In the app only, no email for this";
 // (SQL), not done here.
 export const declutterRows: Row[] = [
   // DEC-470 (20261210150000): a held, needs-a-change or came-down listing is emailed too, so Email is real.
-  { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and \"still available?\" checks on your free items. Emails only come when a listing needs a check or comes down.", icon: <Tag className="w-3.5 h-3.5" /> },
-  { key: "declutter_offers", emailKey: "email_declutter_offers", label: "Offers", description: "Offers and counteroffers, asks for your free items, and changes to items you offered on.", icon: <HandCoins className="w-3.5 h-3.5" /> },
+  { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and when an item turns free. Emails only come when a listing needs a check or comes down.", icon: <Tag className="w-3.5 h-3.5" /> },
+  { key: "declutter_offers", emailKey: "email_declutter_offers", label: "Offers and free asks", description: "Offers and counteroffers, asks for your free items, and changes to items you offered on.", icon: <HandCoins className="w-3.5 h-3.5" /> },
   // FTU-0561 (20261206145639): questions and answers are emailed now (naming the item, never the words), so Email is real.
   { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> },
-  { key: "declutter_sales", emailKey: "email_declutter_sales", label: "Buying & selling", description: "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.", icon: <ShoppingBag className="w-3.5 h-3.5" /> },
+  { key: "declutter_sales", emailKey: "email_declutter_sales", label: "Buying & selling", description: "Both sides: checkout deadlines when you buy and items sold. Chat messages are under New messages. Sale and payout receipts are always emailed.", icon: <ShoppingBag className="w-3.5 h-3.5" /> },
   { key: "declutter_pickups", emailKey: "email_declutter_pickups", label: "Pickups", description: "Pickup and delivery times, reminders and updates.", icon: <CalendarClock className="w-3.5 h-3.5" /> },
   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> },
-  { key: "declutter_price_drops", emailKey: "email_declutter_price_drops", label: "Price drops", description: "An item you watch got cheaper or free.", icon: <TrendingDown className="w-3.5 h-3.5" /> },
-  { key: "declutter_wanted", emailKey: "email_declutter_wanted", label: "Wanted and saved searches", description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> },
+  { key: "declutter_price_drops", emailKey: "email_declutter_price_drops", label: "Price drops", description: "An item you saved got cheaper or free.", icon: <TrendingDown className="w-3.5 h-3.5" /> },
+  { key: "declutter_wanted", emailKey: "email_declutter_wanted", label: "Wanted and saved searches", description: "Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.", icon: <Search className="w-3.5 h-3.5" /> },
 ];
 
 // ── The "Member activity" group, admins only (owner 11-12, 20261112061000) ──

@@ -5,8 +5,8 @@
  * a no-break space, in English and Spanish. Inventory: every row of the notification settings and its two words.
  *
  * @mutate src/components/notificationPreferences/constants.tsx | key: "messages", emailKey: "email_messages", label: "New messages", | key: "messages", emailKey: "email_messages", label: "Messages",
- * @mutate src/lib/i18n/enNotifPrefs.ts | reminder at 15\u00a0min and 2\u00a0h if | reminder at 15 min and 2 h if
- * @mutate src/lib/i18n/esNotifPrefs.ts | a los 15\u00a0min y a las 2\u00a0h si | a los 15 min y a las 2 h si
+ * @mutate src/lib/i18n/enNotifPrefs.ts | reminder after 15 minutes and again after 2 hours; | reminder after 15 min and again after 2 h;
+ * @mutate src/lib/i18n/esNotifPrefs.ts | a los 15 minutos y otra vez a las 2 horas; | a los 15 min y otra vez a las 2 h;
  */
 import { describe, expect, it } from "vitest";
 import { rows as jobRows, declutterRows, shopsRows } from "@/components/notificationPreferences/constants";

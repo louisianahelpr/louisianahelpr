@@ -262,7 +262,7 @@ describe("Q2585: /admin/preview/declutter", () => {
     const want: [string, string, RegExp][] = [
       ["free_asked", "buyer", /You asked for Oak rocking chair \(sample\)/],
       ["free_asked", "seller", /Requests \(1\)/],
-      ["free_picked", "buyer", /Confirm and pick a time/],
+      ["free_picked", "buyer", /Confirm pickup/],
       ["free_missed", "buyer", /You can ask for free items again on [A-Z][a-z]+ \d+\./],
     ];
     expect(want.length).toBeGreaterThan(3);

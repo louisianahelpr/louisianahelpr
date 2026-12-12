@@ -7,7 +7,7 @@
  * Reads the EFFECTIVE definitions. Backend proof: src/test/pglite/namesHiddenWantedListedShopTalk.pglite.mjs
  * (3x; 8 FAIL without the migration; 5 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql | 'seller_name', CASE WHEN public.declutter_names_hidden(v_uid, o.seller_id) THEN | 'seller_name', CASE WHEN false THEN
+// @mutate supabase/migrations/20261211200000_q4_113_my_wanted_deal_and_photo_state.sql | 'seller_name', CASE WHEN public.declutter_names_hidden(v_uid, o.seller_id) THEN | 'seller_name', CASE WHEN false THEN
 // @mutate supabase/migrations/20261203154627_listed_for_me_shows_the_listing.sql | CASE WHEN public.declutter_names_hidden(l.seller_id, l.helpr_id) THEN '' | CASE WHEN false THEN ''
 // @mutate supabase/migrations/20261112052501_names_hidden_wanted_listed_shop_talk.sql |                     WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                    ELSE |                     WHEN false THEN 'A shopper'\n                    ELSE
 // @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |                         WHEN public.declutter_names_hidden(s.owner_id, t.buyer_id) THEN 'A shopper'\n                        ELSE |                         WHEN false THEN 'A shopper'\n                        ELSE
@@ -25,7 +25,7 @@ describe("no name across a block or a ban: My Wanted, Listed for you, Shops chat
     // shops_talk_view was restated by S2-018/S2-026 (20261112223654: the closed-chat flag) and SHO-002 (20261203154420: the
     // test-account shop rule); the name rule below still reads it.
     // declutter_listed_for_me: DEC-522 (20261203154627) restated it with the listing's own fields; the name rule is unchanged.
-    const NEWER: Record<string, RegExp> = { shops_talk_view: /20261203154420_shops_talk_test_accounts_and_read_aware_notices\.sql$/, declutter_listed_for_me: /20261203154627_listed_for_me_shows_the_listing\.sql$/ };
+    const NEWER: Record<string, RegExp> = { declutter_my_wanted: /20261211200000_q4_113_my_wanted_deal_and_photo_state\.sql$/, shops_talk_view: /20261203154420_shops_talk_test_accounts_and_read_aware_notices\.sql$/, declutter_listed_for_me: /20261203154627_listed_for_me_shows_the_listing\.sql$/ };
     for (const fn of ["declutter_my_wanted", "declutter_listed_for_me", "shops_my_talks", "shops_talk_view"]) {
       expect(defs.get(fn)?.file, fn).toMatch(NEWER[fn] ?? MIG);
       expect(body(fn).length, fn).toBeGreaterThan(600);

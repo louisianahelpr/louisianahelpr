@@ -7,7 +7,8 @@
  * Read only. Rows come from declutter_admin_orders (admin only, 20261207103238).
  * Guard: src/test/fixQueue1203/q1-05.orderLookup.test.tsx.
  */
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { FIND_ORDER_EVENT } from "./DeclutterOrderFindLink";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,14 +20,22 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { copyToClipboard } from "@/lib/nativeShare";
 import { AdminCard } from "../AdminViewShell";
 import { AdminUserSearchField } from "./AdminUserSearchField";
+import { ManagerShare, ShipmentFacts, shippedStatusWords, useOrderExtras } from "./DeclutterShipmentFacts";
+import type { AdminOrderExtras } from "@/lib/declutter/adminShipping";
 
 const STATUS: Record<string, string> = {
   paid: "Paid, not handed over yet",
   handed_over: "Handed over",
   refunded: "Refunded",
-  superseded: "Closed",
-  expired: "Closed",
+  // FTUD-298: a checkout the buyer never paid for (replaced by a newer one, or timed out) says so, not "Closed".
+  superseded: "Checkout not finished",
+  expired: "Checkout not finished",
 };
+const UNFINISHED = new Set(["superseded", "expired"]);
+/** FTUD-298: a payout opens in Stripe by its link, never as a raw "tr_..." id. */
+function stripeTransferUrl(id: string): string {
+  return `https://dashboard.stripe.com/connect/transfers/${encodeURIComponent(id)}`;
+}
 const HANDOVER: Record<string, string> = {
   porch: "Porch pickup", pickup_home: "Door pickup", meetup: "Meetup", ship: "Shipped",
   delivery: "Helpr delivery", seller_delivery: "Seller delivers",
@@ -54,28 +63,48 @@ function Person({ label, id, name }: { label: string; id: string | null; name: s
   );
 }
 
-function OrderRow({ o }: { o: AdminDeclutterOrder }) {
+function OrderRow({ o, x }: { o: AdminDeclutterOrder; x?: AdminOrderExtras }) {
   const copy = async () => {
     if (await copyToClipboard(o.order_id)) toast("Order id copied.");
     else toast.error("Couldn't copy. Select the id and copy it by hand.");
   };
+  const unfinished = UNFINISHED.has(o.status);
   return (
     <li data-admin-order={o.order_id} className="space-y-1 rounded-lg border p-3 text-sm">
       <p className="font-semibold [overflow-wrap:anywhere]">{o.items}</p>
       <p className="text-muted-foreground">
-        {STATUS[o.status] ?? o.status}. {HANDOVER[o.handover] ?? o.handover}. {o.paid_at ? `Paid ${formatPrice(o.total_cents)} ${orderWhen(o.paid_at)}.` : `Total ${formatPrice(o.total_cents)}.`}
+        {shippedStatusWords(o.status, o.handover, x) ?? STATUS[o.status] ?? o.status}. {HANDOVER[o.handover] ?? o.handover}. {o.paid_at ? `Paid ${formatPrice(o.total_cents)} ${orderWhen(o.paid_at)}.` : `Total ${formatPrice(o.total_cents)}.`}
       </p>
       <p className="flex flex-wrap gap-x-3"><Person label="Buyer" id={o.buyer_id} name={o.buyer_name} /><Person label="Seller" id={o.seller_id} name={o.seller_name} /></p>
-      <p>
-        {o.refunded_cents
-          ? `Refunded ${formatPrice(o.refunded_cents)}, ${REFUND[o.refund_status ?? ""] ?? o.refund_status}${o.refunded_at ? ` ${orderWhen(o.refunded_at)}` : ""}.`
-          : "No refund."}
-      </p>
-      <p>
-        {o.payout_status
-          ? `Payout ${o.payout_cents != null ? `${formatPrice(o.payout_cents)} ` : ""}${PAYOUT[o.payout_status] ?? o.payout_status}${o.payout_sent_at ? ` ${orderWhen(o.payout_sent_at)}` : ""}.${o.payout_transfer_id ? ` Stripe ${o.payout_transfer_id}.` : ""}`
-          : "No payout yet."}
-      </p>
+      {/* FTUD-63: the seller's manager and their share; FTUD-62: tracking and delivery proof on a shipped order. */}
+      <ManagerShare x={x} />
+      <ShipmentFacts handover={o.handover} x={x} />
+      {unfinished && !o.refunded_cents && !o.payout_status ? (
+        <p className="text-muted-foreground" data-admin-order-unfinished="">The buyer didn't pay, so there's nothing to refund or pay out.</p>
+      ) : (
+        <>
+          <p>
+            {o.refunded_cents
+              ? `Refunded ${formatPrice(o.refunded_cents)}, ${REFUND[o.refund_status ?? ""] ?? o.refund_status}${o.refunded_at ? ` ${orderWhen(o.refunded_at)}` : ""}.`
+              : "No refund."}
+          </p>
+          <p>
+            {o.payout_status
+              ? `Payout ${o.payout_cents != null ? `${formatPrice(o.payout_cents)} ` : ""}${PAYOUT[o.payout_status] ?? o.payout_status}${o.payout_sent_at ? ` ${orderWhen(o.payout_sent_at)}` : ""}.`
+              : "No payout yet."}
+            {o.payout_transfer_id ? (
+              <>
+                {" "}<a href={stripeTransferUrl(o.payout_transfer_id)} target="_blank" rel="noreferrer" className="link-standard" data-admin-order-payout-link="">Open the payout in Stripe</a>
+              </>
+            ) : null}
+            {o.payout_status === "held_for_review" ? (
+              <>
+                {" "}<a href="/admin?view=payouts" className="link-standard" data-admin-order-held-link="">See it in Payout batches</a>
+              </>
+            ) : null}
+          </p>
+        </>
+      )}
       {o.problem_status && (
         <p>{o.problem_status === "open" ? "A problem is open." : `A problem was decided: ${DECISION[o.problem_decision ?? ""] ?? o.problem_decision}.`}</p>
       )}
@@ -95,6 +124,18 @@ export function DeclutterOrderLookupCard({ includeTest = false }: { includeTest?
     queryFn: () => searchDeclutterOrders(query, includeTest),
     enabled: query.length >= 2,
   });
+  const extras = useOrderExtras((q.data ?? []).map((o) => o.order_id));
+  // FTUD-214: an order link elsewhere on the page fills this in, with no reload.
+  useEffect(() => {
+    const take = (e: Event) => {
+      const id = String((e as CustomEvent<string>).detail ?? "").trim();
+      if (!id) return;
+      setText(id);
+      setQuery(id);
+    };
+    window.addEventListener(FIND_ORDER_EVENT, take);
+    return () => window.removeEventListener(FIND_ORDER_EVENT, take);
+  }, []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setQuery(text.trim());
@@ -117,7 +158,7 @@ export function DeclutterOrderLookupCard({ includeTest = false }: { includeTest?
         <p className="text-sm text-muted-foreground">No orders match that.</p>
       ) : (
         <ul className="mt-3 space-y-3">
-          {(q.data ?? []).map((o) => <OrderRow key={o.order_id} o={o} />)}
+          {(q.data ?? []).map((o) => <OrderRow key={o.order_id} o={o} x={extras.data?.[o.order_id]} />)}
         </ul>
       )}
     </AdminCard>

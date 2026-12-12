@@ -36,6 +36,16 @@ const REASON_WORDS: Record<string, string> = {
   seller_no_show: "Seller didn't show",
   not_as_described: "Item not as described",
   helpr_fault: "Helpr's fault on a delivery",
+  // DEC-592: the other reasons declutter_admin_fee_debts returns; each read as plain "Refund" before.
+  ship_lost: "Parcel lost in the mail",
+  delivery_raise: "Delivery pay raise refunded",
+  shop_refund: "Shop refund",
+  ship_label: "Shipping label",
+  ship_void_rejected: "Unused label Stripe kept",
+  ship_adjustment: "Shipping cost adjustment",
+  ship_hazmat_fee: "Hazmat shipping fee",
+  admin_no_fault: "Refund, nobody at fault",
+  other: "Other",
 };
 const owedReasonWords = (reason: string) => REASON_WORDS[reason] ?? "Refund";
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -99,7 +109,7 @@ export function DeclutterAmountsOwed({ userId }: { userId: string }) {
   return (
     <div className="space-y-2" data-testid="declutter-amounts-owed">
       <p className="text-ds-10 uppercase tracking-wider text-muted-foreground font-medium flex items-center gap-1.5">
-        <Receipt className="w-3.5 h-3.5" /> Owed from Declutter refunds
+        <Receipt className="w-3.5 h-3.5" /> Owed from refunds (Declutter and Shops)
       </p>
       {rows.map((r) => (
         <div key={r.id} className="rounded-ds-sm liquid-glass p-3 space-y-2">

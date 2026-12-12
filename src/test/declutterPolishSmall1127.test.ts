@@ -5,7 +5,7 @@
  *  #64 the Sell chooser's "More ways:" heading ended in a colon (declutterSellChooser.test.tsx renders it).
  *
  * @mutate src/components/dashboard/PhotoLightbox.tsx | <span className="text-ds-14 font-sans font-semibold" data-lightbox-view-all=""> | <span className="text-ds-11 font-sans font-semibold tracking-[0.04em] uppercase" data-lightbox-view-all="">
- * @mutate src/components/declutter/DeclutterOrderBits.tsx |     <div className="text-ds-14 text-muted-foreground" data-door-tips=""> |     <div className="rounded-xl border border-border p-3 text-xs text-muted-foreground" data-door-tips="">
+ * @mutate src/components/declutter/DeclutterOrderBits.tsx |     <div className="text-ds-14 text-muted-foreground" data-door-tips=""> |     <div className="rounded-xl border border-border p-3 text-ds-11 text-muted-foreground" data-door-tips="">
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

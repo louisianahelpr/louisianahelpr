@@ -14,6 +14,9 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { shareNative } from "@/lib/nativeShare";
+import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -35,11 +38,12 @@ import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enSellForm";
 import {
-  answerManageOffer, endManaging, fetchManagedOverview, grantParts, offerToManage, searchMembers,
+  answerManageOffer, endManaging, respondByWords, fetchManagedOverview, grantParts, offerToManage, searchMembers,
   setManagerParts, splitOf, useMyManagerGrants, useOrderManagerShares,
   type ManagerGrant, type ManagerPart, type ManagerParts, type MemberHit, type ShareType,
 } from "@/lib/declutter/managerMode";
 import { MANAGER_PART_WORDS, shareLine, splitLine } from "./managerWords";
+import { MyShares, OwedShares, owedBySeller } from "./ManagerShares";
 
 /**
  * FTU-1179 / DEC-516 (fix queue 12-03): the parts a new grant can offer. Prices and Pickups have no screen for the
@@ -165,6 +169,14 @@ function GrantSetup({ startOpen = false, onDone }: { startOpen?: boolean; onDone
             {hits.data && hits.data.length === 0 && query.trim().length >= 2 && (
               <p className="mt-2 text-ds-13 text-muted-foreground">{t("dsl.mgr.noMember")}</p>
             )}
+            {/* FTUD-97: a friend who isn't a member yet is not a dead end: send them the sign-up link, then pick them. */}
+            <p className="mt-2 text-ds-13 text-foreground" data-manager-invite="">
+              {t("dsl.mgr.notMember")}{" "}
+              <InlineTextButton className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" data-manager-invite-send=""
+                onClick={() => void shareNative({ title: t("dsl.mgr.inviteTitle"), text: t("dsl.mgr.inviteText"), url: `${getPublicSiteUrl()}/signup` })}>
+                {t("dsl.mgr.invite")}
+              </InlineTextButton>
+            </p>
           </div>
         )}
         <PartsPicker id="setup" value={parts} onChange={setParts} />
@@ -215,6 +227,8 @@ export function managedByWords(g: Pick<ManagerGrant, "manager_first_name" | "can
 function ManagedBy({ g }: { g: ManagerGrant }) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
+  // DEC-562: End access and Take back ask first; getting access back means a new offer and a new yes.
+  const [ending, setEnding] = useState(false);
   const [parts, setParts] = useState<ManagerParts>(grantParts(g));
   const name = g.manager_first_name;
   const refresh = () => void qc.invalidateQueries({ queryKey: GRANTS_KEY });
@@ -225,8 +239,8 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
   });
   const end = useMutation({
     mutationFn: () => endManaging(g.id),
-    onSuccess: () => { toast(g.status === "offered" ? t("dsl.mgr.offerTakenBack") : t("dsl.mgr.ended", { name })); refresh(); },
-    onError: (e: unknown) => toast(userFacingError(e, t("dsl.mgr.doFailed"))),
+    onSuccess: () => { toast(g.status === "offered" ? t("dsl.mgr.offerTakenBack") : t("dsl.mgr.ended", { name })); setEnding(false); refresh(); },
+    onError: (e: unknown) => { setEnding(false); toast(userFacingError(e, t("dsl.mgr.doFailed"))); },
   });
   const on = heldParts(g).map(partLabel);
   // An older grant's Prices or Pickups gets a box too, so it can be seen and unticked.
@@ -249,12 +263,18 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
         </form>
       ) : (
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button variant="outline" className="rounded-full" disabled={end.isPending} onClick={() => end.mutate()}>
+          <Button variant="outline" className="rounded-full" disabled={end.isPending} onClick={() => setEnding(true)} data-manager-end="">
             {offered ? t("dsl.mgr.takeBack") : t("dsl.mgr.endAccess")}
           </Button>
           <Button className="rounded-full" onClick={() => setEditing(true)}>{t("dsl.mgr.changeParts")}</Button>
         </div>
       )}
+      <ConfirmSheet open={ending} pending={end.isPending} onConfirm={() => end.mutate()} onClose={() => setEnding(false)}
+        title={offered ? t("dsl.mgr.takeBackTitle", { name }) : t("dsl.mgr.endTitle", { name })}
+        confirmLabel={offered ? t("dsl.mgr.takeBack") : t("dsl.mgr.endAccess")} cancelLabel={t("dsl.mgr.confirmBack")}
+        testId="manager-end-confirm" plain>
+        {offered ? t("dsl.mgr.takeBackBody", { name }) : t("dsl.mgr.endBody", { name })}
+      </ConfirmSheet>
     </section>
   );
 }
@@ -302,33 +322,6 @@ function ManagerPayoutPrompt() {
   );
 }
 
-const PAYOUT_WORDS = {
-  pending: () => t("dsl.mgr.pay.pending"), succeeded: () => t("dsl.mgr.pay.succeeded"),
-  failed: () => t("dsl.mgr.pay.failed"), nothing_due: () => t("dsl.mgr.pay.nothingDue"),
-} as const;
-
-/** The manager's payout screen: their share of each of the seller's sales. */
-function MyShares({ g }: { g: ManagerGrant }) {
-  const { data } = useOrderManagerShares();
-  const mine = (data ?? []).filter((s) => s.manager_id === g.manager_id && s.seller_id === g.seller_id);
-  return (
-    <div className="mt-2" data-manager-shares="">
-      <p className="text-ds-14 text-muted-foreground">{t("dsl.mgr.yourShareOf", { seller: g.seller_first_name, share: shareLine(g) })}</p>
-      {mine.length > 0 && (
-        <ul className="mt-2 divide-y divide-border">
-          {mine.map((s) => (
-            <li key={s.order_id} className="py-2 text-ds-14" data-manager-share={s.order_id}>
-              {s.paid_cents != null && s.payout_status
-                ? `${formatPrice(s.paid_cents)} · ${PAYOUT_WORDS[s.payout_status]()}`
-                : t("dsl.mgr.soldNotFinal")}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /** The manager's switcher: their own Selling, or the seller's. */
 function Managing({ g }: { g: ManagerGrant }) {
   const [view, setView] = useState<"mine" | "theirs">("mine");
@@ -338,6 +331,14 @@ function Managing({ g }: { g: ManagerGrant }) {
     enabled: view === "theirs",
   });
   const o = ov.data;
+  // DEC-531: the manager can step down (declutter_manager_end takes the manager as caller).
+  const qc = useQueryClient();
+  const [stopping, setStopping] = useState(false);
+  const stop = useMutation({
+    mutationFn: () => endManaging(g.id),
+    onSuccess: () => { toast(t("dsl.mgr.stopped", { seller: g.seller_first_name })); setStopping(false); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
+    onError: (e: unknown) => toast(userFacingError(e, t("dsl.mgr.doFailed"))),
+  });
   const waitingOffers = o?.offers.filter((x) => x.awaiting === "seller").length ?? 0;
   const openQuestions = o?.questions.filter((x) => !x.answer).length ?? 0;
   return (
@@ -352,14 +353,17 @@ function Managing({ g }: { g: ManagerGrant }) {
           // A failed read is an error screen (reported, with a retry), not plain text (errorSurfacesReport, Builder 187).
           <ErrorState variant="inline" title={t("dsl.mgr.loadFailed")} body={userFacingError(ov.error, t("dsl.mgr.tryMoment"))} onRetry={() => void ov.refetch()} />
         ) : (
-          <p className="mt-2 text-ds-14 text-muted-foreground">{t("dsl.mgr.loading")}</p>
+          <div className="mt-3 space-y-2" role="status" aria-label={t("dsl.mgr.loading")} data-managed-loading="">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-4 w-2/5" />
+          </div>
         )
       ) : (
         <div className="mt-3 space-y-2" data-managed-overview="">
           <NextStep value={waitingOffers > 0
             ? { who: "you", text: waitingOffers === 1 ? t("dsl.mgr.answerOffers1", { seller: g.seller_first_name }) : t("dsl.mgr.answerOffersN", { n: waitingOffers, seller: g.seller_first_name }),
                 by: o.offers.find((x) => x.awaiting === "seller")?.respond_by
-                  ? new Date(o.offers.find((x) => x.awaiting === "seller")!.respond_by).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })
+                  ? respondByWords(o.offers.find((x) => x.awaiting === "seller")!.respond_by, getLang())
                   : null }
             : openQuestions > 0
               ? { who: "you", text: openQuestions === 1 ? t("dsl.mgr.answerQs1", { seller: g.seller_first_name }) : t("dsl.mgr.answerQsN", { n: openQuestions, seller: g.seller_first_name }) }
@@ -377,6 +381,14 @@ function Managing({ g }: { g: ManagerGrant }) {
         </div>
       )}
       <ManagerPayoutPrompt />
+      <div className="mt-3 flex justify-end">
+        <Button variant="outline" className="rounded-full" data-manager-stop="" onClick={() => setStopping(true)}>{t("dsl.mgr.stop")}</Button>
+      </div>
+      <ConfirmSheet open={stopping} pending={stop.isPending} onConfirm={() => stop.mutate()} onClose={() => setStopping(false)}
+        title={t("dsl.mgr.stopTitle", { seller: g.seller_first_name })} confirmLabel={t("dsl.mgr.stop")} cancelLabel={t("dsl.mgr.confirmBack")}
+        testId="manager-stop-confirm" plain>
+        {t("dsl.mgr.stopBody")}
+      </ConfirmSheet>
     </section>
   );
 }
@@ -390,6 +402,9 @@ function Managing({ g }: { g: ManagerGrant }) {
  */
 export default function ManagerPanel({ only, startOpen, onDone }: { only?: "status" | "setup"; startOpen?: boolean; onDone?: () => void }) {
   const { data: grants, isError, refetch } = useMyManagerGrants();
+  // DEC-532: shares are read only for a member who has a manager grant that is over (no request for everyone else).
+  const endedAsManager = (grants ?? []).some((g) => g.role === "manager" && g.status !== "active" && g.status !== "offered");
+  const shares = useOrderManagerShares(endedAsManager);
   if (!grants) {
     if (!startOpen) return null;
     return isError
@@ -401,14 +416,17 @@ export default function ManagerPanel({ only, startOpen, onDone }: { only?: "stat
   const offers = open.filter((g) => g.role === "manager" && g.status === "offered");
   const managing = open.filter((g) => g.role === "manager" && g.status === "active");
   const status = only !== "setup";
+  // DEC-532: shares still owed to a manager whose grant is over.
+  const owed = status ? owedBySeller(grants, shares.data) : [];
   const managedBy = mineAsSeller && (status || startOpen) ? mineAsSeller : null;
   const setup = only !== "status";
   // Nothing at all rather than an empty box (Selling's column is a flex gap, so an empty child still takes a gap).
-  if (!(setup && !mineAsSeller) && !managedBy && !(status && (offers.length || managing.length))) return null;
+  if (!(setup && !mineAsSeller) && !managedBy && !(status && (offers.length || managing.length || owed.length))) return null;
   return (
     <div className="space-y-4" data-manager-panel={only ?? ""}>
       {status && offers.map((g) => <OfferCard key={g.id} g={g} />)}
       {status && managing.map((g) => <Managing key={g.id} g={g} />)}
+      {owed.length > 0 && <OwedShares groups={owed} footer={<ManagerPayoutPrompt />} />}
       {managedBy && <ManagedBy g={managedBy} />}
       {setup && !mineAsSeller && <GrantSetup startOpen={startOpen} onDone={onDone} />}
     </div>

@@ -5,6 +5,7 @@
  */
 import { t as tl } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclDeliver";
 import type { MyTask } from "@/lib/helprTasks/api";
 
 const PAID_FOR_TRIP: ReadonlyArray<MyTask["payout_status"]> = [null, "pending", "succeeded", "settled_by_hand"];
@@ -21,7 +22,8 @@ export function myTaskEndLine(
     if (t.payout_status === "nothing_due") return tl("ddv.q118.endReturnedNothingDue");
     return tl("ddv.q118.endReturnedHeld");
   }
-  if (t.status !== "failed") return "Closed.";
+  if (t.status === "cancelled") return tl("ddw.q518.endCancelled");
+  if (t.status !== "failed") return tl("ddw.q518.endClosedNoPay");
   switch (t.end_reason) {
     case "damaged":
       return tl("ddv.q118.endDamaged");

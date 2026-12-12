@@ -4,6 +4,7 @@
  * answers (declutter_admin_problem_talk, admin only). Who wrote each line is a side, never a name: "Buyer",
  * "Seller", or "Another member" for a question someone else asked. A question the app hid is kept and marked.
  */
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemTalk, type ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
@@ -11,7 +12,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { OrderTalkMessagePhoto } from "@/components/declutter/OrderTalkPhotoParts";
 
 const SIDE: Record<ProblemTalkRow["side"], string> = { buyer: "Buyer", seller: "Seller", another_member: "Another member" };
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => problemWhen(iso) ?? "";
 
 export function ProblemTalk({ problemId }: { problemId: string }) {
   const talk = useQuery({ queryKey: ["declutter", "admin-problem-talk", problemId], queryFn: () => fetchProblemTalk(problemId) });
@@ -30,6 +31,19 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
       {chat.length === 0 && questions.length === 0 && orderChat.length === 0 ? (
         <p className="text-ds-11 text-muted-foreground">No chat and no questions on these items.</p>
       ) : null}
+      {chat.length > 0 && (
+        <div className="space-y-1.5">
+          <h5 className="text-ds-11 font-medium text-muted-foreground">Chat before payment</h5>
+        <ol className="space-y-1.5" aria-label="Handover chat">
+          {chat.map((m, i) => (
+            <li key={`c${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
+              <span className="block text-ds-11 font-medium text-muted-foreground">{SIDE[m.side]} · {when(m.said_at)}</span>
+              <span className="whitespace-pre-line [overflow-wrap:anywhere]">{m.body}</span>
+            </li>
+          ))}
+        </ol>
+        </div>
+      )}
       {orderChat.length > 0 && (
         <div className="space-y-1.5">
           <h5 className="text-ds-11 font-medium text-muted-foreground">Chat after payment</h5>
@@ -45,17 +59,9 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
           </ol>
         </div>
       )}
-      {chat.length > 0 && (
-        <ol className="space-y-1.5" aria-label="Handover chat">
-          {chat.map((m, i) => (
-            <li key={`c${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
-              <span className="block text-ds-11 font-medium text-muted-foreground">{SIDE[m.side]} · {when(m.said_at)}</span>
-              <span className="whitespace-pre-line [overflow-wrap:anywhere]">{m.body}</span>
-            </li>
-          ))}
-        </ol>
-      )}
       {questions.length > 0 && (
+        <div className="space-y-1.5">
+          <h5 className="text-ds-11 font-medium text-muted-foreground">Questions on the items</h5>
         <ol className="space-y-1.5" aria-label="Questions on the items">
           {questions.map((q, i) => (
             <li key={`q${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
@@ -73,6 +79,7 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
             </li>
           ))}
         </ol>
+        </div>
       )}
     </section>
   );

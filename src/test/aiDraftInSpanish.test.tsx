@@ -39,7 +39,7 @@ describe("F260q: the photo-tool panel follows the member's language", () => {
 
   it("English: the panel's English and the tables' own words", () => {
     render(<SellAiDraftPanel state={{ status: "done", draft }} onRun={noop} />);
-    expect(screen.getByText("We wrote your listing. Check it before you post")).toBeTruthy();
+    expect(screen.getByText("We wrote your listing. Check it before you post.")).toBeTruthy();
     expect(screen.getByText("Furniture · Lightly used · Large (needs a truck)")).toBeTruthy();
     expect(screen.getByText("Suggested price: $40")).toBeTruthy();
     expect(screen.getByText("Check it and change anything on the next steps.")).toBeTruthy();

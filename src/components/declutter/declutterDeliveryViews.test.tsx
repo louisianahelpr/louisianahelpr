@@ -181,7 +181,7 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
     // FTU-1274: the damage line is for a delivery decided as damaged (helpr_task_view end_reason).
     state.view = { ...VIEW, status: "failed", end_reason: "damaged" };
     show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
-    expect(await screen.findByText("Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.")).toBeInTheDocument();
+    expect(await screen.findByText("Our team found the item was damaged during delivery. What happens to your money shows on this order.")).toBeInTheDocument();
   });
 
   it("BUY-45: a cancelled delivery says so", async () => {
@@ -320,14 +320,14 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded" },
     ];
     show(<DeliverView />);
-    expect(await screen.findByText("Closed.")).toBeInTheDocument();
+    expect(await screen.findByText(/^Cancelled\. The sale was cancelled/)).toBeInTheDocument();
     expect(screen.getByText("Decided as damaged in delivery. Not paid.")).toBeInTheDocument();
     expect(screen.getByText("Delivered and paid.")).toBeInTheDocument();
     expect(screen.getAllByText(/\$21 for you/)).toHaveLength(1);
   });
 
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>} |
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", | const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo",
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {/* AUD31-27: the Louisiana day it ended, "Thu, Oct 29". */}{payoutDay(t.ended_at)}</span>} |
+  // @mutate src/lib/declutter/timeLeft.ts | const CENTRAL = "America/Chicago"; | const CENTRAL = "Asia/Tokyo";
   it("AUD31-27: every finished row says the Louisiana day it ended; a row under way has none", async () => {
     const row = { size: "small", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9, take_home_cents: 2100, pickup_slot_start: "2026-10-30T15:00:00Z" };
     state.mine = [
@@ -337,7 +337,7 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded", ended_at: "2026-10-30T04:30:00Z" },
     ];
     const { container } = show(<DeliverView />);
-    await screen.findByText(/^Closed\./);
+    await screen.findByText(/^Cancelled\./);
     const days = Array.from(container.querySelectorAll("[data-task-ended]")).map((e) => e.textContent?.trim());
     expect(days).toEqual(["Tue, Oct 27", "Wed, Oct 28", "Thu, Oct 29"]);
   });
@@ -358,7 +358,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     state.vehicle = null;
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
     expect(await screen.findByText("Add your car under Your vehicle to take deliveries.")).toBeInTheDocument();
     expect(screen.queryByText("Pick up in Mid-City")).toBeNull();
@@ -416,10 +416,20 @@ describe("DeliverView (the Helpr's screen)", () => {
     await waitFor(() => expect(state.calls).toEqual([["vehicle", true, false, false, null]]));
   });
 
+  // @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const pastDeadline = Date.parse(t.latest_pickup_at) <= Date.now(); |   const pastDeadline = false;
+  it("FTUD-119: an open delivery whose pickup deadline has passed says it can't be booked, with no time button", async () => {
+    state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
+      dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
+      latest_pickup_at: new Date(Date.now() - 60_000).toISOString() }];
+    show(<DeliverView />);
+    expect(await screen.findByText("No pickup times left. This one can't be booked.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose a pickup time" })).toBeNull();
+  });
+
   it("an open delivery shows area words and take-home pay, and is taken with a pickup time", async () => {
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
     // Board 50: the route as areas only, the take-home amount, addresses only after accepting.
     expect(await screen.findByText("Pick up in Mid-City")).toBeInTheDocument();
@@ -429,7 +439,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(screen.getByText("$26.20")).toBeInTheDocument();
     // BUY-38: the drop-off follows helpr_task_dropoff_shows_at, so "unlock when you accept" was untrue for a first delivery.
     // @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
-    expect(screen.getByText("The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.")).toBeInTheDocument();
+    expect(screen.getByText("You get the pickup address when you accept, and the drop-off 2 hours before pickup (right away once you've finished a delivery).")).toBeInTheDocument();
     expect(screen.queryByText(/unlock when you accept/)).toBeNull();
     // FTU-1272: the times fold behind one button.
     fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
@@ -558,7 +568,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   // FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): the Deliver tab says the Helpr's strike count, and a late back-out says
   // which strike it would be.
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |           null,
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && strikes.data > 0 && <p className="text-ds-13" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
   it("FTU-1262: the strike count on Deliver and in a late Back out sheet", async () => {
     state.strikes = 1;
     state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
@@ -568,7 +578,19 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(await screen.findByText("You have 1 delivery strike. The next one is a final warning.")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Strikes don't go away.");
+    expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Delivery strikes are separate from Declutter strikes and don't go away.");
+  });
+
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {strikes.isSuccess && strikes.data > 0 && <p | {strikes.isSuccess && <p
+  it("FTUD-116: no strike line at all while the Helpr has none", async () => {
+    state.strikes = 0;
+    state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
+      trip_miles: 9, take_home_cents: 2620, pickup_slot_start: "2026-10-20T15:00:00Z", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2000-01-01T15:00:00Z", pickup_address: "1234 Example St" };
+    show(<DeliverView />);
+    await screen.findByRole("button", { name: "Back out" });
+    expect(document.querySelector("[data-delivery-strikes]")).toBeNull();
+    expect(screen.queryByText("You have no delivery strikes.")).toBeNull();
   });
 
   it("FTU-1262: a failed strike read only leaves the count out", async () => {
@@ -579,7 +601,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     show(<DeliverView />);
     fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet.textContent).toContain("unless the seller moved the time. Strikes don't go away.");
+    expect(sheet.textContent).toContain("unless the seller moved the time. Delivery strikes are separate from Declutter strikes and don't go away.");
     expect(screen.queryByText(/You have .* delivery strike/)).toBeNull();
   });
 
@@ -812,7 +834,7 @@ describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () =
   it("taking a delivery offers payout setup to the Helpr who took it", async () => {
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     await showRouted(<DeliverView />);
     fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     fireEvent.change(await screen.findByLabelText(/Pickup time/), { target: { value: "2026-10-20T10:00" } });

@@ -4,6 +4,7 @@
  * Every rule is enforced by the server (bookPickup -> declutter RPCs); this only explains it.
  */
 import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -67,15 +68,26 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   if (frozen) return booked ? timeLine(t("dbk.pickup")) : null;
   // Q2432: the no-show rule (declutter_report_no_show) where the buyer books, plus the reminder. Q2635 (audit 1102c
   // R10): before a time is booked the picker comes first, and the rule follows it once a time is chosen.
-  const noShowRule = order.side === "buyer" && <p className="text-xs text-muted-foreground" data-testid="declutter-no-show-warning">
-    {t(isTradeOrder(order) ? "dbk.remindTrade" : isFreeClaim(order) ? "dbk.remindFree" : "dbk.remind")}</p>;
+  // FTUD-234: a short confirmation (the reminder, and the one move) and the strike rules behind "What if I miss it?".
+  const noShowRule = order.side === "buyer" && (
+    <div className="text-ds-11 text-muted-foreground" data-testid="declutter-no-show-warning">
+      <p data-remind-short="">{movedAlready ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p>
+      <details className="group" data-no-show-rules="">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
+          {t("dbk.missWhat")}
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <p>{t(isTradeOrder(order) ? "dbk.remindTrade" : isFreeClaim(order) ? "dbk.remindFree" : "dbk.remind")}</p>
+      </details>
+    </div>
+  );
   return (
     <div className="space-y-2">
       {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}
       {booked && noShowRule}
       {/* Each side moves a booked time once (deep audit #25: "Move it" was still offered after the move was used). */}
       {movedAlready ? (
-        <p className="text-xs text-muted-foreground" data-testid="declutter-move-used">{order.side === "seller" ? (meet ? t("dbk.movedMeetSeller") : t("dbk.movedPickupSeller")) : meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
+        <p className="text-ds-11 text-muted-foreground" data-testid="declutter-move-used">{order.side === "seller" ? (meet ? t("dbk.movedMeetSeller") : t("dbk.movedPickupSeller")) : meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
       ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? (
         // Night audit sold states #3: once the booked time has started the seller's next step is "Picked up" or
         // "They didn't show", so "Move the pickup" goes.
@@ -88,7 +100,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
         <Button type="button" variant="outline" size="sm" aria-expanded={false} disabled={book.isPending} onClick={() => setMoving(true)}>{meet ? t("dbk.moveMeet") : t("dbk.movePickup")}</Button>
       ) : (
       <>
-      <label htmlFor={id} className="block text-xs font-medium">{booked ? t("dbk.moveOnce") : t("dbk.pickTime")}</label>
+      <label htmlFor={id} className="block text-ds-11 font-medium">{booked ? t("dbk.moveOnce") : t("dbk.pickTime")}</label>
       {/* Area 05 #20: the card's "Book a pickup time" scrolls here (goToOrderControl). */}
       <div className="scroll-mt-3 space-y-2" tabIndex={-1} data-booking-picker="">
         {/* Deep audit 11-22 #48: a first booking's Book rides in the picker's `actions`, so no dead "Book" shows when no

@@ -157,6 +157,31 @@ export function bundleCheckoutTotalCents(pricesCents: number[]): number {
   return checkoutAmounts(pricesCents).totalCents;
 }
 
+/**
+ * FTUD-83: the ask and the seller's Accept show prices before the seller's bundle discount (the exact discount is the
+ * server's: each line N% off, never below the item's lowest price, worked out at checkout). With 2 or more items and a
+ * discount on, they say so, so neither side thinks the shown total is what checkout charges.
+ */
+export function bundleBeforeDiscountWords(percent: number | null | undefined, itemCount: number): string {
+  return percent && percent > 0 && itemCount >= BUNDLE_MIN_ITEMS ? t("dof.bq.beforeDiscount", { pct: percent }) : "";
+}
+
+/** FTUD-84: the bundle asks a seller accepted while the buyer had no card (answer -1), remembered on this device. */
+const WAIT_CARD_KEY = "lh:bundle-wait-card";
+export function bundleWaitsOnCard(requestId: string): boolean {
+  try { return (JSON.parse(localStorage.getItem(WAIT_CARD_KEY) ?? "[]") as string[]).includes(requestId); }
+  catch {
+    // storage off or unreadable: the line just does not show after a reload
+    return false;
+  }
+}
+export function rememberBundleWaitsOnCard(requestId: string): void {
+  try {
+    const ids = (JSON.parse(localStorage.getItem(WAIT_CARD_KEY) ?? "[]") as string[]).filter((x) => x !== requestId);
+    localStorage.setItem(WAIT_CARD_KEY, JSON.stringify([...ids.slice(-49), requestId]));
+  } catch { /* storage off: the line still shows until this screen closes */ }
+}
+
 /** DEC-097: the small word beside an item on the buyer's card, from its outcome and its cart line. */
 export function bundleItemChip(i: BundleRequestItem): string | null {
   if (!i.outcome) return null;

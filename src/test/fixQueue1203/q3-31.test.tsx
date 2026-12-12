@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   const showWords = !free && !isSeller; |   const showWords = false;
  * @mutate src/components/declutter/SellingSettingsRows.tsx |   if (price < SMALL_PRICE_CENTS) { |   if (false) {
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | <SheetHero title={t("sf.hl.sheetTitle")} /> | <SheetHero title="How a Helpr helps you list" />
- * @mutate src/components/declutter/HelprListExplainSheet.tsx | const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS | const rows = [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_KEYS
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | return [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS | return [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_KEYS
  * @mutate src/components/declutter/SellItForMe.tsx | <SheetHero title={t("sf.hl.title")} /> | <SheetHero title={t("sf.sifm.title")} />
  * @mutate src/components/declutter/SellItForMe.tsx | {t("sf.hl.title")}</span> | {t("sf.sifm.title")}</span>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("sf.hl.title")} | <MoreText title="Have a Helpr list it"
@@ -82,9 +82,9 @@ describe("Q3-31", () => {
     wrap(<FirstSalePickup s={s} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
     const box = document.querySelector("[data-first-sale-porch]") as HTMLElement;
     // The address box already says only the buyer who pays sees it, so the porch line does not say it twice.
-    expect(box.textContent).toBe("Porch pickup: you leave it outside at this address and the buyer picks it up.Rather meet in a public place? Choose a safe meeting spot");
+    expect(box.textContent).toBe("Porch pickup: put it out at this address during your pickup times. The buyer has already paid.A buyer can also send a local Helpr to pick it up and deliver it.Rather meet in a public place? Choose a safe meeting spot");
     const link = within(box).getByRole("link", { name: "Choose a safe meeting spot" });
-    expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell");
+    expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell&focus=meetup"); // FTUD-185..191: opens on the meetup spot
     // Normal text, not the muted 13px line it used to hide in.
     expect(box.querySelector("p")!.className).toContain("text-foreground");
     // Porch pickup is said once: the defaults line no longer repeats it, and "Declutter settings" is a link.
@@ -97,7 +97,7 @@ describe("Q3-31", () => {
     // address" (Q3-31 review: there is no address on screen to point at).
     wrap(<FirstSalePickup s={s} needs={{ pickup: false, times: true, defaults: true }} problem={null} />);
     const savedLine = document.querySelector("[data-first-sale-porch] p")!.textContent;
-    expect(savedLine).toBe("Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.");
+    expect(savedLine).toBe("Porch pickup: put it out at your pickup address during your pickup times. The buyer has already paid. Only the buyer who pays gets the address.");
     expect(savedLine).not.toContain("this address");
     expect(esSellForm["sf.fs.porchMeansSaved" as keyof typeof esSellForm]).not.toMatch(/esta dirección/);
     cleanup();

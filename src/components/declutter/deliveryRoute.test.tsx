@@ -131,6 +131,11 @@ describe("My route", () => {
     state.route = { ...ROUTE, stops: [stop({ seq: 1, slot_start: new Date(Date.now() - 20 * 60_000).toISOString() })] };
     show();
     const list = await screen.findByRole("list", { name: "Stops in order" });
+    // FTUD-117: one "Take a photo" under Picked up; the seller-away photo waits behind a quiet link, with a porch hint.
+    // @mutate src/components/declutter/StopActions.tsx |   const [asked, setAsked] = useState(false); |   const [asked, setAsked] = useState(true);
+    expect(within(list).queryByLabelText(/The seller wasn't there: a photo of the door/)).toBeNull();
+    fireEvent.click(within(list).getByRole("button", { name: /^The seller wasn't there\?/ }));
+    expect(within(list).getByText("Item on the porch? Take the Picked up photo above instead.")).toBeInTheDocument();
     fireEvent.change(within(list).getByLabelText(/The seller wasn't there: a photo of the door/), { target: { files: [jpeg()] } });
     // @mutate src/components/declutter/StopActions.tsx | <PhotoPickButton id={`${id}-away`} disabled={report.isPending} onPick={setFile} /> | <PhotoPickButton id={`${id}-away`} disabled={report.isPending} onPick={(f) => report.mutate(f)} />
     const sheet = await screen.findByRole("dialog");
@@ -152,7 +157,7 @@ describe("My route", () => {
     state.route = { ...ROUTE, stops: [stop({ seq: 1, slot_start: ahead, handed_over_at: new Date().toISOString() })] };
     show();
     const again = await screen.findByRole("list", { name: "Stops in order" });
-    // @mutate src/components/declutter/StopActions.tsx |     const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start); |     const opensAt = pickupOpensAt(stop.slot_start);
+    // @mutate src/components/declutter/StopActions.tsx | const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start, now); | const opensAt = pickupOpensAt(stop.slot_start, now);
     expect(within(again).getByLabelText(/Picked up: a photo of the item/)).toBeEnabled();
     expect(within(again).queryByText(/You can mark it picked up from/)).toBeNull();
   });

@@ -9,10 +9,10 @@
  * amount only; src/test/pglite/declutterRaiseRefundGaveUpHandSettle.pglite.mjs.
  *
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | AND v_status = 'failed' AND v_attempts >= 12)\n | AND v_attempts >= 12)\n
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE d.status = 'failed' AND d.attempts >= 12 |        WHERE d.status = 'failed' AND d.attempts >= 99
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql | LEFT JOIN public.helpr_tasks t ON t.id = p.task_id\n       WHERE p.status = 'failed' AND p.attempts >= 12 | LEFT JOIN public.helpr_tasks t ON t.id = p.task_id\n       WHERE p.status = 'failed' AND p.attempts >= 11
+ * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE d.status = 'failed' AND d.attempts >= 12 |        WHERE d.status = 'failed' AND d.attempts >= 99
+ * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql | LEFT JOIN public.helpr_tasks t ON t.id = p.task_id\n       WHERE p.status = 'failed' AND p.attempts >= 12 | LEFT JOIN public.helpr_tasks t ON t.id = p.task_id\n       WHERE p.status = 'failed' AND p.attempts >= 11
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund') AND v_status = 'failed' | p_kind IN ('helpr_task', 'delivery_refund', 'shop', 'shop_refund', 'declutter') AND v_status = 'failed'
- * @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE g.status = 'refunding' AND g.refund_attempts >= 12 |        WHERE g.status = 'refunding' AND g.refund_attempts >= 99
+ * @mutate supabase/migrations/20261211220200_q5_24_held_payouts_name_the_sale.sql |        WHERE g.status = 'refunding' AND g.refund_attempts >= 12 |        WHERE g.status = 'refunding' AND g.refund_attempts >= 99
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | (p_kind = 'raise_refund' AND v_status = 'refunding' AND v_attempts >= 12) | (p_kind = 'raise_refund' AND v_attempts >= 12)
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |   IF p_kind = 'raise_refund' AND v_stripe IS NULL THEN |   IF false THEN
  * @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |   IF p_kind = 'raise_refund' AND p_amount_cents <> v_refund_cents THEN |   IF false THEN

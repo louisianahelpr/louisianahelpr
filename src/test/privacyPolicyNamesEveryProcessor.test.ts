@@ -124,6 +124,9 @@ const NOT_PROCESSORS = [
   // Links only: "Check your email"'s Open Outlook / Yahoo Mail / iCloud Mail button (FTU-0010, fix queue 1203 Q3-40;
   // src/pages/auth/signupPending/OpenMailButton.tsx) opens the provider's own inbox page; the address is never passed.
   "outlook.live.com", "mail.yahoo.com", "www.icloud.com",
+  // A docs citation in a comment only: src/lib/declutter/funnelDetailWords.ts cites Stripe's decline-code list (FTUD admin
+  // funnel words); never called. Stripe itself, the host that receives data, is DISCLOSED above.
+  "docs.stripe.com",
 ];
 
 // The gift guides' catalog (owner 2026-11-16..18, 25 Days sponsors and picks): every store, sponsor and image host in

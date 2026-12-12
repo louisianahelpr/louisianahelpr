@@ -23,6 +23,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchMyPickupWindows: async () => h.rows,
   setPickupWindows: async (w: unknown) => { h.saves.push(w); return 1; },
 }));
+vi.mock("@/lib/declutter/porchPlaces", () => ({ MY_PORCH_PLACES_KEY: ["declutter", "my-porch-places"], fetchMyPorchPlaces: async () => [] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 import { MeetupTimesCard } from "./MeetupTimesCard";
 

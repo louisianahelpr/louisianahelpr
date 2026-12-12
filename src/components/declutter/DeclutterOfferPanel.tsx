@@ -39,13 +39,8 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enOffer";
 import "@/lib/i18n/enDeclutter";
 
-// Q178 (VD2 land 12-12): the "What next" sheet shows only after an offer is sent, so it loads then, not with every cold
-// item page (its sheet and words were on the item page's critical path, over budget).
-function useLatched(on: boolean): boolean {
-  const [latched, setLatched] = useState(on);
-  if (on && !latched) setLatched(true);
-  return latched || on;
-}
+// Q178 (critical-path budget, 12-12): the "What next" sheet after an offer (and the dialog code under it, ~16 KB gz)
+// loads once an offer is sent, not with every cold item page.
 const OfferSentWhatNext = lazy(() => import("./OfferSentWhatNext").then((m) => ({ default: m.OfferSentWhatNext })));
 
 /**
@@ -72,11 +67,11 @@ function AddCardStep({ action, itemId, offerAmount, onReturned, onCancel, note }
   const { t } = useLanguage();
   return (
     <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2" role="group" aria-label={t("offer.addCard")}>
-      {note && <p className="text-sm text-foreground" role="status" data-card-not-saved="">{note}</p>}
+      {note && <p className="text-ds-13 text-foreground" role="status" data-card-not-saved="">{note}</p>}
       {/* Q2573 (audit 1102a): "Add a card to finish." on the first tap, before anything had started. */}
       {/* Owner 11-07: only an offer asks for a card first (Buy now's one pay page saves it), so the step names the offer. */}
-      <p className="text-sm font-semibold" data-card-step-title="">{t("offer.cardStepTitle")}</p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-ds-13 font-semibold" data-card-step-title="">{t("offer.cardStepTitle")}</p>
+      <p className="text-ds-11 text-muted-foreground">
         {t("offer.cardStepBody")}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -108,7 +103,9 @@ function AddCardStep({ action, itemId, offerAmount, onReturned, onCancel, note }
 }
 
 /** Back from saving a card: how long to wait for Stripe's webhook to file it, and how often to look. */
-const CARD_WAIT_MS = 10_000;
+const CARD_WAIT_MS = 60_000;
+/** FTU-0779: an offer's card read that is still empty after this long says Stripe is still confirming (it keeps looking). */
+const CARD_SLOW_MS = 10_000;
 const CARD_POLL_MS = 1_500;
 
 /**
@@ -221,7 +218,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
   // Deep audit #3/#4: the buyer's own hold or open offer on this item changes what the panel says. The same reads
   // (and keys) as Buying, so they are usually already in.
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: item.status === "reserved" });
-  const offers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers, enabled: item.status === "live" });
+  const offers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers, enabled: item.status === "live" || item.status === "reserved" });
   // Audit 1030 DB-4: the plain total is said for a way the seller offers (the item page's ItemPickupWays reads the same key).
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", item.id], queryFn: () => fetchItemHandovers(item.id) });
   const way = noDeliveryWay(ways.data);
@@ -243,8 +240,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           : null;
   // Board 79: the offer just sent, for the "What next" sheet (replaces the toast).
   const [sentCents, setSentCents] = useState<number | null>(null);
-  // Latched on: the lazy sheet stays mounted after its first open (see OfferSentWhatNext below).
-  const whatNextLoaded = useLatched(sentCents !== null);
+  // Mounted from the first sent offer on, so the sheet still animates closed and hands focus back.
+  const [sheetLoaded, setSheetLoaded] = useState(false);
+  if (sentCents !== null && !sheetLoaded) setSheetLoaded(true);
   // DEC-082: what really happened to it (the seller's automatic answers can accept or counter at once).
   const [sentOutcome, setSentOutcome] = useState<OfferOutcome>({ kind: "sent" });
   const toCheckout = checkoutLinkFor(item.seller_id);
@@ -356,8 +354,17 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       // Owner 11-07: only an offer has a card step to open again.
       setNeedCard(resume === "offer" ? resume : null);
       showPanel();
-    }, CARD_WAIT_MS);
+    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS);
     return () => window.clearTimeout(t);
+  }, [resume]);
+  // FTU-0779: a slow webhook is not "no card". After CARD_SLOW_MS the member is told we are still confirming, and the
+  // read keeps going (the timer above gives up at CARD_WAIT_MS); the card step does not open on top of a card in flight.
+  const [slowCard, setSlowCard] = useState(false);
+  useEffect(() => {
+    setSlowCard(false);
+    if (resume !== "offer") return;
+    const slow = window.setTimeout(() => setSlowCard(true), CARD_SLOW_MS);
+    return () => window.clearTimeout(slow);
   }, [resume]);
 
   const showCardStep = !!needCard && !resume && (!card.isError || serverNoCard);
@@ -386,7 +393,14 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
     return <ReservedForYou line={myHold} free={false} />;
   }
   if (item.status === "reserved") {
-    return <DeclutterNotice title={t("decl.buy.someoneBuying")}>{t("decl.buy.someoneBuyingBody")}</DeclutterNotice>;
+    // DEC-069: the buyer's own offer that the hold paused is told it comes back (the server reopens it if the hold runs out).
+    const paused = offers.data?.find((o) => o.item_id === item.id && o.my_side === "buyer" && o.status === "voided" && o.close_reason === "hold") ?? null;
+    return (
+      <DeclutterNotice title={t("decl.buy.someoneBuying")}>
+        {t("decl.buy.someoneBuyingBody")}
+        {paused && <span className="mt-1 block" data-offer-on-hold="">{t("decl.buy.offerOnHold", { amount: oneItemTotalDollars(paused.amount_cents) })}</span>}
+      </DeclutterNotice>
+    );
   }
   if (underAge) {
     return <DeclutterNotice tone="warn" title={t("decl.buy.underAge")} />;
@@ -445,9 +459,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
             sendOffer();
           }}
         >
-          {cardSaved && <p role="status" className="text-sm font-medium" data-card-saved="">{t("offer.cardSaved")}</p>}
+          {cardSaved && <p role="status" className="text-ds-13 font-medium" data-card-saved="">{t("offer.cardSaved")}</p>}
           <div className="flex items-center justify-between gap-3" data-offer-head="">
-            <label htmlFor="declutter-offer" className="text-sm font-medium">{t("decl.buy.yourOffer")}</label>
+            <label htmlFor="declutter-offer" className="text-ds-13 font-medium">{t("decl.buy.yourOffer")}</label>
             <Button type="button" variant="link" size="sm" className="-my-3 shrink-0 px-2 text-ds-14 font-semibold text-[hsl(var(--sage-ink))]"
               data-offer-close="" onClick={() => setOpen(false)}>
               {t("offer.close")}
@@ -464,9 +478,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
                 // Owner 11-27 (polish audit #2, "One price, fee included"): the tile shows ONE price, what the buyer would
                 // pay with the fee in it (the item page's figure is the same kind), no second "incl. fee" line. The bill
                 // under the field still itemizes the offer and the total. Display only: the offer sent is still `chip`.
-                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAria", { pct, total: oneItemTotalDollars(chip) })}
+                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAmountAria", { total: oneItemTotalDollars(chip) })}
                   className="flex-col justify-center rounded-2xl px-2 py-1 leading-tight" onClick={() => setAmount(buyerTotalInputDollars(chip))}>
-                  <span>{t("offer.pctOff", { pct })}</span>
+                  <span>{t("offer.chipLabel")}</span>
                   <span className="block text-ds-13 font-bold tabular-nums" data-offer-chip-amount="">{oneItemTotalDollars(chip)}</span>
                 </ChoicePill>
               );
@@ -480,7 +494,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           <OfferSuggestion itemId={item.id} priceCents={item.current_price_cents} onUse={(c) => setAmount(buyerTotalInputDollars(c))} />
           {/* Area 05 #12 (11-18): a "$" in the field, as the counter box has, and a wrong amount marked invalid. */}
           <div className="relative min-w-0" data-offer-field="">
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>
+            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span>
             <Input
               id="declutter-offer"
               ref={offerBox}
@@ -507,7 +521,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               <p className="text-ds-12 text-muted-foreground">{t("offer.atMost", { phrase: totalPhrase(way) })}</p>
             </dl>
           )}
-          <p id="declutter-offer-help" className={`text-xs ${amount.trim() && offerProblem ? "font-medium text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} data-offer-help="">
+          <p id="declutter-offer-help" className={`text-ds-11 ${amount.trim() && offerProblem ? "font-medium text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} data-offer-help="">
             {amount.trim() && offerProblem
               ? offerProblem
               : t("offer.help")}
@@ -530,16 +544,15 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       </div>
       {footer}
       {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}
-      {offersOff && !myOffer && <p className="text-xs text-muted-foreground" data-offers-off="">{t("decl.buy.offersOff")}</p>}
+      {offersOff && !myOffer && <p className="text-ds-11 text-muted-foreground" data-offers-off="">{t("decl.buy.offersOff")}</p>}
       {/* LEAD-ITEM-PAGE-LAYOUT (owner 2026-10-31): no reassurance lines under the buttons; the card step says when the card is charged. */}
       {card.isError && (
         <ErrorState variant="inline" title={t("offer.cardCheckFailed")} body={declutterErrorMessage(card.error)} onRetry={() => void card.refetch()} />
       )}
       {checkingCard && (
-        <p role="status" className="text-sm text-muted-foreground">{t("offer.checkingCard")}</p>
+        <p role="status" className="text-ds-13 text-muted-foreground">{slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")}</p>
       )}
-      {/* Mounted from the first sent offer on and kept, so closing it still animates and hands focus back to the panel. */}
-      {whatNextLoaded && (
+      {sheetLoaded && (
         <Suspense fallback={null}>
           <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
             onClose={() => setSentCents(null)}

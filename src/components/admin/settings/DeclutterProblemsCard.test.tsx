@@ -13,7 +13,7 @@
  * the note. With declutter_admin_open_problems it shows the item, what was
  * paid, both names and the handover photos with time and place, and offers
  * "Damaged in delivery" only on an order a Helpr carries.
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail ? <ProblemDetail d={row.detail} /> : null} |
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail ? <ProblemDetail d={row.detail} orderId={row.order_id} /> : null} |
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  && helprDelivery && !!steps?.helpr_picked_up_at && row.detail?.order_status === "paid"; | ;
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.picked_up_photo_path) { |   if (false) {
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     mutationFn: () => adminDecideDeliveryDamage(row.id, note.trim() \|\| null), |     mutationFn: () => adminDecideProblem(row.id, "refund_buyer", "none", false, null),
@@ -67,6 +67,8 @@ vi.mock("@/lib/declutter/handover", () => ({
 }));
 const DECIDE_BY = "2020-01-02T03:00:00Z";
 
+// FTUD-62/63: the shipment and manager facts have their own test (src/test/ftudH8AdminAndManagers.test.tsx).
+vi.mock("@/lib/declutter/adminShipping", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/adminShipping")>()), fetchOrderExtras: async () => ({}) }));
 vi.mock("@/lib/declutter/adminProblemCase", () => ({
   fetchProblemTalk: async () => { state.talkAsked += 1; if (state.talkError) throw new Error("not_admin"); return state.talk; },
   fetchProblemCase: async () => state.kase,
@@ -134,7 +136,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
   it("a damaged item offers \"Damaged in delivery\", which sends the damage decision with the note", async () => {
     state.rows = [row("damaged", "buyer", [], helprHasIt())];
     show();
-    fireEvent.change(await screen.findByLabelText("Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one."), { target: { value: "Broken in the truck." } });
+    fireEvent.change(await screen.findByLabelText("Private note (not sent to either side)"), { target: { value: "Broken in the truck." } });
     fireEvent.click(screen.getByRole("button", { name: "Damaged in delivery" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["damage", "p1", "Broken in the truck."]]));
@@ -349,7 +351,8 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     expect(await within(seller).findByAltText("Helpr picked it up")).toHaveAttribute("src", "https://signed.test/h1/task/t1/pickup.jpg");
     expect(await within(buyer).findByAltText("Helpr dropped it off")).toHaveAttribute("src", "https://signed.test/h1/task/t1/dropoff.jpg");
     expect(within(buyer).getByText("18 m from the drop-off address")).toBeInTheDocument();
-    expect(seller.textContent).toContain(new Date("2026-10-16T09:30:00Z").toLocaleString());
+    // DEC-596: Louisiana time, no seconds (09:30 UTC is 4:30 AM in Louisiana).
+    expect(seller.textContent).toContain("Fri 10/16, 4:30 AM");
     // The decide buttons stay on the same card.
     expect(screen.getByRole("button", { name: "Damaged in delivery" })).toBeInTheDocument();
   });
@@ -360,6 +363,9 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     const box = await screen.findByLabelText("Or refund part of the price (the buyer keeps the item)");
     expect((box as HTMLInputElement).value).toBe("5.00");
     expect(screen.getByText(/^The seller offered \$5(\.00)?\.$/)).toBeInTheDocument();
+    // FTUD-296: a "$" in front of the box and the item price beside it.
+    expect(document.querySelector("[data-admin-part-dollar]")?.textContent).toBe("$");
+    expect(document.querySelector("[data-admin-part-of]")?.textContent).toMatch(/^of \$\d+(\.\d\d)? item price$/);
     fireEvent.change(box, { target: { value: "32" } });
     expect(screen.getByRole("button", { name: "Refund part" })).toBeDisabled();
     fireEvent.change(box, { target: { value: "7.25" } });

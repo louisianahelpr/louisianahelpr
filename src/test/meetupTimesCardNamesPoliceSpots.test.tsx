@@ -24,6 +24,8 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()),
   fetchSellerDefaults: vi.fn(async () => ({ handovers: ["porch", "meetup"] })),
 }));
+// The card also reads the seller's own porch places (declutter_my_porch_places): none here.
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [] }));
 import { MeetupTimesCard } from "@/components/declutter/MeetupTimesCard";
 
 describe("A3-64: the meetup times card says which meetups it is for", () => {

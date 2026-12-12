@@ -118,6 +118,17 @@ const ACKNOWLEDGED: Record<string, string> = {
     "Not a declutter_route_miles row: the literal is the fetchMyRoute() answer ({ stops, miles, drive_minutes, " +
     "finish_at }), the Helpr's route summary, and an empty route really is 0 miles. declutter_route_miles is the " +
     "geocoded leg cache (o_lat, d_lat, ...), which this literal carries none of (land-a-r2, land #5144, 2026-12-04).",
+  "src/test/fixQueue1203/q5-18.test.tsx: declutter_route_miles.miles":
+    "Not a declutter_route_miles row: the same fetchMyRoute() answer ({ stops, miles, drive_minutes, finish_at }) " +
+    "as the q4-15-review entry above, an empty route of 0 miles (FTUD batch, land #5259, 2026-12-11).",
+  "src/test/fixQueue1203/q5-19.test.tsx: declutter_route_miles.miles":
+    "Not a declutter_route_miles row: the same fetchMyRoute() answer ({ stops, miles, drive_minutes, finish_at }) " +
+    "as the q4-15-review entry above, an empty route of 0 miles (FTUD batch, land #5259, 2026-12-11).",
+  "src/test/fixQueue1203/q5-12.test.tsx: declutter_cart_items.status":
+    "Not a declutter_cart_items row: the literals are overrides for offer(), a fetchMyOffers() MyOffer row " +
+    "({ offer_id, item_id, status, ... }), and 'accepted' is a live declutter_offers status (DEC-113, DEC-121). " +
+    "The shape match picks declutter_cart_items because offer_id + item_id + status are its columns too " +
+    "(FTUD batch, land #5259, 2026-12-11).",
   "src/test/fixQueue1203/q4-27.edge.test.ts: facilitator_threshold_alerts.year":
     "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
     "day }), the verified person's birth date, so 1990 is a real value. The shape match picks the alerts table " +

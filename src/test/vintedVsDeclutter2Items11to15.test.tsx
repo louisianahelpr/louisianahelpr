@@ -17,7 +17,7 @@
 // @mutate src/components/NotificationPanelView.tsx | photo={itemPhotos.get(declutterNoticeItemId(n) ?? "")} | photo={null}
 // @mutate src/components/declutter/DeclutterResultsBar.tsx | onClick={() => onFilters("condition")} | onClick={() => onFilters()}
 // @mutate src/components/declutter/DeclutterResultsBar.tsx |   if (searching && (sort === "closest" \|\| sort === "newest")) keys.push("decl.how.words"); |   if (searching) keys.push("decl.how.words");
-// @mutate src/components/declutter/DeclutterTradeViews.tsx |   useDockYield(true); |   useDockYield(false);
+// @mutate src/components/declutter/DeclutterPayForSeller.tsx |   useDockYield(true); |   useDockYield(false);
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -163,7 +163,7 @@ describe("#14 results bar: Price and Condition beside Sort, and how we sort", ()
 
 describe("#15 a quiet checkout: the bottom menu steps aside while a pay card shows", () => {
   it("PayForSeller holds the dock aside for as long as it is mounted", () => {
-    const src = code("src/components/declutter/DeclutterTradeViews.tsx");
+    const src = code("src/components/declutter/DeclutterPayForSeller.tsx");
     const start = src.indexOf("function PayForSeller(");
     expect(start).toBeGreaterThan(0);
     const body = src.slice(start, src.indexOf("\n}\n", start));

@@ -24,16 +24,16 @@
  * @mutate scripts/ci/definer-exec-allowlist.json | when every one is already linked to p_job_id and that job is the caller's | when the items are the caller's
  * @mutate src/pages/post-job/useJobSubmit.ts | import { linkTurnoverJob } from "./turnoverPrefill"; | import { linkTurnoverJob } from "./turnoverPrefill";\nimport { linkSetupJob } from "@/lib/declutter/setupHelpr";
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts | const declutter = () => loadModule(() => import("@/lib/declutter/haulAway")); | const declutter = () => Promise.all([import("@/lib/declutter/api"), import("@/lib/declutter/haulAway")]).then(([a, h]) => ({ ...a, ...h }));
- * @mutate src/components/declutter/DeclutterHomeView.tsx | import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam"; | import { oneTripGroup, type HaulAwayRow } from "@/lib/declutter/haulAwayParam";\nvoid oneTripGroup;
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam"; | import { oneTripGroup, type HaulAwayRow } from "@/lib/declutter/haulAwayParam";\nvoid oneTripGroup;
  * @mutate src/lib/declutter/errors.ts |   // Haul-away (20261017070827): its words |   haul_away_too_many: "One haul-away can take up to 10 items.",\n  // Haul-away (20261017070827): its words
  * @mutate docs/archive/OPEN-done-2026-10.md |  CONDITION FOR GOING LIVE: the declutter_haul_away switch stays testers-only until the put-back-on-sale sweep below is live on prod |
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | VALUES ('declutter_haul_away', 'testers', | VALUES ('declutter_haul_away', 'everyone',
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND NEW.status::text IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status::text IN ('chargeback') AND NEW.status::text IN ('completed', 'disputed', 'cancelled')
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   IF v_pay = 'refunded' AND v_status IN ('completed', 'disputed') THEN\n    RETURN 'none'; |   IF false THEN\n    RETURN 'none';
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon;\nGRANT SELECT ON TABLE public.declutter_haul_aways TO authenticated;
  */
 import { describe, expect, it } from "vitest";

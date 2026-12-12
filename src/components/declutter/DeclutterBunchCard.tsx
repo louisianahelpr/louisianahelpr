@@ -104,6 +104,7 @@ export function BunchCard({ item, offersDefault, tradesDefault, index, others, u
         <p className="rounded-xl border border-border bg-muted/40 p-3 text-ds-13 font-semibold text-foreground" data-bunch-flag="">
           <span>{t("lp.bc.flagged")}</span>{" "}
           <a href={NOT_ALLOWED_HELP_PATH} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-not-allowed-link="">{t("lp.bc.notAllowed")}</a>
+          {item.flagReason && <span className="block font-normal" data-bunch-flag-reason="">{t("lp.bc.flagWhy", { reason: item.flagReason })}</span>}
         </p>
       )}
 
@@ -130,7 +131,7 @@ export function BunchCard({ item, offersDefault, tradesDefault, index, others, u
         {/* Its own row at every width, so opening it never leaves an empty column under the field beside it. */}
         <div className="min-w-0 sm:col-span-2" data-bunch-category-row="">
           <p className="mb-1 block text-ds-13 font-medium" id={`cat-${id}`}>{t("lp.bc.category")}</p>
-          <CategoryDrillDown label={t("lp.bc.category")} labelHidden groups={CATEGORY_GROUPS} value={item.category} onChange={(category) => onChange({ category })} />
+          <CategoryDrillDown label={t("lp.bc.category")} labelHidden suggestBelow={false} groups={CATEGORY_GROUPS} value={item.category} onChange={(category) => onChange({ category })} />
         </div>
         <div className="min-w-0 space-y-2">
           {!item.free && (

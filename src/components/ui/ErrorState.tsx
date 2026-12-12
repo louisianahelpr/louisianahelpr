@@ -47,7 +47,7 @@ const OFFLINE_BODY_NO_RETRY = "You’re offline. Reconnect to load this.";
  * Like EmptyState, the caller supplies the flex wrapper that sizes it.
  */
 export function ErrorState({
-  title = "We couldn’t load this.",
+  title: titleProp,
   // Default body avoids blaming the user's connection — many of the
   // failures we see in error_logs are server-side (RLS regressions, RPC
   // grant misses, edge-function timeouts), so "check your connection" sent
@@ -55,12 +55,15 @@ export function ErrorState({
   // the dashboard-specific fix this generalizes.
   body,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel: retryLabelProp,
   retryDisabled = false,
   secondaryAction,
   variant = "dock",
   surfaceStyle,
 }: ErrorStateProps) {
+  // FTUD-152: the default words in the reader's language (a caller's own words are already theirs).
+  const title = titleProp ?? wordInLang("core.errStateTitle", "We couldn’t load this.");
+  const retryLabel = retryLabelProp ?? wordInLang("core.tryAgain", "Try again");
   // Every rendered error surface is a reported event. The failing query is
   // usually reported by the QueryCache hook in src/lib/queryClient.ts, but
   // forty callers reach this card from props, manual state or a hook in
@@ -86,7 +89,7 @@ export function ErrorState({
     onRetry?.();
     // Only the flip back online retries; a new onRetry identity is not a reconnect.
   }, [online]);
-  const shownBody = body ?? (online ? wordInLang("core.errStateBody", DEFAULT_BODY) : onRetry ? OFFLINE_BODY : OFFLINE_BODY_NO_RETRY);
+  const shownBody = body ?? (online ? wordInLang("core.errStateBody", DEFAULT_BODY) : onRetry ? wordInLang("core.errStateOffline", OFFLINE_BODY) : wordInLang("core.errStateOfflineNoRetry", OFFLINE_BODY_NO_RETRY));
   return (
     <EmptyState
       icon={AlertTriangle}

@@ -35,6 +35,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMapPins: async () => new Map(),
   fetchItemWays: async () => new Map(),
   fetchDroppedIntoBudget: async () => new Set(),
+  fetchItemShips: async () => new Set(),
 }));
 vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleSellers: async () => new Set() }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({

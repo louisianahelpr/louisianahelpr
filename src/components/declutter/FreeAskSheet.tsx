@@ -21,32 +21,29 @@ import { useWatchToggle } from "./useWatchToggle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchFreeAskWeekdays, fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { pickupDays, type SellerWindow } from "@/lib/declutter/pickupSlots";
+import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import { fetchItemPickupPlaces } from "@/lib/declutter/porchPlaces";
 import { Chip } from "./DeclutterFilterPanel";
 import { focusSheetItself } from "./focusSheetItself";
-import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enFreeAsk";
 
 const ZONE = "America/Chicago";
 
-/** "Today 3 PM" / "Mon 11/2, 10 AM". */
-function askTimeLabel(iso: string, nowMs = Date.now()): string {
-  // F260q: day and clock words in the viewer's language.
-  const locale = getLang() === "es" ? "es-US" : "en-US";
-  const d = new Date(iso);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric" }).format(x);
-  const time = new Intl.DateTimeFormat(locale, { timeZone: ZONE, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
-  if (day(d) === day(new Date(nowMs))) return tr("fask.todayAt", { time });
-  if (day(d) === day(new Date(nowMs + 86_400_000))) return tr("fask.tomorrowAt", { time });
-  const wd = new Intl.DateTimeFormat(locale, { timeZone: ZONE, weekday: "short", month: "numeric", day: "numeric" }).format(d);
-  return `${wd}, ${time}`;
+/** "Today 3 PM" / "Tomorrow 9 AM" / "Sat, Dec 6, 9 AM": the one pickup-time style (DEC-405), shared with the item page. */
+function askTimeLabel(iso: string): string {
+  return pickupTimeLabel(iso, (time) => tr("fask.todayAt", { time }), (time) => tr("fask.tomorrowAt", { time }));
 }
 
-/** Is this slot today (Central)? The day chip then reads "Today". */
-function isToday(iso: string, nowMs = Date.now()): boolean {
+/** Is this slot today / tomorrow (Central)? The day chip then reads "Today" / "Tomorrow" (FTU-1332). */
+function dayWord(iso: string, nowMs = Date.now()): "today" | "tomorrow" | null {
   const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric" }).format(x);
-  return day(new Date(iso)) === day(new Date(nowMs));
+  if (day(new Date(iso)) === day(new Date(nowMs))) return "today";
+  return day(new Date(iso)) === day(new Date(nowMs + 86_400_000)) ? "tomorrow" : null;
 }
+
+/** DEC-396: the giver needs time to pick, so no slot closer than this is offered (the server refuses them too). */
+const MIN_LEAD_MS = 2 * 3_600_000;
 
 export default function FreeAskSheet({ item, giverFirstName, open, onClose, change = false }: {
   item: DeclutterItem; giverFirstName: string; open: boolean; onClose: () => void;
@@ -63,17 +60,19 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
   // "not_deployed" (an older server) reads as no places: the usual times then.
   const placeList = Array.isArray(places.data) ? places.data : [];
   const hasPlaces = placeList.length > 0;
+  // DEC-412: the usual times and weekdays are read at the same time as the places (one round trip, not two in a row);
+  // which of them the sheet uses is decided once the places are in.
   const usual = useQuery({
     queryKey: ["declutter", "item-pickup-windows", item.id],
     queryFn: () => fetchItemPickupWindows(item.id),
-    enabled: open && places.isSuccess && !hasPlaces,
+    enabled: open,
   });
   // DEC-386: with no places, only the weekdays the giver's pick can book (a porch-only item books on porch days only;
   // declutter_request_free_at refuses the rest). Null from an older server keeps every day.
   const bookable = useQuery({
     queryKey: ["declutter", "free-ask-weekdays", item.id],
     queryFn: () => fetchFreeAskWeekdays(item.id),
-    enabled: open && places.isSuccess && !hasPlaces,
+    enabled: open,
   });
   const okDays = bookable.data ?? null;
   const windows: SellerWindow[] | null = hasPlaces
@@ -83,7 +82,7 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
   const days = useMemo(() => {
     if (!windows) return [];
     const now = Date.now();
-    return pickupDays(windows, now, now + 7 * 86_400_000)
+    return pickupDays(windows, now + MIN_LEAD_MS, now + 7 * 86_400_000)
       .map((d) => ({ ...d, slots: d.slots.filter((s) => new Date(s.iso).getUTCMinutes() === 0) }))
       .filter((d) => d.slots.length > 0);
   }, [windows]);
@@ -98,10 +97,15 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
       void qc.invalidateQueries({ queryKey: ["declutter"] });
       onClose();
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => {
+      toast.error(declutterErrorMessage(err));
+      // DEC-404: a refused time (pickup_time_unavailable) is not offered again: drop the pick and read the times again.
+      setSlot(null);
+      for (const k of ["item-pickup-places", "item-pickup-windows", "free-ask-weekdays"]) void qc.invalidateQueries({ queryKey: ["declutter", k, item.id] });
+    },
   });
   const loading = places.isLoading || (!hasPlaces && places.isSuccess && (usual.isLoading || bookable.isLoading));
-  const failed = places.isError ? places.error : usual.isError ? usual.error : bookable.isError ? bookable.error : null;
+  const failed = places.isError ? places.error : hasPlaces ? null : usual.isError ? usual.error : bookable.isError ? bookable.error : null;
   const onOpenChange = (o: boolean) => { if (!o && !ask.isPending) onClose(); };
   // FTU-0714: with no times this week, the main action is the item's own heart (the same watchlist read, key and write
   // as the item page), so the asker can come back to it.
@@ -140,7 +144,7 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
         data-free-ask-sheet=""
       >
         <SheetHero title={change ? t("fask.changeTitle") : t("fask.title")} />
-        <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
           {item.title} · <span className="font-semibold text-[hsl(var(--burnt-sienna))]">{t("fask.free")}</span>
         </p>
         <section className="mt-4 space-y-2" aria-labelledby="free-ask-when">
@@ -150,10 +154,10 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
             <ErrorState variant="inline" title={t("fask.loadFailed")} body={declutterErrorMessage(failed)}
               onRetry={() => { void places.refetch(); void usual.refetch(); void bookable.refetch(); }} />
           ) : loading ? (
-            <p className="text-sm text-muted-foreground" role="status">{t("fask.loading")}</p>
+            <p className="text-ds-13 text-muted-foreground" role="status">{t("fask.loading")}</p>
           ) : days.length === 0 || !day ? (
             <>
-              <p className="text-sm text-muted-foreground" data-free-ask-no-times="">
+              <p className="text-ds-13 text-muted-foreground" data-free-ask-no-times="">
                 {t("fask.noTimes", { name: giverFirstName })}
               </p>
               {/* DEC-394: not a dead end. The item page's questions box (the same one "Ask the seller" opens). */}
@@ -166,7 +170,7 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
               <div className="flex flex-wrap gap-2" role="group" aria-label={t("fask.dayAria")}>
                 {days.map((d) => (
                   <Chip key={d.ymd} on={d.ymd === day.ymd} onClick={() => { setDayPick(d.ymd); setSlot(null); }}>
-                    {isToday(d.slots[0].iso) ? t("fask.today") : d.label}
+                    {dayWord(d.slots[0].iso) === "today" ? t("fask.today") : dayWord(d.slots[0].iso) === "tomorrow" ? t("fask.tomorrow") : d.label}
                   </Chip>
                 ))}
               </div>
@@ -185,8 +189,8 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
               no ID check first. */}
           {t("fask.noteLead", { name: giverFirstName })}
           {slot ? <strong>{askTimeLabel(slot)}</strong> : t("fask.theTimeYouPick")}{t("fask.noteTail")}
-          {/* FTU-1301: what happens if the giver doesn't pick in time; the 30-day rule is the line under the button. */}
-          {" "}{t("fask.noteIfNot", { name: giverFirstName })}
+          {/* FTUD-311: one note line. The rest (the ask ends if the giver hasn't picked, up to 3 at a time) is in
+              How it works on the item page (free.step3, free.step5), not repeated here. */}
         </p>
         )}
         <SheetFooter className="mt-4">
@@ -200,7 +204,6 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
             </SheetPrimaryAction>
           )}
         </SheetFooter>
-        <p className="mt-2 text-center text-ds-13 text-muted-foreground">{t("fask.upTo3")}</p>
       </SheetContent>
     </Sheet>
   );

@@ -26,6 +26,8 @@ export function useOrderOtherPerson(orderId: string, userId: string, side: "buye
   });
   const first = named ? allowed.data?.first ?? ((card.data?.name ?? "").trim().split(/\s+/)[0] || null) : null;
   return {
+    /** The order read has answered (so a missing otherId means nobody is there). */
+    loaded: other.isSuccess,
     otherId,
     name: named ? card.data?.name ?? null : null,
     avatarUrl: named ? card.data?.avatarUrl ?? null : null,

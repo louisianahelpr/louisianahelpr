@@ -40,12 +40,28 @@ function itemsForSale(count: number, more: boolean): string {
 /** "Oct 30 – Nov 1 · 2 items for sale" once the seller set a start date (Q2269); else movingSaleLine. */
 export function movingSaleWhen(startsOn: string | null, moveOutOn: string, count: number, today: string, more = false): string {
   if (!startsOn) return movingSaleLine(moveOutOn, count, today, more);
-  const locale = getLang() === "es" ? "es-US" : "en-US";
-  const short = (d: string) => {
-    const [y, m, day] = d.split("-").map(Number);
-    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, day)));
-  };
-  return `${short(startsOn)} – ${short(moveOutOn)} · ${itemsForSale(count, more)}`;
+  const date = shortMoveDate(moveOutOn);
+  const items = itemsForSale(count, more);
+  return wordInLang("dms.through", `Moving sale through ${date} (move-out day) · ${items}`, { date, items });
+}
+
+/** "Dec 12" in the reader's language. */
+function shortMoveDate(d: string): string {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Intl.DateTimeFormat(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, day)));
+}
+
+/** FTUD-96: the tag on an item in a moving sale, "Moving sale · ends Dec 12", in the reader's language. */
+export function movingSaleEndsTag(moveOutOn: string): string {
+  const date = shortMoveDate(moveOutOn);
+  return wordInLang("ip.movingSaleEnds", `Moving sale · ends ${date}`, { date });
+}
+
+/** DEC-564: what "Share sale" says: the sale's own name, then when it ends. */
+export function movingSaleShareText(saleName: string | null, moveOutOn: string): string {
+  const name = saleName ?? wordInLang("dms.title", "Moving sale");
+  const date = shortMoveDate(moveOutOn);
+  return wordInLang("dms.shareThrough", `${name}: moving sale through ${date} on Louisiana Helpr`, { name, date });
 }
 
 /** Is this item in a moving sale? Signed-in members only: guests have no grant on the column (measured on prod 10-30). */

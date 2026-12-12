@@ -57,7 +57,7 @@ describe("Q3-49", () => {
     const en = enPermission["perm.location.body"];
     expect(en).toContain("and, if you're hired, show the person who hired you that you're on the way.");
     expect(en).not.toContain("Helpr arrival");
-    expect(read("src/hooks/usePermissionRationale.ts")).toContain(en);
+    expect(read("src/hooks/permissionRationaleCopy.ts")).toContain(en);
     expect(esPermission["perm.location.body"]).toContain("y, si lo contratan, mostrarle a la persona que lo contrató que va en camino.");
     expect(esPermission["perm.location.body"]).not.toContain("confirmar cuando llega el Helpr");
   });

@@ -245,7 +245,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo vendo?",
-        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
         q: "¿Qué no puedo vender?",
@@ -270,6 +270,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Puedo hacer cambios en Declutter?",
         a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
+      },
+      {
+        q: '¿Qué es una falta en Declutter, y qué significa "No aprobado"?',
+        a: 'Una falta es una marca por romper una regla de Declutter, como no pagar a tiempo un artículo que estaba comprando, no recoger un artículo que compró, faltar a una entrega que acordó (recogida, encuentro o entrega a domicilio), o vender un artículo que no era como se describía. Toque ¿Por qué? junto a su número de faltas para ver cada una y el día que se borra. Cada falta se borra 1 año después de recibirla. Con 3 faltas no puede comprar ni vender en Declutter hasta que una se borre, y sus trabajos no se ven afectados. "En revisión" quiere decir que alguien de Louisiana Helpr está revisando una publicación antes de que los compradores la vean. "No aprobado" quiere decir que no puede publicarse, y "Retirado por Louisiana Helpr" quiere decir que una publicación activa se quitó. En los dos casos el motivo está en la publicación. Si cree que nos equivocamos, escriba a Soporte.',
       },
     ],
   },
@@ -380,7 +384,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo eliminar mi cuenta?",
-        a: "Sí. Vaya a Perfil › Ajustes: \"Eliminar la cuenta\" está en Su cuenta. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele cualquier trabajo activo: no podemos eliminar una cuenta mientras todavía se esté reteniendo dinero. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos todos los datos personales.",
+        a: "Sí. Vaya a Perfil › Ajustes y baje hasta el final: \"Eliminar la cuenta\" está debajo de Cerrar sesión. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele lo que siga en curso: un trabajo, una venta o compra en Declutter, o un pedido de Shops. No podemos eliminar una cuenta mientras todavía se esté reteniendo dinero o vaya en camino a usted. ¿Solo quiere un descanso de vender? Mejor active el modo ausente en Declutter › Vendiendo. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos sus datos personales.",
       },
       {
         q: "¿Cómo hago más grandes el texto y los botones?",

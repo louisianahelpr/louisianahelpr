@@ -35,7 +35,7 @@ export function ItemHeaderPrice({ it, isSeller, dropped, signedIn }: { it: Declu
       {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)}
       {dropped && (
         <span className="ml-2 text-ds-13 font-medium tabular-nums text-muted-foreground">
-          <span className="sr-only">{t("decl.card.wasPrice")}</span>
+          <span className="sr-only">{t("decl.card.wasPrice", { price: isSeller ? formatPrice(it.price_cents) : buyerPriceLabel(it.price_cents) })}</span>
           <s aria-hidden>{isSeller ? formatPrice(it.price_cents) : buyerPriceLabel(it.price_cents)}</s>
         </span>
       )}

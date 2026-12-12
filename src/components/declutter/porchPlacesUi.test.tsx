@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | ready: (!q.isLoading \|\| waitedOut) && (places.length > 0 ? places.some((p) => p.chosen) : !refused) | ready: true
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | ready: (!q.isLoading \|\| waitedOut) && ( | ready: !q.isLoading && (
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | ready: (!q.isLoading \|\| waitedOut) && (places.length > 0 ? places.some((p) => p.chosen) : !refused) | ready: !q.isLoading \|\| waitedOut
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |             if (needsPlace) void porchPlaces.reread(err);\n |
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |             if (needsPlace) void porchPlaces.reread(err);\n |
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |       if (atPlace) void porchPlaces.reread(err);\n |
  * @mutate src/components/declutter/SellFormParts.tsx |     {hasPlaces && <SavedPlacesComeFirst free={form.free} />}\n |
  * @mutate src/components/declutter/SellFormParts.tsx | {hasPlaces\n          ? (form.free | {false\n          ? (form.free
@@ -27,12 +27,12 @@
  * @mutate src/components/declutter/SellPorchPlaces.tsx |       <div className="flex items-start gap-2"> |       <div className="space-y-2">
  * @mutate src/components/declutter/SellHandoverChoices.tsx | on ? "!border-[hsl(var(--bark))]" : `border-border ${PLACE_CARD_EDGE}` | on ? "border-[hsl(var(--bark))]" : "border-border"
  * @mutate src/components/declutter/SellPorchPlaces.tsx | {placesWords(places.length, free, helprOnly, card)} | {placesWords(places.length, free, helprOnly)}
- * @mutate src/lib/i18n/enDeclutter.ts | Listing defaults, pickup addresses, pickup times, delivery | Listing defaults, pickup times, delivery
+ * @mutate src/lib/i18n/enDeclutter.ts | Pickup addresses, safe meeting spots, meetup times, listing defaults | Pickup addresses, meetup times, listing defaults
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | {side === "seller" && place.address ? <> ({place.address})</> : null} | {place.address ? <> ({place.address})</> : null}
  * @mutate src/components/declutter/SellPorchPlaces.tsx | lat: point.lat, lng: point.lng | lat: 0, lng: 0
  * @mutate src/components/declutter/SellPorchPlaces.tsx | : places.length < MAX_PORCH_PLACES && ( | : (
  * @mutate src/components/declutter/SellPorchDays.tsx |   if (Array.isArray(places.data) && places.data.length > 0) return null; |
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| | (sellerDelivering && !sdReady) \|\| !meetupReady \|\|
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx | (sellerDelivering && !sdReady) \|\| !meetupReady \|\| !placeReady \|\| | (sellerDelivering && !sdReady) \|\| !meetupReady \|\|
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | disabled={confirm.isPending \|\| offered.length === 0 \|\| !placeReady} | disabled={confirm.isPending \|\| offered.length === 0}
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "porch" && <OrderPorchPlace orderId={order.orderId} side={order.side} />}\n |
  */
@@ -108,12 +108,12 @@ describe("the seller's pickup places", () => {
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: " Camp " } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "99 Camp Road, New Orleans" } });
-    // LEAD-PLACE-TIMES: a new place starts from the usual pickup times (none read here: Sat 9-12), set with the hours editor.
+    // LEAD-PLACE-TIMES: a new place starts from the usual pickup times (none read here: every day 5-8 PM, FTU-0865), set with the hours editor.
     expect(screen.getByRole("group", { name: "Days and hours at this address" })).toBeInTheDocument();
     fireEvent.click(save);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_save_porch_place", expect.objectContaining({
-      p_place_id: null, p_label: "Camp", p_address: "99 Camp Road, New Orleans", p_area: "New Orleans", p_lat: 29.95, p_lng: -90.07, p_weekdays: [6],
-      p_windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }],
+      p_place_id: null, p_label: "Camp", p_address: "99 Camp Road, New Orleans", p_area: "New Orleans", p_lat: 29.95, p_lng: -90.07, p_weekdays: [0, 1, 2, 3, 4, 5, 6],
+      p_windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" })),
     })));
   });
 
@@ -321,11 +321,11 @@ describe("the buyer's pick", () => {
       expect(h.rpc.mock.calls.filter(([n]) => n === "declutter_set_porch_place")).toHaveLength(0);
     });
 
-    // @mutate src/components/declutter/DeclutterTradeViews.tsx |             await porchPlaces.whenPicked();\n            const res = await startCheckoutPayment( |             const res = await startCheckoutPayment(
+    // @mutate src/components/declutter/DeclutterPayForSeller.tsx |             await porchPlaces.whenPicked();\n            const res = await startCheckoutPayment( |             const res = await startCheckoutPayment(
     // @mutate src/components/declutter/DeclutterFreeClaim.tsx |       await porchPlaces.whenPicked();\n |
     it("paid checkout, a delivery price and the free claim wait for that pick before they call the server", () => {
-      expect(SRC("DeclutterTradeViews.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+const res = await startCheckoutPayment/);
-      expect(SRC("DeclutterTradeViews.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return fetchDeliveryQuote/);
+      expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/await porchPlaces\.whenPicked\(\);\s+const res = await startCheckoutPayment/);
+      expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return fetchDeliveryQuote/);
       expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return checkoutFree/);
     });
   });
@@ -444,10 +444,10 @@ describe("the buyer's pick", () => {
   });
 
   it("every refused checkout goes through the new read", () => {
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/if \(needsPlace\) void porchPlaces\.reread\(err\);/);
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/toast\.error\(declutterErrorMessage\(err\)\); void porchPlaces\.reread\(err\);/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/if \(needsPlace\) void porchPlaces\.reread\(err\);/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/toast\.error\(declutterErrorMessage\(err\)\); void porchPlaces\.reread\(err\);/);
     expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/if \(atPlace\) void porchPlaces\.reread\(err\);/);
-    for (const f of ["DeclutterTradeViews.tsx", "DeclutterFreeClaim.tsx"]) expect(SRC(f)).not.toMatch(/porchPlaces\.query\.refetch/);
+    for (const f of ["DeclutterTradeViews.tsx", "DeclutterPayForSeller.tsx", "DeclutterFreeClaim.tsx"]) expect(SRC(f)).not.toMatch(/porchPlaces\.query\.refetch/);
   });
 
   it("a free claim never talks about paying", async () => {
@@ -463,20 +463,20 @@ describe("the buyer's pick", () => {
 
   // A3-55 (audit 11-01): under Helpr delivery the buyer never goes to the seller, so the picker says where the Helpr
   // picks it up, with no address line and no days.
-  // @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {!forDelivery && <p className="text-xs text-muted-foreground">{free ? |       {true && <p className="text-xs text-muted-foreground">{free ?
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |                   forDelivery={h === "delivery"} onRetry |                   onRetry
+  // @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {!forDelivery && <p className="text-ds-11 text-muted-foreground">{free ? |       {true && <p className="text-ds-11 text-muted-foreground">{free ?
+  // @mutate src/components/declutter/DeclutterPayForSeller.tsx |                   forDelivery={h === "delivery"} onRetry |                   onRetry
   it("under Helpr delivery: 'Where the Helpr picks it up', no address line, no days (A3-55)", () => {
     answers({});
     const { container, unmount } = wrap(<PorchPlacePicker sellerId="s1" cartKey={1000} places={OPTIONS} loadError={null} onRetry={() => undefined} forDelivery />);
     expect(container.querySelector("legend")?.textContent).toBe("Where the Helpr picks it up");
     expect(container.textContent).not.toMatch(/exact address|Mon|Tue|Wed|Thu|Fri|Sat|Sun/);
     unmount();
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/forDelivery=\{h === "delivery"\}/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/forDelivery=\{h === "delivery"\}/);
   });
 
   it("paid checkout and the free claim both wait on the pick", () => {
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/!meetupReady \|\| !placeReady \|\| !pickupTimeReady(\}| \|\|)/);
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/address\.trim\(\)\.length < 5 \|\| !placeReady/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/!meetupReady \|\| !placeReady \|\| !pickupTimeReady(\}| \|\|)/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/address\.trim\(\)\.length < 5 \|\| !placeReady/);
     expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/offered\.length === 0 \|\| !placeReady\}/);
   });
 });
@@ -572,9 +572,10 @@ describe("finding places, and their edges in dark", () => {
   const PAGE = () => blankComments(readFileSync(join(process.cwd(), "src/pages/declutter/DeclutterSettingsPage.tsx"), "utf8"));
 
   it("the Selling row names them and they come first in settings", () => {
-    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Listing defaults, pickup addresses, pickup times, delivery, bundle discount, notifications");
+    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Pickup addresses, safe meeting spots, meetup times, listing defaults (delivery, bundle discount) and notifications"); // FTUD-342
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(0);
-    expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeLessThan(PAGE().indexOf("<ListingDefaultsCard"));
+    // FTUD-185: How buyers can get it (Listing defaults) comes first; pickup places right after it.
+    expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(PAGE().indexOf("<ListingDefaultsCard"));
   });
 
   it("place rows, the place form and way tiles force their edge in dark, over the !important in index.css T2", async () => {

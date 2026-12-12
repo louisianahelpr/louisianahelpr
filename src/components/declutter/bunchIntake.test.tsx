@@ -3,7 +3,7 @@
  * nothing showed until the first batch was sorted ("like it's not even accepting the pictures").
  * @mutate src/components/declutter/DeclutterBunchIntake.tsx | aria-label={t("sf.pg.photosSorting")} | aria-label="Photos being sorted"
  * @mutate src/components/declutter/DeclutterBunchIntake.tsx |                 {url && <FallbackImg | {false && <FallbackImg
- * @mutate src/components/declutter/DeclutterBunchView.tsx |         {sorting && (\n          <BunchIntake |         {false && (\n          <BunchIntake
+ * @mutate src/components/declutter/DeclutterBunchPhotosStep.tsx |         {sorting && (\n          <BunchIntake |         {false && (\n          <BunchIntake
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -36,7 +36,7 @@ describe("LEAD-BUNCH-34-SLOW: the photos being added show at once", () => {
   });
 
   it("is on Sell a bunch while a sort runs, fed by each photo's small copy", () => {
-    const view = blankComments(readFileSync(resolve(process.cwd(), "src/components/declutter/DeclutterBunchView.tsx"), "utf8"));
+    const view = blankComments([readFileSync(resolve(process.cwd(), "src/components/declutter/DeclutterBunchView.tsx"), "utf8"), readFileSync(resolve(process.cwd(), "src/components/declutter/DeclutterBunchPhotosStep.tsx"), "utf8")].join("\n"));
     expect(view).toMatch(/\{sorting && \(\s*<BunchIntake /);
     expect(view).toContain("onCleaned: (key, copy) => {");
     // The small copies live in useSortingThumbs (split out of the view, componentSizeRatchet).

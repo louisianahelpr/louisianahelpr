@@ -11,7 +11,6 @@
 import { forwardRef, lazy, Suspense, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/declutter/distance";
 import type { Handover } from "@/lib/declutter/api";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
@@ -23,17 +22,17 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 const tipWords = (k: keyof typeof SUMMARY_TIPS) => t(`dbuy.tip.${k}` as MsgKey);
 
 /** Exact cents with two decimals, as a receipt prints them ("$0.85", "$12.00"). */
-const exact = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+export const exact = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** The words each info tip holds, in the buyer's words. */
 export const SUMMARY_TIPS = {
-  items: "What the seller asked. The seller keeps all of it.",
+  items: "What the seller asked. The seller keeps all of it, after any bundle discount.", // FTUD-316
   discount: "The seller's bundle discount for buying more than one item.",
   // Audit 11-10 F354: how the fee is worked out, as declutter_start_checkout charges it (declutter_buyer_fee_cents:
   // 5% of the items after any bundle discount, plus 70c; the seller's delivery rate or the shipping counts too).
-  serviceFee: "$0.70 plus 5% of the items, once per checkout, however many items you buy from this seller. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
-  serviceFeeSellerDelivery: "$0.70 plus 5% of the items and the seller's delivery, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
-  serviceFeeShip: "$0.70 plus 5% of the items and the shipping, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
+  serviceFee: "$0.70 plus 5% of the items, once per checkout, however many items you buy from this seller. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
+  serviceFeeSellerDelivery: "$0.70 plus 5% of the items and the seller's delivery, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
+  serviceFeeShip: "$0.70 plus 5% of the items and the shipping, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price, after any bundle discount.",
   pickup: "Picking it up yourself is always free.",
   delivery: "A local Helpr picks it up and brings it to you. It's $5, or $50 if any item is large, at any distance. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
   sellerDelivery: "The seller brings it to you at the time you picked.",
@@ -115,11 +114,12 @@ export function CheckoutPriceSummary({
         <Line data="way" label={pickup ? t("dbuy.sum.pickup") : way === "delivery" ? t("dbuy.sum.helprDelivery") : way === "ship" ? t("dbuy.sum.shipping") : t("dbuy.sum.sellerDelivery")} tip={wayTip}
           value={wayCents === 0 || pickup ? <span className="font-bold text-primary" data-summary-free="">{t("dbuy.sum.free")}</span> : exact(wayCents as number)} />
       )}
-      <Line data="tax" label={t("dbuy.sum.tax")} tip={tipWords("tax")} value={exact(taxCents)} />
+      {/* FTUD-235: no sales tax is charged on Declutter, so no "Sales tax $0.00" row; only a real tax gets a line. */}
+      {taxCents > 0 && <Line data="tax" label={t("dbuy.sum.tax")} tip={tipWords("tax")} value={exact(taxCents)} />}
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2.5" data-summary-line="total">
         <dt className="text-ds-16 font-bold text-foreground">{t("dbuy.sum.total")}</dt>
         <dd className="text-right text-ds-24 font-bold tabular-nums text-foreground">
-          {formatPrice(payCents)}
+          {exact(payCents)}
           {/* Delivery chosen but not priced yet: the total is not complete, so say so (money review #4). */}
           {unpriced && <span className="ml-1 text-ds-14 font-semibold text-muted-foreground">{way === "ship" ? t("dbuy.sum.plusShipping") : t("dbuy.sum.plusDelivery")}</span>}
         </dd>

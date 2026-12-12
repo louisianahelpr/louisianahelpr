@@ -22,7 +22,7 @@
  * @mutate src/components/sections/ScrollAway.tsx |       style={overlay ? { marginBottom: -scope!.height } : undefined} |       style={undefined}
  * @mutate src/components/sections/ScrollAway.tsx |       onFocusCapture={() => setHidden(false)} |
  * @mutate src/components/sections/ScrollAway.tsx |   if (desktop) return <>{children}</>; |
- * @mutate src/components/declutter/DeclutterHomeView.tsx |     tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} />, |     tabs: <ScrollAwayRows><SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} /></ScrollAwayRows>,
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />, | tabs: <ScrollAwayRows><SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} /></ScrollAwayRows>,
  * @mutate src/components/sections/ScrollAwayScope.tsx |   if (!scope?.rows) return null; |   if (!scope) return null;
  * @mutate src/components/sections/SectionScreen.tsx |           <ScrollAwaySpacer />\n |\n
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |         top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></>} |
@@ -193,7 +193,8 @@ describe("3. wired into Jobs Browse and Declutter Browse", () => {
   it("Declutter: the tabs stay pinned (no chips to slide since owner 11-25), SectionScreen draws the spacer first in its scroll column", () => {
     const decl = code("src/components/declutter/DeclutterHomeView.tsx");
     // The tabs stay pinned like Jobs' (M14, owner 11-16 "keep tabs pinned"); the chip row that slid is gone (owner 11-25).
-    expect(decl).toContain('tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} />,');
+    // FTUD-188/190: the gear and the tab line ride on the pinned tabs row (still not inside ScrollAwayRows).
+    expect(decl).toContain('tabs: <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs={tabDefs} showHint end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />} />,');
     expect(decl).not.toMatch(/<ScrollAwayRows[^>]*>\s*<SectionTabs/);
     expect(code("src/components/declutter/DeclutterGuestHome.tsx")).not.toContain("ScrollAwayRows");
     const screenSrc = code("src/components/sections/SectionScreen.tsx");

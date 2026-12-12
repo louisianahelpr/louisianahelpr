@@ -4,8 +4,8 @@
  * member's language. Words in enDeclutter (decl.hv.*, decl.mv.bk.*). An English member reads the old words.
  *
  * @mutate src/components/declutter/TabletSellRow.tsx | <Link to={SELL_ONE_PATH}>{t("decl.hv.sellOne")}</Link> | <Link to={SELL_ONE_PATH}>Sell an item</Link>
- * @mutate src/components/declutter/TabletSellRow.tsx | underline-offset-2">{t("decl.hv.otherWays")}</Link> | underline-offset-2">Free, a bunch, or moving out?</Link>
- * @mutate src/components/declutter/SellChooserEntry.tsx | const ways = movingOutOn ? t("decl.hv.waysMoving") : t("decl.hv.ways"); | const ways = movingOutOn ? "A bunch at once, a moving out sale, free, or get help selling" : t("decl.hv.ways");
+ * @mutate src/components/declutter/TabletSellRow.tsx | underline-offset-2">{t("decl.hv.otherWays")}</Link> | underline-offset-2">Sell a bunch, give away, or a moving sale?</Link>
+ * @mutate src/components/declutter/SellChooserEntry.tsx | const ways = movingOutOn ? t("decl.hv.waysMoving") : t("decl.hv.ways"); | const ways = movingOutOn ? "Sell a bunch, a moving sale, give away free, or get help selling" : t("decl.hv.ways");
  * @mutate src/components/declutter/SellChooserEntry.tsx | font-semibold">{t("decl.hv.moreWays")}</span> | font-semibold">More ways to sell</span>
  * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | text-ds-14">{t("decl.hv.deliver")}</span> | text-ds-14">Deliver for pay</span>
  * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | muted-foreground">{t("decl.hv.deliverSub")}</span> | muted-foreground">Carry Declutter items for buyers near you</span>
@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { es } from "@/lib/i18n/es";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
@@ -25,11 +26,14 @@ import { SellChooserEntry } from "@/components/declutter/SellChooserEntry";
 import { DeliverEntry } from "@/components/declutter/DeclutterDeliverEntry";
 import { blankComments } from "./helpers/blankNonCode";
 
-const KEYS = ["decl.hv.sellOne", "decl.hv.otherWays", "decl.hv.ways", "decl.hv.waysMoving", "decl.hv.deliver", "decl.hv.deliverSub", ...ORDER_BUCKETS.map((b) => `decl.mv.bk.${b.key}`)] as (keyof typeof enDeclutter)[];
+const KEYS = ["decl.hv.sellOne", "decl.hv.ways", "decl.hv.waysMoving", "decl.hv.deliver", "decl.hv.deliverSub", ...ORDER_BUCKETS.map((b) => `decl.mv.bk.${b.key}`)] as (keyof typeof enDeclutter)[];
 
 const text = (moving = false) => {
   cleanup();
-  render(<MemoryRouter><TabletSellRow /><SellChooserEntry movingOutOn={moving} /><DeliverEntry /></MemoryRouter>);
+  // FTUD-357: the tablet row shows once the seller has a listing (the empty card has its own Sell an item).
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  qc.setQueryData(["declutter", "mine", "u1"], [{ id: "i1", status: "live" }]);
+  render(<QueryClientProvider client={qc}><MemoryRouter><TabletSellRow userId="u1" /><SellChooserEntry movingOutOn={moving} /><DeliverEntry /></MemoryRouter></QueryClientProvider>);
   return document.body.textContent ?? "";
 };
 
@@ -56,16 +60,16 @@ describe("Selling's small panels and Buying's chips follow the member's language
 
   it("English: the old words", () => {
     const en = text();
-    for (const w of ["Sell an item", "Free, a bunch, or moving out?", "More ways to sell", "A bunch at once, free, or get help selling", "Deliver for pay", "Carry Declutter items for buyers near you"]) expect(en).toContain(w);
-    expect(text(true)).toContain("A bunch at once, a moving out sale, free, or get help selling");
+    for (const w of ["Sell an item", "Sell a bunch, give away, or a moving sale?", "More ways to sell", "Sell a bunch, give away free, or get help selling", "Deliver for pay", "Carry Declutter items for buyers near you"]) expect(en).toContain(w);
+    expect(text(true)).toContain("Sell a bunch, a moving sale, give away free, or get help selling");
   });
 
   it("Spanish: every panel's words change", async () => {
     setLang("es");
     await ensureLangLoaded();
     const sp = text();
-    for (const w of ["Vender un artículo", "¿Gratis, varios o por mudanza?", "Más formas de vender", "Varios a la vez, gratis, o pedir ayuda para vender", "Entregar por pago", "Lleve artículos de Declutter a compradores cerca de usted"]) expect(sp).toContain(w);
+    for (const w of ["Vender un artículo", "¿Vender varios, regalar o venta por mudanza?", "Más formas de vender", "Vender varios, regalar, o pedir ayuda para vender", "Entregar por pago", "Lleve artículos de Declutter a compradores cerca de usted"]) expect(sp).toContain(w);
     expect(sp).not.toContain("Sell an item");
-    expect(text(true)).toContain("Varios a la vez, venta por mudanza, gratis, o pedir ayuda para vender");
+    expect(text(true)).toContain("Vender varios, venta por mudanza, regalar, o pedir ayuda para vender");
   });
 });

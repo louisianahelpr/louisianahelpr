@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/GoOnlineCard.tsx |   const pickHours = (h: number) => { setHours(h); if (online) flip.mutate({ on: true, h, r: radius }); }; |   const pickHours = (h: number) => { setHours(h); };
  * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: openProfile } } | {}
  * @mutate src/lib/declutter/autoFree.ts |   if (days === null) return ""; |   if (days === null) return t("lp.afNever");
- * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
+ * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
  * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && ( |         {false && (
  */
 import { describe, expect, it, vi } from "vitest";
@@ -189,7 +189,9 @@ describe("Q5-141 Declutter", () => {
     expect(nav).toContain('{t("dset.jumpTo")}');
     expect(nav).toContain('variant="link"');
     expect(nav).not.toContain("border border-border bg-card");
-    expect(nav).toContain("overflow-x-auto");
+    // FTUD-340: the row wraps (it ran off a phone's edge with no hint), so it never scrolls sideways.
+    expect(nav).toContain("flex flex-wrap");
+    expect(nav).not.toContain("overflow-x-auto");
     expect(en["dset.jumpTo"]).toBe("Jump to:");
     expect(en["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
     expect(s).toContain('<span className="block text-ds-15 font-semibold">{t("dset.notifRow")}</span>');
@@ -215,7 +217,7 @@ describe("Q5-141 Declutter", () => {
     const { autoFreeExplainer } = await import("@/lib/declutter/autoFree");
     expect(en["lp.ld.tradesOff"]).toBe(en["lp.ld.tradesOn"]);
     expect(es["lp.ld.tradesOff"]).toBe(es["lp.ld.tradesOn"]);
-    expect(en["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
+    expect(en["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.");
     for (const k of ["lp.keepUpOn", "lp.lifeKeepUp"] as const) {
       expect(en[k]).not.toMatch(/no reminders/);
       expect(en[k]).toMatch(/We put it back up every 30 days/);

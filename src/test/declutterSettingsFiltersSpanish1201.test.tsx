@@ -71,10 +71,10 @@ describe("Declutter settings and the Filters sheet follow the member's language 
     setLang("es");
     await ensureLangLoaded();
     const { findByText, container } = show();
-    await findByText("Activar las ofertas en las 2 ahora");
+    await findByText("Activar las ofertas en los 2 ahora");
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Descuento por paquete", "Este es distinto: cuenta para todas sus publicaciones", "Publicaciones ya activas", "Desactivar las ofertas en las 2 ahora", "Ver 21 artículos", "Las ofertas están activas en 1 de 2 publicaciones."]) {
+    for (const w of ["Descuento por paquete", "Este es distinto: cuenta para todos sus anuncios", "Anuncios ya activos", "Desactivar las ofertas en los 2 ahora", "Ver 21 artículos", "Las ofertas están activas en 1 de 2 anuncios."]) {
       expect(text, w).toContain(w);
     }
   });

@@ -14,6 +14,7 @@ import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/p
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { report } from "@/lib/errorLogger";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The distances a wanted post can reach (W5; the Browse choices without "any"). */
 export const WANTED_RADIUS_CHOICES = [5, 10, 25, 50] as const;
@@ -35,6 +36,9 @@ export interface WantedPost {
   public?: boolean;
   /** 20261030064727: up to 3 photos of what the poster wants (job-photos paths). */
   photo_paths: string[];
+  /** DEC-423: which of photo_paths sellers cannot see (held for a look) and which they can (absent before 20261211200000). */
+  photos_held?: string[];
+  photos_cleared?: string[];
   /** 20261030064727: the sellers' replies to this post (each an offer to the poster), newest first. */
   replies: WantedReply[];
 }
@@ -58,6 +62,8 @@ export interface WantedReply {
   checkout_by?: string | null;
   /** A3-77: the accepted offer's order is paid (Close this post waits for it). */
   paid?: boolean;
+  /** DEC-416: the newest cart line's state for this offer and buyer; null with no line (absent before 20261211200000). */
+  deal?: "in_cart" | "paid" | "missed" | "cancelled_by_seller" | "removed" | null;
 }
 
 /** Q2267: a public Wanted post near the reader. Never a user id or coordinates (declutter_wanted_browse). */
@@ -100,20 +106,50 @@ export function dollarsToCents(v: string): number | null {
   return Math.round(Number(t) * 100);
 }
 
+/**
+ * FTUD-257: the most you'd pay, in whole dollars. Cents are dropped quietly ("29.99" -> $29, never more than typed)
+ * instead of refusing the post; the server still takes whole dollars only.
+ */
+export function wantedMaxCents(v: string): number | null {
+  const cents = dollarsToCents(v);
+  return cents === null ? null : Math.floor(cents / 100) * 100;
+}
+
 /** Latin letters with accents (Spanish, French, Louisiana words); the server's declutter_wanted_text_problem says the same. */
 const LETTER = "A-Za-zÀ-ÖØ-öø-ÿĀ-ſ";
 const WANTED_ALLOWED_CHAR = new RegExp(`[${LETTER}0-9 .,'’&()/#+"“”-]`);
 const WANTED_LINK = new RegExp(`[${LETTER}]\\.[${LETTER}]`);
 
+/** Postgres 'english' stop words, measured with plainto_tsquery in PGlite (the server drops them), so a post made only of these has no searchable word. */
+const WANTED_STOP_WORDS = new Set([
+  "i", "me", "my", "myself", "we", "our", "ours", "ourselves", "you", "your",
+  "yours", "yourself", "yourselves", "he", "him", "his", "himself", "she", "her", "hers",
+  "herself", "it", "its", "itself", "they", "them", "their", "theirs", "themselves", "what",
+  "which", "who", "whom", "this", "that", "these", "those", "am", "is", "are",
+  "was", "were", "be", "been", "being", "have", "has", "had", "having", "do",
+  "does", "did", "doing", "a", "an", "the", "and", "but", "if", "or",
+  "because", "as", "until", "while", "of", "at", "by", "for", "with", "about",
+  "against", "between", "into", "through", "during", "before", "after", "above", "below", "to",
+  "from", "up", "down", "in", "out", "on", "off", "over", "under", "again",
+  "further", "then", "once", "here", "there", "when", "where", "why", "how", "all",
+  "any", "both", "each", "few", "more", "most", "other", "some", "such", "no",
+  "nor", "not", "only", "own", "same", "so", "than", "too", "very", "s",
+  "t", "can", "will", "just", "don", "should", "now",
+]);
+
 function wantedWordsProblem(raw: string): string | null {
   const what = raw.trim().replace(/\s+/g, " ");
-  if (what.length < 3 || what.length > 60) return "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".";
+  if (what.length < 3 || what.length > 60) return wordInLang("dwt.whatLength", "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".");
   // Audit 10-30 #11: names the character, so the member knows what to change.
   const refused = [...what].find((c) => !WANTED_ALLOWED_CHAR.test(c));
-  if (refused) return `Take out the "${refused}". Use letters and numbers only. No links, phone numbers or emails.`;
-  if (WANTED_LINK.test(what)) return "Leave out web addresses, or put a space after the dot.";
+  if (refused) return wordInLang("dwt.refusedChar", `Take out the "${refused}". Use letters and numbers only. No links, phone numbers or emails.`, { c: refused });
+  if (WANTED_LINK.test(what)) return wordInLang("dwt.link", "Leave out web addresses, or put a space after the dot.");
   if (what.replace(/[^0-9]/g, "").length >= 7 || /(\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[^a-z0-9]*){4,}/i.test(what)) {
-    return "Leave out phone numbers.";
+    return wordInLang("dwt.phone", "Leave out phone numbers.");
+  }
+  // DEC-436: the server refuses a post with no searchable word ("the one", "and the"); said here, under the field.
+  if (!what.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).some((w) => w.length > 0 && !WANTED_STOP_WORDS.has(w))) {
+    return wordInLang("dsl.w.nameTheItem", "Name the item, like \"crib\" or \"oak dresser\".");
   }
   return null;
 }
@@ -128,10 +164,10 @@ export function wantedFormProblems(f: WantedForm): WantedFormProblems {
   const out: WantedFormProblems = {};
   const what = wantedWordsProblem(f.what);
   if (what) out.what = what;
-  if (!f.category) out.category = "Pick a category.";
-  const cents = dollarsToCents(f.maxPrice);
-  if (cents === null || cents < 100 || cents > 100_000 || cents % 100 !== 0) out.maxPrice = "Set your highest price in whole dollars, $1 to $1,000.";
-  if (!WANTED_RADIUS_CHOICES.includes(f.radius)) out.radius = "Pick how far you'd go.";
+  if (!f.category) out.category = wordInLang("dwt.category", "Pick a category.");
+  const cents = wantedMaxCents(f.maxPrice);
+  if (cents === null || cents < 100 || cents > 100_000 || cents % 100 !== 0) out.maxPrice = wordInLang("dwt.maxPrice", "Set your highest price in whole dollars, $1 to $1,000.");
+  if (!WANTED_RADIUS_CHOICES.includes(f.radius)) out.radius = wordInLang("dwt.radius", "Pick how far you'd go.");
   return out;
 }
 
@@ -152,7 +188,7 @@ export function parseMatches(raw: unknown): WantedMatch[] {
  * p_public DEFAULT false (20261021031757) is left alone; this app is its only caller and always sends true.
  */
 export async function createWanted(f: WantedForm, at: { lat: number; lng: number }): Promise<string> {
-  const cents = dollarsToCents(f.maxPrice);
+  const cents = wantedMaxCents(f.maxPrice);
   const id = rpcData(
     await supabase.rpc("declutter_create_wanted", {
       p_what: f.what.trim(), p_category: f.category, p_max_price_cents: cents ?? 0, p_radius_miles: f.radius, p_lat: at.lat, p_lng: at.lng, p_public: true,
@@ -284,7 +320,7 @@ export function answerAfterListing(
 export async function updateWanted(id: string, f: WantedForm): Promise<string> {
   return rpcData(
     await supabase.rpc("declutter_update_wanted", {
-      p_wanted_id: id, p_what: f.what.trim(), p_category: f.category, p_max_price_cents: dollarsToCents(f.maxPrice) ?? 0, p_radius_miles: f.radius,
+      p_wanted_id: id, p_what: f.what.trim(), p_category: f.category, p_max_price_cents: wantedMaxCents(f.maxPrice) ?? 0, p_radius_miles: f.radius,
     }),
     (e) => rpcErrorMessage("declutter_update_wanted", e),
   ) as string;

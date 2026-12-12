@@ -39,8 +39,11 @@ describe("Q3-44 Declutter words", () => {
   });
 
   it("FTU-0471 FTU-0771 FTU-1051 FTU-1764: the line by the Ask box says questions are public and private messages open after buying", () => {
-    expect(enQuestions["dq.rules"]).toBe("Everyone can see questions and answers. Contact info is not allowed. After you buy, you can message the seller privately.");
-    expect(esQuestions["dq.rules"]).toBe("Todos pueden ver las preguntas y respuestas. No se permiten datos de contacto. Después de comprar, puede enviarle un mensaje privado al vendedor.");
+    // FTUD-161: the public part moved above the box (dq.public); the line below keeps the contact and after-you-buy parts.
+    expect(enQuestions["dq.public"]).toBe("Public: everyone sees your question and the answer.");
+    expect(esQuestions["dq.public"]).toBe("Pública: todos ven su pregunta y la respuesta.");
+    expect(enQuestions["dq.rules"]).toBe("Contact info is not allowed. After you buy, you can message the seller privately.");
+    expect(esQuestions["dq.rules"]).toBe("No se permiten datos de contacto. Después de comprar, puede enviarle un mensaje privado al vendedor.");
     expect(enQuestions["dq.rules"]).not.toMatch(/\u2014/);
   });
 

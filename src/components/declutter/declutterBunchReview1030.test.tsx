@@ -39,7 +39,7 @@
  * @mutate src/lib/declutter/bunch.ts |           id = choices.moveOutOn\n            ? await deps.createMoveDraft(choices.moveOutOn, place, fields, appId)\n            : await deps.createDraft(fields, appId); |           id = await deps.createDraft(fields, appId);
  * @mutate src/components/declutter/DeclutterBunchView.tsx | { ...choices.choices, moveOutOn: moveDate \|\| null }, | choices.choices,
  * @mutate src/components/declutter/DeclutterBunchView.tsx |   const showMove = movingOpen && (moving \|\| !!moveDate); |   const showMove = false;
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (moveDate ? moveDateProblem(moveDate, today) : null)\n |
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (dateAsked ? moveDateProblem(moveDate, today) : null)\n |
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -172,7 +172,7 @@ const undo = () => fireEvent.click(within(undoBar()!).getByRole("button", { name
 async function listNow() {
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
   fireEvent.change(row("i2").querySelector("input[aria-label='Price ($)']")!, { target: { value: "15" } });
-  const list = await screen.findByRole("button", { name: "List 3 items" });
+  const list = await screen.findByRole("button", { name: "Post 3 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
 }
@@ -343,7 +343,7 @@ describe("finding 9: the result opens at the top and takes focus", () => {
     await open();
     await listNow();
     const card = await waitFor(() => { const el = document.querySelector("[data-bunch-results]") as HTMLElement; expect(el).not.toBeNull(); return el; });
-    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "Your listings are up" }));
+    expect(document.activeElement).toBe(within(card).getByRole("heading", { name: "1 listing is up" }));
     // Above the steps, so it's what the seller sees.
     expect(card.compareDocumentPosition(document.getElementById("bunch-photos") as HTMLElement ?? document.querySelector("#bunch-files")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(card).getByRole("link", { name: "Oak chair" }).getAttribute("href")).toBe("/declutter/item/id-1");
@@ -518,13 +518,16 @@ describe("the moving sale is this page with an optional date", () => {
     expect(deps.createMoveDraft).not.toHaveBeenCalled();
   });
 
-  it("the date is on the moving page only, is optional, reaches the listing, and a past one stops it beside the field", async () => {
+  it("the date is on the moving page only, is required there (FTUD-91), reaches the listing, and a past one stops it beside the field", async () => {
     await open(true);
-    expect(screen.getByRole("heading", { level: 1, name: "Moving out sale" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Moving sale" })).toBeTruthy();
     expect(document.querySelector("[data-bunch-move]")).toBeTruthy();
+    // FTUD-91: no "(optional)"; a blank date stops Post beside the field instead of quietly posting regular listings.
+    expect(document.querySelector("label[for=bunch-move-date]")!.textContent).not.toMatch(/optional/i);
     await listNow();
-    await waitFor(() => expect(state.listed).toHaveLength(1));
-    expect(state.listed[0].choices?.moveOutOn).toBeNull();
+    expect(await screen.findByText(/Pick your move-out date/, { selector: "[data-bunch-problem-list]" })).toBeTruthy();
+    expect(document.activeElement).toBe(document.getElementById("bunch-move-date"));
+    expect(state.listed).toEqual([]);
     cleanup();
 
     await open(true);
@@ -536,7 +539,7 @@ describe("the moving sale is this page with an optional date", () => {
     expect(document.activeElement).toBe(document.getElementById("bunch-move-date"));
     expect(state.listed).toEqual([]);
     fireEvent.change(document.getElementById("bunch-move-date")!, { target: { value: "2026-11-14" } });
-    fireEvent.click(screen.getByRole("button", { name: "List 3 items" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post 3 items" }));
     await waitFor(() => expect(state.listed).toHaveLength(1));
     expect(state.listed[0].choices?.moveOutOn).toBe("2026-11-14");
     expect(await screen.findByRole("link", { name: "See your sale" })).toBeTruthy();

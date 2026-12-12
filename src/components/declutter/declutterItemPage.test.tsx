@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterGallery.tsx |               onClick={() => setOpen(i)} |               onClick={() => undefined}
  * @mutate src/components/declutter/DeclutterGallery.tsx |             if (el.clientWidth > 0) setAt(Math.round(el.scrollLeft / el.clientWidth)); |             void el;
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {reviews > 0 && (\n              <span data-seller-rating | {true && (\n              <span data-seller-rating
- * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {joined && <span className="block text-xs text-muted-foreground">{joined}</span>} |
+ * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {joined && <span className="block text-ds-11 text-muted-foreground">{joined}</span>} |
  * F359d (owner 11-11): "12 pickups" on the member and guest seller cards; none at 0.
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {pickupCount > 0 && <span data-seller-pickups | {false && <span data-seller-pickups
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {pickupCount > 0 && <span data-seller-pickups | {pickupCount >= 0 && <span data-seller-pickups
@@ -40,7 +40,7 @@
  * @mutate src/components/declutter/DeclutterItemRows.tsx |       {moreRows.length > 0 && <Row |       {<Row
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && (\n        <div id="declutter-more-from-seller" |       {(\n        <div id="declutter-more-from-seller"
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {drop && ( | {false && (
- * @mutate src/components/declutter/DeclutterItemView.tsx | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} /> | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct} mine={isSeller} | lowestCents={drop.lowestCents} at={drop.at} pct={drop.pct}
  * @mutate src/components/declutter/DeclutterItemView.tsx | const drop = planned && !(sellerState && sellerStateStopsDrops(sellerState, it.current_price_cents)) ? planned : null; | const drop = planned;
  * @mutate src/components/declutter/DeclutterItemView.tsx |   const planned = dropState.data ? nextPriceDrop({ ...it, ...dropState.data }) : null; |   const planned = { at: new Date(), lowestCents: it.current_price_cents - 200, pct: 5 };
  * @mutate src/components/declutter/DeclutterBundleRow.tsx | (r) => r.status === "live" && r.seller_id !== viewerId | (r) => r.seller_id !== viewerId
@@ -62,6 +62,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const state = {
   manageReads: 0,
   soldReads: 0,
+  watchCalls: [] as [string, boolean][],
+  categoryReads: [] as string[],
   buys: 0,
   item: null as unknown,
   /** Deep audit 11-22 #19: the item read fails (a server hiccup), as opposed to an item that is gone. */
@@ -77,7 +79,7 @@ const state = {
   similar: [] as unknown[],
   liveCount: null as number | null,
   newest: [] as unknown[],
-  sold: null as { title: string; photo_id: string | null } | null,
+  sold: null as { title: string; photo_id: string | null; category?: string | null } | null,
   questions: [] as unknown[],
   tableRows: [] as unknown[],
   drop: null as unknown,
@@ -167,6 +169,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSimilarItemsReal: real.fetchSimilarItems,
     fetchSellerItems: async () => state.more,
     fetchSimilarItems: async () => state.similar,
+    fetchCategoryItems: async (category: string) => { state.categoryReads.push(category); return state.similar; },
     fetchSellerLiveCount: async () => state.liveCount,
     fetchNewestItems: async () => state.newest,
     fetchSoldItemCard: async () => { state.soldReads++; return state.sold; },
@@ -183,9 +186,9 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSellerCard: async () => state.seller,
     fetchSellerReviewTags: async () => state.tags,
     fetchMyCard: async () => null,
-    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2028-12-09T16:00:00Z" }),
+    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
-    setWatch: async () => "watching",
+    setWatch: async (id: string, on: boolean) => { state.watchCalls.push([id, on]); return "watching"; },
     askQuestion: async () => "q",
     answerQuestion: async () => "a",
     makeOffer: async () => "o",
@@ -261,9 +264,9 @@ describe("the photo-first Declutter item page", () => {
   // Owner 11-20 #5: the words sit behind "Buyer protection" in the one meta row, opened by a tap.
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
-  // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")} | {t("ip.protectedPorch")}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <p>{t("ip.protected2")}</p> | <p />
   // @mutate src/components/declutter/DeclutterItemView.tsx | <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p> | null
-  it("F229: a paid listing says what protects the buyer; porch only where it is offered; none on a free item", async () => {
+  it("F229 / FTUD-251: a paid listing says what protects the buyer in two short lines; none on a free item", async () => {
     const { unmount } = open();
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -273,13 +276,13 @@ describe("the photo-first Declutter item page", () => {
     expect(screen.getByText("Pay in the app. If it isn't as described, you get your money back.")).toHaveAttribute("data-item-protected-line");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
+    const box = document.querySelector("[data-item-protected-detail]")!;
+    expect([...box.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
+      "Pay in the app, never in cash. We hold the money until the sale is final.",
+      "You get 24 hours after pickup to report a problem. Not as described, or no seller? You get your money back.",
+    ]);
+    expect(box.textContent).not.toMatch(/No need to meet/);
     unmount();
-    state.item = { ...ITEM, porch_ok: false };
-    const second = open();
-    fireEvent.click(await screen.findByRole("button", { name: "Buyer protection" }));
-    expect(screen.getByText(/^You pay in the app/).textContent).toBe("You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
-    second.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });
@@ -413,9 +416,14 @@ describe("the photo-first Declutter item page", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
+    // The time is Sat Dec 12: pin "today" so the label never reads "Tomorrow" on Fri Dec 11 (DEC-405 one style).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-08T18:00:00Z"));
+    try {
     open();
     expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
-    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/9, 10 AM to choose a pickup time\.$/);;
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? Dec 12, 10 AM to choose a pickup time\.$/);
+    } finally { vi.useRealTimers(); }
     expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
     await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
     expect(document.querySelector("[data-item-address-note]")).toBeNull();
@@ -428,7 +436,7 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     const free = open();
     await screen.findByRole("region", { name: "Price and condition" });
-    expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
+    expect(await screen.findByText(/Public: everyone sees your question and the answer/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Make (an )?offer/);
     free.unmount();
     state.item = { ...ITEM };
@@ -443,7 +451,7 @@ describe("the photo-first Declutter item page", () => {
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
-    expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
+    expect(await screen.findByText(/Public: everyone sees your question and the answer/)).toBeInTheDocument();
     expect(document.querySelector("[data-question-make-offer]")).toBeNull();
     expect(screen.queryByText(/Want to make a deal\?/)).toBeNull();
   });
@@ -529,7 +537,7 @@ describe("the photo-first Declutter item page", () => {
     // @mutate src/components/declutter/DeclutterSellerCard.tsx | {top.length > 0 && ( | {false && (
     state.tags = [["as_described", "easy_pickup"], ["as_described"], []];
     const { unmount } = open();
-    await waitFor(() => expect(document.querySelector("[data-seller-tags]")?.textContent).toBe("As described (2) · Easy pickup (1)"));
+    await waitFor(() => expect(document.querySelector("[data-seller-tags]")?.textContent).toBe("2 said As described · 1 said Easy pickup"));
     unmount();
     state.tags = [[], []];
     open();
@@ -660,21 +668,21 @@ describe("the photo-first Declutter item page", () => {
       if (cls.includes("snap-x")) expect(cls).toEqual(expect.arrayContaining(["px-3", "scroll-px-3"]));
     }
     expect(document.querySelectorAll("[data-item-row-scroller]").length).toBeGreaterThan(1);
-    const similar = screen.getByRole("region", { name: "Similar items" });
+    const similar = screen.getByRole("region", { name: "More from this category" });
     expect(within(similar).getByText("Thing 3")).toBeInTheDocument();
     expect(screen.queryByText("My own lamp")).toBeNull();
     unmount();
     state.more = [];
     open();
-    await screen.findByRole("region", { name: "Similar items" });
+    await screen.findByRole("region", { name: "More from this category" });
     expect(screen.queryByRole("region", { name: "More from this seller" })).toBeNull();
   });
 
   // Q2579 (audit 1102a): on the seller's own TAKEN-DOWN listing an unanswered question asked for an answer ("waiting for
   // your answer" + a primary Answer) though no buyer can see the listing. It says "relist it to answer", no button;
   // the same question on the live listing still asks.
-  // @mutate src/components/declutter/DeclutterItemView.tsx | listingDown={it.status === "withdrawn"} /> | />
-  // @mutate src/components/declutter/DeclutterQuestions.tsx | onAnswer={isSeller && !listingDown ? () => setAnswering(q) : null} | onAnswer={isSeller ? () => setAnswering(q) : null}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | listingDown={it.status === "withdrawn"} closed= | closed=
+  // @mutate src/components/declutter/DeclutterQuestions.tsx | onAnswer={isSeller && !listingDown && !closed ? () => setAnswering(q) : null} | onAnswer={isSeller && !closed ? () => setAnswering(q) : null}
   it("Q2579: the seller's own taken-down listing never asks them to answer a question", async () => {
     const asked = { id: "q9", item_id: ITEM.id, question: "Is it still here?", answer: null, created_at: new Date().toISOString(), answered_at: null };
     state.questions = [asked];
@@ -780,7 +788,7 @@ describe("the photo-first Declutter item page", () => {
     const first = open();
     // A row from before 20261028160637 (no drop_pct) keeps 5%, now to a whole dollar: $38 -> $36, which a buyer reads
     // fee included (DEC-043): $36 + $1.80 + 70c = $38.50.
-    const banner = await screen.findByText(/Next possible drop: \$38\.50, (this evening|tomorrow) at \d{1,2}:07 PM/);
+    const banner = await screen.findByText(/Price may drop to \$38\.50 (this evening|tomorrow) at \d{1,2}:07 PM/);
     expect(banner.closest("[data-price-drop]")).not.toBeNull();
     expect(screen.queryByText(/Drops to/)).toBeNull();
     expect(screen.getByText(/can drop about 5% until it reaches a price the seller chose/)).toBeInTheDocument();
@@ -788,7 +796,7 @@ describe("the photo-first Declutter item page", () => {
     // Owner 2026-10-28: the seller's own step is what the buyer is told.
     state.drop = { sale_mode: "offers", last_price_drop_on: null, drop_pct: 20 };
     const twenty = open();
-    expect(await screen.findByText(/Next possible drop: \$32\.20, (this evening|tomorrow)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Price may drop to \$32\.20 (this evening|tomorrow)/)).toBeInTheDocument();
     expect(screen.getByText(/can drop about 20%/)).toBeInTheDocument();
     twenty.unmount();
     // Drops off: no line at all.
@@ -817,8 +825,9 @@ describe("the photo-first Declutter item page", () => {
     state.reads = 0;
     open();
     await screen.findByText("Your listing is for sale");
-    // Both reads (the drop rule and the seller's own stop) have landed before absence is judged.
-    await waitFor(() => expect(state.reads).toBe(2));
+    // All three reads (the drop rule, the seller's own stop, and the seller panel's drop-state read that DEC-073
+    // added in Q5-09, 91e179da90) have landed before absence is judged.
+    await waitFor(() => expect(state.reads).toBe(3));
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(document.querySelector("[data-price-drop]")).toBeNull();
   });
@@ -851,7 +860,8 @@ describe("the photo-first Declutter item page", () => {
     state.reads = 0;
     open();
     await screen.findByText("Your listing is for sale");
-    await waitFor(() => expect(state.reads).toBe(2));
+    // The drop rule, the seller's stop and the seller panel's drop-state read (DEC-073, 91e179da90).
+    await waitFor(() => expect(state.reads).toBe(3));
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(document.querySelector("[data-price-drop]")).toBeNull();
   });
@@ -1002,7 +1012,10 @@ describe("the photo-first Declutter item page", () => {
     // @mutate src/components/declutter/DeclutterGuest.tsx |           <Link to={signup} data-guest-buy="" onClick= |           <Link to="/signup" data-guest-buy="" onClick=
     const pair = join.querySelector("[data-guest-buttons]")!;
     expect(Array.from(pair.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["Make offer", "Buy now"]);
-    for (const a of pair.querySelectorAll("a")) expect(a).toHaveAttribute("href", `/signup?redirect=${back}`);
+    // DEC-109 (5de17214d1): Make offer comes back from sign-up with the offer box open (?do=offer); Buy now comes back plain.
+    const [offerLink, buyLink] = Array.from(pair.querySelectorAll("a"));
+    expect(offerLink).toHaveAttribute("href", `/signup?redirect=${encodeURIComponent(`/declutter/item/${ID}?do=offer`)}`);
+    expect(buyLink).toHaveAttribute("href", `/signup?redirect=${back}`);
     expect(within(join).getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${back}&reason=buy`); // FTU-0161
     // No member action runs for a guest: these are links to sign up, never the Buy now button that holds the item.
     expect(screen.queryByRole("button", { name: /Buy now/ })).toBeNull();
@@ -1016,7 +1029,7 @@ describe("the photo-first Declutter item page", () => {
     const guestCard = seller.closest("[data-guest-seller]") as HTMLElement;
     expect(guestCard).not.toBeNull();
     // F359d: "12 pickups" (declutter_guest_seller_card.pickup_count, 20261112002528), a count and nothing else.
-    expect(guestCard.textContent).toBe("DRSold byDana R.4.5 stars from · 2 reviews12 pickups");
+    expect(guestCard.textContent).toBe("DRSellerDana R.4.5 stars from · 2 reviews12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-rating]")?.textContent).toBe("4.5 stars from · 2 reviews");
     expect(guestCard.querySelector("[data-guest-seller-id]")).toBeNull();
@@ -1051,7 +1064,7 @@ describe("the photo-first Declutter item page", () => {
   // Deep audit 11-22 #19: a failed load said "No longer available" with no Try again; a buyer from a Facebook link
   // during a short hiccup was told the item was gone. A failed read says it couldn't load, with Try again that reads
   // again; an item that is really gone keeps "No longer available".
-  // @mutate src/components/declutter/DeclutterItemView.tsx | onRetry={item.isError ? () => void item.refetch() : undefined} | onRetry={undefined}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()} | detail={declutterErrorMessage(item.error)} onRetry={undefined}
   it("#19: a failed load says we couldn't load it, with Try again; never No longer available", async () => {
     state.item = { ...ITEM };
     state.itemFails = true;
@@ -1059,7 +1072,10 @@ describe("the photo-first Declutter item page", () => {
       open();
       expect(await screen.findByText("We couldn't load this item.")).toBeInTheDocument();
       expect(screen.queryByText("No longer available.")).toBeNull();
-      expect(screen.getByText(/Something went wrong on our end/)).toBeInTheDocument();
+      // DEC-071: the reason shows (declutterErrorMessage). FTUD-285 (d0679724a0): a server-side failure (here a 503) is
+      // ours, so it no longer blames the member's connection.
+      expect(screen.getByText("That didn't work on our end. Try again in a minute.")).toBeInTheDocument();
+      expect(screen.queryByText(/Check your connection/)).toBeNull();
       state.itemFails = false;
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       // Wait for the item itself (the data), then assert the error is gone (waitForEmptyIsVacuous).
@@ -1079,7 +1095,9 @@ describe("the photo-first Declutter item page", () => {
       { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020192", title: "My own rug", seller_id: "u1" },
     ];
     open();
-    expect(await screen.findByText("No longer available.")).toBeInTheDocument();
+    // FTUD-139: not sold (withdrawn, removed, ...) says it was taken down.
+    expect(await screen.findByText("This was taken down.")).toBeInTheDocument();
+    expect(screen.getByText("It's not for sale anymore.")).toBeInTheDocument();
     const row = await screen.findByRole("region", { name: "New on Declutter" });
     // L008: a card is named by its own text (title and price), not an aria-label.
     expect(within(row).getAllByRole("link").map((a) => a.textContent)).toEqual([expect.stringMatching(/Desk Lamp.*\$42\.70/)]);
@@ -1089,7 +1107,7 @@ describe("the photo-first Declutter item page", () => {
 
   // Audit 11-10 F316: /declutter/item/abc said "No longer available. It sold..." and asked the sold-card RPC with
   // "abc" (a 400 from the database). A malformed id asks the server for nothing and says the link is broken.
-  // @mutate src/components/declutter/DeclutterItemView.tsx |   if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;\n | \n
+  // @mutate src/components/declutter/DeclutterItemView.tsx |   if (!validId) return <DeclutterItemUnavailable notFound more={<Suspense fallback={null}><NewestItemsRow viewerId={user?.id ?? null} /></Suspense>} />;\n | \n
   it("F316: a mistyped item link says the link may be broken, titles the tab Item not found, and reads nothing", async () => {
     state.item = null;
     state.sold = { title: "Oak rocking chair", photo_id: null };
@@ -1105,7 +1123,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F061 (lead rule 11-09): a SOLD item shows its cover greyed, its title and "Sold" (declutter_sold_item_card).
-  // @mutate src/components/declutter/DeclutterItemView.tsx | top={item.isError ? null : <SoldItemCard itemId={itemId} />} | top={null}
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       top={<Suspense fallback={null}><SoldItemCard itemId={itemId} /></Suspense>} |       top={null}
   it("F061: a sold item shows its greyed cover, its title and Sold above the notice", async () => {
     state.item = null;
     state.sold = { title: "Oak rocking chair", photo_id: "11111111-2222-4333-8444-555555555555" };
@@ -1117,8 +1135,53 @@ describe("the photo-first Declutter item page", () => {
     expect(img.className).toMatch(/\bgrayscale\b/);
   });
 
+  // FTUD-139 (12-11): an old link to a sold item said only "No longer available" and showed random new items. It says
+  // it sold, shows other items from the same category, and offers "See more <category>".
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       more={<Suspense fallback={null}>{sold?.category ? <SimilarToGoneRow | more={<Suspense fallback={null}>{false ? <SimilarToGoneRow
+  // @mutate src/components/declutter/DeclutterItemView.tsx | sold ? wordInLang("ip.gone.soldTitle", "This sold.") | false ? wordInLang("ip.gone.soldTitle", "This sold.")
+  it("FTUD-139: a sold item says it sold, shows Similar items from its category and See more <category>", async () => {
+    state.item = null;
+    state.categoryReads = [];
+    state.sold = { title: "Oak rocking chair", photo_id: null, category: "furniture" };
+    state.similar = [
+      { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020193", title: "Pine bench", seller_id: "u3" },
+      { ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020194", title: "My own stool", seller_id: "u1" },
+    ];
+    state.newest = [{ ...ITEM, id: "0f0e0d0c-0b0a-4908-8706-050403020195", title: "Random lamp", seller_id: "u3" }];
+    open();
+    expect(await screen.findByText("This sold.")).toBeInTheDocument();
+    expect(screen.getByText("Someone bought it. Here are similar things for sale.")).toBeInTheDocument();
+    const row = await screen.findByRole("region", { name: "More from this category" });
+    expect(within(row).getAllByRole("link").map((a) => a.textContent)).toEqual([expect.stringMatching(/Pine Bench/)]);
+    expect(state.categoryReads).toEqual(["furniture"]);
+    expect(screen.queryByRole("region", { name: "New on Declutter" })).toBeNull();
+    const more = screen.getByRole("link", { name: "See more Furniture" });
+    expect(more.getAttribute("href")).toBe("/declutter?cat=furniture");
+  });
+
+  // FTUD-66 (12-11): a guest on the item page (most arrive from Facebook) had no heart. It opens sign-up and comes back
+  // with ?save=1, which saves the item once even when the stored pending save is missing (the confirm email opened in
+  // Safari), then drops the param.
+  // @mutate src/components/declutter/DeclutterItemView.tsx |       {canAct && !user && ( |       {false && (
+  // @mutate src/components/declutter/DeclutterItemView.tsx |   const saveFromLink = wantsSave && !!user && !!item.data && !ownListing ? itemId : null; |   const saveFromLink = null;
+  // @mutate src/lib/declutter/guestSave.ts |   return guestSaveHref(`/declutter/item/${itemId}?save=1`); |   return guestSaveHref("/declutter");
+  it("FTUD-66: a guest's heart on the item page opens sign-up and comes back here with save=1", async () => {
+    guest.on = true;
+    open();
+    const heart = await screen.findByRole("link", { name: "Save this item" });
+    expect(heart.getAttribute("href")).toBe(`/signup?reason=save_item&redirect=${encodeURIComponent(`/declutter/item/${ID}?save=1`)}`);
+  });
+
+  it("FTUD-66: back as a member with save=1, the item is saved once and the param is dropped", async () => {
+    state.watchCalls = [];
+    open("?save=1");
+    await vi.waitFor(() => expect(state.watchCalls).toEqual([[ID, true]]));
+    await act(async () => { await Promise.resolve(); });
+    expect(state.watchCalls).toEqual([[ID, true]]);
+  });
+
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".
-  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")} | {wordInLang("ip.soldBy", "Sold by")}
+  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")} | {gw("g.sellerLabel")}
   // @mutate src/components/declutter/ItemPickupBlock.tsx | t("pb.noteFree", { giver: giver ?? t("pb.theGiver") }) | "exact address if the giver picks you"
   it("F049: a guest on a free item reads 'Given by Dana R.' and 'You'll get the exact address if Dana picks you.'", async () => {
     guest.on = true;

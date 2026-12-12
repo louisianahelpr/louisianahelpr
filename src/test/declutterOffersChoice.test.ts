@@ -8,8 +8,8 @@
  * @mutate src/lib/declutter/offersForAll.ts |  return items.filter((it) => (it.status === "live" \|\| it.status === "paused") && (it.accepts_offers !== false) !== on); |  return items.filter((it) => it.accepts_offers !== on);
  * @mutate src/lib/declutter/offersForAll.ts |        failed += 1; |        void err;
  * @mutate src/lib/declutter/sellerDefaults.ts |    acceptsOffers: r.accepts_offers !== false, |    acceptsOffers: true,
- * @mutate src/lib/declutter/sellerDefaults.ts |  let { error } = await upsert({ ...row, accepts_offers: d.acceptsOffers, ...trades }); |  let { error } = await upsert({ ...row, ...trades });
- * @mutate src/lib/declutter/sellerDefaults.ts |  if (noOffersColumn(error)) ({ error } = await upsert(row)); |  void noOffersColumn;
+ * @mutate src/lib/declutter/sellerDefaults.ts |  let { data, error } = await upsert({ ...row, accepts_offers: d.acceptsOffers, ...trades }); |  let { data, error } = await upsert({ ...row, ...trades });
+ * @mutate src/lib/declutter/sellerDefaults.ts |  if (noOffersColumn(error)) ({ data, error } = await upsert(row)); |  void noOffersColumn;
  * @mutate src/lib/declutter/sellerDefaults.ts |  if (noOffersColumn(res.error)) res = | if (false) res =
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,7 +33,8 @@ vi.mock("@/integrations/supabase/client", () => {
     upsert: (r: Record<string, unknown>) => ({
       select: async () => {
         h.upserts.push(r);
-        return { data: null, error: h.missingColumn && "accepts_offers" in r ? { ...colErr, code: "PGRST204", message: "Could not find the 'accepts_offers' column" } : null };
+        const err = h.missingColumn && "accepts_offers" in r ? { ...colErr, code: "PGRST204", message: "Could not find the 'accepts_offers' column" } : null;
+        return { data: err ? null : [{ member_id: r.member_id }], error: err };
       },
     }),
   });

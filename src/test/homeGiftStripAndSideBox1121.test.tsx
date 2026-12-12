@@ -49,7 +49,8 @@ describe("Home's gift guides strip (owner 11-21)", () => {
     const c = draw("declutter");
     const card = c.querySelector("[data-gift-promo=declutter]")!;
     expect(card.hasAttribute("data-gift-promo-strip")).toBe(false);
-    expect(card.textContent).toContain("Gifts, deals and codes");
+    // V-208 (Q5-18): on the used-items list the banner says why it is there.
+    expect(card.textContent).toContain("See our holiday gift guides");
     expect(card.textContent).not.toMatch(/nurse/i);
   });
 

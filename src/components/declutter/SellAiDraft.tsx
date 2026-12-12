@@ -162,14 +162,18 @@ export function useSellAiDraft<F extends AiFields>({
   const readPhotos = useRef(0);
   const photosNow = useRef(photosAdded);
   photosNow.current = photosAdded;
+  // FTUD-89: "Post it now" stops waiting; an answer that comes back after that is dropped (runs are numbered).
+  const runId = useRef(0);
   const run = useCallback(async (onlyEmpty = false) => {
     if (!ask) return;
+    const mine = ++runId.current;
     ran.current = true;
     readPhotos.current = photosNow.current;
     if (!memory.current) memory.current = { base: aiFieldsOf(blank ?? formRef.current), theirs: [] };
     setState({ status: "busy" });
     try {
       const d = await ask();
+      if (mine !== runId.current) return;
       if (noItemDraft(d)) {
         // Nothing is filled: the panel says no item was seen, and the next photo is read again.
       } else if (onlyEmpty) {
@@ -187,6 +191,7 @@ export function useSellAiDraft<F extends AiFields>({
       // Not silent: the panel shows the seller the plain-words reason and a "Try again" button
       // (the edge function logs the cause server-side), and they can always fill it in themselves.
       console.warn("[declutter] Claude's listing draft failed", err);
+      if (mine !== runId.current) return;
       setState({ status: "error", message: declutterErrorMessage(err) });
     }
   }, [ask, setForm, onDraft, blank]);
@@ -210,18 +215,53 @@ export function useSellAiDraft<F extends AiFields>({
     readPhotos.current = answered ? photos : 0;
     ran.current = answered;
   }, []);
-  return { state, run: () => run(false), memory, remember };
+  /** FTUD-89: stop waiting for this answer; the form keeps what the seller typed, and the late answer is ignored. */
+  const skip = useCallback(() => {
+    runId.current += 1;
+    setState((st) => (st.status === "busy" ? { status: "idle" } : st));
+  }, []);
+  return { state, run: () => run(false), memory, remember, skip };
 }
 
+/** DEC-336: the server's range sentence ("Items like this sold for $5-$30 ...") is what PriceHint right below already says, so callers that draw PriceHint pass hideGroundedReason; elsewhere it is the only line explaining the price. */
+const GROUNDED_REASON = /^Items like this sold for /;
+
 /** Claude's suggested price and its one-line reason (owner 2026-10-29); nothing when there is none. */
-export function AiPriceLine({ draft }: { draft: AiDraft }) {
+export function AiPriceLine({ draft, hideGroundedReason = false }: { draft: AiDraft; hideGroundedReason?: boolean }) {
   // F326: an answer with no item seen suggests no price either (its "$5" was advice, not a price).
   if (noItemDraft(draft) || typeof draft.priceDollars !== "number" || draft.priceDollars < 1) return null;
   return (
     <p className="text-ds-14 text-foreground [overflow-wrap:anywhere]" data-ai-price="">
       <span className="font-semibold">{t("aid.price", { amount: draft.priceDollars })}</span>
-      {draft.priceReason ? <span className="text-muted-foreground"> · {draft.priceReason}</span> : null}
+      {draft.priceReason && !(hideGroundedReason && GROUNDED_REASON.test(draft.priceReason)) ? <span className="text-muted-foreground"> · {draft.priceReason}</span> : null}
     </p>
+  );
+}
+
+/** After this long the busy panel says it is taking longer than usual (FTUD-89). */
+export const AI_SLOW_MS = 10_000;
+
+/** FTUD-89: "We're writing your listing…" with how long it usually takes, and a line once it runs long. */
+function AiBusyPanel({ free, onSkip }: { free: boolean; onSkip?: () => void }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), AI_SLOW_MS);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div role="status" aria-live="polite" data-ai-draft="busy" className="flex items-start gap-3 rounded-[20px] border border-border bg-card p-4">
+      <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[hsl(var(--sage-ink))]" aria-hidden />
+      <div className="min-w-0">
+        <p className="text-ds-15 font-semibold text-foreground">{t("aid.busy")}</p>
+        <p className="mt-0.5 text-ds-13 text-muted-foreground">{free ? t("aid.busyBodyFree") : t("aid.busyBody")}</p>
+        {slow && <p className="mt-1 text-ds-13 font-semibold text-foreground" data-ai-draft-slow="">{t("aid.slow")}</p>}
+        {onSkip && (
+          <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-ai-draft-skip="" onClick={onSkip}>
+            {t("aid.skip")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -229,18 +269,8 @@ export function AiPriceLine({ draft }: { draft: AiDraft }) {
  * `oneScreen` (audit DC-1): a NEW listing is one screen (SellOneScreen), so Claude's rows are below the panel, not
  * on "the next steps"; a saved draft's step form keeps the step words.
  */
-export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false }: { state: AiState; onRun: () => void; oneScreen?: boolean; free?: boolean }) {
-  if (state.status === "busy") {
-    return (
-      <div role="status" aria-live="polite" data-ai-draft="busy" className="flex items-start gap-3 rounded-[20px] border border-border bg-card p-4">
-        <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[hsl(var(--sage-ink))]" aria-hidden />
-        <div className="min-w-0">
-          <p className="text-ds-15 font-semibold text-foreground">{t("aid.busy")}</p>
-          <p className="mt-0.5 text-ds-13 text-muted-foreground">{free ? t("aid.busyBodyFree") : t("aid.busyBody")}</p>
-        </div>
-      </div>
-    );
-  }
+export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false, onSkip }: { state: AiState; onRun: () => void; oneScreen?: boolean; free?: boolean; onSkip?: () => void }) {
+  if (state.status === "busy") return <AiBusyPanel free={free} onSkip={onSkip} />;
   if (state.status === "done" && noItemDraft(state.draft)) {
     return (
       <div role="status" aria-live="polite" data-ai-draft="no-item" className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border bg-card p-4">
@@ -280,6 +310,7 @@ export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false
           <p className="text-ds-13 font-semibold text-foreground" data-ai-flagged="">
             <span>{t("aid.flagged")}</span>{" "}
             <a href={NOT_ALLOWED_HELP_PATH} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-not-allowed-link="">{t("aid.notAllowed")}</a>
+            {d.flagReason && <span className="block font-normal" data-ai-flag-reason="">{t("aid.flagWhy", { reason: d.flagReason })}</span>}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -53,7 +53,7 @@
 // @mutate src/pages/profile/Profile.tsx |   if (showSkeleton) { |   if (loading) {
 // @mutate src/pages/profile/ProfileLoadingShell.tsx | <div aria-busy="true" className="container mx-auto | <div className="container mx-auto
 // @mutate src/components/declutter/DeclutterHomeView.tsx | useArrivalGate(true, wanted.settled && haulAway.settled && movingOut.settled && todoSettled && questions.settled) | useArrivalGate(true, true)
-// @mutate src/components/declutter/DeclutterHomeView.tsx |   if (!tabsReady) return <DeclutterHomeSkeleton />;\n |
+// @mutate src/components/declutter/DeclutterHomeView.tsx |   if (!tabsReady) return <DeclutterHomeSkeleton tab={view} />; |   ;
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |   } else if (listLoading) { |   } else if (false) {
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |  \|\| origin.status === "pending" \|\| (needWays | \|\| (needWays
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |  \|\| (needWays && itemWays.isLoading); // DEC-016 | ; // DEC-016
@@ -242,7 +242,8 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
       expect(v, `DeclutterHome reads useFeatureStatus("${k}")`).not.toBeNull();
       expect(gate![1]).toContain(`${v![1]}.settled`);
     }
-    expect(src).toMatch(/\n {2}if \(!tabsReady\) return <DeclutterHomeSkeleton \/>;/);
+    // DEC-039: the skeleton is the bones of the tab the link opens (tab={view}).
+    expect(src).toMatch(/\n {2}if \(!tabsReady\) return <DeclutterHomeSkeleton tab=\{view\} \/>;/);
     // Browse (its own file since it lays out like Jobs' Browse, owner 2026-10-28): one gate for where-you-are AND
     // the items; no half-painted list. The cards' hearts (the watchlist read, 2026-10-19) join the same gate.
     const browse = read("components/declutter/DeclutterBrowseView.tsx");

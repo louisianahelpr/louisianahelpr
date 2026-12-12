@@ -49,6 +49,7 @@ export const FIRST_SCREEN_SWITCH_KEYS = [
   "declutter_refund_requests",
   "card_hold_at_post",
   "declutter_shipping",
+  "declutter_us_ship_only_sellers",
   "ai_support_answers",
   "sponsor_25days",
   "embedded_checkout",
@@ -132,7 +133,7 @@ export function bootFirstRowCount(width: number): number {
   return width < 640 ? 2 : width < 1536 ? 3 : 4;
 }
 export function bootAboveFoldCount(width: number, height: number): number {
-  const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : 250;
+  const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : width >= 1024 ? 250 * (5 / 4) : 250; // DEC-024: 4:5 from lg
   let rows = 1;
   while (rows < 4 && 338 + rows * (photo + 68) + photo / 2 < height) rows++;
   return bootFirstRowCount(width) * rows;

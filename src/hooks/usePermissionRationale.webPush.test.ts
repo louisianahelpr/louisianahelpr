@@ -16,9 +16,9 @@ vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 import {
   explainPermission,
   markRationaleConfirmed,
-  usePermissionRationaleState,
   __resolveRationale,
 } from "./usePermissionRationale";
+import { usePermissionRationaleSheet } from "./permissionRationaleCopy";
 import { renderHook } from "@testing-library/react";
 
 beforeEach(() => {
@@ -26,7 +26,7 @@ beforeEach(() => {
   __resolveRationale(false);
 });
 
-const openKind = () => renderHook(() => usePermissionRationaleState()).result.current;
+const openKind = () => renderHook(() => usePermissionRationaleSheet()).result.current;
 
 describe("explainPermission", () => {
   it("shows the sheet even for a kind confirmed before, and runs only on a yes", async () => {

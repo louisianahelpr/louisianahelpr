@@ -31,7 +31,7 @@ export { HAUL_AWAY_CLIENT_ERROR_COPY, haulAwayErrorMessage } from "./haulAwayErr
 // For Post a Job's prefill, which loads only this module (useHaulAwayPrefill).
 export { fetchMyItemPrivate, photoPublicUrl } from "@/lib/declutter/api";
 // Q2428: Post a Job's donation prefill reads the chosen charity through this module too.
-export { fetchMyDonations, oneDonationPartner } from "./donate";
+export { fetchDonationPartnersNear, fetchMyDonations, oneDonationPartner } from "./donate";
 // The pure helpers live in ./haulAwayParam (tiny, shared by the screens);
 // re-exported so one import serves callers that load this module anyway.
 export {
@@ -39,6 +39,7 @@ export {
   isPostable,
   offeredHaulAwayRows,
   oneTripGroup,
+  oneTripLeftOver,
   parseHaulAwayParam,
   type HaulAwayRow,
   type HaulAwayState,
@@ -58,11 +59,42 @@ export function haulAwayPayDollars(sizes: DeliverySize[]): number {
   return Math.min(MAX_JOB_BUDGET_DOLLARS, Math.max(HAUL_AWAY_MIN_PAY_DOLLARS, MIN_JOB_BUDGET_DOLLARS, sum));
 }
 
-const SIZE_WORDS: Record<DeliverySize, string> = {
-  small: "small, one person can carry it",
-  large: "large",
-  xl: "extra large, needs two people",
+/** FTUD-153: the job is written in the poster's language (the Helpr reads it as posted). */
+export type HaulJobLang = "en" | "es";
+
+const SIZE_WORDS: Record<HaulJobLang, Record<DeliverySize, string>> = {
+  en: { small: "small, one person can carry it", large: "large", xl: "extra large, needs two people" },
+  es: { small: "chico, lo carga una persona", large: "grande", xl: "extra grande, hacen falta dos personas" },
 };
+
+const HAUL_WORDS = {
+  en: {
+    titleOne: (t: string) => `Haul away: ${t}`,
+    titleMany: (n: number) => `Haul away ${n} items`,
+    pickUp: (one: boolean) => `Pick up ${one ? "this item" : "these items"} from my place and take ${one ? "it" : "them"} to a donation center. If donation won't take ${one ? "it" : "something"}, take it to the dump.`,
+    photo: "Please take a photo when you drop off, so I can see where it went. Any drop-off or dump fee is part of the pay.",
+    donateTitleOne: (t: string) => `Donate: ${t}`,
+    donateTitleMany: (n: number) => `Donate ${n} items`,
+    dropAt: (name: string, address: string) => `Drop off at ${name}, ${address}.`,
+    takes: (what: string) => `What they take: ${what}`,
+    pickUpThere: (one: boolean) => `Pick up ${one ? "this item" : "these items"} from my place and take ${one ? "it" : "them"} there.`,
+    refused: "If they won't take something, don't leave it there. Take a photo of it and tell me in the job chat, so we can sort out where it goes.",
+    donatePhoto: "Please take a photo when you drop off, so I can see it got there.",
+  },
+  es: {
+    titleOne: (t: string) => `Llevar: ${t}`,
+    titleMany: (n: number) => `Llevar ${n} cosas`,
+    pickUp: (one: boolean) => `Recoja ${one ? "esta cosa" : "estas cosas"} en mi casa y ${one ? "llévela" : "llévelas"} a un centro de donación. Si no ${one ? "la aceptan" : "aceptan algo"}, llévelo al basurero.`,
+    photo: "Por favor tome una foto al dejarlo, para que yo vea a dónde fue. Cualquier cargo de entrega o del basurero es parte del pago.",
+    donateTitleOne: (t: string) => `Donar: ${t}`,
+    donateTitleMany: (n: number) => `Donar ${n} cosas`,
+    dropAt: (name: string, address: string) => `Dejar en ${name}, ${address}.`,
+    takes: (what: string) => `Lo que aceptan: ${what}`,
+    pickUpThere: (one: boolean) => `Recoja ${one ? "esta cosa" : "estas cosas"} en mi casa y ${one ? "llévela" : "llévelas"} allí.`,
+    refused: "Si no aceptan algo, no lo deje allí. Tómele una foto y avíseme en el chat del trabajo, para ver a dónde va.",
+    donatePhoto: "Por favor tome una foto al dejarlo, para que yo vea que llegó.",
+  },
+} as const;
 
 const fit = (s: string, n: number) => Array.from(s).slice(0, n).join("").trim();
 
@@ -86,19 +118,13 @@ export interface HaulAwayPrefill {
 }
 
 /** The job a haul-away pre-fills, from the seller's own rows. Pure. Null when none can be posted. */
-export function buildHaulAwayPrefill(rows: HaulAwayRow[]): HaulAwayPrefill | null {
+export function buildHaulAwayPrefill(rows: HaulAwayRow[], lang: HaulJobLang = "en"): HaulAwayPrefill | null {
   const ok = rows.filter(isPostable);
   if (ok.length === 0) return null;
-  const title = ok.length === 1 ? fitWords(`Haul away: ${ok[0].title}`, TITLE_MAX) : `Haul away ${ok.length} items`;
-  const list = ok.map((r) => `- ${fitWords(r.title, 80)} (${SIZE_WORDS[r.delivery_size] ?? "large"})`).join("\n");
-  const description = fit(
-    [
-      `Pick up ${ok.length === 1 ? "this item" : "these items"} from my place and take ${ok.length === 1 ? "it" : "them"} to a donation center. If donation won't take ${ok.length === 1 ? "it" : "something"}, take it to the dump.`,
-      list,
-      "Please take a photo when you drop off, so I can see where it went. Any drop-off or dump fee is part of the pay.",
-    ].join("\n\n"),
-    DESCRIPTION_MAX,
-  );
+  const w = HAUL_WORDS[lang];
+  const one = ok.length === 1;
+  const title = one ? fitWords(w.titleOne(ok[0].title), TITLE_MAX) : w.titleMany(ok.length);
+  const description = fit([w.pickUp(one), itemList(ok, lang), w.photo].join("\n\n"), DESCRIPTION_MAX);
   const firsts = ok.map((r) => r.photo_paths[0]).filter((p): p is string => !!p);
   const rest = ok.flatMap((r) => r.photo_paths.slice(1));
   return {
@@ -110,23 +136,35 @@ export function buildHaulAwayPrefill(rows: HaulAwayRow[]): HaulAwayPrefill | nul
   };
 }
 
+function itemList(ok: HaulAwayRow[], lang: HaulJobLang): string {
+  return ok.map((r) => `- ${fitWords(r.title, 80)} (${SIZE_WORDS[lang][r.delivery_size] ?? SIZE_WORDS[lang].large})`).join("\n");
+}
+
 /**
  * Q2428: the same job, to a chosen partner charity. The charity's name and address go first in the description:
  * the Helpr must know where to take it, and the receipt is written only when the completed job names the charity
- * (declutter_donation_job_completed, 20261027222743). No dump, no value.
+ * (declutter_donation_job_completed, 20261027222743). No dump, no value. FTUD-104: what the charity takes rides
+ * along, and the Helpr is told what to do with an item it refuses (not left there; a photo and word in the chat).
  */
-export function buildDonationPrefill(rows: HaulAwayRow[], partner: { name: string; address: string }): HaulAwayPrefill | null {
-  const base = buildHaulAwayPrefill(rows);
+export function buildDonationPrefill(
+  rows: HaulAwayRow[],
+  partner: { name: string; address: string; takes?: string | null },
+  lang: HaulJobLang = "en",
+): HaulAwayPrefill | null {
+  const base = buildHaulAwayPrefill(rows, lang);
   if (!base) return null;
   const ok = rows.filter(isPostable);
-  const title = ok.length === 1 ? fitWords(`Donate: ${ok[0].title}`, TITLE_MAX) : `Donate ${ok.length} items`;
-  const list = ok.map((r) => `- ${fitWords(r.title, 80)} (${SIZE_WORDS[r.delivery_size] ?? "large"})`).join("\n");
+  const w = HAUL_WORDS[lang];
+  const one = ok.length === 1;
+  const title = one ? fitWords(w.donateTitleOne(ok[0].title), TITLE_MAX) : w.donateTitleMany(ok.length);
+  const takes = partner.takes?.trim();
   const description = fit(
     [
-      `Drop off at ${partner.name}, ${partner.address}.`,
-      `Pick up ${ok.length === 1 ? "this item" : "these items"} from my place and take ${ok.length === 1 ? "it" : "them"} there.`,
-      list,
-      "Please take a photo when you drop off, so I can see it got there.",
+      takes ? `${w.dropAt(partner.name, partner.address)}\n${w.takes(takes)}` : w.dropAt(partner.name, partner.address),
+      w.pickUpThere(one),
+      itemList(ok, lang),
+      w.refused,
+      w.donatePhoto,
     ].join("\n\n"),
     DESCRIPTION_MAX,
   );

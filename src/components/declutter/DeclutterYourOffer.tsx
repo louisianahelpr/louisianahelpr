@@ -106,7 +106,7 @@ export function YourOfferBox({ offer, onChange }: { offer: MyOffer; onChange: ()
       />
       {sellerAnswered ? (
         <Button asChild variant="outline" size="wrap" className="w-full rounded-full">
-          <Link to={CHECKOUT_LINK}>{t("dof.yo.answerIt")}</Link>
+          <Link to={`${CHECKOUT_LINK}&offer=${encodeURIComponent(offer.offer_id)}`}>{t("dof.yo.answerIt")}</Link>
         </Button>
       ) : (
         <Button type="button" variant="outline" size="wrap" className="w-full rounded-full" disabled={takeBack.isPending} onClick={() => setAsking(true)}>

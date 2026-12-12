@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterWatching.tsx |   if (item.status === "reserved") return wordInLang("ip.heldForOther", "On hold for another buyer"); |   if (item.status === "reserved") return wordInLang("ip.notForSale", "No longer for sale");
  * @mutate src/components/declutter/DeclutterWatching.tsx |   const gone = goneLine(list.length - rows.length); |   const gone = null;
  * @mutate src/components/declutter/useWatchToggle.ts |       if (on) onWatched?.(); |       if (!on) onWatched?.();
- * @mutate src/components/declutter/DeclutterItemView.tsx | useWatchToggle(user?.id, () => toastWatching(navigate)); | useWatchToggle(user?.id);
+ * @mutate src/components/declutter/DeclutterItemView.tsx | useWatchToggle(user?.id, () => toastWatching(navigate), saveFromLink); | useWatchToggle(user?.id, undefined, saveFromLink);
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | useWatchToggle(userId, () => toastWatching(navigate)); | useWatchToggle(userId);
  */
 import { readFileSync } from "node:fs";
@@ -30,6 +30,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchWatching: async () => state.ids,
   fetchWatchedItems: async () => state.items,
   fetchMyCart: async () => state.cart,
+  fetchWatchGone: async () => [],
   respondOffer: async () => undefined,
 }));
 
@@ -105,7 +106,7 @@ describe("Watching under Buying (SS-5)", () => {
     const mine = blankComments(readFileSync("src/components/declutter/DeclutterBuyingViews.tsx", "utf8"));
     expect(mine).toContain("<WatchingList />");
     const page = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
-    expect(page).toContain("useWatchToggle(user?.id, () => toastWatching(navigate));");
+    expect(page).toContain("useWatchToggle(user?.id, () => toastWatching(navigate), saveFromLink);");
     const browse = blankComments(readFileSync("src/components/declutter/DeclutterBrowseView.tsx", "utf8"));
     expect(browse).toContain("useWatchToggle(userId, () => toastWatching(navigate));");
     // Q2018: the shared heart hook calls the toast only for a heart turned ON, once the server says yes.

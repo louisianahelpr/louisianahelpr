@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |       ELSIF v_line.price_cents = 0 THEN |       ELSIF false THEN
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     IF r.price_cents = 0 THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', 'Choose a pickup within 24 hours', |     IF false THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', 'Choose a pickup within 24 hours',
  * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     IF r.price_cents = 0 THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', '2 hours left to choose a pickup', |     IF false THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to choose a pickup',
- * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | Choose how you''ll pick it up within 48 hours or it goes back up. %s', | Choose how you''ll pick it up within 48 hours or you get a strike and it goes back up. %s',
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql | Choose how you''ll pick it up within 48 hours or it goes back up. %s', | Choose how you''ll pick it up within 48 hours or you get a strike and it goes back up. %s',
  * @mutate src/lib/i18n/enDeclBuy.ts | If you don't, it goes back up. No strike.", | If you don't, you get a strike and it goes back up.",
  * @mutate src/lib/i18n/enDeclOffers.ts | If you don't, it goes back up. No strike.", | If you don't, you get a strike and it goes back up.",
  */
@@ -50,7 +50,7 @@ describe("free items give no strike for the 48 hours (DA-12)", () => {
     expect(take.slice(take.indexOf("Reserved for you: check out"))).toMatch(/counts as a strike/);
     // Area 05 #1 (11-18): the cart hold's words are the dictionary's (dbuy.confirmBy / dbuy.checkOutBy), for Spanish.
     const files: [string, string, RegExp][] = [
-      ["src/lib/i18n/enDeclBuy.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{by\}\. If you don't, you get a strike/],
+      ["src/lib/i18n/enDeclBuy.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{by\}\. If you don't, you get a Declutter strike/],
       // DEC-090: the item page's hold words moved to enDeclOffers (dof.yo.freeBy / dof.yo.checkoutBy), for Spanish.
       ["src/lib/i18n/enDeclOffers.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{when\}\. If you don't, you get a strike/],
     ];

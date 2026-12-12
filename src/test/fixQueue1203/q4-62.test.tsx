@@ -61,8 +61,8 @@ function show(el: React.ReactNode) {
   return render(<QueryClientProvider client={qc}>{el}</QueryClientProvider>);
 }
 
-const DAMAGED_BUYER = "Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.";
-const DAMAGED_SELLER = "Louisiana Helpr decided this delivery as damaged on the way.";
+const DAMAGED_BUYER = "Our team found the item was damaged during delivery. What happens to your money shows on this order.";
+const DAMAGED_SELLER = "Our team found the item was damaged during delivery.";
 
 beforeEach(() => { state.view = null; });
 afterEach(cleanup);
@@ -115,7 +115,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     render(<MemoryRouter initialEntries={["/declutter?tab=wanted"]}><DeclutterGuestBrowseJoin /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "What neighbors are looking for" })).toBeInTheDocument();
     expect(screen.getByText("Wanted posts are only for members, so you need to log in to see them.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Log in to post what you’re looking for" })).toHaveAttribute("href", "/login?redirect=" + encodeURIComponent("/declutter?tab=wanted"));
+    expect(screen.getByRole("link", { name: "Looking for something? Join free to post what you want" })).toHaveAttribute("href", "/signup?redirect=" + encodeURIComponent("/declutter?tab=wanted&post=1"));
     expect(screen.getByRole("heading", { name: "For sale near you" })).toBeInTheDocument();
     // Still no second sign-up (owner 11-27): the header's Join / Log in covers it.
     expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();

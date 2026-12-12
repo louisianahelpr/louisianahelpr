@@ -7,7 +7,7 @@
  * @mutate supabase/migrations/20261106191100_homes_talk_report_and_export.sql | 'declutter_answer'::text, 'declutter_review'::text, 'shop'::text | 'declutter_answer'::text, 'shop'::text
  * @mutate supabase/migrations/20261112094500_shops_review_report.sql |     IF NOT public.is_server_context() AND NEW.reporter_id IS NOT DISTINCT FROM dr.reviewer_id THEN |     IF false THEN
  * @mutate supabase/migrations/20261112094500_shops_review_report.sql |                         OR dro.handed_over_at <= now() - interval '14 days' |                         OR true
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      AND r.removed_at IS NULL  -- A3-75: an admin removed it after a report |      AND true
+ * @mutate supabase/migrations/20261212020404_ftud_280_281_with_q5_39_reviews.sql |      AND r.removed_at IS NULL  -- A3-75: an admin removed it after a report |      AND true
  * @mutate supabase/migrations/20261211020000_helpr_task_reviews.sql | after a report never counts.\n      AND dr.removed_at IS NULL | after a report never counts.\n      AND true
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |   IF r.reviewer_id = v_uid OR r.reviewee_id = v_uid THEN |   IF false THEN
  * @mutate supabase/migrations/20261102040000_declutter_review_report.sql | REVOKE ALL ON FUNCTION public.declutter_admin_remove_review(uuid, text, uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_admin_remove_review(uuid, text, uuid) FROM PUBLIC;

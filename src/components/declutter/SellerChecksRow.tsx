@@ -15,5 +15,5 @@ export default function SellerChecksRow({ sellerId }: { sellerId: string }) {
     staleTime: 5 * 60_000,
   });
   const line = sellerChecksLine(checks.data);
-  return line ? <span data-seller-checks="" className="block truncate text-xs text-muted-foreground">{line}</span> : null;
+  return line ? <span data-seller-checks="" className="block truncate text-ds-11 text-muted-foreground">{line}</span> : null;
 }

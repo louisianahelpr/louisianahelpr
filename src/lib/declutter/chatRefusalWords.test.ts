@@ -4,7 +4,7 @@
  * rules. Please reword it.", and contact details with "<what> in the message. Keep contact details and payment out of
  * the chat...". Every chat shows declutterErrorMessage(err), so both sentences must reach the member as written,
  * never the listing-form fallback ("Check the details: the title needs 3 to 80 characters...").
- * @mutate src/lib/declutter/errors.ts | && /Keep contact details and payment (off the listing\|out)\|breaks our community rules/.test(message)) return message; | && /Keep contact details and payment (off the listing\|out)/.test(message)) return message;
+ * @mutate src/lib/declutter/errors.ts | && /Keep contact details and payment (off the listing\|out)\|breaks our community rules/.test(message)) return serverRefusalInLang(message); | && /Keep contact details and payment (off the listing\|out)/.test(message)) return serverRefusalInLang(message);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

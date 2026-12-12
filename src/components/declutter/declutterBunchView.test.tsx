@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/useBunchThumbs.ts |         const url = URL.createObjectURL(await bunchThumbnail(p.file)); |         const url = URL.createObjectURL(p.file);
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       ) : wantsBunch(params) ? ( |       ) : false ? (
  * DEC-331: the category is the one-item form's drill-down (its headings listed in the card), sized like its fields.
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden groups={CATEGORY_GROUPS} value={item.category} | labelHidden groups={[]} value={item.category}
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden suggestBelow={false} groups={CATEGORY_GROUPS} value={item.category} | labelHidden suggestBelow={false} groups={[]} value={item.category}
  * Tester 10-30: opening the category picker in half a row left an empty column under Price and pushed Condition down.
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | <div className="min-w-0 sm:col-span-2" data-bunch-category-row=""> | <div className="min-w-0" data-bunch-category-row="">
  */
@@ -103,6 +103,7 @@ vi.mock("@/lib/declutter/bunch", async (orig) => {
 
 // DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
 vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the chooser's seller-hidden notice read
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterSellChooser from "./DeclutterSellChooser";
 import { BunchCard } from "./DeclutterBunchCard";
@@ -160,7 +161,7 @@ describe("Sell a bunch", () => {
     expect(screen.getByRole("heading", { name: "3. Check each item (2 of 2 ready)" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     // Owner 2026-12-11: no tick box on a bunch, even for a first-time seller (fetchSellerAttested is false here).
     expect(document.getElementById("bunch-tax")).toBeNull();
@@ -219,7 +220,8 @@ describe("Sell a bunch", () => {
     await screen.findByText(/77 photos weren't added \(3\.jpg, 4\.jpg, 5\.jpg, 6\.jpg, 7\.jpg and 72 more\)/);
     await waitFor(() => expect((document.getElementById("bunch-files") as HTMLInputElement).disabled).toBe(false));
     // LEAD-BUNCH-34-SLOW: the photos that couldn't be read are kept together, said, and can be tried again.
-    expect(await screen.findByText(/We couldn't read these 77 photos\. Tap Sort again to try once more\./)).toBeInTheDocument();
+    // FTUD-93: said ONCE, by the page's top note above (the pile no longer repeats its own reason under it).
+    expect(screen.queryByText(/We couldn't read these 77 photos/)).toBeNull();
     expect(screen.getByRole("button", { name: "Sort again" })).toBeInTheDocument();
     // Not selling them frees their room: 80 picked, 3 held, so another go has room instead of the cap's refusal.
     fireEvent.click(screen.getByRole("button", { name: "Don't sell these" }));
@@ -232,8 +234,8 @@ describe("Sell a bunch", () => {
     // LEAD-BUNCH-DRAFT-KEEP: the chooser reads the work kept on this device (a query), so it needs a client.
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><DeclutterSellChooser /></MemoryRouter></QueryClientProvider>);
-    // Owner pick 5 (11-08): the bunch flow's card reads "Several at once".
-    expect(screen.getByRole("link", { name: /Several at once/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
+    // Owner pick 5 (11-08): the bunch flow's card reads "Sell a bunch".
+    expect(screen.getByRole("link", { name: /Sell a bunch/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
   });
 });
 
@@ -243,7 +245,7 @@ describe("Sell a bunch", () => {
 // @mutate src/components/declutter/DeclutterBunchView.tsx |       <SellerPayoutPrompt /> |       <p>Sell a bunch</p><SellerPayoutPrompt />
 // F260q: the page's own words in Spanish (enListingParts lp.bv.*): title, steps, photo words, the sort note.
 // @mutate src/components/declutter/DeclutterBunchView.tsx | title={t("lp.bv.whereHead")} | title="1. Where buyers pick up"
-// @mutate src/components/declutter/DeclutterBunchView.tsx | {photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")} | {photos.length > 0 ? "Add more photos" : t("lp.bv.addPhotos")}
+// @mutate src/components/declutter/DeclutterBunchPhotosStep.tsx | {photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")} | {photos.length > 0 ? "Add more photos" : t("lp.bv.addPhotos")}
 // @mutate src/components/declutter/DeclutterBunchView.tsx | const pageTitle = moving ? t("lp.bv.moveTitle") : t("lp.bv.title"); | const pageTitle = moving ? t("lp.bv.moveTitle") : "Sell a bunch";
 // @mutate src/components/declutter/DeclutterBunchView.tsx |             {t("lp.bv.fixIt")}\n |             Fix anything we got wrong.\n
 describe("Sell a bunch in Spanish (F260q)", () => {

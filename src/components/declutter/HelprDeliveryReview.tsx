@@ -19,12 +19,38 @@ import { StarRow } from "@/components/reviewPanel/StarRow";
 import { fetchHelprReviewOpen, leaveHelprReview } from "@/lib/helprTasks/api";
 import { clearHelprReviewPrompt, helprReviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import { DeliveryTipPanel } from "./DeliveryTipPanel";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclDeliver";
 import "@/lib/i18n/enDeclReview";
 
-export function HelprDeliveryReview({ taskId, helprFirstName }: { taskId: string; helprFirstName: string | null }) {
+/** The rating window and the blind period both end 14 days after "I got it" (helpr_task_review_open, 20261211020000). */
+const REVIEW_DAYS = 14;
+
+/** "Dec 25": the day a rating closes and shows in the Helpr's stars, in the reader's language; null without a confirm time. */
+function reviewCloseDay(confirmedAt: string | null | undefined): string | null {
+  const at = confirmedAt ? new Date(confirmedAt).getTime() : NaN;
+  if (!Number.isFinite(at)) return null;
+  return new Date(at + REVIEW_DAYS * 86_400_000).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", {
+    timeZone: "America/Chicago", month: "short", day: "numeric",
+  });
+}
+
+/**
+ * FTUD-347: after "I got it" the buyer gets ONE card: the stars, then an optional tip, instead of a rating card and a
+ * separate tip card. Hidden (:empty) when neither has anything to show.
+ */
+export function HelprThanksCard({ taskId, helprFirstName, confirmedAt }: { taskId: string; helprFirstName: string | null; confirmedAt: string | null }) {
+  return (
+    <section className="space-y-4 border-t border-border pt-3 empty:hidden" data-helpr-thanks="">
+      <HelprDeliveryReview taskId={taskId} helprFirstName={helprFirstName} confirmedAt={confirmedAt} bare />
+      <DeliveryTipPanel taskId={taskId} helprFirstName={helprFirstName} bare />
+    </section>
+  );
+}
+
+export function HelprDeliveryReview({ taskId, helprFirstName, confirmedAt = null, bare = false }: { taskId: string; helprFirstName: string | null; confirmedAt?: string | null; bare?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const reviewOpen = useQuery({ queryKey: ["helpr-tasks", "review-open", taskId], queryFn: () => fetchHelprReviewOpen(taskId) });
@@ -42,13 +68,21 @@ export function HelprDeliveryReview({ taskId, helprFirstName }: { taskId: string
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (sent) return <p className="border-t border-border pt-3 text-ds-13 text-muted-foreground" data-helpr-review-sent="">{t("ddw.hr.shows", { who })}</p>;
+  const edge = bare ? "" : "border-t border-border pt-3";
+  const closeDay = reviewCloseDay(confirmedAt);
+  if (sent) {
+    return (
+      <p className={`${edge} text-ds-13 text-muted-foreground`} data-helpr-review-sent="">
+        {closeDay ? t("ddw.hr.showsOn", { who, day: closeDay }) : t("ddw.hr.shows", { who })}
+      </p>
+    );
+  }
   // Not this buyer's to rate (or already rated, or the 14 days ran out): nothing. A failed read hides it too; the
   // tip panel beside it carries the delivery's own error state.
   if (reviewOpen.data !== true) return null;
   if (!expanded) {
     return (
-      <div className="border-t border-border pt-3">
+      <div className={edge}>
         <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setExpanded(true)} data-helpr-review-open="">
           {t("ddw.hr.open", { who })}
         </Button>
@@ -60,8 +94,11 @@ export function HelprDeliveryReview({ taskId, helprFirstName }: { taskId: string
     send.mutate();
   };
   return (
-    <section className="space-y-3 border-t border-border pt-3" aria-label={t("ddw.hr.q", { who })} data-helpr-review="">
-      <h3 className="text-ds-15 font-semibold">{t("ddw.hr.q", { who })}</h3>
+    <section className={`space-y-3 ${edge}`} aria-label={t("ddw.hr.q", { who })} data-helpr-review="">
+      <div className="space-y-1">
+        <h3 className="text-ds-15 font-semibold">{t("ddw.hr.q", { who })}</h3>
+        {closeDay && <p className="text-ds-13 text-muted-foreground" data-helpr-review-until="">{t("ddw.hr.until", { day: closeDay })}</p>}
+      </div>
       <StarRow value={stars} onChange={setStars} label={t("dcr.stars")} />
       <p className="text-ds-13 text-muted-foreground" aria-live="polite">
         {stars === 0 ? t("dcr.tapStar") : t(`dcr.star.${stars}` as MsgKey)}

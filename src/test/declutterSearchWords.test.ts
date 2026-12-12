@@ -9,14 +9,14 @@
  * sender and the "N new" count) call public.declutter_search_matches, its SQL twin. The two agree case by case in
  * src/test/pglite/declutterSearchMatchParity.pglite.mjs (red with NEW_MIGRATION=skip, migration applied 3x).
  *
- * @mutate src/lib/declutter/browseFilters.ts |     if (!matchesSearch(query, item)) return false; |     if (query.trim() && !item.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
+ * @mutate src/lib/declutter/browseFilters.ts |   for (const { item } of rows) strength.set(item, browseMatchStrength(query, item)); |   for (const { item } of rows) strength.set(item, !query.trim() \|\| item.title.toLowerCase().includes(query.trim().toLowerCase()) ? 2 : 0);
  * @mutate src/lib/declutter/searchMatch.ts |   return words.every((w) => text.includes(w)); |   return text.includes(words.join(" "));
  * @mutate src/lib/declutter/searchMatch.ts |   if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1); |
  * @mutate src/lib/declutter/searchMatch.ts |   return [title, description ?? "", (category ?? "").replace(/_/g, " ")] |   return [title]
  * @mutate src/pages/search/SearchPage.tsx | read(searchOrFilter(q) ?? "title.ilike.*")]); | read(searchOrFilter(q, ["title", "title", "title"]) ?? "title.ilike.*")]);
  * @mutate src/pages/search/SearchPage.tsx | !seen.has(it.id) && matchesSearch(q, it) | !seen.has(it.id)
- * @mutate src/lib/declutter/searchMatch.ts |     const loose = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w; |     const loose = w;
- * @mutate src/lib/declutter/searchMatch.ts |     return `or(${t}.ilike.*${loose}*,${d}.ilike.*${loose}*,${c}.ilike.*${loose}*)`; |     return `or(${t}.ilike.*${loose}*)`;
+ * @mutate src/lib/declutter/searchMatch.ts | const trimmed = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w; | const trimmed = w;
+ * @mutate src/lib/declutter/searchMatch.ts |     return `or(${t}.imatch.${loose},${d}.imatch.${loose},${c}.imatch.${loose})`; |     return `or(${t}.imatch.${loose})`;
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND public.declutter_search_matches(s.query, v_item.title, v_item.description, v_item.category) |       AND (s.query IS NULL OR strpos(lower(v_item.title), lower(btrim(s.query))) > 0)
  * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |           AND public.declutter_search_matches(s.query, i.title, i.description, i.category) |           AND (s.query IS NULL OR strpos(lower(i.title), lower(btrim(s.query))) > 0)
  */
@@ -69,10 +69,11 @@ describe("Declutter search words (DA-1)", () => {
 
   it("/search asks the database for every word in title, description or category, then keeps only what the rule accepts", () => {
     expect(searchOrFilter("Blue MUGS")).toBe(
-      "and(or(title.ilike.*blue*,description.ilike.*blue*,category.ilike.*blue*),or(title.ilike.*mug*,description.ilike.*mug*,category.ilike.*mug*))",
+      "and(or(title.imatch.bl[uùúûü][eèéêë],description.imatch.bl[uùúûü][eèéêë],category.imatch.bl[uùúûü][eèéêë]),or(title.imatch.m[uùúûü]g,description.imatch.m[uùúûü]g,category.imatch.m[uùúûü]g))",
     );
+    // DEC-022: the database does not ignore accents, so a letter that can carry one becomes a small character class.
     // "berry" must still reach "berries" in the raw text: the database filter drops the trailing y.
-    expect(searchOrFilter("berries")).toBe("and(or(title.ilike.*berr*,description.ilike.*berr*,category.ilike.*berr*))");
+    expect(searchOrFilter("berries")).toBe("and(or(title.imatch.b[eèéêë]rr,description.imatch.b[eèéêë]rr,category.imatch.b[eèéêë]rr))");
     expect(searchOrFilter("  !! ")).toBeNull();
     const src = blankComments(readFileSync("src/pages/search/SearchPage.tsx", "utf8"));
     const hook = src.slice(src.indexOf("function useItemHits"), src.indexOf("function Thumb"));

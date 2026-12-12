@@ -6,7 +6,7 @@
  * Wired into checkout: DeclutterTradeViews (Helpr delivery) and SellerDeliveryChoice (seller delivery).
  *
  * @mutate src/components/declutter/DropoffAddressField.tsx |     if (line.length >= 5) onPicked(line); |     void line;
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |           <DropoffAddressField id={addressId} value={address} |           <input id={addressId} value={address}
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |           <DropoffAddressField id={addressId} value={address} |           <input id={addressId} value={address}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -50,10 +50,11 @@ describe("Deliver to is the shared address search", () => {
   });
 
   it("both checkout delivery boxes use it (source)", () => {
-    for (const f of ["src/components/declutter/DeclutterTradeViews.tsx", "src/components/declutter/SellerDeliveryChoice.tsx"]) {
+    for (const f of ["src/components/declutter/DeclutterPayForSeller.tsx", "src/components/declutter/SellerDeliveryChoice.tsx"]) { // the Pay box moved out of DeclutterTradeViews (12-12)
       const src = readFileSync(f, "utf8");
       expect(src, f).toContain("<DropoffAddressField");
       expect(src, f).not.toContain("Deliver to (street number, street and town)");
+      expect(readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8")).not.toContain("Deliver to (street number, street and town)");
     }
   });
 });

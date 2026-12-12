@@ -22,6 +22,7 @@ import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { useStatusFilter, type StatusBoxDef } from "@/components/sections/StatusBoxes";
 import { isListingsRow, myItemsQuery, PAST_LISTING } from "./myItemsQuery";
+import { isHauledAway, useHauledIds } from "./hauledAway";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { OffersSection } from "./DeclutterOffersSection";
 import { PaidOrders } from "./DeclutterTabParts";
@@ -89,6 +90,12 @@ const TOOLS_OPEN_AT = 3;
  * `promos` (FTU-0844): the "Let a friend sell for you" ask and "Deliver for pay". A seller who has never listed does
  * not see them; a newer seller finds them inside the folded "Seller tools" row.
  */
+/** FTUD-124: from this many listings up, Selling's Tools group (Sale, Away, settings) goes above the lists. */
+export const TOOLS_FIRST_AT = 20;
+export function toolsAboveList(listed: number): boolean {
+  return listed > TOOLS_FIRST_AT;
+}
+
 export function SellingDash({ todo, userId, listings, settings, promos, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; promos?: ReactNode; searching?: boolean }) {
   const [only, toggle] = useStatusFilter(SELLING);
   // FTU-0867 / FTU-1204: the To do "drops" row acts, like the nudge it replaces: Manage at Change price for the first
@@ -99,10 +106,11 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   const mine = useQuery(myItemsQuery(userId));
   // NIGHT-SELL-Sellinglist-2: the rows Your listings shows (everything but history), so "Listed · n" opens n rows.
   // Deep audit 11-22 #49: a sold item is its sale card, so it is not counted here as well (isListingsRow).
-  const listed = (mine.data ?? []).filter((i) => isListingsRow(i)).length;
+  const hauledIds = useHauledIds(userId); // DEC-556: a hauled-away item is history, not a listing
+  const listed = (mine.data ?? []).filter((i) => isListingsRow(i) && !isHauledAway(i, hauledIds)).length;
   // Owner 2026-10-28 (shots 48-49): a taken-down listing keeps its history here, with Relist; A2-5: so does one
   // marked sold elsewhere (no Relist: it was sold).
-  const takenDown = (mine.data ?? []).filter((i) => PAST_LISTING.has(i.status)); // Q4-65 FTU-1189: rejected/removed too
+  const takenDown = (mine.data ?? []).filter((i) => PAST_LISTING.has(i.status)).concat((mine.data ?? []).filter((i) => isHauledAway(i, hauledIds))); // Q4-65 FTU-1189: rejected/removed too
   // A2-20: and every sale that ended without a handover (no-show, ran out, called off) from the last 30 days.
   const ended = useEndedSales();
   const history = takenDown.length + ended.length;
@@ -153,6 +161,33 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   // chips and every sale card, so the search looked like it did nothing. While a search is on, only the listings show
   // (with "1 listing matches" or the no-match card at the top, MyListingsView).
   if (searching) return <div className="space-y-6" data-selling-searching="">{listings}</div>;
+  // FTUD-124: a seller with many listings had Away mode, Sale and settings below every row (about 340 rows down). Over
+  // TOOLS_FIRST_AT listings, the Tools group sits above the lists instead.
+  const toolsFirst = toolsAboveList(listed);
+  // Deep audit 11-22 #49: Shop sale, Away mode, Trades, Let a friend sell and the settings row sat one after another
+  // down the tab; they are one "Tools" group now, after the work and the lists. The shop-wide sale shows while
+  // something is for sale (#4); the trades card until answered (owner 11-08, F399); settings belong to the whole
+  // tab, not one chip's list (DC-9).
+  const tools = only === null ? (
+        <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
+          <SectionHeading title={t("decl.mv.tools")} />
+          {toolsFolded && (
+            <div className="rounded-[20px] border border-border bg-card" data-seller-tools-toggle="">
+              <CardDisclosureHeader icon={Wrench} title={t("decl.mv.sellerTools")} summary={t("decl.mv.sellerToolsSub")} open={showTools} onToggle={() => setToolsOpen((v) => !v)} />
+            </div>
+          )}
+          {hasListings && showTools && (
+            <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
+              {/* DEC-353: with nothing priced live (away, or all sold or reserved) a sale that is on or set still shows. */}
+              <ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />
+              <AwayCard userId={userId} />
+            </div>
+          )}
+          {showTools && <DeclutterTradesPrompt userId={userId} />}
+          {hasListings && showTools && promos}
+          {settings}
+        </section>
+  ) : null;
   if (mine.isPending || !topSettled) return <DeclutterTabBones />;
   return (
     <div className="space-y-6">
@@ -179,6 +214,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
           ...(history > 0 ? [{ key: "taken" as const, label: t("decl.mv.history"), count: history }] : []),
         ]}
       />}
+      {toolsFirst && tools}
       {soldFirst && sold}
       {only === "offers" && toAnswer === 0 && todo && <DeclutterNotice title={t("decl.mv.nothingToAnswer")} />}
       {only === "offers" && reports.size > 0 && <PaidOrders side="seller" show={(id) => reports.has(id)} title={t("dsl.reportsTitle")} />}
@@ -192,33 +228,10 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
       {show("listings") && listings}
       {show("waiting") && <SalesWaiting emptyNotice={only === "waiting"} />}
       {!soldFirst && sold}
-      {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}
+      {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />}
       {/* Declutter top 5 (owner 11-19), after the work that waits on the seller (11-20 #5): the week's numbers (#2). */}
       {only === null && hasListings && <SellingWeek />}
-      {/* Deep audit 11-22 #49: Shop sale, Away mode, Trades, Let a friend sell and the settings row sat one after another
-          down the tab; they are one "Tools" group now, after the work and the lists. The shop-wide sale shows while
-          something is for sale (#4); the trades card until answered (owner 11-08, F399); settings belong to the whole
-          tab, not one chip's list (DC-9). */}
-      {only === null && (
-        <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
-          <SectionHeading title={t("decl.mv.tools")} />
-          {toolsFolded && (
-            <div className="rounded-[20px] border border-border bg-card" data-seller-tools-toggle="">
-              <CardDisclosureHeader icon={Wrench} title={t("decl.mv.sellerTools")} summary={t("decl.mv.sellerToolsSub")} open={showTools} onToggle={() => setToolsOpen((v) => !v)} />
-            </div>
-          )}
-          {hasListings && showTools && (
-            <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
-              {/* DEC-353: with nothing priced live (away, or all sold or reserved) a sale that is on or set still shows. */}
-              <ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />
-              <AwayCard userId={userId} />
-            </div>
-          )}
-          {showTools && <DeclutterTradesPrompt userId={userId} />}
-          {hasListings && showTools && promos}
-          {settings}
-        </section>
-      )}
+      {!toolsFirst && tools}
     </div>
   );
 }

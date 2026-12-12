@@ -14,14 +14,15 @@ export const enOfferCards = {
   "dof.st.open": "Waiting",
   "dof.st.accepted": "Accepted",
   "dof.st.declined": "Declined",
-  "dof.st.expired": "Ran out of time",
+  "dof.st.expired": "Expired",
   "dof.st.withdrawn": "Taken back",
   "dof.st.voided": "Item went to someone else",
-  "dof.st.lapsed": "Expired",
+  "dof.st.lapsed": "Not paid in time",
   "dof.inCart": "In your cart. Check out by {when}.",
   "dof.checkOut": "Check out",
   "dof.waitPay": "Waiting on the buyer to pay by {when}.",
   "dof.wantedClosed": "Your Wanted post is closed.",
+  "dof.goCheckoutHint": "Your item is in your cart.",
   "dof.acceptedBuyer": "Accepted. Check out within 24 hours.",
   "dof.acceptedSeller": "Accepted. The buyer has 24 hours to pay.",
   "dof.countered": "Sent. They have 48 hours to answer.",
@@ -33,6 +34,8 @@ export const enOfferCards = {
   "dof.theirOffer": "their offer",
   "dof.theirPrice": "their price",
   "dof.theirCounter": "their counter",
+  // FTUD-135: under the seller's counter, what the buyer offered first (fee included, like every buyer amount).
+  "dof.youOffered": "You offered {amount}",
   "dof.yourOffer": "your offer",
   "dof.yourPrice": "your price",
   "dof.nothingCharged": "Nothing was charged.",
@@ -71,7 +74,7 @@ export const enOfferCards = {
   "dof.cwTitle": "Close your Wanted post?",
   "dof.cwConfirm": "Close it",
   "dof.cwKeep": "Keep it open",
-  "dof.cwBody": "You're getting \"{title}\". Closing your Wanted post stops new matches and replies. You can post it again any time from Wanted.",
+  "dof.cwBody": "You're getting \"{title}\". It's safer to close it once you've paid. If you don't check out in time, the item goes back up for sale. You can post it again any time from Wanted.",
   "dof.noSeller": "\"{title}\": this offer ends, and the buyer is told you said no.",
   "dof.noReply": "\"{title}\": this reply ends, and the seller is told you said no. Nothing is charged.",
   "dof.noCounter": "\"{title}\": this counter ends. Nothing is charged.",
@@ -107,6 +110,13 @@ export const enOfferCards = {
   // DEC-088: the offer closed because its own buyer took the item (Buy now, a bundle or a trade).
   "dof.st.voided.own_hold": "You're getting this one",
   "dof.st.voidedSeller.own_hold": "They're buying it",
+  // DEC-121 / FTU-1779: an accepted offer that was never paid, said as what happened. Nothing is charged until checkout.
+  "dof.st.letGo.buyer": "You let it go. Nothing charged.",
+  "dof.st.letGo.seller": "They let it go. Nothing charged.",
+  "dof.st.tookDown.buyer": "Seller took it down. Nothing charged.",
+  "dof.st.tookDown.seller": "You took it down. Nothing charged.",
+  // DEC-107: a bundle discount can stack on the accepted price, so the keep line says "or less".
+  "dof.keepBundle": ", or less if they also buy more from you (your {n}% bundle discount).",
 } as const;
 
 addEnglish(enOfferCards);

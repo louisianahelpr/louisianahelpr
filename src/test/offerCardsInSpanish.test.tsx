@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | {t("dof.keepA")}<strong | If you accept and the buyer pays, you keep the whole <strong
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | { who: "them", text: o.my_side === "buyer" ? t("dof.waitSeller") : t("dof.waitBuyer"), | { who: "them", text: "Waiting on the seller to answer",
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | const offerStatusWords = (status: MyOffer["status"]) => tr(`dof.st.${status}` as MsgKey); | const offerStatusWords = (status: MyOffer["status"]) => status;
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | return tr("dof.alreadyOffered", { amount: formatPrice(o.amount_cents) }); | return `They already offered ${formatPrice(o.amount_cents)}.`;
+ * @mutate src/components/declutter/offerCounterRange.ts | return tr("dof.alreadyOffered", { amount: formatPrice(o.amount_cents) }); | return `They already offered ${formatPrice(o.amount_cents)}.`;
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="decline-offer"> | confirmLabel={t("dof.sayNo")} testId="decline-offer">
  * @mutate src/lib/i18n/es.ts |   ...esDeclOffers,\n |
  * @mutate src/lib/i18n/es.ts |   ...esOfferCards,\n |

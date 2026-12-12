@@ -16,8 +16,8 @@
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   v_open := v_side = 'seller' OR o.status = 'paid'; |   v_open := true;
  * @mutate supabase/migrations/20261030164712_declutter_porch_places.sql | REVOKE ALL ON FUNCTION public.declutter_order_pickup_points(uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_order_pickup_points(uuid) FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |     FROM public.declutter_order_pickup_points(o.id) pt;\n  -- CHANGED (FTU-0850): a door pickup |     FROM (SELECT p.pickup_lat AS lat, p.pickup_lng AS lng FROM public.declutter_cart_items c JOIN public.declutter_item_private p ON p.item_id = c.item_id WHERE c.order_id = o.id) pt;\n  -- CHANGED (FTU-0850): a door pickup
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | ELSE to_jsonb(t) - 'address' - 'lat' - 'lng' - 'seller_id' - 'label' END) | ELSE to_jsonb(t) END)
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('declutter_order_porch_places', | v_out := v_out \|\| v_t; PERFORM ('declutter_order_porch_places',
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql | ELSE to_jsonb(t) - 'address' - 'lat' - 'lng' - 'seller_id' - 'label' END) | ELSE to_jsonb(t) END)
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('declutter_order_porch_places', | v_out := v_out \|\| v_t; PERFORM ('declutter_order_porch_places',
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

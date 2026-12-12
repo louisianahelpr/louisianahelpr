@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogDestructiveAction, DialogPrimaryAction, DialogSecondaryAction, DialogContent, DialogDescription, DialogFooter, DialogHero } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Check, Loader2, X } from "lucide-react";
@@ -35,6 +36,9 @@ interface DeleteAccountDialogProps {
   /** SHO-478: the server's refusal (409), shown inside step 2. FTU-0609: in step 1 too (the read-only check when it
    *  opens), in place of Continue. Optional: null or absent shows nothing. */
   refusal?: DeleteRefusal | null;
+  /** FTUD-367: the read-only check found nothing open. Step 1 then opens with "Nothing is open, so you can delete now."
+   *  instead of the full rule; absent or false (still checking, or the check failed) keeps the rule. */
+  checkClear?: boolean;
   /**
    * Extra rows for the "Kept, without your name" column.
    *
@@ -80,20 +84,31 @@ const CONFIRM_PHRASE = "DELETE";
  */
 const WHAT_HAPPENS: readonly MsgKey[] = ["deleteAccount.whatOpenWork", "deleteAccount.whatMembership"];
 
+/**
+ * FTUD-367 (Declutter first-time-user audit 12-11): step 1 opened with a 40-word rule about jobs for everyone. Now the
+ * opener is what is true for this member: a refusal already names the one reason above the list, so the rule is left
+ * out; a check that found nothing open says so in one line; only while the check runs (or if it failed) the rule shows.
+ */
+function whatHappensLines(refused: boolean, checkClear: boolean): readonly MsgKey[] {
+  if (refused) return ["deleteAccount.whatMembership"];
+  if (checkClear) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
+  return WHAT_HAPPENS;
+}
+
 // Only where Settings is reachable: /account-banned and /complete-profile
 // open this dialog too, and ProtectedRoute keeps those members out of
 // /profile (lh-money-escrow review, 2026-10-21).
 const DOWNLOAD_LINE: MsgKey = "deleteAccount.downloadFirst";
 
-function WhatHappens() {
+function WhatHappens({ lines }: { lines: readonly MsgKey[] }) {
   const inRouter = useInRouterContext();
-  return inRouter ? <WhatHappensRouted /> : <WhatHappensList lines={WHAT_HAPPENS} />;
+  return inRouter ? <WhatHappensRouted lines={lines} /> : <WhatHappensList lines={lines} />;
 }
 
-function WhatHappensRouted() {
+function WhatHappensRouted({ lines }: { lines: readonly MsgKey[] }) {
   const { pathname } = useLocation();
-  if (!pathname.startsWith("/profile")) return <WhatHappensList lines={WHAT_HAPPENS} />;
-  return <WhatHappensList lines={WHAT_HAPPENS} extra={<DownloadFirst />} />;
+  if (!pathname.startsWith("/profile")) return <WhatHappensList lines={lines} />;
+  return <WhatHappensList lines={lines} extra={<DownloadFirst />} />;
 }
 
 /** Design audit area 09 L12: the download hint is the download itself (the same export as Settings' row), not a pointer to Settings. */
@@ -128,13 +143,47 @@ function TakeABreakRouted({ onGo }: { onGo: () => void }) {
   return pathname.startsWith("/profile") ? <TakeABreakLine onGo={onGo} /> : null;
 }
 
+/**
+ * FTUD-196 (Declutter first-time-user audit 12-11): "Take a break" only turned off notifications, so a seller who
+ * stepped away left their listings up for buyers. With at least one live listing it also offers Away mode (the
+ * Selling tab's Tools card, which pauses every listing until a day they pick). A failed read just leaves the hint off.
+ */
+function useHasLiveListings(userId: string | undefined): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const { count, error } = await supabase.from("declutter_items").select("id", { count: "exact", head: true }).eq("seller_id", userId).eq("status", "live");
+        if (alive && !error) setHas((count ?? 0) > 0);
+      } catch (e) {
+        // The Away mode hint is optional: without the count, the break line still offers notifications.
+        console.warn("[DeleteAccountDialog] live listings count failed", e);
+      }
+    })();
+    return () => { alive = false; };
+  }, [userId]);
+  return has;
+}
+
 function TakeABreakLine({ onGo }: { onGo: () => void }) {
   const { t } = useLanguage();
+  const { user } = useCurrentUser();
+  const selling = useHasLiveListings(user?.id);
   return (
-    <p className="text-ds-13 text-foreground" data-delete-take-a-break="">
-      {t("deleteAccount.breakLead")}{" "}
-      <Link to="/profile?tab=notifications" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.breakLink")}</Link>
-    </p>
+    <>
+      <p className="text-ds-13 text-foreground" data-delete-take-a-break="">
+        {t("deleteAccount.breakLead")}{" "}
+        <Link to="/profile?tab=notifications" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.breakLink")}</Link>
+      </p>
+      {selling && (
+        <p className="text-ds-13 text-foreground" data-delete-away-mode="">
+          {t("deleteAccount.awayLead")}{" "}
+          <Link to="/declutter?tab=selling" onClick={onGo} className="font-semibold text-primary underline underline-offset-2">{t("deleteAccount.awayLink")}</Link>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -210,6 +259,9 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     t("deleteAccount.keptPayments"),
     t("deleteAccount.keptReviewsWritten"),
     t("deleteAccount.keptPaidJobs"),
+    // FTUD-57: strikes stay tied to an ID fingerprint (20261102032514) and finished sales read "Former member".
+    t("deleteAccount.keptStrikes"),
+    t("deleteAccount.keptSales"),
     // Caller-supplied, and it leads nothing — the shared three are the same
     // for everybody, and the extra row is the one that only applies here.
     ...(extraKeptItems ?? []),
@@ -276,6 +328,7 @@ export function DeleteAccountDialog({
   onAcknowledgeDeleted,
   extraKeptItems,
   refusal = null,
+  checkClear = false,
 }: DeleteAccountDialogProps) {
   // Delegate, and nothing else. This used to also run
   // `setDeleteConfirmText(""); setDeleteStep(1)` on every close — harmless
@@ -352,7 +405,7 @@ export function DeleteAccountDialog({
         secondaryLabel={t("deleteAccount.cancel")}
       >
         {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
-        <WhatHappens />
+        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear)} />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />
       </BrandConfirmDialog>

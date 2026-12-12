@@ -4,7 +4,7 @@
  * biometric gate are unchanged; the Spanish states the same numbers as the English.
  *
  * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.yourCode", "Your referral code")} |           Your referral code
- * @mutate src/components/ReferralSection.tsx |             wordInLang("ref.step4", "Cash out to your bank once your payout account is set up"), |             "Cash out to your bank once your payout account is set up",
+ * @mutate src/components/ReferralSection.tsx |             wordInLang("ref.step4", "The $5 goes to your bank once you've sold something or been hired"), |             "The $5 goes to your bank once you've sold something or been hired",
  * @mutate src/components/ReferralSection.tsx |         <div className="grid grid-cols-2 gap-2" data-referral-share-row> |         <div className={canSms ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"} data-referral-share-row>
  */
 import { describe, expect, it } from "vitest";
@@ -40,7 +40,7 @@ describe("audit 12-1 #46: Referrals in Spanish", () => {
     const RETIRED = new Set(["ref.copy", "ref.cashOutTitle", "ref.toStripe", "ref.step3"]);
     for (const k of Object.keys(enAccount).filter((x) => x.startsWith("ref.") && !RETIRED.has(x))) expect(s, k).toContain(`wordInLang("${k}"`);
     expect(s).not.toMatch(/^\s+Your referral code\s*$/m);
-    expect(s).not.toMatch(/^\s+"Cash out to your bank once your payout account is set up",$/m);
+    expect(s).not.toMatch(/^\s+"The $5 goes to your bank once you've sold something or been hired",$/m);
   });
 
   it("review 12-1: the Share/Text/Copy row never squeezes three labels into 71px columns at 320", () => {

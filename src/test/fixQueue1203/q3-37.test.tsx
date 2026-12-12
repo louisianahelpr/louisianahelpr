@@ -80,6 +80,7 @@ vi.mock("@/components/declutter/useDeclutterOrigin", () => ({
   useDeclutterOrigin: () => ({ origin: st.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null }),
 }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => st.desktop }));
+vi.mock("@/lib/declutter/adminShipping", async (orig) => ({ ...(await orig<object>()), fetchOrderExtras: async () => ({}) })); // FTUD-H8: the shipment facts read (20261212024256)
 // DEC-576 review: a money decision's confirmation goes through the sanctioned confirmConsequential, not a bare toast.
 vi.mock("@/lib/toastPolicy", async (orig) => ({
   ...(await orig<typeof import("@/lib/toastPolicy")>()),
@@ -199,7 +200,7 @@ describe("Q3-37 DEC-537 / FTU-1183 / FTU-1240: one Waiting for your OK step, the
     st.windows = [{ weekday: 1, starts_local: "17:00:00", ends_local: "20:00:00" }];
     st.listed = [listedRow()];
     mount(<ListedForYouCard userId="s1" />);
-    expect(await screen.findByRole("heading", { name: "Waiting for your OK" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Waiting for your approval" })).toBeTruthy();
     const box = await waitFor(() => { const el = document.querySelector("[data-approval-statements]"); if (!el) throw new Error("no box yet"); return el as HTMLElement; });
     const list = document.querySelector("[data-listed-row]") as HTMLElement;
     expect(within(box).getByText("Before anything goes on sale")).toBeTruthy();

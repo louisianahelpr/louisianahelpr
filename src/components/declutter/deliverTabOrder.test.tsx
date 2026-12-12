@@ -8,7 +8,7 @@
  *   - saving the first car never moves the vehicle card (its place is decided by the first read).
  *
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {setUp && !notYet && <GoOnlineCard userId={userId} where={where} />} |       <GoOnlineCard userId={userId} where={where} />
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {setUp ? <DeliverExplainer collapsed /> : intro} |       {intro}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {explainerFolded === true ? <DeliverExplainer collapsed /> : intro} |       {intro}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {/* Q2435, narrowed by audit DD D2 |       {setUp && <GoOnlineCard userId={userId} where={where} />}{/* Q2435, narrowed by audit DD D2
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {vehicleFirst === true && <VehicleForm userId={userId} />} |
  * Audit 1c D3-6: a Helpr with no car is told how many deliveries are open (helpr_tasks_open_count, every vehicle),
@@ -98,7 +98,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
     const { container } = show();
     await screen.findByRole("checkbox", { name: "I have a car, SUV or minivan" });
     await screen.findByText("Add your car under Your vehicle to take deliveries.");
-    expect(order(container)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Deliveries near you", "Your deliveries"]);
+    expect(order(container)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Deliveries near you"]);
     expect(screen.queryByRole("switch", { name: "Online for deliveries" })).toBeNull();
     expect(screen.getByText(PAY)).toBeInTheDocument();
   });
@@ -110,7 +110,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
     await screen.findByText("Blue mug");
     await screen.findByRole("switch", { name: "Online for deliveries" });
     expect(order(container)).toEqual([
-      "Deliver Declutter items and get paid", "Go online for deliveries", "Deliveries near you", "Your deliveries", "Busy right now", "Your vehicle",
+      "Deliver Declutter items and get paid", "Get new deliveries as they come in", "Deliveries near you", "Busy right now", "Your vehicle",
     ]);
     expect(screen.queryByText(PAY)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Deliver Declutter items and get paid" }));
@@ -123,7 +123,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Vehicle saved.")).toBeInTheDocument();
     await screen.findByRole("switch", { name: "Online for deliveries" });
-    await waitFor(() => expect(order(container).slice(0, 3)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Go online for deliveries"]));
+    await waitFor(() => expect(order(container).slice(0, 3)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Get new deliveries as they come in"]));
     expect(screen.getByText("Vehicle saved.")).toBeInTheDocument();
   });
 

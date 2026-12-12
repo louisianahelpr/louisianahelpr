@@ -11,7 +11,7 @@
  * Audit 11-10 F360d: Buying folds its finished offers (said no, taken back, ran out) under "Show N closed offers", the
  * same as Selling; an accepted offer stays out (it is in the cart), nothing folds under a chip, and an offer waiting
  * on the buyer's answer comes first.
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | seller ? o.status !== "open" : only === null && o.status !== "open" && o.status !== "accepted" | seller ? o.status !== "open" : false
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | seller ? o.status !== "open" \|\| offerPastDue(o) : only === null && ((o.status !== "open" && o.status !== "accepted") \|\| offerPastDue(o) \|\| acceptedDone(o)) | seller ? o.status !== "open" \|\| offerPastDue(o) : false
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | .sort((a, b) => Number(myTurn(b)) - Number(myTurn(a))) | .slice()
  *
  * Audit 11-10 F359a: a closed offer, once the fold is open, sits on the muted card ground; live ones keep the card.

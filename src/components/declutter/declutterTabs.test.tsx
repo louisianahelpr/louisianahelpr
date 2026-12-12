@@ -14,14 +14,14 @@
  * which tab each order lands on.
  *
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |   const only = asked && trk.counts[asked] > 0 ? asked : null; |   const only = asked;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |             <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}> |             <SectionActionPill className="mt-3 hidden" aria-hidden onClick={() => navigate(sectionByKey("declutter").add.path)}>
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |             <SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}> |             <SectionActionPill className="mt-3 hidden" aria-hidden onClick={() => navigate(sectionByKey("declutter").add.path)}>
  * @mutate src/components/declutter/DeclutterHomeView.tsx | {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></> | {view === "buying" ? <WantedView />
  * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("offers") && <OffersSection side="seller" onlyMyTurn={only === "offers"} quietWhenEmpty={!pricedLive \|\| only === null} />} |       {show("offers") && null}
  * @mutate src/components/declutter/DeclutterMineViews.tsx |   const show = (g: SellingGroup) => only === null \|\| only === g; |   const show = (_g: SellingGroup) => true;
  * @mutate src/components/sections/SectionTabs.tsx |   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map( |   const options = [...tabs.map(
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[],
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }],
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |             footnote={<WantedLink query={query} category={filters.category} guest={!member} />} |             footnote={null}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | {guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>} | {guestAlert}</>}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   if (!on && !guest) return null; |   if (on === undefined && !guest) return null;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n              </div> |                 {null}\n              </div>
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : |             title={others.length === 0 ? "Opens soon" : zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") :
@@ -35,7 +35,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return sellerWaiting > 0 && buyerWaiting === 0 ? "selling" : "buying"; |   return "buying";
  * @mutate src/lib/declutter/tabs.ts |     selling: sellerOffers + salesOpen, |     selling: sellerOffers,
  * @mutate src/components/declutter/DeclutterHomeView.tsx |     if (!fromView \|\| !tabsReady) return; |     return;
- * @mutate src/components/declutter/DeclutterHomeView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx | ) : !oneControl ? requestsPill : null} | ) : requestsPill}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -80,9 +80,10 @@ vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof i
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<object>()), fetchMyTrades: async () => [] }));
-vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>(), fetchMyEndedLineStrikes: async () => new Set<string>() })); // FTU-1175
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>(), fetchMyEndedLineStrikes: async () => new Set<string>(), fetchMyListingsHidden: async () => false })); // FTU-1175; FTUD-172: the seller-hidden read
 vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({ ...(await orig<object>()), fetchMyRefundTodos: async () => [] })); // F363 option b: the Needs you group reads it
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/declutter/bundle", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundle")>()),
   fetchBundleRule: async () => null,
@@ -206,6 +207,7 @@ vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>
 vi.mock("@/lib/declutter/api", () => ({
   fetchLiveItems: async () => state.live,
   fetchWatching: async () => new Set(),
+  fetchWatchGone: async () => [],
   setWatch: async () => "ok",
   fetchMapPins: async () => new Map(),
   fetchMyItems: async () => state.mine,
@@ -317,7 +319,7 @@ const BEFORE_ACTIONS = {
     { role: "button", name: /^Delete\b/ },
     // Board 158: a live listing's "Take down" lives in its Manage sheet (Delete listing / Mark sold elsewhere).
     // D4-12: the row's button names its item.
-    // @mutate src/components/declutter/DeclutterHomeView.tsx | aria-label={t("decl.sl.manageAria", { title: item.title })} | aria-label="Manage"
+    // @mutate src/components/declutter/DeclutterMyListingsView.tsx | aria-label={t("decl.sl.manageAria", { title: item.title })} | aria-label="Manage"
     { role: "button", name: /^Manage .+/ },
     // Moving out sale (with Sell a bunch and Sell it for me) is a choice in the sell chooser now, reached from this one
     // row (owner 2026-10-30; src/components/declutter/declutterSellChooser.test.tsx).
@@ -367,7 +369,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   it("lead 10-28: Accept and Cancel sale ask in an in-app sheet, never window.confirm; nothing runs until its button", async () => {
     // @mutate src/components/declutter/DeclutterOffersSection.tsx |             onClick={() => setAccepting(true)} |             onClick={() => act.mutate({ action: "accept" })}
-    // @mutate src/components/declutter/DeclutterSalesWaiting.tsx |                   onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })} |                   onClick={() => { if (l.item_id) cancel.mutate({ itemId: l.item_id, kind }); }}
+    // @mutate src/components/declutter/DeclutterSalesWaiting.tsx |                     onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}\n                  > |                   onClick={() => { if (l.item_id) cancel.mutate({ itemId: l.item_id, kind }); }}\n                  >
     const confirmSpy = vi.spyOn(window, "confirm");
     everything();
     at("/declutter?tab=selling");
@@ -432,7 +434,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   // Audit 11-10 F310: "lamb" found nothing while "lamp" had items; a one-typo search is offered the one that finds them.
   // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {nearFinds && ( |                 {false && (
-  // @mutate src/lib/declutter/searchMatch.ts |     const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v)); |     const near = [...vocab].find((v) => v.length >= 4 && v === w);
+  // @mutate src/lib/declutter/searchMatch.ts |     const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v))\n | const near = [...vocab].find((v) => v.length >= 4 && v === w)\n
   it("a one-letter typo that finds nothing offers the search that would", async () => {
     state.live = [{ ...ITEM, id: "e2", seller_id: "s9", title: "Brass Floor Lamp" }];
     at("/declutter?q=lamb");
@@ -504,7 +506,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   });
 
   // A3-99 (audit 7, 11-01): the link under an empty search carries the words into the open Wanted form.
-  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   const to = what \|\| category ? wantedAskHref(what, category) : "/declutter?tab=wanted"; |   const to = "/declutter?tab=wanted";
+  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   const to = what \|\| category ? wantedAskHref(what, category) : WANTED_POST_PATH; // DEC-451 |   const to = "/declutter?tab=wanted";
   // @mutate src/components/declutter/DeclutterBrowseWanted.tsx | {what ? t("decl.askFor", { what }) : t("decl.postWanted")} | Post what you're looking for
   // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n |                 <WantedLink guest={!member} />\n
   it("A3-99: under a search that found nothing, the link reads Ask for “treadmill” and opens the form with the words", async () => {
@@ -523,7 +525,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     expect(screen.queryByText("Opens soon")).toBeNull();
     // Owner 11-02 (1.0.4): one line, the same shape as Jobs' ("New jobs show up here as people post them.").
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Post what you're looking for" })).toHaveAttribute("href", "/declutter?tab=wanted");
+    expect(screen.getByRole("link", { name: "Post what you're looking for" })).toHaveAttribute("href", "/declutter?tab=wanted&post=1"); // DEC-451
     expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
     empty.unmount();
     // A list: the link closes the end card under the cards.
@@ -534,7 +536,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     fireEvent.click(link);
     expect(await screen.findByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
     expect(tab(/^Wanted/)).toHaveAttribute("aria-selected", "true");
-    expect(where).toBe("/declutter?tab=wanted");
+    // DEC-451: the link opens the form (post=1); the tab then drops the flag once the form is open.
+    await waitFor(() => expect(where).toBe("/declutter?tab=wanted"));
     // The way back: the Browse tab, right there in the same row.
     fireEvent.click(tab(/^Browse/));
     expect(await screen.findByText("Brass Floor Lamp")).toBeInTheDocument();
@@ -677,7 +680,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // was an open free ask read "Nothing bought yet. When a seller accepts your offer..." above "Free items you asked
   // for", and a live free listing nobody had asked for showed a "Requests (0)" button.
   // @mutate src/components/declutter/DeclutterBuyingViews.tsx | && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading | && !settling.settling && !buyerTrades.isLoading
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | const requestsPill = asks > 0 ? ( | const requestsPill = item.current_price_cents === 0 ? (
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | const requestsPill = asks > 0 ? ( | const requestsPill = item.current_price_cents === 0 ? (
   it("Q2693 Q2694: an open free ask is not 'Nothing bought yet', and a free listing shows Requests only once someone asked", async () => {
     state.freeAsks = [{ id: "fr1", item_id: "i9", status: "open", created_at: "2026-11-01", declutter_items: { title: "Free lamp" } }];
     const buying = at("/declutter?tab=buying");
@@ -693,7 +696,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     state.freeCounts = new Map([["i2", 2]]);
     at("/declutter?tab=selling");
     await screen.findAllByText("Free chair");
-    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2");
+    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2#free-requests");
     expect(screen.queryByRole("link", { name: /^Requests \(0\)/ })).toBeNull();
     expect(document.querySelectorAll("[data-free-request-count]").length).toBe(1);
     // Audit 12-1 #54: the pill has its own line under the title, never in the row's right-hand actions beside it.
@@ -885,13 +888,24 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   // Audit posting 1030 #11: on a phone the Selling tab had no way to sell.
   // @mutate src/components/declutter/TabletSellRow.tsx | <Link to={SELL_ONE_PATH}>{t("decl.hv.sellOne")}</Link> | <span>{t("decl.hv.sellOne")}</span>
-  it("Selling offers Sell an item straight to the photo screen, and one line to the other ways", async () => {
+  // @mutate src/components/declutter/TabletSellRow.tsx | underline-offset-2">{t("decl.hv.otherWays")}</Link> | underline-offset-2"></Link>
+  it("Selling offers Sell an item straight to the photo screen and one line to the other ways", async () => {
     state.mine = [ITEM];
     at("/declutter?tab=selling");
     await screen.findByRole("heading", { name: /^Your listings/ });
-    const row = document.querySelector("[data-selling-sell]")!;
-    expect(within(row as HTMLElement).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
-    expect(within(row as HTMLElement).getByRole("link", { name: "Free, a bunch, or moving out?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
+    const row = await waitFor(() => { const r = document.querySelector("[data-selling-sell]"); expect(r).not.toBeNull(); return r as HTMLElement; });
+    expect(within(row).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
+    // Lead 12-11 (land/ftud-1211): the train's second link stays on the row, over FTUD-357's one-link row.
+    expect(within(row).getByRole("link", { name: "Sell a bunch, give away, or a moving sale?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
+  });
+
+  // FTUD-357: with nothing listed, the empty card carries Sell an item, so the tablet row does not repeat it.
+  // @mutate src/components/declutter/TabletSellRow.tsx |   if (!mine.data \|\| !mine.data.some((i) => isListingsRow(i))) return null; |   if (!mine.data) return null;
+  it("a seller with nothing listed sees Sell an item once, on the empty card", async () => {
+    state.mine = [];
+    at("/declutter?tab=selling");
+    await waitFor(() => expect(document.querySelector("[data-seller-empty]")).not.toBeNull());
+    expect(document.querySelector("[data-selling-sell]")).toBeNull();
   });
 
   // LEAD-SELLING-NO-SELL-BTN-PHONE (owner 2026-10-31): on a phone the + covers it, so the row is off below sm (640px)
@@ -950,6 +964,29 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     await vi.waitFor(() => expect(where).toBe("/declutter?tab=buying"));
   });
 
+  // FTUD-360: an old ?view=offers link opens one side; a line under it points to the other side's offers.
+  // @mutate src/components/declutter/DeclutterHomeView.tsx | <><OrdersUpdating /><OldOffersLinkHint side={view} /></> | <OrdersUpdating />
+  it("old link ?view=offers says where the other side's offers are, with one tap there, and only on that visit", async () => {
+    state.offers = [OFFER];
+    const first = at("/declutter?view=offers");
+    await screen.findByRole("region", { name: "Offers on your items" });
+    expect(screen.getByText("Looking for offers you made on someone's item?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "See them in Buying" }));
+    await vi.waitFor(() => expect(where).toBe("/declutter?tab=buying"));
+    expect(tab(/^Buying/)).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Looking for offers you made on someone's item?")).toBeNull();
+    expect(screen.queryByText("Looking for offers on your own items?")).toBeNull();
+    first.unmount();
+    state.offers = [{ ...OFFER, my_side: "buyer", awaiting: "buyer" }];
+    const second = at("/declutter?view=offers");
+    await screen.findByRole("region", { name: "Your offers" });
+    expect(screen.getByRole("button", { name: "See them in Selling" })).toBeInTheDocument();
+    second.unmount();
+    at("/declutter?tab=selling");
+    await screen.findByRole("heading", { name: /^Your listings/ });
+    expect(document.querySelector("[data-old-offers-hint]")).toBeNull();
+  });
+
   // D2 (Cowork audit 2026-10-20): the Buying "Offers" box read 0 above a listed
   // offer (it counted only offers waiting for the buyer's answer). The class:
   // a status box either counts exactly the rows its list shows, or its label
@@ -978,9 +1015,9 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // and shows the seller-turn offers AND the unanswered questions on listings on sale, and nothing else.
   // @mutate src/components/declutter/DeclutterMineViews.tsx |   const toAnswer = (todo?.sellerOffers ?? 0) + questions.count + reports.size + bundleAsks + tradeAsks + freeAsks.length; |   const toAnswer = (todo?.sellerOffers ?? 0) + reports.size + bundleAsks + tradeAsks + freeAsks.length;
   // @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("offers") && <QuestionsToAnswer userId={userId} />} |
-  // @mutate src/components/declutter/DeclutterOffersSection.tsx |     const waiting = mine.filter((o) => o.status === "open" && o.awaiting === side); |     const waiting = mine.filter((o) => o.status === "open");
-  // @mutate src/components/declutter/DeclutterMineViews.tsx |       {only === null && (\n        <section className="space-y-3" aria-label={t("decl.mv.tools")} |       {(\n        <section className="space-y-3" aria-label={t("decl.mv.tools")}
-  // @mutate src/components/declutter/SellerQuestionsToAnswer.tsx | const ASKABLE = new Set(["live", "paused"]); | const ASKABLE = new Set(["live", "paused", "draft", "sold"]);
+  // @mutate src/components/declutter/DeclutterOffersSection.tsx |   const myTurn = (o: MyOffer) => offerLive(o) && o.awaiting === side; |   const myTurn = (o: MyOffer) => offerLive(o);
+  // @mutate src/components/declutter/DeclutterMineViews.tsx |   const tools = only === null ? ( |   const tools = true ? (
+  // @mutate src/components/declutter/SellerQuestionsToAnswer.tsx | const ASKABLE = new Set(["live", "paused", "reserved"]); | const ASKABLE = new Set(["live", "paused", "reserved", "draft", "sold"]);
   // AUD31-28 (audit 2026-10-31): the Answer row opens the item at its questions, not at the top.
   // @mutate src/components/declutter/SellerQuestionsToAnswer.tsx | <Link to={`/declutter/item/${r.item_id}#declutter-questions`} | <Link to={`/declutter/item/${r.item_id}`}
   it("DC-9: To answer counts and shows the offers waiting on the seller and the unanswered questions, nothing else", async () => {

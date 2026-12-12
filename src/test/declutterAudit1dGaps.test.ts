@@ -8,18 +8,18 @@
  *  - D4-14: going offline mid-post said "Something went wrong. Please try again."
  *
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |               <Link to={movingDayPostJobPath(current ?? date)}>{t("lp.mv.hire")}</Link> |               <Link to="/post-job">{t("lp.mv.hire")}</Link>
- * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <Link to={haulAwayPostJobPath(haulIds)}>{t("lp.mv.haul")}</Link> | <Link to="/post-job">{t("lp.mv.haul")}</Link>
+ * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx | <Link to={haulAwayPostJobPath(plan.ids)}>{t("lp.mv.haul")}</Link> | <Link to="/post-job">{t("lp.mv.haul")}</Link>
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, MOVING_DAY_PARAM, "rebook"] as const;
  * @mutate src/pages/post-job/usePrefillOpensDetails.ts | MATCHMAKER_PARAM, "haulAway", MOVING_DAY_PARAM, "rebook"] as const; | MATCHMAKER_PARAM, "haulAway", "rebook"] as const;
  * @mutate src/pages/post-job/usePostJobForm.ts | searchParams.get(MATCHMAKER_PARAM) \|\| searchParams.get(MOVING_DAY_PARAM)); | searchParams.get(MATCHMAKER_PARAM));
- * @mutate src/pages/post-job/useJobFormEffects.ts |     const p = buildMovingDayPrefill(raw, todayYmd()); |     const p = buildMovingDayPrefill(raw, todayYmd()); return;
+ * @mutate src/pages/post-job/useJobFormEffects.ts |     const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); |     const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); return;
  * @mutate src/pages/post-job/FormStep.tsx |           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && ( |           {false && (
  * @mutate src/lib/declutter/movingDayJob.ts |   const date = YMD.test(param) && param >= today ? param : null; |   const date = YMD.test(param) ? param : null;
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.bc.pricePh": "Set a price", |   "lp.bc.pricePh": "40",
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | placeholder={t("lp.bc.pricePh")} | placeholder="40"
  * @mutate src/components/declutter/DeclutterBunchRow.tsx | <span id={nameId} className="block break-words text-ds-14 font-semibold">{name}</span> | <span id={nameId} className="block truncate text-ds-14 font-semibold">{name}</span>
  * @mutate src/lib/declutter/errors.ts |   if (deviceOffline()) return inLang("offline", DECLUTTER_OFFLINE_COPY); |   if (false) return inLang("offline", DECLUTTER_OFFLINE_COPY);
- * @mutate src/lib/declutter/errors.ts |   if (isNetworkFailure(err)) return CONNECTION_TROUBLE_COPY; |   if (false) return CONNECTION_TROUBLE_COPY;
+ * @mutate src/lib/declutter/errors.ts |   if (isNetworkFailure(err)) return connectionTroubleInLang(); |   if (false) return connectionTroubleInLang();
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | ? t("dsl.w.keptTyped", { msg }) : msg); | ? msg : msg);
  */
 import { readFileSync } from "node:fs";
@@ -51,7 +51,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("the moving sale's two links: moving day carries the move-out date, haul-away the listed items", () => {
     const src = code(`${dir}/DeclutterBunchMovingSale.tsx`);
     expect(src).toContain("<Link to={movingDayPostJobPath(current ?? date)}>{t(\"lp.mv.hire\")}</Link>");
-    expect(src).toContain("haulAwayPostJobPath(haulIds)");
+    expect(src).toContain("haulAwayPostJobPath(plan.ids)");
     expect(movingDayPostJobPath("2026-11-15")).toBe(`/post-job?${MOVING_DAY_PARAM}=2026-11-15`);
     expect(movingDayPostJobPath(null)).toBe(`/post-job?${MOVING_DAY_PARAM}=1`);
     expect(movingDayPostJobPath("next week")).toBe(`/post-job?${MOVING_DAY_PARAM}=1`);
@@ -72,7 +72,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("Post a job reads the param: skips the start screen and fills the job", () => {
     expect(code("src/pages/post-job/usePostJobForm.ts")).toContain("searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));");
     const fx = code("src/pages/post-job/useJobFormEffects.ts");
-    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
+    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\), getLang\(\)\);[^\n]*\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
   });
 });
 
@@ -90,7 +90,8 @@ describe("D4-7: the haul-away and moving-day links open at Details and say what 
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeGreaterThan(0);
     expect(details.indexOf("data-testid=\"haul-away-line\"")).toBeLessThan(details.indexOf("<DetailsSection"));
     expect(step).toContain("{form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (");
-    expect(step).toMatch(/Haul-away for \{form\.haulAwayItemIds\.length\} \{form\.haulAwayItemIds\.length === 1 \? "item" : "items"\}/);
+    // FTUD-153: the line is in the member's language (postJob.haul.lineOne / lineMany).
+    expect(step).toMatch(/form\.haulAwayItemIds\.length === 1 \? t\("postJob\.haul\.lineOne"\) : t\("postJob\.haul\.lineMany", \{ n: form\.haulAwayItemIds\.length \}\)/);
   });
 });
 
@@ -124,7 +125,7 @@ describe("D4-14: a Declutter call that never reached the server says so", () => 
     vi.stubGlobal("navigator", { ...navigator, onLine: true });
     expect(declutterErrorMessage(new Error("TypeError: Failed to fetch"))).toBe(CONNECTION_TROUBLE_COPY);
     expect(declutterErrorMessage(new Error("Load failed"))).toBe(CONNECTION_TROUBLE_COPY);
-    expect(declutterErrorMessage(new Error("boom"))).toBe("Couldn't do that just now. Check your connection and try again.");
+    expect(declutterErrorMessage(new Error("boom"))).toBe("That didn't work on our end. Try again in a minute.");
     expect(declutterErrorMessage(Object.assign(new Error("x"), { userMessage: "Its own words." }))).toBe("Its own words.");
   });
 

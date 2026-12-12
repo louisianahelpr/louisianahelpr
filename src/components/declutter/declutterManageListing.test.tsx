@@ -4,8 +4,8 @@
  * backend proof is ~/.lh-pglite/b3b-manage-listing.mjs, PGlite 3x). "Edit listing" (audit 1028 D1-1, migration
  * 20261029205908, PGlite T11 in src/test/pglite/declutterHandoverChoices.pglite.mjs) shows for a live listing only.
  * @mutate src/components/declutter/DeclutterManageListing.tsx |               {item.status === "live" && (\n              <li>\n                <ListRow variant="flush" onClick={() => setView("edit")} |               {false && (\n              <li>\n                <ListRow variant="flush" onClick={() => setView("edit")}
- * @mutate src/components/declutter/DeclutterManageListing.tsx |               : free ? t("lp.m.lineFree") : t("lp.m.linePaid")} |               : t("lp.m.linePaid")}
- * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} />} |
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |               : free ? t("lp.m.lineFree") : dropsOn === null | : dropsOn === null
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} onDirty={setEditDirty} onBack={() => (editDirty ? setLeaveTo("menu") : setView("menu"))} />} |
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const deployed = state.data !== "not_deployed"; |   const deployed = true;
  * @mutate src/components/declutter/DeclutterManageListing.tsx | : drops.mutate(on))} | : drops.mutate(!on))}
@@ -55,6 +55,8 @@ const autoFreeReads = vi.hoisted(() => ({ n: 0 }));
 const dropPct = vi.hoisted(() => ({ value: 5 }));
 
 // The porch places reads (D-NEW14; proved in porchPlacesUi.test.tsx): none saved.
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 // Declutter trades (20261106163703): the listing's "Open to trades" read is the trade module's; off here.
@@ -92,6 +94,7 @@ vi.mock("@/lib/declutter/aiReply", () => ({
   suggestedReplyErrorMessage: () => "unavailable",
 }));
 
+import { enListingParts } from "@/lib/i18n/enListingParts";
 import { ManageListingSheet, SellerListingPanel } from "./DeclutterManageListing";
 
 const item = (over: Record<string, unknown> = {}) => ({
@@ -142,7 +145,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
 
   // Area 06 M9 (11-18): with no lowest price, the drops row says to set one, and "Lowest you'll take" is where to.
   // @mutate src/components/declutter/DeclutterManageListing.tsx | {noFloor ? t("lp.m.dropsNoFloor") : listedOff | {listedOff
-  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && !floorUsable && ( |       {on && (
+  // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && floorReady && !floorUsable && ( |       {on && (
   it("no lowest price: drops read 'Set a lowest price first.'", async () => {
     noFloorRow = true;
     sheetAll({ accepts_offers: true });
@@ -166,7 +169,7 @@ describe("Manage a listing (board 158)", () => {
   it("shows only the rows the server can do, with the real price and lowest price", async () => {
     sheet();
     expect(await screen.findByText("Now $38 · lowest $30")).toBeTruthy();
-    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Take down"]) {
+    for (const t of ["Change price or lowest price", "Lower the price each night if it doesn't sell", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
     expect(screen.getByText("Hide it without losing it. Open offers close.")).toBeTruthy();
@@ -192,11 +195,11 @@ describe("Manage a listing (board 158)", () => {
     await screen.findByText("Now $38 · lowest $30");
     const price = screen.getByRole("region", { name: "Price" });
     const listing = screen.getByRole("region", { name: "Listing" });
-    for (const t of ["Change price or lowest price", "Lower the price over time"]) expect(within(price).getByText(t)).toBeTruthy();
+    for (const t of ["Change price or lowest price", "Lower the price each night if it doesn't sell"]) expect(within(price).getByText(t)).toBeTruthy();
     for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows[rows.length - 1].textContent).toBe("Take downOff Declutter now. It stays in your Selling history.");
+    expect(rows[rows.length - 1].textContent).toBe("Take downPhotos deleted, can't be undone. Pausing keeps everything.");
   });
 
   it("D1-1: a live listing offers Edit listing, which opens the edit form; a paused one does not", async () => {
@@ -208,8 +211,9 @@ describe("Manage a listing (board 158)", () => {
     sheet({ status: "paused" });
     await screen.findByText("Put back on sale");
     expect(screen.queryByText("Edit listing")).toBeNull();
-    // Audit 11-20 night #3: the sheet says why Edit and Preview are missing.
-    expect(screen.getByText("Put it back on sale first to edit or preview it.")).toBeTruthy();
+    // Audit 11-20 night #3: the sheet says why Edit is missing. FTUD-127: Preview stays for a paused listing.
+    expect(screen.getByText("Put it back on sale first to edit it. You can still preview it.")).toBeTruthy();
+    expect(document.querySelector('[data-manage-preview]')?.getAttribute("href")).toMatch(/\?preview=buyer$/);
   });
 
   it("before the migration reaches prod, only taking it down is offered", async () => {
@@ -220,7 +224,7 @@ describe("Manage a listing (board 158)", () => {
     await waitFor(() => expect(stateReads.n).toBeGreaterThan(0));
     await act(async () => {});
     expect(screen.queryByText("Change price or lowest price")).toBeNull();
-    expect(screen.queryByText("Lower the price over time")).toBeNull();
+    expect(screen.queryByText("Lower the price each night if it doesn't sell")).toBeNull();
     expect(screen.queryByText("Pause listing")).toBeNull();
     expect(screen.getByText("Take down")).toBeTruthy();
   });
@@ -269,7 +273,7 @@ describe("Manage a listing (board 158)", () => {
     const a = sheetAll();
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     const options = Array.from((pick as HTMLSelectElement).options).map((c) => c.textContent);
-    expect(options).toEqual(["Never make it free", "7 days", "14 days", "21 days", "30 days"]);
+    expect(options).toEqual(["Never", "7 days", "14 days", "21 days", "30 days"]);
     expect((pick as HTMLSelectElement).value).toBe("never");
     expect(screen.queryByText("Free on day 12")).toBeNull();
     fireEvent.change(pick, { target: { value: "21" } });
@@ -288,7 +292,7 @@ describe("Manage a listing (board 158)", () => {
     autoFree = "not_deployed";
     const readsBefore = autoFreeReads.n;
     sheetAll();
-    expect(await screen.findByText("Lower the price over time")).toBeTruthy();
+    expect(await screen.findByText("Lower the price each night if it doesn't sell")).toBeTruthy();
     // Wait for the auto-free DATA ("not_deployed" resolved and React settled), then assert the absence.
     await waitFor(() => expect(autoFreeReads.n).toBeGreaterThan(readsBefore));
     await act(async () => {});
@@ -301,7 +305,7 @@ describe("Manage a listing (board 158)", () => {
     keepUp = false;
     const a = sheetAll();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
-    expect(screen.getByText("It renews every 30 days until someone buys it. You can turn this off anytime.")).toBeInTheDocument();
+    expect(screen.getByText(enListingParts["lp.keepUpOff"])).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(calls).toContainEqual(["keep_up", "i1", true]));
@@ -311,24 +315,24 @@ describe("Manage a listing (board 158)", () => {
     b.unmount();
     keepUp = "not_deployed";
     sheetAll();
-    expect(await screen.findByText("Lower the price over time")).toBeTruthy();
+    expect(await screen.findByText("Lower the price each night if it doesn't sell")).toBeTruthy();
     // The keep-up read is cached from the first two sheets; wait for this sheet's own read to answer not_deployed.
     await waitFor(() => {
-      expect(screen.getByText("Lower the price over time")).toBeTruthy();
+      expect(screen.getByText("Lower the price each night if it doesn't sell")).toBeTruthy();
       expect(screen.queryByText("Keep it up until it sells")).toBeNull();
     });
     keepUp = false;
   });
 
   // Audit DC-5: one label, one direction. Manage said "Stop price drops" (on = stopped) while the sell form said
-  // "Lower the price over time" (on = drops). Now both say the form's words and on = it drops.
+  // "Lower the price each night if it doesn't sell" (on = drops). Now both say the form's words and on = it drops.
   // @mutate src/components/declutter/DeclutterManageListing.tsx |                   checked={!stopped} |                   checked={stopped}
   // @mutate src/components/declutter/DeclutterManageListing.tsx |                 <RowText title={t("lp.dropsSwitch")} id="manage-drops"> |                 <RowText title="Stop price drops" id="manage-drops">
   // @mutate src/components/declutter/SellFormParts.tsx | <span className="block text-ds-15 font-semibold text-foreground">{t("lp.dropsSwitch")}</span> | <span className="block text-ds-15 font-semibold text-foreground">Lower the price?</span>
   it("the drops switch has the sell form's name and on = it drops; off turns them off, on turns them back on (DC-5)", async () => {
     const { DROPS_SWITCH_LABEL } = await import("./sellForm");
     const SellFormParts = await import("./SellFormParts");
-    expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
+    expect(DROPS_SWITCH_LABEL).toBe("Lower the price each night if it doesn't sell");
     // The sell form's own switch reads the same constant (source check: the form needs the whole sell state to render).
     const { readFileSync } = await import("node:fs");
     const { blankComments } = await import("@/test/helpers/blankNonCode");
@@ -362,7 +366,7 @@ describe("Manage a listing (board 158)", () => {
     dropPct.value = 0;
     sheet();
     expect(await screen.findByText("Off: you listed it without price drops")).toBeTruthy();
-    const sw = screen.getByRole("switch", { name: "Lower the price over time" });
+    const sw = screen.getByRole("switch", { name: "Lower the price each night if it doesn't sell" });
     expect(sw).toHaveAttribute("aria-checked", "false");
   });
 
@@ -396,7 +400,7 @@ describe("Manage a listing (board 158)", () => {
   it("Mark sold elsewhere records a sale elsewhere, never a withdraw (A2-5)", async () => {
     sheet();
     fireEvent.click(await screen.findByText("Mark sold elsewhere"));
-    expect(screen.getByText(/keep it in your selling history/)).toBeTruthy();
+    expect(screen.getByText(/keep it, photos and all, in your selling history/)).toBeTruthy();
     expect(calls).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Mark sold" }));
     await waitFor(() => expect(calls).toEqual([["sold_elsewhere", "i1"]]));
@@ -497,21 +501,21 @@ describe("Manage listing in Spanish (F260q)", () => {
     await ensureLangLoaded();
     try {
       sheet();
-      expect(await screen.findByText("Administrar publicación")).toBeTruthy();
+      expect(await screen.findByText("Administrar anuncio")).toBeTruthy();
       expect(screen.getByText("Vista previa")).toBeTruthy();
       openExtras();
       expect(await screen.findByText("Cómo llega a los compradores")).toBeTruthy();
       expect(screen.getByText("Marcar vendido en otro lado")).toBeTruthy();
-      expect(screen.getByText("Lo retira y lo guarda en su historial; sin cargos")).toBeTruthy();
+      expect(screen.getByText("Se guarda con sus fotos en su historial. No se puede volver a poner a la venta.")).toBeTruthy();
       expect(await screen.findByText(/^Ahora \$38/)).toBeTruthy();
       expect(await screen.findByText("Baja cada tarde, nunca menos de su precio más bajo.")).toBeTruthy();
       const text = document.body.textContent ?? "";
       expect(text).not.toMatch(/Manage listing|How it gets to buyers|Mark sold elsewhere|See your listing|It drops each evening|Change price or lowest/);
       cleanup();
       wrap(<SellerListingPanel item={item() as never} coverUrl={null} />);
-      expect(screen.getByText("Su publicación está a la venta")).toBeTruthy();
+      expect(screen.getByText("Su anuncio está a la venta")).toBeTruthy();
       expect(screen.getByText(/^Compártalo en sus grupos locales de Facebook\. El enlace muestra su foto, precio y pueblo\./)).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Administrar publicación" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Administrar anuncio" })).toBeTruthy();
     } finally {
       __resetLangForTests();
     }

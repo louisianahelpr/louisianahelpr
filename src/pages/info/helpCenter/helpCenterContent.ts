@@ -299,7 +299,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I sell?",
-        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start on: an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
       },
       {
         // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
@@ -329,6 +329,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "Can I trade on Declutter?",
         a: 'Yes, when the seller marks a listing "Open to trades". Offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no. Once accepted, each of you sets up the pickup of the other\'s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side runs out of time or backs out before a pickup is booked, the trade ends and nobody gets a strike. Free items can\'t be traded.',
+      },
+      // FTUD-326 (12-11): strikes and "Not approved" had no answer. Linked from the strike card and the paused notice
+      // (DECLUTTER_STRIKES_HELP_HREF, src/lib/declutter/strikes.ts: keep it the 9th Declutter question).
+      {
+        q: 'What is a Declutter strike, and what does "Not approved" mean?',
+        a: 'A strike is a mark for breaking a Declutter rule, like not paying in time for an item you were buying, not picking up an item you bought, missing a handover you agreed to (pickup, meetup or delivery), or selling an item that wasn\'t as described. Tap Why? next to your strike count to see each one and the day it goes away. Each strike goes away 1 year after you got it. At 3 strikes you can\'t buy or sell on Declutter until one goes away, and your jobs aren\'t affected. "Being checked" means someone from Louisiana Helpr is looking at a listing before buyers see it. A listing marked Not approved can\'t go up, and "Taken down by Louisiana Helpr" means a live listing came down. Either way the reason is on the listing. If you think we got it wrong, message Support.',
       },
     ],
   },
@@ -563,7 +569,9 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // not exist. Also added: `delete-own-account/index.ts:56-105` REFUSES
         // deletion while the account holds an active job or escrowed funds, so
         // "Yes." on its own was an answer some readers could not act on.
-        a: "Yes. Go to You › Settings: \"Delete account\" is under Your account. We ask for your password, or a code we email you, to confirm it's you. Finish or cancel any active job first: we can't delete an account while money is still being held. We retain transaction records per Louisiana law but remove all personal data.",
+        // FTUD-198: "Delete account" is the last row of You › Settings, below Log out (SettingsTab.tsx, V-320), not
+        // under "Your account"; and the refusals cover Declutter and Shops too (deleteRefusal.ts codes), not only jobs.
+        a: "Yes. Go to You › Settings and scroll to the bottom: \"Delete account\" is below Log out. We ask for your password, or a code we email you, to confirm it's you. First finish or cancel anything still underway: a job, a Declutter sale or purchase, or a Shops order. We can't delete an account while money is still being held or is on its way to you. Just need a break from selling? Turn on Away mode in Declutter › Selling instead. We keep transaction records as Louisiana law requires but remove your personal data.",
       },
       {
         q: "How do I make the text and buttons bigger?",

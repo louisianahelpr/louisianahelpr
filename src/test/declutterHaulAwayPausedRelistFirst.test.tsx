@@ -92,7 +92,7 @@ describe("Q2261: a paused listing is relisted before a haul-away (server half)",
 describe("Q2261: the seller is told to relist first (screen half)", () => {
   it("a paused listing (it has no haul-away row) says to relist it first, when the seller asked for a haul-away", () => {
     wrap(<HaulAwayItemLine row={undefined} itemStatus="paused" optedIn />);
-    expect(screen.getByText("Paused items can't be hauled away. Put it back on sale first to add it to a haul-away.")).toBeTruthy();
+    expect(screen.getByText("Paused items can't be hauled away. Put it back on sale to add it.")).toBeTruthy();
   });
 
   it("owner 2026-11-20: a paused listing whose seller did not ask for a haul-away says nothing about one", () => {
@@ -112,7 +112,7 @@ describe("Q2261: the seller is told to relist first (screen half)", () => {
 
   it("the Haul it away card says paused items were left out, only when there are some", () => {
     const { unmount } = wrap(<HaulAwayCard group={[row()]} pausedCount={2} />);
-    expect(screen.getByText("Paused items can't be hauled away. Put an item back on sale first to add it.")).toBeTruthy();
+    expect(screen.getByText("Paused items can't be hauled away. Put an item back on sale to add it.")).toBeTruthy();
     unmount();
     wrap(<HaulAwayCard group={[row()]} />);
     expect(screen.queryByText(/Paused items/)).toBeNull();

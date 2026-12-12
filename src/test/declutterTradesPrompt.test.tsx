@@ -6,8 +6,8 @@
  * Behaviour (real Postgres): src/test/pglite/declutterTradesPrompt.pglite.mjs (own rows only, anon and NULL caller
  * refused, open offers untouched). This guard pins the newest SQL definition and the client.
  *
- * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql |      WHERE i.seller_id = v_uid |      WHERE true
- * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql |     SET accepts_trades = d.accepts_trades OR p_turn_on, |     SET accepts_trades = p_turn_on,
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql | SET accepts_trades = true, updated_at = now()\n     WHERE i.seller_id = v_uid | SET accepts_trades = true, updated_at = now()\n     WHERE true
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |     SET accepts_trades = d.accepts_trades OR p_turn_on, |     SET accepts_trades = p_turn_on,
  * @mutate supabase/migrations/20261108193632_declutter_trades_prompt.sql | REVOKE ALL ON FUNCTION public.declutter_trades_prompt_answer(boolean) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_trades_prompt_answer(boolean) FROM PUBLIC;
  * @mutate src/components/declutter/DeclutterTradesPrompt.tsx |   if (due.data !== true) return null; |   if (due.data === undefined) return null;
  * @mutate src/components/declutter/SellTradesRow.tsx |   if (form.free) return null; |
@@ -91,7 +91,9 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     expect(b).toMatch(/VALUES\s*\(v_uid,/i);
     // Turning trades ON never voids offers (only OFF does, in declutter_set_trade_rules).
     expect(b).not.toMatch(/declutter_void_swaps/i);
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261108193632_declutter_trades_prompt.sql", "utf8"));
+    // The grant as restated by the function's NEWEST definition's migration.
+    const newest = effectiveDefs("supabase/migrations").get("declutter_trades_prompt_answer")!.file.split("/").pop();
+    const sql = blankSqlComments(readFileSync(`supabase/migrations/${newest}`, "utf8"));
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.declutter_trades_prompt_answer\(boolean\) FROM PUBLIC, anon;/);
   });
 
@@ -114,13 +116,13 @@ describe("Declutter trades prompt (owner 11-08)", () => {
   it("Turn on answers yes and the card goes; Not now answers no and the card goes", async () => {
     const first = renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "Turn on" }));
-    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
+    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings and new ones?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc).toEqual([["declutter_trades_prompt_answer", { p_turn_on: true }]]);
     first.unmount();
     db.answered = null;
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "No thanks" }));
-    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
+    await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings and new ones?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc[1]).toEqual(["declutter_trades_prompt_answer", { p_turn_on: false }]);
   });
 
@@ -136,7 +138,8 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     const set = vi.fn();
     const form = { free: false } as Parameters<typeof SellTradesRow>[0]["s"]["form"];
     const { container, rerender } = render(<ul><SellTradesRow s={{ form, tradesWanted: false, setTradesWanted: set }} /></ul>);
-    expect(screen.getByText("Buyers can offer one of their listings instead of cash")).toBeTruthy();
+    // FTUD-167: the switch line says what the seller agrees to.
+    expect(screen.getByText("Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch", { name: /Open to trades\?/ }));
     expect(set).toHaveBeenCalledWith(true);
     rerender(<ul><SellTradesRow s={{ form: { ...form, free: true }, tradesWanted: true, setTradesWanted: set }} /></ul>);
@@ -148,6 +151,6 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     expect(card.indexOf("<SellTradesRow s={s} />")).toBeGreaterThan(card.indexOf('title="Condition"'));
     expect(src("src/components/declutter/useSellerDefaultsPrefill.ts")).toMatch(/setTradesWanted\?\.\(row\?\.acceptsTrades === true\)/);
     expect(src("src/components/declutter/useSellerDefaultsPrefill.ts")).toMatch(/acceptsTrades: tradesWanted/);
-    expect(src("src/components/declutter/DeclutterMineViews.tsx")).toMatch(/\{only === null && \(\s*<section [^>]*data-selling-tools=""[^]*?<DeclutterTradesPrompt userId=\{userId\} \/>/); // #49: in the Tools group
+    expect(src("src/components/declutter/DeclutterMineViews.tsx")).toMatch(/only === null \? \(\s*<section [^>]*data-selling-tools=""[^]*?<DeclutterTradesPrompt userId=\{userId\} \/>/); // #49: in the Tools group
   });
 });

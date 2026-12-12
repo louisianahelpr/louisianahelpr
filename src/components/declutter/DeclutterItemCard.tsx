@@ -2,6 +2,7 @@
  * The Declutter item card (Browse grid and the item page's "More from this
  * seller" / "Similar items" rows): one card for every list of items.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { displayTitle } from "@/lib/declutter/displayTitle";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
 import { PRICE_BASE, PRICE_DEAL, PRICE_PAID } from "@/components/ui/designScale";
 import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
 import { useLanguage } from "@/lib/i18n/language";
-import { rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
+import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 
@@ -95,7 +96,7 @@ function PhotoCorner({ children }: { children: ReactNode }) {
   return <span data-card-photo-corner="" className="pointer-events-none absolute inset-x-0 top-0 block aspect-[3/4] lg:aspect-[4/5]">{children}</span>;
 }
 
-export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, saves, tag, bundle, firstRow, aboveFold, guestSaveTo: guestSaveToProp, mine, noPhotoTags = false }: { item: DeclutterItem; photoPath?: string; miles: number | null; approximate: boolean; save?: CardSave; saves?: number | null; tag?: CardTag | null; bundle?: boolean; firstRow?: boolean; aboveFold?: boolean;
+export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, saves, tag, bundle, firstRow, aboveFold, guestSaveTo: guestSaveToProp, mine, noPhotoTags = false, ships = false }: { item: DeclutterItem; photoPath?: string; miles: number | null; approximate: boolean; save?: CardSave; saves?: number | null; tag?: CardTag | null; bundle?: boolean; firstRow?: boolean; aboveFold?: boolean;
   /** Design audit 11-17 #35: a carousel-size card (the item page's rows) wears no photo tags; they truncated to "Porch pick…". */
   noPhotoTags?: boolean;
   /** F052 (UI audit 11-09): a guest's heart, a link to sign-up ("Sign up and we'll save it for you.") that comes back here and saves the item (FTU-0160). */
@@ -105,7 +106,9 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
    * "Yours" tag tops the photo's tags and the card has no heart (you don't save your own item); the card still opens
    * the item page, which for its seller is the manage view (DeclutterItemView isSeller: no buy, offer or message).
    */
-  mine?: boolean }) {
+  mine?: boolean;
+  /** FTUD-3: the seller picked a box (declutter_items.ship_preset), read by Browse while declutter_shipping is on. */
+  ships?: boolean }) {
   const save = mine ? undefined : saveProp;
   const photoTag = photoTagOf(item, tag, mine);
   const guestSaveTo = mine ? undefined : guestSaveToProp;
@@ -123,7 +126,6 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
   // F056 (UI audit 11-09): the photo is described by the title, once it has loaded. Before that (and for a photo that
   // fails) alt stays empty, so a browser never paints the broken-image glyph and the title over the tile's icon
   // (seen 11-09 on the seed rows at 1440). The card link's own name says the title either way (F050).
-  const [photoLoaded, setPhotoLoaded] = useState(false);
   const photoRef = useRef<HTMLImageElement>(null);
   // B77: a later card's photo waits for the first row's (firstRowPhotoGate.ts), so the largest paint loads alone.
   // Q2705 (11-07): every card above the fold counts as first (on a tall phone the largest paint is on the second row).
@@ -137,7 +139,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
     return done;
   }, [early, photoPath]);
   const photoSettled = () => firstRowDone.current?.();
-  const photoLoadedNow = () => { setPhotoLoaded(true); photoSettled(); };
+  const photoLoadedNow = () => { photoSettled(); };
   useLoadPhotoAhead(photoRef, laterOpen && !early && !!photoPath && photoStage !== "failed");
   const card = (
     <Link
@@ -165,7 +167,8 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
             src={photoStage === "card" ? photoCardUrl(photoPath) : photoPublicUrl(photoPath)}
             srcSet={photoStage === "card" ? cardPhotoSrcSet(photoPublicUrl(photoPath), photoCardUrl(photoPath), CARD_PHOTO_PX) : undefined}
             sizes={photoStage === "card" ? CARD_PHOTO_SIZES : undefined}
-            alt={photoLoaded ? item.title : ""}
+            // FTUD-284: empty alt. The card's link already says the title, so VoiceOver read it twice.
+            alt=""
             width={CARD_PHOTO_PX}
             height={CARD_PHOTO_PX}
             decoding="async"
@@ -200,7 +203,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         {(condition || place) && (
           // "Like new · 16 mi" on ONE line. #45 (deep audit 2026-10-28): the distance always shows whole (it never
           // shrinks); the condition gives way first. A town name ("Like new · Lafayette") may truncate.
-          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, place].filter(Boolean).join(" · ")}>
+          <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80 lg:flex" title={[condition, place].filter(Boolean).join(" · ")}>
             {condition && <span data-card-condition={item.condition_stars} title={condition} className="min-w-0 truncate">{condition}</span>}
             {condition && place && <span data-card-sep="" className="shrink-0 whitespace-pre"> · </span>}
             {away && <span data-card-away className="shrink-0 whitespace-nowrap">{away}</span>}
@@ -216,7 +219,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
               {buyerPriceLabel(item.current_price_cents)}
               {item.current_price_cents < item.price_cents && (
                 <span className={`ml-1.5 text-ds-11 ${PRICE_BASE}`}>
-                  <span className="sr-only">{t("decl.card.wasPrice")}</span>
+                  <span className="sr-only">{t("decl.card.wasPrice", { price: buyerPriceLabel(item.price_cents) })}</span>
                   <s aria-hidden>{buyerPriceLabel(item.price_cents)}</s>
                 </span>
               )}
@@ -233,6 +236,8 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
       </span>
       {/* D-NEW12 (lead 2026-10-30): the seller has a bundle discount on. Under the text, never a second photo tag.
           Trades audit 11-08 #3 ("Trades OK", guests too) is a PhotoTag on the photo since owner pick 4 (11-08). */}
+      {/* FTUD-3: a far-away buyer sees it can be mailed before opening it. */}
+      {ships && item.current_price_cents > 0 && <span data-card-ships="" className="ml-0.5 mt-0.5 text-ds-11 font-semibold text-foreground/80">{wordInLang("decl.canShip", "Can ship")}</span>}
       {bundle && <Badge variant="sienna" data-card-bundle="" className="ml-0.5 mt-1 w-fit text-ds-11 leading-none">{t("decl.card.bundle")}</Badge>}
     </Link>
   );
@@ -244,7 +249,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         {card}
         <PhotoCorner>
         <Link
-          to={guestSaveTo}
+          to={guestSaveItemHref(item.id)}
           onClick={() => rememberPendingDeclutterSave(item.id)}
           data-card-heart=""
           data-card-guest-heart=""

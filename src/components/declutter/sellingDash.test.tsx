@@ -19,17 +19,17 @@
  * LEAD-SEARCH-ALL-TABS (owner 2026-10-31): the icon is on Buying and Selling too, matching Jobs.
  * Owner 11-13: Selling's bar searches the seller's own listings in place (a field, never the Browse link).
  * @mutate src/components/declutter/DeclutterHomeView.tsx |   const sellingBar = view === "selling" |   const sellingBar = view === "never"
- * @mutate src/components/declutter/DeclutterHomeView.tsx |   const list = searching ? all.filter((i) => matchesListingSearch(i, search)) : all; |   const list = all;
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |   const list = searching ? all.filter((i) => matchesListingSearch(i, search)) : all; |   const list = all;
  * @mutate src/components/declutter/declutterSellingParts.tsx |   const hay = fold(`${item.title ?? ""} ${item.description ?? ""}`); |   const hay = fold(item.title ?? "");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |   const sellingQ = mineSearch.tab === view ? mineSearch.q : ""; |   const sellingQ = mineSearch.q;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | : <ExploreSearchEntry variant="icon" /> } | : <ExploreSearchEntry /> }
  * @mutate src/components/declutter/DeclutterHomeView.tsx | : <ExploreSearchEntry variant="icon" /> } | : undefined }
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | title="Declutter" subtitle={newcomer} globalSearch={false} | title="Declutter" subtitle={newcomer}
- * @mutate src/components/declutter/DeclutterHomeView.tsx |                   <p data-listing-status={item.status} title={statusLine}\n |                   <p data-listing-status={item.status}>{sellerStatusLabel(item)}</p><p data-listing-status={item.status} title={statusLine}\n
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |                   <p data-listing-status={item.status} title={statusLine}\n |                   <p data-listing-status={item.status}>{sellerStatusLabel(item)}</p><p data-listing-status={item.status} title={statusLine}\n
  * @mutate src/components/declutter/DeclutterMineViews.tsx | pb-1 pl-3 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] | pb-1 px-3
  * @mutate src/components/declutter/DeclutterMineViews.tsx | pb-1 pl-3 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] | pb-1 pl-3 pr-3 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]
  * @mutate src/components/declutter/DeclutterMineViews.tsx | -mx-3 flex items-center gap-2 overflow-x-auto pb-1 | -mx-3 flex flex-wrap items-center gap-2 pb-1
- * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <ListingThumb row path={thumb} category={item.category} />\n |
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |                 <ListingThumb row path={thumb} category={item.category} />\n |
  * @mutate src/components/declutter/DeclutterTabParts.tsx | data-seller-empty="">{children}</DeclutterEmptyCard> | data-plain="">{children}</DeclutterEmptyCard>
  * @mutate src/components/declutter/SellChooserEntry.tsx |       data-sell-chooser-entry=""\n      className="flex min-h-14 | data-sell-chooser-entry=""\n      className="rounded-full flex min-h-14
  * @mutate src/components/declutter/DeclutterHomeView.tsx |             <MyListingsView userId={userId} haulOn={haulOn} search={search} onClearSearch={onClearSearch} />\n |             <MyListingsView userId={userId} haulOn={haulOn} search={search} onClearSearch={onClearSearch} />\n            <SellingSettingsEntry />\n
@@ -37,13 +37,13 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={browse?.end}
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={<><SectionSettingsButton settings={DECLUTTER_SETTINGS} />{browse?.end}</>}
  * @mutate src/components/declutter/declutterSellingParts.tsx | path: "/declutter/settings" } as const; | path: "/declutter" } as const;
- * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} />} |
- * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "sold_elsewhere");
+ * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />} |
+ * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)).concat( | .filter((i) => i.status === "sold_elsewhere").concat(
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "sold") return tr("decl.st.claimedWaiting"); |   void 0;
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "reserved") return tr("decl.st.claimed"); |   void 0;
  * @mutate src/components/declutter/DeclutterItemView.tsx | title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })} | title={t("decl.yourListing", { status: t(`decl.st.${it.status}` as MsgKey) })}
  * @mutate src/components/declutter/declutterSellingParts.tsx |   const cents = SOLD.has(item.status) ? sold : item.status === "reserved" |   const cents = false ? sold : item.status === "reserved"
- * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <ListingPrice item={item} sold={sales.data?.get(item.id)?.cents} agreed= |                 <ListingPrice item={item} sold={item.current_price_cents} agreed=
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |                 <ListingPrice item={item} sold={sales.data?.get(item.id)?.cents} agreed= |                 <ListingPrice item={item} sold={item.current_price_cents} agreed=
  * @mutate src/components/declutter/declutterSellingParts.tsx |   if (cents === undefined) return null; |   if (cents === undefined) return <span data-listing-price="">{itemPriceLabel(item.current_price_cents)}</span>;
  * @mutate src/components/declutter/listingStatusLine.ts |   return paid ? `${base} · ${paid}` : base; |   return base;
  * @mutate src/components/declutter/useSoldPayouts.ts |     return orderId ? (payouts.data ?? []).find((p) => p.order_id === orderId) ?? null : null; |     return (payouts.data ?? [])[0] ?? null;
@@ -86,6 +86,8 @@ const state = {
 // The tab row is the desktop website's since the Vinted header (owner 11-08): a phone opens Buying, Selling and the
 // rest from the photo's "My Declutter" (src/test/declutterHeaderVinted.test.tsx). These tests read the row.
 const screenMode = vi.hoisted(() => ({ desktop: true }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => screenMode.desktop }));
 // Desktop Browse opens its map by default; these tests never need it (no MapKit token read).
 beforeEach(() => { localStorage.setItem("helpr.declutterMapVisible", "0"); screenMode.desktop = true; });
@@ -162,6 +164,7 @@ const haul = vi.hoisted(() => ({ rows: [] as unknown[], deleted: [] as string[],
 vi.mock("@/lib/declutter/haulAway", () => ({
   fetchHaulAwayState: async () => haul.rows,
   oneTripGroup: () => [],
+  oneTripLeftOver: () => 0, // FTUD-21 (b36239967f): ready items past one trip's 10
   // Owner 2026-11-20: the opt-in read and filter (haul-away only when the seller asked); every row kept here.
   fetchHaulAwayOptIns: async () => new Set<string>(),
   offeredHaulAwayRows: <T,>(rows: T[]) => rows,
@@ -198,6 +201,7 @@ vi.mock("@/lib/declutter/donate", () => ({
   oneDonationPartner: () => null,
 }));
 vi.mock("@/lib/declutter/api", () => ({
+  fetchWatchGone: async () => [],
   fetchLiveItems: async () => [],
   fetchMyFreePause: async () => null,
   fetchMapPins: async () => new Map(),
@@ -379,7 +383,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   // Next-step line (owner 2026-11-01: "people aren't told what to do next"): a row that waits on the seller (a draft,
   // a rejected listing) says "Next: …" in the shared NextStep words; a live, paused or checked one says where it stands.
   // @mutate src/components/declutter/listingStatusLine.ts |   rejected: "decl.move.rejected", |
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | : next.who === "you" ? "font-medium text-foreground" : "text-muted-foreground" | : "text-muted-foreground"
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | : next.who === "you" ? "font-medium text-foreground" : "text-muted-foreground" | : "text-muted-foreground"
   // @mutate src/components/declutter/listingStatusLine.ts |   return drop ? t("decl.mayDrop") : nextStepWords(next); |   return drop ? t("decl.mayDrop") : next.text;
   it("Next-step line: a row that waits on the seller says 'Next: …'; the rest say where they stand", async () => {
     const { container } = at("/declutter?tab=selling");
@@ -471,7 +475,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   });
 
   // Q2667 (Builder 178, 11-02): the donation that took the seller's last item still shows its receipt on the empty card.
-  // @mutate src/components/declutter/DeclutterHomeView.tsx |         {haulOn && <DonationReceipts />}\n |
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx |         {/* Q2667: a donation that took the last item still shows its receipt (HaulAwayCard, below, is not drawn here). */}\n        {haulOn && <DonationReceipts />}\n | 
   it("Q2667: a seller whose only item was donated sees the donation receipt under 'You haven't listed anything yet'", async () => {
     state.mine = [{ ...ITEM, status: "withdrawn" }];
     const { fetchMyDonations } = await import("@/lib/declutter/donate");
@@ -480,7 +484,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     at("/declutter?tab=selling");
     const listings = await screen.findByRole("region", { name: "Your listings" });
     // Area 06 M15 (11-18): a seller with past listings is told "Nothing for sale right now", not "haven't listed anything".
-    // @mutate src/components/declutter/DeclutterHomeView.tsx |     const returning = (mine.data ?? []).length > 0; |     const returning = false;
+    // @mutate src/components/declutter/DeclutterMyListingsView.tsx |     const returning = (mine.data ?? []).length > 0; |     const returning = false;
     expect(within(listings).getByText("Nothing for sale right now.")).toBeInTheDocument();
     const receipts = await within(listings).findByRole("region", { name: "Donation receipts" });
     expect(within(receipts).getByText(/Your Helpr took it to St\. Vincent de Paul, 220 St Vincent St/)).toBeInTheDocument();
@@ -489,7 +493,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
   // Q2639 (audit 1102c R14): with no listing left, "Your listings" was a solid card with a primary button and no icon,
   // beside the dashed, iconed "No offers yet" and "Nothing sold yet". It is the same DeclutterEmptyCard now, its one
   // action still the sell path; and a Selling history title wraps instead of being cut ("Oak rocking chair (sa…").
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | <DeclutterEmptyCard icon={Tags} title={t(returning ? "decl.sl.emptyNow" : "decl.sl.empty")} data-seller-empty="" | <DeclutterEmptyCard icon={Tags} title={t(returning ? "decl.sl.emptyNow" : "decl.sl.empty")}
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | <DeclutterEmptyCard icon={Tags} title={t(returning ? "decl.sl.emptyNow" : "decl.sl.empty")} data-seller-empty="" | <DeclutterEmptyCard icon={Tags} title={t(returning ? "decl.sl.emptyNow" : "decl.sl.empty")}
   // @mutate src/components/declutter/DeclutterEmptyCard.tsx |         {action} |
   // @mutate src/components/declutter/DeclutterTakenDown.tsx | <p className="line-clamp-2 break-words text-ds-15 font-semibold text-muted-foreground" title={item.title}> | <p className="truncate text-ds-15 font-semibold text-muted-foreground" title={item.title}>
   // @mutate src/components/declutter/DeclutterEndedSales.tsx | <p className="line-clamp-2 break-words text-ds-15 font-semibold text-muted-foreground" title={l.item_title}> | <p className="truncate text-ds-15 font-semibold text-muted-foreground" title={l.item_title}>
@@ -599,7 +603,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
 
   // Deep audit 11-22 #49: Shop sale, Away, Trades, Let a friend sell and the settings row are ONE Tools group, after
   // the lists, not five blocks down the tab.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx |           {settings}\n        </section>\n      )} |         </section>\n      )}\n      {only === null && settings}
+  // @mutate src/components/declutter/DeclutterMineViews.tsx |           {settings}\n        </section>\n  ) : null; |         </section>\n  ) : null;\n  const looseSettings = only === null ? settings : null;
   // @mutate src/components/declutter/DeclutterMineViews.tsx |           <SectionHeading title={t("decl.mv.tools")} />\n |
   it("#49: the seller's tools are one Tools group after the lists", async () => {
     state.mine = [ITEM];
@@ -697,7 +701,7 @@ describe("Selling tab: Taken down, with Relist", () => {
   // NIGHT-SELL-Sellinglist-2 (night audit 2026-10-30): "Listed · 7" opened 9 rows. The chip counted only on-sale statuses while
   // Your listings shows every row but the history ones (sold, completed and rejected too). The chip now counts the
   // rows it opens, from the one shared set.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => isListingsRow(i)).length | .filter((i) => ["draft", "pending_review", "live", "paused", "reserved"].includes(i.status)).length
+  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => isListingsRow(i) && !isHauledAway(i, hauledIds)).length | .filter((i) => ["draft", "pending_review", "live", "paused", "reserved"].includes(i.status) && !isHauledAway(i, hauledIds)).length
   // Audit 11-10 F406: the chip says "Listings" (the list it opens), not "Listed" (read as still for sale).
   // @mutate src/lib/i18n/enDeclutter.ts | "decl.mv.listings": "Listings", | "decl.mv.listings": "Listed",
   // Deep audit 11-22 #49: sold and completed items are their sale cards, so they are neither rows nor counted here.
@@ -729,11 +733,11 @@ describe("Selling tab: Taken down, with Relist", () => {
   // ellipsis), its status, and one control, a chevron that opens Manage, on the row's right at 375 too. Preview and
   // Share are rows inside Manage; the drop-the-price nudge is one line above the list.
   // Audit 12-1 #39 (Medium): the title wraps to two lines now (one line cut it to ~13 characters at 375).
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}> | <p className="truncate text-ds-15 font-semibold" title={item.title}>
-  // @mutate src/components/declutter/DeclutterHomeView.tsx |           const oneControl = (item.status === "live" \|\| item.status === "paused") && !haulById.get(item.id); |           const oneControl = false;
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | to={item.status === "draft" ? `/declutter/sell?item=${item.id}` : `/declutter/item/${item.id}`} | to="/declutter"
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | <ListingThumb row path={thumb} | <ListingThumb path={thumb}
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | ${oneControl ? "min-w-0 truncate" : "line-clamp-2"} text-ds-13 | line-clamp-2 text-ds-13
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={item.title}> | <p className="truncate text-ds-15 font-semibold" title={item.title}>
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx |           const oneControl = (item.status === "live" \|\| item.status === "paused") && !haulById.get(item.id); |           const oneControl = false;
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | to={item.status === "draft" ? `/declutter/sell?item=${item.id}` : `/declutter/item/${item.id}`} | to="/declutter"
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | <ListingThumb row path={thumb} | <ListingThumb path={thumb}
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | ${oneControl ? "min-w-0 truncate" : "line-clamp-2"} text-ds-13 | line-clamp-2 text-ds-13
   it("a listing row: a two-line title, the row opens the item, one Manage chevron on the right (polish audit 11-27 #11, audit 12-1 #39)", async () => {
     state.mine = [ITEM, { ...ITEM, id: "p1", status: "paused", title: "Paused desk" }, { ...ITEM, id: "d1", status: "draft", title: "Half-done lamp" }];
     const { container } = at("/declutter?tab=selling");
@@ -764,9 +768,26 @@ describe("Selling tab: Taken down, with Relist", () => {
     }
     expect((rows[2].querySelector("[data-listing-status]") as HTMLElement).className).toMatch(/\bline-clamp-2\b/);
     const open = (title: string) => (screen.getByText(title).closest("[data-listing-open]") as HTMLAnchorElement).getAttribute("href");
-    expect(open("Oak rocking chair")).toBe(`/declutter/item/${ITEM.id}`);
+    // FTUD-272 (12-11): a live row opens Manage (as its ">" does), not the public page.
+    expect(screen.getByText("Oak rocking chair").closest("[data-listing-open]")!.getAttribute("data-listing-open")).toBe("manage");
+    expect(open("Oak rocking chair")).toBeNull();
     expect(open("Half-done lamp")).toBe("/declutter/sell?item=d1");
     expect(screen.queryByRole("link", { name: /^(?:View\b|See what buyers see)/ })).toBeNull();
+  });
+
+  // FTUD-272 + FTUD-278 (first-time-user audit 12-11): the row opens Manage, and says how long it has been listed.
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | manage={!picking && (item.status === "live" \|\| item.status === "paused") ? | manage={false ?
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | saves={saverOffers.saves?.get(item.id)} listedAt={item.status === "live" \|\| item.status === "paused" ? item.live_at : null} /> | />
+  it("FTUD-272/278: tapping a live row opens Manage listing; live and paused rows say days listed, a draft does not", async () => {
+    state.mine = [ITEM, { ...ITEM, id: "p1", status: "paused", title: "Paused desk" }, { ...ITEM, id: "d1", status: "draft", title: "Half-done lamp", live_at: null }];
+    const { container } = at("/declutter?tab=selling");
+    await screen.findByText("Half-done lamp");
+    const rows = Array.from(container.querySelectorAll("[data-listing-row]"));
+    for (const r of rows.slice(0, 2)) await waitFor(() => expect(r.textContent).toMatch(/Listed \d+ days ago/));
+    expect(rows[2].textContent).not.toMatch(/Listed/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByText("Oak rocking chair").closest("[data-listing-open]") as HTMLElement);
+    expect(await screen.findByRole("dialog", {}, { timeout: 4000 })).toBeTruthy();
   });
 
   it("no 'Taken down' chip or group while nothing is taken down", async () => {
@@ -779,7 +800,7 @@ describe("Selling tab: Taken down, with Relist", () => {
 
   // A2-5 (audit 2 SE2-1): "Mark sold elsewhere" keeps the listing as 'sold_elsewhere'. It belongs in the seller's
   // history, reads "Sold elsewhere.", has no Relist (it was sold), and is off the live listings.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "withdrawn");
+  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)).concat( | .filter((i) => i.status === "withdrawn").concat(
   // @mutate src/components/declutter/DeclutterTakenDown.tsx | {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} quiet />} | {true && <ReopenListingButton itemId={item.id} quiet />}
   // @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]) | new Set(["withdrawn", "removed", "rejected"])
   it("a listing sold elsewhere is in Selling history, reads Sold elsewhere, has no Relist, and is off Your listings (A2-5)", async () => {
@@ -795,6 +816,30 @@ describe("Selling tab: Taken down, with Relist", () => {
     expect(within(listings).queryByText("Brass lamp")).toBeNull();
     expect(within(listings).getByText("Oak rocking chair")).toBeInTheDocument();
   });
+
+  // FTUD-271 (first-time-user audit 12-11): history was always drawn in full and could not be cleared.
+  // @mutate src/components/declutter/DeclutterTakenDown.tsx |   const shownItems = all ? items : items.slice(0, HISTORY_FIRST); |   const shownItems = items;
+  // @mutate src/components/declutter/DeclutterTakenDown.tsx |   const items = allItems.filter((i) => !cleared.has(i.id)); |   const items = allItems;
+  it("FTUD-271: Selling history shows 3 rows with See all, and Clear empties it (and stays cleared)", async () => {
+    localStorage.removeItem("helpr_decl_hist_cleared_u1");
+    const gone = [1, 2, 3, 4, 5].map((n) => ({ ...ITEM, id: `w${n}`, status: "withdrawn", title: `Gone thing ${n}` }));
+    state.mine = [ITEM, ...gone];
+    const first = at("/declutter?tab=selling");
+    const group = await screen.findByRole("region", { name: "Selling history" });
+    expect(group.querySelectorAll("[data-taken-down-row]")).toHaveLength(3);
+    fireEvent.click(within(group).getByRole("button", { name: "See all (5)" }));
+    expect(group.querySelectorAll("[data-taken-down-row]")).toHaveLength(5);
+    fireEvent.click(within(group).getByRole("button", { name: "Clear" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear history" }));
+    expect(screen.queryByRole("region", { name: "Selling history" })).toBeNull();
+    first.unmount();
+    // Cleared on this device for this account: a fresh visit stays clear, and a new row shows.
+    state.mine = [ITEM, ...gone, { ...ITEM, id: "w6", status: "withdrawn", title: "Gone thing 6" }];
+    at("/declutter?tab=selling");
+    const again = await screen.findByRole("region", { name: "Selling history" });
+    expect(Array.from(again.querySelectorAll("[data-taken-down-row]")).map((r) => r.textContent)).toEqual([expect.stringContaining("Gone thing 6")]);
+    localStorage.removeItem("helpr_decl_hist_cleared_u1");
+  });
 });
 
 /**
@@ -804,8 +849,8 @@ describe("Selling tab: Taken down, with Relist", () => {
  * happened, and counts in the History chip; a buyer's own ended line never shows on Selling.
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | l.my_side === "seller" && (l.status === "missed" \|\| l.status === "cancelled_by_seller") | l.my_side === "seller" && l.status === "missed"
  * @mutate src/components/declutter/DeclutterMineViews.tsx |   const history = takenDown.length + ended.length; |   const history = takenDown.length;
- * @mutate src/components/declutter/DeclutterTakenDown.tsx |         <EndedSaleRows lines={ended} />\n |
- * @mutate src/components/declutter/DeclutterTakenDown.tsx |   if (items.length === 0 && ended.length === 0) return null; |   if (items.length === 0) return null;
+ * @mutate src/components/declutter/DeclutterTakenDown.tsx |         <EndedSaleRows lines={shownEnded} />\n |
+ * @mutate src/components/declutter/DeclutterTakenDown.tsx |   const total = items.length + ended.length; |   const total = items.length;
  * @mutate src/components/declutter/DeclutterEndedSales.tsx |   if (l.order_status === "refunded") { |   if (false) {
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | free ? t("dsl.end.missedRefundFree") : t("dsl.end.missedRefund"); | free ? t("dsl.end.missedRefundFree") : t("dsl.end.missed");
  */
@@ -842,6 +887,7 @@ describe("Selling history: sales that ended without a handover (A2-20)", () => {
     };
     const { container } = at("/declutter?tab=selling");
     const group = await screen.findByRole("region", { name: "Selling history" });
+    fireEvent.click(within(group).getByRole("button", { name: /^See all/ })); // FTUD-271: 3 rows until See all
     const rows = Array.from(group.querySelectorAll("[data-ended-sale-row]"));
     expect(rows.length).toBe(Object.keys(WORDS).length);
     expect(rows.length).toBeGreaterThan(6);
@@ -867,7 +913,7 @@ describe("Selling history: sales that ended without a handover (A2-20)", () => {
 
 // #18 (lead 2026-10-28): "Take this item off sale?" was the browser's window.confirm (a grey system box). It is the
 // shared in-app ConfirmSheet now; src/test/declutterNoBrowserConfirm.test.ts keeps it at zero for this file.
-// @mutate src/components/declutter/DeclutterHomeView.tsx |                     onClick={() => setAsking(item)} |                     onClick={() => { if (window.confirm("Take this item off sale?")) takeDown.mutate(item.id); }}
+// @mutate src/components/declutter/DeclutterMyListingsView.tsx |                     onClick={() => setAsking(item)} |                     onClick={() => { if (window.confirm("Take this item off sale?")) takeDown.mutate(item.id); }}
 describe("#18: taking a listing down asks in the app", () => {
   it("Take down opens the sheet; Not now changes nothing; Take down takes it down", async () => {
     withdrawSpy.mockClear();
@@ -877,7 +923,7 @@ describe("#18: taking a listing down asks in the app", () => {
     state.cart = [];
     at("/declutter?tab=selling");
     // D4-12: the row's button names its item.
-    // @mutate src/components/declutter/DeclutterHomeView.tsx |                     aria-label={t(item.status === "draft" ? "decl.sl.deleteAria" : "decl.sl.takeDownAria", { title: item.title })} |                     aria-label="Take down"
+    // @mutate src/components/declutter/DeclutterMyListingsView.tsx |                     aria-label={t(item.status === "draft" ? "decl.sl.deleteAria" : "decl.sl.takeDownAria", { title: item.title })} |                     aria-label="Take down"
     fireEvent.click(await screen.findByRole("button", { name: "Take down Wicker chair" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Take this item off sale?")).toBeInTheDocument();
@@ -1027,7 +1073,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
 
   // Audit 1b D2-2 (1b-s-order-afterprob-p1-1440): the row said "Sold · Paid 24 hours after the handover" while a
   // problem held the money. The row reads the order's open problem by the sale's order id.
-  // @mutate src/components/declutter/DeclutterHomeView.tsx | listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), problemOn(item.id), | listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), false,
+  // @mutate src/components/declutter/DeclutterMyListingsView.tsx | listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), problemOn(item.id), | listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), false,
   it("an open problem: the sold row says the money is held; another sale's row is unchanged (D2-2)", async () => {
     state.mine = tagged([{ ...ITEM, id: "a3", status: "sold", title: "Floor lamp" }, { ...ITEM, id: "a6", status: "sold", title: "Side table" }]);
     state.sales = new Map([["a3", { cents: 2000, orderId: "o3" }], ["a6", { cents: 2500, orderId: "o6" }]]);
@@ -1122,7 +1168,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
       const list = await waitFor(() => container.querySelector("[data-free-asks-to-pick]") as HTMLElement);
       expect(list).not.toBeNull();
       const link = within(list).getByRole("link", { name: /Box of mason jars/ });
-      expect(link.getAttribute("href")).toBe("/declutter/item/f1");
+      expect(link.getAttribute("href")).toBe("/declutter/item/f1#free-requests");
       expect(link.textContent).toContain("Free · 2 asked");
       expect(link.textContent).toContain("Pick");
       expect(screen.queryByText("Nothing to answer right now.")).toBeNull();

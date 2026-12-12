@@ -12,14 +12,15 @@
  * Behaviour (who is told, wording per choice, refusals, 3x replay, RED on the old bodies) is the PGlite proof
  * src/test/pglite/declutterHaulAwayOptIn.pglite.mjs (NEW_MIGRATION=skip: 23 red, the owner's case among them).
  *
- * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |        AND public.declutter_haul_away_opted_in(i.id)\n |        AND true\n
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
- * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s.', | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s. After that you can have a Helpr take it to donation.',
+ * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |        AND public.declutter_haul_away_opted_in(i.id)\n |        AND true\n
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
+ * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s.', | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s. After that you can have a Helpr take it to donation.',
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT false; | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT true;
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC;
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |    WHERE i.seller_id = v_uid AND p.haul_away_opt_in; |    WHERE p.haul_away_opt_in;
+ * @mutate supabase/migrations/20261211230400_q5_40_move_reminder_addons_settle_waiting_draft.sql |            AND public.declutter_haul_away_opted_in(i.id)); |            AND true);
  * @mutate src/lib/declutter/haulAwayParam.ts |   return rows.filter((r) => LINKED_STATES.has(r.state) \|\| optedIn.has(r.item_id)); |   return rows;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       const rows = lib.offeredHaulAwayRows(all, optedIn); |       const rows = all;
+ * @mutate src/components/declutter/DeclutterMyListingsView.tsx |       const rows = lib.offeredHaulAwayRows(all, optedIn); |       const rows = all;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -39,7 +40,8 @@ const body = (name: string) => flat(blankSqlComments(DEFS.get(name)?.stmt ?? "")
 const MIG = flat(blankSqlComments(readFileSync(join(DIR, FILE), "utf8")));
 
 /** Words that offer a haul-away to a seller who may not have asked for one. */
-const OFFER = /Haul-away is open|before haul-away|have a Helpr take it to donation|book a Helpr to take (?:it|them) to donation/i;
+// Q5-40 (20261211230400): the moving-sale reminder's "have a Helpr haul away what didn't sell" is an offer too.
+const OFFER = /Haul-away is open|before haul-away|have a Helpr take it to donation|book a Helpr to take (?:it|them) to donation|have a Helpr haul away/i;
 /**
  * Notices about a haul-away the seller already booked (they tapped it themselves): exact, both ways.
  * Function -> how many of its string literals mention a haul-away.
@@ -83,12 +85,12 @@ describe("Declutter haul-away is the seller's choice (owner 2026-11-20, 20261120
 
   it("CLASS: every notice whose words offer a haul-away reads the seller's choice", () => {
     const offering = [...lits].filter(([, ls]) => ls.some((l) => OFFER.test(l))).map(([n]) => n).sort();
-    expect(offering).toEqual(["declutter_auto_free_due", "declutter_haul_away_sweep", "declutter_listing_rounds_sweep"]);
+    expect(offering).toEqual(["declutter_auto_free_due", "declutter_haul_away_sweep", "declutter_listing_rounds_sweep", "declutter_move_reminder_sweep"]);
     for (const name of offering) expect(body(name), name).toContain("public.declutter_haul_away_opted_in(");
   });
 
   it("CLASS: any other function with haul-away words is about a haul-away the seller already booked (exact)", () => {
-    const others = Object.fromEntries([...lits].filter(([n]) => !["declutter_auto_free_due", "declutter_listing_rounds_sweep"].includes(n))
+    const others = Object.fromEntries([...lits].filter(([n]) => !["declutter_auto_free_due", "declutter_listing_rounds_sweep", "declutter_move_reminder_sweep"].includes(n))
       .map(([n, ls]) => [n, n === "declutter_haul_away_sweep" ? ls.filter((l) => !OFFER.test(l)).length : ls.length]));
     expect(others).toEqual(BOOKED_HAUL_NOTICES);
   });
@@ -169,7 +171,7 @@ describe("My listings offers a haul-away only for opted-in listings (offeredHaul
   });
 
   it("My listings filters through it and passes the choice to the paused line and count", () => {
-    const src = blankComments(readFileSync(join(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"));
+    const src = blankComments([readFileSync(join(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"), readFileSync(join(ROOT, "src/components/declutter/DeclutterMyListingsView.tsx"), "utf8")].join("\n"));
     expect(src).toContain("const rows = lib.offeredHaulAwayRows(all, optedIn);");
     expect(src).toContain("trip: lib.oneTripGroup(rows)");
     expect(src).toContain("optedIn={!!haul.data?.optedIn.has(item.id)}");

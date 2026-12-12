@@ -65,7 +65,7 @@ import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
-import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
+import { noShowFrom, pickupTimeOver, porchBuyerWindowEnd, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
 import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from "./BuyingOrders";
@@ -92,10 +92,9 @@ import { useOrderControlScroll } from "./orderControlScroll";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclBuy";
+import { PAID_GRID } from "./paidGrid";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
 
-/** Deep audit 11-22 #46: the sale cards, one column on a phone and two from lg (each card a reading width, F407). */
-export const PAID_GRID = "grid gap-3 lg:grid-cols-2 lg:items-start";
 /** The F409 reserve: card-height rows for the first cards, half as many rows where they sit two to a row (lg). */
 export const paidRowsReserve = (cards: number) => ({ "--paid-rows": cards, "--paid-rows-lg": Math.ceil(cards / 2) }) as CSSProperties;
 
@@ -202,6 +201,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
     enabled: order.status === "paid" || (order.status === "handed_over" && order.side === "seller" && !!payout) });
   const noShowWaiting = !!handoverRow.data?.no_show_reported_at;
   const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at; // FTU-1146: the porch photo's Report a problem is the buyer's only one
+  const porchBuyerCard = order.handover === "porch" && order.side === "buyer"; // FTUD-72: its no-show waits for the porch window's end too.
   const porchSeller = order.handover === "porch" && order.side === "seller"; // Q2627: its no-show and Report a problem wait for the porch window's end (noShowFrom).
   const [problemOpen, setProblemOpen] = useState(false);
   const [atHandover, setAtHandover] = useState(false); // opened from the "I got it" sheet (D2-11)
@@ -293,7 +293,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "delivery" && !view && <DeliveryDoneStatus free={items === 0} refunded={fullRefund} />}
           {/* An unsent payout's day waits on every hold read: the open problems and the refund request
               (declutter_payouts_due holds on an open problem or a running request; a declined one moves the day). */}
-          {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-sm"><PayoutLineText line={payoutLine(payout, !!problem, {
+          {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-ds-13"><PayoutLineText line={payoutLine(payout, !!problem, {
             handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused, payoutChecking,
             declinedAt: refundStatus === "declined" ? refund.data?.request?.declined_at ?? null : null,
             refundAgreed: refundStatus === "agreed" ? refund.data?.request?.refund_status ?? "unknown" : null, saleDecided, })} />
@@ -305,7 +305,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
-          <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} />
+          <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free={items === 0} handover={order.handover} />
         </>
       ) : cancelled ? (
         <CancelledOrderNote side={order.side} userId={userId} itemIds={order.lines.map((l) => l.item_id)} orderId={order.orderId} />
@@ -328,7 +328,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.side === "seller" && <SellerDeliveryMoney itemsCents={items} problemOpen={!!problem} />}
           {order.deliveryTaskId
             ? <Suspense fallback={<HelprSpinner />}><OrderDeliveryPanel taskId={order.deliveryTaskId} side={order.side} orderId={order.orderId} askGot={askGot} problemForm={!problem} inCard={!!view} /></Suspense>
-            : <p className="text-sm text-muted-foreground">{t("dho.findingHelpr")}</p>}
+            : <p className="text-ds-13 text-muted-foreground">{t("dho.findingHelpr")}</p>}
           {/* BUY-22 / D2-9: the panel holds "Report a problem" until a Helpr has it or their pickup time is over
               (deliveryProblemTimeCame); still finding a Helpr, none. */}
         </>
@@ -336,7 +336,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         <>
           {/* D-NEW11: the seller's side of "I'm on my way". The notice can be missed; the card says it too. */}
           {order.side === "seller" && !problem && buyerOnWayToday(booking) && (
-            <p className="text-sm font-semibold text-[hsl(var(--sage-ink))]" role="status" data-buyer-on-way="">{t("dho.buyerOnWay")}</p>
+            <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status" data-buyer-on-way="">{t("dho.buyerOnWay")}</p>
           )}
           {/* Q2425: a safe-spot meetup shows the public place, never the seller's home address. */}
           {order.side === "buyer" && order.handover !== "meetup" && <PickupAddresses lines={order.lines} />}
@@ -369,11 +369,11 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
             const noShow = booking?.slot_start && !problem
-              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} /> : null;
+              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} porchWindowEnd={porchBuyerCard ? porchBuyerWindowEnd(booking) : null} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
             const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
-              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
-            const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
+              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
+            const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>
               : <>{noShow}{answer}{report}</>;
@@ -409,7 +409,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   // LEAD-DOOR-PAYLINE: when the seller is paid is said once, in the sale card's money note (sellerPayoutRule, owner
   // 10-30 "Declutter handover money"). This line said it again and read as "paid 24 hours after Picked up". A free
   // claim has no money note, so it says what finishes the handover.
-  const rule = (words: string) => free ? <p className="text-sm text-muted-foreground">{words}</p> : null;
+  const rule = (words: string) => free ? <p className="text-ds-13 text-muted-foreground">{words}</p> : null;
   const [photo, setPhoto] = useState<File | null>(null);
   const [asking, setAsking] = useState(false);
   // The same checks as the button below: only when "I got it" would show (a meetup or door pickup waits for its time).
@@ -451,23 +451,23 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     // Q2632 (audit 1102c R7): at a safe meeting spot the seller hands it over: "Handed over", "from the meeting time".
     const meet = order.handover === "meetup";
     const done = meet ? t("dho.handedOver") : t("dho.pickedUp");
-    const from = meet ? t("dho.meetingTime") : t("dho.pickupTime");
+    const from = orderWhen(slotStart); // DEC-190: the clock time, not "the pickup time"
     // A buyer's no-show report: the card's answer is the seller's way forward (the server refuses Picked up: no_show_reported).
     if (handoverRow.data?.no_show_reported_at) return null;
     // Owner 10-30: the seller's word waits for the buyer. Said once; toasts for a confirmation show nothing (toastPolicy).
     if (handoverRow.data?.seller_confirmed_at && !free) {
-      return <p role="status" className="text-sm text-foreground" data-seller-confirmed="">{t(meet ? "dho.saidHanded" : "dho.saidPicked")}</p>;
+      return <p role="status" className="text-ds-13 text-foreground" data-seller-confirmed="">{t(meet ? "dho.saidHanded" : "dho.saidPicked")}</p>;
     }
     // From the booked time only (the server checks again: before_pickup_time).
     if (Date.now() < new Date(slotStart).getTime()) {
       return free ? rule(t("dho.rule.from", { done, from }))
-        : <p className="text-sm text-muted-foreground">{t("dho.canTapFrom", { done, from })}</p>;
+        : <p className="text-ds-13 text-muted-foreground">{t("dho.canTapFrom", { done, from })}</p>;
     }
     return (
       <div className="space-y-2">
         {rule(t("dho.rule.now", { done }))}
         {/* DEC-195: with no spot on the order the server can't place a photo (not_at_meetup), so none is asked for. */}
-        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
+        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-ds-11 font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
         {/* Polish audit 11-27 #12: the seller's next step is the card's one full-width 48px filled button. */}
         <Button type="button" variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} onClick={() => setAsking(true)} data-seller-next-button="">
           {done}
@@ -492,12 +492,12 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   // here_from_minutes_before).
   if ((order.handover === "meetup" || order.handover === "pickup_home") && !gotItOpen(slotStart)) {
     // Audit 11-10 F384: say WHEN the button appears, not only "an hour before".
-    return <p className="text-sm text-muted-foreground" data-got-it-wait="">{t(order.handover === "meetup" ? "dho.appearsMeet" : "dho.appearsPickup", { when: orderWhen(gotItOpensAt(slotStart)) })}</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-got-it-wait="">{t(order.handover === "meetup" ? "dho.appearsMeet" : "dho.appearsPickup", { when: orderWhen(gotItOpensAt(slotStart)) })}</p>;
   }
   // Audit 1028 D1-12: its own block, so "I got it" never sits edge to edge with "Report a problem" below it.
   return (
     <div>
-      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined} disabled={confirm.isPending} onClick={() => setAsking(true)} data-got-it-button="">
+      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending} onClick={() => setAsking(true)} data-got-it-button="">
         {t("dho.gotIt")}
       </Button>
       {waitsForSlot && !free && <p className="mt-1 text-ds-13 text-muted-foreground" data-got-it-asks="">{t("dho.gotItAsks") /* FTU-1159 */}</p>}
@@ -566,11 +566,11 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       {!booking.pickup_day && <PorchOutTime order={order} booking={booking} posted={posted} />}
       {dayOver ? (
         // DEC-171: photo in = nothing left; none = move the day while the one move is there, else talk to the buyer.
-        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-sm" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
+        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-ds-13" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
       ) : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.
-        <p className="text-sm" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>
+        <p className="text-ds-13" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>
       ) : (<>
       <label htmlFor={fileId} className="sr-only">
         {t(payWords ? "dho.sr.sellerPay" : "dho.sr.seller")}
@@ -578,7 +578,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       {/* The shops' handover pattern (ShopHandoverActions): a hidden camera input opened by a real button. */}
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={photo.isPending}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) setPreview(f); e.target.value = ""; }} />
-      <Button type="button" variant={posted ? "outline" : "primary"} size="sm" disabled={photo.isPending} onClick={() => document.getElementById(fileId)?.click()}>
+      <Button type="button" variant={posted ? "outline" : "primary"} size="md" className="w-full" disabled={photo.isPending} onClick={() => document.getElementById(fileId)?.click()}>
         {photo.isPending ? t("dho.saving") : posted ? t("dho.retake") : t("dho.takePorch")}
       </Button>
       {!posted && (

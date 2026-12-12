@@ -10,7 +10,7 @@
  * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx | Shop Small is over. Approved listings no longer show on the site. | Approved ones show on 25 Days sponsors, Louisiana shops.
  * @mutate src/pages/admin/sponsors/SbsReviewPanel.tsx | `${v.name ?? "The listing"} was approved` | `${v.name ?? "The listing"} is on Shop Small`
  * @mutate src/content/holidayHub/lights.mjs | "format":"drive-through","url":"https://themerriestmile.com/" | "format":"drive-through","url":null
- * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx | <h3 className="text-ds-13 font-semibold">Held for review</h3> | <h3 className="text-sm font-semibold">Held for review</h3>
+ * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx | <div className="space-y-0.5 text-ds-11 text-muted-foreground" data-testid="held-howto"> | <div className="space-y-0.5 text-xs text-muted-foreground" data-testid="held-howto">
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | text-[hsl(var(--amber-ink))] | text-amber-700
  * @mutate src/pages/info/holidays/holidayParts.tsx |   return `${a}, ${c}`; |   return `${regionLabel("acadiana")} · ${a}`;
  * @mutate src/content/holidayHub/events.mjs | "address":"Orpheum, Lafon Center or Fuhrmann Auditorium" | "address":"Orpheum, New Orleans"

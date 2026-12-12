@@ -67,7 +67,7 @@ export const enSettings = {
   // More
   "settings.membership": "Membership",
   "settings.referrals": "Referrals",
-  "settings.referralsSub": "Invite friends and earn credits",
+  "settings.referralsSub": "Invite friends and earn $5 cash",
   "settings.giftCard": "Gift cards",
   "settings.giftCardSub": "Send one, or use one you got",
   "settings.reportBug": "Report a bug",

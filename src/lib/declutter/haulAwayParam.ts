@@ -68,11 +68,20 @@ export function isPostable(row: Pick<HaulAwayRow, "state" | "job_hold">): boolea
  * pickup address with the most of them. Empty when none.
  */
 export function oneTripGroup(rows: HaulAwayRow[]): HaulAwayRow[] {
+  return sameAddressGroup(rows).slice(0, HAUL_AWAY_PARSE_MAX);
+}
+
+/** FTUD-21: how many postable items at that address one trip leaves for another (the card says so, never silently). */
+export function oneTripLeftOver(rows: HaulAwayRow[]): number {
+  return Math.max(0, sameAddressGroup(rows).length - HAUL_AWAY_PARSE_MAX);
+}
+
+function sameAddressGroup(rows: HaulAwayRow[]): HaulAwayRow[] {
   const groups = new Map<string, HaulAwayRow[]>();
   for (const r of rows.filter(isPostable)) groups.set(r.pickup_group, [...(groups.get(r.pickup_group) ?? []), r]);
   let best: HaulAwayRow[] = [];
   for (const g of groups.values()) if (g.length > best.length) best = g;
-  return best.slice(0, HAUL_AWAY_PARSE_MAX);
+  return best;
 }
 
 /**

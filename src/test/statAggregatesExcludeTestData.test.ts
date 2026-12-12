@@ -60,6 +60,8 @@ const ALLOWED: Record<string, string> = {
   // Declutter top 5 #2 (20261120012050): the Selling home counts ONLY the caller's own sales, views and saves on their own
   // listings (seller_id = auth.uid()); a test seller sees their own test numbers, never anyone else's, and no one else sees them.
   declutter_selling_home: "counts only the caller's own selling (seller_id = auth.uid()): a seller's own week, never a cross-member stat",
+  // FTUD-16 (20261212030000): the sale sheet's "This lowers 3 of your 5 listings", over the caller's own live listings.
+  declutter_shop_sale_preview: "counts only the caller's own live listings (seller_id = auth.uid()) a sale would lower, never a cross-member stat",
   shop_cottage_would_reach: "Shops S033 follow-up (20261112*): sums ONE shop's own home-food sales toward its legal yearly limit (La. R.S. 40:4.9); a test shop's orders are its own, never another member's, and nothing is shown to anyone else",
   // 25 Days sponsor admin (20261109162829): counts the visits to each invite link for the owner's admin page. Visits carry
   // no account, and sponsor_log_visit never records a signed-in test account's visit (is_test_member), so no test row is in it.
@@ -258,6 +260,15 @@ const ALLOWED: Record<string, string> = {
   // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): admin "Looks fine" counts ONE seller's other flagged sales still
   // waiting, to decide whether the check's payout hold on that seller may lift; a gate on one payout hold, not a stat.
   declutter_admin_flagged_sale_looks_fine: "counts one seller's own other flagged sales still waiting (i.seller_id = the item's seller) to decide whether that seller's check hold lifts; payout-hold logic for one member, never a number anyone reads",
+  // DEC-554 (20261211230500): caps ONE job's waiting drafts (100) and ONE Helpr's listings in the last hour (30);
+  // a rate limit on the caller's own rows, not a stat. Leaving test rows out would only let a test account past the cap.
+  declutter_helpr_create_listing: "rate limits one job's waiting drafts and the calling Helpr's own listings in the last hour; a cap on the caller's own rows, never a number anyone reads",
+  // DEC-557 (20261211230500): for each of the caller's OWN manager-share orders, how many items that one order held and
+  // its first title, for the words of that share line; one order's own lines, not a stat over members.
+  declutter_manager_share_sales: "counts the cart lines of each of the caller's own manager-share orders for the words of that share line (\"3 items: Brass lamp\"), one order at a time, not a stat over members",
+  // FTUD-280/281 (20261212001030): counts ONE order's reviews (are both sides in?) to decide whether a reply may show;
+  // a gate on one order, not a stat.
+  declutter_reply_to_review: "counts one order's own reviews (both sides in, or not) to decide whether a reply may be posted; a gate on one order, never a number anyone reads",
 };
 
 /** Restated by 20261030015205: must call the helper itself (is_seed alone is not enough). */

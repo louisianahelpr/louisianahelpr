@@ -127,7 +127,7 @@ describe("Sell a bunch saves the app id the stager hands it", () => {
     fireEvent.change(within(cards[1]).getByLabelText("Title"), { target: { value: "Butter knife" } });
     expect(given.ids).toHaveLength(2);
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "2 Main St, Baton Rouge" } });
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
     await waitFor(() => expect(calls.listed).toHaveLength(1));

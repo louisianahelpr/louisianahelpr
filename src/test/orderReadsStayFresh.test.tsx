@@ -9,7 +9,7 @@
  * @mutate src/lib/declutter/orderFreshness.ts |     qc.setQueryDefaults(["declutter", head], { staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: "always" }); |     qc.setQueryDefaults(["declutter", head], { staleTime: 0 });
  * @mutate src/lib/queryClient.ts | keepOrderReadsFresh(queryClient);\n |
  * @mutate src/components/declutter/OrdersUpdating.tsx |   const fetching = useIsFetching({ predicate: (q) => isOrderQueryKey(q.queryKey) && q.state.data !== undefined }); |   const fetching = useIsFetching({ predicate: (q) => isOrderQueryKey(q.queryKey) });
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       {(view === "buying" \|\| view === "selling") && <OrdersUpdating />}\n |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | && <><OrdersUpdating /><OldOffersLinkHint side={view} /></>} | && <><OldOffersLinkHint side={view} /></>}
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -89,6 +89,6 @@ describe("order and money reads stay fresh (deep audit #17)", () => {
 
   it("Buying and Selling mount the cue", () => {
     const home = blankComments(readFileSync(join(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"));
-    expect(home).toMatch(/\{\(view === "buying" \|\| view === "selling"\) && <OrdersUpdating \/>\}/);
+    expect(home).toMatch(/\{\(view === "buying" \|\| view === "selling"\) && (<OrdersUpdating \/>\}|<><OrdersUpdating \/>)/); // L13 (FTUD-360) adds the old-offers hint beside it
   });
 });

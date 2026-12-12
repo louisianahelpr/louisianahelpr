@@ -114,7 +114,7 @@ const KEEP = /Keep it up/;
 
 async function listIt() {
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-  const list = await screen.findByRole("button", { name: "List 1 item" });
+  const list = await screen.findByRole("button", { name: "Post 1 item" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
   await waitFor(() => expect(state.listed).toHaveLength(1));
@@ -122,7 +122,7 @@ async function listIt() {
 
 describe("Sell a bunch: listing choices", () => {
   // LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops start OFF until the seller turns them on.
-  // @mutate src/components/declutter/BunchChoices.tsx | keepUp: SELLER_DEFAULTS.keepUp, drops: false, | keepUp: SELLER_DEFAULTS.keepUp, drops: SELLER_DEFAULTS.drops,
+  // @mutate src/components/declutter/BunchChoices.tsx | keepUp: SELLER_DEFAULTS.keepUp, drops: false, | keepUp: SELLER_DEFAULTS.keepUp, drops: true,
   it("nothing saved: drops start OFF and Keep it up ON, and they reach the listing and are remembered", async () => {
     await open();
     await waitFor(() => expect(isOn(switchOf(KEEP))).toBe(true));
@@ -194,17 +194,17 @@ describe("Sell a bunch: listing choices", () => {
     // @mutate src/components/declutter/DeclutterBunchListStep.tsx |                 drops={anyPriced ? bunchDropsValue(choices.choices) : null} |                 drops={null}
     const card = await waitFor(() => { const el = document.querySelector("[data-bunch-list-saved]") as HTMLElement; expect(el).not.toBeNull(); return el; });
     const value = (id: string) => card.querySelector(`[data-settings-row="${id}"] [data-settings-value]`)?.textContent;
-    expect([...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent)).toEqual(["Pickup", "Price drops", "Make it free"]);
+    expect([...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent)).toEqual(["Pickup", "Price drops", "If it doesn't sell"]);
     expect(value("pickup")).toBe("Safe meeting spot · Saturdays 9:00 AM–12:00 PM");
     expect(value("drops")).toBe("Off");
     // DEC-303 (fix queue 12-03 Q1-26): the run sets the saved "make it free after" days on every priced item, so the
     // row says so (it used to say Off while the listing went free after 14 days).
-    expect(value("free")).toBe("After 14 days"); // design audit 11-17 #21
+    expect(value("free")).toBe("Free after 14 days"); // design audit 11-17 #21
     expect(within(card).getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings"]]);
     expect(card.textContent).not.toMatch(/Uses your settings|Price drops: |Pickup at /);
     expect(screen.queryByText(/Tick every way that works for you/)).toBeNull();
     // LEAD-BUNCH-PCT-LABEL: the drops choice can still be switched for this bunch, in its row.
-    expect(within(card).getAllByRole("switch").map((sw) => sw.getAttribute("aria-label"))).toEqual(["Lower the price over time for this bunch"]);
+    expect(within(card).getAllByRole("switch").map((sw) => sw.getAttribute("aria-label"))).toEqual(["Lower the price each night if it doesn't sell for this bunch"]);
     fireEvent.click(switchOf(DROPS));
     expect(value("drops")).toBe("15% each evening, lowest 70% of each price");
     fireEvent.click(switchOf(DROPS));
@@ -230,7 +230,7 @@ describe("Sell a bunch: listing choices", () => {
     expect(screen.queryByRole("heading", { name: /Where buyers pick up/ })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     fireEvent.change(screen.getByLabelText("Price ($)"), { target: { value: "40" } });
-    const list = await screen.findByRole("button", { name: "List 1 item" });
+    const list = await screen.findByRole("button", { name: "Post 1 item" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
     await waitFor(() => expect(state.listed).toHaveLength(1));

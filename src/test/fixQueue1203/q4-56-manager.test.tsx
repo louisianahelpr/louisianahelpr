@@ -25,12 +25,14 @@ const st = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "shops" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [] })); // the meetup panel reads the seller's own porch places
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" }, refetchStatus: () => {} }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/lib/declutter/managerMode", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/managerMode")>()),
   useMyManagerGrants: () => ({ data: st.grants }),
   useOrderManagerShares: () => ({ data: st.shares }),
+  useShareSales: () => ({ data: [] }),
   searchMembers: async () => [],
   fetchManagedOverview: async () => ({
     grant_id: "g2", seller_first_name: "Kaci",

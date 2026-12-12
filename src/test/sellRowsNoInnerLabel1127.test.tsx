@@ -5,7 +5,7 @@
  * and the Details box says what goes in it ("Anything else buyers should know (optional)"), named by the row heading.
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | <ChipGroup labelHidden label={t("sell.condition")} | <ChipGroup label={t("sell.condition")}
- * @mutate src/components/declutter/SellSummaryCard.tsx | groups={CATEGORY_GROUPS} labelHidden value={form.category} | groups={CATEGORY_GROUPS} value={form.category}
+ * @mutate src/components/declutter/SellSummaryCard.tsx | groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value= | groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value=
  * @mutate src/components/declutter/DeclutterSellSteps.tsx |       {!labelHidden && <p className="text-ds-14 font-semibold text-foreground">{label}</p>} |       <p className="text-ds-14 font-semibold text-foreground">{label}</p>
  * @mutate src/components/declutter/SellSummaryCard.tsx | <Textarea id="sell-desc" aria-labelledby="sell-row-description-title" | <Textarea id="sell-desc"
  */
@@ -29,7 +29,10 @@ describe("Sell's open rows say their name once (polish audit 11-27 #121)", () =>
   it("Condition, Category and Size draw no second label inside the open row", () => {
     expect(card).toContain('<ChipGroup labelHidden label={t("sell.condition")}');
     expect(card).toContain('<ChipGroup labelHidden label={t("sell.size")}');
-    expect(card).toMatch(/<CategoryDrillDown label=\{t\("sell\.category"\)\} groups=\{CATEGORY_GROUPS\} labelHidden /);
+    // Q5-25 put suggestBelow between the props: read the one element's own props, in any order.
+    const drill = /<CategoryDrillDown label=\{t\("sell\.category"\)\}[\s\S]*?\/>/.exec(card)?.[0] ?? "";
+    expect(drill).toContain("groups={CATEGORY_GROUPS}");
+    expect(drill).toMatch(/\slabelHidden\s/);
   });
 
   it("a hidden label still names the chips for a screen reader, and is not drawn", () => {

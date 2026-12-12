@@ -275,6 +275,7 @@
     // src/test/declutterAiDraftSanitize.test.ts.
     "supabase/functions/declutter-ai-draft/sanitize.ts",
     "supabase/functions/declutter-ai-draft/bannedRule.ts",
+    "supabase/functions/declutter-ai-draft/draftLanguage.ts",
     // Its one-retry-on-busy wrapper, imported by
     // src/test/declutterAiModelRetry.test.ts.
     "supabase/functions/declutter-ai-draft/modelRetry.ts",

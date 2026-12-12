@@ -31,6 +31,7 @@ import { spendItemPrefetch, takeItemPhotosPrefetch, takeItemPrefetch, type BootR
 import { takeFirstScreenDropStates, takeFirstScreenItems, takeFirstScreenPhotos, takeFirstScreenWatching } from "@/lib/declutter/bootPrefetch";
 import { takeGuestDropStates, takeGuestItems, takeGuestPhotos } from "@/lib/declutter/guestBootPrefetch";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
+import { getLang } from "@/lib/i18n/currentLang";
 
 /** Row 24 handover choices open at launch (row 63: Helpr delivery comes later). */
 /** Slice 5 adds "delivery": a Helpr picks it up and brings it (rows 24, 29-30, 40-43). */
@@ -241,14 +242,30 @@ export async function fetchSellerListedCount(sellerId: string): Promise<number> 
  * page's greyed "Sold" card. Null for every other item (withdrawn, removed, rejected, hidden: nothing of it is shown),
  * and before the function is on prod.
  */
-export async function fetchSoldItemCard(itemId: string): Promise<{ title: string; photo_id: string | null } | null> {
+export async function fetchSoldItemCard(itemId: string): Promise<{ title: string; photo_id: string | null; category: string | null } | null> {
   const res = await supabase.rpc("declutter_sold_item_card", { p_item_id: itemId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_sold_item_card")) return null;
   // The function raises no codes (20261109194234), so it has no RPC_ERROR_COPY entry and no words to look up: a
   // failed read throws the database's own error. If it ever raises one, rpcErrorCopyCoverage asks for copy and wiring.
-  const card = rpcData(res as never, () => null) as { title?: unknown; photo_id?: unknown } | null;
+  const card = rpcData(res as never, () => null) as { title?: unknown; photo_id?: unknown; category?: unknown } | null;
   if (!card || typeof card.title !== "string") return null;
-  return { title: card.title, photo_id: typeof card.photo_id === "string" ? card.photo_id : null };
+  // FTUD-139 (20261212020643): the category key, for the Similar items row under a sold item.
+  return { title: card.title, photo_id: typeof card.photo_id === "string" ? card.photo_id : null, category: typeof card.category === "string" ? card.category : null };
+}
+
+/** FTUD-139: items for sale in one category (never `exceptItemId`), newest first, for the row under a sold item. */
+export async function fetchCategoryItems(category: string, exceptItemId: string, limit = 12): Promise<DeclutterItem[]> {
+  const rows = await readItems((cols) =>
+    supabase
+      .from("declutter_items")
+      .select(cols)
+      .eq("category", category)
+      .in("status", ["live", "reserved"])
+      .neq("id", exceptItemId)
+      .order("live_at", { ascending: false })
+      .limit(limit),
+  );
+  return (rows ?? []) as DeclutterItem[];
 }
 
 /**
@@ -427,6 +444,34 @@ export async function fetchItemWays(itemIds: string[]): Promise<Map<string, stri
     { id: string; handovers: string[] | null }[] | null;
   for (const r of rows ?? []) out.set(r.id, r.handovers ?? null);
   return out;
+}
+
+/**
+ * FTUD-3: which of these listings can be shipped (the seller picked a box: declutter_items.ship_preset), for Browse's
+ * "Can ship" card line and its Ships filter. Read only while declutter_shipping is on. RLS decides; an id it hides is
+ * absent. A read that fails throws (unwrap), and Browse then shows no "Can ship" and filters nothing in.
+ */
+export async function fetchItemShips(itemIds: string[]): Promise<Set<string>> {
+  if (itemIds.length === 0) return new Set();
+  const rows = unwrap(await supabase.from("declutter_items").select("id").in("id", itemIds).not("ship_preset", "is", null)) as
+    { id: string }[] | null;
+  return new Set((rows ?? []).map((r) => r.id));
+}
+
+/**
+ * FTUD-3 / US ship only: one listing's box and whether shipping is its ONLY way (posted from outside Louisiana,
+ * 20261212040000). Null when the read is refused (a guest before that migration gave anon these columns) or the item is
+ * hidden: the item page then says nothing about shipping, never a guess.
+ */
+export async function fetchItemShip(itemId: string): Promise<{ box: string | null; shipOnly: boolean } | null> {
+  const r = await supabase.from("declutter_items").select("ship_preset, ship_only").eq("id", itemId).maybeSingle();
+  if (r.error) {
+    // Before the migration (no ship_only column, anon without the grant) the line is left out; said in the console.
+    console.warn("[declutter] item shipping read refused:", r.error.message);
+    return null;
+  }
+  const row = r.data as { ship_preset: string | null; ship_only: boolean | null } | null;
+  return row ? { box: row.ship_preset, shipOnly: row.ship_only === true } : null;
 }
 
 /**
@@ -699,6 +744,13 @@ export async function fetchWatchedItems(ids: readonly string[]): Promise<Declutt
   if (ids.length === 0) return [];
   const rows = await readItems((cols) => supabase.from("declutter_items").select(cols).in("id", [...ids]));
   return (rows ?? []) as DeclutterItem[];
+}
+
+/** DEC-020: saved items the member can no longer open, with a title (when it is safe to show) and why. */
+export type GoneWatch = { item_id: string; title: string | null; reason: "sold" | "gone" };
+export async function fetchWatchGone(): Promise<GoneWatch[]> {
+  const rows = rpcData(await supabase.rpc("declutter_my_watch_gone"), (e) => rpcErrorMessage("declutter_my_watch_gone", e)) as GoneWatch[] | null;
+  return rows ?? [];
 }
 
 export async function setWatch(itemId: string, watch: boolean): Promise<string> {
@@ -1115,6 +1167,13 @@ export async function fetchKeepUp(itemId: string): Promise<boolean | "not_deploy
   return rpcData(r, (e) => rpcErrorMessage("declutter_keep_up_state", e)) as boolean;
 }
 
+/** DEC-372: when the listing's current round ends and which round it is (relist_count counts the rounds already used). */
+export async function fetchKeepUpRound(itemId: string): Promise<{ listedUntil: string; round: number } | null> {
+  const r = await supabase.from("declutter_items").select("listed_until, relist_count").eq("id", itemId).maybeSingle();
+  if (r.error || !r.data?.listed_until) return null;
+  return { listedUntil: r.data.listed_until, round: Math.min(4, (r.data.relist_count ?? 0) + 1) };
+}
+
 export async function setKeepUp(itemId: string, on: boolean): Promise<boolean> {
   return rpcData(await supabase.rpc("declutter_set_keep_up", { p_item_id: itemId, p_on: on }), (e) => rpcErrorMessage("declutter_set_keep_up", e)) as boolean;
 }
@@ -1254,6 +1313,8 @@ export interface AiDraft {
   deliverySize: DeliverySize;
   conditionStars: number;
   flagged: boolean;
+  /** FTUD-170: why the photo tool flagged it, in a few words (null or absent when not flagged, or from an older function). */
+  flagReason?: string | null;
   /**
    * Owner 2026-10-29: Claude's suggested starting price in whole dollars, clamped to our own sold
    * prices when the fair-price hint has a range; null (or absent, from an older function) = none.
@@ -1291,7 +1352,9 @@ async function invokeAi(itemId: string, mode: "draft" | "check", at: AiHintPoint
 
 /** One call to the photo tool; `timeoutMs` is longer for Sell a bunch's grouping (lib/declutter/bunch.ts). */
 export async function invokeAiBody(body: Record<string, unknown>, timeoutMs = AI_TIMEOUT_MS): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke("declutter-ai-draft", { body, timeout: timeoutMs });
+  // FTUD-159: the reader's language, so a Spanish seller's draft is written in Spanish (draftLanguage.ts).
+  const sent = getLang() === "es" ? { ...body, lang: "es" } : body;
+  const { data, error } = await supabase.functions.invoke("declutter-ai-draft", { body: sent, timeout: timeoutMs });
   if (error) {
     // The client timeout aborted the request: before the answer's headers
     // (FunctionsFetchError around an AbortError) or while its body was read
@@ -1515,6 +1578,9 @@ export interface MyOffer {
   buyer_display?: string | null;
   /** DEC-085 (20261209210000): why a voided offer closed; null for older rows and before that migration is on prod. */
   close_reason?: "hold" | "own_hold" | "sold" | "paused" | "taken_down" | "came_down" | "blocked" | "free" | null;
+  /** DEC-101 (20261211120000): the item's offers switch. False = the seller turned offers off, so the buyer's card hides
+   *  "Answer with a price". Absent before that migration is on prod (read as on). */
+  accepts_offers?: boolean;
 }
 
 export interface CartLine {
@@ -1565,6 +1631,11 @@ export interface CartLine {
   book_by?: string | null;
   /** DEC-475: the booked pickup time (declutter_bookings.slot_start); same lines as pickup_booked. */
   pickup_at?: string | null;
+  /**
+   * FTUD-13 (20261212030000): the seller as "Ann S." on the buyer's own lines, so each checkout card says who it pays.
+   * Null on the seller's side, across a block or ban, and for a deleted seller; absent before that deploy.
+   */
+  seller_name?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {
@@ -1860,7 +1931,7 @@ export async function fetchItemsCanShip(itemIds: string[], sellerId: string): Pr
 /** Check out one seller's cart lines (row 38): the Stripe page's URL, or paid=true when it already went through. */
 export async function startCheckoutPayment(sellerId: string, handover: Handover, slotStart?: string | null, handoff?: "leave" | "hand" | null,
   expectedDeliveryCents?: number | null, quoteId?: string | null, giftCardId?: string | null,
-  embedded = false): Promise<{ page: CheckoutPage | null; paid: boolean; giftCents: number }> {
+  embedded = false): Promise<{ page: CheckoutPage | null; paid: boolean; giftCents: number; orderId?: string | null }> {
   // A seller delivery carries the picked time (held while the payment page is open), the buyer's door choice
   // and the delivery price the screen showed ("Free" = 0): a different frozen price stops before Stripe.
   track(AhaEvent.DeclutterCheckoutStarted, { kind: "pay", handover }); // flow audit 11-23 (A2)
@@ -1890,7 +1961,7 @@ export async function startCheckoutPayment(sellerId: string, handover: Handover,
   // H3 (audit 11-08): Stripe's page is about to open for this order.
   if (page) trackFunnel("checkout_opened", { orderId: typeof data.order_id === "string" ? data.order_id : null });
   if (data.paid === true) track(AhaEvent.DeclutterCheckoutCompleted, { via: "gift_card" });
-  return { page, paid: data.paid === true,
+  return { page, paid: data.paid === true, orderId: typeof data.order_id === "string" ? data.order_id : null,
     giftCents: typeof data.gift_cents === "number" && Number.isInteger(data.gift_cents) ? data.gift_cents : 0 };
 }
 
@@ -1919,6 +1990,18 @@ export async function fetchMyOffers(): Promise<MyOffer[]> {
   return (rpcData(await supabase.rpc("declutter_my_offers"), (e) => rpcErrorMessage("declutter_my_offers", e)) ?? []) as MyOffer[];
 }
 
+/**
+ * FTUD-135: the buyer's own last price on an offer (their first offer, or their last counter), read from the offer's
+ * events (both sides may read them, 20261014210518). The counter card shows it next to the seller's counter, so the
+ * buyer sees "You offered $27" beside "their counter". Null when there is none (or it was pruned).
+ */
+export async function fetchMyLastOfferCents(offerId: string): Promise<number | null> {
+  const row = unwrap(await supabase.from("declutter_offer_events").select("amount_cents")
+    .eq("offer_id", offerId).eq("actor_side", "buyer").in("action", ["offer", "counter"]).not("amount_cents", "is", null)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle()) as { amount_cents: number | null } | null;
+  return row?.amount_cents ?? null;
+}
+
 export { fetchMyCart } from "@/lib/declutter/myReads";
 
 /** Brand + last 4 of the member's saved card (row 36), or null. Never the Stripe ids. */
@@ -1934,4 +2017,4 @@ export { fetchMyActiveStrikeEnds, fetchMyActiveStrikeReasons, fetchMyActiveStrik
  * Declutter top 5 (owner 11-19): Selling's seller-tool reads go through this module, the one every Selling test
  * stands in for, so a screen test never reaches the network for them. The code lives in sellerTools.ts.
  */
-export { fetchMyAway, fetchMyShopSale, fetchSaverOfferState, fetchSellerAwayUntil, fetchSellingHome } from "@/lib/declutter/sellerTools";
+export { fetchMyAway, fetchItemInMySale, fetchMyShopSale, fetchSaverOfferState, fetchSellerAwayUntil, fetchSellingHome } from "@/lib/declutter/sellerTools";

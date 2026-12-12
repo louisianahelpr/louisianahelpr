@@ -33,6 +33,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchDropStates: async () => new Map(),
   fetchWatching: async () => new Set(),
   fetchMapPins: async () => new Map(),
+  fetchItemShips: async () => new Set<string>(), // FTUD-3: Browse's "Can ship" read
   setWatch: async () => "watching",
 }));
 vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleSellers: async () => new Set<string>() }));

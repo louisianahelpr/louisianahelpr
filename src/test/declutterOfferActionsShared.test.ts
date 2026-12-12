@@ -18,9 +18,9 @@
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | <Button type="button" variant="link" size="sm" className="text-muted-foreground" disabled={act.isPending} onClick={() => setDeclining(true)} data-offer-say-no=""> | <Button type="button" variant="outline" size="sm" className="text-muted-foreground" disabled={act.isPending} onClick={() => setDeclining(true)} data-offer-say-no="">
  * @mutate src/components/declutter/DeclutterOffersSection.tsx | <Button type="button" variant="outline" size="sm" disabled={act.isPending} onClick={openCounter} | <Button type="button" variant="link" size="sm" disabled={act.isPending} onClick={openCounter}
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |       {myTurn && !countering && ( |       {myTurn && (
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | <Button type="submit" size="sm" disabled={act.isPending \|\| !counterCents \|\| !!counterBad}> | <button type="submit" className="btn-grad-primary rounded-full px-4 text-sm font-semibold" disabled={act.isPending \|\| !counterCents \|\| !!counterBad}>
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | <InlineTextButton className="text-sm underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}> | <button type="button" className="text-sm underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}>
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | <InlineTextButton className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-[hsl(var(--olivewood))]" aria-expanded={closedOpen} | <button type="button" className="link-standard text-sm font-medium" aria-expanded={closedOpen}
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | <Button type="submit" size="sm" disabled={act.isPending \|\| !counterCents \|\| !!counterBad}> | <button type="submit" className="btn-grad-primary rounded-full px-4 text-ds-13 font-semibold" disabled={act.isPending \|\| !counterCents \|\| !!counterBad}>
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | <InlineTextButton className="text-ds-13 underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}> | <button type="button" className="text-ds-13 underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}>
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | <InlineTextButton className="inline-flex min-h-11 items-center gap-0.5 text-ds-13 font-semibold text-[hsl(var(--olivewood))]" aria-expanded={closedOpen} | <button type="button" className="link-standard text-ds-13 font-medium" aria-expanded={closedOpen}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -43,7 +43,16 @@ function actionsRow(): { cls: string; kids: Btn[] } | null {
   let found: { cls: string; kids: Btn[] } | null = null;
   const visit = (n: ts.Node) => {
     if (ts.isJsxElement(n) && attrsOf(n.openingElement)["data-offer-actions"] !== undefined) {
-      const kids = n.children.filter(ts.isJsxElement).map((k) => ({
+      // DEC-101: Counter sits inside `{cond && (<Button ...>)}` (hidden when the seller turned offers off), so a child
+      // that is `cond && <element>` counts as that element.
+      const unwrap = (c: ts.Node): ts.JsxElement | null => {
+        if (ts.isJsxElement(c)) return c;
+        if (ts.isParenthesizedExpression(c)) return unwrap(c.expression);
+        if (ts.isJsxExpression(c) && c.expression) return unwrap(c.expression);
+        if (ts.isBinaryExpression(c) && c.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return unwrap(c.right);
+        return null;
+      };
+      const kids = n.children.map(unwrap).filter((k): k is ts.JsxElement => k !== null).map((k) => ({
         tag: k.openingElement.tagName.getText(sf),
         attrs: attrsOf(k.openingElement),
         text: k.children.map((c) => c.getText(sf)).join("").trim(),
@@ -87,7 +96,7 @@ describe("Declutter's offer answers use the shared Button, primary on the right 
     const closed = tags.find((t) => /data-closed-offers-toggle/.test(t));
     expect(closed, "the closed-offers toggle is an InlineTextButton").toBeDefined();
     // Design audit 11-17 #19: olive, semibold, with a chevron, so it reads as a link. Polish 12-2 #155: min-h-11, a 44px tap target.
-    expect(closed!.match(/className="([^"]*)"/)?.[1], "the toggle keeps its own classes only").toBe("inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-[hsl(var(--olivewood))]");
+    expect(closed!.match(/className="([^"]*)"/)?.[1], "the toggle keeps its own classes only").toBe("inline-flex min-h-11 items-center gap-0.5 text-ds-13 font-semibold text-[hsl(var(--olivewood))]");
     expect(src, "a hand-made <button> is back").not.toMatch(/<button\b/);
   });
 });

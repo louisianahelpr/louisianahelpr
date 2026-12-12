@@ -7,9 +7,9 @@
  * NEW_MIGRATION=skip). These tests read the NEWEST definitions so a later restatement cannot quietly undo them.
  *
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |         AND NEW.saver_offer_id IS NULL AND NOT coalesce(NEW.auto_liker, false) THEN |         THEN
- * @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql |   IF v_item.status = 'pending_review' THEN\n    RAISE EXCEPTION 'item_in_review' |   IF false THEN\n    RAISE EXCEPTION 'item_in_review'
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |   IF v_item.status = 'pending_review' THEN\n    RAISE EXCEPTION 'item_in_review' |   IF false THEN\n    RAISE EXCEPTION 'item_in_review'
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => setSayNo(true)}> | onClick={() => answer.mutate([])}>
- * @mutate src/components/declutter/DeclutterOffersSection.tsx |       {lapsed ? tr("dof.st.lapsed") : offerChipWords(o)} |       {lapsed ? tr("dof.st.lapsed") : offerStatusWords(o.status)}
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx |         : offerChipWords(o); |         : offerStatusWords(o.status);
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -28,6 +28,8 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
 }));
 
+// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));

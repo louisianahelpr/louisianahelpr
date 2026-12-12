@@ -13,13 +13,13 @@
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "ready" \|\| origin.source === "device" \|\| ask.fromSavedSearch === true) return null; |   return null;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /> |
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")} | {section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New job alerts in your notification settings"}
- * @mutate src/components/declutter/DeclutterRefundSellerSide.tsx | className="block text-xs font-medium">{t("drf.side.why")}</label> | className="block text-xs font-medium">Why? (optional)</label>
+ * @mutate src/components/declutter/DeclutterRefundSellerSide.tsx | className="block text-ds-11 font-medium">{t("drf.side.why")}</label> | className="block text-ds-11 font-medium">Why? (optional)</label>
  * @mutate src/components/declutter/BuyerCheckWindow.tsx | <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p> | <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
  * @mutate src/components/declutter/ReturnLabelPanel.tsx | <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p> | <p className="text-ds-14 font-semibold">Send the item back</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : "On"} | {"On"}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} /> |
- * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| ask.guest \|\| maxMiles !== null) return null; |   return null;
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {"On"}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /> |
+ * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| (ask.guest && !onPlace) \|\| maxMiles !== null) return null; |   return null;
  * @mutate src/lib/declutter/refundReturns.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString([], {
  * @mutate src/lib/declutter/refundRequests.ts |   get buyer(): string { return t("drf.inFull.buyer"); }, |   get buyer(): string { return "Refunded in full to your card."; },
  */
@@ -141,7 +141,7 @@ describe("DEC-003 follow-up: no position and no ZIP on file says how to get mile
     const link = c.querySelector<HTMLAnchorElement>("[data-add-zip-link]");
     expect(link?.textContent).toBe("Add your ZIP");
     expect(link?.getAttribute("href")).toBe("/profile?tab=profile");
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain("<DeclutterAddZip ask={ask} maxMiles={maxMiles} />");
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain("<DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} />"); // FTUD-32: Browse passes the ZIP or town box (src/test/declutterTownSearch.test.tsx)
   });
 
   it("DEC-003: not for a guest, a ZIP on file, a distance in the link, or a known place", () => {
@@ -305,7 +305,7 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     await ensureLangLoaded();
     state.view = { ...BASE, side: "buyer", request: REQ };
     wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar mi pedido de reembolso" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Retirar mi pedido" })).toBeTruthy());
     expect(document.body.textContent).toContain("Si Nikki no contesta para entonces, Louisiana Helpr decide.");
     expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo. Vuelve por donde pagó.");
     expect(REFUNDED_IN_FULL.seller).toBe("Reembolsado completo al comprador. Usted no recibe pago por esta venta.");

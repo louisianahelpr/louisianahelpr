@@ -20,6 +20,7 @@
 // part came from being referred, and which part is neither — and the ladder,
 // which is about people you referred, shows only the first part.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 export interface ReferralCreditRow {
   amount: number | string;
   reason: string | null;
@@ -88,6 +89,6 @@ export function referralEarningsBreakdown(credits: readonly ReferralCreditRow[])
     needsExplanation: cents.fromBeingReferred > 0 || cents.other > 0,
     lines: order
       .filter((s) => cents[s] > 0)
-      .map((s) => ({ source: s, label: REFERRAL_EARNINGS_LABELS[s], amount: cents[s] / 100 })),
+      .map((s) => ({ source: s, label: wordInLang(`ref.src.${s}`, REFERRAL_EARNINGS_LABELS[s]), amount: cents[s] / 100 })), // FTUD-152: label in the reader's language
   };
 }

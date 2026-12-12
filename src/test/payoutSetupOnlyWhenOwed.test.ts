@@ -44,7 +44,8 @@ describe("payout setup only when money is owed", () => {
     // Restated by the review notice (Q2414), which keeps this file's no-payout-gate body.
     // Restated again by the audit-3 notices (20261028200440: "live" now links ?tab=selling), the same no-payout-gate body.
     // Q2390 p36 (20261103221614) restated it with its not-found as PT404 only; the rules read here are unchanged.
-    expect(newestFunction("declutter_admin_review_item").file).toContain("20261103221614");
+    // FTUD-50 (20261212050000, FTUD H7) restated it to title the rejection notice; still no payout gate.
+    expect(newestFunction("declutter_admin_review_item").file).toContain("20261212050000");
     // Restated once more by the Free section, which only adds "a free claim is never money owed".
     // DEC-273 (20261203154639) restated it verbatim plus a manager's share; the seller rules read here are unchanged.
     expect(newestFunction("payout_setup_hire_allowed").file).toContain("20261203154639");

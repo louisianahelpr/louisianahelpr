@@ -6,7 +6,7 @@
  * Inventory: every permission kind whose words mention the profile.
  *
  * @mutate src/components/PermissionRationaleDialog.tsx |           {!user && copy.guestBody ? copy.guestBody : copy.body} |           {copy.body}
- * @mutate src/hooks/usePermissionRationale.ts | ...state.words, guestBody: undefined } | ...state.words }
+ * @mutate src/hooks/permissionRationaleCopy.ts | ...state.words, guestBody: undefined } | ...state.words }
  */
 import { act, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

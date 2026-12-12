@@ -489,7 +489,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   // Area 05 #5: an offer to answer is the buyer's move even when the order itself asks nothing.
   const action = view.action ?? (refundOffered && !view.facts.cancelled ? SEE_OFFER : null);
   const details = (
-    <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" aria-expanded={open} onClick={open ? onClose : onOpen} data-order-details="">
+    <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" aria-expanded={open} onClick={open ? onClose : onOpen} data-order-details="">
       {open ? t("dbuy.order.hideDetails") : t(PICKUP_KINDS.includes(view.facts.handover) ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails")}
     </Button>
   );
@@ -501,7 +501,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
-      {onWasThere && !standing && ((view.facts.rebook && orderStepAt(view.facts) === 0) || view.facts.sellerConfirmed) && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} {...(view.facts.sellerConfirmed ? { "data-not-got": "" } : { "data-was-there": "" })}>{t(view.facts.sellerConfirmed ? "dbuy.nx.notGot" : "dbuy.nx.wasThere")}</Button>}
+      {onWasThere && !standing && ((view.facts.rebook && orderStepAt(view.facts) === 0) || view.facts.sellerConfirmed) && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} {...(view.facts.sellerConfirmed ? { "data-not-got": "" } : { "data-was-there": "" })}>{t(view.facts.sellerConfirmed ? "dbuy.nx.notGot" : "dbuy.nx.wasThere")}</Button>}
       {!open && view.facts.handover === "pickup_home" && view.facts.booked && !view.facts.done && !view.facts.cancelled && place && <div data-order-head-place="">{place}</div>}
       {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
       {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
@@ -510,7 +510,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>
           <div className="flex flex-wrap items-center justify-end gap-x-3">{talk}
             {askRefund && (
-              <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onProblem} data-order-something-wrong="">
+              <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onProblem} data-order-something-wrong="">
                 {t("dbuy.order.somethingWrong")}
               </Button>
             )}
@@ -521,7 +521,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
         <>
           {view.money && <p className="text-ds-13 text-muted-foreground">{view.money}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold" onClick={action === SEE_OFFER ? onOpen : onAction} data-next-action="">
+            <Button type="button" variant="primary" size="sm" className="px-5 text-ds-13 font-semibold" onClick={action === SEE_OFFER ? onOpen : onAction} data-next-action="">
               {actionWords(action)}
             </Button>
             {talk}{details}

@@ -33,14 +33,19 @@
  *
  * Suggested reply (owner 2026-10-29, builder 26 feature 1): Claude's draft shows in the seller's sheet; Send posts
  * exactly it, Edit only fills the box, nothing is ever posted without a tap, and a reply with a blank cannot be sent.
- * @mutate src/components/declutter/DeclutterQuestions.tsx |                 onSend={(reply) => send.mutate({ id: q.id, text: reply })} |                 onSend={() => send.mutate({ id: q.id, text: "" })}
+ * @mutate src/components/declutter/DeclutterQuestions.tsx |       answerQuestion(q.id, reply).then( |       answerQuestion(q.id, "").then(
+ *
+ * FTUD-162: the seller can edit a posted answer, and a one-tap suggested reply waits UNDO_POST_MS with Undo first.
+ * @mutate src/components/declutter/DeclutterQuestions.tsx |       {q.answer && onAnswer && ( |       {false && onAnswer && (
+ * @mutate src/components/declutter/DeclutterQuestions.tsx |           window.clearTimeout(timer); |           void timer;
+ * @mutate src/components/declutter/DeclutterQuestions.tsx |     if (qid) setAnswer(draft ?? q?.answer ?? ""); |     if (qid) setAnswer(draft ?? "");
  * @mutate src/components/declutter/DeclutterSuggestedReply.tsx |         {!needsSeller && ( |         {true && (
  * @mutate src/components/declutter/DeclutterSuggestedReply.tsx |   const { reply, needsSeller } = s.data; |   const { reply, needsSeller } = s.data; if (!needsSeller) onSend(reply);
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup as cleanupAll, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup as cleanupAll, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const calls = { answer: [] as [string, string][], ask: [] as [string, string][], askRefusal: null as Error | null, answerRefusal: null as Error | null };
@@ -81,7 +86,8 @@ vi.mock("@/components/ReportDialog", () => ({
   default: (p: { reportedType: string; reportedId: string }) => <div data-testid="report-dialog" data-type={p.reportedType} data-id={p.reportedId} />,
 }));
 
-import { DeclutterQuestions, askedWhen } from "./DeclutterQuestions";
+import { toast } from "sonner";
+import { DeclutterQuestions, UNDO_POST_MS, askedWhen } from "./DeclutterQuestions";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -92,7 +98,7 @@ const QS = [
   { id: "q2", item_id: "i1", question: "Will it fit in an SUV?", answer: null, created_at: TODAY, answered_at: null },
 ];
 
-function renderIt(props: { isSeller: boolean; canAsk: boolean }) {
+function renderIt(props: { isSeller: boolean; canAsk: boolean; free?: boolean }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -120,7 +126,7 @@ beforeEach(() => {
 
 async function openAnswerSheet() {
   renderIt({ isSeller: true, canAsk: false });
-  await screen.findByText("Asked today · waiting for your answer");
+  await screen.findByText("Asked by a neighbor today · waiting for your answer");
   fireEvent.click(screen.getByRole("button", { name: "Answer" }));
   return screen.findByRole("dialog");
 }
@@ -133,9 +139,12 @@ describe("board 162: public questions", () => {
     expect(cards.length).toBeGreaterThan(1);
     expect(within(cards[0]).getByText("Asked by a neighbor · today")).toBeInTheDocument();
     await waitFor(() => expect(within(cards[0]).getByText(/— Marie/)).toBeInTheDocument());
-    expect(within(cards[1]).getByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(within(cards[1]).getByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Ask about size, condition…")).toBeInTheDocument();
-    expect(screen.getByText(/^Everyone can see questions and answers\./)).toBeInTheDocument();
+    // FTUD-161: "public" is said above the box, before the buyer types, and the box points at it.
+    const pub = screen.getByText("Public: everyone sees your question and the answer.");
+    expect(pub.compareDocumentPosition(screen.getByPlaceholderText("Ask about size, condition…")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByPlaceholderText("Ask about size, condition…").getAttribute("aria-describedby")).toContain(pub.id);
     // D2-13: contact info is refused, not hidden.
     const note = screen.getByText(/Contact info is not allowed\./);
     // FTU-0471 FTU-0771 FTU-1051 FTU-1764 (Q3-44): the note says private messages open only after buying, and nothing
@@ -167,17 +176,17 @@ describe("board 162: public questions", () => {
     cleanupAll();
     renderIt({ isSeller: false, canAsk: true });
     expect(await screen.findByText("Your question · today")).toBeInTheDocument();
-    expect(screen.getByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(screen.getByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
   });
 
   it("AUD31-15: the seller and a guest never ask which questions are theirs", async () => {
     mineState.ids = new Set(["q2"]);
     renderIt({ isSeller: true, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for your answer")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for your answer")).toBeInTheDocument();
     cleanupAll();
     mineState.user = null;
     renderIt({ isSeller: false, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for Marie")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for Marie")).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 20));
     expect(mineState.calls).toBe(0);
     expect(screen.queryByText(/Your question/)).toBeNull();
@@ -200,7 +209,7 @@ describe("board 162: public questions", () => {
   it("no seller name: waits for 'the seller', never a pronoun", async () => {
     state.seller = { name: null, avatarUrl: null, joinedAt: null };
     renderIt({ isSeller: false, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for the seller")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for the seller")).toBeInTheDocument();
     expect(screen.queryByLabelText("Ask a question")).toBeNull();
   });
 
@@ -211,6 +220,18 @@ describe("board 162: public questions", () => {
     await waitFor(() => expect(calls.ask).toEqual([["i1", "Is it oak?"]]));
   });
 
+  // FTUD-42 (first-time-user audit 12-11): how paying works is said under the Ask box before anyone asks "cash?".
+  // @mutate src/components/declutter/DeclutterQuestions.tsx |           {!free && <p className="text-ds-13 text-muted-foreground" data-question-pay-by-card="">{t("dq.payByCard")}</p>} |
+  it("FTUD-42: the Ask box says you pay by card in the app; a free item does not", async () => {
+    const { container, unmount } = renderIt({ isSeller: false, canAsk: true });
+    await screen.findByLabelText("Ask a question");
+    expect(container.querySelector("[data-question-pay-by-card]")?.textContent).toBe("You pay by card in the app.");
+    unmount();
+    const free = renderIt({ isSeller: false, canAsk: true, free: true });
+    await screen.findByLabelText("Ask a question");
+    expect(free.container.querySelector("[data-question-pay-by-card]")).toBeNull();
+  });
+
   it("D2-13: a refused question says why under the box (no toast over it); typing again clears it", async () => {
     calls.askRefusal = Object.assign(new Error("contact_info_detected"), { userMessage: "Phone number detected. Keep contact info off Declutter." });
     renderIt({ isSeller: false, canAsk: true });
@@ -219,7 +240,7 @@ describe("board 162: public questions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("Phone number detected. Keep contact info off Declutter.");
-    expect(box.getAttribute("aria-describedby")).toBe(alert.id);
+    expect(box.getAttribute("aria-describedby")).toContain(alert.id);
     expect(box.getAttribute("aria-invalid")).toBe("true");
     expect(toasts.error).toEqual([]);
     expect(screen.getByRole("button", { name: "Ask" })).not.toBeDisabled();
@@ -230,7 +251,7 @@ describe("board 162: public questions", () => {
 
   it("seller: Answer opens 'Answer publicly' with the question, and Post answer sends the answer", async () => {
     renderIt({ isSeller: true, canAsk: false });
-    expect(await screen.findByText("Asked today · waiting for your answer")).toBeInTheDocument();
+    expect(await screen.findByText("Asked by a neighbor today · waiting for your answer")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Answer" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Answer publicly")).toBeInTheDocument();
@@ -243,7 +264,7 @@ describe("board 162: public questions", () => {
     await waitFor(() => expect(calls.answer).toEqual([["q2", "Yes, with the back seats down."]]));
   });
 
-  it("suggested reply: shown for that question, never posted on its own; Send posts exactly it", async () => {
+  it("suggested reply: shown for that question, never posted on its own; Post posts exactly it after the Undo wait", async () => {
     const sheet = await openAnswerSheet();
     expect(await within(sheet).findByText("Suggested reply")).toBeInTheDocument();
     expect(within(sheet).getByText("Yes, it fits with the back seats down.")).toBeInTheDocument();
@@ -251,8 +272,57 @@ describe("board 162: public questions", () => {
     // Shown is not sent.
     await new Promise((r) => setTimeout(r, 20));
     expect(calls.answer).toEqual([]);
-    fireEvent.click(within(sheet).getByRole("button", { name: "Post this answer" }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(within(sheet).getByRole("button", { name: "Post this answer" }));
+      // FTUD-162: one tap is not posted at once; the toast offers Undo for UNDO_POST_MS.
+      expect(calls.answer).toEqual([]);
+      expect(vi.mocked(toast)).toHaveBeenCalledWith("Posting your answer in a few seconds.", expect.objectContaining({ duration: UNDO_POST_MS, action: expect.objectContaining({ label: "Undo" }) }));
+      vi.advanceTimersByTime(UNDO_POST_MS);
+    } finally {
+      vi.useRealTimers();
+    }
     await waitFor(() => expect(calls.answer).toEqual([["q2", "Yes, it fits with the back seats down."]]));
+  });
+
+  it("FTUD-162: Undo stops the suggested reply and puts it back in the box", async () => {
+    vi.mocked(toast).mockClear();
+    const sheet = await openAnswerSheet();
+    await within(sheet).findByText("Suggested reply");
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fireEvent.click(within(sheet).getByRole("button", { name: "Post this answer" }));
+      const call = vi.mocked(toast).mock.calls.find((c) => c[0] === "Posting your answer in a few seconds.");
+      const action = call?.[1]?.action;
+      if (!action || typeof action !== "object" || !("onClick" in action)) throw new Error("the posting toast has no Undo action");
+      act(() => action.onClick({} as React.MouseEvent<HTMLButtonElement>));
+      vi.advanceTimersByTime(UNDO_POST_MS * 2);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(calls.answer).toEqual([]);
+    const again = await screen.findByRole("dialog");
+    expect(within(again).getByLabelText("Your answer")).toHaveValue("Yes, it fits with the back seats down.");
+  });
+
+  it("FTUD-162: the seller edits a posted answer from its card; the box opens with the posted words", async () => {
+    renderIt({ isSeller: true, canAsk: false });
+    const edit = await screen.findByRole("button", { name: "Edit answer" });
+    fireEvent.click(edit);
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("heading", { name: "Edit answer" })).toBeInTheDocument();
+    const box = within(sheet).getByLabelText("Your answer");
+    expect(box).toHaveValue("Rocks smooth, no wobble.");
+    // No suggested reply over an answer that already exists.
+    expect(within(sheet).queryByText("Suggested reply")).toBeNull();
+    fireEvent.change(box, { target: { value: "Rocks smooth. One small scuff on the arm." } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post answer" }));
+    await waitFor(() => expect(calls.answer).toEqual([["q1", "Rocks smooth. One small scuff on the arm."]]));
+    // A buyer never gets Edit answer.
+    cleanupAll();
+    renderIt({ isSeller: false, canAsk: true });
+    await screen.findByRole("heading", { name: "Questions (2)" });
+    expect(screen.queryByRole("button", { name: "Edit answer" })).toBeNull();
   });
 
   // AUD31-29 (audit 2026-10-31): two buttons that post publicly at once had two names ("Send" on the suggested reply,

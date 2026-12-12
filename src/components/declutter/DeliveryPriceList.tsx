@@ -33,7 +33,7 @@ export function DeliveryPriceList({ quote, size = null }: { quote: DeliveryQuote
           );
         })}
       </ul>
-      <p className="px-2 text-xs text-muted-foreground" data-delivery-price-note="">
+      <p className="px-2 text-ds-11 text-muted-foreground" data-delivery-price-note="">
         {t("dp.note")}
       </p>
       {quote && (

@@ -92,3 +92,20 @@ export function useCartClock(lines: readonly CartLine[] | undefined, onTick: () 
     return () => clearInterval(id);
   }, [counting]);
 }
+
+/** FTUD-78: how long a Buy now line whose time ran out stays in the cart as a "Time ran out" line. */
+export const RAN_OUT_SHOWN_MS = 10 * 60_000;
+
+/**
+ * FTUD-78: a paid Buy now hold that ran out in the last RAN_OUT_SHOWN_MS, still in the cart (the 10-minute sweep has not
+ * closed it yet) or just closed as missed. The cart says so ("Time ran out, it's back on sale") instead of the line
+ * silently vanishing. An offer's line (a strike) and a free claim have their own notices.
+ */
+export function ranOutLines(lines: readonly CartLine[] | undefined, now: number): CartLine[] {
+  return (lines ?? []).filter((l) => {
+    if (l.my_side !== "buyer" || l.source !== "buy" || l.price_cents === 0) return false;
+    if (l.status !== "in_cart" && l.status !== "missed") return false;
+    const endedAt = Date.parse(l.checkout_by);
+    return endedAt <= now && now - endedAt < RAN_OUT_SHOWN_MS;
+  });
+}

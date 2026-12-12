@@ -33,7 +33,7 @@ import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, PickupTimesQuickChoice, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellerSetupWays, type SetupWay } from "./SellerSetupWays";
 import { SellerDeliveryDetails, MY_SELLER_DELIVERY_KEY } from "./SellerDeliverySettings";
@@ -126,6 +126,8 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
             <h2 className="text-ds-15 font-semibold text-foreground">{tr("dsu.when")}</h2>
             {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
             {windows.length === 0 && <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>}
+            {/* FTUD-86: asked as a choice first, as on the one-item screen. */}
+            <PickupTimesQuickChoice windows={windows} picked={picked} onPick={(ws) => pickTimes(() => ws)} />
             {/* FTU-1234: one line, as on the one-item screen; the day chips only behind Change. */}
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <p className="min-w-0 flex-1 text-ds-14 text-foreground [overflow-wrap:anywhere]">

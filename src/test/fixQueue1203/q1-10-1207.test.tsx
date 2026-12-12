@@ -56,6 +56,9 @@ vi.mock("@/hooks/useReferralData", () => ({
   useReferralData: () => ({ data: h.referral, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 vi.mock("@/components/referral/EnterReferralCodeCard", () => ({ EnterReferralCodeCard: () => null }));
+// FTUD-194 (M12): the card now lists friends and a dated history (rpc referral_my_friends, referral_credit_removals);
+// that list has its own tests, so here it is stubbed and this file reaches no Supabase.
+vi.mock("@/components/referral/ReferralFriends", () => ({ ReferralFriends: () => null }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 
 import { SellPorchPlaces } from "@/components/declutter/SellPorchPlaces";
@@ -120,7 +123,7 @@ describe("Q1-10 (12-07)", () => {
     wrap(<SellPorchPlaces card />);
     await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe(enListingParts["lp.pp.noTimesNext"]));
     expect(document.querySelector("[data-pickup-now]")!.textContent).not.toMatch(/first listing/);
-    expect((esListingParts as Record<string, string>)["lp.pp.noTimesNext"]).toMatch(/^Todavía no tiene horarios de recogida\..*próxima publicación/);
+    expect((esListingParts as Record<string, string>)["lp.pp.noTimesNext"]).toMatch(/^Todavía no tiene horarios de recogida\..*próximo anuncio/);
   });
 
   it("V-241: saved times still read as the seller's times (the same line Sell shows)", async () => {
@@ -185,7 +188,7 @@ describe("Q1-10 (12-07)", () => {
     expect(screen.queryByText("Connect Stripe to cash out")).toBeNull();
     expect(document.querySelector("[data-referral-set-up-payouts]")).toBeNull();
     expect(screen.getByRole("button", { name: "$5" })).toHaveProperty("disabled", true);
-    expect(screen.getByText("Cash out to your bank once your payout account is set up")).toBeTruthy();
+    expect(screen.getByText("The $5 goes to your bank once you've sold something or been hired")).toBeTruthy();
     expect(screen.queryByText("Cash out directly to your Stripe account")).toBeNull();
   });
 

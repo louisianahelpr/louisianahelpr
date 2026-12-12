@@ -29,7 +29,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],\n |
  * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |
  * @mutate src/lib/authSignOut.ts |     if (userId && push && options.scope === "global") await push.revokePushDevices("none");\n |
- * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
+ * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
  * @mutate src/components/notificationPreferences/useSendTestPush.ts |       if (devices > 0 && !pushHeld) { |       if (devices > 0) {
  */
 import { readFileSync } from "node:fs";
@@ -134,9 +134,9 @@ describe("JOB-541 / JOB-542 / JOB-606: message alerts follow the chat", () => {
     expect(sweep.body).toContain("'/functions/v1/send-notification-email'");
     // The settings row says when the email comes, in both languages.
     const en = code("src/lib/i18n/enNotifPrefs.ts");
-    expect(en).toContain("A job chat is emailed with the first reminder.");
-    expect(code("src/lib/i18n/esNotifPrefs.ts")).toContain("El correo de un chat de trabajo llega con el primer recordatorio.");
-    expect(code("src/components/notificationPreferences/constants.tsx")).toContain("A job chat is emailed with the first reminder.");
+    expect(en).toContain("A chat is emailed with the first reminder.");
+    expect(code("src/lib/i18n/esNotifPrefs.ts")).toContain("El correo de un chat llega con el primer recordatorio.");
+    expect(code("src/components/notificationPreferences/constants.tsx")).toContain("A chat is emailed with the first reminder.");
   });
 
   it("JOB-606: no 'waiting on your reply' for a chat that can no longer be answered", () => {
@@ -340,8 +340,7 @@ describe("JOB-608: Log out everywhere and a password reset stop the other device
 describe("JOB-611: Send a test says when the push was held back", () => {
   it("JOB-611: the test row skips the unrelated category switch in the fan-out", () => {
     const fn = newest("fan_out_push_on_notification");
-    // Restated verbatim (this block unchanged) by the daily-max migration (Vinted vs Declutter #16).
-    expect(fn.file).toBe(migration("_notice_daily_max_for_alerts.sql"));
+    expect(fn.file).toBe(migration("_declutter_chat_push_switch_in_type_map.sql"));
     expect(fn.body).toMatch(/ELSIF NEW\.type = 'info' AND NEW\.title = 'Test from Helpr' THEN\s+NULL;/);
   });
 

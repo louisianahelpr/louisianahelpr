@@ -94,6 +94,8 @@ const EXPECTED_CALLERS = [
   // (o.buyer_id = v_uid OR o.seller_id = v_uid) in the same EXISTS, then are_users_blocked(o.buyer_id, o.seller_id).
   "declutter_handover_photo_access",
   "declutter_item_pickup_places",
+  // FTUD-139 (20261212020643): the item's seller and the caller ((SELECT auth.uid()), signed out skips the check).
+  "declutter_item_sold_visible",
   "declutter_lock_buyable_item",
   // Manager mode (20261101181005): offer passes v_uid := auth.uid() (the seller) and the manager she names;
   // respond passes v_uid (checked to be the grant's manager_id) and the grant's seller.

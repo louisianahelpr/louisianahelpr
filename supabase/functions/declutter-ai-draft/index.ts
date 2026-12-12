@@ -71,6 +71,7 @@ import { priceDraftFromLookup } from "./priceLookup.ts";
 import { CHECK_HOURLY_LIMIT, CHECK_MINUTE_LIMIT } from "./checkLimits.ts";
 import { claudeFetch, claudeJson, type ClaudeImage } from "../_shared/claudeMessages.ts";
 import { sanitizeShopItemDraft, SHOP_ITEM_SYSTEM_PROMPT, SHOP_ITEM_TOOL } from "./shopItemSanitize.ts";
+import { draftLanguageRule } from "./draftLanguage.ts";
 import { BANNED_RULE } from "./bannedRule.ts";
 import { imageMediaType, withCheckSweep, type CheckSweepDeps, type SweepClaim, type SweepOutcome } from "./checkSweep.ts";
 import { verifyCronSecret } from "../_shared/cron-auth.ts";
@@ -332,7 +333,8 @@ serve(withCheckSweep(async (req) => {
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
     if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
 
-    const systemPrompt = shopItem ? SHOP_ITEM_SYSTEM_PROMPT : ITEM_SYSTEM_PROMPT;
+    // FTUD-159: a Spanish seller's draft in Spanish (never the banned-item check, never a shop item).
+    const systemPrompt = shopItem ? SHOP_ITEM_SYSTEM_PROMPT : mode === "check" ? ITEM_SYSTEM_PROMPT : `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body?.lang)}`;
 
     const answer = await askModel(
       ANTHROPIC_API_KEY,
@@ -679,6 +681,8 @@ function draftAnswer(draft: DeclutterDraft) {
     deliverySize: draft.deliverySize,
     conditionStars: draft.conditionStars,
     flagged: draft.flagged,
+    // FTUD-170: the model's short reason for a flag, so the seller sees what it might be (null when not flagged).
+    flagReason: draft.flagged ? draft.flagReason : null,
     priceDollars: draft.priceDollars,
     priceReason: draft.priceReason,
     coverPhoto: draft.coverPhoto,
@@ -744,7 +748,7 @@ ${CATEGORY_RULE}
 ${BANNED_RULE}`;
   const answer = await askModel(
     ANTHROPIC_API_KEY,
-    systemPrompt,
+    `${systemPrompt}${draftLanguageRule(body.lang)}`,
     "List the items in this room that could be sold.",
     photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
     {
@@ -778,6 +782,7 @@ ${BANNED_RULE}`;
       deliverySize: d.deliverySize,
       conditionStars: d.conditionStars,
       flagged: d.flagged,
+      flagReason: d.flagged ? d.flagReason : null,
     })),
   });
 }
@@ -807,7 +812,7 @@ async function photosDraft(req: Request, anon: Client, body: Record<string, unkn
   if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
   const answer = await askModel(
     ANTHROPIC_API_KEY,
-    ITEM_SYSTEM_PROMPT,
+    `${ITEM_SYSTEM_PROMPT}${draftLanguageRule(body.lang)}`,
     "Draft the listing for this item.",
     photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
     ITEM_TOOL,
@@ -891,7 +896,7 @@ async function groupScan(req: Request, anon: Client, body: Record<string, unknow
   const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
   if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
   const systemPrompt = `${ITEM_SYSTEM_PROMPT}
-The photos below may show SEVERAL different items. They are numbered from 0 in the order given. Sort them into items: photos of the same object from different angles or distances belong to ONE item; different objects are different items. Put each photo in exactly one item (in "photos", by its number). Then write each item's listing as described above.`;
+The photos below may show SEVERAL different items. They are numbered from 0 in the order given. Sort them into items: photos of the same object from different angles or distances belong to ONE item; different objects are different items. Put each photo in exactly one item (in "photos", by its number). Then write each item's listing as described above.${draftLanguageRule(body.lang)}`;
   const answer = await askModel(
     ANTHROPIC_API_KEY,
     systemPrompt,
@@ -929,14 +934,14 @@ The photos below may show SEVERAL different items. They are numbered from 0 in t
     return json({ error: "ai_unavailable" }, 502);
   }
   const { items, leftover } = sanitizeGroups(answer.parsed, photos.length);
-  // Everything sanitizeDraft returns except the flag's reason (never shown to the seller), so a field it
-  // gains later (builder 25's suggested price) reaches this mode too without a second list here. Each suggested
+  // Everything sanitizeDraft returns, so a field it gains later (builder 25's suggested price) reaches this mode too without a second list here. Each suggested
   // price is held to our own sold prices near body.at, as one item's draft is (no point: it stays as it is).
   // LEAD-PRICE-LOOKUP: every item's used-price lookup runs at once, each in its own time box, so a bunch adds
   // about one lookup's time, not one per item.
   const grounded = await Promise.all(items.map(async ({ photos: held, ...draft }) => {
-    const { flagReason: _reason, ...d } = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body);
-    return { ...d, photos: held };
+    // FTUD-170: the flag's short reason now goes to the seller too ("What our check saw"), only on a flagged item.
+    const d = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body);
+    return { ...d, flagReason: d.flagged ? d.flagReason : null, photos: held };
   }));
   return json({ items: grounded, leftover });
 }

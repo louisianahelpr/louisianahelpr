@@ -437,7 +437,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {p.wanted.length > 0 && (
         <Pane hidden={hide("wanted")}>
-          <Section id="pp-wanted" title="Looking for" icon={Search}>
+          <Section id="pp-wanted" title="Wanted" icon={Search}>
             <ul className="flex flex-col gap-2">
               {p.wanted.map((w) => (
                 <li key={w.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
@@ -521,7 +521,9 @@ export default function PublicProfilePage() {
       icon={UserX}
       // Polish 12-02 #185: in the reader's language, like the own-hidden branch above (English unchanged).
       title={wordInLang("pub.profileGone.title", "This profile isn't available")}
-      body={wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
+      body={user
+        ? wordInLang("pub.profileGone.bodyMember", "This person's page isn't public right now. You can still message them from your job.")
+        : wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
       action={<ProfileGoneActions signedIn={!!user} />}
     />
   );

@@ -44,6 +44,7 @@ vi.mock("./UserVerificationHistory", () => ({
 }));
 // Q1928 gap 1: the Actions tab's Declutter amounts owed card reads through react-query (its own test covers it).
 vi.mock("./userDetail/DeclutterAmountsOwed", () => ({ DeclutterAmountsOwed: () => <div data-testid="declutter-amounts-owed" /> }));
+vi.mock("./userDetail/DeclutterManagers", () => ({ DeclutterManagers: () => <div data-testid="declutter-managers" /> }));
 
 const pendingProfile = {
   id: "profile-1",

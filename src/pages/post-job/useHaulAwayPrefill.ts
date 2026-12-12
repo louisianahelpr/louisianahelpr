@@ -4,6 +4,9 @@ import { useFeature } from "@/hooks/useFeature";
 import { report } from "@/lib/errorLogger";
 import { parseLocationIntoFields } from "./postJobFormHelpers";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { t } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
+import { enPostJob } from "@/lib/i18n/enPostJob";
 
 interface Setters {
   setCategory: (v: string) => void;
@@ -16,6 +19,8 @@ interface Setters {
   setZipCode: (v: string) => void;
   setRequirePhotoProof: (v: boolean) => void;
   addPrefillImages: (files: File[]) => void;
+  /** FTUD-25: the charity a donation haul-away drops at, so Details names it and submit keeps its line. */
+  setDonationPartner?: (p: { name: string; address: string } | null) => void;
 }
 
 /**
@@ -29,7 +34,8 @@ interface Setters {
 const declutter = () => loadModule(() => import("@/lib/declutter/haulAway"));
 
 /** Q1923: `?haulAway=` named no item id this code can read. */
-export const HAUL_AWAY_BAD_LINK_COPY = "That haul-away link didn't name your items. Open Haul it away from your listing again.";
+// FTUD-153: every word here comes from the dictionary (Spanish in es.ts); this is the English, for the tests.
+export const HAUL_AWAY_BAD_LINK_COPY = enPostJob["postJob.haul.badLink"];
 
 /** A listing photo (public job-photos bucket) as a File the job's upload takes. Null when it can't be read. */
 async function photoFile(path: string, photoPublicUrl: (p: string) => string): Promise<File | null> {
@@ -76,7 +82,7 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
     let live = true;
     const failed = (err: unknown, errorMessage: (e: unknown) => string) => {
       report(err, { severity: "warning", tags: { source: "useHaulAwayPrefill" } });
-      if (live) toast.error(`Couldn't load your items: ${errorMessage(err)}`);
+      if (live) toast.error(t("postJob.haul.loadFailed", { why: errorMessage(err) }));
     };
     declutter().then(async (loaded) => {
       // `applied` is already set: an empty module must not drop the prefill silently. It waits for the reload,
@@ -87,7 +93,7 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
       const ids = d.parseHaulAwayParam(raw);
       if (ids.length === 0) {
         // Q1923: a broken link must not leave a plain job form that posts with no haul-away link.
-        if (live) toast.error(HAUL_AWAY_BAD_LINK_COPY);
+        if (live) toast.error(t("postJob.haul.badLink"));
         return;
       }
       let rows;
@@ -99,7 +105,9 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
         return;
       }
       if (!live) return;
-      let p = d.buildHaulAwayPrefill(rows);
+      // FTUD-153: the job is written in the poster's language.
+      const lang = getLang();
+      let p = d.buildHaulAwayPrefill(rows, lang);
       // Q2428: `&donate=1` is the haul-away to the charity the seller picked on the card; its name and address go
       // in the job (the receipt is written only when the completed job names it). No pick found: the plain haul-away.
       if (p && donate) {
@@ -108,17 +116,29 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
           return null;
         });
         if (!live) return;
-        if (picked) p = d.buildDonationPrefill(rows, picked) ?? p;
-        else toast("Couldn't find the charity you picked, so this is a plain haul-away. Pick it again on Haul it away to donate.");
+        // FTUD-104: what the charity takes goes in the job too (read from the partners near these items; none is fine).
+        const takes = picked ? await d.fetchDonationPartnersNear(p.itemIds).then(
+          (list) => list.find((x) => x.name === picked.name && x.address === picked.address)?.takes ?? null,
+          (err: unknown) => {
+            report(err, { severity: "warning", tags: { source: "useHaulAwayPrefill.donateTakes" } });
+            return null;
+          },
+        ) : null;
+        if (!live) return;
+        const plain = p;
+        if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p;
+        else toast(t("postJob.haul.noCharity"));
+        // FTUD-25: the form names the charity as a fixed line, receipt included.
+        if (picked && p && p !== plain) s.setDonationPartner?.({ name: picked.name, address: picked.address });
       }
       if (!p) {
         toast(rows.some((r) => r.state === "booked" || r.state === "paying")
-          ? "A Helpr is already booked, or a checkout is open, for this haul-away."
-          : "These items can't be hauled away right now.");
+          ? t("postJob.haul.alreadyBooked")
+          : t("postJob.haulNotNow"));
         return;
       }
       const left = rows.length - p.itemIds.length;
-      if (left > 0) toast(`${left} ${left === 1 ? "item" : "items"} couldn't be included (sold, booked, or not ready yet).`);
+      if (left > 0) toast(left === 1 ? t("postJob.haul.leftOne") : t("postJob.haul.leftMany", { n: left }));
       s.setCategory("moving");
       s.setTitle(p.title);
       s.setDescription(p.description);
@@ -127,7 +147,7 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
       setItemIds(p.itemIds);
       const priv = await d.fetchMyItemPrivate(p.itemIds[0]).catch((err) => {
         report(err, { severity: "warning", tags: { source: "useHaulAwayPrefill.address" } });
-        if (live) toast.error("Couldn't load the pickup address. Type it in below.");
+        if (live) toast.error(t("postJob.haul.noAddress"));
         return null;
       });
       if (!live) return;

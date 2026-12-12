@@ -13,7 +13,10 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterOrderLookupCard includeTest={showTest} /> |       {null}
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |   const [query, setQuery] = useState(() => linkedFind().trim()); |   const [query, setQuery] = useState("");
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     if (await copyToClipboard(o.order_id)) toast("Order id copied."); |     if (await copyToClipboard(o.order_id.slice(0, 8))) toast("Order id copied.");
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> | Order {row.order_id.slice(0, 8)}
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <OrderFindLink orderId={row.order_id} /> | Order {row.order_id.slice(0, 8)}
+ * FTUD-214 (12-11): an order link on the page fills Find an order in place, with no reload.
+ * @mutate src/components/admin/settings/DeclutterOrderFindLink.tsx |     if (findOrderInPage(orderId)) e.preventDefault(); |     findOrderInPage(orderId);
+ * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     window.addEventListener(FIND_ORDER_EVENT, take); |
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
@@ -70,7 +73,10 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     const text = li.textContent ?? "";
     expect(text).toContain("Handed over. Porch pickup. Paid $26.95");
     expect(text).toMatch(/Refunded \$10, sent /);
-    expect(text).toMatch(/Payout \$15\.95 sent .*\. Stripe tr_123\./);
+    // FTUD-298: the payout opens in Stripe by a link; no raw "tr_" id in the text.
+    expect(text).toMatch(/Payout \$15\.95 sent .*\. Open the payout in Stripe/);
+    expect(text).not.toContain("tr_123");
+    expect(within(li).getByRole("link", { name: "Open the payout in Stripe" }).getAttribute("href")).toBe("https://dashboard.stripe.com/connect/transfers/tr_123");
     expect(text).toContain("A problem was decided: part refund.");
     expect(within(li).getByText(ORDER)).toBeTruthy();
     expect(within(li).getByRole("link", { name: "Annie" }).getAttribute("href")).toBe(`/admin?view=people&user=${BUYER}`);
@@ -94,9 +100,30 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     expect(li.textContent).not.toContain("A problem");
   });
 
+  it("FTUD-298: a checkout the buyer never finished says so, not \"Closed\", with no refund or payout lines", async () => {
+    rpcMock.mockImplementation(async () => ({ data: [order({ status: "expired", refunded_cents: null, refund_status: null, refunded_at: null, payout_status: null, payout_cents: null, payout_sent_at: null, payout_transfer_id: null, problem_status: null, problem_decision: null })], error: null }));
+    renderCard();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
+    expect(li.textContent).toContain("Checkout not finished.");
+    expect(li.textContent).not.toContain("Closed");
+    expect(li.textContent).toContain("The buyer didn't pay, so there's nothing to refund or pay out.");
+    expect(li.textContent).not.toContain("No payout yet.");
+  });
+
+  it("FTUD-298: a payout held for review links to Payout batches", async () => {
+    rpcMock.mockImplementation(async () => ({ data: [order({ payout_status: "held_for_review", payout_transfer_id: null })], error: null }));
+    renderCard();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
+    expect(within(li).getByRole("link", { name: "See it in Payout batches" }).getAttribute("href")).toBe("/admin?view=payouts");
+  });
+
   it("DEC-570: the Problems card's order link opens the lookup filtered to that order", async () => {
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
-    expect(problems).toContain('<a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a>');
+    expect(problems).toContain("<OrderFindLink orderId={row.order_id} />");
     window.history.replaceState(null, "", `/admin?view=declutter&find=${ORDER}`);
     renderCard();
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: ORDER, p_include_test: false }));
@@ -114,5 +141,22 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     expect(def).toMatch(/NOT public\.is_test_subject\(o\.buyer_id\) AND NOT public\.is_test_subject\(o\.seller_id\)/);
     const mig = blankSqlComments(readFileSync("supabase/migrations/20261207103238_declutter_admin_order_lookup.sql", "utf8"));
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_admin_orders(text, boolean) FROM PUBLIC, anon;");
+  });
+
+  it("FTUD-214: an order link on the page fills Find an order in place, with no reload", async () => {
+    window.history.replaceState(null, "", "/admin?view=declutter");
+    const { OrderFindLink } = await import("@/components/admin/settings/DeclutterOrderFindLink");
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <OrderFindLink orderId={ORDER} />
+        <div id="dcl-find"><DeclutterOrderLookupCard /></div>
+      </QueryClientProvider>,
+    );
+    const link = screen.getByRole("link", { name: /^Order HLP-/ });
+    expect(link.getAttribute("href")).toBe(`/admin?view=declutter&find=${ORDER}`);
+    const notPrevented = fireEvent.click(link);
+    expect(notPrevented).toBe(false);
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: ORDER, p_include_test: false }));
+    expect(window.location.search).toBe(`?view=declutter&find=${ORDER}`);
   });
 });

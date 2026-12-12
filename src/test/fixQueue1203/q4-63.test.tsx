@@ -96,7 +96,11 @@ describe("Q4-63", () => {
   });
 
   it("DEC-250: the server sends only a declined, undecided request of the caller's own, inside the problem window", () => {
-    const sql = blankSqlComments(read("supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql"));
+    // Q5-16: read the live definition (a later migration restates declutter_refund_request_to_admin in the same family), and
+    // the REVOKE from the migrations as a whole, so no one file is pinned.
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const def = defs.get("declutter_refund_ask_admin");
+    const sql = blankSqlComments(def?.stmt ?? "") + blankSqlComments(read(`supabase/migrations/${def?.file}`));
     expect(sql).toMatch(/IS DISTINCT FROM 'buyer' THEN\s+RAISE EXCEPTION 'refund_not_found'/);
     expect(sql).toMatch(/IF r\.status <> 'declined' OR r\.problem_id IS NOT NULL THEN/);
     expect(sql).toMatch(/IF NOT public\.declutter_problem_window_open\(o\.id\) THEN/);

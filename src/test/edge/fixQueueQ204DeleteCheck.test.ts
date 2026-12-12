@@ -26,7 +26,7 @@
  * @mutate supabase/functions/_shared/accountPurge.ts | reason: "job", side: direct.data[0].customer_id === userId ? "poster" : "worker" }; | reason: "job" };
  * @mutate supabase/functions/_shared/accountPurge.ts | reason: "job", side: "worker" }; | reason: "job" };
  * @mutate supabase/functions/_shared/accountPurge.ts | reason: "series", side: "worker" }; | reason: "series" };
- * @mutate supabase/functions/_shared/accountPurge.ts | side: lines.data[0].buyer_id === userId ? "buyer" : "seller" }; | side: "buyer" };
+ * @mutate supabase/functions/_shared/accountPurge.ts | side: held.buyer_id === userId ? "buyer" : "seller", | side: "buyer",
  * @mutate supabase/functions/delete-own-account/index.ts |           ...(active.side ? { side: active.side } : {}), |           ...{},
  */
 import { describe, it, expect, beforeEach } from "vitest";

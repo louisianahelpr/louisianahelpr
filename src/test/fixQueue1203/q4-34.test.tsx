@@ -7,8 +7,8 @@
  * The review sheet (DeclutterReviewForm) and the strike notice (DeclutterTabHeads) render for real with their reads
  * stood in for.
  *
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | IF o.handed_over_at IS NOT NULL AND o.handed_over_at <= now() - interval '14 days' THEN | IF false THEN
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n     AND o.status = 'handed_over' |      AND o.status = 'handed_over'
+ * @mutate supabase/migrations/20261212020404_ftud_280_281_with_q5_39_reviews.sql | IF o.handed_over_at IS NOT NULL AND o.handed_over_at <= now() - interval '14 days' THEN | IF false THEN
+ * @mutate supabase/migrations/20261212020404_ftud_280_281_with_q5_39_reviews.sql |      AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n     AND o.status = 'handed_over' |      AND o.status = 'handed_over'
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | CREATE TRIGGER trg_declutter_reviews_notify_reviewee | CREATE TRIGGER trg_declutter_reviews_notify_reviewee_off
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const checkEnds = useBuyerCheckWindow(orderId, side === "buyer"); |   const checkEnds = useBuyerCheckWindow(orderId, side === "buyer" && !refundSwitch);
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;
@@ -78,6 +78,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
 
 import { DeclutterReviewForm } from "@/components/declutter/DeclutterReviewForm";
 import { StrikeCount } from "@/components/declutter/DeclutterTabHeads";
+import { MemoryRouter } from "react-router-dom";
 import { declutterReopensOn } from "@/lib/declutter/strikes";
 import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
@@ -93,7 +94,8 @@ const DAY = 24 * HOUR;
 
 function wrap(node: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{node}</QueryClientProvider>);
+  // FTUD-326: the strike card links Help (a router Link), so everything renders inside a router.
+  return render(<MemoryRouter><QueryClientProvider client={qc}>{node}</QueryClientProvider></MemoryRouter>);
 }
 const sheet = () => document.querySelector("[data-review-sheet]") as HTMLElement | null;
 
@@ -320,7 +322,7 @@ describe("Q4-34 strike notice", () => {
     state.strikes = 4;
     state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z", "2027-04-10T12:00:00Z"];
     wrap(<StrikeCount userId="me" />);
-    expect(await screen.findByText("You have 4 strikes.")).toBeTruthy();
+    expect(await screen.findByText("You have 4 Declutter strikes.")).toBeTruthy();
     expect(screen.queryByText(/4 of 3/)).toBeNull();
     expect(await screen.findByText(/Declutter opens again for you on Feb 10, 2027, when you're back under 3 strikes\./)).toBeTruthy();
     expect(screen.queryByText(/until one of them goes away/)).toBeNull();
@@ -330,7 +332,7 @@ describe("Q4-34 strike notice", () => {
     state.strikes = 3;
     state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z"];
     wrap(<StrikeCount userId="me" />);
-    expect(await screen.findByText("You have 3 of 3 strikes.")).toBeTruthy();
+    expect(await screen.findByText("You have 3 of 3 Declutter strikes.")).toBeTruthy();
     expect(await screen.findByText(/Declutter opens again for you on Jan 10, 2027/)).toBeTruthy();
   });
 });
@@ -434,7 +436,7 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
     expect(rpc).toHaveBeenCalledWith("declutter_block_preview", { p_other: "u2" });
     const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
     expect(esDeclReview["dcr.block.sellerWaiting"]).toBe('"{title}" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.');
-    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin falta.');
+    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin penalización.');
     vi.restoreAllMocks();
   });
 

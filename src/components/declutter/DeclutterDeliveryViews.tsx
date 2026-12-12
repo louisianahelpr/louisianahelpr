@@ -35,8 +35,7 @@ import { payoutAccountReady } from "@/lib/payoutAfterHire";
 import { StepTracker } from "@/components/tracker/StepTracker";
 import { DeliveryRaisePanel } from "./DeliveryRaisePanel";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
-import { DeliveryTipPanel } from "./DeliveryTipPanel";
-import { HelprDeliveryReview } from "./HelprDeliveryReview";
+import { HelprThanksCard } from "./HelprDeliveryReview";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
@@ -54,6 +53,7 @@ import { DeliverExplainer } from "./DeclutterDeliverExplainer";
 import { OpenTaskRow, sizeWords } from "./DeliverOpenTaskRow";
 import { DeliverPayoutPromptHost } from "./DeliverPayoutPrompt";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
+import { orderClock, orderWhen, payoutDay } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
 import { VehicleForm } from "./DeliverVehicleForm";
@@ -70,6 +70,7 @@ import {
   fetchMyVehicle,
   fetchOpenCount,
   fetchOpenTasks,
+  fetchRouteSuggestions,
   fetchTaskView,
   releaseTask,
   type MyTask,
@@ -79,11 +80,9 @@ import {
 
 const deliverySteps = () => [tl("ddw.step.booked"), tl("ddw.step.picked"), tl("ddw.step.delivered")];
 const DELIVERY_STEP: Partial<Record<TaskView["status"], number>> = { accepted: 0, picked_up: 1, delivered: 2, confirmed: 2 };
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
-/** AUD31-27: the Louisiana day a finished delivery ended, "Thu, Oct 29". */
-const ENDED_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
-const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// FTUD-152: every delivery time in the reader's language (timeLeft.ts: orderClock / payoutDay / orderWhen, Central).
+const clock = (iso: string) => orderClock(iso);
+const when = (iso: string) => orderWhen(iso);
 
 /**
  * BUY-22 (buying audit 10-30), the D2-9 rule for a Helpr delivery: pickups hold "Report a problem" back until the
@@ -131,12 +130,12 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   if (task.isError) {
     return <ErrorState variant="inline" title={tr("ddw.v.loadErr")} body={declutterErrorMessage(task.error)} onRetry={() => void task.refetch()} />;
   }
-  if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-sm text-muted-foreground" role="status">{tr("ddw.v.loading")}</p>;
+  if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-ds-13 text-muted-foreground" role="status">{tr("ddw.v.loading")}</p>;
   const v = task.data;
   if (tipOnly) {
     if (side !== "buyer" || v.status !== "confirmed") return null;
     // DEC-207: the buyer rates the delivery Helpr here too, beside the tip.
-    return <><HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} /><DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /></>;
+    return <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />;
   }
   const who = v.helpr_first_name ?? tr("ddw.yourHelpr");
   let line: string;
@@ -203,7 +202,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* FTU-1163: inside the order card the head's one line says where it stands (deliveryHeadStep carries the
           deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
       {at !== undefined && !inCard && <StepTracker steps={deliverySteps()} at={at} />}
-      {!inCard && <p className="text-sm">{line}</p>}
+      {!inCard && <p className="text-ds-13">{line}</p>}
       {/* FTU-1275 / FTU-0998: who is coming to the door. */}
       <HelprComing v={v} side={side} />
       {/* FTU-0983: inside the card too, the buyer is told whether they need to be home. */}
@@ -224,8 +223,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* Q1929 (row 40): the buyer may raise the pay while no Helpr has it; it also lists their raises. */}
       {side === "buyer" && <DeliveryRaisePanel orderId={orderId} />}
       {/* Q2453: once it is done, the buyer may tip the Helpr (the job tip's money, 100% to the Helpr). */}
-      {side === "buyer" && v.status === "confirmed" && <HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} />}
-      {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}
+      {/* FTUD-347: one card after "I got it": the stars, then an optional tip. */}
+      {side === "buyer" && v.status === "confirmed" && <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />}
       {canConfirm && (
         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}>
           {tr("ddw.v.gotIt")}
@@ -239,7 +238,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           {/* DEC-215: before the pickup, one hint, then "Handed over" as the one main button (audit 1c #1: it changes no
               status and moves no money), then one row of text buttons (the SellerAfterActions pattern). */}
           {!v.handed_over_at && v.pickup_slot_start && Date.now() < new Date(v.pickup_slot_start).getTime() && (
-            <p className="text-sm" data-hand-over-hint="">{tl("ddv.q4.handHint", { who })}</p>
+            <p className="text-ds-13" data-hand-over-hint="">{tl("ddv.q4.handHint", { who })}</p>
           )}
           <SellerHandedOver taskId={taskId} orderId={orderId} who={who} handedOverAt={v.handed_over_at} pickupAt={v.pickup_slot_start} moveHere={false} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1" data-seller-delivery-actions="">
@@ -326,44 +325,46 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
       {/* AUD31-27: a delivery that ended unpaid (closed, unfilled, damaged) promises no pay; the line under says why. */}
       {/* DEC-206: no "for you" figure when nothing is sent (the pay covered a debt); once the payout row exists, the
           figure is what it really sends (myTaskPayCents). */}
-      <p className="text-sm text-muted-foreground">{sizeWords(t.size)}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {tr("ddw.v.forYou", { price: formatPrice(myTaskPayCents(t)) })}</> : null}</p>
+      <p className="text-ds-13 text-muted-foreground">{sizeWords(t.size)}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {tr("ddw.v.forYou", { price: formatPrice(myTaskPayCents(t)) })}</> : null}</p>
       {feeNote && <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeMine", { fee: formatPrice(feeCents) })}</p>}
       {!active && (
-        <p className="text-sm">
+        <p className="text-ds-13">
           {/* DEC-201: each ending in its own words (helpr_my_tasks end_reason), never "damaged" for all four. */}
           {myTaskEndLine(t, confirmedPayLine)}
+          {/* FTU-1286: a pay that did not go through says where to fix it (as DeliveryPayoutHeld does). */}
+          {t.status === "confirmed" && t.payout_status === "failed" && <>{" "}<Link to="/profile?tab=payment" className="underline font-semibold" data-pay-failed-link="">{tr("ddw.q518.payCheck")}</Link></>}
           {/* AUD31-27: every finished row says the day it ended (when the server sends it). */}
-          {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>}
+          {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {/* AUD31-27: the Louisiana day it ended, "Thu, Oct 29". */}{payoutDay(t.ended_at)}</span>}
         </p>
       )}
       {/* Deep audit #40: after the drop-off photo the card said nothing until the buyer confirmed. */}
       {t.status === "delivered" && (
-        <div role="status" data-task-delivered=""><NextStep className="!text-sm" value={{ who: "them", text: tr("ddw.v.waitBuyer") }} /></div>
+        <div role="status" data-task-delivered=""><NextStep className="!text-ds-13" value={{ who: "them", text: tr("ddw.v.waitBuyer") }} /></div>
       )}
       {/* Q2453: the buyer's tip, all of it the Helpr's (Stripe sends it straight to their account). */}
-      {tipCents > 0 && <p className="text-sm">{tr("ddw.v.tipped", { tip: formatPrice(tipCents) })}</p>}
-      {active && view.isError && <p className="text-sm" role="alert">{declutterErrorMessage(view.error)}</p>}
+      {tipCents > 0 && <p className="text-ds-13">{tr("ddw.v.tipped", { tip: formatPrice(tipCents) })}</p>}
+      {active && view.isError && <p className="text-ds-13" role="alert">{declutterErrorMessage(view.error)}</p>}
       {active && v && (
         <>
           {/* The shared next-step line (owner 11-01 12:02 PM), with the pickup time; the steps are on the route (toRoute). */}
           {!v.problem_open && v.status === "accepted" && (
             // SHO-288: on a shop delivery the pickup party is the shop.
-            <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : tr("ddw.v.pickFromSeller"), by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
+            <NextStep className="!text-ds-13" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : tr("ddw.v.pickFromSeller"), by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
           )}
           {v.status === "picked_up" && !v.stuck_stage && (
-            <NextStep className="!text-sm" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} />
+            <NextStep className="!text-ds-13" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} />
           )}
           {/* FTU-1287: the next-step line above already carries the pickup time while it shows. */}
-          {v.pickup_slot_start && (v.problem_open || v.status !== "accepted") && <p className="text-sm">{tr("ddw.v.pickup")} <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
-          {v.pickup_address && <p className="text-sm">{tr("ddw.v.pickAt")} <span className="font-medium">{v.pickup_address}</span></p>}
-          {v.dropoff_address && <p className="text-sm">{tr("ddw.v.deliverTo")} <span className="font-medium">{v.dropoff_address}</span></p>}
+          {v.pickup_slot_start && (v.problem_open || v.status !== "accepted") && <p className="text-ds-13">{tr("ddw.v.pickup")} <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
+          {v.pickup_address && <p className="text-ds-13">{tr("ddw.v.pickAt")} <span className="font-medium">{v.pickup_address}</span></p>}
+          {v.dropoff_address && <p className="text-ds-13">{tr("ddw.v.deliverTo")} <span className="font-medium">{v.dropoff_address}</span></p>}
           {/* Audit 1c #4: after "The seller wasn't there" (or any problem on the sale) the steps wait for the decision. */}
           {v.status === "accepted" && v.problem_open && (
-            <p className="text-sm font-semibold" role="status" data-task-held="">{tr("ddw.v.reported")}</p>
+            <p className="text-ds-13 font-semibold" role="status" data-task-held="">{tr("ddw.v.reported")}</p>
           )}
           {v.status === "accepted" && !v.problem_open && (
             <>
-              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : tr("ddw.v.sellerHanded")}</p>}
+              {v.handed_over_at && <p className="text-ds-13" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : tr("ddw.v.sellerHanded")}</p>}
               {toRoute}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={backOut.isPending}
@@ -478,8 +479,11 @@ function DeliverViewBody() {
   const noCar = vehicle.isSuccess && !vehicle.data?.has_car;
   // Where "Your vehicle" sits is decided once, from the first read, so saving the first car never moves (remounts) it.
   const [vehicleFirst, setVehicleFirst] = useState<boolean | null>(null);
+  // FTU-1292: the explainer folds (or not) from the first read only, so saving the first car never shifts the page.
+  const [explainerFolded, setExplainerFolded] = useState<boolean | null>(null);
   // FTU-1278: a failed read shows the form first too, with its own error and Retry (it never showed before).
   if (vehicleFirst === null && (vehicle.isSuccess || vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car);
+  if (explainerFolded === null && (vehicle.isSuccess || vehicle.isError)) setExplainerFolded(vehicle.isSuccess && !!vehicle.data?.has_car);
   // Q2453: tips on the Helpr's deliveries (a failed read only hides the tip line).
   const tips = useQuery({ queryKey: ["helpr-tasks", "tips", userId], queryFn: () => fetchTipsOnMyDeliveries(userId), enabled: !!userId });
   const open = useQuery({ queryKey: ["helpr-tasks", "open", where?.lat ?? null, where?.lng ?? null], queryFn: () => fetchOpenTasks(where), enabled: !!userId });
@@ -487,6 +491,9 @@ function DeliverViewBody() {
   const counts = useQuery({ queryKey: ["helpr-tasks", "open-count"], queryFn: fetchOpenCount, enabled: !!userId });
   // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (a failed read only hides the line).
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
+  // FTU-1296: the two reasons the server refuses a new delivery, said once above the list (Accept goes off on the cards).
+  // Shares the "my route" suggestions read with RouteSuggestions; a failed read only hides the release notice.
+  const capRead = useQuery({ queryKey: ["helpr-tasks", "suggest", null], queryFn: () => fetchRouteSuggestions(null), enabled: !!userId && !!vehicle.data?.has_car, meta: { persist: false } });
   const locate = useMutation({
     mutationFn: currentPosition,
     onSuccess: (p) => setWhere(p),
@@ -500,6 +507,9 @@ function DeliverViewBody() {
   const intro = <DeliverExplainer />;
   // Q2351: who may deliver is a designed answer (helpr_task_assert_helpr), never an error screen.
   const notYet = deliverNotYet(open.error) ?? deliverNotYet(mine.error);
+  const notPickedUp = myList.filter((t) => t.status === "accepted").length;
+  const takeBlock: "too_many_taken" | "too_many_releases" | null =
+    notPickedUp >= 2 || capRead.data?.reason === "too_many_taken" ? "too_many_taken" : capRead.data?.reason === "too_many_releases" ? "too_many_releases" : null;
   const inHand = myList.some((t) => t.status === "accepted" || t.status === "picked_up" || t.status === "delivered");
   // DEC-198: a Helpr who may not take new deliveries (3 Declutter strikes, say) still finishes the ones in hand: the
   // notice then stands only in place of "Deliveries you can take" (the server still takes every step on those).
@@ -517,16 +527,23 @@ function DeliverViewBody() {
   const openList = open.data ?? [];
   const busyRows = counts.data ?? openList;
   const waiting = (counts.data ?? []).reduce((n, r) => n + r.open_count, 0);
+  // FTU-1001: "Your vehicle" is the last block for a returning Helpr, so the hints that name it carry a way to it.
+  const toVehicle = () => document.getElementById("your-vehicle")?.scrollIntoView({ block: "start" });
+  const toVehicleLink = <> <InlineTextButton className="text-ds-13 font-semibold underline" data-to-vehicle="" onClick={toVehicle}>{tr("ddw.q518.toVehicle")}</InlineTextButton></>;
+  // FTU-1293: no empty box for deliveries the Helpr has not taken (a failed or loading read still shows).
+  const hasStrikes = strikes.isSuccess && strikes.data > 0;
+  const showMine = mine.isError || mine.isLoading || myList.length > 0 || hasStrikes;
   const yourDeliveries = (
     <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
       <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
-      {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>}
+      {/* FTUD-116: no "You have no delivery strikes" line at 0; the count shows once there is one. */}
+      {strikes.isSuccess && strikes.data > 0 && <p className="text-ds-13" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>}
       {mine.isError ? (
         <ErrorState variant="inline" title={tr("ddv.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
       ) : mine.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">{tr("ddv.mineLoading")}</p>
+        <p className="text-ds-13 text-muted-foreground" role="status">{tr("ddv.mineLoading")}</p>
       ) : myList.length === 0 ? (
-        <DeclutterEmptyCard icon={PackageCheck} title={tr("ddv.mineNone")} data-deliver-mine-empty="">{tr("ddv.mineNoneBody")}</DeclutterEmptyCard>
+        hasStrikes ? null : <DeclutterEmptyCard icon={PackageCheck} title={tr("ddv.mineNone")} data-deliver-mine-empty="">{tr("ddv.mineNoneBody")}</DeclutterEmptyCard>
       ) : (
         <>
           <DeliveryPayoutHeld tasks={myList} />
@@ -537,13 +554,13 @@ function DeliverViewBody() {
   );
   return (
     <div className="space-y-6">
-      {setUp ? <DeliverExplainer collapsed /> : intro}
+      {explainerFolded === true ? <DeliverExplainer collapsed /> : intro}
       {vehicleFirst === true && <VehicleForm userId={userId} />}
       {/* Audit 1122 #145: the switch that brings deliveries to you sits above both lists (under a just-saved first car, which never moves). */}
       {setUp && !notYet && <GoOnlineCard userId={userId} where={where} />}
       {myList.some((t) => t.status === "accepted" || t.status === "picked_up") && <DeliveryRoute userId={userId} where={where} />}
       {/* DEC-214 / FTU-1273: with work in hand, the Helpr's own deliveries sit right under the route, above the open list. */}
-      {inHand && yourDeliveries}
+      {inHand && showMine && yourDeliveries}
       <section className="space-y-3" aria-label={tr("ddv.nearAria")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{tr("ddv.canTake")}</h2>
@@ -554,23 +571,26 @@ function DeliverViewBody() {
           )}
         </div>
         {!notYet && noCar && waiting > 0 && (
-          <p className="text-sm font-semibold" data-open-count="">{waiting === 1 ? tr("ddv.waiting1") : tr("ddv.waitingN", { n: waiting })}</p>
+          <p className="text-ds-13 font-semibold" data-open-count="">{waiting === 1 ? tr("ddv.waiting1") : tr("ddv.waitingN", { n: waiting })}</p>
         )}
         {notYet ? (
           <DeliverNotYetNotice code={notYet} />
         ) : noCar ? (
-          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.addCar")}</p>
+          <p className="text-ds-13 text-muted-foreground" role="status">{tr("ddv.addCar")}{toVehicleLink}</p>
         ) : open.isError ? (
           <ErrorState variant="inline" title={tr("ddv.loadErr")} body={declutterErrorMessage(open.error)} onRetry={() => void open.refetch()} />
         ) : open.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.loading")}</p>
+          <p className="text-ds-13 text-muted-foreground" role="status">{tr("ddv.loading")}</p>
         ) : openList.length === 0 ? (
-          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{busyRows.length > 0 ? tr(vehicle.data?.has_truck ? "ddw.q518.noneBusyFar" : "ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>}</DeclutterEmptyCard>
         ) : (
-          <ul className="space-y-3">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
+          <>
+            {takeBlock && <p className="text-ds-13 font-semibold" role="status" data-take-blocked={takeBlock}>{takeBlock === "too_many_taken" ? tr("ddw.q519.tooManyTaken") : tr("ddw.sug.tooManyReleases")}</p>}
+            <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} blocked={takeBlock !== null} />)}</ul>
+          </>
         )}
       </section>
-      {!inHand && yourDeliveries}
+      {!inHand && showMine && yourDeliveries}
       {/* Q2435, narrowed by audit DD D2: where open deliveries wait, by parish (counts only); shown only when one does. */}
       {busyRows.length > 0 && <BusyAreasCard deliveries={busyRows} />}
       {vehicleFirst === false && <VehicleForm userId={userId} />}

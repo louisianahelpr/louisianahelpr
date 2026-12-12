@@ -12,8 +12,8 @@
  * @mutate src/components/declutter/useSellerReportsToAnswer.ts |     return !!r.return_address && Number.isFinite(at) && at <= now + 12 * 3_600_000; |     return false;
  * @mutate src/lib/declutter/declutterTodos.ts |     const returning = r.status === "returning"; |     const returning = false;
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |        AND (o.stripe_payment_intent_id IS NOT NULL OR o.status <> 'expired') |        AND o.stripe_payment_intent_id IS NOT NULL
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
+ * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
  * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |         PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |         NULL;
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy
@@ -105,11 +105,13 @@ describe("Q4-46 returns: the drop-off photo", () => {
     const btn = screen.getByRole("button", { name: "Take your drop-off photo" }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     expect(document.querySelector("[data-return-drop-from]")?.textContent).toMatch(/^You can drop it off from .+\.$/);
+    // FTUD-268: the buyer is told how to ask for another day (the order chat stays open while the return is open).
+    expect(document.querySelector("[data-return-drop-from]")?.textContent).toContain("Can't make that day? Ask Ann for another one in your order chat.");
     expect(document.querySelector("[data-return-drop-where]")).toBeNull();
     early.unmount();
     show(view({ return_day: dayFrom(0) }));
     expect((screen.getByRole("button", { name: "Take your drop-off photo" }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText("Take the photo at Ann's address. We check your location, so allow it when asked.")).toBeTruthy();
+    expect(screen.getByText("Take the photo at Ann's address. We check your location once, only to show the item got there, so allow it when asked.")).toBeTruthy();
     expect(document.querySelector("[data-return-drop-from]")).toBeNull();
   });
 
@@ -158,7 +160,7 @@ describe("Q4-46 to-dos", () => {
   });
 });
 
-const Q455 = "20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql";
+// Q455 was 20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql; Q5-16 (20261211210100) restated it since.
 
 describe("Q4-46 SQL: the newest definitions", () => {
   const FIX = "20261209171446_q4_46_declutter_refund_reads_and_notices.sql";
@@ -181,7 +183,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-246: selling home earns items_cents less what was refunded, and drops sales refunded in full", () => {
-    expect(defs.get("declutter_selling_home")?.file).toBe("20261211003000_declutter_away_back_notice_and_paused_clock.sql"); // FIX's body merged with DEC-354's (20261209190000), restated by Q4-80 DEC-350
+    expect(defs.get("declutter_selling_home")?.file).toBe("20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql"); // FTUD-15 restated it; FIX's body merged with DEC-354's (20261209190000), restated by Q4-80 DEC-350
     const f = def("declutter_selling_home");
     expect(f).not.toContain("o.items_cents - o.bundle_discount_cents");
     expect(f).toContain("LEFT JOIN public.declutter_payouts p ON p.order_id = o2.id");
@@ -189,7 +191,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-256: the problem notice names the recipient's side and asks them to add theirs", () => {
-    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     const f = def("declutter_report_problem");
     expect(f).toContain("'A problem was reported on your purchase'");
     expect(f).toContain("Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.");
@@ -262,7 +264,7 @@ describe("Q4-46 server notices in Spanish", () => {
 
   it("DEC-256: the problem notice's titles and both sides' bodies read in Spanish, for every item wording", () => {
     const f = def("declutter_report_problem");
-    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     expect(f).toContain(`'The %s reported a problem with %s. ${tail}'`);
     expect(noticeInSpanish("A problem was reported on your sale")).toBe("Se reportó un problema con su venta");
     expect(noticeInSpanish("A problem was reported on your purchase")).toBe("Se reportó un problema con su compra");

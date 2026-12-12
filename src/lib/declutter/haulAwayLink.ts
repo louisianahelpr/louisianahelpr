@@ -24,9 +24,59 @@ export function haulAwayPostJobPath(itemIds: string[]): string {
  * src/test/fixQueue1203/q4-81.test.tsx keeps the two equal. At most 10 items, so the $1,000 job cap never applies.
  */
 const HAUL_AWAY_SUGGEST_EACH: Record<DeliverySize, number> = { small: 15, large: 35, xl: 60 };
+/** One trip is worth at least this much (H4, owner to confirm the price). */
+const HAUL_AWAY_MIN_SUGGEST = 40;
+
+function haulAwayItemsSum(sizes: readonly DeliverySize[]): number {
+  return sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
+}
+
 export function haulAwaySuggestedPay(sizes: readonly DeliverySize[]): number {
-  const sum = sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
-  return Math.max(40, sum);
+  return Math.max(HAUL_AWAY_MIN_SUGGEST, haulAwayItemsSum(sizes));
+}
+
+/**
+ * FTUD-101: true when the suggestion is the one-trip minimum, not the items' own sum (one small item suggests $40,
+ * next to a $5 delivery). The card then says why: one trip, any distance, two stops.
+ */
+export function haulAwayAtMinimum(sizes: readonly DeliverySize[]): boolean {
+  return haulAwayItemsSum(sizes) < HAUL_AWAY_MIN_SUGGEST;
+}
+
+/** Days a live listing is on sale before a haul-away can take it (declutter_link_haul_away: haul_away_too_soon). */
+const HAUL_AWAY_WAIT_DAYS = 14;
+
+/** A moving-sale listing, as the moving sale reads it (./moves MoveItem). */
+export interface MovingSaleHaulItem {
+  id: string;
+  status: string;
+  live_at?: string | null;
+  submitted_at?: string | null;
+  created_at?: string | null;
+}
+
+/**
+ * FTUD-20 / FTUD-21: what "Haul away what's left" on the moving sale can really book, by the server's rule
+ * (declutter_link_haul_away): only items for sale 14 days or more, or off sale ('ended'); paused ones are refused.
+ * `ids` is the first 10 of those (one trip's cap), `more` how many ready items wait for another trip, and `opensOn`
+ * the first day (YYYY-MM-DD, Louisiana time) one can go when none can yet, so the button says when instead of opening
+ * a job the server refuses.
+ */
+export function movingSaleHaulPlan(items: readonly MovingSaleHaulItem[], now = Date.now()): { ids: string[]; more: number; opensOn: string | null } {
+  const waitMs = HAUL_AWAY_WAIT_DAYS * 86_400_000;
+  const ready: string[] = [];
+  let soonest: number | null = null;
+  for (const i of items) {
+    if (i.status === "ended") { ready.push(i.id); continue; }
+    if (i.status !== "live") continue;
+    const start = Date.parse(i.live_at ?? i.submitted_at ?? i.created_at ?? "");
+    if (Number.isNaN(start)) continue;
+    const opens = start + waitMs;
+    if (opens <= now) ready.push(i.id);
+    else soonest = soonest === null ? opens : Math.min(soonest, opens);
+  }
+  const ids = ready.slice(0, HAUL_AWAY_MAX_ITEMS);
+  return { ids, more: ready.length - ids.length, opensOn: ids.length === 0 && soonest !== null ? new Date(soonest).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }) : null };
 }
 
 /** Whole days until a too-soon item can be hauled (at least 1). */

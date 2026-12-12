@@ -127,7 +127,7 @@ async function openMoving() {
 async function listWithDate(date: string) {
   fireEvent.change(document.getElementById("bunch-move-date")!, { target: { value: date } });
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-  const list = await screen.findByRole("button", { name: "List 2 items" });
+  const list = await screen.findByRole("button", { name: "Post 2 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
   await waitFor(() => expect(state.listed).toHaveLength(1));
@@ -159,6 +159,8 @@ describe("Q4-33 DEC-327: one moving sale, one date", () => {
 
   it("DEC-327: a first-time mover names the sale before the first List, and the name is saved right after it", async () => {
     await openMoving();
+    // FTUD-91: the name and start date are folded under "Add a name (optional)".
+    fireEvent.click(await waitFor(() => document.querySelector("[data-bunch-move-add-name]") as HTMLElement));
     const name = await waitFor(() => {
       const el = document.getElementById("move-sale-name") as HTMLInputElement | null;
       expect(el).not.toBeNull();
@@ -171,16 +173,20 @@ describe("Q4-33 DEC-327: one moving sale, one date", () => {
     await waitFor(() => expect(state.steps).toEqual(["list:2026-11-14", "name:Moving to Lafayette|2026-11-07"]));
   });
 
-  it("DEC-327 control: with no date there is no sale, so nothing typed is saved", async () => {
+  // FTUD-91: on the moving sale page the move-out date is the one required question, so Post with no date lists
+  // nothing and saves nothing typed: it says to pick the date, beside the date.
+  it("DEC-327 control (FTUD-91): with no date nothing is listed and nothing typed is saved", async () => {
     await openMoving();
+    fireEvent.click(await waitFor(() => document.querySelector("[data-bunch-move-add-name]") as HTMLElement));
     const name = await waitFor(() => document.getElementById("move-sale-name") as HTMLInputElement);
     fireEvent.change(name, { target: { value: "Moving to Lafayette" } });
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
-    await waitFor(() => expect(state.listed).toHaveLength(1));
-    expect(state.steps).toEqual(["list:null"]);
+    await waitFor(() => expect(document.querySelector("[data-bunch-problem-list]")?.textContent).toBe("Pick your move-out date."));
+    expect(state.listed).toHaveLength(0);
+    expect(state.steps).toEqual([]);
   });
 
   it("FTU-1232: Sell a bunch records its sort and list steps (counts only)", async () => {

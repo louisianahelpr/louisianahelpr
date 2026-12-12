@@ -25,7 +25,7 @@ const BOOKED_WORDS: Record<string, MsgKey> = {
   cancelled: "ddw.add.st.cancelled",
 };
 
-const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold";
+const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-ds-13 font-semibold";
 
 export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false }: {
   orderId: string;
@@ -57,9 +57,9 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   if (booked.length === 0 && (bookedOnly || kinds.length === 0)) return null;
   return (
     <section className="space-y-2 rounded-xl border border-border p-3" aria-label={t("ddw.add.aria")}>
-      {!bookedOnly && <h3 className="text-sm font-semibold">{kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")}</h3>}
+      {!bookedOnly && <h3 className="text-ds-13 font-semibold">{kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")}</h3>}
       {booked.length > 0 && (
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-1 text-ds-13">
           {booked.map((j) => (
             <li key={j.job_id}>
               <Link to={`/jobs/${j.job_id}`} className="font-medium underline underline-offset-2">{j.title}</Link>
@@ -73,11 +73,13 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
       {booked.length > 0 && info.data.status === "refunded" && <p className="text-ds-13 text-muted-foreground" data-helpr-still-booked="">{t("ddw.add.stillBooked")}</p>}
       {kinds.length > 0 && !bookedOnly && (
         <>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-ds-13 text-muted-foreground">
           {kinds.includes("move")
             ? t("ddw.add.moveBody2")
             : t("ddw.add.handBody2")}
         </p>
+        {/* FTUD-100: "Move it to my place" is not the flat $5/$50 Helpr delivery (picked only at checkout); it says so. */}
+        {kinds.includes("move") && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery="">{t("ddw.add.notDelivery")}</p>}
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
             <Link

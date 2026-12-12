@@ -5,6 +5,7 @@
  * the pickup times, so it applies to all their listings. The server keeps every rule (declutter_save_porch_place).
  * Hidden until the migration is on the server (PGRST202), and on a failed read (said, not silent).
  */
+import { useReportUnsaved } from "./settingsUnsaved";
 import { type ReactNode, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
@@ -37,9 +38,10 @@ import { t } from "@/lib/i18n/language";
  */
 type Draft = { id: string | null; label: string; address: string; area: string; windows: PickupWindow[]; saved?: { address: string; lat: number; lng: number } };
 
-const FALLBACK_HOURS: PickupWindow[] = [{ weekday: 6, starts: "09:00", ends: "12:00" }];
+// FTU-0865: the same start as the one-item screen and Set up selling (every day 5-8 PM), not a Saturday of its own.
+const FALLBACK_HOURS: PickupWindow[] = FIRST_SALE_WINDOWS;
 
-/** A new place starts from the seller's usual pickup times (the owner's: 7 AM to 9 PM every day), else Sat 9-12. */
+/** A new place starts from the seller's usual pickup times (the owner's: 7 AM to 9 PM every day), else every day 5-8 PM. */
 function usualHours(rows: { weekday: number; starts_local: string; ends_local: string }[] | undefined): PickupWindow[] {
   const ws = (rows ?? []).map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) }));
   return ws.length ? ws : FALLBACK_HOURS;
@@ -81,6 +83,8 @@ function PlaceForm({ initial, onDone, free }: { initial: Draft; onDone: () => vo
   const qc = useQueryClient();
   const uid = useId();
   const [d, setD] = useState(initial);
+  // FTUD-187: a half-typed place holds Declutter settings' Back.
+  useReportUnsaved("pickup-place", JSON.stringify(d) !== JSON.stringify(initial));
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const place = useExactAddressPoint();
   const [problem, setProblem] = useState<string | null>(null);
@@ -227,7 +231,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
     : body);
   // In settings a row holds the place, as its neighbours do, so Your delivery and Bundle discount are not pushed down from nothing.
   if (mine.isLoading) {
-    return card ? inCard(<><span className="block text-sm font-semibold">{t("lp.pp.title")}</span><span className="block text-xs text-muted-foreground">{t("lp.f.loading")}</span></>) : null;
+    return card ? inCard(<><span className="block text-ds-13 font-semibold">{t("lp.pp.title")}</span><span className="block text-ds-11 text-muted-foreground">{t("lp.f.loading")}</span></>) : null;
   }
   if (mine.isError) return inCard(<ErrorState variant="inline" title={t("lp.pp.loadFail")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />);
   const places = mine.data ?? [];
@@ -244,7 +248,8 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           <span>{t("lp.pp.hidden")}</span>
         </p>
       )}
-      <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>
+      {/* FTUD-343: an empty settings card was four lines before its button; it is the one line of what happens now. */}
+      {!noPlaces && <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>}
       {places.length > 0 && <p className="text-ds-13 text-muted-foreground" data-place-days-rule="">{t("lp.pp.daysRule")}</p>}
       {noPlaces && !usualRead.isLoading && !usualRead.isError && !last.isLoading && (
         // V-243: a plain grey note; the outlined box read as a text field to type in.
@@ -252,8 +257,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           {noTimes ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <>
             {lastArea
               ? t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) })
-              : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}{" "}
-            {t("lp.pp.addToChange")}
+              : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}
           </>}
         </p>
       )}
@@ -270,7 +274,7 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
           : (
             <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={usualRead.isLoading} aria-busy={usualRead.isLoading || undefined}
               onClick={() => setDraft({ id: null, label: "", address: "", area: "", windows: usual })}>
-              {usualRead.isLoading ? t("lp.pp.loadingTimes") : t("lp.pp.add")}
+              {usualRead.isLoading ? t("lp.pp.loadingTimes") : t(noPlaces ? "lp.pp.addYours" : "lp.pp.add")}
             </Button>
           ))}
     </div>,

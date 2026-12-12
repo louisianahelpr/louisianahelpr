@@ -153,6 +153,7 @@ describe("a cached count for one account never paints on another (owner 2026-10-
  *  Keyed "<file>::<key expression>". Exact both ways. */
 const DEVICE_LEVEL: Record<string, string> = {
   "src/lib/chunkReload.ts::RELOAD_COUNT": "sessionStorage reload-attempt counter for a stale chunk; per tab, not per account",
+  "src/components/declutter/DeclutterMemberIntro.tsx::MEMBER_INTRO_SESSION_KEY": "FTUD-355: a per-tab sessionStorage flag that this app session already counted one showing of the Declutter intro; never displayed, no account data",
   "src/lib/celebrate.ts::key": "how many times this device fired a celebration confetti; never displayed",
   "src/pages/post-job/firstPostConfetti.ts::key": "how many times this device fired first-post confetti; never displayed (per-device by stated design)",
 };

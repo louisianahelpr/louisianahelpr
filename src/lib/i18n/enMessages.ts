@@ -389,6 +389,7 @@ export const enMessages = {
   "msg.blk.li2": "They can't apply to your jobs, offer you a job, or message you.",
   "msg.blk.li3": "They won't be notified that you blocked them.",
   "msg.blk.li4": "Open Declutter offers and trades between you close. Paid orders still finish.",
+  "msg.blk.li5": "On Declutter you won't see each other's listings, and neither of you can buy from the other.",
   "msg.blk.jobsCancelled": "Jobs cancelled:",
   "msg.blk.jobsAria": "Jobs that will be cancelled",
   "msg.blk.late": "(starts within 24 hours)",

@@ -10,6 +10,9 @@ import { ChevronRight } from "lucide-react";
 import { fetchFreeAsksToPick, type FreeAskToPick } from "@/lib/declutter/api";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
+import { fetchPhotos } from "@/lib/declutter/api";
+import { firstPhotos } from "./DeclutterItemCard";
+import { ListingThumb } from "./ListingThumb";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSellTabs";
 
@@ -33,6 +36,10 @@ export function firstPickupWords(iso: string): string {
 
 export function FreeAsksToPick({ rows }: { rows: FreeAskToPick[] }) {
   useLanguage(); // FTU-1311: in the reader's language
+  // FTU-0735: the cover photo on each row, as Selling's and the asker's lists have.
+  const ids = rows.map((r) => r.item_id);
+  const photos = useQuery({ queryKey: ["declutter", "photos", ids.join(",")], queryFn: () => fetchPhotos(ids), enabled: ids.length > 0 });
+  const covers = firstPhotos(photos.data ?? []);
   if (rows.length === 0) return null;
   return (
     <section className="space-y-2" aria-label={t("dsl.free.toGive")} data-free-asks-to-pick="">
@@ -40,7 +47,8 @@ export function FreeAsksToPick({ rows }: { rows: FreeAskToPick[] }) {
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
         {rows.map((r) => (
           <li key={r.item_id}>
-            <Link to={`/declutter/item/${r.item_id}`} className="flex min-h-14 items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            <Link to={`/declutter/item/${r.item_id}#free-requests`} className="flex min-h-14 items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+              <ListingThumb row path={covers.get(r.item_id)} category="other" />
               <span className="min-w-0 flex-1">
                 <span className="block text-ds-15 font-semibold text-foreground [overflow-wrap:anywhere]">{r.title}</span>
                 <span className="block text-ds-13 text-muted-foreground" data-free-ask-sub="">

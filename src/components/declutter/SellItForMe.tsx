@@ -26,15 +26,20 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { browseShops } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { openShopTalk } from "@/lib/shops/talk";
-import { SELL_FOR_ME_SHOP_CATEGORY } from "@/lib/declutter/sellForMe";
 import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
 import { categoryLabel } from "@/components/shops/shopsUi";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { focusSheetItself } from "./focusSheetItself";
-import { HelprListExplainSheet } from "./HelprListExplainSheet";
+import { HelprListRows, useHelprListRows } from "./HelprListExplainSheet";
+import { Button } from "@/components/ui/button";
+import { SELL_FOR_ME_PRICE_BANDS, SELL_FOR_ME_SHOP_CATEGORY, sellForMePostJobPath } from "@/lib/declutter/sellForMe";
 import { ManagerPanelGate } from "./ManagerPanelGate";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
+
+/** FTUD-264: the first price band (SELL_FOR_ME_PRICE_BANDS), never typed by hand. */
+const [FIRST_BAND] = SELL_FOR_ME_PRICE_BANDS;
+const HIRE_BALLPARK = { low: `$${FIRST_BAND.low}`, high: `$${FIRST_BAND.high}`, n: FIRST_BAND.upTo };
 
 /** At most this many businesses in the sheet, nearest first. */
 const MAX_SHOPS = 6;
@@ -67,8 +72,8 @@ export function SellItForMeEntry() {
         {/* V-231: a camera says what the helper comes to do (photos and listings). */}
         <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
-          <span className="block font-semibold text-sm">{t("sf.hl.title")}</span>
-          <span className="block text-xs text-muted-foreground">{line}</span>
+          <span className="block font-semibold text-ds-13">{t("sf.hl.title")}</span>
+          <span className="block text-ds-11 text-muted-foreground">{line}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </ListRow>
@@ -84,15 +89,17 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
   const friendOn = useFeature("declutter_manager");
   // Under 18 cannot post a job (Q1586): the choice is greyed and a tap says why.
   const { underAge, explain, gatedProps } = useAgeGate();
+  // FTUD-108: how hiring works folds open in this sheet, not a second sheet over it.
   const [explaining, setExplaining] = useState(false);
   const [friend, setFriend] = useState(false);
-  const close = (o: boolean) => { onOpenChange(o); if (!o) setFriend(false); };
+  const navigate = useNavigate();
+  const helprRows = useHelprListRows();
+  const close = (o: boolean) => { onOpenChange(o); if (!o) { setFriend(false); setExplaining(false); } };
   const hireHelpr = () => {
     if (underAge) {
       explain("post");
       return;
     }
-    close(false);
     setExplaining(true);
   };
   return (
@@ -103,9 +110,18 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
           <div className="space-y-5" data-testid="sell-it-for-me-sheet">
             {friend ? (
               <ManagerPanelGate only="setup" startOpen onDone={() => close(false)} />
+            ) : explaining ? (
+              <section aria-labelledby="helpr-explain-title" className="space-y-3" data-helpr-explain="" data-testid="get-help-hire-folded">
+                <h3 id="helpr-explain-title" className="font-semibold text-ds-15">{t("sf.hl.sheetTitle")}</h3>
+                <HelprListRows rows={helprRows} />
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <Button type="button" variant="outline" onClick={() => setExplaining(false)}>{t("sf.hl.notNow")}</Button>
+                  <Button type="button" className="btn-grad-primary" onClick={() => { close(false); navigate(sellForMePostJobPath()); }}>{t("sf.hl.postJob")}</Button>
+                </div>
+              </section>
             ) : (
               <>
-                <p className="text-sm text-muted-foreground">{t("sf.sifm.pick")}</p>
+                <p className="text-ds-13 text-muted-foreground">{t("sf.sifm.pick")}</p>
                 <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr" {...gatedProps("post")}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <UserRound className="h-5 w-5" aria-hidden />
@@ -113,6 +129,8 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold text-ds-15">{t("gh.hire")}</span>
                     <span className="block text-ds-13 text-muted-foreground">{t("gh.hireMoney")}</span>
+                    {/* FTUD-264 (12-11): a ballpark and "you approve each one" before the explain sheet, from the one price table. */}
+                    <span className="block text-ds-13 text-muted-foreground" data-hire-ballpark="">{t("gh.hireBallpark", HIRE_BALLPARK)}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 </ListRow>
@@ -134,7 +152,6 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
           </div>
         </SheetContent>
       </Sheet>
-      <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
     </>
   );
 }

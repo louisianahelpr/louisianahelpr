@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/autoFree.ts |   return t("lp.afExplainer", { n: days }); |   return `If it hasn't sold by day ${days}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch.`;
  * @mutate src/components/declutter/DeclutterSellSteps.tsx | >{t("lp.dsHead")}</p> | >If it doesn't sell</p>
  * @mutate src/components/declutter/DeclutterSellSteps.tsx |         {t("lp.dsFoot", { floor: formatPrice(floorCents) })} |         The first drop comes after it has been up 12 hours.
- * @mutate src/components/declutter/KeepUpRow.tsx | >{t("lp.keepUpExplainer")}</span> | >{KEEP_UP_EXPLAINER}</span>
+ * @mutate src/components/declutter/KeepUpRow.tsx | text-muted-foreground">{keepUpSettingLine(on)} | text-muted-foreground">{KEEP_UP_EXPLAINER}
  * @mutate src/components/declutter/SellHandoverChoices.tsx | export const wayTitle = (w: SellerHandover): string => t(`lp.way.${w}`); | export const wayTitle = (w: SellerHandover): string => HANDOVER_CHOICE[w].title;
  * @mutate src/components/declutter/SellHandoverChoices.tsx | : t(`lp.way.${w}.words`)} | : c.words}
  * @mutate src/components/declutter/SellHandoverChoices.tsx | {free ? t("lp.waysHeadFree") : t("lp.waysHead")} | {free ? "How it's picked up" : "Tick every way that works for you"}
@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx | {t("lp.pt.addOn", { day: dayWord(d) })} | Add another time on {dayWord(d)}
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx | if (windows.length === 0) return t("lp.pt.needOne"); | if (windows.length === 0) return "Pick at least one day and time buyers can come.";
  * @mutate src/components/declutter/SellPorchPlaces.tsx |         : t("lp.placesFirst")} |         : "You have saved pickup places."}
- * @mutate src/components/declutter/SellFormParts.tsx | <span className="block text-ds-15 font-semibold text-foreground">{t("lp.dropsSwitch")}</span> | <span className="block text-ds-15 font-semibold text-foreground">Lower the price over time</span>
+ * @mutate src/components/declutter/SellFormParts.tsx | <span className="block text-ds-15 font-semibold text-foreground">{t("lp.dropsSwitch")}</span> | <span className="block text-ds-15 font-semibold text-foreground">Lower the price each night if it doesn't sell</span>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -94,8 +94,9 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
   it("English reads the old words, word for word", () => {
     show();
     expect(KEEP_UP_TITLE).toBe("Keep it up until it sells");
-    expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
-    expect(keepUpSettingLine(false)).toBe("It's up for 30 days at a time, up to 4 times (about 4 months). We'll remind you before each round ends.");
+    expect(DROPS_SWITCH_LABEL).toBe("Lower the price each night if it doesn't sell");
+    // FTUD-121..133: one plain line, as lp.life says it (30-day rounds, up to 3 more by itself, about 4 months).
+    expect(keepUpSettingLine(false)).toBe("It comes down after about 4 months if it hasn't sold. Until then it stays up, and we'll remind you a few days before it comes down.");
     expect(autoFreeExplainer(14)).toBe("If it hasn't sold by day 14, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day 14? It becomes free tonight.");
     expect(autoFreeSaved(7)).toBe("If it hasn't sold by day 7, it becomes free.");
     expect(screen.getByText("If it doesn't sell, make it free after")).toBeTruthy();
@@ -108,7 +109,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(screen.getAllByText("Monday").length).toBeGreaterThan(0);
     expect(screen.getByText("Add another time on Monday")).toBeTruthy();
     expect(pickupWindowsProblem([])).toBe("Pick at least one day and time buyers can come.");
-    expect(screen.getByText("Lower the price over time")).toBeTruthy();
+    expect(screen.getByText("Lower the price each night if it doesn't sell")).toBeTruthy();
   });
 
   it("Spanish: keep it up, make it free after, the drop strip and the drops switch", async () => {
@@ -120,14 +121,14 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(autoFreeExplainer(14)).toContain("Si no se ha vendido para el día 14");
     expect(autoFreeSaved(null)).toBe("No se hará gratis por sí solo.");
     expect(screen.getByText(esListingParts["lp.afLabel"])).toBeTruthy();
-    expect(screen.getByRole("option", { name: "Nunca hacerlo gratis" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Nunca" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "14 días" })).toBeTruthy();
     expect(screen.getByText("Esto pasa aunque haya apagado las bajadas de precio: el día 14 es gratis.")).toBeTruthy();
     expect(screen.getAllByText("Si no se vende").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/La primera bajada llega cuando lleva 12 horas publicado\. Nunca baja de \$20/).length).toBeGreaterThan(0);
-    expect(screen.getByText("Bajar el precio con el tiempo")).toBeTruthy();
+    expect(screen.getByText("Bajar el precio cada noche si no se vende")).toBeTruthy();
     expect(screen.getByText("Mantenerlo publicado hasta que se venda")).toBeTruthy();
-    expect(screen.getByText(esListingParts["lp.keepUpExplainer"])).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.keepUpOff"])).toBeTruthy();
     expect(screen.getByText("Marque cada forma que le sirva")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Recoger en el porche" })).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.way.meetup.words"])).toBeTruthy();
@@ -142,6 +143,6 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(pickupWindowsProblem([])).toBe(esListingParts["lp.pt.needOne"]);
     expect(pickupWindowsProblem([{ weekday: 1, starts: "12:00", ends: "09:00" }])).toBe(esListingParts["lp.pt.endAfter"]);
     expect(handoverSummary(["meetup", "porch"])).toBe("Recoger en el porche, Lugar de encuentro seguro");
-    expect(document.body.textContent).not.toMatch(/If it doesn't sell|make it free after|Lower the price over time|first drop comes|Keep it up|Tick every way|Porch pickup|Safe meeting spot|Buyers can also choose|Add another time|Monday|Wednesday|saved pickup places/);
+    expect(document.body.textContent).not.toMatch(/If it doesn't sell|make it free after|Lower the price each night if it doesn't sell|first drop comes|Keep it up|Tick every way|Porch pickup|Safe meeting spot|Buyers can also choose|Add another time|Monday|Wednesday|saved pickup places/);
   });
 });

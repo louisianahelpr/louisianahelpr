@@ -57,7 +57,7 @@ describe("F335: Delete listing leaves the item page and names what went", () => 
     fireEvent.click(screen.getByRole("button", { name: "Take down" }));
     await waitFor(() => expect(calls).toContain("withdraw"));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
-    expect(toast).toHaveBeenCalledWith("Taken down. Mid-century lamp is under History in Selling if you want it back.");
+    expect(toast).toHaveBeenCalledWith("Taken down. Mid-century lamp is under History in Selling. To sell it again, you'll add new photos.");
   });
 
   it("Mark sold elsewhere stays on the page", async () => {

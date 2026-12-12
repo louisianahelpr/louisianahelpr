@@ -89,7 +89,7 @@ describe("Area 08 H2/H3: chat, inbox and bell words follow the member's language
     expect(src("src/components/messages/ChatView.tsx")).toContain('{t("cp.safety")}');
     expect(src("src/pages/messages/useMessageSections.tsx")).toContain("t(SECTION_CHIP_KEY[k])");
     const talk = src("src/components/declutter/DeclutterOrderTalk.tsx");
-    for (const english of [">Close<", ">See the order<", "No messages yet.", "Only you two can read this", '"Send"', "Photo hidden", '"Order chat"'])
+    for (const english of [">Close<", ">See the order<", "Say hi, or ask about pickup.", "Only you two can read this", '"Send"', "Photo hidden", '"Order chat"'])
       expect(talk, english).not.toContain(english);
   });
 

@@ -258,7 +258,7 @@ export default function MessagesPreviewPage() {
         </InertNavigation>
       </QueryClientProvider>
       <PreviewErrorBoundary resetKey="controls">
-        <Controls stage={stage} side={side} onStage={(s) => set({ stage: s })} onSide={(s) => set({ side: s })} onLeave={() => navigate("/admin?view=reports")} />
+        <Controls stage={stage} side={side} onStage={(s) => set({ stage: s })} onSide={(s) => set({ side: s })} onLeave={() => navigate("/admin?view=previews")} />
       </PreviewErrorBoundary>
     </PreviewBackend>
   );

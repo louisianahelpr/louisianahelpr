@@ -20,19 +20,23 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
+import { deadlineWords } from "@/lib/declutter/timeLeft";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchBundleRule } from "@/lib/declutter/bundle";
 import { bundleIdsFromState, bundleReturnFromState } from "@/lib/declutter/afterCard";
 import { BundleCardStep } from "./BundleCardStep";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
-import { fetchBundleRule } from "@/lib/declutter/bundle";
 import {
   BUNDLE_MAX_ITEMS,
   BUNDLE_MIN_ITEMS,
   answerBundle,
   bundleAskMissing,
+  bundleBeforeDiscountWords,
+  bundleWaitsOnCard,
+  rememberBundleWaitsOnCard,
   bundleCheckoutTotalCents,
   bundleItemChip,
   bundleProgressWords,
@@ -40,7 +44,6 @@ import {
   buyerStatusWords,
   fetchBundleRequests,
   requestBundle,
-  whenWords,
   withdrawBundle,
   type BundleRequest,
 } from "@/lib/declutter/bundleRequest";
@@ -76,6 +79,17 @@ function useBundleRequests(side: "buyer" | "seller", userId: string | null) {
   });
 }
 
+/** FTUD-83: the seller's bundle discount percent (null: none, or not read yet). */
+function useBundleRule(sellerId: string | null): number | null {
+  return useQuery({ queryKey: ["declutter", "bundle-rule", sellerId], queryFn: () => fetchBundleRule(sellerId as string), enabled: !!sellerId }).data ?? null;
+}
+
+/** DEC-111: how many bundle asks the buyer has (same read and key the Buying section uses: no extra request); null while it loads. */
+export function useBuyerBundleAskCount(userId: string | null): number | null {
+  const q = useBundleRequests("buyer", userId);
+  return q.isLoading ? null : (q.data?.length ?? 0);
+}
+
 /** Selling's "To answer" chip counts the open asks too (the same read and key the section uses: no extra request). */
 export function useBundleAsksToAnswer(userId: string | null): number {
   return useBundleRequests("seller", userId).data?.length ?? 0;
@@ -109,8 +123,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(backIds ?? [item.id]));
   const [missing, setMissing] = useState(false);
   const mine = useBundleRequests("buyer", viewerId);
-  // #12: the seller's bundle percent, the same key as the item page's bundle row (one read, shared).
-  const rule = useQuery({ queryKey: ["declutter", "bundle-rule", item.seller_id], queryFn: () => fetchBundleRule(item.seller_id), enabled: open });
+  const rulePct = useBundleRule(open ? item.seller_id : null);
   const openAsk = (mine.data ?? []).find((r) => r.seller_id === item.seller_id && r.status === "open" && new Date(r.respond_by).getTime() > Date.now());
   const ask = useMutation({
     // Only items still on offer here (remembered ids that sold meanwhile are left out).
@@ -128,7 +141,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   if (!viewerId || viewerId === item.seller_id || missing || mine.data === null || choices.length < BUNDLE_MIN_ITEMS || !askable(item)) return null;
   if (openAsk) {
     return (
-      <p data-bundle-ask-open="" className="rounded-2xl border border-border bg-card p-3 text-sm">
+      <p data-bundle-ask-open="" className="rounded-2xl border border-border bg-card p-3 text-ds-13">
         <span className="font-semibold">{t("dof.bq.askedSeller", { n: openAsk.items.length })}</span>{" "}
         {buyerStatusWords(openAsk)} {t("dof.bq.seeInBuying")}
       </p>
@@ -138,14 +151,14 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
     return (
       <div className="space-y-2">
         {/* FTU-0778: with no "Bundle and save" box above (no seller discount), the simple rule: Buy now on each. */}
-        {!saveBoxShown && <p className="text-sm text-muted-foreground" data-bundle-tap-each="">{t("dof.ba.tapEach")}</p>}
+        {!saveBoxShown && <p className="text-ds-13 text-muted-foreground" data-bundle-tap-each="">{t("dof.ba.tapEach")}</p>}
         <Button
           type="button"
           variant="ghost"
           size="wrap"
           data-bundle-ask-start=""
           onClick={() => setOpen(true)}
-          className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-sm font-normal"
+          className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-ds-13 font-normal"
         >
           <Layers className="text-primary" aria-hidden />
           {/* FTU-0778: say how the ask differs from Buy now (it holds items for later; nothing is charged yet). */}
@@ -161,16 +174,16 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
       <div className="space-y-1">
         <h2 id="bundle-ask-title" className="text-base font-semibold">{t("dof.bq.title")}</h2>
         {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
-        <p className="text-sm text-muted-foreground">{t("dof.ba.intro")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
       {/* Vinted vs Declutter 12-11 #12: how close the pick is to the seller's bundle deal, on top. */}
-      {bundleProgressWords(pickedItems.length, rule.data ?? null) && (
-        <p className="text-sm font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rule.data ?? null)}</p>
+      {bundleProgressWords(pickedItems.length, rulePct) && (
+        <p className="text-ds-13 font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rulePct)}</p>
       )}
       <ul className="divide-y divide-border">
         {choices.map((c) => (
           <li key={c.id}>
-            <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
+            <label className="flex min-h-11 items-center gap-3 py-2 text-ds-13">
               <Checkbox checked={picked.has(c.id)} onCheckedChange={(v) => toggle(c.id, v === true)} aria-label={c.title} />
               <span className="min-w-0 flex-1 line-clamp-2 break-words">{c.title}</span>
               {/* DEC-092: the buyer's one price, fee included, as on the item's own page and card (owner 11-27). */}
@@ -181,8 +194,8 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
       </ul>
       {/* #12: a running total of what is picked (fee in, before any bundle deal), at the bottom of the list. */}
       {pickedItems.length > 0 && (
-        <p className="flex items-center justify-between text-sm" data-bundle-running-total="" aria-live="polite">
-          <span className="text-muted-foreground">{t(rule.data ? "dof.ba.totalBeforeDeal" : "dof.ba.total", { n: pickedItems.length })}</span>
+        <p className="flex items-center justify-between text-ds-13" data-bundle-running-total="" aria-live="polite">
+          <span className="text-muted-foreground">{t(rulePct ? "dof.ba.totalBeforeDeal" : "dof.ba.total", { n: pickedItems.length })}</span>
           <span className="font-semibold tabular-nums">{formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))}</span>
         </p>
       )}
@@ -209,6 +222,9 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           {pickedItems.length < BUNDLE_MIN_ITEMS ? t("dof.bq.pick2") : t("dof.bq.askFor", { n: pickedItems.length, total: formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents))) })}
         </Button>
       </div>
+      {bundleBeforeDiscountWords(rulePct, pickedItems.length) && (
+        <p className="text-ds-13 text-muted-foreground" data-bundle-before-discount="">{bundleBeforeDiscountWords(rulePct, pickedItems.length)}</p>
+      )}
     </section>
   );
 }
@@ -218,13 +234,13 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
     <ul className="divide-y divide-border">
       {r.items.map((i) => (
         <li key={i.item_id} data-bundle-request-item="">
-          <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
+          <label className="flex min-h-11 items-center gap-3 py-2 text-ds-13">
             {pick && onPick && (
               <Checkbox checked={pick.has(i.item_id)} onCheckedChange={(v) => onPick(i.item_id, v === true)} aria-label={i.title ?? t("dof.bq.anItem")} />
             )}
             <span className="min-w-0 flex-1 line-clamp-2 break-words">{i.title ?? t("dof.bq.anItem")}</span>
             {!pick && i.outcome && (
-              <span className="shrink-0 text-xs text-muted-foreground">{bundleItemChip(i)}</span>
+              <span className="shrink-0 text-ds-11 text-muted-foreground">{bundleItemChip(i)}</span>
             )}
             {/* DEC-092: the buyer's own list shows what they pay (fee in), like the item's page; the seller sees their price. */}
             <span className="shrink-0 font-semibold tabular-nums">{pick ? itemPriceLabel(i.price_cents) : oneItemTotalDollars(i.price_cents)}</span>
@@ -237,10 +253,14 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
 
 function SellerRequest({ r }: { r: BundleRequest }) {
   const qc = useQueryClient();
+  const rulePct = useBundleRule(r.seller_id);
+  // FTUD-84: Accept with no card on the buyer's side keeps the request open; it says so here, not only in a toast.
+  const [waitCard, setWaitCard] = useState(() => bundleWaitsOnCard(r.id));
   const [pick, setPick] = useState<Set<string>>(() => new Set(r.items.map((i) => i.item_id)));
   const answer = useMutation({
     mutationFn: (ids: string[] | null) => answerBundle(r.id, ids),
     onSuccess: (n, ids) => {
+      if (n < 0 && ids?.length !== 0) { rememberBundleWaitsOnCard(r.id); setWaitCard(true); }
       // -1: the buyer has no card saved; they were asked to save one and the request stays open (review 11-04).
       toast(ids !== null && ids.length === 0 ? t("dof.bq.declined")
         : n < 0 ? t("dof.bq.noCard")
@@ -260,16 +280,21 @@ function SellerRequest({ r }: { r: BundleRequest }) {
   const [sayNo, setSayNo] = useState(false);
   return (
     <li data-bundle-request-seller={r.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <p className="text-sm">
+      <p className="text-ds-13">
         {/* DEC-092: the buyer by name ("Ann S."), as the notice names them; none across a block or ban. */}
         <span className="font-semibold">
           {r.buyer_display ? t("dof.bq.namedWants", { name: r.buyer_display, n: r.items.length }) : t("dof.bq.buyerWants", { n: r.items.length })}
         </span>{" "}
-        {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: whenWords(r.respond_by) })}
+        {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: deadlineWords(r.respond_by) })}
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
+      {waitCard && (
+        <p className="text-ds-13 font-semibold" data-bundle-waits-card="">
+          {r.buyer_display ? t("dof.bq.waitCardNamed", { name: r.buyer_display }) : t("dof.bq.waitCard")}
+        </p>
+      )}
       {/* DEC-092: with every item ticked there is nothing to "pick"; say how instead of a disabled button. */}
-      {all && <p className="text-sm text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
+      {all && <p className="text-ds-13 text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => setConfirm(null)}>
           {t("dof.bq.acceptAll")}
@@ -309,7 +334,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
         onClose={() => setConfirm(undefined)}
         onConfirm={() => { if (confirm !== undefined) answer.mutate(confirm); setConfirm(undefined); }}
       >
-        {t("dof.br.confirmBody")}
+        {t("dof.br.confirmBody")}{bundleBeforeDiscountWords(rulePct, confirmItems.length) ? ` ${bundleBeforeDiscountWords(rulePct, confirmItems.length)}` : ""}
       </ConfirmSheet>
     </li>
   );
@@ -320,20 +345,29 @@ function BuyerRequest({ r, userId }: { r: BundleRequest; userId: string | null }
   const live = r.status === "open" && new Date(r.respond_by).getTime() > Date.now();
   // FTU-0769: the "Save a card to get your bundle" notice links here; an open ask with no card on file can save one.
   const card = useNoCard(live ? userId : null, false);
+  const [askingBack, setAskingBack] = useState(false);
   const back = useMutation({
     mutationFn: () => withdrawBundle(r.id),
+    onSettled: () => setAskingBack(false),
     onSuccess: () => { toast(t("dof.bq.takenBack")); void qc.invalidateQueries({ queryKey: KEY }); },
     onError: (err) => toast.error(bundleErrorMessage(err)),
   });
   return (
     <li data-bundle-request-buyer={r.id} data-bundle-status={r.status} className="space-y-2 rounded-2xl border border-border bg-card p-4">
-      <p className="text-sm"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
+      <p className="text-ds-13"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
       <ItemLines r={r} />
       {live && card.none && <BundleCardStep body={t("dof.bq.cardToGet")} onReturned={card.refetch} />}
       {live && (
-        <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => back.mutate()}>
+        <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => setAskingBack(true)}>
           {t("dof.bq.takeBack")}
         </Button>
+      )}
+      {/* DEC-110: a bundle request asks before it is taken back, as a cash offer does. */}
+      {live && (
+        <ConfirmSheet open={askingBack} plain pending={back.isPending} testId="bundle-take-back-confirm" onClose={() => setAskingBack(false)} onConfirm={() => back.mutate()}
+          title={t("dof.bq.takeBackQ", { n: r.items.length })} confirmLabel={t("dof.bq.takeBack")} cancelLabel={t("dof.bq.keepIt")}>
+          {t("dof.bq.takeBackBody")}
+        </ConfirmSheet>
       )}
     </li>
   );

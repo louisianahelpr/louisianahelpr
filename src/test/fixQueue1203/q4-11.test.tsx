@@ -7,14 +7,14 @@
  * @mutate src/components/declutter/RouteSuggestions.tsx |     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none=""> |     return false ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "held_for_review":\n      return tl("ddv.q4.payHeld"); |     case "held_for_review":\n      return "Delivered. Your pay is on its way.";
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) }); |       : "Finding a Helpr. You'll be told the pickup time.";
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && yourDeliveries} |       {false && yourDeliveries}
- * @mutate src/components/declutter/SellerHandedOver.tsx | variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} | variant="outline" size="sm" className="text-sm font-semibold" disabled={handed.isPending}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && showMine && yourDeliveries} |       {false && yourDeliveries}
+ * @mutate src/components/declutter/SellerHandedOver.tsx | variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={handed.isPending} | variant="outline" size="sm" className="text-ds-13 font-semibold" disabled={handed.isPending}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {at !== undefined && !inCard && <StepTracker | {at !== undefined && <StepTracker
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); | vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car);
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const verified = !!me && identityView(me.idv_status) === "verified"; |   const verified = true;
  * @mutate src/lib/helprTasks/deliverIdStep.ts |   return useIdentityCheckOnStore() ? "ddv.q4.howBodyId" : "ddv.howBody"; |   return "ddv.howBody";
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {!inCard && <p className="text-sm">{line}</p>} |       {<p className="text-sm">{line}</p>}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {!inCard && <p className="text-ds-13">{line}</p>} |       {<p className="text-ds-13">{line}</p>}
  * @mutate src/lib/declutter/deliveryHeadStep.ts |   if (task.status === "open" && task.open_until) return | if (false) return
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return t.payout_status != null && typeof t.amount_cents === "number" ? t.amount_cents : t.take_home_cents; |   return t.take_home_cents;
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |               {tl("ddw.open.accept")} |               Accept delivery
@@ -276,10 +276,12 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     const settings = src("src/components/declutter/SellerDeliverySettings.tsx");
     // Q4-02 (DEC-216 / DEC-357) moved the note into the dictionary (lp.sd.note, English and Spanish); its English
     // still ends with the one rule, word for word.
-    expect(settings).toContain('{t("lp.sd.note")}');
-    expect(enListingParts["lp.sd.note"].endsWith(` "Hand it to me". A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back. ${sellerPayoutRule("seller_delivery")}`)).toBe(true);
+    // FTUD-344: the note is now three bullets; the last is the one rule, word for word.
+    expect(settings).toContain('<li>{t("lp.sd.note3")}</li>');
+    expect(enListingParts["lp.sd.note2"]).toBe("A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back.");
+    expect(enListingParts["lp.sd.note3"]).toBe(sellerPayoutRule("seller_delivery"));
     expect(settings).not.toContain("You're paid with the item, when the buyer has it.");
-    expect(enListingParts["lp.sd.note"]).not.toContain("You're paid with the item, when the buyer has it.");
+    expect(enListingParts["lp.sd.note1"] + enListingParts["lp.sd.note2"]).not.toContain("You're paid with the item, when the buyer has it.");
   });
 
   it("DEC-212 (review): a Spanish seller reads the picked-up line all in Spanish", async () => {

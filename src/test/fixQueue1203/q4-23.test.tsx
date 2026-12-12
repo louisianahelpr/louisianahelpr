@@ -49,6 +49,8 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/i18n/saveLanguage", () => ({ saveLanguage: vi.fn(async () => {}) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// FTUD-83: the bundle ask and the seller's Accept read the seller's discount rule (none here).
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
   fetchAutoFreeDays: async () => h.autoFree,
@@ -374,7 +376,7 @@ describe("Q4-23 / Q4-53", () => {
   });
 
   it("DEC-084 + DEC-096: the offer words say a missed checkout is a strike and say plainly what 'at most' means (English and Spanish)", () => {
-    expect(enOffer["offer.help"]).toContain("check out in that time or it goes back up and you get a strike");
+    expect(enOffer["offer.help"]).toContain("check out within 24 hours or you get a strike");
     expect(enOffer["osw.checkout"]).toBe("You have 24 hours to check out (or it's a strike):");
     expect(esOffer["offer.help"]).toContain("recibe una falta");
     expect(esOffer["osw.checkout"]).toContain("falta");
@@ -409,7 +411,7 @@ describe("Q4-23 / Q4-53", () => {
   it("FTU-1197: the Listing defaults intro no longer says listings already up never change; the rows that do change them say so", () => {
     expect(enListingParts["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
     expect(enListingParts["lp.ld.intro"]).not.toContain("won't change");
-    expect(esListingParts["lp.ld.intro"]).toContain("a menos que una opción de abajo diga que cambia todas sus publicaciones");
+    expect(esListingParts["lp.ld.intro"]).toContain("a menos que una opción de abajo diga que cambia todos sus anuncios");
     expect(esListingParts["lp.ld.intro"]).not.toContain("no cambian");
     // The two rows inside the card that act on listings already up each say it.
     expect(enDeclutter["decl.bundle.applies"]).toContain("every listing you have, even ones already up");

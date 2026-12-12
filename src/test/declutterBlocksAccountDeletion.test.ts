@@ -10,10 +10,10 @@
  |       .eq("status", "in_cart").limit(1) },
 
  * @mutate supabase/functions/_shared/accountPurge.ts |       .eq("status", "paid").eq("declutter_orders.status", "paid").limit(1) }, |       .eq("status", "paid").limit(1) },
- * @mutate supabase/functions/_shared/accountPurge.ts |       .in("status", ["pending", "failed", "held_for_review"]).limit(1) }, |       .in("status", ["pending"]).limit(1) },
+ * @mutate supabase/functions/_shared/accountPurge.ts |       .in("status", ["pending", "held_for_review"]).limit(1) }, |       .in("status", ["pending"]).limit(1) },
  * @mutate supabase/functions/_shared/accountPurge.ts |       .eq("status", "open").limit(1) }, |       .eq("status", "decided").limit(1) },
  * @mutate supabase/functions/_shared/accountPurge.ts |       if (lines.error.code === "42P01" \|\| lines.error.code === "PGRST205") continue; |       if (/does not exist\|42P01\|PGRST205/i.test(`${lines.error.code ?? ""} ${lines.error.message}`)) return { ok: true, active: false };
- * @mutate supabase/functions/_shared/accountPurge.ts |   if (!tasks.ok \|\| tasks.active) return tasks.active ? { ...tasks, detail: `helpr delivery ${tasks.detail}` } : tasks; |   void tasks;
+ * @mutate supabase/functions/_shared/accountPurge.ts |   if (!tasks.ok \|\| tasks.active) return tasks.active ? { ...tasks, detail: `helpr delivery ${tasks.detail}`, why: "delivery" } : tasks; |   void tasks;
  * @mutate supabase/functions/_shared/accountPurge.ts | userId, ["pending", "failed", "held_for_review"]); | userId, ["pending", "held_for_review"]);
  * @mutate supabase/functions/_shared/accountPurge.ts |   const pay = await activeHelprRows(admin, "helpr_task_payouts", userId, ["pending", "failed", "held_for_review"]); |   const pay = { ok: true, active: false } as ActiveWorkResult;
  *

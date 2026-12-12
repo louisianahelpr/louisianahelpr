@@ -11,7 +11,7 @@
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       setItemIds(p.itemIds); |       setItemIds(null);
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       if (left > 0) toast( |       if (false) toast(
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       s.setRequirePhotoProof(true); |       s.setRequirePhotoProof(false);
- * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (live) toast.error(HAUL_AWAY_BAD_LINK_COPY); |         void HAUL_AWAY_BAD_LINK_COPY;
+ * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (live) toast.error(t("postJob.haul.badLink")); |         void t;
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       report(new Error(`haul-away listing photo read answered HTTP ${res.status}`), | void (
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -20,6 +20,10 @@ export interface ProfileReview {
   comment: string | null;
   created_at: string;
   tags: string[] | null;
+  /** DEC-509: the viewer wrote this review (declutter_visible_reviews, 20261212010000). */
+  mine?: boolean;
+  /** FTUD-281: the reviewee's one public reply (declutter_reply_to_review), null when none. */
+  response_text?: string | null;
 }
 
 /** The Declutter reviews about this member that the viewer may see now, newest first. */

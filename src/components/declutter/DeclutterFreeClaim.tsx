@@ -10,10 +10,10 @@
  */
 import { NextStep } from "@/components/ui/NextStep";
 import { PorchPlacePicker, useSellerPorchPlaces } from "./DeclutterPorchPlaces";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -48,10 +48,12 @@ const FreeAskSheet = lazy(() => import("./FreeAskSheet"));
 // "None of the ways works" shows only when the giver offers no way this item can use: its chat module (2.7 KB gz) loads
 // then, not with every cold item page (critical-path budget, 11-11).
 const NoWayWorks = lazy(() => import("./DeclutterHandoverTalk").then((m) => ({ default: m.NoWayWorks })));
+/** FTUD-48 (20261212030000): the server refuses a pick less than 2 hours before the asked pickup time. */
+const FREE_PICK_MIN_LEAD_MS = 2 * 3_600_000;
 
 /** "Today 3 PM" for a time the asker picked (the sheet's own words), without loading the sheet. */
 function pickedTimeLabel(iso: string): string {
-  return pickupTimeLabel(iso, (time) => tr("free.today", { time }));
+  return pickupTimeLabel(iso, (time) => tr("free.today", { time }), (time) => tr("free.tomorrow", { time }));
 }
 
 
@@ -179,11 +181,11 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
         {/* The shared next-step line (owner 11-01 12:02 PM): nothing is the asker's to do; it waits on the giver. */}
         {/* DEC-389 (fix queue 12-03): the ask ends at its pickup time if the giver hasn't picked by then (A3-57). */}
         {myAsk.pickup_at ? (
-          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName
+          <NextStep className="!text-ds-13" value={{ who: "them", text: giverFirstName
             ? t("free.waitingOnBy", { name: giverFirstName, time: pickedTimeLabel(myAsk.pickup_at) })
             : t("free.waitingOnGiverBy", { time: pickedTimeLabel(myAsk.pickup_at) }) }} />
         ) : (
-          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
+          <NextStep className="!text-ds-13" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
         )}
         <Button type="button" variant="outline" size="wrap" className="w-full rounded-full" disabled={takeBack.isPending}
           onClick={() => setTakingBack(true)}>
@@ -221,11 +223,11 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
         </Button>
       </StickyActionBar>
       {/* DEC-392: the note reads at the page's small size (was 12px). */}
-      <p className="text-ds-13 text-muted-foreground" data-free-ask-note="">
-        {t("free.freeNothing")} {t("free.pickWhenAsk")}{" "}
+      <p className="text-ds-14 text-foreground" data-free-ask-note="">
+        {t("free.pickWhenAsk")}{" "}
         {/* A text link inside the sentence (B106: as a <Button> it kept the global 44px button box, so the note's two
             lines sat 30px apart). InlineTextButton (the shared text link) gives it the 44px tap area as an overlay on a touch screen instead. */}
-        <InlineTextButton className="text-ds-13 font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
+        <InlineTextButton className="text-ds-14 font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
           {t("free.howItWorks")}
         </InlineTextButton>
       </p>
@@ -257,6 +259,12 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const asks = useQuery({ queryKey: ["declutter", "free-requests", item.id], queryFn: () => fetchFreeRequestsForItem(item.id) });
+  // DEC-409: the Pick links open /declutter/item/:id#free-requests; bring the list into view once it has rendered.
+  const { hash } = useLocation();
+  const listReady = !asks.isLoading && !asks.isError;
+  useEffect(() => {
+    if (hash === "#free-requests" && listReady) document.getElementById("free-requests")?.scrollIntoView?.({ block: "start" });
+  }, [hash, listReady]);
   // DEC-382 (fix queue 12-03): Pick gives the item away and turns everyone else away for good, so it asks first.
   const [picking, setPicking] = useState<{ request_id: string; display_name: string; pickup_at?: string | null } | null>(null);
   const pick = useMutation({
@@ -270,52 +278,67 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
       setPicking(null);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => {
+      toast.error(declutterErrorMessage(err));
+      // DEC-404: a refused pick (not open, time passed, asker gone) leaves no dead row with a Pick button.
+      setPicking(null);
+      void qc.invalidateQueries({ queryKey: ["declutter", "free-requests", item.id] });
+    },
   });
   if (asks.isError) {
     return <ErrorState variant="inline" title={t("free.whoAskedFailed")} body={declutterErrorMessage(asks.error)} onRetry={() => void asks.refetch()} />;
   }
   // FTU-1334 (audit 12-03): a box the panel's height holds the place while the asks load, so nothing below it jumps.
   if (asks.isLoading) return <Skeleton className="h-[72px] w-full rounded-2xl" aria-hidden data-free-requests-loading="" />;
-  const rows = asks.data ?? [];
+  // FTUD-308: an ask whose pickup time passed can't be picked (the server refuses it, request_time_passed, A3-57) and
+  // closes at the next sweep with a notice to the asker, so it is hidden here instead of sitting as a grey row.
+  const rows = (asks.data ?? []).filter((r) => !(r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now()));
   // DEC-389 (fix queue 12-03): each ask ends at its pickup time (A3-57), so the giver's step is due by the soonest one.
   const soonest = rows.map((r) => r.pickup_at).filter((p): p is string => !!p && new Date(p).getTime() > Date.now())
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} data-free-requests="">
+    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} id="free-requests" data-free-requests="">
       <h2 className="text-base font-semibold">{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2>
       {/* The shared next-step line (owner 11-01 12:02 PM): with asks in, picking one is the giver's move. */}
       {rows.length === 0 ? (
-        <NextStep className="!text-sm" value={{ who: "info", text: t("free.nobodyYet") }} />
+        <NextStep className="!text-ds-13" value={{ who: "info", text: t("free.nobodyYet") }} />
       ) : soonest ? (
-        <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.byTime", { time: pickedTimeLabel(soonest) }), body: t("free.askEndsGiver") }} />
+        <NextStep className="!text-ds-13" value={{ who: "you", text: t("free.pickWho"), by: t("free.byTime", { time: pickedTimeLabel(soonest) }), body: t("free.askEndsGiver") }} />
       ) : (
         // A3-25 (audit 11-01): with how many asked. Asks with no pickup time (an older app build) have no "by".
-        <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
+        <NextStep className="!text-ds-13" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
       )}
+      {/* FTUD-307: the list is oldest first (the RPC orders by created_at), so the giver has something to choose by. */}
+      {rows.length > 1 && <p className="text-ds-13 text-muted-foreground" data-free-ask-order="">{t("free.orderAsked")}</p>}
       {rows.length === 0 ? null : (
         <ul className="space-y-2">
           {rows.map((r) => {
-            // A3-57: an ask whose time has passed can't be picked (the server refuses it, request_time_passed) and
-            // closes at the next sweep with a notice to the asker; until then it says so instead of offering Pick.
-            const passed = !!r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now();
+            // FTUD-48: a pick less than 2 hours before the asked time is refused (request_time_too_soon), so it says so
+            // instead of offering Pick: the asker would have no time to plan, or to cancel before it counts as a miss.
+            const tooSoon = !!r.pickup_at && new Date(r.pickup_at).getTime() < Date.now() + FREE_PICK_MIN_LEAD_MS;
             return (
-            <li key={r.request_id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3" data-free-ask-passed={passed ? "" : undefined}>
+            <li key={r.request_id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
               <span className="min-w-0">
                 <span className="block font-semibold truncate">{r.display_name}</span>
                 {/* Owner 11-01: each asker's chosen pickup time (null for an ask made before times were asked). */}
                 {r.pickup_at && (
-                  <span className={cn("block text-ds-13 font-semibold", passed ? "text-muted-foreground" : "text-foreground")} data-free-ask-time="">
-                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{passed ? t("free.timePassed") : ""}
+                  <span className={cn("block text-ds-13 font-semibold", tooSoon ? "text-muted-foreground" : "text-foreground")} data-free-ask-time="">
+                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{tooSoon ? t("free.timeTooSoon") : ""}
                   </span>
                 )}
-                <span className="block text-xs text-muted-foreground">
+                {/* FTUD-307: when each person asked. */}
+                {r.created_at && (
+                  <span className="block text-ds-11 text-muted-foreground" data-free-ask-asked="">
+                    {t("free.askedAt", { time: pickupTimeLabel(r.created_at, (time) => tr("free.today", { time })) })}
+                  </span>
+                )}
+                <span className="block text-ds-11 text-muted-foreground">
                   {r.review_count ? t(r.review_count === 1 ? "free.starsOne" : "free.stars", { rating: Number(r.avg_rating ?? 0).toFixed(1), n: r.review_count }) : t("free.noReviews")}
                 </span>
                 {/* F359d: the asker's completed pickups, a count only (like the seller card); none shown at 0. */}
-                {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-xs text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
+                {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
               </span>
-              {passed ? null : (
+              {tooSoon ? null : (
                 <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
                   {t("free.pick")}
                 </Button>
@@ -516,9 +539,9 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
   return (
     <div className="space-y-3" data-free-checkout="">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("free.howGet")}</legend>
+        <legend className="text-ds-13 font-semibold">{t("free.howGet")}</legend>
         {offered.map((h) => (
-          <label key={h} className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
+          <label key={h} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-[20px] border px-4 py-3 text-ds-14", chosen === h ? "border-2 border-primary" : "border-border")}>
             <NativeRadio className="mt-1" name={`free-handover-${sellerId}`} value={h}
               checked={chosen === h} onChange={() => setHandover(h)} />
             <span className="min-w-0">
@@ -527,15 +550,15 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
             </span>
           </label>
         ))}
-        {!porchOk && ways === null && <p className="text-xs text-muted-foreground">{t("free.homeOnly")}</p>}
+        {!porchOk && ways === null && <p className="text-ds-11 text-muted-foreground">{t("free.homeOnly")}</p>}
         {offered.length === 0 && <Suspense fallback={null}><NoWayWorks sellerId={sellerId} who="giver" /></Suspense>}
       </fieldset>
       {atPlace && <PorchPlacePicker sellerId={sellerId} cartKey={0} places={porchPlaces.places} free refused={porchPlaces.refused} loadError={porchPlaces.query.error}
         onRetry={() => void porchPlaces.reread()} />}
-      <Button type="button" size="wrap" className="w-full rounded-full" disabled={confirm.isPending || offered.length === 0 || !placeReady} onClick={() => confirm.mutate()}>
+      <Button type="button" size="wrap" className="w-full" disabled={confirm.isPending || offered.length === 0 || !placeReady} onClick={() => confirm.mutate()}>
         {confirm.isPending ? t("free.confirming") : t("free.confirmPick")}
       </Button>
-      <p className="text-xs text-muted-foreground">{t(trade ? TRADE_CHECKOUT_LINE : FREE_CHECKOUT_LINE)}</p>
+      <p className="text-ds-11 text-muted-foreground">{t(trade ? TRADE_CHECKOUT_LINE : FREE_CHECKOUT_LINE)}</p>
     </div>
   );
 }

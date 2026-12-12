@@ -5,7 +5,7 @@
  * the bare toast() callable (or error/warning).
  *
  * Read from source, comments blanked: the exact call site in DeclutterTradeViews.tsx.
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |               toast(t("dbuy.co.alreadyPaid")); |               toast.success(t("dbuy.co.alreadyPaid"));
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |               toast(t("dbuy.co.alreadyPaid")); |               toast.success(t("dbuy.co.alreadyPaid"));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 const ROOT = resolve(__dirname, "../..");
-const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterTradeViews.tsx"), "utf8"));
+const src = blankComments([readFileSync(resolve(ROOT, "src/components/declutter/DeclutterTradeViews.tsx"), "utf8"), readFileSync(resolve(ROOT, "src/components/declutter/DeclutterPayForSeller.tsx"), "utf8")].join("\n"));
 
 describe("Cart Pay on an already-paid order says so where the buyer can see it", () => {
   it("reads the real cart source (the Pay handler is there)", () => {

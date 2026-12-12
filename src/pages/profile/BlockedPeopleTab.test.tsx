@@ -78,7 +78,7 @@ describe("Settings › Blocked people", () => {
   it("lists only the people I blocked, by name, each with Unblock", async () => {
     renderTab();
     expect(await screen.findByText("Hallie H.")).toBeTruthy();
-    expect(screen.getByText("A deleted account")).toBeTruthy();
+    expect(screen.getByText("Former member")).toBeTruthy();
     expect(screen.queryByText("Sam S.")).toBeNull();
     expect(db.eqs).toContainEqual(["blocker_id", ME]);
     expect(screen.getAllByRole("button", { name: /^Unblock / }).length).toBeGreaterThan(1);
@@ -90,7 +90,7 @@ describe("Settings › Blocked people", () => {
     await waitFor(() => expect(unblockUser).toHaveBeenCalledWith(ME, "hallie-1"));
     // The list re-read after the unblock: the other block is still there, Hallie's row is gone.
     await waitFor(() => {
-      expect(screen.getByText("A deleted account")).toBeTruthy();
+      expect(screen.getByText("Former member")).toBeTruthy();
       expect(screen.queryByText("Hallie H.")).toBeNull();
     });
   });

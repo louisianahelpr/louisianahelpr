@@ -13,6 +13,7 @@
  * import it without pulling either one's code.
  */
 import type { JobCategory } from "@/lib/jobCategories";
+import { blankTemplateLine, fillJobBlank, jobBlankValue, type JobBlank, type JobLang } from "./jobBlanks";
 
 /** The Post a Job query param that asks for the pre-filled job. */
 export const SELL_FOR_ME_PARAM = "sellForMe";
@@ -61,11 +62,8 @@ const SELL_FOR_ME_TITLE = "Help me list my things to sell";
 export const SELL_FOR_ME_NO_ACCOUNT_LINE =
   "You take the photos and write the listings in the app, on my account; I approve each one before it goes on sale.";
 
-/**
- * POST-H3 photo hand-off: a Helpr who shoots on their own phone sends the photos in the job's chat (it takes
- * photos: MessageBubble / ChatView attachments); the seller saves them and picks them when posting. No new path.
- */
-export const SELL_FOR_ME_PHOTO_LINE = "Photos you take on your phone: send them to me in our job chat.";
+/** DEC-555: photos go straight into each listing in the app, not through the job chat. */
+export const SELL_FOR_ME_PHOTO_LINE = "Add the photos to each listing in the app.";
 
 /**
  * The description template the poster fills in (under the 1000-character cap). POST-H15 (posting audit 10-30 #15):
@@ -78,37 +76,56 @@ export const SELL_FOR_ME_PHOTO_LINE = "Photos you take on your phone: send them 
  * (SellForMeBlanks), which writes the answer into its line of the description. The labels are the lines' own words.
  */
 export const SELL_FOR_ME_BLANKS = [
-  { key: "count", label: "How many items", placeholder: "[about how many]" },
-  { key: "size", label: "Rough size", placeholder: "[small things, furniture or a mix]", choices: ["Small things", "Furniture", "A mix"] },
+  { key: "count", label: "How many items", placeholder: "[about how many]",
+    es: { label: "Cuántas cosas", placeholder: "[más o menos cuántas]" } },
+  { key: "size", label: "Rough size", placeholder: "[small things, furniture or a mix]", choices: ["Small things", "Furniture", "A mix"],
+    es: { label: "Tamaño aproximado", placeholder: "[cosas chicas, muebles o de todo]", choices: ["Cosas chicas", "Muebles", "De todo"] } },
   // POST-H3 (owner 10-31 ~9:35 PM): no "Also handle pickups with buyers" line. The job is the listings; pickups
   // are the seller's own handovers (or a Helpr delivery booked per order), not part of this job.
-] as const;
+] as const satisfies readonly JobBlank[];
 export type SellForMeBlank = (typeof SELL_FOR_ME_BLANKS)[number];
 
-const blankLine = (b: SellForMeBlank) => new RegExp(`^${b.label}:[ \\t]*(.*)$`, "m");
-
-/** The answer on the blank's line ("" while it is still the [placeholder]); null when the line is gone. */
+/** The answer on the blank's line, in either language ("" while it is still the [placeholder]); null when the line is gone. */
 export function sellForMeBlankValue(description: string, b: SellForMeBlank): string | null {
-  const m = blankLine(b).exec(description);
-  if (!m) return null;
-  const v = m[1].trim();
-  return v === b.placeholder ? "" : v;
+  return jobBlankValue(description, b);
 }
 
-/** The description with the blank's line answered; an empty answer puts the [placeholder] back. Unchanged if the line is gone. */
+/** The description with the blank's line answered (the line keeps its language); an empty answer puts the [placeholder] back. */
 export function fillSellForMeBlank(description: string, b: SellForMeBlank, value: string): string {
-  const v = value.replace(/[\r\n]+/g, " ").trim();
-  return description.replace(blankLine(b), () => `${b.label}: ${v || b.placeholder}`);
+  return fillJobBlank(description, b, value);
 }
 
-const SELL_FOR_ME_DESCRIPTION = [
-  "I'd like help selling things I no longer need on Declutter.",
-  "",
-  ...SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`),
-  "",
-  SELL_FOR_ME_PHOTO_LINE,
-  SELL_FOR_ME_NO_ACCOUNT_LINE,
-].join("\n");
+/**
+ * FTUD-153: the job's own words, in the poster's language. The description is posted as written, so a Spanish poster's
+ * Helpr reads it in Spanish; the blank lines are found in either language (jobBlanks.ts).
+ */
+const SELL_FOR_ME_WORDS = {
+  en: {
+    title: SELL_FOR_ME_TITLE,
+    intro: "I'd like help selling things I no longer need on Declutter.",
+    photo: SELL_FOR_ME_PHOTO_LINE,
+    noAccount: SELL_FOR_ME_NO_ACCOUNT_LINE,
+    doneNote: SELL_FOR_ME_DONE_NOTE,
+  },
+  es: {
+    // public.jobs caps a title at 32 characters (Q782).
+    title: "Ayuda para vender mis cosas",
+    intro: "Quiero ayuda para vender en Declutter cosas que ya no necesito.",
+    photo: "Agregue las fotos a cada anuncio en la app.",
+    noAccount: "Usted toma las fotos y escribe los anuncios en la app, en mi cuenta; yo apruebo cada uno antes de que salga a la venta.",
+    doneNote: "Márquelo como terminado cuando le haya enviado los anuncios al vendedor para que los apruebe.",
+  },
+} as const;
+
+/** The Helpr's "mark it done" rule in a language (LEAD-LIST-FOR-SELLER); the screens pass the member's language. */
+export function sellForMeDoneNote(lang: JobLang = "en"): string {
+  return SELL_FOR_ME_WORDS[lang].doneNote;
+}
+
+function sellForMeDescription(lang: JobLang): string {
+  const w = SELL_FOR_ME_WORDS[lang];
+  return [w.intro, "", ...SELL_FOR_ME_BLANKS.map((b) => blankTemplateLine(b, lang)), "", w.photo, w.noAccount].join("\n");
+}
 
 /**
  * POST-H2 (owner 10-31 ~9:35 PM: "Have a Helpr list it shows a suggested price range based on item count, still
@@ -143,6 +160,6 @@ export interface SellForMePrefill {
 }
 
 /** What Post a Job fills in for `?sellForMe=1`. The poster sets the price. */
-export function buildSellForMePrefill(): SellForMePrefill {
-  return { category: SELL_FOR_ME_JOB_CATEGORY, title: SELL_FOR_ME_TITLE, description: SELL_FOR_ME_DESCRIPTION };
+export function buildSellForMePrefill(lang: JobLang = "en"): SellForMePrefill {
+  return { category: SELL_FOR_ME_JOB_CATEGORY, title: SELL_FOR_ME_WORDS[lang].title, description: sellForMeDescription(lang) };
 }

@@ -84,7 +84,7 @@ describe("Q5-148", () => {
     expect(src("components/sections/sectionPageTitle.ts")).not.toContain('"Dashboard"');
     const head = readFileSync(resolve(__dirname, "../../lib/publicPageMeta.mjs"), "utf8").match(/"\/declutter": \{\s*title: "([^"]+)"/)?.[1];
     expect(head).toBe("Declutter: used things for sale near you — Helpr");
-    expect(src("components/declutter/DeclutterBrowseView.tsx")).toContain(`usePageTitle("${head}");`);
+    expect([src("components/declutter/DeclutterBrowseView.tsx"), src("components/declutter/declutterBrowseParts.ts")].join("\n")).toContain(`usePageTitle("${head}");`);
   });
 
   it("FTU-1082: one full name for Sell, the desktop bar's", () => {
@@ -178,7 +178,7 @@ describe("Q5-148", () => {
   });
 
   it("FTU-0129 + FTU-0345: no false 'Photos stay private' promise, and sentence-case titles", () => {
-    const perm = src("hooks/usePermissionRationale.ts");
+    const perm = src("hooks/permissionRationaleCopy.ts");
     expect(perm).not.toContain("Photos stay private");
     expect(perm).not.toMatch(/title: "(Camera Access|Photo Library)"/);
     expect(perm).toContain("Listing and profile photos are public.");
@@ -245,7 +245,7 @@ describe("Q5-140", () => {
     const prompt = src("components/declutter/DeclutterTradesPrompt.tsx");
     expect(prompt).not.toContain(">Not now<");
     expect(prompt).toContain('{t("decl.tp.later")}');
-    expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items (you share the pay with them)");
+    expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items. That delivery pays {pay}, and you share it with them.");
     expect(enDeclDeliver["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
     expect(esDeclDeliver["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
   });
@@ -293,7 +293,7 @@ describe("Q5-140", () => {
       expect(enDeclTop5["dt5.nudge.drop1"]).toBe("Drop the price");
       expect(esDeclTop5["dt5.nudge.many"]).toContain("{n}");
       expect(src("components/declutter/DeclutterPriceNudge.tsx")).not.toMatch(/listings haven't|"Drop prices"/);
-      expect(src("components/declutter/DeclutterHomeView.tsx")).toContain("onOpen={openNudge} hidden={nudge.onWholeTab} />");
+      expect([src("components/declutter/DeclutterHomeView.tsx"), src("components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toContain("onOpen={openNudge} hidden={nudge.onWholeTab} />");
     });
 
     it("the To do drops row opens Change price for the first listing due (manage=first), not the Listings chip", () => {

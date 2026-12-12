@@ -32,6 +32,10 @@ const state = { live: [] as unknown[], bundleSellers: new Set<string>() };
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
+  // FTUD-3: Browse's "Can ship" read (declutter_items.ship_preset).
+  fetchItemShips: async () => new Set<string>(),
+  // A3-81: the giver's "Pick who gets" read on the Free tab.
+  fetchFreeAsksToPick: async () => [],
   fetchLiveItems: async () => state.live,
   fetchPhotos: async () => [],
   fetchDropStates: async () => new Map(),

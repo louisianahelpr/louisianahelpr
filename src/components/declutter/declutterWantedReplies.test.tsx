@@ -18,7 +18,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     if (startAt) pick(startAt); |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     next.delete("answer"); |
  * @mutate src/lib/declutter/wanted.ts |   return near.find((w) => w.id === wantedId) ?? null; |   return near[0] ?? null;
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             <div className="w-full"><WantedPostSafety post={w} /></div>\n |
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <WantedPostSafety post={w} menu /> |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | onConfirm={() => block.mutate()} | onConfirm={() => {}}
  *
  * Audit W1 (the sheet slid sideways on WebKit): the listings are the shared RadioCardList inside a min-w-0 box.
@@ -79,6 +79,23 @@ beforeEach(() => {
 });
 
 describe("board 117: Wanted near you and I have this", () => {
+  it("FTUD-246: posts in more than one category get a category filter; one category gets none", async () => {
+    state.near = [POST, { ...POST, id: "w3", what: "Couch", category: "furniture" }];
+    renderIt();
+    const group = await screen.findByRole("group", { name: "Filter by category" });
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    fireEvent.click(within(group).getByRole("button", { name: "Furniture" }));
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("Couch")]);
+    fireEvent.click(within(group).getByRole("button", { name: "All" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("FTUD-246: one category, no filter row", async () => {
+    renderIt();
+    await screen.findAllByRole("listitem");
+    expect(screen.queryByRole("group", { name: "Filter by category" })).toBeNull();
+  });
+
   it("lists posts with First L., money-ink 'Up to' and miles; an answered one says so", async () => {
     renderIt();
     expect(await screen.findByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
@@ -200,11 +217,13 @@ describe("board 117: Wanted near you and I have this", () => {
     state.near = [POST];
     renderIt();
     const card = (await screen.findByRole("button", { name: "I have this" })).closest("li")!;
-    expect(within(card).getByRole("button", { name: "Report" })).toBeInTheDocument();
-    fireEvent.click(within(card).getByRole("button", { name: "Block" }));
+    // DEC-446: on the card, Report and Block sit behind one more button.
+    fireEvent.keyDown(within(card).getByRole("button", { name: "More for this post" }), { key: "Enter" });
+    expect(await screen.findByRole("menuitem", { name: "Report this post" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Block this person" }));
     const confirm = await screen.findByRole("dialog");
     expect(state.blocked).toEqual([]);
-    expect(confirm.textContent).toContain("If you have a job together, this stops and nothing changes");
+    expect(confirm.textContent).toContain("If you two share a job, block them from that job's page instead.");
     expect(confirm.textContent).not.toContain("cancelled");
     fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(state.blocked).toEqual(["w1"]));
@@ -215,7 +234,8 @@ describe("board 117: Wanted near you and I have this", () => {
     state.blockFails = true;
     renderIt();
     const card = (await screen.findByRole("button", { name: "I have this" })).closest("li")!;
-    fireEvent.click(within(card).getByRole("button", { name: "Block" }));
+    fireEvent.keyDown(within(card).getByRole("button", { name: "More for this post" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Block this person" }));
     const confirm = await screen.findByRole("dialog");
     fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(state.blockTries).toBe(1));

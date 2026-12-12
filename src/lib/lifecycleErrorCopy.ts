@@ -844,6 +844,7 @@ export const RPC_ERROR_COPY = {
     review_contact_info: DC.review_contact_info,
     review_window_closed: DC.review_window_closed,
     sale_refunded: DC.sale_refunded,
+    other_side_gone: DC.other_side_gone,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,
@@ -1080,7 +1081,7 @@ export const RPC_ERROR_COPY = {
   // F360a (20261111204024): the reporting buyer saves "Refund me" or "Swap / fix it" on an OPEN problem.
   declutter_problem_set_wants: {
     account_restricted: DC.account_restricted,
-    invalid_choice: "Pick Refund me or Swap / fix it.",
+    invalid_choice: "Pick Refund me or Fix it or swap it.",
     // A problem that is not the caller's own buyer report reads as gone (the RPC's own not-found).
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,
@@ -1363,6 +1364,7 @@ export const RPC_ERROR_COPY = {
     request_not_found: DC.request_not_found,
     request_not_open: DC.request_not_open,
     request_time_passed: DC.request_time_passed,
+    request_time_too_soon: DC.request_time_too_soon,
     requester_unavailable: DC.requester_unavailable,
     under_18: DC.under_18,
   },
@@ -1390,6 +1392,24 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
+  },
+  // FTUD-28 (20261212040000): "I'll deliver" off, with the seller's pick for delivery-only listings.
+  declutter_stop_my_seller_delivery_to: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_choice: "Pick porch pickup or a safe meeting spot for those listings.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  // FTUD-281 (20261212001030): the reviewee's one public reply to a Declutter review.
+  declutter_reply_to_review: {
+    account_restricted: DC.account_restricted,
+    already_replied: "You already replied to this review.",
+    feature_disabled: DC.feature_disabled,
+    invalid_reply: "A reply is 1 to 500 characters.",
+    not_authenticated: DC.not_authenticated,
+    review_not_found: "This review can't be answered right now. It may have been removed.",
   },
   declutter_set_handovers: {
     account_restricted: DC.account_restricted,
@@ -1681,6 +1701,9 @@ export const RPC_ERROR_COPY = {
   declutter_my_offers: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q5-01 DEC-020 (20261211191500): the saved items the member can no longer open. It raises nothing (a signed-out
+  // caller gets no rows), so only the generic words apply.
+  declutter_my_watch_gone: {},
   // Audit 1028 D1-1 (20261029205908): editing a live listing.
   declutter_edit_listing: {
     account_restricted: DC.account_restricted,
@@ -1712,6 +1735,9 @@ export const RPC_ERROR_COPY = {
     // Each listing's own refusal comes back in its row (the per-listing block catches it), in these words.
     attestation_incomplete: DC.attestation_incomplete,
     attestation_required: DC.attestation_required,
+    // FTUD batch: the approval now saves the listing's ways through declutter_set_handovers.
+    invalid_handovers: DC.invalid_handovers,
+    item_not_editable: DC.item_not_editable,
     invalid_floor_price: DC.invalid_floor_price,
     item_not_a_draft: DC.item_not_a_draft,
     item_not_found: DC.item_not_found,
@@ -1893,8 +1919,10 @@ export const RPC_ERROR_COPY = {
     invalid_floor_price: DC.invalid_floor_price,
     invalid_location: DC.invalid_location,
     job_not_open: "This job is closed, so its listings can't be changed.",
+    listing_rate_limited: "That is a lot of listings in an hour. Try again later.",
     not_authenticated: DC.not_authenticated,
     not_your_job: "Only the Helpr hired for this job can write its listings.",
+    too_many_listings: "This job already has 100 listings waiting.",
   },
   // LEAD-LIST-FOR-SELLER (20261101034159).
   declutter_helpr_delete_listing: {
@@ -1909,6 +1937,10 @@ export const RPC_ERROR_COPY = {
   declutter_helpr_job_listings: {
     feature_disabled: DC.feature_disabled,
     not_your_job: "Only the Helpr hired for this job can write its listings.",
+  },
+  // Q5-41 DEC-557 (20261211230000).
+  declutter_manager_share_sales: {
+    not_authenticated: DC.not_authenticated,
   },
   // LEAD-LIST-FOR-SELLER (20261101034159): the Helpr edits an unsent draft.
   declutter_helpr_update_listing: {
@@ -2178,6 +2210,23 @@ export const RPC_ERROR_COPY = {
     // DEC-348 (20261211003000): I'm back keeps away mode on and says why.
     pickup_windows_required: DC.pickup_windows_required,
     away_seller_out: DC.away_seller_out,
+  },
+  // FTUD-15 / FTUD-16 (20261212030000): the saver floors read on Selling and the sale sheet's "This lowers 3 of 5".
+  declutter_saver_offer_floors: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_input: "We couldn't check your listings' lowest prices. Try again.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_shop_sale_preview: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_input: "Pick between 5% and 50% off.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
   },
   // Declutter top 5 #2 (20261120012050): the Selling home's read, members only.
   declutter_selling_home: {

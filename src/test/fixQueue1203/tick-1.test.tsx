@@ -163,7 +163,7 @@ async function sellScreen(search = "") {
     </Routes>, `/declutter/sell${search}`);
   await waitFor(() => expect(document.getElementById("sell-files")).not.toBeNull());
   fireEvent.change(document.getElementById("sell-files")!, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
-  await screen.findByText("We wrote your listing. Check it before you post");
+  await screen.findByText("We wrote your listing. Check it before you post.");
   return qc;
 }
 const post = () => fireEvent.click(screen.getByRole("button", { name: "Post it" }));

@@ -8,9 +8,9 @@
  *
  * @mutate src/lib/declutter/errors.ts |   if (designed) return designed; |   if (false) return designed;
  * @mutate src/lib/declutter/errors.ts |     return inLang(message, DECLUTTER_CLIENT_ERROR_COPY[message]); |     return GENERIC;
- * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514") return inLang("check", "Check the details |   if (e.code === "23514x") return inLang("check", "Check the details
+ * @mutate src/lib/declutter/errors.ts | if (e.code === "23514") return checkViolationWords(message); | if (e.code === "23514x") return checkViolationWords(message);
  * @mutate src/lib/declutter/errors.ts |   if (message && Object.prototype.hasOwnProperty.call(DECLUTTER_ERROR_COPY, message)) { |   if (message && message in DECLUTTER_ERROR_COPY) {
- * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514" && /Keep contact details and payment (off the listing\|out)\|breaks our community rules/.test(message)) return message; |   if (false) return message;
+ * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514" && /Keep contact details and payment (off the listing\|out)\|breaks our community rules/.test(message)) return serverRefusalInLang(message); |   if (false) return message;
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -20,7 +20,7 @@ import {
   declutterErrorMessage,
 } from "./errors";
 
-const GENERIC = "Couldn't do that just now. Check your connection and try again.";
+const GENERIC = "That didn't work on our end. Try again in a minute.";
 
 describe("the copy tables", () => {
   const all = { ...DECLUTTER_ERROR_COPY, ...DECLUTTER_CLIENT_ERROR_COPY };
@@ -139,7 +139,7 @@ describe("declutterErrorMessage fallbacks and priority", () => {
 
   it("any other check_violation hides the developer text and says what to check", () => {
     const out = declutterErrorMessage({ message: 'new row violates check constraint "declutter_items_title_check"', code: "23514" });
-    expect(out).toBe("Check the details: the title needs 3 to 80 characters and each field must be filled in.");
+    expect(out).toBe("Check the title. It needs 3 to 80 characters.");
     expect(out).not.toContain("declutter_items_title_check");
   });
 

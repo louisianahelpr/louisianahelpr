@@ -153,10 +153,10 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle.querySelector("[data-item-protection-chevron]")).not.toBeNull();
     fireEvent.click(toggle);
-    const words = screen.getByText(/never in cash/).textContent ?? "";
+    const words = screen.getByText(/never in cash/).closest("[data-item-protected-detail]")?.textContent ?? "";
     expect(words).toMatch(/hold the money until the sale is final/);
     expect(words).toMatch(/24 hours after pickup to report a problem/);
-    expect(words).toMatch(/you get your money back/);
+    expect(words).toMatch(/[Yy]ou get your money back/);
     expect(words).not.toMatch(/^Protected:/);
     expect(screen.getByRole("link", { name: "How buyer protection works" }).getAttribute("href")).toBe("/help#faq-declutter");
     // Spanish has every new word too.
@@ -354,9 +354,13 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     // The questions and answers, read-only: the guest read, no ask box, no offer line.
     expect(st.questionProps).toMatchObject({ guest: true, canAsk: false, isSeller: false, offers: false, itemId: ID });
     const back = `/login?redirect=${encodeURIComponent(`/declutter/item/${ID}`)}`;
-    const ask = screen.getByRole("link", { name: "Log in to ask" });
-    expect(ask.getAttribute("href")).toBe(back);
-    expect(screen.getByText("Log in to ask the seller a question.")).toBeTruthy();
+    // FTUD-160: Join free first (back to the Questions list), Log in second, and the public line up front.
+    const toQuestions = encodeURIComponent(`/declutter/item/${ID}#declutter-questions`);
+    const join = screen.getByRole("link", { name: "Join free to ask" });
+    expect(join.getAttribute("href")).toBe(`/signup?redirect=${toQuestions}`);
+    const ask = screen.getByRole("link", { name: "Log in" });
+    expect(ask.getAttribute("href")).toBe(`/login?redirect=${toQuestions}`);
+    expect(screen.getByText("Join free to ask the seller. Questions and answers are public.")).toBeTruthy();
     // Report is its own visible link on its own line, not words inside the ask sentence.
     const report = screen.getByRole("link", { name: "Report this listing" });
     expect(report.getAttribute("href")).toBe(back);
@@ -370,13 +374,14 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     st.questionProps = null;
     open();
     await title();
-    expect(screen.queryByRole("link", { name: "Log in to ask" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join free to ask" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Report this listing" })).toBeNull();
     expect(st.questionProps).toMatchObject({ canAsk: true });
     // open() re-renders and the mock sets questionProps again; the cast undoes TS narrowing it to the null set above.
     expect((st.questionProps as Record<string, unknown> | null)?.guest).toBe(false);
     expect(st.pickupProps).toMatchObject({ guest: false, readTimes: true });
-    expect(esGuest["g.askBody"]).toBe("Inicie sesión para hacerle una pregunta al vendedor.");
+    expect(esGuest["g.askBody"]).toBe("Únase gratis para preguntarle al vendedor. Las preguntas y respuestas son públicas.");
+    expect(esGuest["g.askSignUp"]).toBe("Únase gratis para preguntar");
     expect(esGuest["g.reportLogin"]).toBe("Reportar este anuncio");
     expect(esGuest["g.askLogin"]).toBeTruthy();
   });

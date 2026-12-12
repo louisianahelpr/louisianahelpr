@@ -49,7 +49,7 @@ describe("H3: the Declutter buy funnel is wired end to end", () => {
     expect(api).toContain('if (page) trackFunnel("checkout_opened", { orderId: typeof data.order_id === "string" ? data.order_id : null });');
     expect(src("src/lib/declutter/itemViews.ts")).toMatch(/sent\.add\(key\);\s*void sendItemView\(itemId, signedIn\);\s*trackFunnel\("item_view", \{ itemId \}\);/);
     expect(src("src/components/declutter/DeclutterPaySettling.tsx")).toContain("useEffect(() => { trackStripeReturn(location.search); }, [location.search]);");
-    expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain('trackFunnel("returned_from_stripe", { detail: "back" })');
+    expect([src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain('trackFunnel("returned_from_stripe", { detail: "back" })');
   });
 
   it("Stripe's pages come back marked: paid=1&order on success, back=1 on cancel", () => {

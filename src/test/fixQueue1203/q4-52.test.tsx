@@ -6,7 +6,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {streetOpen && job.location && job.status !== "cancelled" ? ( |             {isHired && job.location && job.status !== "cancelled" ? (
  * @mutate src/lib/toastPolicy.ts |       const withTime = opts.duration === undefined ? { ...opts, duration: failureToastDuration(message, data) } : data; |       const withTime = data;
  * @mutate src/lib/toastPolicy.ts |   return Math.min(12000, Math.max(6000, 4000 + 60 * (text(message) + text(description)))); |   return 4000;
- * @mutate src/components/declutter/FreeAskSheet.tsx |           {" "}{t("fask.noteIfNot", { name: giverFirstName })} |
+ * @mutate src/lib/i18n/enFreeAsk.ts | the address. If you miss it, you get one new time. Miss again and free asks pause for 30 days.", | the address.",
  * @mutate src/pages/info/Safety.tsx |       <p className={`${INFO_COLUMN} mb-4 px-1 text-ds-15 text-muted-foreground`} data-safety-intro="">{t("safety.intro")}</p> |
  * @mutate src/pages/info/Safety.tsx |           <Link to="/help#faq-trust-safety" className="underline underline-offset-2">{t("safety.reportHelpLink")}</Link> |
  */
@@ -102,26 +102,28 @@ describe("Q4-52", () => {
     }
   });
 
-  it("FTU-0713: the 30-day pause is told before asking, in How it works and under the Ask button", () => {
-    const rule = "If you're picked and miss the pickup, free asks pause for 30 days.";
-    expect(enFreeAsk["fask.upTo3"]).toBe(`You can ask for up to 3 free items at a time. ${rule}`);
+  it("FTU-0713 + FTUD-311 + FTUD-179: the 30-day pause is told before asking, in How it works and in the sheet's one note line", () => {
+    const rule = "If you're picked and miss the pickup, you get one new time. Miss again and free asks pause for 30 days.";
     expect(enFree["free.rulesLine"].endsWith(`You can ask for up to 3 free items at a time. ${rule}`)).toBe(true);
-    expect(esFreeAsk["fask.upTo3"]).toMatch(/30 días\.$/);
     expect(esFree["free.rulesLine"]).toMatch(/30 días\.$/);
-    expect(code("src/components/declutter/FreeAskSheet.tsx")).toContain('{t("fask.upTo3")}');
+    // FTUD-311: the sheet said its rules 4 times; now one note line ends with the pause, the rest is in How it works.
+    expect(enFreeAsk["fask.noteTail"]).toBe(" is already set, and you'll get the address. If you miss it, you get one new time. Miss again and free asks pause for 30 days.");
+    expect(esFreeAsk["fask.noteTail"]).toMatch(/30 días\.$/);
+    const sheet = code("src/components/declutter/FreeAskSheet.tsx");
+    expect(sheet).not.toContain("fask.upTo3");
+    expect(sheet).not.toContain("fask.noteIfNot");
+    expect(Object.keys(enFreeAsk)).not.toContain("fask.upTo3");
   });
 
-  it("FTU-1301: the asker is told the ask ends if the giver hasn't picked by their time", () => {
-    expect(enFreeAsk["fask.noteIfNot"]).toBe("If {name} hasn't picked by then, your ask ends.");
-    expect(esFreeAsk["fask.noteIfNot"]).toMatch(/\{name\}.*su pedido termina\.$/);
+  it("FTU-1301: the asker is told the ask ends if the giver hasn't picked by their time (How it works, FTUD-311)", () => {
     expect(enFree["free.rulesLine"]).toContain("If they haven't picked by your time, your ask ends.");
     expect(esFree["free.rulesLine"]).toContain("Si no ha elegido antes de su hora, su pedido termina.");
-    // Rendered in the sheet note (declutterYourOffer.test.tsx reads the whole note).
-    expect(code("src/components/declutter/FreeAskSheet.tsx")).toContain('{" "}{t("fask.noteIfNot", { name: giverFirstName })}');
+    expect(enFree["free.step3"]).toContain("If they haven't picked by your time, your ask ends.");
   });
 
   it("FTU-1309 (client part): Wanted says offer, the free no-show says pickup", () => {
-    const wanted = code("src/components/declutter/DeclutterWantedViews.tsx");
+    // FTUD L7: the card's next-step words moved to wantedCardWords.ts; both files are the Wanted screen's words.
+    const wanted = code("src/components/declutter/DeclutterWantedViews.tsx") + code("src/components/declutter/wantedCardWords.ts");
     for (const gone of ["No replies from sellers yet.", "1 reply from a seller:", "replies from sellers:", "Any answer you already have", "Waiting on sellers near you to answer\""]) {
       expect(wanted).not.toContain(gone);
     }

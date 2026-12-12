@@ -9,6 +9,7 @@
  */
 import { lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
@@ -49,12 +50,16 @@ function GuestSell({ short = false }: { short?: boolean }) {
 }
 const guestSell = (short = false) => <GuestSell short={short} />;
 
-// Polish audit 11-27 #7: in the title row "Sell" is a plain text button (a pill there cut the title to "Declu…" at 375).
+// Polish audit 11-27 #7: the full-size section pill there cut the title to "Declu…" at 375. FTUD-228: plain text read
+// as a word, not the way to sell, so it is a compact filled "+ Sell" pill: the 44px tap area is the link, the pill
+// inside it is narrow (small plus, tight padding), about 16px wider than the old text button.
 export function GuestTitleRowSell() {
   const { t } = useLanguage();
   return (
-    <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center px-2 text-ds-15 font-semibold text-[hsl(var(--bark))] link-standard">
-      {t("decl.hv.sell")}
+    <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center pl-1 text-ds-15 font-semibold">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-primary py-1 pl-2 pr-3 text-primary-foreground" data-guest-sell-pill="">
+        <Plus aria-hidden className="h-3.5 w-3.5" />{t("decl.hv.sell")}
+      </span>
     </Link>
   );
 }

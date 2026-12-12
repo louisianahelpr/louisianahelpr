@@ -1,7 +1,7 @@
 /**
  * "Ship it" in Manage listing (docs/specs/shipping-draft.md sections 6 and 8; owner decisions 8 and 11; Q2259): hidden
  * while the declutter_shipping switch is off for the viewer, the listing is not small, or it is electronics or
- * appliances; otherwise Off plus the four boxes as one-tap choices with "Under 4 oz ships cheapest". A box is sent
+ * appliances; otherwise Off plus the four boxes as one-tap choices with "Smaller and lighter ships cheaper" (FTUD-M1). A box is sent
  * only after the seller ticks "nothing restricted", and the tick goes to the server with it. The data module is
  * stubbed; the backend proof is src/test/pglite/shippingListingShipIt.pglite.mjs.
  *
@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/ShipItRow.tsx |     mutationFn: (preset: ShipPreset \| null) => setShipOptions(itemId, preset, preset !== null), |     mutationFn: (preset: ShipPreset \| null) => setShipOptions(itemId, preset, false),
  * @mutate src/lib/declutter/shipOptions.ts | new Set(["electronics", "appliances"]) | new Set(["appliances"])
  * @mutate src/components/declutter/ShipItRow.tsx | label: t(`lp.sh.p.${p.key}` as MsgKey) | label: p.key
- * @mutate src/lib/i18n/esListingParts.ts |   "lp.sh.p.small_box": "Caja pequeña, hasta 1 lb",\n |
+ * @mutate src/lib/i18n/esListingParts.ts |   "lp.sh.p.small_box": "Caja pequeña, 9 × 6 × 3 in, hasta 1 lb",\n |
  *
  * @mutate src/components/declutter/ShipItRow.tsx | <p className="text-ds-13 text-muted-foreground" data-ship-who-pays="">{t("lp.sh.whoPays")}</p> | 
  *
@@ -84,9 +84,9 @@ describe("Ship it in Manage listing", () => {
     show();
     const group = await screen.findByRole("radiogroup", { name: "Ship it" });
     const radios = Array.from(group.querySelectorAll('[role="radio"]')).map((r) => r.textContent);
-    expect(radios).toEqual(["Off", "Envelope, up to 8 oz", "Small box, up to 1 lb", "Medium box, up to 3 lb", "Large box, up to 10 lb"]);
+    expect(radios).toEqual(["Off", "Envelope, 12 × 9 in, up to 8 oz", "Small box, 9 × 6 × 3 in, up to 1 lb", "Medium box, 12 × 9 × 6 in, up to 3 lb", "Large box, 18 × 14 × 8 in, up to 10 lb"]);
     expect(radios.length).toBeGreaterThan(4);
-    expect(screen.getByText(/Under 4 oz ships cheapest\./)).toBeTruthy();
+    expect(screen.getByText(/Pick the smallest box it fits in\. Smaller and lighter ships cheaper\./)).toBeTruthy(); // FTUD-M1 wording
     expect(screen.getByRole("radio", { name: "Off" }).getAttribute("aria-checked")).toBe("true");
   });
 
@@ -97,7 +97,7 @@ describe("Ship it in Manage listing", () => {
       show();
       const group = await screen.findByRole("radiogroup");
       const radios = Array.from(group.querySelectorAll('[role="radio"]')).map((r) => r.textContent);
-      expect(radios.slice(1)).toEqual(["Sobre, hasta 8 oz", "Caja pequeña, hasta 1 lb", "Caja mediana, hasta 3 lb", "Caja grande, hasta 10 lb"]);
+      expect(radios.slice(1)).toEqual(["Sobre, 12 × 9 in, hasta 8 oz", "Caja pequeña, 9 × 6 × 3 in, hasta 1 lb", "Caja mediana, 12 × 9 × 6 in, hasta 3 lb", "Caja grande, 18 × 14 × 8 in, hasta 10 lb"]);
     } finally { __resetLangForTests(); }
   });
 
@@ -106,7 +106,7 @@ describe("Ship it in Manage listing", () => {
     // Polish audit 11-27 #120: while Ship it is Off there is no restricted-items tick; it shows once a box is picked.
     await screen.findByRole("radiogroup", { name: "Ship it" });
     expect(screen.queryByRole("checkbox", { name: /USPS restricted list/ })).toBeNull();
-    fireEvent.click(await screen.findByRole("radio", { name: "Small box, up to 1 lb" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Small box, 9 × 6 × 3 in, up to 1 lb" }));
     await new Promise((r) => setTimeout(r, 20));
     expect(state.sent).toEqual([]);
     // The tick sits under the chips and sends the picked box with it.
@@ -114,7 +114,7 @@ describe("Ship it in Manage listing", () => {
     expect(screen.getByRole("radiogroup", { name: "Ship it" }).compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(box);
     await waitFor(() => expect(state.sent).toEqual([{ preset: "small_box", nothingRestricted: true }]));
-    fireEvent.click(screen.getByRole("radio", { name: "Small box, up to 1 lb" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Small box, 9 × 6 × 3 in, up to 1 lb" }));
     await new Promise((r) => setTimeout(r, 20));
     expect(state.sent).toHaveLength(1);
     fireEvent.click(await screen.findByRole("radio", { name: "Off" }));

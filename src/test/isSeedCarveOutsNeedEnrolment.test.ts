@@ -118,6 +118,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_admin_waiting_orders: "hides", // Q1-05 quiet porch (20261203201745): the admin's waiting-orders read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
   declutter_admin_flagged_sales: "hides", // DEC-569 Q1-05 (20261207102543): the admin's "Sales waiting on a check" drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
   declutter_admin_flagged_sale_to_problem: "tags", // DEC-569 Q1-05 (20261207102543): the system problem row copies its order's is_seed; admin-only, opens a problem, records no refund
+  declutter_admin_shipping_trouble: "hides", // FTUD H8 (20261212024256): the admin's shipping-trouble read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-gated (has_role first), STABLE read only, gates no money
+  declutter_admin_claimable_orders: "hides", // FTUD H8 (20261212024256): the admin's claimable-orders read drops a test order the same way; read only, the claim itself is declutter_admin_record_ship_claim (classified below as tags), gates no money
   declutter_admin_orders: "hides", // DEC-570 Q1-05 (20261207103238): Find an order drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, read only, gates no money
   declutter_alert_held_listing: "alerts", // Q1-05 held listings (20261203191654): a test listing never raises the held-listing admin alert
   declutter_alert_overdue_checks: "alerts", // check-sweep follow-up (20261101042045): a test listing never raises the overdue-check admin alert
@@ -201,6 +203,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_buy_now_last_call_sweep: "alerts",
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
+  declutter_answer_reminders: "hides", // Q5-08 (20261211200100): a seed offer or bundle ask gets no "about 12 hours left" reminder; service_role cron only, moves no money and changes no deadline (fails safe)
   declutter_answer_no_show: "alerts", // 20261031004529: a test sale's answer reaches no admin; the answer itself still works
   declutter_helpr_answer_no_show: "alerts", // 20261031134217 (soldstates-5): a test sale's or test Helpr's answer reaches no admin; the answer itself still works
   declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert

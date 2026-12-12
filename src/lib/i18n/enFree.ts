@@ -32,7 +32,7 @@ export const enFree = {
   "free.howHome": " to pick it up at their home",
   "free.howAgree": "; agree with them how you'll get it",
   "free.ifSet": "that time is already set and you'll get the address{how}",
-  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. If they haven't picked by your time, your ask ends. You can ask for up to 3 free items at a time. If you're picked and miss the pickup, free asks pause for 30 days.",
+  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. If they haven't picked by your time, your ask ends. You can ask for up to 3 free items at a time. If you're picked and miss the pickup, you get one new time. Miss again and free asks pause for 30 days.",
   "free.theGiver": "The giver",
   "free.picked": "Picked. We've told them.",
   "free.whoAskedFailed": "We couldn't load who asked.",
@@ -41,7 +41,9 @@ export const enFree = {
   "free.nobodyYet": "Nobody has asked yet. It stays up until you pick someone.",
   "free.pickWho": "Pick who gets it",
   "free.nAsked": "{n} asked",
-  "free.timePassed": " · time passed",
+  "free.askedAt": "Asked: {time}",
+  "free.orderAsked": "In the order they asked",
+  "free.timeTooSoon": " · too soon to pick (less than 2 hours away)",
   "free.stars": "{rating} stars, {n} reviews",
   "free.starsOne": "{rating} stars, 1 review",
   "free.noReviews": "No reviews yet",
@@ -52,7 +54,7 @@ export const enFree = {
   "free.aFreeItem": "a free item",
   "free.giverPicks": "The giver picks who gets it. We'll tell you either way.",
   "free.pausedUntil": "You can ask for free items again on {date}.",
-  "free.pausedBody": "You missed a free pickup, so free items are paused for 30 days.",
+  "free.pausedBody": "You missed a free pickup and its new time, so free items are paused for 30 days.",
   "free.porchTitle": "Porch pickup",
   "free.porchWords": "The giver leaves it out for you, no need to meet. Address once you confirm.",
   "free.homeTitle": "Meet at the giver's home",
@@ -65,7 +67,7 @@ export const enFree = {
   "free.howGet": "How you'll get it",
   "free.homeOnly": "The giver asked to meet at their home for this item, so porch pickup isn't available.",
   "free.confirming": "Confirming…",
-  "free.confirmPick": "Confirm and pick a time",
+  "free.confirmPick": "Confirm pickup",
   "free.howTitle": "How free items work",
   "free.giveTitle": "Give it to {name}?",
   "free.giveConfirm": "Give it to {name}",
@@ -79,7 +81,7 @@ export const enFree = {
   "free.whoAskedN": "Who asked ({n})",
   // Q4-81 DEC-389 (fix queue 12-03): each ask ends at its pickup time if the giver hasn't picked by then.
   "free.byTime": "by {time}",
-  "free.askEndsGiver": "Each ask ends at its pickup time if you haven't picked by then.",
+  "free.askEndsGiver": "Pick by then or the first ask ends. Each ask ends at its own pickup time if you haven't picked.",
   "free.waitingOnBy": "Waiting on {name} to pick. If they haven't picked by {time}, your ask ends and you can ask again.",
   "free.waitingOnGiverBy": "Waiting on the giver to pick. If they haven't picked by {time}, your ask ends and you can ask again.",
   "free.giverPicksBy": "Pickup {time} if you're picked · ends then if not",
@@ -87,7 +89,7 @@ export const enFree = {
   "free.step1": "Pick a pickup time from the giver's times and tap Ask for it. Free, nothing is charged.",
   "free.step2": "The giver sees your name, your rating and how many pickups you've done, then picks one person.",
   "free.step3": "If it's you, {ifSet}. If they haven't picked by your time, your ask ends.",
-  "free.step4": "Pick it up at your time. If you miss it, free asks pause for 30 days.",
+  "free.step4": "Pick it up at your time. Miss it and you get one new time. Miss again and free asks pause for 30 days.",
   "free.step5": "You can have up to 3 free items asked for or waiting. You can take back an ask any time.",
   // Q4-81 DEC-388: said before the Ask sheet opens, not after a time is picked.
   "free.atLimit": "You have 3 free items asked for or waiting.",
@@ -105,6 +107,7 @@ export const enFree = {
   "free.pickedChooseBySomeone": "They have until {time} to choose a pickup time.",
   "free.pickedWaitThere": "If plans change, you can cancel it from Selling.",
   "free.pickedWaitOpen": "See it in Selling",
+  "free.tomorrow": "Tomorrow {time}",
 } as const;
 
 addEnglish(enFree);

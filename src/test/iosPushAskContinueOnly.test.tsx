@@ -10,7 +10,7 @@
  *
  * @mutate src/components/PermissionRationaleDialog.tsx |           {!state.continueOnly && ( |           {true && (
  * @mutate src/components/PermissionRationaleDialog.tsx | ? { closeDisabled: true, onEscapeKeyDown: (e: Event) => e.preventDefault(), onInteractOutside: (e: Event) => e.preventDefault() } : {} | ? {} : {}
- * @mutate src/hooks/usePermissionRationale.ts |   const copy = base && state.continueOnly ? { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } : base; |   const copy = base;
+ * @mutate src/hooks/permissionRationaleCopy.ts |   const copy = base && state.continueOnly ? { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } : base; |   const copy = base;
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -36,7 +36,7 @@ describe("F260q: Declutter's refusals follow the member's language", () => {
     }
     expect(enDeclErrors["de.offline"]).toBe(DECLUTTER_OFFLINE_COPY);
     // No key without a code (a removed code takes its words with it).
-    const extra = Object.keys(enDeclErrors).filter((k) => !(k.slice(3) in TABLE) && !["de.generic", "de.offline", "de.check"].includes(k));
+    const extra = Object.keys(enDeclErrors).filter((k) => !(k.slice(3) in TABLE) && !["de.generic", "de.offline", "de.check", "de.check_title", "de.check_floor", "de.check_price", "de.check_description", "de.check_category", "de.check_condition", "de.sign_in_button"].includes(k));
     expect(extra).toEqual([]);
   });
 

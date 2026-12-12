@@ -159,7 +159,9 @@ describe("Q3-15 FTU-0840", () => {
     await waitFor(() => expect(offer()).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     expect(offer()).toBeNull();
-    expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
+    // FTUD M4: once the guest fills it in themselves, the note stops promising "we'll write the rest".
+    expect(screen.getByText("Fill in each line. You can post after a quick sign-up.")).toBeInTheDocument();
+    expect(screen.queryByText(/We.ll write the rest/)).toBeNull();
     expect(screen.getByLabelText("Title")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
     expect(offer()).toBeNull();

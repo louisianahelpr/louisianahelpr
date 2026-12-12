@@ -32,14 +32,16 @@ import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/e
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
 // DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
-// one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
+// one fee-included figure, the same number Buying and the item page show. FTUD-17: the budget ("up to") too.
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
-import { timeLeft } from "@/lib/declutter/timeLeft";
-import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
+import { DeclutterTabBones } from "./DeclutterSkeletons";
+import { NextStep } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { useWantedKeepUp } from "./useWantedKeepUp";
+import { byWords, dealWords, photoStateWords, postTimeLeft, unansweredMatches, wantedNextStep } from "./wantedCardWords";
 import "@/lib/i18n/enDeclSell";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { WANTED_CATEGORY_PARAM, WANTED_POST_PARAM, WANTED_WHAT_PARAM } from "@/lib/declutter/sellChooser";
@@ -50,7 +52,7 @@ import {
   checkWantedPhotos,
   closeWanted,
   createWanted,
-  dollarsToCents,
+  wantedMaxCents,
   fetchMyWanted,
   removeWanted,
   removeWantedPhoto,
@@ -74,6 +76,7 @@ import { focusSheetItself } from "./focusSheetItself";
 import { Input } from "@/components/ui/input";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import "@/lib/i18n/enDeclPanels";
+import { formatName } from "@/lib/utils";
 
 const FORM_ID = "wanted-form";
 
@@ -98,17 +101,22 @@ type FieldsProps = {
 /** Audit 10-30 #18, #22: a field's problem sits beside it, and the field points at it for a screen reader. */
 function FieldProblem({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
-  return <p id={id} className="text-sm text-destructive-ink" role="alert">{text}</p>;
+  return <p id={id} className="text-ds-13 text-destructive-ink" role="alert">{text}</p>;
 }
 
 /** What the most you'd pay comes to for the buyer (audit 10-30 #10): the fee is 5% + 70 cents, money.ts's own sum. */
 function feeLine(maxPrice: string): string | null {
-  const typed = dollarsToCents(maxPrice);
+  const typed = wantedMaxCents(maxPrice);
   const valid = typed !== null && typed >= 100 && typed <= 100_000 && typed % 100 === 0;
   // Polish audit 11-27 #2 (owner: "One price, fee included"; delete the Wanted example): until a price is typed there is
   // no line at all (it was "For example, a $30 item costs $32.20 with our fee.", Q2578's example).
   if (!valid) return null;
   return t("dsl.w.feeTyped", { price: formatPrice(typed), total: formatMoneyExact(checkoutAmounts([typed]).totalCents) });
+}
+
+/** FTUD-17: the poster's budget as what they would pay for it, fee included (buyNowTotalCents, 5% + 70c). */
+export function wantedBudgetLine(maxCents: number, miles: number): string {
+  return t("dsl.wv.upToWithFee", { price: oneItemTotalDollars(maxCents), miles });
 }
 
 function formatMoneyExact(cents: number): string {
@@ -164,7 +172,6 @@ function WantedFormFields({ form, setForm, problems, onSubmit, photos, where }: 
       </div>
       <div className="space-y-1">
         <p id="wanted-within" className={FIELD_LABEL}>{t("dsl.w.within")}</p>
-        <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p>
         {/* Browse's distance chips (DeclutterFilterPanel's Chip), not an 11px segmented control (lead walkthrough
             2026-10-28, shot 39: "Within" read tiny beside the 15px fields). */}
         <div role="group" aria-labelledby="wanted-within" className="flex flex-wrap gap-2" data-wanted-within="">
@@ -172,6 +179,8 @@ function WantedFormFields({ form, setForm, problems, onSubmit, photos, where }: 
             <Chip key={m} on={form.radius === m} onClick={() => setForm((f) => ({ ...f, radius: m }))}>{`${m} mi`}</Chip>
           ))}
         </div>
+        {/* DEC-441: the measured-from line sits under the chips it explains. */}
+        <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p>
       </div>
       {/* Owner 2026-10-30: a photo of what you're looking for, like a quick listing (shown on your post and on
           "Wanted near you" cards). */}
@@ -186,9 +195,10 @@ function WantedFormFields({ form, setForm, problems, onSubmit, photos, where }: 
 }
 
 /** "Post what you're looking for": the form in the shared bottom sheet (a side panel on the desktop website). */
-function WantedFormSheet({ open, at, userId, onClose, where, editing = null, prefill = null }: { open: boolean; at: { lat: number; lng: number }; userId: string; onClose: () => void; where: string; editing?: WantedPost | null; prefill?: Partial<WantedForm> | null }) {
+function WantedFormSheet({ open, at, userId, onClose, where, editing = null, prefill = null }: { open: boolean; at: { lat: number; lng: number } | null; userId: string; onClose: () => void; where: string; editing?: WantedPost | null; prefill?: Partial<WantedForm> | null }) {
   const webDesktop = useIsWebDesktop();
   useLanguage();
+  useCloseOnBack(open, onClose); // FTU-1326: phone Back closes the form, as it does the Free sheets
   const qc = useQueryClient();
   // Audit 10-30 #9: Edit opens this form on the post's own words. An edit never touches the new-post draft.
   const [form, setForm] = useState<WantedForm>(() => editing
@@ -206,6 +216,7 @@ function WantedFormSheet({ open, at, userId, onClose, where, editing = null, pre
         await updateWanted(editing.id, form);
         return 0;
       }
+      if (!at) throw new Error("no_area"); // DEC-431: only a new post needs the area; an edit does not
       const id = await createWanted(form, at);
       let failed = 0;
       for (const f of files.slice(0, WANTED_PHOTO_MAX)) {
@@ -274,13 +285,11 @@ function WantedFormSheet({ open, at, userId, onClose, where, editing = null, pre
   );
 }
 
-/** "Mon 2:00 PM": a reply's answer-by and an accepted reply's pay-by (A3-77). */
-const byWords = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-
 /** Where one reply stands, from the poster's side (the offer card in Buying is where it is answered). */
 function replyStatus(r: WantedReply): string {
   // A3-77: the seller's offer closes at respond_by; the poster's row says by when.
   if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou")) : t("dsl.wv.waitingSeller");
+  if (r.status === "accepted" && dealWords(r)) return dealWords(r)!; // DEC-416
   return t({ accepted: "dsl.wv.accepted", declined: "dsl.wv.declined", expired: "dsl.wv.expired", withdrawn: "dsl.wv.withdrawn", voided: "dsl.wv.ended" }[r.status] as "dsl.wv.ended");
 }
 
@@ -291,54 +300,35 @@ function firstReplyToAnswer(replies: WantedReply[]): WantedReply | undefined {
 }
 
 /** The sellers' replies to one of your posts: which listing, which seller (First L.), what price, where it stands. */
-function WantedReplies({ replies }: { replies: WantedReply[] }) {
-  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">{t("dsl.wv.noOffers")}</p>;
-  const yourTurn = replies.some((r) => r.status === "open" && r.awaiting === "buyer");
+function WantedReplies({ replies, quietWhenEmpty = false }: { replies: WantedReply[]; quietWhenEmpty?: boolean }) {
+  // FTU-1315: on an open post the step line already says nobody has answered; no second grey line saying it again.
+  if (replies.length === 0) return quietWhenEmpty ? null : <p className="text-ds-13 text-muted-foreground" data-wanted-replies="none">{t("dsl.wv.noOffers")}</p>;
+  const toAnswer = replies.filter((r) => r.status === "open" && r.awaiting === "buyer");
   const first = firstReplyToAnswer(replies);
+  // DEC-434 / FTU-1316: the link opens the offer it is about (the earliest deadline), not the top of Buying.
+  const answerTarget = first ?? toAnswer[0];
   return (
     <div className="space-y-1" data-wanted-replies="">
-      <p className="text-xs font-medium">{replies.length === 1 ? t("dsl.wv.oneOffer") : t("dsl.wv.offers", { n: replies.length })}</p>
+      <p className="text-ds-14 font-semibold">{replies.length === 1 ? t("dsl.wv.oneOffer") : t("dsl.wv.offers", { n: replies.length })}</p>
       <ul className="space-y-1">
         {replies.map((r) => (
-          <li key={r.offer_id} className="flex min-w-0 items-center gap-2 text-sm" data-wanted-reply={r.offer_id}>
+          <li key={r.offer_id} className="flex min-w-0 items-center gap-3" data-wanted-reply={r.offer_id}>
             {/* Audit 10-30 #19: the listing's photo, not only a line of text. */}
             {r.photo_path && <FallbackImg src={photoPublicUrl(r.photo_path)} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-photo-empty object-cover" data-wanted-reply-photo="" />}
+            {/* DEC-444: the title on its own line, then who, the price and where it stands. */}
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              <Link to={`/declutter/item/${r.item_id}`} className="link-standard inline-flex min-h-11 items-center">{r.item_title}</Link>
-              {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}
-              <span className="text-muted-foreground">{replyStatus(r)}</span>
+              <Link to={`/declutter/item/${r.item_id}`} className="link-standard flex min-h-11 items-center text-ds-15 font-semibold">{r.item_title}</Link>
+              <span className="block text-ds-13 text-muted-foreground" data-wanted-reply-meta="">
+                {formatName(r.seller_name)}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)}
+              </span>
             </span>
           </li>
         ))}
       </ul>
       {first && <NextStep className="!text-ds-14" value={{ who: "you", text: t("dsl.wv.answerOffer", { name: first.seller_name, price: oneItemTotalDollars(first.amount_cents), time: byWords(first.respond_by!) }) }} />}
-      {yourTurn && <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">{t("dsl.wv.answerInBuying")}</Link>}
+      {answerTarget && <Link to={`/declutter?tab=buying&offer=${answerTarget.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold">{t("dsl.wv.answerInBuying")}</Link>}
     </div>
   );
-}
-
-/** "28 days left" while more than two days remain; then the hours ("19 hours left"). A Wanted post lasts 30 days. */
-function postTimeLeft(expiresAt: string, now = Date.now()): string | null {
-  const ms = Date.parse(expiresAt) - now;
-  if (Number.isNaN(ms) || ms <= 0) return null;
-  return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now);
-}
-
-/**
- * The next-step line on your Wanted post (owner 2026-11-01: "people aren't told what to do next"): your move when a
- * seller's reply waits on you (answered in Buying), when you accepted one (close the post) or when it ran out (post it
- * again); otherwise who it waits on (sellers near you) and how long it stays up.
- */
-function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string | null = null): NextStepValue {
-  if (post.status === "closed") return { who: "info", text: t("dsl.wv.closed") };
-  if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") };
-  const yours = post.replies.filter((r) => r.status === "open" && r.awaiting === "buyer").length;
-  if (yours > 0) return { who: "you", text: yours === 1 ? t("dsl.wv.answerOne") : t("dsl.wv.answerMany", { n: yours }) };
-  // A3-77: an accepted answer still in the cart is "check out by <time>", never "close this post".
-  if (payBy) return { who: "you", text: t("dsl.wv.checkOutBy", { time: byWords(payBy) }) };
-  if (gotIt) return { who: "you", text: t("dsl.wv.closeIfGot") };
-  // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
-  return { who: "them", text: t("dsl.wv.waitingSellers") };
 }
 
 /** Your post's photos: each with Remove, and Add a photo while it is open and has fewer than 3. */
@@ -361,8 +351,9 @@ function WantedPostPhotos({ post, userId }: { post: WantedPost; userId: string }
   return (
     <ul className="flex flex-wrap gap-2" aria-label={t("dsl.wr.photos")} data-wanted-photos="">
       {post.photo_paths.map((p, i) => (
-        <li key={p} className="relative h-20 w-20">
-          <FallbackImg src={photoPublicUrl(p)} alt={t("dsl.wv.photoOf", { n: i + 1, what: post.what })} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
+        <li key={p} className="relative w-20">
+          <FallbackImg src={photoPublicUrl(p)} alt={t("dsl.wv.photoOf", { n: i + 1, what: post.what })} className="h-20 w-full rounded-xl bg-photo-empty object-cover" />
+          {photoStateWords(post, p) && <p className="mt-1 text-ds-12 leading-tight text-muted-foreground" data-wanted-photo-state="">{photoStateWords(post, p)}</p>}
           {open && (
             <Button type="button" variant="ghost" size="iconCompact" aria-label={t("dsl.wv.removePhoto", { n: i + 1 })} disabled={busy}
               className="absolute -right-2 -top-2 [&_svg]:size-4" onClick={() => remove.mutate(p)}>
@@ -439,23 +430,24 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // Audit 10-30 #19: a listing that already answered is shown as its answer, not a second time as a match.
-  const answered = new Set(post.replies.map((r) => r.item_id));
-  const matches = post.matches.filter((m) => !answered.has(m.id));
+  const matches = unansweredMatches(post); // DEC-416: a deal that fell through is a match again
   // wantedNextStep's "answer the reply" step (not closed or expired, a reply waits on you) that WantedReplies words exactly.
   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies);
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2" data-wanted-post={post.id}>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
-          <p className="font-semibold truncate" title={post.what}>{post.what}</p>
-          <p className="text-sm text-muted-foreground">
-            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {t("dsl.wv.upToWithin", { price: formatPrice(post.max_price_cents), miles: post.radius_miles })}
+          <p className="font-semibold line-clamp-2 break-words" title={post.what}>{post.what}</p>
+          <p className="text-ds-13 text-muted-foreground">
+            {/* FTUD-17: the budget in the same fee-included figure the replies and matches below show ($30 -> "up to $32.20
+                with fee"), so a $32.20 reply never looks like it ignored a "$30" budget. */}
+            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {wantedBudgetLine(post.max_price_cents, post.radius_miles)}
             {/* A3-62 / F349: the card said "Open", "Open until Dec 10" and "29 days left" at once; now one "29 days left" here. */}
             {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && ` · ${postTimeLeft(post.expires_at)}`}
           </p>
         </div>
         {post.status !== "open" && (
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium" data-status={post.status}>
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-ds-11 font-medium" data-status={post.status}>
             {t(STATUS_WORDS[post.status])}
           </span>
         )}
@@ -464,20 +456,19 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
           "Next: answer the seller's reply in Buying" was the same step twice; only the specific one shows then. */}
       {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />}
       {userId && <WantedPostPhotos post={post} userId={userId} />}
-      <WantedReplies replies={post.replies} />
+      <WantedReplies replies={post.replies} quietWhenEmpty={post.status === "open"} />
       {post.status === "open" && (
         matches.length === 0 ? (
           // A3-62: a seller's reply under the price is a match, so the line can't say "nothing" next to it.
-          <p className="text-xs text-muted-foreground" data-wanted-no-matches="">
-            {(post.replies ?? []).length > 0 ? t("dsl.wv.noOtherMatch") : t("dsl.wv.noMatch")}
-          </p>
+          // FTU-1315: with no replies either, the step line above already says nothing has come yet.
+          (post.replies ?? []).length > 0 ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches="">{t("dsl.wv.noOtherMatch")}</p> : null
         ) : (
           <div className="space-y-1">
-            <p className="text-xs font-medium">{t("dsl.wv.forSaleNow")}</p>
+            <p className="text-ds-14 font-semibold">{t("dsl.wv.forSaleNow")}</p>
             <ul className="space-y-1">
               {matches.map((m) => (
                 <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
+                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-ds-13" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
                     {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}
                   </Link>
                 </li>
@@ -487,7 +478,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         )
       )}
       {payBy && (
-        <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-pay-by="">{t("dsl.wv.checkOut")}</Link>
+        <Link to={`/declutter?tab=buying&offer=${payBy.offer_id}`} className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-wanted-pay-by="">{t("dsl.wv.checkOut")}</Link>
       )}
       {post.status === "open" ? (
         <div className="flex flex-wrap gap-2">
@@ -522,7 +513,7 @@ export function WantedView() {
   useLanguage();
   const { underAge } = useAgeGate();
   const { user } = useCurrentUser();
-  const { origin, askDevice, asked, asking, deviceNote } = useDeclutterOrigin();
+  const { origin, askDevice, asked, asking, canAskAgain, deviceNote } = useDeclutterOrigin();
   const mine = useQuery({ queryKey: ["declutter", "wanted"], queryFn: fetchMyWanted });
   // B67: a photo delete that failed on a bad connection is tried again on the next visit.
   const userId = user?.id;
@@ -553,13 +544,16 @@ export function WantedView() {
   const at = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
   useAnswerLinkWithoutArea(!underAge && !!user && origin.status !== "pending" && !at); // FTU-1325: no area, use the quick list
 
+  // DEC-443: one gate. Until the area and your posts are in, one skeleton, not three status lines that push the page down in turn.
+  if (!underAge && (origin.status === "pending" || mine.isLoading)) return <DeclutterTabBones />;
+  // FTU-1328: with no posts of their own yet, the list of other people's asks comes first; once they have posts, today's order.
+  const noPostsYet = !mine.isError && (mine.data ?? []).length === 0;
+  const nearSection = !underAge && user ? <WantedNearSection at={at} userId={user.id} /> : null;
   return (
     <div className="space-y-6" data-wanted-hub="">
       {!underAge && <WantedIntro />}
       {underAge ? (
         <DeclutterNotice title={t("dsl.wh.underAge")} />
-      ) : origin.status === "pending" ? (
-        <p className="text-sm text-muted-foreground" role="status">{t("dsl.wh.findingArea")}</p>
       ) : at ? (
         // LEAD-WANTED-POST-BUTTON (owner 2026-10-31): the same button as Selling's "Sell an item" (DeclutterHomeView
         // data-selling-sell): default Button, rounded, left-aligned in the same row, not a centered floating pill.
@@ -568,33 +562,39 @@ export function WantedView() {
         </div>
       ) : (
         <DeclutterNotice title={t("dsl.wh.needArea")}>
-          <p>{asked ? t("dsl.wh.zipThenBack") : t("dsl.wh.locOrZip")}</p>
+          {/* DEC-431: a ZIP on file that did not place is not "add your ZIP"; no ZIP gets a way to the profile. */}
+          <p>{origin.status === "none" && origin.zipOnFile ? t("dsl.wh.zipNotFound") : asked ? t("dsl.wh.zipThenBack") : t("dsl.wh.locOrZip")}</p>
           {deviceNote && <p className="mt-1" role="status">{deviceNote}</p>}
           {asking && <p className="mt-1" role="status">{t("dsl.wh.findingYou")}</p>}
-          {!asked && (
+          {(!asked || canAskAgain) && (
+            // FTU-0730 / FTU-1314: after a denied or timed-out read the button comes back as "Try my location again".
             <Button type="button" variant="outline" size="sm" className="mt-2 rounded-full" onClick={askDevice}>
-              {t("dsl.wh.useLoc")}
+              {t(asked ? "dsl.wh.useLocAgain" : "dsl.wh.useLoc")}
             </Button>
           )}
+          {origin.status === "none" && (origin.zipOnFile
+            ? <Button type="button" variant="outline" size="sm" className="mt-2 ml-2 rounded-full" onClick={() => window.location.reload()}>{t("dsl.wh.tryAgain")}</Button>
+            : <Button asChild variant="outline" size="sm" className="mt-2 ml-2 rounded-full"><Link to="/profile?tab=profile">{t("dsl.wh.addZip")}</Link></Button>)}
         </DeclutterNotice>
       )}
+      {noPostsYet && nearSection}
       <section className="space-y-2" aria-labelledby="wanted-mine-title">
         <h2 id="wanted-mine-title" className="text-base font-semibold">{t("dsl.wh.mine")}</h2>
         {mine.isError ? (
           <ErrorState variant="inline" title={t("dsl.wh.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
-        ) : mine.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">{t("dsl.wh.mineLoading")}</p>
         ) : (mine.data ?? []).length === 0 ? (
-          <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">
+            {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}
+          </DeclutterEmptyCard>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-mine-list="">
             {(mine.data ?? []).map((w) => <WantedRow key={w.id} post={w} userId={user?.id ?? null} onEdit={setEditing} />)}
           </ul>
         )}
       </section>
       {/* Q2267: other members' open posts near you that you can answer with one of your listings. */}
-      {!underAge && user && at && <WantedNearSection at={at} userId={user.id} />}
-      {at && user && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
+      {!noPostsYet && nearSection}
+      {user && (at || editing) && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
     </div>
   );
 }

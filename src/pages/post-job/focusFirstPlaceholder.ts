@@ -1,4 +1,6 @@
-import { SELL_FOR_ME_BLANKS, sellForMeBlankValue } from "@/lib/declutter/sellForMe";
+import { SELL_FOR_ME_BLANKS } from "@/lib/declutter/sellForMe";
+import { MOVING_DAY_BLANKS } from "@/lib/declutter/movingDayJob";
+import { jobBlankValue } from "@/lib/declutter/jobBlanks";
 
 /**
  * POST-H15 (lead 10-31): Continue pressed on Details while a [placeholder] is left. Focus the first one: a "Have a
@@ -6,10 +8,12 @@ import { SELL_FOR_ME_BLANKS, sellForMeBlankValue } from "@/lib/declutter/sellFor
  * [bracketed] part of the description, selected so typing replaces it.
  */
 export function focusFirstPlaceholder(description: string, root: ParentNode = document): void {
-  const blanks = root.querySelector("[data-sell-for-me-blanks]");
+  // FTUD-99: the moving-day job's fields too.
+  const blanks = root.querySelector("[data-sell-for-me-blanks], [data-moving-day-blanks]");
   if (blanks) {
-    for (const b of SELL_FOR_ME_BLANKS) {
-      if (sellForMeBlankValue(description, b) !== "") continue;
+    const set = blanks.hasAttribute("data-moving-day-blanks") ? MOVING_DAY_BLANKS : SELL_FOR_ME_BLANKS;
+    for (const b of set) {
+      if (jobBlankValue(description, b) !== "") continue;
       const el = blanks.querySelector<HTMLElement>(`[data-blank="${b.key}"] input, [data-blank="${b.key}"] button`);
       if (el) {
         el.focus();

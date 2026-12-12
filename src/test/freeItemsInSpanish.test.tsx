@@ -100,7 +100,7 @@ describe("free items follow the member's language (F260q)", () => {
     expect(screen.getByRole("button", { name: "Elegir" })).toBeTruthy();
     cleanup();
     show(<FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => {}} />);
-    expect(screen.getByText("Recogida en el porche")).toBeTruthy();
+    expect(screen.getByText("Recoger en el porche")).toBeTruthy();
     expect(screen.getByText(esFree["free.checkoutLine"])).toBeTruthy();
     expect(screen.queryByText(/Porch pickup|picked up only/)).toBeNull();
   });
@@ -112,14 +112,14 @@ describe("free items follow the member's language (F260q)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "How it works" }));
     // Q4-81 DEC-392 (fix queue 12-03): How it works is a numbered list of the rules, not one sentence.
     expect(await screen.findByText(/^If it's you, that time is already set and you'll get the address to pick it up at their home or from their porch\. If they haven't picked by your time, your ask ends\.$/)).toBeTruthy();
-    expect(screen.getByText(/^Pick it up at your time\. If you miss it, free asks pause for 30 days\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Pick it up at your time\. Miss it and you get one new time\. Miss again and free asks pause for 30 days\.$/)).toBeTruthy();
     expect(screen.getByText(/^You can have up to 3 free items asked for or waiting\./)).toBeTruthy();
     cleanup();
     await spanish();
     show(<FreeClaimPanel item={ITEM} />);
     fireEvent.click(await screen.findByRole("button", { name: "Cómo funciona" }));
     expect(await screen.findByText(/^Si es usted, .* para recogerlo en su casa o en su porche\. Si no ha elegido antes de su hora, su pedido termina\.$/)).toBeTruthy();
-    expect(screen.getByText(/^Recójalo a su hora\. Si falta, no podrá pedir artículos gratis por 30 días\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Recójalo a su hora\. Si falta, le damos una nueva hora\. Si vuelve a faltar, no podrá pedir artículos gratis por 30 días\.$/)).toBeTruthy();
     expect(screen.getByText(/^Puede tener hasta 3 artículos gratis pedidos o en espera\./)).toBeTruthy();
   });
 

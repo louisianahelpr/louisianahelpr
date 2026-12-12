@@ -16,6 +16,8 @@ vi.mock("@/components/money/payoutProblems", async (orig) => ({
   useFeesOwed: () => ({ data: state.owed }),
 }));
 
+vi.mock("@/components/money/feeDebtNames", () => ({ useFeeDebtNames: () => ({ data: undefined }) }));
+
 import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
 import { FeesOwedLine } from "@/components/money/FeesOwedLine";
 import { payoutFailureWords } from "@/components/money/payoutProblems";
@@ -69,6 +71,6 @@ describe("FeesOwedLine (board 143b)", () => {
     expect(screen.getByText("−$3.10")).toBeTruthy();
     expect(screen.getByText("Comes out of your next job payout")).toBeTruthy();
     expect(screen.getByText("−$1.25")).toBeTruthy();
-    expect(screen.getByText("Comes out of your next sale payout")).toBeTruthy();
+    expect(screen.getByText("Comes out of your next sale's payout")).toBeTruthy();
   });
 });

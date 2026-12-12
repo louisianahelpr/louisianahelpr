@@ -32,7 +32,7 @@ const code = (rel: string) => blankComments(readFileSync(join(SRC, rel), "utf8")
 const FILES: Record<string, string[]> = {
   "components/declutter/DeclutterItemRows.tsx": ["ip.rows.newest", "ip.rows.moreFromSeller", "ip.rows.similarNear", "ip.rows.similar", "ip.rows.loading", "ip.sold", "ip.soldLabel", "ip.soldCardFailed"],
   "components/declutter/DeclutterSkeletons.tsx": ["ip.gone.loadFailed", "ip.gone.loadFailedBody", "ip.gone.notFound", "ip.gone.notFoundBody", "ip.gone.title", "ip.gone.body", "ip.gone.seeMore"],
-  "components/declutter/DeclutterGuest.tsx": ["ip.givenBy", "ip.soldBy", "ip.starsFrom", "ip.reviewOne", "ip.reviewMany"],
+  "components/declutter/DeclutterGuest.tsx": ["ip.givenBy", "ip.starsFrom", "ip.reviewOne", "ip.reviewMany"],
   "components/declutter/DeclutterReportListing.tsx": ["ip.report"],
   "components/declutter/DeclutterMovingSaleNote.tsx": ["ip.movingSale", "ip.movingSaleSee"],
   "components/declutter/DeclutterSuggestedReply.tsx": ["ip.ai.writing", "ip.ai.title", "ip.ai.needsSeller", "ip.ai.fromListing", "ip.ai.post", "ip.ai.edit", "ip.tryAgain"],
@@ -90,6 +90,8 @@ describe("DEC-053 + FTU-1065: item page and buyer words follow the reader's lang
       }
     }
     expect(keys).toBeGreaterThan(45);
+    // FTU-0785: the guest seller card reads its label from the guest words (g.sellerLabel), not ip.soldBy.
+    expect(code("components/declutter/DeclutterGuest.tsx")).toContain('gw("g.sellerLabel")');
     for (const [file, bare] of BARE) expect(code(`components/declutter/${file}`), `${file} ${bare}`).not.toContain(bare);
     // The suggested reply sits beside "Post this answer", so it says post, not send.
     expect(enItemPage["ip.ai.fromListing"]).toBe("Written from your listing. Check it before you post.");
@@ -115,7 +117,7 @@ describe("DEC-053 + FTU-1065: item page and buyer words follow the reader's lang
     expect(watchedLine({ status: "reserved", current_price_cents: 100 })).toBe("Apartado para otro comprador");
     expect(goneLine(1)).toBe("1 artículo que guardó ya no está publicado.");
     expect(goneLine(3)).toBe("3 artículos que guardó ya no están publicados.");
-    render(<PaySettlingNotice s={{ settling: true, sellerId: null, slow: true, check: () => {} }} />);
+    render(<PaySettlingNotice s={{ settling: true, sellerId: null, slow: true, back: false, check: () => {} }} />);
     expect(screen.getByText("Pago recibido.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Revisar otra vez" })).toBeTruthy();
     expect(screen.queryByText("Payment received.")).toBeNull();

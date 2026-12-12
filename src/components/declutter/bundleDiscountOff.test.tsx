@@ -15,7 +15,7 @@
  *
  * @mutate src/components/declutter/BundleDiscountCard.tsx |           onChange={(e) => onPick(e.target.value === "off" ? null : Number(e.target.value))} |           onChange={(e) => onPick(Number(e.target.value))}
  * @mutate src/components/declutter/BundleDiscountCard.tsx | {t("decl.bundle.applies")}. | Applies to your next listing.
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const unsaved = !same(draft, base) \|\| bundleDirty; |   const unsaved = !same(draft, base);
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const unsaved = !same(draft, base) \|\| bundleDirty \|\| deliveryDirty; |   const unsaved = !same(draft, base) \|\| deliveryDirty;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (done && bundleDirty) { |       if (false) {
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (bundleError !== undefined) { |       if (false) {
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       <ListingChoiceFields draft={draft} change={change} />\n |       <ListingChoiceFields draft={draft} change={change} />\n      <hr />\n
@@ -124,7 +124,8 @@ describe("Bundle discount: one dropdown row that saves with Listing defaults' Sa
     // blankComments keeps a JSX comment's braces: drop the empty {} it leaves.
     const defaults = blankComments(readFileSync("src/components/declutter/DeclutterListingDefaults.tsx", "utf8")).replace(/\{\s*\}/g, "");
     expect(defaults.length, "inventory floor: the file was read").toBeGreaterThan(6000);
-    expect(defaults).toMatch(/<ListingChoiceFields draft=\{draft\} change=\{change\} \/>\s*<BundleDiscountCard pick=\{bundlePick\} /);
+    // FTUD-189: under the free-after row, in its own "for all your listings" group (it changes listings already up).
+    expect(defaults).toMatch(/<ListingChoiceFields draft=\{draft\} change=\{change\} \/>\s*<div [^>]*data-defaults-all-listings="">\s*<p [^>]*>\{t\("lp.ld.allHead"\)\}<\/p>\s*<BundleDiscountCard pick=\{bundlePick\} /);
     // ListingChoiceFields ends with the free-after row, so the bundle row is the next thing under it.
     const fields = defaults.slice(defaults.indexOf("export function ListingChoiceFields"), defaults.indexOf("function ListingDefaultsForm"));
     expect(fields.trimEnd()).toMatch(/<AutoFreeChoice [^\n]*\/>\s*<\/>\);\s*\}$/);

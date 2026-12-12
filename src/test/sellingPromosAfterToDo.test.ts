@@ -3,7 +3,7 @@
  * chips, above the sale to hand over, the offers and questions to answer and the listings, so the work that waits on
  * the seller started below the fold. It now comes after every to-do and list, just before the settings rows.
  *
- * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}\n |       {only === null && <DeclutterTradesPrompt userId={userId} />}\n      {show("taken") && <TakenDownSection items={takenDown} ended={ended} />}\n
+ * @mutate src/components/declutter/DeclutterMineViews.tsx |       {!toolsFirst && tools}\n |       {toolsFirst && null}\n
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,9 +31,14 @@ describe("F399: Selling's to-dos come before the trades card", () => {
     "{!soldFirst && sold}",
     "<TakenDownSection",
   ];
+  // FTUD-124: the trades card is in the Tools group (const tools), drawn after the work and the lists, except for a
+  // seller with TOOLS_FIRST_AT+ listings, whose Tools group goes above the lists so it isn't hundreds of rows down.
   it.each(work)("the trades card is drawn after %s", (needle) => {
     expect(body.split("<DeclutterTradesPrompt").length - 1).toBe(1);
-    expect(at("<DeclutterTradesPrompt")).toBeGreaterThan(at(needle));
+    const tools = at("const tools = only === null ?");
+    expect(at("<DeclutterTradesPrompt")).toBeGreaterThan(tools);
+    expect(at("<DeclutterTradesPrompt")).toBeLessThan(at("if (mine.isPending"));
+    expect(at("{!toolsFirst && tools}")).toBeGreaterThan(at(needle));
   });
   it("checks every to-do and list on the tab", () => {
     expect(work.length).toBeGreaterThan(9);

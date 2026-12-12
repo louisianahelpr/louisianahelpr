@@ -29,11 +29,13 @@
  * @mutate src/pages/declutter/DeclutterItemPage.tsx | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable notFound />} | skeleton={<DeclutterItemSkeleton />}
  * @mutate src/pages/declutter/DeclutterItemPage.tsx | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable notFound />} | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable />}
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |   usePageTitle(notFound ? wordInLang("dck.sk.notFoundTitle", "Not found — Helpr") : wordInLang("dck.sk.declutterTitle", "Declutter — Helpr")); |   usePageTitle(wordInLang("dck.sk.declutterTitle", "Declutter — Helpr"));
- * @mutate src/hooks/usePermissionRationale.ts | body: "Declutter uses your location to show how far away each item is | body: "We use your location to show jobs near you, how far away each item is
+ * @mutate src/hooks/permissionRationaleCopy.ts | body: "Declutter uses your location to show how far away each item is | body: "We use your location to show jobs near you, how far away each item is
  */
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the seller-hidden notice read
+vi.mock("@/lib/declutter/sellerTools", async (orig) => ({ ...(await orig<object>()), fetchSaverFloors: async () => new Map() })); // FTUD-15 (H3): saver floors per item
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 // VD2 item 9: the seller card reads the seller's account checks; none here, so the card is unchanged.
 vi.mock("@/lib/declutter/sellerChecks", async (orig) => ({ ...(await orig<object>()), fetchSellerChecks: async () => null }));
@@ -229,7 +231,7 @@ describe("Declutter loading frame (DeclutterGate)", () => {
   });
 
   // Q2565: the unavailable item page is not a dead end: it is titled Declutter and offers the way on.
-  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to="/declutter">{wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link> |         <span>{wordInLang("ip.gone.seeMore", "See more on Declutter")}</span>
+  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to={onward?.to ?? "/declutter"}>{onward?.label ?? wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link> |         <span>{onward?.label ?? wordInLang("ip.gone.seeMore", "See more on Declutter")}</span>
   // @mutate src/components/declutter/DeclutterSkeletons.tsx |     <AppPage title={wordInLang("nav.declutter", "Declutter")} backTo="/declutter"> |     <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter">
   it("a sold or taken-down item offers a way on to Declutter (Q2565)", () => {
     at("/declutter/item/test", <DeclutterItemPage />, "/declutter/item/:id");
@@ -515,14 +517,15 @@ describe("Declutter location ask", () => {
       await screen.findByText("Oak Rocking Chair");
       expect(screen.queryByTestId("declutter-browse-bar")).toBeNull();
       // F153 (owner UI audit 11-09): the section tabs are back on a phone, one sideways row under the search bar,
-      // above the chips (they were only in My Declutter since 11-08). The gear stays in My Declutter.
+      // above the chips (they were only in My Declutter since 11-08). The gear is at the tab line's end (FTUD-188/190).
       const tabs = screen.getByTestId("section-tabs");
       expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("data-section-tab"))).toEqual(expect.arrayContaining(["browse", "buying", "selling", "deliver", "free"]));
       fireEvent.click(screen.getByRole("button", { name: "Search Declutter" }));
       const bar = screen.getByRole("search", { name: "Search Declutter" });
       expect(bar.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(within(bar).getByRole("button", { name: "Filters" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Declutter settings" })).toBeNull();
+      // FTUD-188/190 (cfb6ee012b): the gear moved out of My Declutter to the end of the phone's tab line.
+      expect(within(tabs).getByRole("button", { name: "Declutter settings" })).toBeInTheDocument();
       // No category chip row (owner 11-25): the grid follows the tabs.
       expect(container.querySelector("[data-chip-row]")).toBeNull();
       expect(tabs.compareDocumentPosition(screen.getByText("Oak Rocking Chair")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -575,7 +578,7 @@ describe("Declutter location ask", () => {
   });
 
   it("DA-16: a different way to get it (the trades tag) shows at every width; owner 11-14: the condition · distance line shows from lg only", async () => {
-    // @mutate src/components/declutter/DeclutterItemCard.tsx | <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" | <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground"
+    // @mutate src/components/declutter/DeclutterItemCard.tsx | <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80 lg:flex" | <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80"
     // @mutate src/components/declutter/DeclutterItemCard.tsx | {photoTag === "trades" && <PhotoTag data-card-trades="">{t("decl.card.trades")}</PhotoTag>} | {null}
     const { ItemCard } = await import("./DeclutterItemCard");
     const item = {

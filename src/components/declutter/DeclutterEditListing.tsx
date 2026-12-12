@@ -61,8 +61,16 @@ export const EDIT_RULE = {
 /** The words saved but a photo step failed (audit 11-20 night #1). */
 class EditPhotoFailed extends Error {}
 
-export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; onDone: () => void }) {
+export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
+  item: DeclutterItem;
+  onDone: () => void;
+  /** DEC-376: "Back" returns to the Manage menu (the parent asks first when there are unsaved edits). */
+  onBack?: () => void;
+  /** DEC-376: tells the sheet whether closing it would drop typed edits or held photos. */
+  onDirty?: (dirty: boolean) => void;
+}) {
   const qc = useQueryClient();
+  const suggestOn = useFeature("suggest_category");
   const { user } = useCurrentUser();
   const sellerDeliveryOpen = useFeature("declutter_seller_delivery");
   const saved = useQuery({ queryKey: ["declutter", "handovers", item.id], queryFn: () => fetchItemHandovers(item.id) });
@@ -74,7 +82,8 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
   const [size, setSize] = useState<DeliverySize>(item.delivery_size);
   // DEC-352: start from the ways the listing already carries (fetchMyItems reads them), not just porch, so a Save
   // before the ways read lands can never drop meetup or seller delivery from a live listing.
-  const [ways, setWays] = useState<SellerHandover[]>(item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : []);
+  const startWays: SellerHandover[] = item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : [];
+  const [ways, setWays] = useState<SellerHandover[]>(startWays);
   const tax = useTaxTick(user?.id);
   const mustTick = tax.askBox && !tax.attested;
   const [asked, setAsked] = useState(false);
@@ -90,6 +99,10 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
   const sentWays: SellerHandover[] = free ? ["porch"] : ways.filter((w) => w !== "delivery");
   // The same rule the server runs, so the seller knows before saving (the server decides).
   const big = title.trim() !== item.title || description.trim() !== item.description || category !== item.category || photosChanged;
+  const startedWays = (saved.data ?? startWays).slice().sort().join();
+  const dirty = big || condition !== item.condition_stars || size !== item.delivery_size || ways.slice().sort().join() !== startedWays;
+  useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
+  useEffect(() => () => onDirty?.(false), [onDirty]);
   const save = useMutation({
     mutationFn: async (): Promise<keyof typeof EDIT_SAVED> => {
       const status = await editListing(item.id, { title: title.trim(), description: description.trim(), category, conditionStars: condition, deliverySize: size, handovers: sentWays });
@@ -162,7 +175,7 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
         <Textarea id="edit-description" className={`${SELL_INPUT} h-auto py-3`} rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
       {/* Audit 1122 #54: the sell form's own category picker (search, headings, then the category), not a wall of chips. */}
-      <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} value={category} onChange={setCategory} />
+      <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={category} onChange={setCategory} />
       {/* I1 (Q1836 a): same link as the sell forms. */}
       <SuggestCategory area="declutter" />
       <ChipGroup label={t("lp.ed.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : String(n) }))} value={String(condition)} onChange={(v) => setCondition(Number(v))} />
@@ -180,6 +193,8 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       <Button type="submit" variant="primary" className="w-full rounded-full font-semibold" disabled={!user || photos.isLoading || saved.isLoading || saved.isError || save.isPending || tax.checking}>
         {save.isPending ? t("lp.ed.saving") : t("lp.ed.save")}
       </Button>
+      {/* DEC-376: Back goes to the Manage menu (asking first when there are unsaved edits). */}
+      {onBack && <Button type="button" variant="outline" className="w-full rounded-full font-semibold" disabled={save.isPending} onClick={onBack} data-edit-back="">{t("lp.m.back")}</Button>}
     </form>
   );
 }

@@ -31,6 +31,8 @@ export const enPublic = {
   "footer.place": "Delcambre, Louisiana",
 
   "fees.title": "Fees",
+  "fees.jobsHead": "Jobs",
+  "fees.declutterHead": "Declutter",
   "fees.postFree": "Posting a job is free.",
   "fees.setupFee": "A small one-time setup fee applies to your first paid job.",
   "fees.shownFirst": "Any service fee is shown before you pay.",
@@ -69,6 +71,7 @@ export const enPublic = {
   // Polish 12-02 #185: the dead-end cards for an old or hidden profile / booking link (PublicProfilePage,
   // BookHelprPage, PublicProfileForward's BookHelprRoute), drawn through wordInLang so English stays these words.
   "pub.profileGone.title": "This profile isn’t available",
+  "pub.profileGone.bodyMember": "This person’s page isn’t public right now. You can still message them from your job.",
   "pub.profileGone.body": "The link may be old, or this profile isn’t public right now.",
   "pub.helprGone.title": "This Helpr isn’t available",
   "pub.helprGone.bodyPostJob": "The link may be old, or this profile isn’t public right now. You can still post a job for anyone nearby.",
@@ -136,7 +139,8 @@ export const enPublic = {
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
   "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  "pub.guest.intro.declutter": "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
+  "pub.guest.intro.declutter": "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
+  "pub.guest.intro.leadDeclutter": "Used things for sale from Louisiana neighbors.",
   "pub.guest.postShort": "Post a job",
   "pub.how.sellSide": "Buy or sell on Declutter",
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",

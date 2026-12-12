@@ -15,7 +15,7 @@
  *     20261207234000) says the 24 hours too, in English and Spanish. Backend proof:
  *     src/test/pglite/q338PaidNotice24Hours.pglite.mjs (3x replay, RED with NEW_MIGRATION=skip).
  *   V-239: the times picker shows the hours before a day is picked; the first day picked takes them.
- *   V-236: Set up selling shows the price drops a first-timer gets as a switch in normal text (on, as SELLER_DEFAULTS),
+ *   V-236: Set up selling shows the price drops a first-timer gets as a switch in normal text (off since FTUD-85, as SELLER_DEFAULTS),
  *     and what the switch says is what is saved; the fine print no longer carries the drops.
  *   FTU-1734: payout_payee_wait_seen's reminder (English fixed by DEC-290, 20261203231748: "You › Money") had no Spanish
  *     shapes, so a Spanish member got it in English. Every title and message it can write now reads in Spanish.
@@ -30,8 +30,8 @@
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
- * @mutate src/lib/i18n/enDeclSell.ts | "if any item is large, at any distance. Tips | "for a 5-mile trip. Tips
- * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
+ * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payFlat": "The pay is the same for a short trip or a long one. | "ddv.payFlat": "The pay depends on the trip.
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops });
@@ -40,7 +40,7 @@
  * @mutate src/components/declutter/SellerSetupWays.tsx | w.way !== "seller_delivery" \|\| sellerDeliveryOpen | true
  * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null \|\| delivery.data.windows.length === 0 | false
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
- * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.", | declutter: "Used things for sale. Buy now or make an offer.",
+ * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.", | declutter: "Buy now or make an offer.",
  * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}
@@ -215,8 +215,9 @@ describe("Q3-38 copy", () => {
   });
 
   it("FTU-0988: the Deliver explainer says any distance, the unpaid drive and the location check, in both languages", () => {
-    expect(enDeclSell["ddv.payLarge"]).toMatch(/at any distance\./);
-    expect(esDeclSell["ddv.payLarge"]).toMatch(/a cualquier distancia\./);
+    // FTUD-115 (M1): "at any distance" left ddv.payLarge for its own line, ddv.payFlat, said up front.
+    expect(enDeclSell["ddv.payFlat"]).toMatch(/^The pay is the same for a short trip or a long one\./);
+    expect(esDeclSell["ddv.payFlat"]).toMatch(/^Se paga lo mismo por un viaje corto o uno largo\./);
     for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
       expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the photos at pickup and drop-off are checked at the address\./);
       expect(body).not.toMatch(/—/);
@@ -283,11 +284,14 @@ describe("Q3-38 Set up selling's price drops", () => {
     await screen.findByRole("heading", { name: "Set up selling" });
   };
 
-  it("V-236: the drops are a visible switch in normal text, on, and the fine print no longer carries them", async () => {
+  // FTUD-85 (12-11): the switch starts OFF (owner's first-listing default); turning it on shows the drop line.
+  it("V-236: the drops are a visible switch in normal text, off to start, and the fine print no longer carries them", async () => {
     await open();
     const row = document.querySelector("[data-setup-drops]");
-    expect(row?.getAttribute("data-setup-drops")).toBe("on");
-    const sw = screen.getByRole("switch", { name: /Lower the price over time/ });
+    expect(row?.getAttribute("data-setup-drops")).toBe("off");
+    const sw = screen.getByRole("switch", { name: /Lower the price each night if it doesn't sell/ });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("true");
     const line = row?.querySelector("[data-setup-drops-line]");
     expect(line?.textContent).toBe("Lowers 5% each evening, never below half your asking price. Turn it off to keep your price.");
@@ -305,9 +309,8 @@ describe("Q3-38 Set up selling's price drops", () => {
     expect(enSellForm["sf.fs.setupDefaultsRest"]).not.toMatch(/—/);
   });
 
-  it("V-236: what the switch says is what is saved (off saves drops off; left on saves them on)", async () => {
+  it("V-236: what the switch says is what is saved (left off saves drops off; turned on saves them on)", async () => {
     await open();
-    fireEvent.click(screen.getByRole("switch", { name: /Lower the price over time/ }));
     // FTU-1234: the times start at the shown every day 5-8 PM, so no day needs picking first.
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
@@ -315,6 +318,7 @@ describe("Q3-38 Set up selling's price drops", () => {
     cleanup();
     saveDefaults.mockClear();
     await open();
+    fireEvent.click(screen.getByRole("switch", { name: /Lower the price each night if it doesn't sell/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: true });
@@ -470,14 +474,17 @@ describe("Q3-38 guests are told who posts and how pay works in the intro they al
     }
     expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
     expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/Neighbors sell used things/);
-    expect(GUEST_INTRO_EN.declutter).toMatch(/pay in the app/);
+    // FTUD-221: who sells moved to Declutter's bold lead line; the intro line keeps how pay and pickup work.
+    expect(GUEST_INTRO_EN.leadDeclutter).toMatch(/Louisiana neighbors/);
+    expect(GUEST_INTRO_EN.declutter).toMatch(/Pay in the app/);
     expect(GUEST_INTRO_EN.declutter).toMatch(/pick it up/);
     for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.declutter]) expect(l).not.toMatch(/sign up|—/i);
     expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
     expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);
     expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk", "pub.guest.intro.declutter"] as const) {
+    expect(esPublic["pub.guest.intro.declutter"]).toMatch(/Pague en la app/);
+    expect(esPublic["pub.guest.intro.declutter"]).not.toMatch(/reg[ií]strese/i);
+    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk"] as const) {
       expect(esPublic[k]).toMatch(/Vecinos/);
       expect(esPublic[k]).not.toMatch(/reg[ií]strese/i);
     }

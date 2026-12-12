@@ -122,6 +122,9 @@ describe("OWN-6: the deliveries on the Jobs list", () => {
     const card = await screen.findByRole("link", { name: /Lamp a/ });
     expect(card.textContent).toContain("Delivery");
     expect(card.textContent).toContain("Scott to Lafayette · Fits in a car");
+    // FTUD-114: the pickup day and the trip's miles show before a tap (2026-12-20 18:00Z is Sunday noon in Louisiana).
+    // @mutate src/components/dashboard/JobsDeliveries.tsx | <span className="block text-ds-12 text-muted-foreground" data-jobs-delivery-by="">{pickupByLine(t.latest_pickup_at, t.trip_miles)}</span> | 
+    expect(card.querySelector("[data-jobs-delivery-by]")?.textContent).toBe("Pick up by Sun · 7 mi");
     expect(card.querySelector("[data-jobs-delivery-pay]")?.textContent).toBe("Your pay $4.05");
     expect(card.getAttribute("href")).toBe("/declutter?tab=deliver&task=a");
     // No way to take it here.

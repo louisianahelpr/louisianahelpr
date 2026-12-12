@@ -146,7 +146,7 @@ export function ListingLinkCard({ item }: { item: ShareableListing }) {
   const photos = useQuery({ queryKey: ["declutter", "item-photos", item.id], queryFn: () => fetchPhotos([item.id]) });
   const cover = photos.data?.[0]?.storage_path ? photoPublicUrl(photos.data[0].storage_path) : null;
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-2xl border border-border bg-card p-3" data-link-card="" role="group" aria-label="Preview of the link">
+    <div className="mt-3 flex items-center gap-3 rounded-2xl border border-border bg-card p-3" data-link-card="" role="group" aria-label={wordInLang("dpk.linkPreview", "Preview of the link")}>
       <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
         {cover ? (
           <FallbackImg src={cover} alt="" className="h-full w-full object-cover"

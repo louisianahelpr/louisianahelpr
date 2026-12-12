@@ -24,7 +24,7 @@ import "@/lib/i18n/enDeclPanels";
 
 const when = orderWhen; // F367: date and Central time
 
-export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: string; side: "buyer" | "seller"; delivery: boolean; free: boolean }) {
+export function NoShowAnswer({ orderId, side, delivery, free, porch = false }: { orderId: string; side: "buyer" | "seller"; delivery: boolean; free: boolean; porch?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
@@ -57,8 +57,9 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   if (side === "buyer") {
     return (
       <p role="status" className="border-t border-border pt-3 text-ds-13" data-no-show-told="">
-        {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })}
-        {" "}{t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
+        {/* DEC-192: the card head already says "You reported the seller didn't show. They have until ..."; this adds only what is new. */}
+        {delivery && <>{t("dns.toldNotDelivered", { when: when(by) })}{" "}</>}
+        {t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
         {" "}{t("dns.buyerOtherwise")}
       </p>
     );
@@ -66,21 +67,21 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   const noteId = `no-show-answer-${orderId}`;
   return (
     <div className="space-y-2 border-t border-border pt-3" data-no-show-answer="">
-      <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : "dns.saysNoShow")}</p>
+      <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : porch ? "dns.saysNotOut" : "dns.saysNoShow")}</p>
       <p className="text-ds-13 text-muted-foreground">
         {t("dns.answerBy", { when: when(by) })} {t(free ? "dns.sellerIfFree" : "dns.sellerIfPaid")}
         {" "}{t(free ? "dns.reviewFree" : "dns.reviewPaid")}
       </p>
       {/* DEC-185 (Q4-95, small call S7): saying nothing is the honest choice for a seller who missed it. */}
       <p className="text-ds-13 text-muted-foreground" data-no-show-missed="">{t(free ? "dns.missedFree" : "dns.missedPaid", { when: when(by) })}</p>
-      <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
+      <label htmlFor={noteId} className="block text-ds-11 font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={answer.isPending} />
-      {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
+      {failed && <p role="alert" className="text-ds-13 text-destructive-ink">{failed}</p>}
       {/* DEC-254: a dark answer button says why. */}
       {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
-      <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
-        {t(delivery ? "dns.delivered" : "dns.wasThere")}
+      <Button type="button" size="md" className="w-full rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
+        {t(delivery ? "dns.delivered" : porch ? "dns.putItOut" : "dns.wasThere")}
       </Button>
       <div>
         <Button type="button" variant="link" size="sm" className="px-0 text-ds-14 font-semibold" disabled={missed.isPending || answer.isPending} onClick={() => setAdmitting(true)} data-no-show-missed-button="">
@@ -113,13 +114,16 @@ export function noShowButtonShows(order: Pick<PaidOrder, "side" | "handover">, s
 
 /** What Report a problem is told on the order card: which no-show button is on screen now ("porch": the porch buyer's "It wasn't put out"), or none. */
 export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking: MyBooking | null, porchSeller: boolean, row: Partial<NoShowRow> | null | undefined, problemOpen: boolean): "show" | "porch" | undefined {
-  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller) ?? booking.slot_start : null;
+  const porchBuyer = order.side === "buyer" && order.handover === "porch";
+  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller, porchBuyer) ?? booking.slot_start : null;
   if (!slot || !noShowButtonShows(order, slot, row, Date.now())) return undefined;
   return order.side === "buyer" && order.handover === "porch" ? "porch" : "show";
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */
-export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean }) {
+export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false, porchWindowEnd = null }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean;
+  /** FTUD-72: the porch buyer's window end (porchBuyerWindowEnd); until then the seller still has time to put it out. */
+  porchWindowEnd?: string | null }) {
   useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -130,8 +134,13 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const handover = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
-  // Row 94: from 15 minutes after the booked time. The server checks again.
-  if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
+  const porchBuyer = order.side === "buyer" && order.handover === "porch";
+  // Row 94: from 15 minutes after the booked time. The server checks again. FTUD-72: a porch buyer's slotStart is the
+  // window's end less 15 minutes (noShowFrom), and until then the card says how long the seller has to put it out.
+  if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) {
+    const waitLine = porchBuyer && porchWindowEnd && handover.data && !handover.data.set_out_at && !handover.data.no_show_reported_at && !handover.data.seller_confirmed_at;
+    return waitLine ? <p className="text-ds-13 text-muted-foreground" data-porch-window-wait="">{t("dns.porchSellerUntil", { when: orderWhen(porchWindowEnd) })}</p> : null;
+  }
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
   if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
   // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
@@ -140,15 +149,14 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
     // DEC-171 (Q4-78 review): once the photo day is over the server takes no photo any more, so "post the porch photo" is
     // not something the seller can do; the card's own line says the day has passed.
     if (photoDayOver) return null;
-    return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
+    return handover.data ? <p className="text-ds-13 text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
   }
   // FTU-1146 (fix queue 12-03): once the porch photo is up the server refuses a buyer's no-show (seller_set_out), so the
   // button goes; before it, nobody meets on a porch pickup, so it says what went wrong: it wasn't put out.
-  const porchBuyer = order.side === "buyer" && order.handover === "porch";
   if (porchBuyer && handover.data?.set_out_at) return null;
   return (
     <div>
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
         {t(porchBuyer ? "dns.notPutOut" : "dns.theyDidntShow")}
       </Button>
       <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} porch={porchBuyer} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />

@@ -7,6 +7,7 @@
  * dead-ends.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useFeature } from "@/hooks/useFeature";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -91,8 +92,11 @@ function Row({ field, title, value, empty, open, onToggle, busy, children, extra
   );
 }
 
-export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold }: {
+export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, settingsRows, fold, selfFill: selfFillProp, onSelfFill }: {
   s: SellFlow;
+  /** FTUD-88: the guest's "Fill it in myself" choice, held by the screen so its Post button says "Sign up to post". */
+  selfFill?: boolean;
+  onSelfFill?: () => void;
   /** DEC-320: before any photo, only the heading, one line and "Fill it in myself" (onOpen shows the rows). */
   fold?: { onOpen: () => void } | null;
   /** The seller's settings as rows below Details (owner 2026-11-01: "included with the posting info"): SellingSettingsRows. */
@@ -108,16 +112,21 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // FTUD-223: a size is "our guess" only once something was guessed from: a photo, a category, or a kept/known size.
+  const sizeGuessed = s.sizeKnown || categoryKnown || !!draft || s.photoCount > 0 || s.held.length > 0 || !!s.itemId;
   // VD-1 (owner 12-11): the photo tool's category is a guess until the seller picks or confirms one, and says so like
   // the size row. When it gave more than one, the 2-3 choices sit under the row, one tap to confirm.
   const catGuess = !!draft && !categoryPicked && form.category === draft.category;
   const catChoices = catGuess ? [...new Set(draft.categories?.length ? draft.categories : [draft.category])].filter((k) => CATEGORY_LABEL[k]).slice(0, 3) : [];
   const pickCategory = (v: string) => { set("category", v); setCategoryKnown(true); setCategoryPicked(true); setOpen(() => null); };
   // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
-  const [selfFill, setSelfFill] = useState(false);
+  const [selfFillOwn, setSelfFillOwn] = useState(false);
+  const selfFill = selfFillProp ?? selfFillOwn;
+  const setSelfFill = () => { setSelfFillOwn(true); onSelfFill?.(); };
+  const suggestOn = useFeature("suggest_category");
   const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
-  const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
+  const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-20 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
     return (
       <section className="space-y-2" aria-labelledby="sell-summary-head" data-sell-summary-folded="">
@@ -132,11 +141,12 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
       {heading}
-      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(true); setOpen(() => "title"); }} /> : (
+      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(); setOpen(() => "title"); }} /> : (
       <p className="text-ds-14 text-muted-foreground">
         {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
             Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
-        {s.isGuest ? t("sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {/* FTUD-88: a guest who chose "Fill it in myself" is told to fill each line, not that we write it. */}
+        {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
       </p>
       )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>
@@ -157,7 +167,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           empty={!form.free && !priceCents}
           instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined}
           extra={<>
-            {draft && !form.free && <AiPriceLine draft={draft} />}
+            {draft && !form.free && <AiPriceLine draft={draft} hideGroundedReason />}
             {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
             {/* FTU-0845 / V-226: every priced listing says it is free to list and how the money comes (worded true for sellers who already have a bank). */}
             {!form.free && <SellHowPaid />}
@@ -181,8 +191,9 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
             </div>
           ) : undefined}
         >
-          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={pickCategory} />
+          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers.
+              FTUD-224: the picker doesn't show it as chosen either. */}
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={categoryKnown ? form.category : ""} onChange={pickCategory} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>
@@ -195,9 +206,12 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
             DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks
             one it is our guess (the photo tool's answer, or the category's) and says so. */}
+        {/* FTUD-223: nothing is guessed until a photo was read or a category is in, so until then the row says "Add a size". */}
         {!busy && (
-          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={false}>
-            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={!sizeGuessed}>
+            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizeGuessed ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+            {/* FTUD-87: the seller learns buyers can pick Helpr delivery and why the size matters. */}
+            {!form.free && <p className="text-ds-13 text-muted-foreground" data-size-explainer="">{t("sf.sizeExplain")}</p>}
           </Row>
         )}
         <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>

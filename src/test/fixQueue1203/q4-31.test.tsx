@@ -174,7 +174,7 @@ describe("fix queue 12-03 Q4-31", () => {
     st.cart = [SOLD];
     wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $40.")).toBeInTheDocument();
-    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\. We send it once the sale is final\./)).toBeInTheDocument();
+    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number, your phone and your bank\. The law requires this, and it goes to Stripe, not us\. It takes about 5 minutes, once\. We send it once the sale is final\./)).toBeInTheDocument();
     // Q4-31 review: no clock in this sentence (a bank-only wait pays within about an hour, a Helpr delivery 24 hours after "I got it").
     expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 hours/);
     expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos cuando la venta sea definitiva\.$/);
@@ -231,7 +231,7 @@ describe("fix queue 12-03 Q4-31", () => {
   it("DEC-471: a shop delivery's chat notice goes to the buyer and the shop as shops_messages", () => {
     const f = flat("helpr_task_send_message");
     // Q4-99 (20261211190100) restates it after Q4-31 (chat alerts name the item); the shop-delivery routing stays.
-    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
+    expect(DEFS.get("helpr_task_send_message")?.file).toBe("20261212015807_ftud_declutter_chats_messages_switch_fewer_pings_delivery_link.sql"); // FTUD M8 restated it
     expect(f).toContain("CASE WHEN t.source_kind = 'shop_delivery' AND v_to IS DISTINCT FROM t.helpr_id THEN 'shops_messages' ELSE 'declutter_sales' END");
   });
 

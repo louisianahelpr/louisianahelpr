@@ -5,7 +5,7 @@
  * choices we simply failed to read.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -14,16 +14,18 @@ import { useFeature } from "@/hooks/useFeature";
 import { DROP_PCT_CHOICES, dropStepCents } from "@/lib/declutter/priceDrop";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { SELLER_DEFAULTS, fetchSellerDefaults, saveSellerDefaults, type SellerDefaults } from "@/lib/declutter/sellerDefaults";
-import { stopMySellerDelivery } from "@/lib/declutter/stopSellerDelivery";
+import { fetchDeliveryOnlyListings, stopMySellerDeliveryAs, type DeliverOffChoice } from "@/lib/declutter/stopSellerDelivery";
+import type { MySellerDelivery } from "@/lib/declutter/sellerDelivery";
+import { ChoicePill } from "@/components/ui/ChoicePill";
 import { AutoFreeChoice } from "./AutoFreeRow";
 import { BundleDiscountCard, bundleRuleKey, useBundleRule } from "./BundleDiscountCard";
 import { setBundleDiscount } from "@/lib/declutter/bundle";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
-import { SellerDeliveryDetails } from "./SellerDeliverySettings";
+import { SellerDeliveryDetails, type DeliveryBinding } from "./SellerDeliverySettings";
 import { ChipGroup } from "./DeclutterSellSteps";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { keepUpSettingLine } from "./KeepUpRow";
-import { SELLER_WAYS, SellWayTiles } from "./SellHandoverChoices";
+import { SELLER_WAYS, SellWayTiles, wayTitle } from "./SellHandoverChoices";
 import { OffersForAllListings } from "./DeclutterOffersForAll";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -43,11 +45,12 @@ const same = (a: SellerDefaults, b: SellerDefaults) =>
   a.keepUp === b.keepUp && a.acceptsOffers === b.acceptsOffers && (a.acceptsTrades === true) === (b.acceptsTrades === true) && a.drops === b.drops && a.dropPct === b.dropPct && a.floorPct === b.floorPct && a.freeAfterDays === b.freeAfterDays
   && a.handovers.length === b.handovers.length && a.handovers.every((w) => b.handovers.includes(w));
 
-export function ListingDefaultsCard({ userId, onUnsaved }: { userId: string; onUnsaved?: (unsaved: boolean) => void }) {
+/** `tickMeetup` (FTUD-185): opened from "Choose a safe meeting spot", Safe meeting spot starts ticked (unsaved until Save). */
+export function ListingDefaultsCard({ userId, onUnsaved, tickMeetup = false }: { userId: string; onUnsaved?: (unsaved: boolean) => void; tickMeetup?: boolean }) {
   const saved = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
-  if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-sm text-muted-foreground">{t("lp.f.loading")}</p>;
+  if (saved.isLoading) return <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-ds-13 text-muted-foreground">{t("lp.f.loading")}</p>;
   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
-  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} />;
+  return <ListingDefaultsForm userId={userId} current={saved.data ?? SELLER_DEFAULTS} onUnsaved={onUnsaved} tickMeetup={tickMeetup} />;
 }
 
 /**
@@ -101,13 +104,14 @@ export function ListingChoiceFields({ draft, change, idPrefix = "defaults" }: { 
   </>);
 }
 
-function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; current: SellerDefaults; onUnsaved?: (unsaved: boolean) => void }) {
+function ListingDefaultsForm({ userId, current, onUnsaved, tickMeetup = false }: { userId: string; current: SellerDefaults; onUnsaved?: (unsaved: boolean) => void; tickMeetup?: boolean }) {
   const qc = useQueryClient();
   const sellerDeliveryOpen = useFeature("declutter_seller_delivery");
   // Only what the seller changed is held here, so a refetch of the saved row never wipes an edit and an untouched
   // field always shows what is saved. Helpr delivery is not a seller's choice any more (SELLER_WAYS, DC-4).
-  const [edits, setEdits] = useState<Partial<SellerDefaults>>({});
   const base: SellerDefaults = { ...current, handovers: current.handovers.filter((w) => SELLER_WAYS.includes(w)) };
+  const [edits, setEdits] = useState<Partial<SellerDefaults>>(() =>
+    tickMeetup && !base.handovers.includes("meetup") ? { handovers: [...base.handovers, "meetup"] } : {});
   const draft: SellerDefaults = { ...base, ...edits };
   const change = (patch: Partial<SellerDefaults>) => setEdits((e) => ({ ...e, ...patch }));
   const shown = SELLER_WAYS.filter((w) => w !== "seller_delivery" || sellerDeliveryOpen);
@@ -116,16 +120,31 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
   const [bundlePick, setBundlePick] = useState<number | null | undefined>(undefined);
   const bundleRule = useBundleRule();
   const bundleDirty = bundlePick !== undefined && bundlePick !== (bundleRule.data ?? null);
-  const unsaved = !same(draft, base) || bundleDirty;
+  // FTUD-27: while "I'll deliver" is ticked, its price and times (SellerDeliveryDetails below) save with this card's Save.
+  const delivering = sellerDeliveryOpen && draft.handovers.includes("seller_delivery");
+  const deliverySave = useRef<(() => Promise<MySellerDelivery>) | null>(null);
+  const [delivery, setDelivery] = useState<DeliveryBinding | null>(null);
+  const onDeliveryState = useCallback((d: DeliveryBinding) => setDelivery(d), []);
+  const deliveryDirty = delivering && delivery !== null && delivery.dirty;
+  const deliveryBlocked = delivering && delivery !== null && !delivery.ok;
+  const unsaved = !same(draft, base) || bundleDirty || deliveryDirty;
   // LEAD-DELIVER-OFF-ALL (owner 2026-10-31): unticking "I'll deliver" here also stops delivery on the listings already
   // up (orders already placed keep theirs). Ticking it again changes only what new listings start with.
   const deliverOff = base.handovers.includes("seller_delivery") && !draft.handovers.includes("seller_delivery");
+  // FTUD-28: the live listings whose only way is "I'll deliver", listed before Save; the seller picks what they become.
+  const affected = useQuery({ queryKey: ["declutter", "delivery-only-listings", userId], queryFn: () => fetchDeliveryOnlyListings(userId), enabled: deliverOff });
+  const [offChoice, setOffChoice] = useState<DeliverOffChoice | null>(null);
+  const affectedList = deliverOff ? affected.data ?? [] : [];
+  const offUnanswered = deliverOff && (affected.isPending || affected.isError || (affectedList.length > 0 && offChoice === null));
   const save = useMutation({
     mutationFn: async () => {
       // Lead review 2026-10-31: the stop runs FIRST and also takes I'll deliver off the saved default in the same
       // transaction (declutter_stop_my_seller_delivery, 20261031183416), so a failed save after it can never leave the default off
       // while live listings still offer delivery. If the stop fails, nothing is saved and the error is shown.
-      const stopped = deliverOff ? await stopMySellerDelivery() : null;
+      // FTUD-28: with the seller's own choice for the delivery-only listings (porch when there are none).
+      const stopped = deliverOff ? await stopMySellerDeliveryAs(offChoice ?? "porch", affectedList) : null;
+      // FTUD-27: delivery's price and times first, so the tick is never saved while buyers can't see delivery.
+      if (deliveryDirty && deliverySave.current) await deliverySave.current();
       const done = await saveSellerDefaults(userId, draft);
       if (done && bundleDirty) {
         try {
@@ -142,14 +161,19 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
         toast.error(t("lp.ld.saveFail"));
         return;
       }
-      toast(stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved"));
-      qc.setQueryData(["declutter", "seller-defaults", userId], draft);
+      // FTUD-28: with delivery-only listings, the toast says what the seller picked for them, not "now pickup".
+      const chosen = stopped && affectedList.length > 0 && offChoice ? t(`lp.ld.savedOff.${offChoice}`) : null;
+      toast(chosen ?? (stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved")));
+      // DEC-371: show the saved choices at once, then read the stored row back.
+      qc.setQueryData<SellerDefaults>(["declutter", "seller-defaults", userId], draft);
+      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
       setEdits({});
       if (bundleDirty) {
         qc.setQueryData(bundleRuleKey(userId), bundlePick ?? null);
         void qc.invalidateQueries({ queryKey: ["declutter", "bundle-rule"] });
       }
       setBundlePick(undefined);
+      setOffChoice(null);
     },
     onError: (err) => {
       // The stop may have gone through before a failed save: re-read the listings and the saved default.
@@ -178,28 +202,53 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
         <p id="defaults-ways" className="text-ds-14 font-semibold text-foreground">{t("lp.ld.waysHead")}</p>
         <SellWayTiles shown={shown} ways={draft.handovers} setWays={(w) => change({ handovers: w })} onSettingsPage />
         {deliverOff && <p role="note" className="text-ds-13 text-foreground" data-deliver-off-all="">{t("lp.ld.deliverOff")}</p>}
+        {deliverOff && affected.isError && (
+          <ErrorState variant="inline" title={t("lp.ld.offLoadFail")} body={declutterErrorMessage(affected.error)} onRetry={() => void affected.refetch()} />
+        )}
+        {deliverOff && affectedList.length > 0 && (
+          // FTUD-28: never quietly porch pickup at home: these listings are named and the seller picks.
+          <div className="space-y-2 rounded-[16px] border border-border p-3" role="group" aria-labelledby="deliver-off-q" data-deliver-off-listings="">
+            <p id="deliver-off-q" className="text-ds-14 font-semibold text-foreground">
+              {affectedList.length === 1 ? t("lp.ld.offQ1") : t("lp.ld.offQN", { n: affectedList.length })}
+            </p>
+            <ul className="list-disc space-y-0.5 pl-5 text-ds-13 text-foreground">
+              {affectedList.map((l) => <li key={l.id} className="[overflow-wrap:anywhere]" data-deliver-off-listing={l.id}>{l.title}</li>)}
+            </ul>
+            <div role="radiogroup" aria-labelledby="deliver-off-q" className="flex flex-wrap gap-2">
+              <ChoicePill selected={offChoice === "porch"} onClick={() => setOffChoice("porch")}>{wayTitle("porch")}</ChoicePill>
+              <ChoicePill selected={offChoice === "meetup"} onClick={() => setOffChoice("meetup")}>{wayTitle("meetup")}</ChoicePill>
+              <ChoicePill selected={offChoice === "take_down"} onClick={() => setOffChoice("take_down")}>{t("lp.ld.offTakeDown")}</ChoicePill>
+            </div>
+          </div>
+        )}
       </div>
       <ListingChoiceFields draft={draft} change={change} />
       {/* LEAD-BUNDLE-DROPDOWN: directly under the free-after row, in its own panel (it applies to all the seller's
           listings). A3-91: it saves with this card's Save, like every field here. */}
-      <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
+      {/* FTUD-189: the bundle discount changes listings already up, so it sits apart, under its own heading. */}
+      <div className="space-y-2 border-t border-border pt-4" role="group" aria-labelledby="defaults-all-listings" data-defaults-all-listings="">
+        <p id="defaults-all-listings" className="text-ds-14 font-semibold text-foreground">{t("lp.ld.allHead")}</p>
+        <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
+      </div>
       {/* Area 06b M5 (design audit 11-18): Save sat about three screens below the first field. While there are unsaved
           changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. */}
       <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-safe-nav z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}
         data-defaults-save-bar={unsaved ? "sticky" : ""}>
         {/* V-244 (audit 12-03): a tiny greyed Save at the end of a long page read as broken. It is full size, and at rest
             a line says nothing is waiting, so the grey reads as "saved", not "off". */}
-        <Button type="button" disabled={save.isPending || noWay || !unsaved} onClick={() => save.mutate()}>
+        <Button type="button" disabled={save.isPending || noWay || !unsaved || offUnanswered || deliveryBlocked} onClick={() => save.mutate()}>
           {save.isPending ? t("lp.f.saving") : t("lp.ld.save")}
         </Button>
         {noWay && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-no-way="">{t("lp.ld.noWay")}</p>}
+        {!noWay && deliverOff && affectedList.length > 0 && offChoice === null && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-off-pick="">{t("lp.ld.offPick")}</p>}
+        {!noWay && deliveryBlocked && delivery?.missing && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-delivery-missing="">{delivery.missing}</p>}
         {unsaved && !noWay && !save.isPending && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-unsaved="">{t("lp.ld.unsaved")}</p>}
         {!unsaved && !noWay && !save.isPending && <p role="note" className="text-ds-13 text-muted-foreground" data-defaults-all-saved="">{t("lp.ld.allSaved")}</p>}
       </div>
     </div>
     {/* FTU-0869: what acts at once sits outside the Save card. LEAD-DELIVER-TWICE: the delivery price and times (their
         own Save) open under the card while "I'll deliver" is ticked; the offers switch for listings already up after. */}
-    {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />}
+    {delivering && <SellerDeliveryDetails bind={{ ref: deliverySave, onState: onDeliveryState }} />}
     <OffersForAllListings userId={userId} />
   </>);
 }

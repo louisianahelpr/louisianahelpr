@@ -47,6 +47,7 @@
  * @mutate src/components/AwardGateDialog.tsx |   const setupPaused = usePayoutSetupPaused();\n | \n
  * @mutate src/components/jobDone/JobDoneSummary.tsx |   const setupPaused = usePayoutSetupPaused();\n | \n
  * @mutate src/components/series/SeriesDatesPanel.tsx |   const setupPaused = usePayoutSetupPaused();\n | \n
+ * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx |   const setupPaused = usePayoutSetupPaused();\n | \n
  * @mutate src/components/shops/ShopPayoutRow.tsx |   const setupBlock = usePayoutSetupBlock(); |   const setupBlock = null as "paused" \| "needs_hire" \| null;
  * @mutate supabase/functions/stripe-connect/index.ts |     if (PAYOUT_SETUP_ACTIONS.has(action) && (await payoutSetupPausedFor(supabaseAdmin, user))) { |     if (PAYOUT_SETUP_ACTIONS.size < 0) {
  * @mutate supabase/functions/stripe-connect/index.ts |       if (account.type !== "express" && (await payoutSetupPausedFor(supabaseAdmin, user))) { |       if (account.type === "none") {
@@ -125,6 +126,8 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/components/notificationPanel/quickActions.ts": "picks the bell row's pill; SET_UP_PAYOUTS_LABEL is drawn only by NotificationPanelView, which wraps that pill in PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   // Fix queue 12-03 Q3-18 (FTU-1184): the "How selling works" strip says WHEN payout setup happens, like Help's answers.
+  // FTUD (delete account): the delete refusal's Declutter payout line ("set up payouts in Settings if you haven't").
+  "src/lib/i18n/enScreens.ts": "screen words; deleteRefusal.declutterPayout is drawn only by DeleteAccountRefusal.tsx, which reads usePayoutSetupPaused() and says deleteRefusal.declutterPayoutPaused (no setup words) instead while setup is paused",
   "src/lib/i18n/enDeclutter.ts": "Declutter words; its only payout phrase, decl.sl.how3 (\"You set up payouts at your first sale\"), is drawn only by SellingHowSteps.tsx's static three-step strip and says when setup happens; no link or control there sends anyone to setup",
 };
 

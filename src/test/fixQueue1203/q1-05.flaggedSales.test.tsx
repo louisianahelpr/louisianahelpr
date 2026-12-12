@@ -77,16 +77,16 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     const row = await screen.findByText("Oak rocking chair");
     const li = row.closest("li") as HTMLElement;
     expect(within(li).getByText("Flagged: photo shows a weapon")).toBeTruthy();
-    expect(li.textContent).toContain("Order 3f2a9c1d.");
+    expect(li.textContent).toContain("Order HLP-3F2A9C1D.");
     expect(li.textContent).toContain("Paid $26.95.");
     expect(li.textContent).toContain("Buyer: Annie. Seller: Marie.");
     expect(li.textContent).toContain("The seller's payouts are on hold.");
     expect(rpcMock).toHaveBeenCalledWith("declutter_admin_flagged_sales", { p_include_test: false });
 
-    fireEvent.click(within(li).getByRole("button", { name: "Looks fine: pay the seller" }));
+    fireEvent.click(within(li).getByRole("button", { name: "Looks fine: let the sale go on" }));
     // Nothing moves before the admin confirms.
     expect(rpcMock).not.toHaveBeenCalledWith("declutter_admin_flagged_sale_looks_fine", expect.anything());
-    fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Let the sale go on" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_flagged_sale_looks_fine", { p_item_id: ITEM }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("payout-hold-stripe-sync", { body: { helper_id: SELLER } }));
     await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller's hold is lifted."));
@@ -96,15 +96,15 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
   it("DEC-569: Looks fine that leaves another hold on never calls Stripe, and says the hold is still there", async () => {
     looksFine = { result: "cleared", released: false, seller_id: SELLER, still_on_hold: true };
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Looks fine: pay the seller" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
-    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payouts."));
+    fireEvent.click(await screen.findByRole("button", { name: "Looks fine: let the sale go on" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Let the sale go on" }));
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payout batches."));
     expect(invokeMock).not.toHaveBeenCalled();
   });
 
   it("DEC-569: Refund the buyer (after a confirm) sends the sale to Problems; a sale already there offers no buttons", async () => {
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Refund the buyer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send to Problems to refund" }));
     expect(rpcMock).not.toHaveBeenCalledWith("declutter_admin_flagged_sale_to_problem", expect.anything());
     fireEvent.click(await screen.findByRole("button", { name: "Send to Problems" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_flagged_sale_to_problem", { p_item_id: ITEM }));
@@ -113,8 +113,8 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     rows = [sale({ problem_open: true })];
     const view = renderCard();
     await waitFor(() => expect(view.container.textContent).toContain("Sent to Problems. Decide it there."));
-    expect(within(view.container).queryByRole("button", { name: "Refund the buyer" })).toBeNull();
-    expect(within(view.container).queryByRole("button", { name: "Looks fine: pay the seller" })).toBeNull();
+    expect(within(view.container).queryByRole("button", { name: "Send to Problems to refund" })).toBeNull();
+    expect(within(view.container).queryByRole("button", { name: "Looks fine: let the sale go on" })).toBeNull();
   });
 
   it("DEC-569: the card sits on Admin > Declutter, the Problems card names a check problem, and Payouts points to it", () => {

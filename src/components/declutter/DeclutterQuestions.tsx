@@ -23,7 +23,7 @@ import { useManagerLabels } from "@/lib/declutter/managerMode";
 import { DeclutterSuggestedReply } from "./DeclutterSuggestedReply";
 import { Textarea } from "@/components/ui/textarea";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enQuestions";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -38,7 +38,8 @@ export function askedWhen(iso: string, nowMs: number = Date.now()): string {
   if (days <= 0) return tr("dq.today");
   if (days === 1) return tr("dq.yesterday");
   if (days < 7) return tr("dq.daysAgo", { n: days });
-  return then.toLocaleDateString([], { month: "short", day: "numeric" });
+  // FTUD-152: the month in the reader's language.
+  return then.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" });
 }
 
 /**
@@ -65,11 +66,14 @@ function QuestionCard({
   canReport,
   isSeller,
   listingDown = false,
+  closed = false,
 }: {
   q: DeclutterQuestion;
   sellerName: string | null;
   /** Q2579: the seller's own taken-down listing; no buyer can see it, so nothing waits on an answer. */
   listingDown?: boolean;
+  /** DEC-068: the item is sold, removed or otherwise over: nobody can read an answer, so nothing waits on one. */
+  closed?: boolean;
   /** Manager mode: "Dana (helping Kaci)" when the seller's manager wrote the answer. */
   managerLabel?: string | null;
   onAnswer: (() => void) | null;
@@ -104,12 +108,18 @@ function QuestionCard({
         </>
       ) : (
         <p className="text-ds-13 text-muted-foreground">
-          {mine ? t("dq.yourQuestionAsked") : t("dq.asked")} {asked} · {listingDown && isSeller ? t("dq.relistToAnswer") : onAnswer ? t("dq.waitingForYou") : t("dq.waitingFor", { name: waitingOn })}
+          {mine ? t("dq.yourQuestionAsked") : t("dq.asked")} {asked} · {listingDown && isSeller ? t("dq.relistToAnswer") : closed ? t("dq.notAnswered") : onAnswer ? t("dq.waitingForYou") : t("dq.waitingFor", { name: waitingOn })}
         </p>
       )}
       {!q.answer && onAnswer && (
         <Button type="button" size="sm" className="mt-2" onClick={onAnswer}>
           {t("dq.answer")}
+        </Button>
+      )}
+      {/* FTUD-162: a posted answer can be fixed (declutter_answer_question updates it; the asker is told only once). */}
+      {q.answer && onAnswer && (
+        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onAnswer} data-edit-answer="">
+          {t("dq.editAnswer")}
         </Button>
       )}
       {canReport && (!mine || (q.answer && !isSeller)) && (
@@ -127,10 +137,34 @@ function QuestionCard({
   );
 }
 
-function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; itemId: string; onClose: () => void }) {
+/** FTUD-162: how long a suggested reply waits, with Undo, before it is posted. */
+export const UNDO_POST_MS = 5000;
+
+function AnswerSheet({
+  q,
+  itemId,
+  onClose,
+  draft = null,
+  onPostSuggested,
+}: {
+  q: DeclutterQuestion | null;
+  itemId: string;
+  onClose: () => void;
+  /** FTUD-162: the words put back in the box after Undo. */
+  draft?: string | null;
+  /** FTUD-162: a suggested reply posts after a short wait with Undo, never at once in one tap. */
+  onPostSuggested: (q: DeclutterQuestion, text: string) => void;
+}) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const [answer, setAnswer] = useState("");
+  const editing = !!q?.answer;
+  // FTUD-162: Edit answer opens with the posted words; Undo opens with the suggested reply that was about to post.
+  const qid = q?.id;
+  useEffect(() => {
+    // Refill only when a question opens (or Undo hands back a draft), never as the seller types.
+    if (qid) setAnswer(draft ?? q?.answer ?? "");
+  }, [qid, draft]);
   // AUD31-30: a refused answer is said under the box (the draft stays), as Ask does, never a toast over the box.
   const [refusal, setRefusal] = useState<string | null>(null);
   const send = useMutation({
@@ -138,7 +172,7 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
     onSuccess: () => {
       setAnswer("");
       setRefusal(null);
-      toast(t("dq.answerPosted"));
+      toast(t(editing ? "dq.answerSaved" : "dq.answerPosted"));
       void qc.invalidateQueries({ queryKey: ["declutter", "questions", itemId] });
       onClose();
     },
@@ -157,17 +191,21 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
   return (
     <Sheet open={!!q} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" floor className="max-h-[90dvh] overflow-y-auto" data-answer-sheet="">
-        <SheetHero title={t("dq.answerPublicly")} />
+        <SheetHero title={t(editing ? "dq.editAnswer" : "dq.answerPublicly")} />
         {q && (
           <div className="space-y-2">
             <p className="text-ds-15 font-semibold [overflow-wrap:anywhere]">"{q.question}"</p>
             {/* Owner 2026-10-29: Claude's suggested reply; Send posts it, Edit fills the box. Never sent on its own. */}
-            {!answer && (
+            {!answer && !editing && (
               <DeclutterSuggestedReply
                 questionId={q.id}
                 question={q.question}
                 sending={send.isPending}
-                onSend={(reply) => send.mutate({ id: q.id, text: reply })}
+                onSend={(reply) => {
+                  setAnswer("");
+                  onPostSuggested(q, reply);
+                  onClose();
+                }}
                 onEdit={(reply) => {
                   setAnswer(reply);
                   requestAnimationFrame(() => document.getElementById("declutter-answer")?.focus());
@@ -209,6 +247,7 @@ export function DeclutterQuestions({
   preview = false,
   onMakeOffer,
   listingDown = false,
+  closed = false,
   guest = false,
 }: {
   itemId: string;
@@ -222,6 +261,8 @@ export function DeclutterQuestions({
    * leaves taken-down listings out (SellerQuestionsToAnswer ASKABLE).
    */
   listingDown?: boolean;
+  /** DEC-068: the listing is sold, completed, removed, rejected, ended or sold elsewhere: no Answer button, no "waiting". */
+  closed?: boolean;
   /** A signed-in buyer on a live or reserved item. */
   canAsk: boolean;
   /** A free item is claimed, never offered on (deep audit #23): no "Make an offer" line. */
@@ -238,6 +279,31 @@ export function DeclutterQuestions({
   const sellerName = useSellerFirstName(sellerId, itemId, guest);
   const [question, setQuestion] = useState("");
   const [answering, setAnswering] = useState<DeclutterQuestion | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  // FTUD-162: one tap on a suggested reply waits UNDO_POST_MS with Undo before it is posted. Undo puts it back in the
+  // box. The timer is not tied to this screen, so leaving the page still posts it, as the toast said.
+  const postSuggested = (q: DeclutterQuestion, reply: string) => {
+    const timer = window.setTimeout(() => {
+      answerQuestion(q.id, reply).then(
+        () => {
+          toast(tr("dq.answerPosted"));
+          void qc.invalidateQueries({ queryKey: ["declutter", "questions", itemId] });
+        },
+        (err: unknown) => toast.error(declutterErrorMessage(err)),
+      );
+    }, UNDO_POST_MS);
+    toast(tr("dq.postingSoon"), {
+      duration: UNDO_POST_MS,
+      action: {
+        label: tr("dq.undo"),
+        onClick: () => {
+          window.clearTimeout(timer);
+          setDraft(reply);
+          setAnswering(q);
+        },
+      },
+    });
+  };
   const questions = useQuery({
     queryKey: guest ? ["declutter", "questions", itemId, "guest"] : ["declutter", "questions", itemId],
     queryFn: () => (guest ? fetchGuestQuestions(itemId) : fetchQuestions(itemId)),
@@ -275,17 +341,18 @@ export function DeclutterQuestions({
     <section className="space-y-3" aria-labelledby="declutter-questions">
       <h2 id="declutter-questions" className="text-base font-semibold">
         {/* Owner mockup 11-01: "Questions (N)", the count always. */}
-        {t("dq.heading", { n: questions.isLoading ? 0 : list.length })}
+        {/* DEC-063: no "(0)" while the list is still loading. */}
+        {questions.isLoading ? t("dq.headingPlain") : t("dq.heading", { n: list.length })}
       </h2>
       {questions.isError ? (
         <ErrorState variant="inline" title={t("dq.loadFailed")} body={declutterErrorMessage(questions.error)} onRetry={() => void questions.refetch()} />
       ) : questions.isLoading ? null : list.length === 0 ? (
         // Owner mockup 11-01: the one-line box says it already; "No questions yet" only where nobody can ask here.
-        canAsk ? null : <p className="text-sm text-muted-foreground">{t("dq.none")}</p>
+        canAsk ? null : <p className="text-ds-13 text-muted-foreground">{t("dq.none")}</p>
       ) : (
         <ul className="space-y-2">
           {list.map((q) => (
-            <QuestionCard key={q.id} q={q} sellerName={sellerName} managerLabel={labels.data?.get(q.id) ?? null} onAnswer={isSeller && !listingDown ? () => setAnswering(q) : null} mine={!!myIds.data?.has(q.id)} canReport={!!user} isSeller={isSeller} listingDown={listingDown} />
+            <QuestionCard key={q.id} q={q} sellerName={sellerName} managerLabel={labels.data?.get(q.id) ?? null} onAnswer={isSeller && !listingDown && !closed ? () => setAnswering(q) : null} mine={!!myIds.data?.has(q.id)} canReport={!!user} isSeller={isSeller} listingDown={listingDown} closed={closed} />
           ))}
         </ul>
       )}
@@ -298,6 +365,8 @@ export function DeclutterQuestions({
           }}
         >
           <label htmlFor="declutter-question" className="sr-only">{t("dq.askLabel")}</label>
+          {/* FTUD-161: an Ask box reads like a private message, so it says it is public before anyone types. */}
+          <p id="declutter-question-public" data-question-public="" className="text-ds-13 font-medium text-foreground">{t("dq.public")}</p>
           <div className="flex gap-2">
             <input
               id="declutter-question"
@@ -307,7 +376,7 @@ export function DeclutterQuestions({
               onChange={(e) => { setQuestion(e.target.value); if (ask.isError) ask.reset(); }}
               placeholder={t("dq.placeholder")}
               aria-invalid={askError ? true : undefined}
-              aria-describedby={askError ? "declutter-question-error" : undefined}
+              aria-describedby={askError ? "declutter-question-public declutter-question-error" : "declutter-question-public"}
             />
             {/* Outline: Buy now is the item page's one filled button (Declutter audit 2026-10-28: two olive buttons, Buy now
                 and Ask, competed). Guard: declutterItemPage.test.tsx "one filled button". */}
@@ -316,6 +385,8 @@ export function DeclutterQuestions({
             </Button>
           </div>
           {askError && <p id="declutter-question-error" role="alert" className="text-ds-13 text-destructive-ink">{askError}</p>}
+          {/* FTUD-42: how paying works, said before anyone asks "cash?" or "Venmo?" (a free item has nothing to pay). */}
+          {!free && <p className="text-ds-13 text-muted-foreground" data-question-pay-by-card="">{t("dq.payByCard")}</p>}
           {/* AUD31-15: "Make an offer" opens the offer box on this page (DeclutterItemView's onMakeOffer), not plain text. */}
           <p className="text-ds-13 text-muted-foreground">{t("dq.rules")}{free || !offers ? null : onMakeOffer
             ? <>{t("dq.wantDeal")}<InlineTextButton className="font-semibold text-foreground underline underline-offset-2" onClick={onMakeOffer} data-question-make-offer="">{t("dq.makeOffer")}</InlineTextButton>.</>
@@ -337,7 +408,7 @@ export function DeclutterQuestions({
           </p>
         </div>
       )}
-      {isSeller && <AnswerSheet q={answering} itemId={itemId} onClose={() => setAnswering(null)} />}
+      {isSeller && <AnswerSheet q={answering} itemId={itemId} draft={draft} onPostSuggested={postSuggested} onClose={() => { setAnswering(null); setDraft(null); }} />}
     </section>
   );
 }

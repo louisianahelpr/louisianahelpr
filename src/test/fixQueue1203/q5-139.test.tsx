@@ -15,6 +15,7 @@ import { STATUSES } from "@/components/job-card/trackerSteps";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 import { crewLeaveDescription } from "@/pages/jobs/appliedJobCard/crewLeaveCopy";
 import { HELPER_WAIT } from "@/components/job-card/jobStatusLine";
+import { cartLinePriceLabel } from "@/components/declutter/DeclutterCartWords";
 import { CartThumb } from "@/components/declutter/CartThumb";
 import { CheckoutPickupTime } from "@/components/declutter/CheckoutPickupTime";
 import { BunchIntake } from "@/components/declutter/DeclutterBunchIntake";
@@ -131,7 +132,7 @@ describe("Q5-139 Declutter", () => {
     expect(key("lp.bc.writeForMe")).toBe("Write my listing");
     expect(esKey("lp.bc.description")).toBe(esKey("lp.ed.description"));
     expect(esKey("lp.bc.writeForMe")).toBe(esKey("aid.write"));
-    expect(code("src/components/declutter/DeclutterBunchView.tsx")).toContain('<AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>');
+    expect([code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n")).toContain('<AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>');
     const card = code("src/components/declutter/DeclutterBunchCard.tsx");
     expect(card).toContain('<ChipGroup label={t("lp.bc.condition")}');
     expect(card).not.toContain("id={`cond-${id}`}");
@@ -145,29 +146,42 @@ describe("Q5-139 Declutter", () => {
     expect(bar).not.toContain("sortProgressLine(");
   });
 
-  it("FTU-1246: Add photos leads the page, the list step never says 'List 0 items', and a good result isn't 'What happened'", () => {
-    const view = code("src/components/declutter/DeclutterBunchView.tsx");
+  it("FTU-1246: Add photos leads the page, the list step never says 'List 0 items', and a good result isn't 'What happened'", async () => {
+    const view = [code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n");
     expect(view).toContain('variant={photos.length > 0 ? "outline" : "default"}');
     expect(code("src/components/declutter/DeclutterBunchListStep.tsx")).toContain('readyCount === 0 ? "lp.b.titleNone"');
-    expect(code("src/components/declutter/DeclutterBunchResults.tsx")).toContain('t(live > 0 ? "lp.rs.headUp" : "lp.rs.head")');
+    // FTUD-232: the heading leads with the live count; nothing live is "Almost there: being checked" or "These didn't list".
+    const { resultsHeading } = await import("@/components/declutter/DeclutterBunchResults");
+    expect(resultsHeading(2, 0)).toBe("2 listings are up");
+    expect(resultsHeading(1, 3)).toBe("1 listing is up");
+    expect(resultsHeading(0, 2)).toBe("Almost there: being checked");
+    expect(resultsHeading(0, 0)).toBe("These didn't list");
     expect(key("lp.b.titleNone")).toBe("{step}. List your items");
-    expect(key("lp.rs.headUp")).toBe("Your listings are up");
+    expect(key("lp.rs.headUp")).toBe("{n} listings are up");
     bothLanguages("lp.b.titleNone");
-    bothLanguages("lp.rs.headUp");
+    for (const k of ["lp.rs.headUp", "lp.rs.headUp1", "lp.rs.headChecking", "lp.rs.head"]) bothLanguages(k);
   });
 
   it("FTU-0880: saved drafts sit after the photo and check steps, with an outline button", () => {
+    // 12-12: the photo step (id="bunch-photos") is DeclutterBunchPhotosStep, mounted in the view as <BunchPhotosStep.
+    expect(code("src/components/declutter/DeclutterBunchPhotosStep.tsx")).toContain('<BunchSection id="bunch-photos"');
     const view = code("src/components/declutter/DeclutterBunchView.tsx");
     const drafts = view.indexOf("<BunchDraftsSection");
-    expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-photos"'));
+    expect(view.indexOf("<BunchPhotosStep ")).toBeGreaterThan(-1);
+    expect(drafts).toBeGreaterThan(view.indexOf("<BunchPhotosStep "));
     expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-check"'));
+    // FTUD-231: and under the final List step, headed "Also list your saved drafts" once that step shows.
+    expect(drafts).toBeGreaterThan(view.indexOf("<BunchListStep"));
+    expect(code("src/components/declutter/BunchDraftsSection.tsx")).toContain('t(listStepShown ? "lp.dr.headAlso" : "lp.dr.head")');
+    expect(key("lp.dr.headAlso")).toBe("Also list your saved drafts");
+    bothLanguages("lp.dr.headAlso");
     expect(code("src/components/declutter/BunchDraftsSection.tsx")).toContain('<Button type="button" variant="outline" className="rounded-full" disabled={busy || going.length === 0}');
   });
 
   it("FTU-0795: 'See Marie's items' has a target before the seller's rows load", () => {
     // DEC-042 (Q1-16) moved the target up to the item page's rows wrapper, drawn from the first paint for every
     // non-seller (before afterPaint too), with the waiting skeleton inside it; one id on the page.
-    const view = code("src/components/declutter/DeclutterItemView.tsx");
+    const view = [code("src/components/declutter/DeclutterItemView.tsx"), code("src/components/declutter/declutterItemLazy.tsx"), code("src/components/declutter/useItemSellerReads.ts")].join("\n");
     const wrap = view.indexOf('<div id="declutter-more-from-seller"');
     expect(wrap).toBeGreaterThan(-1);
     expect(view.indexOf("<DeclutterItemRows", wrap)).toBeGreaterThan(wrap);
@@ -246,6 +260,14 @@ describe("Q5-139 Declutter", () => {
 });
 
 describe("Q5-139 + Q5-136, second pass", () => {
+  it("FTU-1070: a one-item line reads the fee-included total and the summary's first row is the seller's price, not 'Item'", () => {
+    const line = { price_cents: 2500, source: "listing" } as unknown as CartLine;
+    expect(cartLinePriceLabel(line, 1, "Trade", "Free")).toBe("$26.95");
+    expect(en["dbuy.sum.item"]).toBe("Seller's price");
+    expect(es["dbuy.sum.item"]).toBe("Precio del vendedor");
+  });
+
+
   it("FTU-0835: the porch notice names the item and says I got it, in the newest declutter_porch_photo", () => {
     const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_porch_photo");
     const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");

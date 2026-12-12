@@ -26,7 +26,9 @@ import "@/lib/i18n/enDeclDeliver";
 // FTU-0990: compared in the member's language (a Spanish member's message is Spanish), so by its code's words.
 const waitsOnIdWords = () => declutterErrorMessage({ message: "tip_waits_on_identity" });
 
-export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; helprFirstName: string | null }) {
+/** `bare` (FTUD-347): drawn inside the one after-delivery card (HelprThanksCard), which owns the top rule. */
+export function DeliveryTipPanel({ taskId, helprFirstName, bare = false }: { taskId: string; helprFirstName: string | null; bare?: boolean }) {
+  const edge = bare ? "" : "border-t border-border pt-3";
   const qc = useQueryClient();
   useLanguage();
   const { user } = useCurrentUser();
@@ -72,14 +74,14 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
   const paid = tips.data ?? [];
   if (paid.length > 0) {
     return (
-      <section className="space-y-1 border-t border-border pt-3" aria-label={tr("ddw.tip.yours")}>
+      <section className={`space-y-1 ${edge}`} aria-label={tr("ddw.tip.yours")}>
         {paid.map((t) => <p key={t.id} className="text-ds-13">{tr("ddw.tip.thanks", { who, amount: centsLabel(t.tip_cents) })}</p>)}
       </section>
     );
   }
   if (waitsOnId) {
     return (
-      <section className="border-t border-border pt-3" aria-label={tr("ddw.tip.add")}>
+      <section className={edge} aria-label={tr("ddw.tip.add")}>
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helprFirstName, true)}</p>
       </section>
     );
@@ -88,7 +90,7 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
   const valid = cents >= TIP_MIN_CENTS && cents <= TIP_MAX_CENTS;
   const busy = send.isPending || opening;
   return (
-    <section className="space-y-3 border-t border-border pt-3" aria-label={tr("ddw.tip.add")}>
+    <section className={`space-y-3 ${edge}`} aria-label={tr("ddw.tip.add")}>
       <div className="space-y-1">
         <h3 className="text-ds-15 font-semibold">{tr("ddw.tip.q", { who })}</h3>
         <p className="text-ds-13 text-muted-foreground">{tr("ddw.tip.optional", { who: helprFirstName ?? tr("ddw.yourHelpr") })}</p>

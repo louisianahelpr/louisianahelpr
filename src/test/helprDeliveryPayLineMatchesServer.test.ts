@@ -7,7 +7,7 @@
  *     open problem holds it, and the toast's held branch says so.
  * If the server's timing changes, this fails and the toast must change with it.
  *
- * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql | WHERE x.status = 'delivered' AND x.delivered_at + interval '24 hours' <= now() | WHERE x.status = 'delivered' AND x.delivered_at + interval '48 hours' <= now()
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | WHERE x.status = 'delivered' AND x.delivered_at + interval '24 hours' <= now() | WHERE x.status = 'delivered' AND x.delivered_at + interval '48 hours' <= now()
  * @mutate src/lib/i18n/enDeclDeliver.ts | You're paid when the buyer confirms, or after 24 hours. | You're paid when the buyer confirms, or after 48 hours.
  * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |           CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'pending' END) | CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'scheduled' END)
  */

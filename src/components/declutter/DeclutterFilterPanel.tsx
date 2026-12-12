@@ -18,6 +18,7 @@ import { OTHER_WAYS, SORT_LABEL, priceRangeSwapped, type DeclutterFilters, type 
 import { HANDOVER_TITLE } from "./handoverCopy";
 import { ConditionMeanings } from "./ConditionMeanings";
 import { CONDITION_LABEL } from "./declutterUi";
+import { DeclutterPlaceBox } from "./DeclutterMilesFrom";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -101,6 +102,8 @@ export function declutterFilterSections({
   ask,
   showDrops,
   sellerDelivery = false,
+  shipping = false,
+  onPlace,
 }: {
   filters: DeclutterFilters;
   onChange: (f: DeclutterFilters) => void;
@@ -110,6 +113,10 @@ export function declutterFilterSections({
   showDrops: boolean;
   /** The declutter_seller_delivery switch: checkout offers "Seller delivers" only while it is on. */
   sellerDelivery?: boolean;
+  /** FTUD-3: the declutter_shipping switch: the Ships chip shows only while it is on. */
+  shipping?: boolean;
+  /** FTUD-32: a ZIP or town typed here measures the miles from there; the mile chips show once it is set. */
+  onPlace?: (text: string) => void;
 }): FilterSheetSection[] {
   const otherWays = OTHER_WAYS.filter((w) => w !== "seller_delivery" || sellerDelivery);
   const toggleWay = (w: OtherWay) =>
@@ -146,13 +153,14 @@ export function declutterFilterSections({
             </Row>
           )}
           {words && <p className="text-ds-13 text-muted-foreground">{words}</p>}
-          {ask.asking && <p className="text-xs text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
-          {ask.deviceNote && <p className="text-xs text-muted-foreground" role="status">{ask.deviceNote}</p>}
+          {ask.asking && <p className="text-ds-11 text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
+          {ask.deviceNote && <p className="text-ds-11 text-muted-foreground" role="status">{ask.deviceNote}</p>}
           {offerAsk(ask) && (
             <Button type="button" variant="outline" size="sm" onClick={ask.askDevice}>
               {ask.asked ? t("decl.sheet.tryAgain") : t("decl.sheet.useLocation")}
             </Button>
           )}
+          {onPlace && <DeclutterPlaceBox onPlace={onPlace} />}
         </div>
       ),
     },
@@ -160,7 +168,7 @@ export function declutterFilterSections({
       key: "handover",
       title: t("decl.sheet.howYouGetIt"),
       more: true,
-      active: filters.porchOnly || filters.ways.length > 0,
+      active: filters.porchOnly || filters.ways.length > 0 || !!filters.shipsOnly,
       content: (
         // DA-19 (audit 2026-10-30): the one square checkbox among the pills; now the same Chip as every filter.
         // A3-109: every way checkout offers, in its words; pick any and an item offering one of them shows.
@@ -169,6 +177,8 @@ export function declutterFilterSections({
           {otherWays.map((w) => (
             <Chip key={w} on={filters.ways.includes(w)} onClick={() => toggleWay(w)}>{HANDOVER_TITLE[w] ? t(`decl.way.${w}` as MsgKey) : w}</Chip>
           ))}
+          {/* FTUD-3: far-away buyers find what can be mailed to them. */}
+          {shipping && <Chip on={!!filters.shipsOnly} onClick={() => onChange({ ...filters, shipsOnly: !filters.shipsOnly })}>{t("decl.filter.ships")}</Chip>}
         </Row>
       ),
     },

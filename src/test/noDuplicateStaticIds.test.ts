@@ -32,6 +32,9 @@ const KNOWN: Record<string, string> = {
   // hours error), so it never renders with the day rows; both are the fieldset shopEditForm's FIELD_ID sends a
   // save error to (hours: "shop-hours"), so the literal id stays on each.
   "src/components/shops/ShopHoursFields.tsx: shop-hours": "early return vs the day rows; literal id is the hours error's focus target",
+  // Read 2026-12-12 (land #5259): the loading placeholder is an early return before the list, so the two sections
+  // never render together; FTU-1058's heart "See it" scrolls to #declutter-saved, so both keep the literal id.
+  "src/components/declutter/DeclutterWatching.tsx: declutter-saved": "early return vs the list; literal id is the See it scroll target",
 };
 
 export function duplicateIds(source: string): string[] {

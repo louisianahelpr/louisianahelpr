@@ -48,7 +48,7 @@ export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, qu
   }
   if (!open) {
     return (
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} onClick={() => setOpen(true)} aria-expanded={false} data-move-helpr-pickup="">
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} onClick={() => setOpen(true)} aria-expanded={false} data-move-helpr-pickup="">
         {t("ddw.move.btn")}
       </Button>
     );
@@ -60,12 +60,12 @@ export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, qu
         {t("ddw.move.body", { who })}
       </p>
       <PickupSlotPicker orderId={orderId} value={pick} onPick={setPick} own helpr current={current}
-        fallback={<p className="text-sm text-muted-foreground">{t("ddw.move.fallback")}</p>} />
+        fallback={<p className="text-ds-13 text-muted-foreground">{t("ddw.move.fallback")}</p>} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={move.isPending} onClick={() => { setOpen(false); setPick(null); }}>
+        <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" disabled={move.isPending} onClick={() => { setOpen(false); setPick(null); }}>
           {t("ddw.move.keep")}
         </Button>
-        <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={!pick || move.isPending}
+        <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={!pick || move.isPending}
           onClick={() => { if (pick) move.mutate(pick); }}>
           {t("ddw.move.to")}
         </Button>

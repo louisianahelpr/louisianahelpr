@@ -43,6 +43,7 @@ function srcFiles(): string[] {
 const RELY_ON_PARENT = [
   "src/components/declutter/DeclutterPriceHint.tsx enDeclPanels",
   "src/components/declutter/DeclutterSuggestedReply.tsx enQuestions", // FTU-1781: only ever inside DeclutterQuestions' answer sheet
+  "src/components/declutter/ItemBoughtNotice.tsx enItemPage", // FTUD 12-12: only ever inside the item page (lazy)
   "src/components/declutter/DemandLine.tsx enItemPage", // Declutter top 5 #3/#4: only ever inside the item page
   "src/components/declutter/DeclutterOfferPanel.tsx enItemPage", // VD2 land 12-12: the offer sheet renders only inside DeclutterItemView (its one importer), which imports enItemPage
   "src/components/declutter/FreeAskSheet.tsx enFree",
@@ -69,9 +70,9 @@ const RELY_ON_PARENT = [
   "src/lib/shops/handover.ts enShopsBrowse", // payoutText: drawn only by ShopHandoverActions, which imports it (Q178, 12-03)
   "src/lib/shops/orders.ts enShopOrders", // orderStatusLabel's admin-closed pill (SHO-254): drawn only by ShopOrderCard, which imports it; Home's lazy shop reads reach orders.ts (homeLazyReadsStayLight)
   "src/pages/messages/Messages.tsx enMessages",
-  // FTU-0115 (12-03): usePermissionRationaleState's Spanish perm.* words are drawn only by PermissionRationaleDialog,
-  // which imports enPermission; the hook sits in Home's first-load chunk (browse-home-shared), so it does not.
-  "src/hooks/usePermissionRationale.ts enPermission",
+  // FTU-0115 (12-03): the sheet's Spanish perm.* words (permissionRationaleCopy.ts) are drawn only by
+  // PermissionRationaleDialog, which imports enPermission (a one-importer panel dictionary).
+  "src/hooks/permissionRationaleCopy.ts enPermission",
 ];
 
 describe("each screen's words ride with that screen (Spanish landing, Q178)", () => {

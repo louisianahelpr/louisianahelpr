@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * THE photo button for a "take a photo" step (Declutter deep audit #49, 2026-10-28: the truck photo and the
@@ -20,7 +21,7 @@ export function PhotoPickButton({
   onPick,
   picked,
   disabled,
-  words = "Take a photo",
+  words,
 }: {
   /** The input's id: the caller's field label points at it. */
   id: string;
@@ -66,7 +67,8 @@ export function PhotoPickButton({
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[hsl(var(--ring))] peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
       >
         <Camera className="h-4 w-4 shrink-0" aria-hidden />
-        {picked ? "Take another" : words}
+        {/* FTUD-152: the default words in the reader's language. */}
+        {picked ? wordInLang("core.photoTakeAnother", "Take another") : words ?? wordInLang("core.photoTake", "Take a photo")}
       </label>
       {picked && thumb && (
         <img src={thumb} alt={picked.name} className="h-14 w-14 shrink-0 rounded-[12px] object-cover" data-photo-picked="" />

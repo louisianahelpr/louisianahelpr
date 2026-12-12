@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Apple } from "lucide-react";
 import { toast } from "sonner";
 import { SOCIAL_SIGN_IN_ENABLED, signInWithProvider } from "@/lib/socialAuth";
+import { useGuestSpanish } from "./useGuestSpanish";
 import { report } from "@/lib/errorLogger";
 
 /**
@@ -18,6 +19,8 @@ import { report } from "@/lib/errorLogger";
  */
 export default function LandingAppleButton({ label = "Continue with Apple" }: { label?: string }) {
   const [busy, setBusy] = useState(false);
+  const es = useGuestSpanish(); // FTU-0054
+  const failedText = es?.["landing.appleFailed"] ?? "Apple sign-in didn’t finish. Try again, or create an account with your email.";
   if (!SOCIAL_SIGN_IN_ENABLED) return null;
   const go = async () => {
     setBusy(true);
@@ -26,12 +29,12 @@ export default function LandingAppleButton({ label = "Continue with Apple" }: { 
       if (result.kind === "redirecting" || result.kind === "success") return;
       setBusy(false);
       if (result.kind !== "cancelled") {
-        toast.error("Apple sign-in didn't finish. Try again, or create an account with your email.", { id: "landing-apple" });
+        toast.error(failedText, { id: "landing-apple" });
       }
     } catch (error) {
       report(error, { severity: "warning", tags: { source: "landing.appleSignIn" } });
       setBusy(false);
-      toast.error("Apple sign-in didn't finish. Try again, or create an account with your email.", { id: "landing-apple" });
+      toast.error(failedText, { id: "landing-apple" });
     }
   };
   return (

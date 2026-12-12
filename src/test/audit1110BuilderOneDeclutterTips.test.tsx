@@ -49,18 +49,21 @@ describe("F343: Moving out sale reads as its own thing", () => {
     expect(mod.bunchIntro(true)).toMatch(/^Moving\? /);
     expect(mod.bunchIntro(true)).toContain("move-out date");
     expect(mod.bunchIntro(true)).not.toBe(mod.bunchIntro(false));
-    expect(code("src/components/declutter/DeclutterBunchView.tsx")).toContain("{bunchIntro(moving)}");
+    expect([code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n")).toContain("{bunchIntro(moving)}");
   });
   // Area 06b L9 (11-18): the help moved below the photo step (BunchMovingDayHelp); it still shows before any date.
   // @mutate src/components/declutter/DeclutterBunchView.tsx |       {showMove && <BunchMovingDayHelp userId={user.id} date={moveDate} />} |
   it("the moving-day help shows before any date is picked, linking a dateless moving job", async () => {
     wrap(<><BunchMovingSale userId="u1" date="" setDate={() => {}} today="2026-11-10" /><BunchMovingDayHelp userId="u1" date="" /></>);
     expect(document.querySelector("[data-bunch-moving-day]")).toBeTruthy();
+    // 12-12: the photo step (id="bunch-photos") is DeclutterBunchPhotosStep, mounted in the view as <BunchPhotosStep.
+    expect(code("src/components/declutter/DeclutterBunchPhotosStep.tsx")).toContain('<BunchSection id="bunch-photos"');
     const view = code("src/components/declutter/DeclutterBunchView.tsx");
-    expect(view.indexOf("<BunchMovingDayHelp")).toBeGreaterThan(view.indexOf('id="bunch-photos"'));
+    expect(view.indexOf("<BunchPhotosStep ")).toBeGreaterThan(-1);
+    expect(view.indexOf("<BunchMovingDayHelp")).toBeGreaterThan(view.indexOf("<BunchPhotosStep "));
     expect(screen.getByRole("link", { name: "Hire a Helpr for moving day" }).getAttribute("href")).toBe("/post-job?movingDay=1");
     // Audit 12-1 #202: nothing listed, nothing to haul: no "Haul away what's left" opening the same moving-day job.
-    // @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |         {haulIds.length > 0 && ( |         {true && (
+    // @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |         {plan.ids.length > 0 && ( |         {true && (
     await screen.findByRole("link", { name: "Hire a Helpr for moving day" });
     expect(screen.queryByRole("link", { name: "Haul away what's left" })).toBeNull();
     // No sale yet: End the moving sale stays off.
@@ -92,7 +95,7 @@ describe("F400: the haul-away tip is said once, and free items are not told to s
     expect(container.textContent).toBe("");
   });
   it("Your listings mounts the tip once, above the list, fed by the free flag", () => {
-    const src = code("src/components/declutter/DeclutterHomeView.tsx");
+    const src = [code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     expect(src).toContain("<HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />");
     expect(src.indexOf("<HaulAwayTooSoonTip")).toBeLessThan(src.indexOf("data-selling-list"));
   });

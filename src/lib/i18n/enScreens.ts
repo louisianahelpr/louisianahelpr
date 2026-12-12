@@ -159,7 +159,7 @@ export const enScreens = {
   "signup.referralAsk": "Have a referral code?",
   "signup.referral": "Referral code",
   "signup.referralExample": "e.g. FUHNW3",
-  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase.",
+  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase. The $5 goes to your bank once you’ve sold something or been hired.",
 
   // Sign up (the page: step titles, checks, messages)
   "signup.firstNameToast": "Add your first name.",
@@ -255,23 +255,36 @@ export const enScreens = {
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Open work finishes first. You can't delete while a job is booked, in progress or disputed, a sale or order is underway, a job's payment is held or waiting to be paid out, or money is still on its way to you.",
+  // FTUD-367: once the read-only check found nothing open, step 1 opens with this instead of the rule above.
+  "deleteAccount.nothingOpen": "Nothing is open, so you can delete now.",
   "deleteAccount.whatMembership": "If you have a membership, it stops billing.",
+  // FTUD-365: the read_me summary at the top of the data export file.
+  "dataExport.about": "This file is a copy of what your Louisiana Helpr account holds. Each section below this summary is one kind of record, written out in full. Links to your photos and files are under storage_objects and stop working after a while.",
+  "dataExport.none": "none",
+  "dataExport.oneRecord": "1 record",
+  "dataExport.records": "{n} records",
+  "dataExport.included": "included",
   "deleteAccount.downloadFirst": "Want a copy of your data first?",
   "deleteAccount.downloadNow": "Download my data",
   "deleteAccount.downloading": "Preparing your file…",
   "deleteAccount.breakLead": "Just need a break?",
   "deleteAccount.breakLink": "Turn off notifications instead",
+  "deleteAccount.awayLead": "Selling on Declutter? Your listings stay up until you delete.",
+  "deleteAccount.awayLink": "Turn on Away mode to pause them",
   "deleteAccount.erasedHeading": "Erased for good",
   "deleteAccount.erasedContact": "Your name, photo, phone, email and address",
   "deleteAccount.erasedId": "Your ID document and verification files",
   "deleteAccount.erasedMessages": "Messages you sent, your notifications, saved jobs and devices",
   "deleteAccount.erasedReviewsAbout": "Reviews other people left about you",
   "deleteAccount.erasedUnusedJobs": "Jobs you posted that nobody applied to and that took no payment",
-  "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
+  "deleteAccount.erasedCredit": "Any referral bonus you haven't cashed out",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
   "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on the other person's profile",
   "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
+  // FTUD-57: what a member deleting to "start fresh" would not expect.
+  "deleteAccount.keptStrikes": "Active Declutter strikes, kept only by an ID fingerprint until they expire. They count again if you sign up again",
+  "deleteAccount.keptSales": "Your finished Declutter sales, shown as Former member",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
   "deleteAccount.signedOut": "You’re being signed out on this device. Nothing else is needed.",
@@ -346,6 +359,24 @@ export const enScreens = {
   // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
   "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
   "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
+  // DEC-508: each Declutter block on deleting an account says its own thing, not the jobs sentence.
+  "deleteRefusal.declutterCartBuyer": "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
+  "deleteRefusal.declutterCartSeller": "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
+  "deleteRefusal.declutterPayout": "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  // While payout setup is paused (switch payout_setup) nobody can set up payouts, so the line doesn't send anyone there.
+  "deleteRefusal.declutterPayoutPaused": "We still owe you money from a Declutter sale. Once it's paid out, you can delete your account.",
+  "deleteRefusal.declutterProblem": "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",
+  "deleteRefusal.declutterRefund": "A refund request on one of your Declutter sales is still open. You can delete your account once it's settled.",
+  // FTUD-56: each Declutter case its own sentence and button.
+  "deleteRefusal.declutterPayoutFailed": "Your payout for a Declutter sale didn't go through. Fix your bank details in Earnings so we can send it. Then you can delete your account.",
+  "deleteRefusal.declutterDelivery": "You have a Declutter delivery you took that isn't finished, or your pay for one is still on its way. Finish the delivery and let the pay arrive. Then you can delete your account.",
+  "deleteRefusal.declutterRaise": "A delivery pay raise on one of your Declutter orders isn't settled yet. It's paid to the Helpr or refunded when the delivery ends. Then you can delete your account.",
+  "deleteRefusal.fixBank": "Fix my bank details",
+  "deleteRefusal.openDeliveries": "Open my deliveries",
+  "deleteRefusal.openCart": "Open my cart",
+  "deleteRefusal.openSelling": "Open Selling",
+  "deleteRefusal.openOrder": "Open the order",
+  "deleteRefusal.declutterRefundDeclined": "A refund request on one of your Declutter sales was declined less than 24 hours ago. You can delete your account after 24 hours have passed.",
   // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
   // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).
   "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• and choose Open in external browser.",
@@ -374,6 +405,12 @@ export const enScreens = {
   "core.stillStuck": "Still stuck? Tell us what happened",
   // FTU-1609: ErrorState's default line, one plain voice for every failed load.
   "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
+  // FTUD-152: the rest of ErrorState's default words, so a Spanish reader never gets them in English.
+  "core.errStateTitle": "We couldn’t load this.",
+  "core.errStateOffline": "You’re offline. This reloads as soon as you’re back.",
+  "core.errStateOfflineNoRetry": "You’re offline. Reconnect to load this.",
+  "core.photoTake": "Take a photo",
+  "core.photoTakeAnother": "Take another",
   "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)
   "safety.inDanger": "In danger right now?", // FTU-0930: Report someone and the threat report reasons
   "safety.call911First": "Call 911 first.", // FTU-0930

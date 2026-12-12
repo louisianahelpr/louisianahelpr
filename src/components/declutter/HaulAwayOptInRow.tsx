@@ -34,7 +34,7 @@ export function HaulAwayOptInRow({ itemId, rowClassName }: { itemId: string; row
   if (state.isError) {
     return <li className={rowClassName}><ErrorState variant="inline" title={t("lp.loadFailed")} body={declutterErrorMessage(state.error)} onRetry={() => void state.refetch()} /></li>;
   }
-  if (state.isLoading) return null;
+  if (state.isLoading) return <li className={`${rowClassName} h-[60px] rounded bg-muted/60`} aria-hidden data-row-skeleton="" />;
   const on = flip.isPending ? flip.variables === true : state.data === true;
   return (
     <li className={rowClassName} data-haul-opt-in={on ? "on" : "off"}>

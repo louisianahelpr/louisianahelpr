@@ -67,6 +67,7 @@ import Support, { SUPPORT_EMAIL } from "@/pages/info/Support";
 import { askSupportAiWithin, skipsAiCheck } from "@/pages/info/SupportAi";
 import HireTownPage from "@/pages/info/HireTownPage";
 import NotFound from "@/pages/info/NotFound";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { suggestFor } from "@/lib/notFoundSuggest";
 import { SmsOptInBody } from "@/pages/info/SmsOptInBody";
 import { COMMON_PROBLEMS } from "@/pages/info/helpCenter/helpCenterContent";
@@ -274,13 +275,16 @@ describe("Q4-05: Hire town pages", () => {
 describe("Q4-05: 404", () => {
   const at404 = (path: string) =>
     render(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/search" element={<Where />} />
-          <Route path="/browse" element={<Where />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </MemoryRouter>,
+      // The 404's lazy top bar reads the session through React Query; on a slow runner it mounts before the test ends.
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/search" element={<Where />} />
+            <Route path="/browse" element={<Where />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
   it("FTU-1123: mistyped and cut-off addresses get a Did you mean link; nonsense gets none", () => {

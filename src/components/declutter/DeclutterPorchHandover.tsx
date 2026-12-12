@@ -533,7 +533,7 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
   if (!h.data?.set_out_at || !path) return null;
   return (
     <figure className="space-y-1.5" data-porch-photo="">
-      <p className="text-sm font-semibold">
+      <p className="text-ds-13 font-semibold">
         {side === "buyer" ? wl("dho.itsOut", "It's out") : wl("dho.youPutOut", "You put it out")} · {time(h.data.set_out_at)}
       </p>
       <div className="aspect-[4/3] w-full max-w-[320px] overflow-hidden rounded-2xl bg-photo-empty">
@@ -552,7 +552,7 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
           : wl("dho.buyerSeesPhoto", "The buyer sees this photo.")}
       </figcaption>
       {side === "buyer" && onProblem && (
-        <InlineTextButton className="text-sm font-semibold underline underline-offset-2" onClick={onProblem} data-porch-report="">{wl("dho.reportProblem", "Report a problem")}</InlineTextButton>
+        <InlineTextButton className="text-ds-13 font-semibold underline underline-offset-2" onClick={onProblem} data-porch-report="">{wl("dho.reportProblem", "Report a problem")}</InlineTextButton>
       )}
     </figure>
   );

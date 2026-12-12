@@ -304,7 +304,8 @@ describe("declutterItemSplit itemShared: the job lists do not download Declutter
   });
 
   it("Declutter's own item-page code stays out of itemShared", () => {
-    for (const rel of ["src/lib/declutter/api.ts", "src/lib/declutter/managerMode.ts"]) {
+    // managerMode.ts left the item page's static reach in the FTUD batch (12-12: only lazy panels import it now).
+    for (const rel of ["src/lib/declutter/api.ts", "src/lib/declutter/sellerTools.ts"]) {
       expect(itemPages.has(abs(rel)), `${rel} is item-page code`).toBe(true);
       expect(itemShared.has(abs(rel)), rel).toBe(false);
     }
@@ -383,7 +384,8 @@ describe("declutterTabSplit: Browse, Selling and Buying each fetch their own par
   });
 
   it("Buying's checkout code stays out of Browse's part, and Browse's filters out of Buying's", () => {
-    for (const rel of ["src/lib/declutter/sellerDelivery.ts", "src/lib/helprTasks/errorCopy.ts", "src/lib/declutter/porchDays.ts"]) {
+    // porchDays.ts left with the cart (CartView loads only while a checkout waits, 12-12 critical-path budget).
+    for (const rel of ["src/lib/declutter/sellerDelivery.ts", "src/lib/helprTasks/errorCopy.ts"]) {
       expect(buyingFirst.has(abs(rel)), `${rel} is Buying-only code`).toBe(true);
       expect(browseFirst.has(abs(rel)), `${rel} would ride on Browse`).toBe(false);
     }

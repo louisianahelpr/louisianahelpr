@@ -153,7 +153,7 @@ describe("the Declutter group", () => {
   // no preference). The dash now says the receipts always go; if the sender ever reads a preference, this fails.
   // H1 (Declutter buy audit 11-08): Buying & selling notices now email under their switch; the row's description keeps
   // saying the receipts always go.
-  // @mutate src/components/notificationPreferences/constants.tsx | order messages. Sale and payout receipts are always emailed." | order messages."
+  // @mutate src/components/notificationPreferences/constants.tsx | under New messages. Sale and payout receipts are always emailed." | under New messages."
   it("the Sales row says the sale and payout receipts are always emailed, as the sender does", () => {
     const sales = declutterRows.find((r) => r.key === "declutter_sales");
     expect(sales?.description).toContain("Sale and payout receipts are always emailed.");
@@ -185,7 +185,7 @@ describe("the Declutter group", () => {
     render(<NotificationPreferences />);
     await waitFor(() => expect(screen.getByTestId("declutter-notification-group")).toBeTruthy());
     expect(screen.getByLabelText("Wanted and saved searches push")).toBeTruthy(); // DEC-035 renamed the row
-    expect(screen.getByLabelText("Offers push")).toBeTruthy();
+    expect(screen.getByLabelText("Offers and free asks push")).toBeTruthy();
   });
 
   it("?show=declutter (Declutter settings' row) opens at the group; the plain link stays at the top", async () => {

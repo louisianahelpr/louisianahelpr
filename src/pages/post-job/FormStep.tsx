@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
+import { DeclutterOrderLine } from "./DeclutterOrderLine";
 import { LogisticsSection } from "@/components/postjob/LogisticsSection";
 import { BudgetSection } from "@/components/postjob/BudgetSection";
 import { budgetQuestionKey } from "@/components/postjob/BudgetUnitLine";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { PriceGuidanceCard } from "@/components/postjob/PriceGuidance";
 import { DetailsSection } from "@/components/postjob/DetailsSection";
-import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
+import { MovingDayBlanks, SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { DirectOfferBanner } from "./DirectOfferBanner";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
@@ -15,7 +16,7 @@ import { zipBlocks } from "./zipCheck";
 // note at the render site — `formatPrice` rounds to whole dollars, which
 // silently understated every total whose fee carried cents.
 import { formatPriceExact } from "@/lib/format";
-import type { usePostJobForm } from "./usePostJobForm";
+import type { FormStepProps } from "./formStepProps";
 import { PLACEHOLDER_BLOCK, blockerWords, detailsBlocker } from "./detailsBlocker";
 import { focusFirstPlaceholder } from "./focusFirstPlaceholder";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -36,15 +37,7 @@ import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy
 import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
-import {
-  PriceModeChoice,
-  QuoteRequestSection,
-  type PriceMode,
-} from "@/components/quotes/PostJobQuoteChoice";
-
-interface FormStepProps {
-  form: ReturnType<typeof usePostJobForm>;
-}
+import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
 
 /**
  * STEP 1: the Post-a-Task form. Composes the three section components
@@ -332,11 +325,17 @@ export function FormStep({ form }: FormStepProps) {
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
             <p data-testid="haul-away-line" className="rounded-[20px] liquid-glass p-card text-sm">
-              Haul-away for {form.haulAwayItemIds.length} {form.haulAwayItemIds.length === 1 ? "item" : "items"} from your Declutter listings. Check the details, then set the pay.
+              {/* FTUD-153 / FTUD-25: in the member's language; a donation names the charity as a fixed line, receipt included. */}
+              {form.haulAwayDonation
+                ? t("postJob.haulDonate", { name: form.haulAwayDonation.name, address: form.haulAwayDonation.address })
+                : form.haulAwayItemIds.length === 1 ? t("postJob.haul.lineOne") : t("postJob.haul.lineMany", { n: form.haulAwayItemIds.length })}
             </p>
           )}
+          {form.declutterOrderId && !form.haulAwayItemIds?.length && <DeclutterOrderLine />}
           {/* POST-H15: the Helpr-list-it job's three blanks, each its own field (they write into the description). */}
           {isSellForMeJob(form.category) && <SellForMeBlanks description={form.description} setDescription={form.setDescription} refused={placeholdersRefused} />}
+          {/* FTUD-99: the moving-day job's three blanks, each its own field (it draws nothing on any other moving job). */}
+          {form.category === "moving" && <MovingDayBlanks description={form.description} setDescription={form.setDescription} refused={placeholdersRefused} />}
           <DetailsSection
             stepNumber={1}
             title={form.title}

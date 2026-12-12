@@ -12,6 +12,7 @@
  * problem shows nothing here, like a decided one.
  */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ import { t as tNow, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclPanels";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
 
 export function ProblemPhotos({ paths }: { paths: string[] }) {
   const urls = useQuery({
@@ -93,7 +94,14 @@ export function DeclutterProblemDecided({ orderId, side, errorShownBelow = false
   if (!words) return null;
   const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
-  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>;
+  // FTUD-77: a decision with no next step; one link to support with the order already in the subject line.
+  const subject = t("dpr.decidedSubject", { ref: orderId.slice(0, 8).toUpperCase() });
+  return (
+    <div className="space-y-1">
+      <p className="text-ds-13" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>
+      <p className="text-ds-13"><Link to={`/support?topic=message&subject=${encodeURIComponent(subject)}`} className="font-medium underline underline-offset-2" data-problem-decided-support="">{t("dpr.decidedQuestions")}</Link></p>
+    </div>
+  );
 }
 
 /**
@@ -109,6 +117,11 @@ function splitRefundNote(note: string): { words: string; why: string | null } {
 function refundWhyWords(why: string, t: typeof tNow): string {
   if (why === "the seller did not answer in 24 hours") return t("dpr.why.noAnswer");
   if (why === "the seller agreed to a full refund but did not confirm getting the item back within 3 days") return t("dpr.why.noReturn");
+  // DEC-260: the words declutter_refund_request_sweep writes now.
+  if (why === "the seller agreed to a full refund but did not confirm getting the item back in time") return t("dpr.why.noReturnTime");
+  if (why === "the buyer dropped the item off with a photo but the seller did not confirm getting it back") return t("dpr.why.droppedNoConfirm");
+  const unanswered = /^the seller offered (\$[\d.,]+) back and the buyer did not answer in 24 hours$/.exec(why);
+  if (unanswered) return t("dpr.why.offerUnanswered", { amount: unanswered[1] });
   const offered = /^the seller offered (\$[\d.,]+) back and the buyer asked Louisiana Helpr to decide$/.exec(why);
   if (offered) return t("dpr.why.offered", { amount: offered[1] });
   // DEC-250 review (Q4-63): the one tap after the seller's no (declutter_refund_ask_admin), with the buyer's own note
@@ -171,14 +184,14 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
   const reportNote = splitRefundNote(p.note ?? "");
   return (
     <section className="space-y-2 rounded-xl border border-border p-3" data-problem-sides="">
-      <p className="text-sm">
+      <p className="text-ds-13">
         <span className="font-semibold">{t(whose)}</span> "{reportNote.words}"
       </p>
       {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{refundWhyLine(reportNote.why, t)}</p>}
       <ProblemPhotos paths={p.photo_paths ?? []} />
       {p.other_side_note && (
         <div className="space-y-1" data-problem-other-side="">
-          <p className="text-sm"><span className="font-semibold">{t(noShow ? (mine ? (`dpr.answered.${other}` as const) : "dpr.youAnswered") : mine ? (`dpr.otherSide.${other}` as const) : "dpr.yourSide")}</span> "{p.other_side_note}"</p>
+          <p className="text-ds-13"><span className="font-semibold">{t(noShow ? (mine ? (`dpr.answered.${other}` as const) : "dpr.youAnswered") : mine ? (`dpr.otherSide.${other}` as const) : "dpr.yourSide")}</span> "{p.other_side_note}"</p>
           <ProblemPhotos paths={p.other_side_photo_paths ?? []} />
         </div>
       )}
@@ -200,15 +213,16 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
       )}
       {!mine && open && (
         <div className="space-y-2">
-          <label htmlFor={`dcl-side-${orderId}`} className="block text-xs font-medium">{t("dpr.sideLabel")}</label>
+          <label htmlFor={`dcl-side-${orderId}`} className="block text-ds-11 font-medium">{t("dpr.sideLabel")}</label>
           <Textarea id={`dcl-side-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={send.isPending} />
           {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">{t("dpr.newPhotos")}</p>}
           {/* DEC-254: a dark Send says why. */}
           {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-side-why="">{t("drr.writeSide")}</p>}
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
-            <Button type="button" variant="primary" size="sm" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t("dpr.send")}</Button>
+          {/* DEC-267 / DEC-268: the F388 layout (one main button, quiet "Not now" under it); Sending… while photos upload. */}
+          <div className="flex flex-col items-start gap-1">
+            <Button type="button" variant="primary" size="sm" className="w-full sm:w-auto" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t(send.isPending ? "dpr.sending" : "dpr.send")}</Button>
+            <Button type="button" variant="link" size="sm" className="px-0" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
           </div>
         </div>
       )}

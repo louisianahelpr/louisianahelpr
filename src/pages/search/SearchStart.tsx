@@ -8,7 +8,7 @@ import { fetchNewCounts, fetchSavedSearches, markSeen, resultsPath, type SavedSe
 import { report } from "@/lib/errorLogger";
 import { JOB_CATEGORIES } from "@/lib/jobCategories";
 import { CATEGORIES } from "@/lib/declutter/categoryIcons";
-import { getRecentSearches } from "@/lib/searchHistory";
+import { clearRecentSearches, getRecentSearches } from "@/lib/searchHistory";
 import { SEARCH_PARAM } from "@/components/landing/heroSearch";
 import { helprsHrefFor } from "./useHelprHits";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,6 +18,7 @@ import "@/lib/i18n/enDeclutter";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { MsgKey } from "@/lib/i18n/en";
+import { Button } from "@/components/ui/button";
 
 /** How many saved searches the first screen lists; the rest stay in You › Settings › Saved searches. */
 const START_SAVED_MAX = 5;
@@ -74,7 +75,7 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
     }) },
   ];
   // Read once per visit: the list only changes when a search is run, which leaves this screen.
-  const [recent] = useState(getRecentSearches);
+  const [recent, setRecent] = useState(getRecentSearches);
   // ONE PAINT (Q1816 / Q169; prod-audit run 43691657529, /search at 375, page-settle 0.063 at ~380 ms): the category
   // chips painted first and the saved searches (90px) then landed ABOVE them, moving them down 106px. The lists wait for
   // the member's saved searches (and their "N new" counts when there are any), at most ARRIVAL_CAP_MS; a failed read
@@ -90,7 +91,10 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
       {ready && (<>
       {recent.length > 0 && (
         <section aria-label={t("srch.recent")} className="space-y-2">
-          <h2 className="font-sans font-bold text-ds-15 px-1" style={{ color: "hsl(var(--ink-deep))" }}>{t("srch.recent")}</h2>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="font-sans font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>{t("srch.recent")}</h2>
+            <Button type="button" variant="ghost" size="inlineTap" data-clear-recent="" onClick={() => { clearRecentSearches(); setRecent([]); }} className="-my-2 px-2 font-sans text-ds-13 font-semibold" style={{ color: "hsl(var(--burnt-sienna))" }}>{t("srch.recentClear")}</Button>
+          </div>
           <div className="rounded-2xl overflow-hidden" style={{ background: "hsl(var(--card))" }}>
             {recent.map((r) => (
               <Link key={r} to={`/search?${SEARCH_PARAM}=${encodeURIComponent(r)}`} title={r} data-recent-search="" className="flex items-center gap-3 px-4 py-3 min-h-[48px] border-b border-border last:border-b-0 ctl-tint">

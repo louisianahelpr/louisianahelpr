@@ -7,6 +7,7 @@
  *
  * DEC-257: safetyFirst puts every safety report at the top of the queue, before the overdue ones.
  */
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { handoverPhotoUrl, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
 
@@ -31,7 +32,7 @@ const WAY: Record<string, string> = {
   collect: "the seller collects it",
 };
 
-const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : null);
+const when = problemWhen;
 
 function Photo({ path, alt }: { path: string; alt: string }) {
   return <SignedProblemPhoto queryKey={["declutter", "problem-photo", path]} sign={() => handoverPhotoUrl(path)} alt={alt} />;

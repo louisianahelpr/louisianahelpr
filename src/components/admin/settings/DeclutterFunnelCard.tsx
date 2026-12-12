@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { AdminCard } from "../AdminViewShell";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
+import { funnelDetailWords } from "@/lib/declutter/funnelDetailWords";
 
 /**
  * H3 (Declutter buy audit 11-08): where buyers drop off. The last 7 days of the first-party buy funnel
@@ -46,7 +47,7 @@ export function DeclutterFunnelCard() {
   });
   const viewers = (q.data ?? []).find((r) => r.step === "item_view" && !r.detail)?.people ?? 0;
   return (
-    <AdminCard title="Declutter buyers, step by step (last 7 days)" subtitle="How far buyers get. People are counted once per account or device.">
+    <AdminCard title="Buyers, step by step (last 7 days)" subtitle="How far buyers get. People are counted once per account or device.">
       {q.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : q.isError ? (
@@ -69,7 +70,7 @@ export function DeclutterFunnelCard() {
           <tbody>
             {funnelRows(q.data ?? []).map((r) => (
               <tr key={`${r.step}:${r.detail ?? ""}`} className="border-t border-border">
-                <td className={r.sub ? "py-1 pl-4 text-muted-foreground" : "py-1"}>{r.sub ? `· ${(r.detail ?? "").replace(/_/g, " ")}` : STEP_WORDS[r.step] ?? r.step}</td>
+                <td className={r.sub ? "py-1 pl-4 text-muted-foreground" : "py-1"}>{r.sub ? `· ${funnelDetailWords(r.detail)}` : STEP_WORDS[r.step] ?? r.step}</td>
                 <td className="py-1 text-right tabular-nums">{r.people}</td>
                 <td className="py-1 text-right tabular-nums">{r.events}</td>
                 <td className="py-1 text-right tabular-nums">{r.sub ? "" : viewers >= MIN_VIEWERS ? `${Math.round((r.people / viewers) * 100)}%` : "Not enough yet"}</td>

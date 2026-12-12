@@ -13,11 +13,12 @@
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |   const primary = settled(places) && settled(defaults); |   const primary = settled(places);
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) && settled(items) | settled(windows) && settled(spots) && settled(items)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) && settled(items) | settled(windows) && settled(spots) && settled(suggestions)
- * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(bundle, bundleOn) && settled(last, noPlaces) | && settled(bundle, bundleOn)
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(away) && settled(last, noPlaces) | && settled(away)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(delivery, delivers); | ;
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) | settled(spots) && settled(suggestions)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | settled(windows) && settled(spots) && settled(suggestions) | settled(windows) && settled(suggestions)
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(bundle, bundleOn) && | &&
+ * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | && settled(away) && | &&
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
@@ -46,7 +47,7 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1"
 vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()), fetchSellerDefaults: () => hold("defaults") }));
 vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: () => hold("bundle") }));
 vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/sellerDelivery")>()), fetchMySellerDelivery: () => hold("delivery") }));
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: () => hold("windows"), fetchMyItems: () => hold("items") }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: () => hold("windows"), fetchMyItems: () => hold("items"), fetchMyAway: () => hold("away") }));
 vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/meetup")>()), fetchMyMeetupSpots: () => hold("spots"), fetchMeetupSuggestions: () => hold("suggestions") }));
 vi.mock("@/lib/declutter/lastSetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/lastSetup")>()), fetchLastSetup: () => hold("last") }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()), fetchMyPorchPlaces: () => hold("places") }));
@@ -79,12 +80,12 @@ beforeEach(() => {
   held.clear();
   Object.assign(answers, {
     places: [], defaults: DEFAULTS, windows: [], spots: [], suggestions: [{ id: "s1", name: "Police Dept", address: "1 Main St, Baton Rouge", area: "Baton Rouge", lat: 30, lng: -91 }],
-    items: [], bundle: null, last: { areaLabel: "Mid City" }, delivery: DELIVERY,
+    items: [], bundle: null, away: null, last: { areaLabel: "Mid City" }, delivery: DELIVERY,
   });
 });
 
 // Every read the cards make, in an order that leaves the dependent ones last.
-const ORDER = ["places", "defaults", "windows", "spots", "suggestions", "items", "bundle", "delivery", "last"];
+const ORDER = ["places", "defaults", "windows", "spots", "suggestions", "items", "bundle", "away", "delivery", "last"];
 
 describe("/declutter/settings paints every card at once", () => {
   for (const lastOne of ORDER) {

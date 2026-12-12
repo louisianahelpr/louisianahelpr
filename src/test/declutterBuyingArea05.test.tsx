@@ -22,12 +22,12 @@
  * #12 the custom offer field has a "$" and an invalid amount is marked (#5 and #11 are guarded in
  * declutterOrderCardDuringRefund.test.tsx and declutterOfferActionsShared.test.ts).
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>} | data-porch-one-address="">{t("ppk.afterPay")}</p>}
- * @mutate src/components/declutter/DeclutterTradeViews.tsx |                   free={itemsTotalCents === 0} forDelivery | forDelivery
+ * @mutate src/components/declutter/DeclutterPayForSeller.tsx |                   free={itemsTotalCents === 0} forDelivery | forDelivery
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <HideSectionCreateFab />\n          <BrowseEmptyState |           <BrowseEmptyState
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | <span className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title="" | <span className="block truncate text-ds-15 font-semibold" data-free-ask-title=""
  * @mutate src/pages/admin/preview/messagesPreviewSamples.ts |       declutter_my_order_talks: stage === "inbox" ? declutterOrderTalks(ago) : [], |       declutter_my_order_talks: [],
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |               aria-invalid={amount.trim() && offerProblem ? true : undefined} |               aria-invalid={undefined}
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>\n            <Input\n              id="declutter-offer" | <Input\n              id="declutter-offer"
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span>\n            <Input\n              id="declutter-offer" | <Input\n              id="declutter-offer"
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -137,10 +137,10 @@ describe("Area 05 Mediums (source reads; the screens' own tests render them)", (
     const porch = code("src/components/declutter/DeclutterPorchPlaces.tsx");
     expect(porch.match(/\{free \? t\("ppk\.afterConfirm"\) : t\("ppk\.afterPay"\)\}/g)?.length).toBe(2);
     expect(porch).toContain('data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}');
-    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain("free={itemsTotalCents === 0} forDelivery");
+    expect([code("src/components/declutter/DeclutterTradeViews.tsx"), code("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain("free={itemsTotalCents === 0} forDelivery");
   });
   it("#9: Browse's no-results state hides the floating + Sell", () => {
-    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
+    expect([code("src/components/declutter/DeclutterBrowseView.tsx"), code("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
   });
   it("#10: a free ask's title wraps to two lines", () => {
     expect(code("src/components/declutter/DeclutterFreeClaim.tsx")).toContain('className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title=""');

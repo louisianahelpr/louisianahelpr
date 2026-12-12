@@ -42,7 +42,7 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
  * after the Helpr fee, then a pickup time inside the seller's times and
  * "Accept delivery". Every figure is the task row's (helpr_tasks_open_near).
  */
-export function OpenTaskRow({ t }: { t: OpenTask }) {
+export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boolean }) {
   const qc = useQueryClient();
   useLanguage();
   const { user } = useCurrentUser();
@@ -57,6 +57,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   // FTU-1272: the chips fold behind one button, and their reads start only when it is opened.
   const [picking, setPicking] = useState(restored !== null);
   const [showWay, setShowWay] = useState(false);
+  const [showPayRules, setShowPayRules] = useState(false);
   const [taken, setTaken] = useState(false);
   // DEC-200: the first delivery payout loses the one-time setup fee; no figure until that is known (QuotePriceStepper).
   const { feeCents, feeKnown } = useDeliverFirstPayFee();
@@ -85,7 +86,12 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         savePendingPick(t.task_id, iso);
         return;
       }
-      toast.error(declutterErrorMessage(err));
+      // FTU-1001: "Add your truck under Your vehicle" carries a way to that form.
+      const e = err as { designedCode?: unknown; message?: unknown } | null;
+      const code = typeof e?.designedCode === "string" && e.designedCode ? e.designedCode : typeof e?.message === "string" ? e.message.trim() : "";
+      toast.error(declutterErrorMessage(err), code === "vehicle_too_small"
+        ? { action: { label: tl("ddw.q518.toVehicle"), onClick: () => document.getElementById("your-vehicle")?.scrollIntoView({ block: "start" }) } }
+        : undefined);
     },
   });
   // OWN-6: a delivery tapped on the Jobs list (?task=) opens on its own card here.
@@ -93,6 +99,9 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
     if (el && new URLSearchParams(window.location.search).get("task") === t.task_id) el.scrollIntoView?.({ block: "start" });
   }, [t.task_id]);
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
+  // FTUD-119: a card whose pickup deadline has passed can't be booked; it says so on the card, with no time button.
+  // (helpr_tasks_open_near keeps a task until open_until, and does not check the seller's times.)
+  const pastDeadline = Date.parse(t.latest_pickup_at) <= Date.now();
   return (
     <li ref={fromJobs} className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-start gap-3">
@@ -107,6 +116,8 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
           <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
           <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
+          {/* FTUD-345: the size sits under the title (one line), not as its own "What you're carrying" block. */}
+          <p className="text-ds-13 text-muted-foreground" data-open-task-size="">{sizeWords(t.size)}</p>
         </div>
       </div>
       <ol className="space-y-3" aria-label={tl("ddw.open.route")}>
@@ -129,10 +140,6 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           </div>
         </li>
       </ol>
-      <div className="space-y-0.5">
-        <p className="text-ds-13 font-semibold">{tl("ddw.open.carrying")}</p>
-        <p className="text-ds-13 text-muted-foreground">{sizeWords(t.size)}</p>
-      </div>
       <div className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.08)] p-3 space-y-1">
         {/* Owner 11-01 (lead): no "You take home" label, the figure alone; a screen reader hears "Your pay". */}
         <p className="flex items-baseline justify-end gap-3" data-delivery-take-home="">
@@ -142,19 +149,24 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         {feeKnown && pay.feeTaken && (
           <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
         )}
-        <p className="text-ds-12 text-muted-foreground">
-          {tl("ddw.open.paidWhen")}
-        </p>
+        {/* FTUD-345: the payment rules fold behind "How payment works", so the card stays short. */}
+        <Button type="button" variant="link" size="sm" className="px-0 text-ds-12 font-semibold underline decoration-current text-[color:inherit]"
+          aria-expanded={showPayRules} onClick={() => setShowPayRules((v) => !v)} data-open-task-pay-rules="">
+          {tl("ddw.open.howPay")}
+        </Button>
+        {showPayRules && <p className="text-ds-12 text-muted-foreground">{tl("ddw.open.paidWhen")}</p>}
       </div>
       <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p>
       {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}
       {restored !== null && <RestoredPickNote />}
-      {picking ? (
+      {pastDeadline ? (
+        <p className="text-ds-13 font-semibold text-muted-foreground" data-no-pickup-left="">{tl("ddw.open.noTimesLeft")}</p>
+      ) : picking ? (
         <div className="space-y-2">
           <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
           <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
-            <Button type="button" variant="primary" size="md" className="w-full" disabled={take.isPending || !chosen}
+            <Button type="button" variant="primary" size="md" className="w-full sm:w-auto" disabled={blocked || take.isPending || !chosen}
               onClick={() => { if (chosen) take.mutate(chosen); }}>
               {tl("ddw.open.accept")}
             </Button>
@@ -162,7 +174,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           </>} />
         </div>
       ) : (
-        <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setPicking(true)} data-choose-pickup-time="">
+        <Button type="button" variant="outline" size="md" className="w-full sm:w-auto" disabled={blocked} onClick={() => setPicking(true)} data-choose-pickup-time="">
           {tl("ddv.q4.chooseTime")}
         </Button>
       )}

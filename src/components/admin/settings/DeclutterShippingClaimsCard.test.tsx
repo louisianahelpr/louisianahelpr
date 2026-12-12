@@ -18,7 +18,10 @@
  * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx | { p_order_id: id, p_note: note.trim() } | { p_order_id: id, p_note: "" }
  * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx |   if (!on) return null; |
  * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx |     rows = (unwrap(res) ?? []) as ClaimDue[]; |     rows = (res.data ?? []) as ClaimDue[];
- * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterShippingClaimsCard /> |
+ * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterShippingClaimsCard includeTest={showTest} /> |
+ * FTUD-213 (12-11): both forms show the order and confirm with the dollars before anything is saved; every box is labeled.
+ * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx | <Button size="sm" disabled={saving} onClick={() => void check()}>Record claim</Button> | <Button size="sm" disabled={saving} onClick={() => void record()}>Record claim</Button>
+ * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx |     if (!includeTest) rows = await withoutTestPeople(rows, (r) => [r.seller_id]); |     rows = await withoutTestPeople(rows, (r) => [r.seller_id]);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -33,6 +36,7 @@ const state = {
   dueError: null as null | { code: string; message: string },
   answers: {} as Record<string, { data: unknown; error: unknown }>,
   rpc: [] as [string, unknown][],
+  orders: [] as unknown[],
 };
 // The test-account filter (withoutTestPeople) has its own test: src/components/admin/seedRows.test.ts.
 vi.mock("@/components/admin/seedRows", async (orig) => ({ ...(await orig<typeof import("@/components/admin/seedRows")>()), withoutTestPeople: async <T,>(rows: T[]) => rows }));
@@ -42,6 +46,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: async (fn: string, args: unknown) => {
       state.rpc.push([fn, args]);
       if (fn === "declutter_admin_ship_claims_due") return { data: state.dueError ? null : state.due, error: state.dueError };
+      if (fn === "declutter_admin_orders") return { data: state.orders, error: null };
       return state.answers[fn] ?? { data: null, error: { message: `unexpected ${fn}` } };
     },
     from: () => ({ select: () => ({ in: async () => ({ data: [{ user_id: "s1", full_name: "Dana Seller" }], error: null }) }) }),
@@ -68,6 +73,7 @@ beforeEach(() => {
   state.dueError = null;
   state.answers = {};
   state.rpc = [];
+  state.orders = [];
   toast.mockReset();
   toastError.mockReset();
 });
@@ -114,6 +120,7 @@ describe("DeclutterShippingClaimsCard", () => {
     expect(toastError).toHaveBeenCalledWith("Say what the claim was for.");
     fireEvent.change(screen.getByLabelText("What the claim was for"), { target: { value: "Lamp broken in the mail" } });
     fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Record $25" }));
     await waitFor(() => expect(state.rpc).toContainEqual(["declutter_admin_record_ship_claim",
       { p_order_id: ORDER, p_claim_ref: "CLM-88", p_amount_cents: 2500, p_note: "Lamp broken in the mail" }]));
     await waitFor(() => expect(toast).toHaveBeenCalledWith(
@@ -126,12 +133,13 @@ describe("DeclutterShippingClaimsCard", () => {
     await screen.findByText(/Nothing to send/);
     fireEvent.change(screen.getByLabelText("Order id"), { target: { value: "12345" } });
     fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
-    expect(toastError).toHaveBeenCalledWith("Paste the full order id. Find an order shows it, with Copy order id.");
+    expect(toastError).toHaveBeenCalledWith("Paste the order id, or the first 8 characters of it. Find an order shows it, with Copy order id.");
     fireEvent.change(screen.getByLabelText("Order id"), { target: { value: ORDER } });
     fireEvent.change(screen.getByLabelText("Claim number"), { target: { value: "CLM-9" } });
     fireEvent.change(screen.getByLabelText("Amount the claim paid"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("What the claim was for"), { target: { value: "Lost" } });
     fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Record $5" }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Record a claim after the order is refunded as lost or broken in the mail."));
   });
 
@@ -142,6 +150,7 @@ describe("DeclutterShippingClaimsCard", () => {
     fireEvent.change(screen.getByLabelText("Order id for the return"), { target: { value: ORDER } });
     fireEvent.change(screen.getByLabelText("Why the item should come back"), { target: { value: "Not as described" } });
     fireEvent.click(screen.getByRole("button", { name: "Request a return label" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Yes, ask for the label" }));
     await waitFor(() => expect(state.rpc).toContainEqual(["declutter_admin_request_return_label", { p_order_id: ORDER, p_note: "Not as described" }]));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("Return label asked for. The buyer is told when it's ready to print."));
   });
@@ -153,7 +162,32 @@ describe("DeclutterShippingClaimsCard", () => {
     fireEvent.change(screen.getByLabelText("Order id for the return"), { target: { value: ORDER } });
     fireEvent.change(screen.getByLabelText("Why the item should come back"), { target: { value: "Broken" } });
     fireEvent.click(screen.getByRole("button", { name: "Request a return label" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Yes, ask for the label" }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("The outbound label has no known mode. Arrange this return by hand."));
+  });
+
+  it("FTUD-213: Record claim shows the order and the dollars first, and saves nothing until confirmed", async () => {
+    state.orders = [{ order_id: ORDER, items: "Brass lamp", buyer_name: "Bea Buyer", seller_name: "Dana Seller", buyer_id: "b1", seller_id: "s1" }];
+    state.answers.declutter_admin_record_ship_claim = { data: { result: "recorded", claim_id: "c2", debt_paid_cents: 0, seller_due_cents: 2500 }, error: null };
+    const { container } = renderIt();
+    await screen.findByText(/Nothing to send/);
+    // Every box has a visible label, not only an aria-label.
+    for (const t of ["Order id", "Claim number", "Amount the claim paid", "What the claim was for", "Order id for the return", "Why the item should come back"]) {
+      expect(container.querySelector(`label[for="${(screen.getByLabelText(t) as HTMLElement).id}"]`)?.textContent).toBe(t);
+    }
+    fireEvent.change(screen.getByLabelText("Order id"), { target: { value: ORDER } });
+    fireEvent.change(screen.getByLabelText("Claim number"), { target: { value: "CLM-1" } });
+    fireEvent.change(screen.getByLabelText("Amount the claim paid"), { target: { value: "25" } });
+    fireEvent.change(screen.getByLabelText("What the claim was for"), { target: { value: "Broken" } });
+    fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
+    expect(await screen.findByText(/Brass lamp\. Buyer: Bea Buyer\. Seller: Dana Seller\./)).toBeTruthy();
+    expect(screen.getByText(/Record a \$25 claim on this order\?/)).toBeTruthy();
+    expect(state.rpc.some(([fn]) => fn === "declutter_admin_record_ship_claim")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(state.rpc.some(([fn]) => fn === "declutter_admin_record_ship_claim")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Record $25" }));
+    await waitFor(() => expect(state.rpc.some(([fn]) => fn === "declutter_admin_record_ship_claim")).toBe(true));
   });
 
   it("a list that cannot be read says so, never 'nothing to send'", async () => {
@@ -174,6 +208,6 @@ describe("DeclutterShippingClaimsCard", () => {
   it("the admin Declutter view mounts it with the Declutter cards", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "..", "AdminDeclutter.tsx"), "utf8"));
     expect(src.length, "inventory floor: the file was read").toBeGreaterThan(800);
-    expect(src).toMatch(/<MeetupSpotsCard \/>\s*<DeclutterShippingClaimsCard \/>\s*<DonationPartnersCard \/>/);
+    expect(src).toMatch(/<DeclutterShippingClaimsCard includeTest=\{showTest\} \/>\s*<MeetupSpotsCard \/>\s*<DonationPartnersCard \/>/);
   });
 });

@@ -62,7 +62,7 @@
  * (PHONE_IN_USE_MESSAGE reaches the member through saveMyPhone's answer, not a toast literal: its wording is pinned in
  *  src/lib/mutationResult.phoneInUse.test.ts.)
  * @mutate src/lib/cancelRefundCopy.ts | Job cancelled. Most of your payment comes back | Job cancelled! Most of your payment comes back
- * @mutate src/lib/declutter/errors.ts | const GENERIC = "Couldn't do that just now. Check your connection and try again."; | const GENERIC = "Something went wrong. Please try again.";
+ * @mutate src/lib/declutter/errors.ts | const GENERIC = "That didn't work on our end. Try again in a minute."; | const GENERIC = "Something went wrong. Please try again.";
  * @mutate src/lib/shops/errors.ts | const GENERIC = "Couldn't do that just now. Check your connection and try again."; | const GENERIC = "Something went wrong. Please try again.";
  */
 import { describe, expect, it } from "vitest";

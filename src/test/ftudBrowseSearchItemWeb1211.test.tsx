@@ -131,6 +131,10 @@ describe("FTUD-290 / FTUD-293: Declutter link previews (api/share.ts + vercel.js
     expect(h).toContain("Sellers pay no fees.");
     expect(h).toContain('<meta name="robots" content="noindex, follow"');
     expect(h).toContain("/og-declutter.png?v=1");
+    // Canonical to Declutter's sitemap URL; the card and the app banner stay the sell form's own.
+    expect(h).toContain('<link rel="canonical" href="https://www.louisianahelpr.com/declutter">');
+    expect(h).toContain('<meta property="og:url" content="https://www.louisianahelpr.com/declutter/sell"');
+    expect(h).toContain("app-argument=helpr:///declutter/sell");
   });
 
   it("/declutter?tab=free previews as free stuff, never 'for sale'", async () => {

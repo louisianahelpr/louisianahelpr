@@ -351,11 +351,14 @@ describe("FTUD-164 FTUD-165 FTUD-166: judging a trade, both pickups, seller hist
     expect(facts.closest("[data-trade-card]")?.getAttribute("data-trade-card")).toBe("a");
     const img = document.querySelector("[data-trade-photo]") as HTMLImageElement;
     expect(img.getAttribute("src")).toContain("u/a.jpg");
+    // DA-15: the photo sits on the category placeholder, so a photo-less offer is never a blank gap.
+    expect(img.closest("[data-trade-tile]")?.querySelector("[data-photo-placeholder], svg")).not.toBeNull();
     r.unmount();
     show("buyer");
     await waitFor(() => expect(document.querySelector("[data-trade-card]")).not.toBeNull());
     expect(document.querySelector("[data-trade-facts]")).toBeNull();
     expect(document.querySelector("[data-trade-photo]")).toBeNull();
+    expect(document.querySelector("[data-trade-tile]")).toBeNull();
   });
 
   it("FTUD-165: an accepted trade shows one timeline for both pickups, and never says cart", async () => {

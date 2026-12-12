@@ -64,6 +64,10 @@ const ALLOWED = new Map<string, string>([
     "an Apple member's Manage tap opening Apple's manage-subscriptions page (a constant https://apps.apple.com URL, Q1797): a voluntary tap, never a session check",
   ],
   [
+    "src/lib/declutter/errors.ts | onClick | window.location.assign(signInAgainUrl(window.location.pathname + window.location.search))",
+    "FTUD-287: the Sign in button on Declutter's \"sign in again\" failure toast; a voluntary tap that clears no session, it only opens /login with the page to come back to (signInAgainUrl's safe redirect)",
+  ],
+  [
     "src/hooks/useWebPush.ts | (anonymous) | window.location.assign(APP_STORE_URL)",
     "the iPhone notifications hint's Get the app tap (FTU-1575) opening the App Store listing (the constant https://apps.apple.com APP_STORE_URL): a voluntary tap, never a session check",
   ],

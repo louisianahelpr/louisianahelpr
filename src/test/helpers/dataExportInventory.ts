@@ -120,6 +120,8 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   app_installs: { by: ["user_id"] },
   referral_codes: { by: ["user_id"] },
   referral_credits: { by: ["user_id"] },
+  // FTUD-194 (20261211235100; exported by 20261212132303): each referral credit taken back from the member, whole.
+  referral_credit_removals: { by: ["user_id"] },
   referrals: { by: ["referrer_id", "referred_id"] },
   reports: { by: ["reporter_id"] },
   user_blocks: { by: ["blocker_id"] },

@@ -19,6 +19,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { useMyTrades } from "./useMyTrades";
 import { itemPriceLabel, milesBetween, milesLabel } from "@/lib/declutter/distance";
 import { photoPublicUrl } from "@/lib/declutter/api";
@@ -105,7 +107,13 @@ function Pair({ t }: { t: MyTrade }) {
       </li>
       <li className="flex min-h-11 items-center gap-3 py-2">
         <span className="shrink-0 text-muted-foreground">{done ? tr("dsl.tr.youGot") : tr("dsl.tr.youGet")}</span>
-        {get && facts?.photo && <FallbackImg loading="lazy" src={facts.photo} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-lg object-cover" data-trade-photo="" />}
+        {get && facts && (
+          // DA-15: an offered item with no photo shows the one missing-photo look, never a blank gap.
+          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-photo-empty" data-trade-tile="">
+            <PhotoPlaceholder icon={categoryIcon(null)} seed={get.title} className="absolute inset-0 h-full w-full" iconClassName="h-5 w-5" />
+            {facts.photo && <FallbackImg loading="lazy" src={facts.photo} alt="" width={44} height={44} className="relative h-full w-full object-cover" data-trade-photo="" />}
+          </span>
+        )}
         {get ? (
           <span className="min-w-0 flex-1">
             <Link to={`/declutter/item/${get.id}`} className="block break-words font-semibold underline-offset-2 hover:underline" title={get.title}>{get.title}</Link>

@@ -150,6 +150,11 @@ interface Meta {
   /** Absolute canonical URL for this route. */
   url: string;
   /**
+   * The `<link rel="canonical">` when it is not `url`: a noindex page that is not in the sitemap names the sitemap
+   * page it belongs to, while og:url and the app banner keep naming the page itself (its own share card).
+   */
+  canonical?: string;
+  /**
    * `<meta name="robots">` content. Omitted means "leave the shell's default
    * (index, follow) alone" — only sign-in-gated preview routes override it to
    * "noindex, follow", since those routes bounce an anonymous crawler through
@@ -278,7 +283,7 @@ function applyMeta(html: string, meta: Meta): string {
   );
   out = out.replace(
     /(<link rel="canonical" href=")[^"]*(">)/,
-    (_m, head: string, tail: string) => head + escapeAttr(meta.url) + tail,
+    (_m, head: string, tail: string) => head + escapeAttr(meta.canonical ?? meta.url) + tail,
   );
   out = setMetaContent(out, "name", "description", meta.description);
   out = setMetaContent(out, "property", "og:url", meta.url);
@@ -1203,6 +1208,9 @@ function declutterExtraMeta(id: string, tab: string | null): Meta | null {
   return {
     ...words,
     url: id === "declutter/sell" ? `${SITE_ORIGIN}/declutter/sell` : `${SITE_ORIGIN}/declutter?tab=free`,
+    // The sell form is a sign-in page outside the sitemap: its canonical is Declutter's sitemap URL
+    // (src/test/publicRoutesServeOwnHead.test.ts); its card and app banner stay its own.
+    ...(id === "declutter/sell" ? { canonical: `${SITE_ORIGIN}/declutter` } : {}),
     robots: "noindex, follow",
     image: { url: `${SITE_ORIGIN}${card.path}`, type: "image/png", width: 1200, height: 630, alt: card.alt },
   };

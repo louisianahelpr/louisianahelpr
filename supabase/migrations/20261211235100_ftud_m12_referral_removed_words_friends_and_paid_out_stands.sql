@@ -105,7 +105,8 @@ BEGIN
                      ELSE 'A Declutter sale of yours was refunded, so your $5 referral credit was removed. You can earn it again with another Declutter sale or purchase, or a job.' END,
                 'payment', '/profile?tab=referral');
       ELSE
-        SELECT NULLIF(split_part(btrim(COALESCE(p.full_name, '')), ' ', 1), '') INTO v_friend
+        -- Q2292: another member is named 'First L.' through member_display_name, never from full_name raw.
+        SELECT public.member_display_name(p.full_name, NULL) INTO v_friend
           FROM public.profiles p WHERE p.user_id = v_gone.referred_user_id;
         INSERT INTO public.notifications (user_id, title, message, type, link)
         VALUES (v_gone.user_id,

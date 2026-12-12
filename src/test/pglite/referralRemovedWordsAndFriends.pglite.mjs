@@ -40,6 +40,7 @@ await db.exec(`
   CREATE FUNCTION public.check_referral_bonus() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
   CREATE TRIGGER check_referral_bonus_on_job AFTER UPDATE ON public.jobs FOR EACH ROW EXECUTE FUNCTION public.check_referral_bonus();
 `);
+await db.exec(mig("20261121233442_member_display_name_skips_suffixes.sql"));
 await db.exec(mig("20261027201034_referral_bonus_needs_a_job_from_each.sql"));
 await db.exec(mig("20261121035500_referral_bonus_counts_declutter.sql"));
 await db.exec(mig("20261130030445_referral_bonus_reversed_on_refund.sql"));
@@ -80,7 +81,7 @@ await refund(buy, "refund_request_full");
 let n = await note(FRIEND);
 check("the buyer is told it was THEIR purchase", n?.message?.startsWith("Your Declutter purchase was refunded"), JSON.stringify(n));
 n = await note(REF);
-check("the referrer is told it was the friend's order, on hold, in Spanish", n?.title === "Su bono por referido está en espera" && n.message.startsWith("El pedido de Declutter de Fran fue reembolsado"), JSON.stringify(n));
+check("the referrer is told it was the friend's order, on hold, in Spanish", n?.title === "Su bono por referido está en espera" && n.message.startsWith("El pedido de Declutter de Fran F. fue reembolsado"), JSON.stringify(n));
 
 // FTUD-194: a dated removal row, and the friends list says 'removed'.
 const rem = (await db.query(`SELECT count(*)::int n FROM public.referral_credit_removals WHERE user_id = ANY($1::uuid[])`, [[REF, FRIEND]])).rows[0]?.n;

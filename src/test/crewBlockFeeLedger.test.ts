@@ -15,7 +15,7 @@
  * @mutate supabase/migrations/20261007073145_crew_block_fee_ledger.sql |                               - (SELECT count(*)::int FROM public.crew_block_fees b WHERE b.job_id = j.id)) |                               )
  * @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      AND NOT EXISTS (SELECT 1 FROM public.crew_block_fees b WHERE b.job_id = v_job_id AND b.slot_no = s); |      AND true;
  * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |         ON CONFLICT (job_id, slot_no) DO NOTHING; |         ;
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees', |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees_x',
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees', |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees_x',
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
  * @mutate supabase/functions/void-cancelled-payments/index.ts | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents, | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents: 0,
  */

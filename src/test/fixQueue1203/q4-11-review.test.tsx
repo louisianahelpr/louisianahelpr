@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       markHelprReviewPrompt(taskId);\n |
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   const [expanded, setExpanded] = useState(() => helprReviewPromptWaiting(taskId)); |   const [expanded, setExpanded] = useState(false);
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   if (reviewOpen.data !== true) return null; |   if (reviewOpen.isLoading) return null;
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | ELSE to_jsonb(t) - 'reviewer_id' END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t | ELSE to_jsonb(t) END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql | ELSE to_jsonb(t) - 'reviewer_id' END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t | ELSE to_jsonb(t) END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t
  *
  * Export (Q4-11 review): 20261211020100 puts helpr_task_reviews in Download My Data. DB proof:
  * src/test/pglite/exportHelprTaskReviews.pglite.mjs (applied 3x green; NEW_MIGRATION=skip 5 FAIL).

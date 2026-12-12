@@ -20,7 +20,7 @@ export const esDeclTableErrors: Record<keyof typeof enDeclTableErrors, string> =
   "dha.haul_away_not_found": "No hay ningún retiro que cancelar en este artículo.",
   "dha.haul_away_checkout_open": "Todavía hay un pago abierto para este retiro. Pague ahí, o vuelva a intentarlo en una hora cuando venza.",
   "dha.haul_away_job_open": "El trabajo de retiro sin pagar sigue abierto. Vuelva a intentarlo en un momento.",
-  "dha.haul_away_job_stuck": "El pago con tarjeta de este retiro no se hizo. Vuelva a intentarlo mañana y se quitará, o termine de pagar en sus trabajos publicados.",
+  "dha.haul_away_job_stuck": "El pago con tarjeta de este retiro no se hizo. Vuelva a intentarlo mañana y se quitará.",
   // meetupErrors.ts
   "dmt.meetup_spot_needed": "Elija un lugar seguro para encontrarse cerca del vendedor.",
   "dmt.meetup_spot_unavailable": "Ese lugar no está disponible para estos artículos. Elija otro.",

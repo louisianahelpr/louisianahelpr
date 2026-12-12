@@ -4,9 +4,9 @@
  * poster's user id; declutter_my_offers returns no counterparty id for the same reason. Read from the definition the
  * database runs (effectiveDefs, comments blanked).
  *
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | THEN to_jsonb(t) - 'buyer_id' ELSE to_jsonb(t) END) | THEN to_jsonb(t) ELSE to_jsonb(t) END)
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | AND t.status <> 'accepted' | AND true
- * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | ELSE to_jsonb(t) - 'asker_id' END) | ELSE to_jsonb(t) END)
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql | THEN to_jsonb(t) - 'buyer_id' ELSE to_jsonb(t) END) | THEN to_jsonb(t) ELSE to_jsonb(t) END)
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql | AND t.status <> 'accepted' | AND true
+ * @mutate supabase/migrations/20261212132303_export_my_data_referral_credit_removals.sql | ELSE to_jsonb(t) - 'asker_id' END) | ELSE to_jsonb(t) END)
  */
 import { describe, expect, it } from "vitest";
 import path from "node:path";

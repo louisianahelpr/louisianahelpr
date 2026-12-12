@@ -14,6 +14,7 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.trades": "Inicie sesión y publique un artículo para ofrecer un intercambio.",
   "g.want.offer": "Inicie sesión para ver su oferta",
   "g.want.order": "Inicie sesión para ver su pedido",
+  "g.want.buying": "Inicie sesión para ver lo que está comprando",
   "g.want.sales": "Inicie sesión para ver sus ventas",
   "g.want.post": "Inicie sesión para publicar lo que busca",
   "g.want.wanted": "Inicie sesión para ver lo que busca",

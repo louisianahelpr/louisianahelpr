@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -17,8 +17,13 @@ export default function Fees() {
   usePageMeta(PUBLIC_PAGE_META["/fees"]);
   // F260q (owner 11-11): Spanish when chosen; the English is the owner's exact sentences, in enPublic.ts.
   const { t } = useLanguage();
-  return (
-    <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
+  // FTUD-236: Jobs and Declutter are two groups, each with its heading; coming from Declutter (?for=declutter, the
+  // footer's link there) Declutter's comes first.
+  const [params] = useSearchParams();
+  const declutterFirst = params.get("for") === "declutter";
+  const jobs = (
+    <section key="jobs" className="space-y-2" data-fees-group="jobs">
+      <h2 className={`${INFO_COLUMN} text-ds-16 font-semibold`}>{t("fees.jobsHead")}</h2>
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-fees-body="">
         <li className={INFO_CARD_ROW}>{t("fees.postFree")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.setupFee")}</li>
@@ -28,11 +33,23 @@ export default function Fees() {
         <li className={INFO_CARD_ROW} data-fees-terms="">
           {t("fees.termsLead")} <Link to="/terms" className="link-standard">{t("fees.termsLink")}</Link>.
         </li>
+      </ul>
+    </section>
+  );
+  const declutter = (
+    <section key="declutter" className="space-y-2" data-fees-group="declutter">
+      <h2 className={`${INFO_COLUMN} text-ds-16 font-semibold`}>{t("fees.declutterHead")}</h2>
+      <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-fees-declutter-list="">
         {/* Design audit areas 11-18 #9: Declutter's buyer's fee, from checkout's own constants (owner 11-07). */}
         <li className={INFO_CARD_ROW} data-fees-declutter="">
           {t("fees.declutter", { pct: DECLUTTER_BUYER_FEE_PERCENT, cents: DECLUTTER_BUYER_FEE_FIXED_CENTS })}
         </li>
       </ul>
+    </section>
+  );
+  return (
+    <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
+      <div className="space-y-6">{declutterFirst ? [declutter, jobs] : [jobs, declutter]}</div>
     </PublicHeaderPage>
   );
 }

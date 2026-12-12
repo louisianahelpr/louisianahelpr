@@ -26,6 +26,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "footer.place": "Delcambre, Luisiana",
 
   "fees.title": "Tarifas",
+  "fees.jobsHead": "Trabajos",
+  "fees.declutterHead": "Declutter",
   "fees.postFree": "Publicar un trabajo es gratis.",
   "fees.setupFee": "Se cobra un pequeño cargo único de configuración en su primer trabajo pagado.",
   "fees.shownFirst": "Cualquier tarifa de servicio se muestra antes de pagar.",

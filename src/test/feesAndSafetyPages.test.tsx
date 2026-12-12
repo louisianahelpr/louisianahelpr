@@ -61,9 +61,29 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(list.tagName).toBe("UL");
     expect(list.className).toMatch(/\bmax-w-2xl\b/);
     expect(list.className).toMatch(/\brounded-\[20px\] border border-border bg-card\b/);
-    // Four Jobs rows, the Terms line (owner 12-7) and Declutter's fee row (design audit areas 11-18 #9).
-    expect(list.querySelectorAll("li").length).toBe(6);
+    // Four Jobs rows and the Terms line (owner 12-7); Declutter's fee row (design audit areas 11-18 #9) is its own group.
+    expect(list.querySelectorAll("li").length).toBe(5);
     expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms])").length).toBe(4);
+  });
+
+  // FTUD-236: Jobs and Declutter are split under their own headings; from Declutter (?for=declutter) Declutter is first.
+  // @mutate src/pages/info/Fees.tsx | const declutterFirst = params.get("for") === "declutter"; | const declutterFirst = false;
+  // @mutate src/components/Footer.tsx | to={fromDeclutter ? "/fees?for=declutter" : "/fees"} | to="/fees"
+  it("FTUD-236: /fees has a Jobs group and a Declutter group; ?for=declutter opens on Declutter", () => {
+    const heads = (url: string) => {
+      const { container, unmount } = render(<MemoryRouter initialEntries={[url]}><Fees /></MemoryRouter>);
+      const groups = [...container.querySelectorAll<HTMLElement>("[data-fees-group]")].map((g) => [g.dataset.feesGroup, g.querySelector("h2")?.textContent]);
+      const decl = container.querySelector("[data-fees-group=declutter] [data-fees-declutter]")?.textContent ?? "";
+      unmount();
+      return { groups, decl };
+    };
+    expect(heads("/fees").groups).toEqual([["jobs", "Jobs"], ["declutter", "Declutter"]]);
+    const fromDecl = heads("/fees?for=declutter");
+    expect(fromDecl.groups).toEqual([["declutter", "Declutter"], ["jobs", "Jobs"]]);
+    expect(fromDecl.decl).toContain("5% of the item price plus 70 cents");
+    expect(fromDecl.decl).toContain("The seller receives the whole item price.");
+    expect(esPublic["fees.jobsHead"]).toBe("Trabajos");
+    expect(read("src/components/Footer.tsx")).toContain('to={fromDeclutter ? "/fees?for=declutter" : "/fees"}');
   });
 
   it("/fees (owner 12-7, H1): \"Full details in our Terms.\" right after the job-fee sentences, Terms linked, EN and ES", () => {
@@ -113,7 +133,8 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
       expect(app).toContain(`const ${name} = lazyWithPreload(() => import("./pages/info/${name}"));`);
       expect(app).toContain(`<Route path="${path}" element=`);
       expect(vercel.rewrites.filter((r) => r.source === path).map((r) => r.destination)).toEqual([`/api/share?_og=page&_id=${path.slice(1)}`, "/index.html"]);
-      expect(footer).toContain(`<Link to="${path}" className={FOOTER_LINK}>`);
+      // FTUD-236: the Fees link opens on Declutter's fees from a Declutter page.
+      expect(footer).toContain(path === "/fees" ? `<Link to={fromDeclutter ? "/fees?for=declutter" : "/fees"} className={FOOTER_LINK}>` : `<Link to="${path}" className={FOOTER_LINK}>`);
     }
   });
 });

@@ -28,8 +28,14 @@ const KEY = "declutter:paying-seller";
 const PAY_TAP_EVENT = "declutter:pay-tap";
 /** How often the cart is read while the payment settles. */
 const SETTLE_POLL_MS = 2_000;
-/** After this, an unknown checkout stops holding every Pay, and the notice says it is slow. */
+/** After this, the notice says it is slow (with "Don't pay again" and Check again). */
 const SETTLE_SLOW_MS = 60_000;
+/**
+ * FTUD-317: an unknown checkout used to free every Pay at the slow mark, right as "Don't pay again" showed. It now
+ * holds Pay until the cart catches up, and only lets go after this long (so a cart that never settles, e.g. another
+ * seller's unpaid checkout with storage blocked, cannot lock Pay for good).
+ */
+export const SETTLE_GIVE_UP_MS = 10 * 60_000;
 
 /** Called on the Pay tap, just before the payment page opens. */
 export function rememberPaying(sellerId: string) {
@@ -122,17 +128,20 @@ export function usePaySettling(): PaySettling {
   });
   const settled = returnedAt === null || settledBy(cart.data, cart.dataUpdatedAt, returnedAt, sellerId);
   const [slow, setSlow] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
     if (returnedAt === null || settled) return;
     const t = setTimeout(() => setSlow(true), Math.max(0, returnedAt + SETTLE_SLOW_MS - Date.now()));
-    return () => clearTimeout(t);
+    const g = setTimeout(() => setGaveUp(true), Math.max(0, returnedAt + SETTLE_GIVE_UP_MS - Date.now()));
+    return () => { clearTimeout(t); clearTimeout(g); };
   }, [returnedAt, settled]);
   useEffect(() => {
     if (returnedAt !== null && settled) forgetPaying();
   }, [returnedAt, settled]);
   return {
-    // An unknown checkout never holds every Pay past the slow mark; a known one waits until the cart shows it paid.
-    settling: !settled && !(slow && sellerId === null),
+    // FTUD-317: Pay stays off while "Don't pay again" shows. A known checkout waits until the cart shows it paid; an
+    // unknown one too, up to SETTLE_GIVE_UP_MS.
+    settling: !settled && !(gaveUp && sellerId === null),
     sellerId,
     slow,
     back: back && returnedAt === null,

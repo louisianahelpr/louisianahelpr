@@ -67,7 +67,7 @@ import { invalidateTrades } from "./declutterLightActions";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { trackFunnel } from "@/lib/declutter/funnel";
 import { groupCartLines } from "@/lib/declutter/tradeLine";
-import { cartLinePriceLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
+import { cartLinePriceLabel, cartPriceColumnLabel, cartSectionWords, CheckoutCardHead, isTradeLine } from "./DeclutterCartWords";
 export { cartLinePriceLabel } from "./DeclutterCartWords";
 import { firstPhotos } from "./DeclutterItemCard";
 import { CartThumb } from "./CartThumb";
@@ -346,6 +346,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
     <div className="min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4" data-checkout-summary="">
       <DeclutterGiftPicker gifts={gifts} refused={giftRefused} value={gift?.id ?? null} split={split} error={giftError}
         setAside={setAside && !(setAside.id in giftRefused) ? setAside : null} holding={!spendable.settled && qc.getQueriesData<unknown>({ queryKey: ["gift-cards-received", spendable.userId] }).some(([, d]) => Array.isArray(d) && d.length > 0)}
+        readFailed={spendable.readFailed ? spendable.retry : null}
         onChange={(id) => { setGiftPick(id); setGiftError(null); }} />
       {/* BUY-34: the notes sit beside the <dl>; a <p> inside one fails axe's definition-list rule. */}
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border
@@ -373,6 +374,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           : shipping ? t("dbuy.co.paidOnShip")
           : sellerDelivering
             ? t("dbuy.co.paidSd")
+            // FTUD-233: a porch sale is paid 24 h after the later of the pickup time and the set-out photo
+            // (declutter_handover_sweep), not 48 h after the seller says you have it.
+            : chosen === "porch" ? t("dbuy.co.paidPorch")
             : t("dbuy.co.paidPickup")}
       </p>
       {/* Owner 11-07 (Vinted review): ONE Pay button; on a phone it stays in reach at the bottom of the screen while the
@@ -565,6 +569,11 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}
               <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} />
+              {/* FTUD-315: the line prices are one item with its fee, or (2+ items, one fee on the total) the seller's
+                  prices; the column says which, so the figure never changes meaning unlabeled as the cart grows. */}
+              {!allFree && !trade && (
+                <p className="text-right text-ds-12 font-semibold text-muted-foreground" data-cart-price-col="">{cartPriceColumnLabel(lines.length)}</p>
+              )}
               <ul className="space-y-2">
                 {lines.map((l) => (
                   <li key={l.line_id} className="flex items-center justify-between gap-3 text-sm min-w-0" data-cart-line="" data-cart-item={l.item_id ?? undefined}>
@@ -580,7 +589,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
                         Pay. With 2+ items the one service fee is charged once on the total, so each line stays the item price and
                         the breakdown below adds the fee. */}
                     <span className="ml-auto shrink-0 font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{cartLinePriceLabel(l, lines.length, t("dbuy.co.trade"), t("dbuy.co.free"))}</span>
-                    <RemoveFromCart line={l} />
+                    <RemoveFromCart line={l} sellerId={l.seller_id} paidCount={lines.filter((x) => x.price_cents > 0 && x.source !== "swap").length} />
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,6 @@
 import { Apple } from "lucide-react";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import HelprMark from "@/components/HelprMark";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { browseDestinationFor } from "@/lib/browseDestination";
@@ -88,6 +88,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
   // then); otherwise the English written here, which enPublic.ts mirrors (publicPagesInSpanish.test.tsx).
   const es = useGuestSpanish();
   const w = (key: string, english: string) => es?.[key] ?? english;
+  // FTUD-236: from Declutter, Fees opens on Declutter's own fees.
+  const fromDeclutter = useLocation().pathname.startsWith("/declutter");
 
   /* WARM THE FOOTER'S OWN DESTINATIONS WHILE THE READER IS STILL READING.
      Legal and the Help Center are lazy chunks, and the footer used to be the
@@ -260,7 +262,7 @@ const Footer = (_props: { landing?: boolean } = {}) => {
             </li>
             {/* F255 (audit 11-10, owner 2026-11-11): what it costs and how members are kept safe. */}
             <li>
-              <Link to="/fees" className={FOOTER_LINK}>
+              <Link to={fromDeclutter ? "/fees?for=declutter" : "/fees"} className={FOOTER_LINK}>
                 {w("footer.fees", "Fees")}
               </Link>
             </li>

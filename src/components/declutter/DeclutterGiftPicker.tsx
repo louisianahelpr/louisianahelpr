@@ -113,7 +113,7 @@ export function giftSplitWords(split: GiftSplit | null): string {
   return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
-export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null, holding = false }: {
+export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null, holding = false, readFailed = null }: {
   /** giftsForCheckout(...): the picker is not drawn without one. */
   gifts: SpendableGift[];
   /** Gifts the server refused in this checkout, with its words: shown unavailable, never picked again. */
@@ -129,9 +129,19 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   setAside?: SpendableGift | null;
   /** DEC-147: the spendable read is pending and a gift is cached; keep the picker's place so Pay does not jump. */
   holding?: boolean;
+  /** FTUD-319: the gift read failed; shown with a Try again (this retries it), never hidden silently. */
+  readFailed?: (() => void) | null;
 }) {
   useLanguage();
   if (holding && gifts.length === 0) return <div className="h-[88px] animate-pulse rounded-2xl border border-border bg-muted" data-gift-loading="" aria-hidden="true" />;
+  if (readFailed && gifts.length === 0) {
+    return (
+      <p className="text-ds-13 text-muted-foreground" data-gift-read-failed="">
+        {t("dbuy.gift.readFailed")}{" "}
+        <button type="button" className="link-standard min-h-11 font-semibold text-foreground" onClick={readFailed}>{t("dbuy.gift.tryAgain")}</button>
+      </p>
+    );
+  }
   if (gifts.length === 0 && !error) return null;
   const usable = gifts.filter((g) => !(g.id in refused));
   const retired = gifts.filter((g) => g.id in refused);

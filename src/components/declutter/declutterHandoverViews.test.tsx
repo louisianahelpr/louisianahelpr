@@ -387,14 +387,19 @@ describe("Declutter slice 4: paid-order cards", () => {
     // Q2432: the buyer is told about the 1-hour reminder and the existing no-show rule, in one line, no money words.
     // Q2635 (audit 1102c R10): before a time is booked the picker comes first; the rule shows under it once a time is
     // chosen, never above the picker.
-    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const noShowRule = order.side === "buyer" && <p | const noShowRule = false && <p
+    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |   const noShowRule = order.side === "buyer" && ( |   const noShowRule = false && (
     // @mutate src/components/declutter/DeclutterBookingPanel.tsx |         {!booked && !!(slot ?? localInputToIso(value)) && noShowRule} |         {!booked && noShowRule}
     // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       {booked && noShowRule}\n |       {noShowRule}\n
     expect(screen.queryByTestId("declutter-no-show-warning")).toBeNull();
     const picker = screen.getByLabelText("Pick a pickup time");
     fireEvent.change(picker, { target: { value: "2026-10-20T12:00" } });
     const warn = screen.getByTestId("declutter-no-show-warning");
-    expect(warn).toHaveTextContent("We'll remind you 1 hour before.");
+    // FTUD-234: a short confirmation up front, the strike rules folded behind "What if I miss it?".
+    // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       <details className="group" data-no-show-rules=""> |       <details open className="group" data-no-show-rules="">
+    expect(warn.querySelector("[data-remind-short]")?.textContent).toBe("We'll remind you an hour before. Can't make it? Move it once.");
+    const rules = warn.querySelector("details[data-no-show-rules]") as HTMLDetailsElement;
+    expect(rules.open).toBe(false);
+    expect(rules.querySelector("summary")?.textContent).toBe("What if I miss it?");
     expect(warn).toHaveTextContent("Miss that too and the sale is cancelled: you get the item price back and a strike.");
     expect(warn.textContent).not.toMatch(/\$|fee|refund/i);
     expect(picker.compareDocumentPosition(warn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

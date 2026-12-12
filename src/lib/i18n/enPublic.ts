@@ -31,6 +31,8 @@ export const enPublic = {
   "footer.place": "Delcambre, Louisiana",
 
   "fees.title": "Fees",
+  "fees.jobsHead": "Jobs",
+  "fees.declutterHead": "Declutter",
   "fees.postFree": "Posting a job is free.",
   "fees.setupFee": "A small one-time setup fee applies to your first paid job.",
   "fees.shownFirst": "Any service fee is shown before you pay.",

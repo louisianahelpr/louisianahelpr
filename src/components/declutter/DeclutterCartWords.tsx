@@ -34,6 +34,11 @@ export function cartLinePriceLabel(l: Pick<CartLine, "price_cents" | "source">, 
   return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents);
 }
 
+/** FTUD-315: what the cart's line prices are: one item with its fee, or (2+ items) the seller's prices. */
+export function cartPriceColumnLabel(lineCount: number): string {
+  return lineCount === 1 ? t("dbuy.cart.colPrice") : t("dbuy.cart.colSeller");
+}
+
 /** One seller's card: its heading, and (2+ items) what the items share. */
 function checkoutCardWords(allFree: boolean, count: number, trade: boolean): { heading: string; shared: string } {
   if (trade) {

@@ -4,6 +4,7 @@
  * Every rule is enforced by the server (bookPickup -> declutter RPCs); this only explains it.
  */
 import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -67,8 +68,19 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   if (frozen) return booked ? timeLine(t("dbk.pickup")) : null;
   // Q2432: the no-show rule (declutter_report_no_show) where the buyer books, plus the reminder. Q2635 (audit 1102c
   // R10): before a time is booked the picker comes first, and the rule follows it once a time is chosen.
-  const noShowRule = order.side === "buyer" && <p className="text-xs text-muted-foreground" data-testid="declutter-no-show-warning">
-    {t(isTradeOrder(order) ? "dbk.remindTrade" : isFreeClaim(order) ? "dbk.remindFree" : "dbk.remind")}</p>;
+  // FTUD-234: a short confirmation (the reminder, and the one move) and the strike rules behind "What if I miss it?".
+  const noShowRule = order.side === "buyer" && (
+    <div className="text-xs text-muted-foreground" data-testid="declutter-no-show-warning">
+      <p data-remind-short="">{movedAlready ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p>
+      <details className="group" data-no-show-rules="">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
+          {t("dbk.missWhat")}
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <p>{t(isTradeOrder(order) ? "dbk.remindTrade" : isFreeClaim(order) ? "dbk.remindFree" : "dbk.remind")}</p>
+      </details>
+    </div>
+  );
   return (
     <div className="space-y-2">
       {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}

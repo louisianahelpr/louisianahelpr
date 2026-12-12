@@ -22,15 +22,16 @@ const cents = (el: Element | null) => Math.round(Number((el?.textContent ?? "").
 const line = (k: string) => document.querySelector(`[data-summary-line="${k}"]`);
 
 describe("owner 11-07: the checkout price summary", () => {
-  it("porch pickup: item, service fee, pickup Free, sales tax, Total; every line has its info tip", async () => {
+  it("porch pickup: item, service fee, pickup Free, Total (FTUD-235: no $0.00 sales tax row); every line has its info tip", async () => {
     render(<CheckoutPriceSummary itemCount={1} itemsCents={300} discountCents={0} way="porch" wayCents={0} serviceFeeCents={85}
       taxCents={0} payCents={385} />);
     const labels = [...document.querySelectorAll("dt")].map((d) => d.textContent);
-    expect(labels).toEqual(["Seller's price", "Service fee", "Pickup", "Sales tax", "Total"]);
+    expect(labels).toEqual(["Seller's price", "Service fee", "Pickup", "Total"]);
+    expect(line("tax")).toBeNull();
     expect(line("way")?.querySelector("dd")?.textContent).toBe("Free");
     expect(line("total")?.querySelector("dd")?.textContent).toBe("$3.85");
-    for (const l of ["Seller's price", "Service fee", "Pickup", "Sales tax"]) expect(screen.getByRole("button", { name: `About ${l}` })).toBeInTheDocument();
-    expect(cents(line("items")!.querySelector("dd")) + cents(line("service-fee")!.querySelector("dd")) + cents(line("tax")!.querySelector("dd")))
+    for (const l of ["Seller's price", "Service fee", "Pickup"]) expect(screen.getByRole("button", { name: `About ${l}` })).toBeInTheDocument();
+    expect(cents(line("items")!.querySelector("dd")) + cents(line("service-fee")!.querySelector("dd")))
       .toBe(cents(line("total")!.querySelector("dd")));
     fireEvent.click(screen.getByRole("button", { name: "About Service fee" }));
     expect(await screen.findByText(SUMMARY_TIPS.serviceFee)).toBeInTheDocument();
@@ -43,7 +44,7 @@ describe("owner 11-07: the checkout price summary", () => {
     expect(checkoutAmounts([300]).premiumCents).toBe(85);
     expect(SUMMARY_TIPS.serviceFeeSellerDelivery.startsWith("$0.70 plus 5% of the items and the seller's delivery")).toBe(true);
     expect(sellerDeliveryAmounts(3000, 1000).premiumCents).toBe(70 + Math.round(4000 * 0.05));
-    for (const t of [SUMMARY_TIPS.serviceFee, SUMMARY_TIPS.serviceFeeSellerDelivery, SUMMARY_TIPS.serviceFeeShip]) expect(t).toContain("The seller gets the full item price.");
+    for (const t of [SUMMARY_TIPS.serviceFee, SUMMARY_TIPS.serviceFeeSellerDelivery, SUMMARY_TIPS.serviceFeeShip]) expect(t).toContain("The seller gets the full item price, after any bundle discount.");
     const { unmount } = render(<CheckoutPriceSummary itemCount={1} itemsCents={3000} discountCents={0} way="seller_delivery" wayCents={1000} serviceFeeCents={270}
       taxCents={0} payCents={4270} />);
     fireEvent.click(screen.getByRole("button", { name: "About Service fee" }));
@@ -61,7 +62,7 @@ describe("owner 11-07: the checkout price summary", () => {
     expect(line("way")?.textContent).toBe("Helpr delivery$40.00");
     // Owner 2026-11-20: no setup fee line on a Declutter checkout.
     expect(line("setup-fee")).toBeFalsy();
-    const sum = ["items", "service-fee", "way", "tax"].reduce((a, k) => a + cents(line(k)!.querySelector("dd")), 0);
+    const sum = ["items", "service-fee", "way"].reduce((a, k) => a + cents(line(k)!.querySelector("dd")), 0);
     expect(sum).toBe(cents(line("total")!.querySelector("dd")));
     rerender(<CheckoutPriceSummary itemCount={2} itemsCents={700} discountCents={0} way="delivery" wayCents={null} serviceFeeCents={105}
       taxCents={0} payCents={805} />);

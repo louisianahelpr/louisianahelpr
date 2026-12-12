@@ -237,8 +237,9 @@ export function DeclutterGuestAskReport() {
 
 /** DEC-012: what each old ?view= link is about, for a signed-out visitor. */
 const OLD_VIEW_WANT: Record<OldDeclutterView, keyof typeof enGuest> = {
-  cart: "g.want.order",
-  bought: "g.want.order",
+  // FTUD-237: the Buying tab is what they're buying, not one order.
+  cart: "g.want.buying",
+  bought: "g.want.buying",
   sales: "g.want.sales",
   mine: "g.want.sales",
   offers: "g.want.offer",
@@ -255,11 +256,12 @@ function guestWants(search: string): string | null {
   const view = q.get("view");
   const viewWant = view && (OLD_DECLUTTER_VIEWS as readonly string[]).includes(view) ? OLD_VIEW_WANT[view as OldDeclutterView] : null;
   if (viewWant) return gw(viewWant);
-  if (view === "buying") return gw("g.want.order");
+  if (view === "buying") return gw("g.want.buying");
   if (view === "selling") return gw("g.want.sales");
   if (view === "deliver" || q.get("tab") === "deliver") return gw("g.want.deliver");
   if (q.has("offer")) return gw("g.want.offer");
-  if (q.has("order") || q.has("order_talk") || q.has("talk") || q.get("tab") === "buying") return gw("g.want.order");
+  if (q.has("order") || q.has("order_talk") || q.has("talk")) return gw("g.want.order");
+  if (q.get("tab") === "buying") return gw("g.want.buying");
   if (q.get("tab") === "selling") return gw("g.want.sales");
   // F359k: the "post what you want" link (?tab=wanted&post=1) and the Wanted tab itself.
   if (q.has("post")) return gw("g.want.post");

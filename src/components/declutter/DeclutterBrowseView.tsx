@@ -462,7 +462,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     );
     const list = (
       <div className={rows.length === 0 ? "flex min-h-0 min-w-0 flex-1 flex-col gap-4" : "min-w-0 space-y-4"}>
-        {q !== "" && !preview && <Suspense fallback={null}><DeclutterSearchSuggest query={query} titles={nearest.map((i) => i.title)} onPick={setQuery} /></Suspense>}
+        {q !== "" && !preview && <Suspense fallback={null}><DeclutterSearchSuggest query={query} titles={nearest.map((r) => r.item.title)} onPick={setQuery} /></Suspense>}
         {/* Owner 11-14 (Depop/Vinted audit item 7): a phone search shows the query and a Filter | Sort bar over the grid.
             DEC-018: in one tight block (the query, its count and a compact Save on one row, the chips, then the bar), so
             the first card is not pushed under five 44px rows at 375. */}

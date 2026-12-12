@@ -137,7 +137,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     // Q4-34 (DEC-506): past 3 the title says the real number (dsl.strike.many); up to 3 it is still dsl.sw.strikesNow.
     expect(src).toContain('const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n });');
     expect(src).not.toMatch(/of 3 strikes/);
-    expect(es["dsl.sw.strikesNow"]).toBe("Tiene {n} de 3 faltas.");
+    expect(es["dsl.sw.strikesNow"]).toBe("Tiene {n} de 3 faltas de Declutter."); // FTUD-170 (M10): names the kind of strike
   });
 
   it("the handover sheets (Do you have it?, didn't show, picked up) follow the language; role words too", async () => {

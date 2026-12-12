@@ -21,8 +21,8 @@
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN |     IF false THEN
  * @mutate supabase/migrations/20261204073355_declutter_free_no_times_tells_giver.sql |               WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN |               WHERE false) THEN
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {date && !moveDateProblem(date, today) && ( | {!date && <p>{t("lp.mv.noDate")}</p>}{date && !moveDateProblem(date, today) && (
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at; |      ORDER BY r.created_at;
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
  */
@@ -480,8 +480,9 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
   const flat = (x: string) => x.replace(/\s+/g, " ");
   it("DEC-387: the auto-free sweep gives a listing with no porch way the porch, as a new free listing has", () => {
     const fn = newestFunction("declutter_auto_free_due");
-    // Q4-53 DEC-085 restated it (close_reason 'free' only); Q4-80 DEC-350 restated it again (paused days don't count).
-    expect(fn.file).toBe("20261211003000_declutter_away_back_notice_and_paused_clock.sql");
+    // Q4-53 DEC-085 restated it (close_reason 'free' only); Q4-80 DEC-350 restated it again (paused days don't count);
+    // FTUD-184 (M10) restated it once more (the seller's notice says porch pickup was turned on).
+    expect(fn.file).toBe("20261212100000_ftud_free_notices_no_strike_cap_porch.sql");
     expect(flat(fn.body)).toContain("ELSE array_append(handovers, 'porch') END");
     expect(flat(fn.body)).toContain("porch_ok = CASE WHEN 'porch' = ANY (COALESCE(handovers, ARRAY['porch']::text[])) THEN porch_ok ELSE true END");
     expect(enListingParts["lp.afExplainer"]).toContain("you pick who gets it, and they pick it up from your porch");

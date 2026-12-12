@@ -39,7 +39,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.d.work_status": "Cuando empieza el trabajo y cuando se marca como hecho.",
   "np.d.payments": "Recibos y reembolsos de trabajos.",
   "np.d.financial_alerts": "La retención y el cobro en su tarjeta por un trabajo que publica, configuración de pagos, pagos y propinas.",
-  "np.d.declutter_listings": "Cuando su anuncio se publica, se renueva, se retira o necesita una revisión. También consejos de precio, avisos para llevarse lo que no se vendió y preguntas de \"¿sigue disponible?\" sobre sus cosas gratis. Solo le llega un correo cuando un anuncio necesita una revisión o se retira.",
+  "np.d.declutter_listings": "Cuando su anuncio se publica, se renueva, se retira o necesita una revisión. También consejos de precio, avisos para llevarse lo que no se vendió y cuando un artículo pasa a ser gratis. Solo le llega un correo cuando un anuncio necesita una revisión o se retira.",
   "np.d.declutter_offers": "Ofertas y contraofertas, pedidos de sus artículos gratis y cambios en artículos por los que ofertó.",
   "np.d.declutter_questions": "Preguntas sobre sus anuncios y las respuestas de los vendedores a las suyas.",
   "np.d.declutter_sales": "Ambos lados: plazos para pagar cuando compra y artículos vendidos. Los mensajes del chat están en Mensajes nuevos. Los recibos de venta y de pago siempre se envían por correo.",

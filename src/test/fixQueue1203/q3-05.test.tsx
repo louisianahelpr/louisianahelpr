@@ -110,8 +110,8 @@ describe("Q3-05", () => {
     expect(en["dof.yo.checkoutBy"]).toContain("3 strikes pause Declutter for you. Not ready? Tap Remove in your cart, no strike.");
     expect(es["dof.yo.checkoutBy"]).toContain("3 faltas pausan Declutter para usted. ¿No está listo? Toque Quitar en su carrito, sin penalización");
     // FTU-0774 FTU-1766 (review): the cart's strike line says what strikes lead to, the same rule as the account page.
-    expect(en["dbuy.checkOutBy"]).toBe("Check out by {by}. If you don't, you get a strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.");
-    expect(es["dbuy.checkOutBy"]).toBe("Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.");
+    expect(en["dbuy.checkOutBy"]).toBe("Check out by {by}. If you don't, you get a Declutter strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.");
+    expect(es["dbuy.checkOutBy"]).toBe("Pague antes de {by}. Si no, recibe una falta de Declutter y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.");
     expect(en["acct.declutterStrikeEnds"]).toContain("At 3 strikes you can't buy or sell on Declutter until one goes away.");
     for (const k of ["dbuy.checkOutBy", "offer.help"] as const) expect(en[k], k).not.toMatch(/—|!/);
     expect(es["osw.removeNoStrike"]).toBeTruthy();

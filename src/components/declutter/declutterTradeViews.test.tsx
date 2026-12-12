@@ -1137,7 +1137,7 @@ describe("Declutter slice 3 screens", () => {
     expect(hold.querySelector("[data-next-step]")?.getAttribute("data-next-step")).toBe("you");
     expect(hold.textContent).toMatch(/^Next: choose how you get it, then pay · 20 hours left/);
     expect(hold.textContent).toMatch(/Reserved for you, not paid yet\. Check out by /);
-    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/);
+    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a Declutter strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/);
     expect(hold.textContent).not.toMatch(/bundle/i);
     first.unmount();
     state.bundleRule = 10;
@@ -2033,7 +2033,7 @@ describe("Declutter slice 3 screens", () => {
   it("strike count reads 'You have N of 3 strikes' and is absent at 0", async () => {
     state.strikes = 2;
     const { unmount } = show(<StrikeCount userId="u1" />);
-    expect(await screen.findByText("You have 2 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 2 of 3 Declutter strikes.")).toBeInTheDocument();
     unmount();
     state.strikes = 0;
     show(<StrikeCount userId="u1" />);
@@ -2045,7 +2045,7 @@ describe("Declutter slice 3 screens", () => {
   it("strike count off Selling is one line under 3 strikes, the full card at 3", async () => {
     state.strikes = 2;
     const { container, unmount } = show(<StrikeCount userId="u1" full={false} />);
-    expect(await screen.findByText("You have 2 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 2 of 3 Declutter strikes.")).toBeInTheDocument();
     expect(container.querySelector("[data-strike-line]")).not.toBeNull();
     expect(screen.queryByText(/goes away 1 year/)).toBeNull();
     unmount();

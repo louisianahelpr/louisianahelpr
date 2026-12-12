@@ -667,6 +667,8 @@ function draftAnswer(draft: DeclutterDraft) {
     deliverySize: draft.deliverySize,
     conditionStars: draft.conditionStars,
     flagged: draft.flagged,
+    // FTUD-170: the model's short reason for a flag, so the seller sees what it might be (null when not flagged).
+    flagReason: draft.flagged ? draft.flagReason : null,
     priceDollars: draft.priceDollars,
     priceReason: draft.priceReason,
     coverPhoto: draft.coverPhoto,
@@ -764,6 +766,7 @@ ${BANNED_RULE}`;
       deliverySize: d.deliverySize,
       conditionStars: d.conditionStars,
       flagged: d.flagged,
+      flagReason: d.flagged ? d.flagReason : null,
     })),
   });
 }
@@ -915,14 +918,14 @@ The photos below may show SEVERAL different items. They are numbered from 0 in t
     return json({ error: "ai_unavailable" }, 502);
   }
   const { items, leftover } = sanitizeGroups(answer.parsed, photos.length);
-  // Everything sanitizeDraft returns except the flag's reason (never shown to the seller), so a field it
-  // gains later (builder 25's suggested price) reaches this mode too without a second list here. Each suggested
+  // Everything sanitizeDraft returns, so a field it gains later (builder 25's suggested price) reaches this mode too without a second list here. Each suggested
   // price is held to our own sold prices near body.at, as one item's draft is (no point: it stays as it is).
   // LEAD-PRICE-LOOKUP: every item's used-price lookup runs at once, each in its own time box, so a bunch adds
   // about one lookup's time, not one per item.
   const grounded = await Promise.all(items.map(async ({ photos: held, ...draft }) => {
-    const { flagReason: _reason, ...d } = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body);
-    return { ...d, photos: held };
+    // FTUD-170: the flag's short reason now goes to the seller too ("What our check saw"), only on a flagged item.
+    const d = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body);
+    return { ...d, flagReason: d.flagged ? d.flagReason : null, photos: held };
   }));
   return json({ items: grounded, leftover });
 }

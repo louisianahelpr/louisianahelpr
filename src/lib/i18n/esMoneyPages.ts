@@ -312,6 +312,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.x.owedShipLabel": "Costo de la etiqueta de envío",
   "mny.x.owedSellerWhen": "Se descuenta de su próximo pago por una venta",
   "mny.x.owedNothing": "Por ahora no tiene que hacer nada.",
+  "mny.x.owedNoSale": "Si no vuelve a vender, se queda en su cuenta, y su cuenta no se puede borrar mientras lo deba.",
+  "mny.x.owedQuestion": "¿Tiene una pregunta sobre esto?",
   "mny.x.thTitle": "Ya pasó la marca de {amount} en {year}.",
   "mny.x.thBody": "Con {n} o más transacciones, puede recibir el formulario de impuestos 1099-K de Stripe, nuestra empresa de pagos. Descargue ahora un resumen de pagos para estar listo en abril.",
   "mny.x.thCta": "Descargar resumen para impuestos",

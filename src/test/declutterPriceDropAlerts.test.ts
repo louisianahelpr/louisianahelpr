@@ -9,9 +9,9 @@
  *   - the evening sweep no longer sends its own notice (no double alert).
  * Backend proof, seven planted defects each RED: src/test/pglite/declutterPriceDropAlerts.pglite.mjs.
  *
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |        AND wl.user_id IS DISTINCT FROM NEW.seller_id\n |        AND true\n
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | a.sent_at > now() - interval '3 days')) | a.sent_at > now() - interval '3 seconds'))
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |        AND NOT public.are_users_blocked(wl.user_id, NEW.seller_id)\n |        AND true\n
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |        AND wl.user_id IS DISTINCT FROM NEW.seller_id\n |        AND true\n
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql | a.sent_at > now() - interval '3 days')) | a.sent_at > now() - interval '3 seconds'))
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |        AND NOT public.are_users_blocked(wl.user_id, NEW.seller_id)\n |        AND true\n
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -48,7 +48,8 @@ describe("price-drop alerts for watchers (Q2429)", () => {
 
   it("rate-limited: one per item per watcher every 3 days (Free always), at most 5 a day per watcher", () => {
     expect(fn).toContain("AND (v_free OR NOT EXISTS (SELECT 1 FROM public.declutter_price_alerts a WHERE a.item_id = NEW.id AND a.user_id = wl.user_id AND a.sent_at > now() - interval '3 days'))");
-    expect(fn).toContain("WHERE a.user_id = wl.user_id AND a.sent_at > now() - interval '1 day') < 5");
+    // FTUD-183 (20261212100000): an earlier "now free" alert (price_cents 0) doesn't use up one of the 5.
+    expect(fn).toContain("WHERE a.user_id = wl.user_id AND a.sent_at > now() - interval '1 day' AND a.price_cents > 0) < 5");
   });
 
   it("a price change never fails on a notice, and the sweep sends none of its own", () => {

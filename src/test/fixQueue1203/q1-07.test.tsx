@@ -105,7 +105,7 @@ describe("fix queue 12-03 Q1-07", () => {
 
   it("DEC-199: the Deliver rules, the Back out sheet and 'I can't finish' say what a delivery strike leads to", () => {
     const rules = enDeclSell["ddv.rules"];
-    for (const words of ["Strikes don't go away", "the second is a final warning", "the third puts your whole account under review",
+    for (const words of ["Delivery strikes are separate from Declutter strikes and don't go away", "the second is a final warning", "the third puts your whole account under review",
       "can't finish a delivery you picked up", "3 deliveries in 7 days"]) {
       expect(rules).toContain(words);
     }

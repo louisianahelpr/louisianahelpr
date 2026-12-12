@@ -62,7 +62,7 @@ import { ItemTotalPickupNote } from "./ItemTotalPickupNote";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
-import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
+import { HeldTakeDownButton, PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { DeclutterReportListing } from "./DeclutterReportListing";
 import { ItemBoughtNotice, ItemOrderProblemLink } from "./ItemBoughtNotice";
 import { toastWatching } from "./declutterLightActions";
@@ -182,7 +182,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const review = useQuery({
     queryKey: ["declutter", "my-review", itemId],
     queryFn: () => fetchMyItemReview(itemId),
-    enabled: isSeller && (item.data?.status === "rejected" || item.data?.status === "removed"),
+    // FTUD-169: a held listing (pending_review) reads it too, to say whether the photo check flagged it or didn't finish.
+    enabled: isSeller && (item.data?.status === "rejected" || item.data?.status === "removed" || item.data?.status === "pending_review"),
   });
   // DEC-518 review: the seller's own ended listing asks whether it can go back on sale (no haul-away holds it).
   const endedPutBack = useEndedPutBack(user?.id, isSeller && item.data?.status === "ended");
@@ -486,6 +487,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
               {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">{t("decl.reviewReason", { note: review.data.review_note })}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
+              {/* FTUD-169: a held listing says why (flag or unfinished check), how long, and lets her take it down. */}
+              {it.status === "pending_review" && (
+                <div className="mt-1 space-y-1" data-held-why="">
+                  {review.data ? <p>{t(review.data.ai_flagged ? "decl.held.flagged" : "decl.held.unfinished")}</p> : null}
+                  <p>{t("decl.held.change")}</p>
+                  <div className="mt-2"><HeldTakeDownButton itemId={it.id} /></div>
+                </div>
+              )}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
               {/* FTUD-50: a listing that wasn't approved comes back to a draft with its photos. */}
               {it.status === "rejected" && <div className="mt-3"><ReopenListingButton itemId={it.id} kind="fix" /></div>}

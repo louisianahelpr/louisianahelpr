@@ -568,7 +568,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(await screen.findByText("You have 1 delivery strike. The next one is a final warning.")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Strikes don't go away.");
+    expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Delivery strikes are separate from Declutter strikes and don't go away.");
   });
 
   it("FTU-1262: a failed strike read only leaves the count out", async () => {
@@ -579,7 +579,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     show(<DeliverView />);
     fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
     const sheet = await screen.findByRole("dialog");
-    expect(sheet.textContent).toContain("unless the seller moved the time. Strikes don't go away.");
+    expect(sheet.textContent).toContain("unless the seller moved the time. Delivery strikes are separate from Declutter strikes and don't go away.");
     expect(screen.queryByText(/You have .* delivery strike/)).toBeNull();
   });
 

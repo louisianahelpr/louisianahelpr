@@ -44,7 +44,7 @@ export const enNotifPrefs = {
   "np.d.work_status": "When the work starts and when it's marked done.",
   "np.d.payments": "Job receipts and refunds.",
   "np.d.financial_alerts": "The hold and charge on your card for a job you post, payout setup, payouts and tips.",
-  "np.d.declutter_listings": "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and \"still available?\" checks on your free items. Emails only come when a listing needs a check or comes down.",
+  "np.d.declutter_listings": "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and when an item turns free. Emails only come when a listing needs a check or comes down.",
   "np.d.declutter_offers": "Offers and counteroffers, asks for your free items, and changes to items you offered on.",
   "np.d.declutter_questions": "Questions on your listings, and sellers' answers to yours.",
   "np.d.declutter_sales": "Both sides: checkout deadlines when you buy and items sold. Chat messages are under New messages. Sale and payout receipts are always emailed.",

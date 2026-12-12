@@ -11,7 +11,7 @@
  * @mutate supabase/functions/declutter-ai-draft/priceLookup.ts |       console.warn("[price-lookup]", res.status, | console.debug("[price-lookup]", res.status,
  * @mutate supabase/functions/declutter-ai-draft/priceLookup.ts |     console.warn("[price-lookup] failed", (e as Error)?.name); |     console.debug("[price-lookup] failed", (e as Error)?.name);
  * @mutate supabase/functions/declutter-ai-draft/index.ts |   return json(draftAnswer(await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body)));\n} |   return json(draftAnswer(await groundWithOurSales(anon, draft, body)));\n}
- * @mutate supabase/functions/declutter-ai-draft/index.ts |     const { flagReason: _reason, ...d } = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body); |     const { flagReason: _reason, ...d } = await groundWithOurSales(anon, draft, body);
+ * @mutate supabase/functions/declutter-ai-draft/index.ts |     const d = await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body); |     const d = await groundWithOurSales(anon, draft, body);
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     return json(draftAnswer(await groundWithOurSales(anon, await priceDraftFromLookup(ANTHROPIC_API_KEY, draft), body)));\n  } catch (e) { |     return json(draftAnswer(await groundWithOurSales(anon, draft, body)));\n  } catch (e) {
  */
 import { describe, expect, it, vi } from "vitest";

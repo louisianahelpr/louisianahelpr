@@ -9,7 +9,7 @@ import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchMyActiveStrikeReasons, fetchMyActiveStrikes, fetchMyCart, fetchMyOffers } from "@/lib/declutter/api";
-import { declutterReopensOn, DECLUTTER_STRIKES_HELP_HREF } from "@/lib/declutter/strikes";
+import { declutterReopensOn, DECLUTTER_STRIKES_HELP_HREF, fetchMyListingsHidden } from "@/lib/declutter/strikes";
 import { strikeReasonWords } from "@/lib/declutter/strikeReasons";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -104,6 +104,27 @@ function StrikeHelpLink() {
   );
 }
 
+/**
+ * FTUD-172: a seller whose listings the server hides (declutter_items.seller_hidden: 3+ strikes, a suspension, or
+ * flagged as business-like) is told so, and that sales already paid for still need handing over. At 3+ strikes the
+ * strike notice above already says when Declutter opens again; otherwise it says to contact us. Nothing shows when no
+ * listing is hidden or the read fails.
+ */
+export function SellerHiddenNotice({ userId }: { userId: string }) {
+  const hidden = useQuery({ queryKey: ["declutter", "listings-hidden", userId], queryFn: () => fetchMyListingsHidden(userId), retry: false });
+  const strikes = useQuery({ queryKey: ["declutter", "strikes", userId], queryFn: () => fetchMyActiveStrikes(userId), enabled: hidden.data === true });
+  if (hidden.data !== true) return null;
+  const byStrikes = (strikes.data ?? 0) >= 3;
+  return (
+    <DeclutterNotice tone="warn" title={t(byStrikes ? "dsl.hidden.byStrikes" : "dsl.hidden.paused")}>
+      <span data-seller-hidden="">
+        {!byStrikes && <><Link to="/support" className="font-semibold underline underline-offset-2" data-seller-hidden-contact="">{t("dsl.hidden.contact")}</Link>{" "}</>}
+        {t("dsl.hidden.paidStill")}
+      </span>
+    </DeclutterNotice>
+  );
+}
+
 /** Each active strike's reason and the day it goes away (deep audit 11-22 #40). */
 export function StrikeReasons({ userId }: { userId: string }) {
   const rows = useQuery({ queryKey: ["declutter", "strikes", userId, "reasons"], queryFn: () => fetchMyActiveStrikeReasons(userId) });
@@ -113,7 +134,7 @@ export function StrikeReasons({ userId }: { userId: string }) {
     <ul className="my-1 list-disc space-y-0.5 pl-5" data-strike-reasons="">
       {rows.data.map((r, i) => (
         <li key={`${r.reason}-${i}`}>
-          {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
+          {strikeReasonWords(r.reason)}{r.item_title ? <> {t("dsl.strike.item", { title: r.item_title })}</> : null} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
         </li>
       ))}
       {/* FTUD-51: a strike can be a mistake; the way to say so sits under the reasons (notice and paused Sell screen). */}

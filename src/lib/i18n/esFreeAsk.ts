@@ -22,7 +22,7 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.timeAria": "Hora de recogida el {day}",
   "fask.noteLead": "{name} elige quién se lo lleva. Si es usted, ",
   "fask.theTimeYouPick": "la hora que elija",
-  "fask.noteTail": " ya queda fijada, y recibirá la dirección. Si falta, no podrá pedir artículos gratis por 30 días.",
+  "fask.noteTail": " ya queda fijada, y recibirá la dirección. Si falta, le damos una nueva hora. Si vuelve a faltar, no podrá pedir artículos gratis por 30 días.",
   "fask.changeTo": "Cambiar a {time}",
   "fask.askAt": "Pedirlo · {time}",
   "fask.pickNew": "Elija una nueva hora",

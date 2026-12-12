@@ -1,3 +1,4 @@
+import { Link, useInRouterContext } from "react-router-dom";
 import { formatUsd } from "@/components/money/MoneyNote";
 import { useFeesOwed, type FeeOwed } from "@/components/money/payoutProblems";
 import { useFeeDebtNames, type FeeDebtName } from "@/components/money/feeDebtNames";
@@ -24,6 +25,8 @@ function FeesOwedWithNames({ data }: { data: FeeOwed[] }) {
 
 function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string, FeeDebtName> }) {
   const { t } = useLanguage();
+  // FTUD-175: Home and Money render inside the router; a bare render (some tests) gets a plain link.
+  const inRouter = useInRouterContext();
   const fault = data.filter((d) => d.kind === "fault");
   const seller = data.filter((d) => d.kind === "seller");
   // Where each debt is taken from (the payout runs, not this screen):
@@ -64,6 +67,12 @@ function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string,
         )}
       </ul>
       <p className="mt-2 text-ds-12 text-muted-foreground">{t("mny.x.owedNothing")}</p>
+      {seller.length > 0 && <p className="mt-1 text-ds-12 text-muted-foreground" data-fees-owed-no-sale="">{t("mny.x.owedNoSale")}</p>}
+      <p className="mt-1 text-ds-12">
+        {inRouter
+          ? <Link to="/support" className="font-semibold underline underline-offset-2" data-fees-owed-question="">{t("mny.x.owedQuestion")}</Link>
+          : <a href="/support" className="font-semibold underline underline-offset-2" data-fees-owed-question="">{t("mny.x.owedQuestion")}</a>}
+      </p>
     </div>
   );
 }

@@ -338,7 +338,7 @@ export const enListingParts = {
   "lp.bc.noWords": "This one has no words yet. Tap Write my listing, or fill it in below.",
   "lp.bc.sameAs": "This may be the same thing as \"{name}\".",
   "lp.bc.mergeThem": "Merge them",
-  "lp.bc.flagged": "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it. If the photos show the wrong thing, move them, then tap Write it again.",
+  "lp.bc.flagged": "This might not be allowed. You can still list it, and it goes up now. If our check agrees, it's hidden until someone from Louisiana Helpr looks. Nothing is deleted. If the photos show the wrong thing, move them, then tap Write it again.",
   "lp.bc.photoFailed": "Photo {n} didn't finish sending, even after we tried again. It's still here, and so is everything else on this item.",
   "lp.bc.tryAgain": "Try again",
   "lp.bc.title": "Title",
@@ -573,6 +573,8 @@ export const enListingParts = {
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",
   "lp.bc.notAllowed": "What you can't sell",
+  // FTUD-170: the photo tool's own short reason for the flag.
+  "lp.bc.flagWhy": "What our check saw: {reason}",
   "lp.sr.starting": "Starting choices (change any time)",
   "lp.sr.dropsStart": "Your price drops {pct}% each evening it doesn't sell, never below {floor}",
   "lp.ms.policeWhy": "Many police stations have a camera-watched spot set up for meeting online buyers.",

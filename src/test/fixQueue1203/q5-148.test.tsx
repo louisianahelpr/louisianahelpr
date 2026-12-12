@@ -178,7 +178,7 @@ describe("Q5-148", () => {
   });
 
   it("FTU-0129 + FTU-0345: no false 'Photos stay private' promise, and sentence-case titles", () => {
-    const perm = src("hooks/usePermissionRationale.ts");
+    const perm = src("hooks/permissionRationaleCopy.ts");
     expect(perm).not.toContain("Photos stay private");
     expect(perm).not.toMatch(/title: "(Camera Access|Photo Library)"/);
     expect(perm).toContain("Listing and profile photos are public.");

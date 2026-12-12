@@ -196,7 +196,7 @@ describe("Q4-112: giveaway reminder consent", () => {
     for (const [k, v] of enBodies) expect(v, k).toContain("We'll also send a few reminders about local giveaways. Turn any of it off in Settings.");
     for (const [k, v] of esBodies) expect(v, k).toContain("También le enviaremos algunos recordatorios de sorteos locales.");
     // The general sheet (no context, and the iOS app's sheet before its OS prompt).
-    expect(blankComments(read("src/hooks/usePermissionRationale.ts"))).toMatch(/notifications: \{[^}]*body: "[^"]*We'll also send a few reminders about local giveaways\. Turn any of it off in Settings\."/);
+    expect(blankComments(read("src/hooks/permissionRationaleCopy.ts"))).toMatch(/notifications: \{[^}]*body: "[^"]*We'll also send a few reminders about local giveaways\. Turn any of it off in Settings\."/);
   });
 
   it("FTU-1574: a new migration (the seeded one is never edited) retitles the seeded reminders \"Today's giveaway\", guarded on the seeded title", () => {

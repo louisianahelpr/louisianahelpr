@@ -14,16 +14,17 @@ import {
   DialogHero,
 } from "@/components/ui/dialog";
 import {
-  usePermissionRationaleState,
   __resolveRationale,
   __markRationaleShown,
 } from "@/hooks/usePermissionRationale";
+// The sheet's words ride here, in the lazy dialog chunk, not in the hook on Home's first load.
+import { usePermissionRationaleSheet } from "@/hooks/permissionRationaleCopy";
 import { useAuthReady } from "@/hooks/useAuthReady";
-// FTU-0115: registers perm.* with t() before this sheet first renders (usePermissionRationale.ts reads them).
+// FTU-0115: registers perm.* with t() before this sheet first renders (permissionRationaleCopy.ts reads them).
 import "@/lib/i18n/enPermission";
 
 export function PermissionRationaleDialog() {
-  const { state, subscribe, copy, notNow } = usePermissionRationaleState();
+  const { state, subscribe, copy, notNow } = usePermissionRationaleSheet();
   const [, force] = useState(0);
   // Polish audit 11-27 #46: a signed-out guest gets the kind's guest line (no "saved to your profile").
   const { user } = useAuthReady();

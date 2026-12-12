@@ -3,9 +3,9 @@
  * and both buttons) and the "Referral code" card were English for a member who picked Español. The tour's half was
  * fixed earlier (q4-29.test.tsx / newMemberHome1114); this file holds the sheet and the card.
  *
- * @mutate src/hooks/usePermissionRationale.ts |   const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null; |   const kindCopy = state.kind ? COPY[state.kind] : null;
- * @mutate src/hooks/usePermissionRationale.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = "Not now";
- * @mutate src/hooks/usePermissionRationale.ts | { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } | { ...base, cta: "Continue" }
+ * @mutate src/hooks/permissionRationaleCopy.ts |   const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null; |   const kindCopy = state.kind ? COPY[state.kind] : null;
+ * @mutate src/hooks/permissionRationaleCopy.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = "Not now";
+ * @mutate src/hooks/permissionRationaleCopy.ts | { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } | { ...base, cta: "Continue" }
  * @mutate src/components/referral/EnterReferralCodeCard.tsx |         {t("referral.title")} |         Referral code
  * @mutate src/components/referral/EnterReferralCodeCard.tsx |   const answerText = (a: string) => t(ANSWERS[a], { n: REFERRAL_CLAIM_DAYS }); |   const answerText = (a: string) => ANSWERS[a];
  */
@@ -71,7 +71,7 @@ describe("FTU-0115: the permission explainer and the referral card speak Spanish
   });
 
   it("FTU-0115: the English words match the sheet's own COPY table word for word (no second English to drift)", () => {
-    const src = readFileSync(resolve(process.cwd(), "src/hooks/usePermissionRationale.ts"), "utf8");
+    const src = readFileSync(resolve(process.cwd(), "src/hooks/permissionRationaleCopy.ts"), "utf8");
     for (const [key, value] of Object.entries(enPermission)) {
       if (key === "perm.notNow" || key === "perm.continue") continue;
       expect(src.includes(JSON.stringify(value)), key).toBe(true);

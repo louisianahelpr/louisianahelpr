@@ -3,7 +3,7 @@
  * notifications", whose button opens the App Store listing, never the old "Add to Home Screen" steps.
  *
  * @mutate src/hooks/useWebPush.ts | () => { window.location.assign(APP_STORE_URL); } | () => {}
- * @mutate src/hooks/usePermissionRationale.ts |     cta: "Get the app", |     cta: "Got it",
+ * @mutate src/hooks/permissionRationaleCopy.ts |     cta: "Get the app", |     cta: "Got it",
  * @mutate src/hooks/useWebPush.ts | kind === "ask" ? loadAskWords(context) : loadAppWords() | kind === "ask" ? loadAskWords(context) : Promise.resolve(null)
  * @mutate src/lib/i18n/esPushAsk.ts |   "pushAsk.app.cta": "Descargar la app", |   "pushAsk.app.cta": "Get the app",
  * @mutate src/components/tour/ShortTour.tsx | text: desktop ? t("home.tour.messagesDesktop") : t("home.tour.messagesPhone") | text: desktop ? "Chats live here. Money and settings are under You" : "Chats live up here. Money and settings are under You (tap your photo)"
@@ -25,13 +25,14 @@ vi.mock("@/lib/pushPermissionNudge", () => ({ waitForNoModal: async () => true }
 vi.mock("@/lib/analytics", () => ({ track: () => {} }));
 
 import { offerWebPushAfterJobAction } from "@/hooks/useWebPush";
-import { __resolveRationale, usePermissionRationaleState } from "@/hooks/usePermissionRationale";
+import { __resolveRationale } from "@/hooks/usePermissionRationale";
+import { usePermissionRationaleSheet } from "@/hooks/permissionRationaleCopy";
 import { APP_STORE_URL } from "@/lib/appStore";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { tourSteps } from "@/components/tour/ShortTour";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
-const sheet = () => renderHook(() => usePermissionRationaleState()).result.current;
+const sheet = () => renderHook(() => usePermissionRationaleSheet()).result.current;
 
 describe("FTU-1575: iPhone web visitors are pointed at the App Store app for notifications", () => {
   beforeEach(() => {

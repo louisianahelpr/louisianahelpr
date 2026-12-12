@@ -91,7 +91,7 @@ describe("Q3-08", () => {
     expect(esPermission["perm.location.body"]).toContain("Mientras va de camino a un trabajo, la persona que lo contrató ve dónde está en un mapa hasta que llegue.");
     // A guest never shares a live position, so the guest line keeps its promise.
     expect(enPermission["perm.location.guestBody"]).toContain("never your exact location");
-    expect(code("src/hooks/usePermissionRationale.ts")).toContain(en);
+    expect(code("src/hooks/permissionRationaleCopy.ts")).toContain(en);
   });
 
   it("FTU-0167: each Create sheet row carries its section's plain line, and Jobs and Declutter say what they are", () => {

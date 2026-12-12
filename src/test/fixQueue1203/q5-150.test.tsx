@@ -69,7 +69,7 @@ describe("Q5-150 copy", () => {
   it("FTU-0128: push asks say 'someone', and the general sheet covers offers and reads 'working on'", () => {
     expect(read("src/lib/i18n/enPushAsk.ts")).toContain(`"pushAsk.posted.body": "We'll let you know the moment someone applies to your job or messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings."` /* FTU-1574 (Q4-112) added the giveaway consent sentence */);
     expect(read("src/lib/i18n/esPushAsk.ts")).toContain(`"pushAsk.posted.body": "Le avisaremos en cuanto alguien aplique a su trabajo o le escriba.`);
-    const rationale = read("src/hooks/usePermissionRationale.ts");
+    const rationale = read("src/hooks/permissionRationaleCopy.ts");
     expect(rationale).toContain(`body: "Get notified about messages, new jobs near you, offers on your items, and updates on jobs you've posted or are working on. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",`);
   });
 

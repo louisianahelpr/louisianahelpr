@@ -569,7 +569,9 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // not exist. Also added: `delete-own-account/index.ts:56-105` REFUSES
         // deletion while the account holds an active job or escrowed funds, so
         // "Yes." on its own was an answer some readers could not act on.
-        a: "Yes. Go to You › Settings: \"Delete account\" is under Your account. We ask for your password, or a code we email you, to confirm it's you. Finish or cancel any active job first: we can't delete an account while money is still being held. We retain transaction records per Louisiana law but remove all personal data.",
+        // FTUD-198: "Delete account" is the last row of You › Settings, below Log out (SettingsTab.tsx, V-320), not
+        // under "Your account"; and the refusals cover Declutter and Shops too (deleteRefusal.ts codes), not only jobs.
+        a: "Yes. Go to You › Settings and scroll to the bottom: \"Delete account\" is below Log out. We ask for your password, or a code we email you, to confirm it's you. First finish or cancel anything still underway: a job, a Declutter sale or purchase, or a Shops order. We can't delete an account while money is still being held or is on its way to you. Just need a break from selling? Turn on Away mode in Declutter › Selling instead. We keep transaction records as Louisiana law requires but remove your personal data.",
       },
       {
         q: "How do I make the text and buttons bigger?",

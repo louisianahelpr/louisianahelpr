@@ -33,7 +33,7 @@
  * @mutate supabase/functions/email-unsubscribe/index.ts |     .upsert({ user_id: userId, email_promotions: on }, { onConflict: 'user_id' }) |     .upsert({ user_id: userId, email_promotions: true }, { onConflict: 'user_id' })
  * @mutate src/lib/promotionsEmail.ts |   return marketingConsent === true; |   return false;
  * @mutate src/components/notificationPreferences/constants.tsx | email_promotions: null, email_system_alerts: true, | email_promotions: false, email_system_alerts: true,
- * @mutate supabase/functions/_shared/email-templates/comeBack.tsx |         Founder, Louisiana Helpr |         The Louisiana Helpr team
+ * @mutate supabase/functions/_shared/comeBackEmail.ts |   en: "Founder, Louisiana Helpr", |   en: "The Louisiana Helpr team",
  * @mutate supabase/functions/_shared/comeBackEmail.ts | export const FOUNDER_NAME = "Lexi"; | export const FOUNDER_NAME = "The founder";
  */
 import { describe, it, expect } from "vitest";
@@ -163,7 +163,9 @@ describe("Q2299: the sign-up box alone is enough for the welcome and come-back e
   it("the come-back emails are signed \"Lexi, Founder, Louisiana Helpr\"", () => {
     expect(FOUNDER_NAME).toBe("Lexi");
     const tpl = code("supabase/functions/_shared/email-templates/comeBack.tsx");
-    expect(tpl).toMatch(/\{copy\.closing\}\s*<br \/>\s*\{FOUNDER_NAME\}\s*<br \/>\s*Founder, Louisiana Helpr\s*<\/Text>/);
+    // FTUD-199 (12-11): the line under the name is in the member's language (COME_BACK_FOUNDER_LINE).
+    expect(tpl).toMatch(/\{copy\.closing\}\s*<br \/>\s*\{FOUNDER_NAME\}\s*<br \/>\s*\{COME_BACK_FOUNDER_LINE\[lang\]\}\s*<\/Text>/);
+    expect(code("supabase/functions/_shared/comeBackEmail.ts")).toContain('en: "Founder, Louisiana Helpr",');
   });
 
   it("the come-back switch goes on for everyone by an audited, replay-safe migration", () => {

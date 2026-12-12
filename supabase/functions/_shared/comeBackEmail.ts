@@ -56,9 +56,10 @@ export const COME_BACK_COPY: Record<ComeBackStep, ComeBackCopy> = {
       ["Need a hand?", "Describe the job and set your price. See who applied and chat before you hire."],
       ["Want work?", "Browse jobs near you, see your take-home, then apply."],
       // F169 (owner's message review 11-09): Declutter is live for everyone, so the come-back note names it too.
-      ["Got stuff to sell?", "List it on Declutter in a minute."],
+      // FTUD-199: Declutter has no seller fee, so the note says so.
+      ["Got stuff to sell?", "List it on Declutter in a minute. No fee to sell."],
     ],
-    button: "Open Louisiana Helpr",
+    button: "Open Declutter",
     closing: "Thanks,",
   },
   2: {
@@ -66,21 +67,82 @@ export const COME_BACK_COPY: Record<ComeBackStep, ComeBackCopy> = {
     preheader: "This is the last one. Your account is here whenever you need it.",
     intro: [
       "I wrote last week to ask if anything got in the way. This is my last note, I promise.",
-      "Your account is still here whenever you need it. The next time you have a job around the house, or want to pick up some local work, it's ready.",
+      "Your account is still here whenever you need it. The next time you have something to sell, a job around the house, or want to pick up some local work, it's ready. Selling on Declutter has no fee.",
       "And if Louisiana Helpr wasn't right for you, I'd really like to know what was missing. Just hit reply.",
     ],
     bullets: [],
-    button: "Open Louisiana Helpr",
+    button: "Open Declutter",
     closing: "Thanks for signing up,",
   },
 };
 
-/** "Hi Pat," from "Pat Smith"; "Hi there," when there is no name. */
-export function comeBackGreeting(fullName: string | null | undefined): string {
+/** "Hi Pat," / "Hola Pat," from "Pat Smith"; "Hi there," / "Hola," when there is no name. */
+export function comeBackGreeting(fullName: string | null | undefined, lang: ComeBackLang = "en"): string {
   const first = (fullName ?? "").trim().split(/\s+/)[0] ?? "";
+  if (lang === "es") return first ? `Hola ${first},` : "Hola,";
   return `Hi ${first || "there"},`;
 }
 
 /** Why the recipient got it, in the footer above the unsubscribe link. */
 export const COME_BACK_REASON =
   "You're receiving this because you have a Louisiana Helpr account and agreed to emails from us.";
+
+/**
+ * FTUD-199 (Declutter first-time-user audit 12-11): the note was English only and its button opened /home. It now
+ * follows the member's saved language (profiles.language, Spanish only on an exact 'es', as the welcome emails read
+ * it) and opens Declutter, where a member who never came back can act in a minute.
+ */
+export type ComeBackLang = "en" | "es";
+
+export function comeBackLang(language: string | null | undefined): ComeBackLang {
+  return language === "es" ? "es" : "en";
+}
+
+/** Where the button goes, after the app's origin. */
+export const COME_BACK_PATH = "/declutter";
+
+export const COME_BACK_COPY_ES: Record<ComeBackStep, ComeBackCopy> = {
+  1: {
+    subject: "¿Te ayudo a empezar?",
+    preheader: "Una nota corta de la persona que creó Louisiana Helpr.",
+    intro: [
+      "Yo creé Louisiana Helpr y vi que te registraste hace unos días. Gracias por eso.",
+      "Si algo te detuvo, me gustaría saberlo. ¿Hubo algo confuso, o no encontraste lo que buscabas? Solo responde a este correo y cuéntame.",
+      "Si quieres probarlo, así funciona:",
+    ],
+    bullets: [
+      ["¿Necesitas una mano?", "Describe el trabajo y pon tu precio. Ve quién se postuló y conversa antes de contratar."],
+      ["¿Buscas trabajo?", "Mira trabajos cerca de ti, ve cuánto te queda y luego postúlate."],
+      ["¿Tienes cosas para vender?", "Publícalas en Declutter en un minuto. Vender no tiene costo."],
+    ],
+    button: "Abrir Declutter",
+    closing: "Gracias,",
+  },
+  2: {
+    subject: "Una última nota de Louisiana Helpr",
+    preheader: "Es la última. Tu cuenta está aquí cuando la necesites.",
+    intro: [
+      "Te escribí la semana pasada para preguntarte si algo te detuvo. Esta es mi última nota, te lo prometo.",
+      "Tu cuenta sigue aquí cuando la necesites. La próxima vez que tengas algo que vender, un trabajo en casa, o quieras trabajar cerca, está lista. Vender en Declutter no tiene costo.",
+      "Y si Louisiana Helpr no era para ti, me encantaría saber qué faltó. Solo responde.",
+    ],
+    bullets: [],
+    button: "Abrir Declutter",
+    closing: "Gracias por registrarte,",
+  },
+};
+
+export function comeBackCopy(step: ComeBackStep, lang: ComeBackLang): ComeBackCopy {
+  return lang === "es" ? COME_BACK_COPY_ES[step] : COME_BACK_COPY[step];
+}
+
+export const COME_BACK_REASON_BY_LANG: Record<ComeBackLang, string> = {
+  en: COME_BACK_REASON,
+  es: "Recibes este correo porque tienes una cuenta en Louisiana Helpr y aceptaste recibir correos nuestros.",
+};
+
+/** The line under the founder's name. */
+export const COME_BACK_FOUNDER_LINE: Record<ComeBackLang, string> = {
+  en: "Founder, Louisiana Helpr",
+  es: "Fundadora de Louisiana Helpr",
+};

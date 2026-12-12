@@ -74,7 +74,7 @@ describe("email copy, owner's message review 11-09", () => {
   // @mutate supabase/functions/_shared/email-templates/drip.tsx |       Clear out a closet on Declutter\n |       Explore what Louisiana Helpr has to offer\n
   // @mutate supabase/functions/engagement-automations/index.ts |     path: '/declutter', |     path: '/home',
   // @mutate supabase/functions/engagement-automations/index.ts | greetingName: person.full_name \|\| '',\n              dashboardUrl: `${getAppUrl()}${step.path}`, | greetingName: person.full_name \|\| '',\n              dashboardUrl: `${getAppUrl()}/home`,
-  // @mutate supabase/functions/_shared/comeBackEmail.ts |       ["Got stuff to sell?", "List it on Declutter in a minute."],\n | \n
+  // @mutate supabase/functions/_shared/comeBackEmail.ts |       ["Got stuff to sell?", "List it on Declutter in a minute. No fee to sell."],\n | \n
   it("F169: day 3 is the Declutter intro and opens /declutter; day 1 and come-back 1 name Declutter", () => {
     const drip = T("drip.tsx");
     const day1 = component(drip, "WelcomeDripStep1Email");
@@ -98,7 +98,8 @@ describe("email copy, owner's message review 11-09", () => {
     expect(stepBuilds.length).toBeGreaterThan(1);
     for (const url of stepBuilds) expect(url).toBe("`${getAppUrl()}${step.path}`,");
     const comeBack = blankComments(readFileSync(join(ROOT, "supabase/functions/_shared/comeBackEmail.ts"), "utf8"));
-    expect(comeBack).toContain('["Got stuff to sell?", "List it on Declutter in a minute."],');
+    // FTUD-199 (12-11): plus "No fee to sell."
+    expect(comeBack).toContain('["Got stuff to sell?", "List it on Declutter in a minute. No fee to sell."],');
   });
 
   // F159 F160 F161 F162 F164 F165 F166 F188: the account emails read like the newer ones (sentence case, "Tap",

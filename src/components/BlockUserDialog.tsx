@@ -225,6 +225,8 @@ export function BlockUserDialog({
                 {/* Owner 11-11 (F359h): what a block does to Declutter, as the server does it (migration 20261111195156
                     closes the open offers and trade offers between you; a paid order is not touched). */}
                 <li data-block-declutter="">{t("msg.blk.li4")}</li>
+                {/* FTUD-197: listings are hidden both ways (20261102022901) and neither can buy from the other. */}
+                <li data-block-listings="">{t("msg.blk.li5")}</li>
                 {/* DEC-501: each sale you are buying that waits at checkout comes out of your cart, no strike. */}
                 <BlockBuyerWaitingSales rows={waitingSales} />
                 {hasJobs && jobs.length > 0 && (

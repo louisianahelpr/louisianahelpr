@@ -30,7 +30,7 @@
  * @mutate supabase/functions/_shared/comeBackEmail.ts | This is my last note, I promise." | I'll be in touch."
  * @mutate supabase/functions/_shared/comeBackEmail.ts | "Browse jobs near you, see your take-home, then apply." | "Browse jobs near you and apply."
  * @mutate supabase/functions/_shared/comeBackEmail.ts | ["Need a hand?", | ["Need a helper?",
- * @mutate supabase/functions/_shared/email-templates/comeBack.tsx | footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={COME_BACK_REASON} />} | footer={null}
+ * @mutate supabase/functions/_shared/email-templates/comeBack.tsx | footer={<MarketingFooter unsubscribeUrl={unsubscribeUrl} reasonLine={COME_BACK_REASON_BY_LANG[lang]} />} | footer={null}
  */
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
@@ -189,7 +189,8 @@ describe("come-back emails: the words (founder voice, plain, sentence case)", ()
   it("subjects and the button are sentence case: only the first word and the name Louisiana Helpr are capitalised", () => {
     for (const s of steps) {
       for (const line of [COME_BACK_COPY[s].subject, COME_BACK_COPY[s].button]) {
-        const words = line.replace(/Louisiana Helpr/g, "").split(/\s+/).filter(Boolean).slice(1);
+        // FTUD-199: the button opens Declutter, a product name like Louisiana Helpr.
+        const words = line.replace(/Louisiana Helpr|Declutter/g, "").split(/\s+/).filter(Boolean).slice(1);
         expect(words.filter((w) => /^[A-Z]/.test(w) && w !== "I"), line).toEqual([]);
       }
     }
@@ -211,7 +212,8 @@ describe("come-back emails: the words (founder voice, plain, sentence case)", ()
       .map((f) => readFileSync(join(ROOT, f), "utf8")).join("\n");
     // The one line that is not the landing's: the Declutter line, in the owner's message review's own words
     // (11-09, F169: "Got stuff to sell? List it on Declutter in a minute."). Exact both ways.
-    const REVIEW_LINES = ["List it on Declutter in a minute."];
+    // FTUD-199 (12-11): plus "No fee to sell." (fee facts: Declutter sellers pay $0).
+    const REVIEW_LINES = ["List it on Declutter in a minute. No fee to sell."];
     const all = COME_BACK_COPY[1].bullets.map(([, rest]) => rest);
     expect(all.filter((l) => REVIEW_LINES.includes(l))).toEqual(REVIEW_LINES);
     const lines = all.filter((l) => !REVIEW_LINES.includes(l));
@@ -236,7 +238,7 @@ describe("come-back emails: the words (founder voice, plain, sentence case)", ()
 
   it("the template carries the signed unsubscribe footer (commercial mail)", () => {
     const tpl = blankComments(readFileSync(join(ROOT, "supabase/functions/_shared/email-templates/comeBack.tsx"), "utf8"));
-    expect(tpl).toMatch(/footer=\{<MarketingFooter unsubscribeUrl=\{unsubscribeUrl\} reasonLine=\{COME_BACK_REASON\} \/>\}/);
+    expect(tpl).toMatch(/footer=\{<MarketingFooter unsubscribeUrl=\{unsubscribeUrl\} reasonLine=\{COME_BACK_REASON_BY_LANG\[lang\]\} \/>\}/);
     expect(tpl).toMatch(/unsubscribeUrl: string/);
   });
 });

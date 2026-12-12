@@ -11,6 +11,7 @@ import { useReferralData } from "@/hooks/useReferralData";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { queryKeys } from "@/lib/queryKeys";
 import { EnterReferralCodeCard } from "@/components/referral/EnterReferralCodeCard";
+import { ReferralFriends } from "@/components/referral/ReferralFriends";
 import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { requireBiometric } from "@/lib/biometricGate";
 import { shareNative, copyToClipboard } from "@/lib/nativeShare";
@@ -384,6 +385,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
           </ul>
         </div>
       )}
+
+      {/* FTUD-194: each friend's status and a dated history (earned, cashed out, removed). */}
+      <ReferralFriends userId={userId} credits={credits} />
 
       {cashedOut !== null && (
         <p className="font-sans text-ds-14 px-1" role="status" data-testid="referral-cashed-out" style={{ color: "hsl(var(--ink-deep))" }}>

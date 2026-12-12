@@ -171,11 +171,11 @@ describe("Q5-27 Declutter sell screen", () => {
   });
 
   it("V-235: the last row says what happens if it doesn't sell, never 'Make it free: Off'", async () => {
-    expect(makeFreeValue(null)).toBe("Keep my price (never free)");
+    expect(makeFreeValue(null)).toBe("Never goes free");
     expect(makeFreeValue(14)).toBe("Free after 14 days");
     expect(enListingParts["lp.sr.free"]).toBe("If it doesn't sell");
     expect(esListingParts["lp.sr.free"]).toBe("Si no se vende");
-    expect(esListingParts["lp.sr.never"]).toBe("Mantener mi precio (nunca gratis)");
+    expect(esListingParts["lp.sr.never"]).toBe("Nunca pasa a gratis");
     expect(esListingParts["lp.sr.after"]).toBe("Gratis después de {n} días");
     expect(Object.values(enListingParts).some((v) => v === "Make it free")).toBe(false);
   });

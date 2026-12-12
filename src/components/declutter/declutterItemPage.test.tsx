@@ -183,7 +183,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSellerCard: async () => state.seller,
     fetchSellerReviewTags: async () => state.tags,
     fetchMyCard: async () => null,
-    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
+    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2028-12-09T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
     setWatch: async () => "watching",
     askQuestion: async () => "q",
@@ -406,7 +406,7 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
     open();
     expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
-    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/);
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/9, 10 AM to choose a pickup time\.$/);;
     expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
     await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
     expect(document.querySelector("[data-item-address-note]")).toBeNull();

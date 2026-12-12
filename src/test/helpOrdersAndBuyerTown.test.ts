@@ -9,7 +9,8 @@
  * @mutate src/components/declutter/useLinkedOrder.ts |     const reportId = sp.get("report") === "1" ? sp.get("order") : null; |     const reportId = null as string \| null;
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |             {t.side === "seller" && <OrderTalkBuyerTown | {t.side !== "seller" && <OrderTalkBuyerTown
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { helpOrderPath } from "@/pages/info/helpCenter/HelpRecentOrders";

@@ -7,11 +7,11 @@
  * red). Here: the giver's list marks a passed time and offers no Pick, the refusal has words, and the source anchors.
  *
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const passed = !!r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now(); | const passed = false;
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {passed ? t("free.timePassed") : ""} |
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx |               {passed ? null : ( |               {false ? null : (
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {passed ? t("free.timePassed") : tooSoon ? t("free.timeTooSoon") : ""} | {tooSoon ? t("free.timeTooSoon") : ""}
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx |               {passed \|\| tooSoon ? null : ( |               {tooSoon ? null : (
  * @mutate src/lib/lifecycleErrorCopy.ts |     request_time_passed: DC.request_time_passed,\n |
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |     v_free_asks := public.sweep_declutter_free_asks(p_now); |     v_free_asks := 0;
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_req.pickup_at IS NOT NULL AND v_req.pickup_at <= now() THEN | IF false THEN
+ * @mutate supabase/migrations/20261212030000_ftud_h7_free_pick_lead_listing_lifecycle.sql |   IF v_req.pickup_at IS NOT NULL AND v_req.pickup_at <= now() THEN | IF false THEN
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

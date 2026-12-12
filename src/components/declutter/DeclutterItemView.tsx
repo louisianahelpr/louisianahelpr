@@ -486,6 +486,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
               {(it.status === "rejected" || it.status === "removed") && review.data?.review_note ?<p className="mt-1">{t("decl.reviewReason", { note: review.data.review_note })}</p> : null}
               {/* SE-1 (deep audit 2026-10-28): a taken-down listing can come back, from its own page too. */}
               {it.status === "withdrawn" && <div className="mt-3"><ReopenListingButton itemId={it.id} /></div>}
+              {/* FTUD-50: a listing that wasn't approved comes back to a draft with its photos. */}
+              {it.status === "rejected" && <div className="mt-3"><ReopenListingButton itemId={it.id} kind="fix" /></div>}
               {/* DEC-518 review: an ended listing no haul-away holds can go back on sale from its own page too. */}
               {it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}
               {/* DEC-050: each of these says what to do next, with the way to do it. */}

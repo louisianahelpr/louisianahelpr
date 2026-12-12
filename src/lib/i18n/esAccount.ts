@@ -311,7 +311,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.help.title": "Ayuda",
   "ref.ruleA": "Cuando un amigo se une con su código, ",
   "ref.ruleB": "cada uno recibe $5",
-  "ref.ruleC": " cuando los dos hayan terminado un trabajo o una venta o compra en Declutter. Hasta $25 en total, pagados a su banco.",
+  "ref.ruleC": " cuando los dos hayan terminado un trabajo o una venta o compra en Declutter. Hasta $25 en total. Va a su banco cuando haya vendido algo o lo hayan contratado.",
   "ref.yourCode": "Su código de referido",
   "ref.share": "Compartir",
   "ref.text": "Mensaje",
@@ -327,7 +327,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ref.step1": "Comparta su código con sus amigos",
   "ref.step2": "Lo escriben al registrarse, o dentro de los 7 días después de unirse",
   "ref.step3": "Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter",
-  "ref.step4": "Cobre a su banco cuando su cuenta de pagos esté lista",
+  "ref.step4": "Los $5 van a su banco cuando haya vendido algo o lo hayan contratado",
   "gc.shopDeclutter": "Comprar en Declutter",
   "gc.atCheckout": "Al pagar en Declutter, elija Usar mi tarjeta de regalo.",
   // Fix queue 1203 Q4-07 / Q4-115.
@@ -532,6 +532,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.needAmount": "Elija una cantidad para seguir.",
   // Fix queue 12-03 Q3-28 (V-384 FTU-0685 FTU-1361 FTU-1368 FTU-0631 V-342 V-375)
   "ref.step3b": "Cuando los dos hayan terminado un trabajo, una venta o una compra, cada uno recibe $5",
+  "ref.stepRefund": "Si esa venta o compra en Declutter se reembolsa, se quitan los $5",
   "ref.cashOutTitle2": "Cobrar a su banco",
   "ref.toBank": "${amount} a su banco, por su cuenta de pagos",
   "ref.shareText": "Únase a Louisiana Helpr conmigo: contrate ayuda, encuentre trabajo o compre y venda cerca. Use mi código {code} y cada uno recibe $5 cuando los dos hayamos hecho un trabajo o una venta o compra en Declutter.",

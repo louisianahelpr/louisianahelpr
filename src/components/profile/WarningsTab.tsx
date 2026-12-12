@@ -242,7 +242,8 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
           })()}
 
           {/* FTU-1389 (Q3-03): a strike or a suspension has a way to ask a person. */}
-          {(violations.length > 0 || standing.kind !== "good") && (
+          {/* FTUD-51: Declutter strikes alone show it too. */}
+          {(violations.length > 0 || standing.kind !== "good" || declutterStrikeEnds.length > 0) && (
             <p data-warnings-appeal="" className="font-sans text-ds-14 text-center" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {t("acct.appeal")}{" "}
               <Link to="/profile?tab=support&topic=other" className="underline underline-offset-2 font-semibold" style={{ color: "hsl(var(--bark))" }}>

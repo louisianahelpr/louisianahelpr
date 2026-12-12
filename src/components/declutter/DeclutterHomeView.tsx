@@ -80,7 +80,7 @@ import { ListingThumb } from "./ListingThumb";
 import { isListingsRow, myItemsQuery, PAST_LISTING, useMyItemsFollowNotices } from "./myItemsQuery";
 import { useOpenProblems } from "./useOpenProblems";
 import { haulLib, useHaulRowActions } from "./useHaulRowActions";
-import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
+import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, ManagerPanelGate, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
@@ -153,6 +153,9 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
   // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
   const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
+  // FTUD-49: ended, no haul-away holds it, and Put back on sale does not take it (the server's list): it ran all four rounds.
+  // A haul-away row read first (when haul-away is on), so a haul-held item never shows these.
+  const endedRoundsDone = (item: DeclutterItem) => item.status === "ended" && (!haulOn || haul.isSuccess) && !haulById.get(item.id) && endedPutBack.isSuccess && !endedPutBack.data.has(item.id);
   const { putBack, finishBooking } = useHaulRowActions(haul.data?.rows); // Put back on sale / Finish booking (DEC-541: the job's items)
   // An id, not a snapshot (money review 5): the sheet always shows the freshly read listing.
   const [managingId, setManagingId] = useState<string | null>(null);
@@ -309,6 +312,17 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                 {item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (
                   <PutBackOnSaleButton itemId={item.id} quiet />
                 )}
+                {/* FTUD-49: an ended listing that ran all four rounds (no haul-away holds it, no Put back) was a dead row:
+                    it can be listed again as a fresh listing, or taken down. */}
+                {endedRoundsDone(item) && (
+                  <>
+                    <ReopenListingButton itemId={item.id} quiet kind="again" />
+                    <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={takeDown.isPending} data-ended-take-down=""
+                      aria-label={t("decl.sl.takeDownAria", { title: item.title })} onClick={() => { setAsking(item); }}>
+                      {t("decl.sl.takeDown")}
+                    </Button>
+                  </>
+                )}
                 {(item.status === "draft" || item.status === "pending_review") && (
                   <Button
                     type="button"
@@ -333,6 +347,10 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
               )}
             </div>
             {oneControl && !picking && requestsPill && <div className="pl-[68px]" data-free-request-line="">{requestsPill}</div>}
+            {/* FTUD-49: an ended row says why it came off sale. */}
+            {item.status === "ended" && !haulById.get(item.id) && endedPutBack.isSuccess && (
+              <p className="text-ds-13 text-muted-foreground" data-ended-why="">{t(endedRoundsDone(item) ? "decl.end.whyRounds" : "decl.end.whyOther")}</p>
+            )}
             {haulOn && !picking && <HaulAwayItemLine row={haulById.get(item.id)} itemId={item.id} itemStatus={item.status} optedIn={!!haul.data?.optedIn.has(item.id)} />}
             {!picking && <SaverOfferLine item={item} saves={saverOffers.saves?.get(item.id) ?? 0} lastSend={saverOffers.sends?.get(item.id)} />}
           </li>

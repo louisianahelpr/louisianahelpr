@@ -48,6 +48,8 @@ const FreeAskSheet = lazy(() => import("./FreeAskSheet"));
 // "None of the ways works" shows only when the giver offers no way this item can use: its chat module (2.7 KB gz) loads
 // then, not with every cold item page (critical-path budget, 11-11).
 const NoWayWorks = lazy(() => import("./DeclutterHandoverTalk").then((m) => ({ default: m.NoWayWorks })));
+/** FTUD-48 (20261212030000): the server refuses a pick less than 2 hours before the asked pickup time. */
+const FREE_PICK_MIN_LEAD_MS = 2 * 3_600_000;
 
 /** "Today 3 PM" for a time the asker picked (the sheet's own words), without loading the sheet. */
 function pickedTimeLabel(iso: string): string {
@@ -310,14 +312,17 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
             // A3-57: an ask whose time has passed can't be picked (the server refuses it, request_time_passed) and
             // closes at the next sweep with a notice to the asker; until then it says so instead of offering Pick.
             const passed = !!r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now();
+            // FTUD-48: a pick less than 2 hours before the asked time is refused (request_time_too_soon), so it says so
+            // instead of offering Pick: the asker would have no time to plan, or to cancel before it counts as a miss.
+            const tooSoon = !passed && !!r.pickup_at && new Date(r.pickup_at).getTime() < Date.now() + FREE_PICK_MIN_LEAD_MS;
             return (
             <li key={r.request_id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3" data-free-ask-passed={passed ? "" : undefined}>
               <span className="min-w-0">
                 <span className="block font-semibold truncate">{r.display_name}</span>
                 {/* Owner 11-01: each asker's chosen pickup time (null for an ask made before times were asked). */}
                 {r.pickup_at && (
-                  <span className={cn("block text-ds-13 font-semibold", passed ? "text-muted-foreground" : "text-foreground")} data-free-ask-time="">
-                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{passed ? t("free.timePassed") : ""}
+                  <span className={cn("block text-ds-13 font-semibold", passed || tooSoon ? "text-muted-foreground" : "text-foreground")} data-free-ask-time="">
+                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{passed ? t("free.timePassed") : tooSoon ? t("free.timeTooSoon") : ""}
                   </span>
                 )}
                 <span className="block text-xs text-muted-foreground">
@@ -326,7 +331,7 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
                 {/* F359d: the asker's completed pickups, a count only (like the seller card); none shown at 0. */}
                 {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-xs text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
               </span>
-              {passed ? null : (
+              {passed || tooSoon ? null : (
                 <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
                   {t("free.pick")}
                 </Button>

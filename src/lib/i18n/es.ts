@@ -319,7 +319,7 @@ export const es: Record<MsgKey, string> = {
   "signup.referralAsk": "¿Tiene un código de referido?",
   "signup.referral": "Código de referido",
   "signup.referralExample": "p. ej. FUHNW3",
-  "signup.referralHelp": "¿Un amigo le dio un código? Escríbalo y cada uno recibirá $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter.",
+  "signup.referralHelp": "¿Un amigo le dio un código? Escríbalo y cada uno recibirá $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter. Los $5 van a su banco cuando haya vendido algo o lo hayan contratado.",
 
   // Sign up (the page: step titles, checks, messages)
   "signup.firstNameToast": "Escriba su nombre.",
@@ -438,6 +438,8 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
   "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de la otra persona)",
   "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
+  "deleteAccount.keptStrikes": "Las faltas activas de Declutter, guardadas solo con una huella de su identificación hasta que se borren. Vuelven a contar si se registra otra vez",
+  "deleteAccount.keptSales": "Sus ventas terminadas en Declutter, que muestran Former member en lugar de su nombre",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
   "deleteAccount.signedOut": "Estamos cerrando su sesión en este dispositivo. No tiene que hacer nada más.",
@@ -959,6 +961,14 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.declutterPayout": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague (configure los pagos en Ajustes si no lo ha hecho), podrá eliminar su cuenta.",
   "deleteRefusal.declutterProblem": "Un problema en una de sus ventas de Declutter todavía se está decidiendo. Podrá eliminar su cuenta cuando Louisiana Helpr decida.",
   "deleteRefusal.declutterRefund": "Una solicitud de reembolso en una de sus ventas de Declutter sigue abierta. Podrá eliminar su cuenta cuando se resuelva.",
+  "deleteRefusal.declutterPayoutFailed": "Su pago por una venta en Declutter no se pudo enviar. Corrija los datos de su banco en Ganancias para que podamos enviarlo. Después puede eliminar su cuenta.",
+  "deleteRefusal.declutterDelivery": "Tiene una entrega de Declutter que aceptó y no ha terminado, o su pago por una todavía está en camino. Termine la entrega y espere el pago. Después puede eliminar su cuenta.",
+  "deleteRefusal.declutterRaise": "Un aumento de pago de entrega en uno de sus pedidos de Declutter todavía no se ha resuelto. Se le paga al Helpr o se reembolsa cuando termina la entrega. Después puede eliminar su cuenta.",
+  "deleteRefusal.fixBank": "Corregir mis datos de banco",
+  "deleteRefusal.openDeliveries": "Abrir mis entregas",
+  "deleteRefusal.openCart": "Abrir mi carrito",
+  "deleteRefusal.openSelling": "Abrir Vendiendo",
+  "deleteRefusal.openOrder": "Abrir el pedido",
   "deleteRefusal.declutterRefundDeclined": "Una solicitud de reembolso en una de sus ventas de Declutter se rechazó hace menos de 24 horas. Podrá eliminar su cuenta cuando pasen 24 horas.",
   // FTU-0019.
   "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y elija Abrir en el navegador.",

@@ -18,6 +18,7 @@ export const enDeclErrors = {
   "de.request_not_found": "That ask isn't open any more.",
   "de.request_not_open": "That person took back their ask. Pick someone else.",
   "de.request_time_passed": "Their pickup time has passed. Pick someone else.",
+  "de.request_time_too_soon": "Their pickup is less than 2 hours away, too soon to plan. Pick someone else, or wait for them to pick a later time.",
   "de.requester_unavailable": "That person can't take items right now. Pick someone else.",
   "de.free_order": "These items are free. Choose a pickup and tap Confirm pickup.",
   "de.not_free_order": "Some of these items have a price. Check out to pay for them.",

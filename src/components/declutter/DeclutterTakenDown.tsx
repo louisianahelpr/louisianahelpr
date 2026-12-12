@@ -46,6 +46,8 @@ export function TakenDownSection({ items, ended = [] }: { items: DeclutterItem[]
               <div className="flex shrink-0 flex-col items-end gap-1.5">
                 <span className="text-ds-15 font-bold tabular-nums text-muted-foreground">{itemPriceLabel(item.current_price_cents)}</span>
                 {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} quiet />}
+                {/* FTUD-50: a listing that wasn't approved comes back to a draft with its photos. */}
+                {item.status === "rejected" && <ReopenListingButton itemId={item.id} quiet kind="fix" />}
               </div>
             </div>
           </li>

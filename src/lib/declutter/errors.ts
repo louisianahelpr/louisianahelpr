@@ -42,6 +42,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   request_not_found: "That ask isn't open any more.",
   request_not_open: "That person took back their ask. Pick someone else.",
   request_time_passed: "Their pickup time has passed. Pick someone else.",
+  // FTUD-48 (20261212030000): a pick needs at least 2 hours before the asked time.
+  request_time_too_soon: "Their pickup is less than 2 hours away, too soon to plan. Pick someone else, or wait for them to pick a later time.",
   // DEC-383 (20261210180000): a free pickup is called off only before its time; after that, a miss is a no-show.
   free_pickup_time_came: "The pickup time has come, so it can't be cancelled now. Message them on the order.",
   requester_unavailable: "That person can't take items right now. Pick someone else.",

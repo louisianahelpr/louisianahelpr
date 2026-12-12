@@ -42,6 +42,7 @@ export const enFree = {
   "free.pickWho": "Pick who gets it",
   "free.nAsked": "{n} asked",
   "free.timePassed": " · time passed",
+  "free.timeTooSoon": " · too soon to pick (under 2 hours away)",
   "free.stars": "{rating} stars, {n} reviews",
   "free.starsOne": "{rating} stars, 1 review",
   "free.noReviews": "No reviews yet",

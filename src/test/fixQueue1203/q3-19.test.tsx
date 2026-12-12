@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <HelprComing v={v} side={side} />\n |
  * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
  * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
+ * @mutate supabase/migrations/20261212030000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
  * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */

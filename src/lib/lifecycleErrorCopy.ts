@@ -1358,6 +1358,7 @@ export const RPC_ERROR_COPY = {
     request_not_found: DC.request_not_found,
     request_not_open: DC.request_not_open,
     request_time_passed: DC.request_time_passed,
+    request_time_too_soon: DC.request_time_too_soon,
     requester_unavailable: DC.requester_unavailable,
     under_18: DC.under_18,
   },

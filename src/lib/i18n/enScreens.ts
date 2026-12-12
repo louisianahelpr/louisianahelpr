@@ -159,7 +159,7 @@ export const enScreens = {
   "signup.referralAsk": "Have a referral code?",
   "signup.referral": "Referral code",
   "signup.referralExample": "e.g. FUHNW3",
-  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase.",
+  "signup.referralHelp": "Got a code from a friend? Enter it and you each get $5 once you have both finished a job or a Declutter sale or purchase. The $5 goes to your bank once you've sold something or been hired.",
 
   // Sign up (the page: step titles, checks, messages)
   "signup.firstNameToast": "Add your first name.",
@@ -272,6 +272,9 @@ export const enScreens = {
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
   "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on the other person's profile",
   "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
+  // FTUD-57: what a member deleting to "start fresh" would not expect.
+  "deleteAccount.keptStrikes": "Active Declutter strikes, kept only by an ID fingerprint until they expire. They count again if you sign up again",
+  "deleteAccount.keptSales": "Your finished Declutter sales, shown as Former member",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
   "deleteAccount.signedOut": "You’re being signed out on this device. Nothing else is needed.",
@@ -352,6 +355,15 @@ export const enScreens = {
   "deleteRefusal.declutterPayout": "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
   "deleteRefusal.declutterProblem": "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",
   "deleteRefusal.declutterRefund": "A refund request on one of your Declutter sales is still open. You can delete your account once it's settled.",
+  // FTUD-56: each Declutter case its own sentence and button.
+  "deleteRefusal.declutterPayoutFailed": "Your payout for a Declutter sale didn't go through. Fix your bank details in Earnings so we can send it. Then you can delete your account.",
+  "deleteRefusal.declutterDelivery": "You have a Declutter delivery you took that isn't finished, or your pay for one is still on its way. Finish the delivery and let the pay arrive. Then you can delete your account.",
+  "deleteRefusal.declutterRaise": "A delivery pay raise on one of your Declutter orders isn't settled yet. It's paid to the Helpr or refunded when the delivery ends. Then you can delete your account.",
+  "deleteRefusal.fixBank": "Fix my bank details",
+  "deleteRefusal.openDeliveries": "Open my deliveries",
+  "deleteRefusal.openCart": "Open my cart",
+  "deleteRefusal.openSelling": "Open Selling",
+  "deleteRefusal.openOrder": "Open the order",
   "deleteRefusal.declutterRefundDeclined": "A refund request on one of your Declutter sales was declined less than 24 hours ago. You can delete your account after 24 hours have passed.",
   // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
   // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).

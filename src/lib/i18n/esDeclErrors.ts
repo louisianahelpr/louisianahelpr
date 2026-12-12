@@ -16,6 +16,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.request_not_found": "Ese pedido ya no está abierto.",
   "de.request_not_open": "Esa persona retiró su pedido. Elija a otra persona.",
   "de.request_time_passed": "Su hora de recogida ya pasó. Elija a otra persona.",
+  "de.request_time_too_soon": "Su recogida es en menos de 2 horas, muy pronto para planear. Elija a otra persona, o espere a que elija una hora más tarde.",
   "de.requester_unavailable": "Esa persona no puede recibir artículos ahora. Elija a otra persona.",
   "de.free_order": "Estos artículos son gratis. Elija una recogida y toque Confirmar recogida.",
   "de.not_free_order": "Algunos de estos artículos tienen precio. Pague para obtenerlos.",

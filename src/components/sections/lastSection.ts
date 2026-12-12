@@ -1,7 +1,9 @@
 import { safeStorage } from "@/lib/safeStorage";
+import { EXPLORE_LAST_KEY as LAST_KEY } from "@/lib/guestHomePath";
 import type { SectionKey } from "./sectionsConfig";
 
-const LAST_KEY = "helpr_explore_last";
+export { guestHomePath } from "@/lib/guestHomePath";
+
 /** A signed-out visitor's key: one per device (audit 11-21, P8). */
 const GUEST = "guest";
 
@@ -26,14 +28,4 @@ export function writeLastSection(userId: string | undefined, key: SectionKey) {
   } catch {
     /* best-effort: Explore reopens on the first section instead */
   }
-}
-
-/**
- * Owner 12-12 ("open on Declutter first"): where a signed-out visitor's home is. Declutter (the item grid) unless this
- * device picked Jobs before: the same per-device key, written "jobs" only when the visitor taps the Jobs tab
- * (GuestSectionSwitch), so a /browse or /jobs deep link still opens Jobs without becoming the choice.
- * Guard: src/test/homeOpensOnDeclutter1212.test.tsx.
- */
-export function guestHomePath(): "/declutter" | "/browse" {
-  return readLastSection(undefined) === "jobs" ? "/browse" : "/declutter";
 }

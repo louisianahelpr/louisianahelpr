@@ -18,7 +18,7 @@
 import { loadModule } from "@/lib/loadModule";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { readRestorableRoute } from "@/lib/lastRoute";
-import { guestHomePath } from "@/components/sections/lastSection";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 // The Supabase client is loaded, not imported: this module is on the boot path, and the client
 // (supabase-js, ~30 KB gz) is on its way off it (Q2705/Q2706, plan in Builder 3's 11-04 handoff).

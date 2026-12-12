@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         secondary={guest ? { label | secondary={false ? { label
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |   return <SectionAddLink to={SELL_START_PATH} label= |   return <SectionAddLink to="/signup" label=
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop \|\| siteBar ? undefined : <GuestSellFab />} | fab={undefined}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop ? undefined : <GuestSellFab />} | fab={undefined}
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |           {guestSell()}\n          {browse.end} |           {browse.end}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, | queryFn: () => fetchBundleSellers(sellerIds), enabled: sellerIds.length > 0,
  */
@@ -34,11 +34,12 @@ const item = (n: number) => ({
   porch_ok: true, accepts_offers: true,
 });
 const reads: string[] = [];
-const state = { desktop: true, items: [item(1), item(2)] };
+const state = { desktop: true, siteBar: false, items: [item(1), item(2)] };
 
 // Q2784: this file covers a guest page inside AppShell (what the native app draws). On the web a guest now gets the public frame
 // instead (useGuestPublicFrame), covered by src/test/guestPagesWearPublicFrame.test.tsx.
-vi.mock("@/hooks/useGuestPublicFrame", () => ({ useGuestPublicFrame: () => false }));
+// state.siteBar: phone web (the site bar, no tab row), for the round "+" case only (owner 12-12).
+vi.mock("@/hooks/useGuestPublicFrame", () => ({ useGuestPublicFrame: () => state.siteBar }));
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
@@ -64,7 +65,7 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
 vi.mock("@/components/sections/SectionScreen", () => ({
-  SectionScreen: ({ children, tabs, fab }: { children: React.ReactNode; tabs?: React.ReactNode; fab?: React.ReactNode }) => <main>{tabs}{children}{fab}</main>,
+  SectionScreen: ({ children, tabs, fab, search }: { children: React.ReactNode; tabs?: React.ReactNode; fab?: React.ReactNode; search?: React.ReactNode }) => <main>{search}{tabs}{children}{fab}</main>,
 }));
 vi.mock("@/components/sections/BrowseEndCard", () => ({ BrowseEndCard: () => <p>end of the list</p> }));
 vi.mock("./DeclutterMap", () => ({ default: () => <p>THE MAP</p> }));
@@ -158,9 +159,12 @@ describe("BUY-16: guests browse Declutter", () => {
 
   // Owner 12-12: on a phone the way to sell is the round floating "+" (SectionCreateFab, named "Sell an item"), not a pill
   // at the end of the tab row; the desktop count row keeps its "+ Sell an item".
+  // Owner 12-12 (no Post/Sell pill near the top): phone web (site bar, no tab row) gets the same round "+", not the
+  // title-row "+ Sell" pill it had.
   it("#11: a guest's Declutter has a Sell something button to the sell form at desktop and phone width", async () => {
-    for (const desktop of [true, false]) {
+    for (const [desktop, siteBar] of [[true, false], [false, false], [false, true]] as const) {
       state.desktop = desktop;
+      state.siteBar = siteBar;
       const r = show(<DeclutterHome />);
       expect(await screen.findByText("Thing 1")).toBeInTheDocument();
       const sell = document.querySelectorAll("[data-guest-sell]");
@@ -176,9 +180,11 @@ describe("BUY-16: guests browse Declutter", () => {
         expect(fab[0]).toHaveAttribute("aria-label", "Sell an item");
         expect(fab[0]).toHaveAttribute("data-create-section", "declutter");
         expect(fab[0]).toHaveTextContent(/^Sell$/);
+        expect(document.querySelector("[data-guest-sell-pill], [data-guest-title-row-sell]"), "no title-row pill").toBeNull();
       }
       r.unmount();
     }
+    state.siteBar = false;
   });
 
   // Audit 11-30 #36 (search-after-scroll-out-375.png): a guest who scrolled down and then searched saw only the footer;

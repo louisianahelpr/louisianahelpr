@@ -8,8 +8,7 @@
  * a guest never sees and used to download on the first round.
  */
 import { lazy, Suspense } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
@@ -51,30 +50,17 @@ function GuestSell() {
 }
 const guestSell = () => <GuestSell />;
 /** The round "+ Sell" (owner 12-12), reading t() as it draws so Spanish reads "Vender" once es.ts lands. */
-function GuestSellFab() {
+export function GuestSellFab() {
   const { t } = useLanguage();
   return <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />;
-}
-
-// Polish audit 11-27 #7: the full-size section pill there cut the title to "Declu…" at 375. FTUD-228: plain text read
-// as a word, not the way to sell, so it is a compact filled "+ Sell" pill: the 44px tap area is the link, the pill
-// inside it is narrow (small plus, tight padding), about 16px wider than the old text button.
-export function GuestTitleRowSell() {
-  const { t } = useLanguage();
-  return (
-    <Link to={SELL_START_PATH} data-guest-sell="" className="inline-flex min-h-11 shrink-0 items-center pl-1 text-ds-15 font-semibold">
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-primary py-1 pl-2 pr-3 text-primary-foreground" data-guest-sell-pill="">
-        <Plus aria-hidden className="h-3.5 w-3.5" />{t("decl.hv.sell")}
-      </span>
-    </Link>
-  );
 }
 
 export function DeclutterGuestHome() {
   const desktop = useIsWebDesktop();
   // Polish audit 11-27 #7: on the web a guest's phone already has the site bar (Jobs, Declutter and Gifts icons), so the
-  // "Jobs | Declutter" chips under the title were a second header row. There "+ Sell" sits in the title row beside the
-  // search and Filters, and the chip row is gone. The app (no site bar) keeps the switch row.
+  // "Jobs | Declutter" chips under the title were a second header row, so the chip row is gone there. The app (no site bar)
+  // keeps the switch row. Owner 12-12 (no Post/Sell pill near the top): the title-row "+ Sell" pill is gone too; phone web
+  // and the app both sell through the same round floating "+" (`fab`, GuestSellFab).
   const siteBar = useGuestPublicFrame();
   // FTU-1312 / FTU-0706: a shared Free-tab link (/declutter?tab=free) opens Browse on free items only
   // (browseStateFromParams), with one plain line saying so. No sign-up words (owner 11-27).
@@ -102,7 +88,7 @@ export function DeclutterGuestHome() {
     ),
   } : {
     // M13: the "Jobs | Declutter" switch sits ABOVE the category chips (under them it read as one more filter row).
-    search: siteBar ? <div className="flex min-w-0 items-center justify-end" data-guest-title-row-sell="">{browse.search}<GuestTitleRowSell /></div> : browse.search,
+    search: browse.search,
     // Owner 11-25: no category chips under it any more (they are in Filters), so the row is the whole strip.
     // First launch 12-03: underline tabs. No -mt-2: the header's own gap-1 puts the row at y58 under the 54px bar, the
     // same y as Jobs' row (one up overlapped the bar by 4px). Owner 12-12: the tabs only; "+ Sell" is the round "+" (`fab`).
@@ -117,9 +103,9 @@ export function DeclutterGuestHome() {
       <DeclutterBrowse
         userId={null}
         chrome={chrome}
-        // Owner 12-12 (Marketplace / Vinted): where the tab row is (the app), ONE round "+" at the bottom right named
-        // "Sell an item", the member Browse's own button; SectionScreen's `fab` adds the room under the last row.
-        fab={desktop || siteBar ? undefined : <GuestSellFab />}
+        // Owner 12-12 (Marketplace / Vinted): on every phone (the app and phone web), ONE round "+" at the bottom right
+        // named "Sell an item", the member Browse's own button; SectionScreen's `fab` adds the room under the last row.
+        fab={desktop ? undefined : <GuestSellFab />}
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
         top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin />

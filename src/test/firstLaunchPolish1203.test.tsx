@@ -76,7 +76,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx | filters.selectedCategory && <div className="pt-2"><JobActiveFilters | filters.selectedCategory && <div><JobActiveFilters
  * Visual check 2 12-03 (one tap on Close search closes it, Spanish "Sell", the row's time ellipsis, the shell's empty
  * state, two facts on a phone, one rule above a capped list's How it works):
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <Plus aria-hidden className="h-3.5 w-3.5" />{t("decl.hv.sell")} | <Plus aria-hidden className="h-3.5 w-3.5" />{"Sell"}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round /> | <SectionCreateFab section="declutter" text={"Sell"} round />
  * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans truncate" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
  * @mutate src/components/dashboard/JobCard.tsx | overflow-hidden${row ? " shrink-[999]" : ""}`}> | overflow-hidden${""}`}>
  * @mutate src/lib/browseShellCards.mjs | <span class="font-sans truncate" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">
@@ -109,7 +109,7 @@ import { esPublic } from "@/lib/i18n/esPublic";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
-import { GuestTitleRowSell } from "@/components/declutter/DeclutterGuestHome";
+import { GuestSellFab } from "@/components/declutter/DeclutterGuestHome";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { useState } from "react";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
@@ -603,12 +603,13 @@ describe("visual check 2 12-03", () => {
     expect(form()).toBeNull();
   });
 
-  it("2. the title-row Sell reads Spanish once es.ts lands, though its module loaded in English", async () => {
+  // Owner 12-12: the phone's Sell is the round "+" (GuestSellFab; the title-row pill is gone), its word under the "+".
+  it("2. the phone's round Sell reads Spanish once es.ts lands, though its module loaded in English", async () => {
     try {
       setLang("es");
       await ensureLangLoaded();
-      inRouter(<GuestTitleRowSell />);
-      expect(document.querySelector("[data-guest-sell]")!.textContent).toBe(esDeclutterSell());
+      inRouter(<GuestSellFab />);
+      expect(document.querySelector("[data-fab-word]")!.textContent).toBe(esDeclutterSell());
       expect(esDeclutterSell()).toBe("Vender");
     } finally {
       __resetLangForTests();

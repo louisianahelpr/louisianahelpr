@@ -1,20 +1,21 @@
 /**
  * Owner 12-12 (phone screenshots of the signed-out first screen), three decisions, on for everyone:
  *   1. A signed-out visitor with no saved tab choice opens on Declutter (the item grid); Jobs stays one tap away. The
- *      choice is the existing per-device key (lastSection.ts, helpr_explore_last:guest), written "jobs" only by a tap on
+ *      choice is the existing per-device key (src/lib/guestHomePath.ts, helpr_explore_last:guest), written "jobs" only by a tap on
  *      the Jobs tab, so a /browse or /jobs deep link still opens Jobs without becoming the choice.
  *   2. "+ Post a job" / "+ Sell" left the Jobs | Declutter tab row: ONE round floating "+" at the bottom right
  *      (SectionCreateFab: over the dock on bottom-safe-nav, named for the tab), and the list ends above it.
  *   3. The intro is "Louisiana’s local marketplace." ("El mercado local de Luisiana."); Declutter has no second line.
  *
- * @mutate src/components/sections/lastSection.ts |   return readLastSection(undefined) === "jobs" ? "/browse" : "/declutter"; |   return "/browse";
+ * @mutate src/lib/guestHomePath.ts | === "jobs" ? "/browse" : "/declutter"; | === "jobs" ? "/browse" : "/browse";
  * @mutate src/components/NativeRedirect.tsx | <Navigate to={user ? "/home" : guestHomePath()} replace /> | <Navigate to={user ? "/home" : "/browse"} replace />
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   return path === "/home" ? guestHomePath() : | return path === "/home" ? "/browse" :
  * @mutate src/pages/explore/Explore.tsx | last === "jobs" ? "/browse" : "/declutter" | last === "declutter" ? "/declutter" : "/browse"
  * @mutate src/components/sections/GuestSectionSwitch.tsx | : () => writeLastSection(undefined, v)} | : undefined}
  * @mutate src/pages/home/DashboardGuest.tsx |     {appLook && <GuestSectionSwitch at="jobs" />} |     {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label="Post a job" />} />}
  * @mutate src/pages/home/DashboardGuest.tsx |         <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round /> |
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop \|\| siteBar ? undefined : <GuestSellFab />} | fab={undefined}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | fab={desktop ? undefined : <GuestSellFab />} | fab={desktop \|\| siteBar ? undefined : <GuestSellFab />}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx |     search: browse.search, |     search: siteBar ? <div data-guest-title-row-sell="">{browse.search}<span data-guest-sell-pill="">+ Sell</span></div> : browse.search,
  * @mutate src/pages/home/DashboardGuest.tsx | const feedBottomClass = appLook ? GUEST_FAB_BOTTOM_CLASS : "pb-4"; | const feedBottomClass = appLook ? "pb-safe-nav" : "pb-4";
  * @mutate src/components/sections/GuestIntroLines.tsx |   lead: "Louisiana’s local marketplace.", |   lead: "Hire help, find work, or buy and sell in Louisiana.",
  * @mutate src/lib/i18n/esPublic.ts | "pub.guest.intro.lead": "El mercado local de Luisiana.", | "pub.guest.intro.lead": "Contrate ayuda, encuentre trabajo o compre y venda en Luisiana.",
@@ -105,7 +106,7 @@ describe("1. a signed-out visitor opens on Declutter unless this device picked J
   });
 });
 
-describe("2. the add button left the tab row for one round floating +", () => {
+describe("2. the add button left the tab row (and phone web's title row) for one round floating +", () => {
   it("the tab row takes no end slot, and neither guest screen passes one", () => {
     const sw = code("src/components/sections/GuestSectionSwitch.tsx");
     expect(sw).not.toMatch(/\bend\b\s*[?:]|endSlot|SectionAddLink/);
@@ -127,8 +128,11 @@ describe("2. the add button left the tab row for one round floating +", () => {
     expect(dg).toMatch(/const GUEST_FAB_BOTTOM_CLASS = "pb-\[calc\(var\(--safe-area-bottom,0px\)\+var\(--bottom-nav-h,96px\)\+1rem\+var\(--section-fab-clearance,0px\)\)\]";/);
     const dh = code("src/components/declutter/DeclutterGuestHome.tsx");
     expect(dh).toContain('return <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round />;');
-    // Declutter's: SectionScreen's `fab` (pb-[88px] under the last row), only where the tab row is (the app's phone).
-    expect(dh).toContain("fab={desktop || siteBar ? undefined : <GuestSellFab />}");
+    // Declutter's: SectionScreen's `fab` (pb-[88px] under the last row), on every phone: the app's (tab row) and phone
+    // web's (site bar). Owner 12-12: no "+ Sell" pill near the top, so phone web's title-row pill is gone too.
+    expect(dh).toContain("fab={desktop ? undefined : <GuestSellFab />}");
+    expect(dh).toContain("search: browse.search,");
+    expect(dh).not.toMatch(/GuestTitleRowSell|data-guest-title-row-sell|data-guest-sell-pill/);
   });
 
   it("the + is named for the tab, sits on the dock's clearance with the safe-area inset, and reserves room", () => {

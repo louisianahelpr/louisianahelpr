@@ -7,7 +7,7 @@
  *
  * @mutate src/pages/messages/useMessageSections.tsx |   const talkSheet = shopsOn && section !== "homes" && params.get("talk") |   const talkSheet = false && params.get("talk")
  * @mutate src/pages/messages/useMessageSections.tsx |   const talkSheet = shopsOn && section !== "homes" && params.get("talk") |   const talkSheet = shopsOn && params.get("talk")
- * @mutate src/pages/messages/useMessageSections.tsx |         : section === "unread" && params.get("order_talk") |         : false && params.get("order_talk")
+ * @mutate src/pages/messages/useMessageSections.tsx |         : (section === "unread" \|\| section === "todo") && params.get("order_talk") |         : false && params.get("order_talk")
  * @mutate src/components/messages/ShopTalkInbox.tsx | talks.data.filter((r) => r.unread \|\| r.talk_id === openId) | talks.data.filter((r) => r.unread)
  * @mutate src/pages/messages/Messages.tsx |       {deleteForMeDialog}{inbox.talkSheet} |       {deleteForMeDialog}
  */

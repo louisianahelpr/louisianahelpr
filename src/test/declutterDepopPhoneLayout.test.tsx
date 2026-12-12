@@ -14,7 +14,7 @@
 // @mutate src/components/declutter/DeclutterItemCard.tsx | className="mt-0.5 flex min-w-0 flex-wrap items-baseline | className="mt-0.5 flex min-w-0 flex-col items-baseline
 // @mutate src/components/declutter/DeclutterSkeletons.tsx | "grid grid-cols-2 gap-x-2 gap-y-4 | "grid grid-cols-2 gap-x-3 gap-y-5
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |   const phoneResults = !desktop && q !== "" | const phoneResults = false && q !== ""
-// @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)} | <DeclutterResultsBar filterCount={filterCount} onFilters={() => undefined}
+// @mutate src/components/declutter/DeclutterBrowseView.tsx | onFilters={(section) => { setFiltersOpen(true); | onFilters={(section) => { void section;
 // @mutate src/components/declutter/DeclutterResultsBar.tsx | {`“${query.trim()}”`} | {null}
 // @mutate src/components/declutter/DeclutterResultsBar.tsx | const loadSortMenu = () => loadModule(() => import("./DeclutterSortMenu")); | import "@/components/ui/dropdown-menu"; const loadSortMenu = () => loadModule(() => import("./DeclutterSortMenu"));
 // @mutate src/components/declutter/DeclutterItemView.tsx |       phoneBleed\n | \n
@@ -131,7 +131,7 @@ describe("B. The phone search results page (Depop/Vinted item 7)", () => {
     expect(bar.className).toMatch(/\bh-11\b/);
     for (const b of bar.querySelectorAll("button")) expect(b.className).toMatch(/\bh-11\b/);
     // Audit 11-30 #79: the divider is a straight line of its own, never a pill's border (an arc on rounded-full).
-    // @mutate src/components/declutter/DeclutterResultsBar.tsx | <div className="flex h-11 items-stretch border-y border-border" data-results-bar=""> | <div className="flex h-11 items-stretch divide-x divide-border border-y border-border" data-results-bar="">
+    // @mutate src/components/declutter/DeclutterResultsBar.tsx | <div className="flex h-11 items-stretch overflow-x-auto border-y border-border" data-results-bar=""> | <div className="flex h-11 items-stretch overflow-x-auto divide-x divide-border border-y border-border" data-results-bar="">
     expect(bar.className).not.toMatch(/\bdivide-x\b/);
     expect(bar.querySelectorAll("[data-results-divider]")).toHaveLength(1);
     for (const b of bar.querySelectorAll("button")) expect(b.className).not.toMatch(/\bborder-l\b/);

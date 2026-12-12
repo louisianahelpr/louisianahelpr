@@ -41,7 +41,7 @@ export type VoidableShipment = {
  */
 export const VOID_WAIT_FRESH_MS = 30 * 60_000;
 export const VOID_WAIT_OLD_MS = 6 * 60 * 60_000;
-export const VOID_WAIT_SLOW_AFTER_MS = 24 * 60 * 60_000;
+const VOID_WAIT_SLOW_AFTER_MS = 24 * 60 * 60_000;
 
 /** When a waiting void is read again: 30 min for a label under a day old, else 6 h (also for an unknown age). */
 export function nextVoidCheckAt(createdAt: string | null | undefined, nowMs: number): string {

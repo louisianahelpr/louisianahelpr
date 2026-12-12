@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | if (waiting) return picked.data ? <FreeGiverWaiting | if (waiting) return false ? <FreeGiverWaiting
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const orderId = sales.data?.get(itemId)?.orderId ?? null; | const orderId = null as string \| null;
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,12 +46,21 @@ const show = (waiting = false) =>
     </MemoryRouter>,
   );
 
+// The fixtures name a fixed day (Sat 12/12), and the page words a time relative to now ("Today 10 AM" on that day,
+// a past time after it). So the clock is pinned to a fixed instant days before it: red on CI from 2026-12-12 00:00
+// Central on (run 48939656658), green again only by accident. Only Date is faked; timers stay real for findBy.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-03T18:00:00Z"));
   cleanup();
   st.order = "o1";
   st.first = "Eli";
   st.slot = "2026-12-12T16:00:00Z";
   st.picked = { first: "Eli", chooseBy: "2026-12-12T16:00:00Z" };
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("Q4-80 FTU-1763 the giver's page after the pick", () => {

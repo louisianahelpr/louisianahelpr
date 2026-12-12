@@ -9,7 +9,6 @@
  * @mutate src/lib/declutter/freePickupTime.ts | weekday: "short", month: "short", day: "numeric" | weekday: "short", month: "numeric", day: "numeric"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
 import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -42,6 +41,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
 }));
 
 import FreeAskSheet from "@/components/declutter/FreeAskSheet";
+import { newestFunction } from "../helpers/parityReaders";
 import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import { enFreeAsk } from "@/lib/i18n/enFreeAsk";
 import { esFreeAsk } from "@/lib/i18n/esFreeAsk";
@@ -53,13 +53,11 @@ function show() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter><FreeAskSheet item={ITEM} giverFirstName="Ann" open onClose={() => undefined} /></MemoryRouter></QueryClientProvider>);
 }
-const mig = () => readFileSync("supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql", "utf8");
-/** One function's text from the new migration. */
+/** One function's text, from the migration that defines it NOW (FTUD-133 restated the rounds sweep, 20261212013600). */
 function fnText(name: string): string {
-  const s = mig();
-  const i = s.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
-  expect(i, name).toBeGreaterThan(-1);
-  return s.slice(i, s.indexOf("REVOKE ALL ON FUNCTION", i));
+  const t = newestFunction(name).body;
+  expect(t.length, name).toBeGreaterThan(100);
+  return t;
 }
 
 beforeEach(() => {

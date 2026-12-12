@@ -15,16 +15,17 @@
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {paused ? t("srch.ss.paused") : t("srch.ss.off")}
  * @mutate src/lib/declutter/searchMatch.ts |   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); |   return s.toLowerCase();
  * @mutate src/lib/declutter/searchMatch.ts | (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) | false
- * @mutate supabase/migrations/20261211190500_q5_01_search_accents_and_test_saves.sql |               AND NOT public.is_test_member(w.user_id)), | ),
+ * @mutate supabase/migrations/20261212021000_ftud_m6_sale_real_percent.sql |               AND NOT public.is_test_member(w.user_id)), | ),
  */
 import { readFileSync } from "node:fs";
+import { newestFunction } from "../helpers/parityReaders";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { blankComments } from "../helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { closeSearch, matchesSearch, searchWords } from "@/lib/declutter/searchMatch";
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
@@ -240,6 +241,14 @@ describe("DEC-022 / DEC-038: search words", () => {
     expect(closeSearch("tabel", items)).toBe("table");
     expect(closeSearch("lmap", items)).toBe("lamp");
     expect(closeSearch("xyzzy", items)).toBeNull();
+  });
+});
+
+describe("DEC-025: the live heart count still leaves out test saves", () => {
+  it("the newest declutter_item_demand (FTUD-131 restated it) keeps the test-member filter", () => {
+    const b = blankSqlComments(newestFunction("declutter_item_demand").body);
+    expect(b.length).toBeGreaterThan(1000);
+    expect(b).toContain("AND NOT public.is_test_member(w.user_id)),");
   });
 });
 

@@ -9,7 +9,7 @@
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN 'Set up payouts in You › Money to get your $%s. We send it as soon as you do.' | THEN 'Set up payouts in Settings to get your $%s. We send it as soon as you do.'
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | THEN '/profile?tab=earnings' ELSE '/declutter?tab=selling' END | THEN '/declutter?tab=selling' ELSE '/declutter?tab=selling' END
  *
- * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Back up for another 30 days', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Back up for another 30 days',
+ * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Your listing came down', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Your listing came down',
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND n.read = false | AND true
  * DEC-347 behaviour on real Postgres: src/test/pglite/q464SweepsOneSummaryNotice.pglite.mjs (3 due in one run -> 1 row).
  * DEC-286 behaviour on real Postgres: src/test/pglite/q464PayoutNoticesSayYouMoney.pglite.mjs (3x replay; SKIP mode red).

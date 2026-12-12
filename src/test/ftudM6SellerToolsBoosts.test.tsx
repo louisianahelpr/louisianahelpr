@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/ShopSaleCard.tsx | data-shop-sale-locks="">{t("dt5.sale.locks")}</span> | data-shop-sale-locks=""></span>
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |        AND i.relist_count >= 3 |        AND true
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql | CASE WHEN p_floor < p_current THEN p_floor ELSE 0 END | p_floor
- * @mutate supabase/migrations/20261212020000_ftud_m6_sale_real_percent.sql |            s.real_pct, |            s.percent_off::integer,
+ * @mutate supabase/migrations/20261212021000_ftud_m6_sale_real_percent.sql |            s.real_pct, |            s.percent_off::integer,
  * @mutate src/components/declutter/DeclutterItemView.tsx | t(it.status === "paused" ? "decl.item.previewPaused" : "decl.item.previewTitle") | t("decl.item.previewTitle")
  */
 import { describe, expect, it } from "vitest";

@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents, updated_at = now(); |     ON CONFLICT (item_id) DO NOTHING;
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     IF v_addresses <> 1 THEN |     IF v_addresses < 1 THEN
- * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 && floorCents < item.current_price_cents ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

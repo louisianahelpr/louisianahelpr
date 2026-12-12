@@ -11,7 +11,7 @@
  */
 // @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql | Nothing was charged.', v_item.title) | If you already paid, every cent comes back to your card.', v_item.title)
 // @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |     CASE WHEN v_line.source = 'offer' |     CASE WHEN true
-// @mutate src/lib/i18n/enDeclSell.ts | Your listing comes down too; relist it from History. |
+// @mutate src/lib/i18n/enDeclSell.ts | Your listing comes down and its photos are deleted. |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

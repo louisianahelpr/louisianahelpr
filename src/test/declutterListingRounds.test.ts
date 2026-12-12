@@ -7,8 +7,8 @@
  * PGlite proof src/test/pglite/declutterListingRounds.pglite.mjs.
  *
  * @mutate supabase/migrations/20261028164424_declutter_listing_rounds.sql |     NEW.listed_until := now() + interval '30 days'; |     NEW.listed_until := now() + interval '60 days';
- * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |       ELSIF r.relist_count < 3 THEN |       ELSIF r.relist_count < 5 THEN
- * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND i.listed_until <= now() + interval '3 days' |        AND i.listed_until <= now() + interval '1 hour'
+ * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |       ELSIF r.relist_count < 3 THEN |       ELSIF r.relist_count < 5 THEN
+ * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |        AND i.listed_until <= now() + interval '3 days' |        AND i.listed_until <= now() + interval '1 hour'
  * @mutate supabase/migrations/20261028164424_declutter_listing_rounds.sql |     PERFORM cron.schedule('declutter-listing-rounds', '31 * * * *', |     PERFORM cron.schedule('declutter-listing-rounds-off', '31 * * * *',
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.life": "30 days. If it hasn't sold, it stays up by itself up to 3 more times (about 4 months). We'll remind you a few days before it comes down.", |   "lp.life": "Until it sells or you take it down.",
  */

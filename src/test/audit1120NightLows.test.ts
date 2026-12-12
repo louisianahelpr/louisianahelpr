@@ -2,7 +2,7 @@
 // @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} | <DeclutterActiveFilters filters={filters} maxMiles={maxMiles}
 // @mutate src/pages/auth/signup/SignupStep1.tsx | <AuthModeTabs active="signup" loginHref={loginHref} | <AuthModeTabs active="signup" loginHref="/login"
 // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | , "Pickup places": "[data-porch-places-card]" | 
-// @mutate src/lib/i18n/enListingParts.ts | is under History in Selling if you want it back. | is under Taken down in Selling if you want it back.
+// @mutate src/lib/i18n/enListingParts.ts | is under History in Selling. To sell it again | is under Taken down in Selling. To sell it again
 /**
  * App audit 2026-11-20 night, quick Lows (findings 19, 13, 26, 7, 5):
  *  19 the applicants error button reads "Try again", as its own words say;

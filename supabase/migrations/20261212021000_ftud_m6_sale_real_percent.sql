@@ -71,7 +71,7 @@ BEGIN
                AND NOT EXISTS (SELECT 1 FROM public.profiles vp WHERE vp.user_id = v.viewer_id AND vp.is_seed)
                AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = v.viewer_id)),
            -- CHANGED 20261120014036: the running shop sale, only while this listing's price is its sale price.
-           -- CHANGED 20261212020000 (FTUD-131): this listing's own cut, not the sale's percent (the floor can clamp it).
+           -- CHANGED 20261212021000 (FTUD-131): this listing's own cut, not the sale's percent (the floor can clamp it).
            s.real_pct,
            s.ends_at
       FROM public.declutter_items i

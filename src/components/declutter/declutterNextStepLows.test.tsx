@@ -7,7 +7,7 @@
  * (A3-26, the Wanted poster's step, is 0d275553a6 on the follow train: declutterWantedForm.test.tsx.)
  *
  * @mutate src/components/declutter/DeclutterSalesWaiting.tsx | t("dsl.sw.paid.line", { by: orderWhen(l.checkout_by) }) | t("dsl.sw.paid.line", { by: "soon" })
- * @mutate src/lib/i18n/enDeclSell.ts |   "dsl.sw.paid.line": "They have until {by} to pay. | "dsl.sw.paid.line": "They have until later to pay.
+ * @mutate src/lib/i18n/enDeclSell.ts |   "dsl.sw.paid.line": "If they don't pay by {by}, it | "dsl.sw.paid.line": "If they don't pay by later, it
  * @mutate src/lib/declutter/timeLeft.ts |   return t("dp.byTime", { time: sameDay | return ((o: { time: string }) => o.time)({ time: sameDay
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) | text: t("free.pickWho")
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | {(t.side === "buyer" \|\| t.side === "seller") && <Suspense | {false && <Suspense
@@ -113,7 +113,8 @@ describe("A3-24: the seller's sale waiting for payment", () => {
     const line = region.querySelector("[data-next-step]");
     expect(line?.getAttribute("data-next-step")).toBe("them");
     // DEC-151: one sentence, the end in the buyer's own format (orderWhen, Central).
-    expect(line?.textContent).toBe(`They have until ${orderWhen(end)} to pay. If they don't, it goes back up for sale.`);
+    // FTUD-121: it leads with "by itself", and Cancel is a quiet link (cancelling costs a strike and the photos).
+    expect(line?.textContent).toBe(`If they don't pay by ${orderWhen(end)}, it goes back on sale by itself. You don't need to do anything.`);
     expect(within(region).getByRole("button", { name: "Cancel sale" })).toBeInTheDocument();
   });
 

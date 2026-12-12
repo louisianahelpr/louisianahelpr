@@ -18,6 +18,7 @@ import { RadioCardList } from "@/components/ui/RadioCardList";
 import { getLang, t } from "@/lib/i18n/language";
 import { shareFileNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import "@/lib/i18n/enDeclSell";
 
 /** "Helpr's choice": no charity named, so the Helpr takes it to a donation center or the dump (no receipt). */
@@ -102,11 +103,15 @@ export function DonatePicker({
 
 /** The seller's donation receipts. Nothing until there is one. */
 export function DonationReceipts() {
+  // FTUD-349: the donor's name goes on the PDF.
+  const { profile } = useCurrentUser();
   const mine = useQuery({ queryKey: ["declutter", "my-donations"], queryFn: () => fetchMyDonations() });
   const [saving, setSaving] = useState(false);
   // An error with a retry (audit 2026-10-28: "Pull to refresh" with no button, and a desktop page cannot be pulled).
   if (mine.isError) return <ErrorState variant="inline" title={t("dsl.don.loadError")} body={haulAwayErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />;
   const receipts = (mine.data ?? []).filter((d) => d.receipt && d.donated_at);
+  // FTUD-349: one receipt saves as "Save receipt", several as "Save receipts".
+  const saveLabel = receipts.length === 1 ? t("dsl.don.save") : t("dsl.don.saveMany");
   // DEC-523 (fix queue 12-03): window.print() did nothing in the iPhone app and printed the whole Selling tab on the
   // web. A one-page PDF of just these receipts goes to the share sheet in the app, or downloads on the web.
   async function save() {
@@ -115,9 +120,9 @@ export function DonationReceipts() {
     try {
       // Q178 (12-03 train): the PDF code (jsPDF and the letterhead, ~25 KB gz) loads on this press, never with Selling.
       const { buildDonationReceiptsPdf } = await import("@/lib/declutter/donationReceiptsDocument");
-      const file = await buildDonationReceiptsPdf(receipts);
-      const outcome = await shareFileNative({ ...file, title: t("dsl.don.receipts"), dialogTitle: t("dsl.don.save"), source: "declutterDonationReceipts", suppressDownloadConfirmation: true });
-      if (outcome === "downloaded") toast(t("dsl.don.saved"), { description: file.fileName });
+      const file = await buildDonationReceiptsPdf(receipts, new Date(), profile?.full_name);
+      const outcome = await shareFileNative({ ...file, title: t("dsl.don.receipts"), dialogTitle: saveLabel, source: "declutterDonationReceipts", suppressDownloadConfirmation: true });
+      if (outcome === "downloaded") toast(receipts.length === 1 ? t("dsl.don.saved") : t("dsl.don.savedMany"), { description: file.fileName });
     } catch (err) {
       report(err, { severity: "error", tags: { source: "declutterDonationReceipts.buildPdf" } });
       toast.error(t("dsl.don.saveFailed"));
@@ -145,7 +150,7 @@ export function DonationReceipts() {
       </ul>
       <p className="text-ds-13 text-muted-foreground">{t("dsl.don.record")}</p>
       {/* L12: the receipt can be kept, as a PDF of just these receipts (DEC-523). */}
-      <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void save()} data-donation-save="">{t("dsl.don.save")}</Button>
+      <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void save()} data-donation-save="">{saveLabel}</Button>
     </section>
   );
 }

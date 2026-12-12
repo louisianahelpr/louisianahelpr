@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/declutter/distance";
 import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
@@ -68,6 +69,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const [asking, setAsking] = useState<ListedForMe | null>(null);
   // DEC-554: "Remove all" asks once, then removes each one (a Helpr can send up to 100).
   const [askingAll, setAskingAll] = useState(false);
+  // FTUD-353: the row whose "..." choices (Edit before approving, Not this one) are open.
+  const [moreFor, setMoreFor] = useState<string | null>(null);
   const listed = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
   const rows = listed.data ?? [];
   const times = useApprovePickupTimes(userId);
@@ -166,17 +169,26 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                   <span className="mt-0.5 block text-ds-13 font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">{t("lfs.ap.see")}</span>
                 </span>
               </Link>
-              <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking(r)}>
-                {t("lfs.ap.notThis")}
+              {/* FTUD-353 (12-11): three buttons wrapped into a wall; the row has ONE Approve, and "..." shows the rest. */}
+              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => void tryApprove([r.item_id])}>
+                {t("lfs.ap.approve")}
               </Button>
+              <Button variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label={t("lfs.ap.more", { title: r.title })}
+                aria-expanded={moreFor === r.item_id} onClick={() => setMoreFor((m) => (m === r.item_id ? null : r.item_id))} data-listed-more="">
+                <MoreHorizontal className="h-5 w-5" aria-hidden />
+              </Button>
+            </div>
+            {moreFor === r.item_id && (
+              <div className="mt-2 flex flex-wrap justify-end gap-2" data-listed-more-choices="">
               <Button variant="outline" className="rounded-full" disabled={busy} aria-label={t("lfs.ap.editAria", { title: r.title })}
                 onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
                 {t("lfs.ap.edit")}
               </Button>
-              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => void tryApprove([r.item_id])}>
-                {t("lfs.ap.approve")}
+              <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking(r)}>
+                {t("lfs.ap.notThis")}
               </Button>
-            </div>
+              </div>
+            )}
             {why[r.item_id] && <p role="alert" className="mt-2 text-ds-13 font-medium text-destructive-ink" data-listed-why="">{why[r.item_id]}</p>}
           </li>
         ))}

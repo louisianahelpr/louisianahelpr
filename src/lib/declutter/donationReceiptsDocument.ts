@@ -43,10 +43,23 @@ function latin1(s: string): string {
   return s.replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[\u0100-\u{10FFFF}]/gu, "");
 }
 
-export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = new Date()): Promise<PdfFile> {
+/**
+ * FTUD-349 (12-11): the PDF names the donor (the signed-in seller's name, when the profile has one) and says plainly
+ * that Louisiana Helpr made the record, not the charity. No value and no tax words are ever added.
+ */
+export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = new Date(), donorName?: string | null): Promise<PdfFile> {
   const lines = donationReceiptLines(rows);
   const { doc, ink, band, y: top } = await createLetterheadPdf(latin1(t("dsl.don.receipts")), latin1(receiptDate(now.toISOString())));
-  let y = band(latin1(t("dsl.don.pdfItems", { n: lines.length })), top + 20) + 22;
+  let y = top + 20;
+  const donor = donorName?.trim();
+  if (donor) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    ink(INK);
+    doc.text(latin1(t("dsl.don.pdfDonor", { name: donor })), MARGIN, y);
+    y += 22;
+  }
+  y = band(latin1(t("dsl.don.pdfItems", { n: lines.length })), y) + 22;
   for (const r of lines) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
@@ -73,7 +86,7 @@ export async function buildDonationReceiptsPdf(rows: MyDonation[], now: Date = n
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   ink(MUTED);
-  const recordLines = doc.splitTextToSize(latin1(t("dsl.don.record")), CONTENT_W) as string[];
+  const recordLines = doc.splitTextToSize(latin1(`${t("dsl.don.record")} ${t("dsl.don.pdfFrom")}`), CONTENT_W) as string[];
   if (y + 8 + recordLines.length * 13 > PAGE_H - 60) {
     doc.addPage();
     y = MARGIN + 16;

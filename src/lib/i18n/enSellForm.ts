@@ -293,7 +293,7 @@ export const enSellForm = {
   "sf.hl.r2Title": "What you do",
   "sf.hl.r2Line": "Be there, and approve each listing before it goes on sale. The Helpr writes them in the app for you; they never need your password.",
   "sf.hl.r3Title": "What you pay",
-  "sf.hl.r3Line": "You set a price for the Helpr's time, like any job, and see the total before you pay. People usually offer {low1} to {high1} for up to {n1} items or {low2} to {high2} for up to {n2}. It's a set price, not a share of your sales.",
+  "sf.hl.r3Line": "You set a price for the Helpr's time, like any job, and see the total before you pay. People usually offer {low1} to {high1} for up to {n1} items or {low2} to {high2} for up to {n2}. You pay for the Helpr's time, not a share of your sales.",
   "sf.hl.r4Title": "Who keeps the sale money",
   "sf.hl.r4Line": "You keep the whole price of what sells.",
   "sf.hl.r5Title": "What doesn't sell",
@@ -318,8 +318,10 @@ export const enSellForm = {
   // FTU-0843 (fix queue 12-11): one "Get help selling" sheet in place of three offers; each choice says the money.
   "gh.hire": "Hire a local Helpr",
   "gh.hireMoney": "You pay for their time and keep every sale.",
+  // FTUD-264 (12-11): a ballpark and the approval line up front, before the explain sheet. {low}/{high}/{n} come from SELL_FOR_ME_PRICE_BANDS.
+  "gh.hireBallpark": "About {low} to {high} for up to {n} items. You approve each one before it goes on sale.",
   "gh.friend": "Ask a friend",
-  "gh.friendMoney": "They keep the share you set.",
+  "gh.friendMoney": "Nothing to pay up front. They keep the share you set.",
   "gh.sub": "Hire a local Helpr, ask a friend, or ask a local business.",
   "gh.subFriend": "Hire a local Helpr or ask a friend.",
   "gh.subBusiness": "Hire a local Helpr or ask a local business.",

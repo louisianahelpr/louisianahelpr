@@ -4,8 +4,9 @@
  * every use carries an accessible label (aria-label, an id a <label htmlFor> names, or a wrapping <label>/<Field>).
  * The hand-made count itself is pinned by noNewHandMadeControls (selects 29 -> 0 on 11-04).
  *
+ * @mutate src/components/ui/select.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
+ * @mutate src/components/ui/select.tsx |         FIELD_SURFACE_CLS,\n        "pr-9 | "rounded-md border px-3 pr-9
  * @mutate src/components/ui/nativeSelect.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
- * @mutate src/components/ui/nativeSelect.tsx |         FIELD_SURFACE_CLS,\n        "pr-9 | "rounded-md border px-3 pr-9
  * @mutate src/components/rentals/RentPanel.tsx | <NativeSelect aria-label="How often" | <NativeSelect
  */
 import { describe, it, expect } from "vitest";
@@ -14,12 +15,20 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { render, screen } from "@testing-library/react";
 import { NativeSelect } from "@/components/ui/select";
+import { NativeSelect as ShipNativeSelect } from "@/components/ui/nativeSelect";
 import { FIELD_SURFACE_CLS } from "@/components/ui/fieldSurface";
 import { trackedFiles } from "./helpers/trackedFiles";
 
 const REPO = resolve(__dirname, "..", "..");
 
 describe("Q2709 the shared native dropdown", () => {
+  it("OWN-10: ShipToMe's light copy (ui/nativeSelect) renders exactly what ui/select's NativeSelect renders", () => {
+    const one = render(<NativeSelect aria-label="State" defaultValue="LA" className="pl-3 pr-7"><option value="LA">LA</option></NativeSelect>).container.innerHTML;
+    const two = render(<ShipNativeSelect aria-label="State" defaultValue="LA" className="pl-3 pr-7"><option value="LA">LA</option></ShipNativeSelect>).container.innerHTML;
+    expect(two.length).toBeGreaterThan(100);
+    expect(two).toBe(one);
+  });
+
   it("is a real <select>, 48 px, the shared field look, one hidden chevron, named by its label", () => {
     render(
       <NativeSelect aria-label="Bedrooms" defaultValue="2">

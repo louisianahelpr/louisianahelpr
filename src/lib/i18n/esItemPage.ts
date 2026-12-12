@@ -89,4 +89,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.paidCheckAgain": "Revisar otra vez",
   "ip.mapRegion": "Mapa de artículos a la venta",
   "ip.deliverTo": "Entregar en",
+  "ip.check.email": "Correo revisado",
+  "ip.check.phone": "Teléfono revisado",
+  "ip.checksLabel": "Revisiones de la cuenta",
 };

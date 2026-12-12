@@ -26,6 +26,7 @@ import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUr
 import { talkTime } from "@/lib/declutter/talkTime";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
 import { FallbackImg } from "./FallbackImg";
+import { OrderTalkBuyerTown } from "./OrderTalkBuyerTown";
 import { focusSheetItself } from "./focusSheetItself";
 import { useMarkTalkRead } from "./useMarkTalkRead";
 import { Textarea } from "@/components/ui/textarea";
@@ -186,6 +187,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
           <p className="mt-2 text-ds-14 text-muted-foreground">{tr("cp.ot.loading")}</p>
         ) : (
           <div className="mt-2 space-y-3">
+            {/* Vinted vs Declutter part 2 #17: the seller sees the buyer's town first (town only, never the address). */}
+            {t.side === "seller" && <OrderTalkBuyerTown orderId={orderId} />}
             {/* A3-27 (audit 11-01): the same next step the order card shows, with its one button. */}
             {(t.side === "buyer" || t.side === "seller") && <Suspense fallback={null}><OrderTalkStep orderId={orderId} side={t.side} /></Suspense>}
             {/* Audit 11-10 F360e: from Messages there was no way back to the order itself; the order's own tab link

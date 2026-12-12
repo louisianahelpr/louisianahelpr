@@ -109,6 +109,10 @@ export const enDeclBrowse = {
   "decl.group.More": "More",
   // Declutter selling boost (owner 11-20): the row of the last 7 days' listings above the grid.
   "decl.newThisWeek": "New this week",
+  // Vinted vs Declutter part 2 #10 (owner 12-12): a row from the categories the member looked at or hearted.
+  "decl.lookedAt": "Because you looked at {category}",
+  // Vinted vs Declutter part 2 #7 (owner 12-12): phrases from live titles while a search is typed.
+  "decl.suggest": "Try",
   // FTU-1080: the heart's toast (declutterLightActions toastWatching).
   "decl.savedToast": "Saved. Find it under Buying › Saved. The seller may send you a lower price.",
   "decl.savedToastSee": "See it",

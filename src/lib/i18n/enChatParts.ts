@@ -43,6 +43,8 @@ export const enChatParts = {
   "cp.ot.loadFailed": "We couldn't load this chat.",
   "cp.ot.loading": "Loading\u2026",
   "cp.ot.seeOrder": "See the order",
+  // Vinted vs Declutter part 2 #17 (owner 12-12): the buyer's town, never the address.
+  "cp.ot.buyerTown": "Buyer is in {town}",
   "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.",
   "cp.ot.openUntil": " It's open until {when}.",
   "cp.ot.endedAt": "This chat ended {when}, 48 hours after the handover.",

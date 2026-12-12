@@ -13,7 +13,10 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterOrderLookupCard includeTest={showTest} /> |       {null}
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |   const [query, setQuery] = useState(() => linkedFind().trim()); |   const [query, setQuery] = useState("");
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     if (await copyToClipboard(o.order_id)) toast("Order id copied."); |     if (await copyToClipboard(o.order_id.slice(0, 8))) toast("Order id copied.");
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a> | Order {row.order_id.slice(0, 8)}
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <OrderFindLink orderId={row.order_id} /> | Order {row.order_id.slice(0, 8)}
+ * FTUD-214 (12-11): an order link on the page fills Find an order in place, with no reload.
+ * @mutate src/components/admin/settings/DeclutterOrderFindLink.tsx |     if (findOrderInPage(orderId)) e.preventDefault(); |     findOrderInPage(orderId);
+ * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     window.addEventListener(FIND_ORDER_EVENT, take); |
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
@@ -96,7 +99,7 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
 
   it("DEC-570: the Problems card's order link opens the lookup filtered to that order", async () => {
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
-    expect(problems).toContain('<a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a>');
+    expect(problems).toContain("<OrderFindLink orderId={row.order_id} />");
     window.history.replaceState(null, "", `/admin?view=declutter&find=${ORDER}`);
     renderCard();
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: ORDER, p_include_test: false }));
@@ -114,5 +117,22 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     expect(def).toMatch(/NOT public\.is_test_subject\(o\.buyer_id\) AND NOT public\.is_test_subject\(o\.seller_id\)/);
     const mig = blankSqlComments(readFileSync("supabase/migrations/20261207103238_declutter_admin_order_lookup.sql", "utf8"));
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_admin_orders(text, boolean) FROM PUBLIC, anon;");
+  });
+
+  it("FTUD-214: an order link on the page fills Find an order in place, with no reload", async () => {
+    window.history.replaceState(null, "", "/admin?view=declutter");
+    const { OrderFindLink } = await import("@/components/admin/settings/DeclutterOrderFindLink");
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <OrderFindLink orderId={ORDER} />
+        <div id="dcl-find"><DeclutterOrderLookupCard /></div>
+      </QueryClientProvider>,
+    );
+    const link = screen.getByRole("link", { name: /^Order HLP-/ });
+    expect(link.getAttribute("href")).toBe(`/admin?view=declutter&find=${ORDER}`);
+    const notPrevented = fireEvent.click(link);
+    expect(notPrevented).toBe(false);
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: ORDER, p_include_test: false }));
+    expect(window.location.search).toBe(`?view=declutter&find=${ORDER}`);
   });
 });

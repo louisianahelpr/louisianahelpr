@@ -5,7 +5,8 @@ import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
-import { orderCode, problemWhen } from "@/lib/declutter/adminProblemWords";
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
+import { OrderFindLink } from "./DeclutterOrderFindLink";
 import { adminDecideDeliveryDamage, adminDecideStuckDelivery, adminDecideProblem, fetchOpenProblemsWithDetail, handoverPhotoUrl, withDecideBy, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
 import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
@@ -60,7 +61,7 @@ const when = problemWhen;
  * photos, so the admin decides from the card. Absent until
  * declutter_admin_open_problems is on prod (detail is null then).
  */
-function ProblemDetail({ d }: { d: AdminProblemDetail }) {
+function ProblemDetail({ d, orderId }: { d: AdminProblemDetail; orderId: string }) {
   const title = d.item_titles[0] ?? "Item";
   const more = d.item_titles.length - 1;
   const money = [
@@ -82,7 +83,7 @@ function ProblemDetail({ d }: { d: AdminProblemDetail }) {
             <p className="text-ds-13">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
           )}
           {/* DEC-577: each name opens the profile, with that side's strikes and a message button. */}
-          <ProblemPeople d={d} />
+          <ProblemPeople d={d} orderId={orderId} />
         </div>
       </div>
       {d.confirmed_at ? (
@@ -224,7 +225,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
       <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{row.reason === "safety" ? <span className="mr-1 rounded bg-destructive px-1.5 py-0.5 text-ds-11 font-semibold text-destructive-foreground" data-safety-tag="">Safety</span> : null}{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
-      <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a> · {problemWhen(row.created_at)}</p>
+      <p className="text-ds-11 text-muted-foreground"><OrderFindLink orderId={row.order_id} /> · {problemWhen(row.created_at)}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}
@@ -242,24 +243,31 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
           hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
       {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
-      {row.detail ? <ProblemDetail d={row.detail} /> : null}
-      {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
-      {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
-      {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
-      {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
-      {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)}
-      {/* D2-3: the reporter's photos, and the other side's words and photos. */}
-      {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo ${i + 1}`} />)}
-      {row.detail?.other_side_note ? (
-        <div className="space-y-1" data-admin-other-side="">
-          <p className="text-ds-13 [overflow-wrap:anywhere]">
-            <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
-          </p>
-          {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
+      {row.detail ? <ProblemDetail d={row.detail} orderId={row.order_id} /> : null}
+      {/* FTUD-210 (12-11): the card was a wall. The evidence (refund request, steps, photos, the other side, the chat)
+          is folded under one line; open it to read the case. */}
+      <details className="rounded-lg border border-border p-2" data-problem-evidence="">
+        <summary className="cursor-pointer text-ds-13 font-medium">Evidence: photos, steps, both sides and the chat</summary>
+        <div className="mt-2 space-y-2">
+          {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
+          {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
+          {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
+          {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
+          {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)}
+          {/* D2-3: the reporter's photos, and the other side's words and photos. */}
+          {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo ${i + 1}`} />)}
+          {row.detail?.other_side_note ? (
+            <div className="space-y-1" data-admin-other-side="">
+              <p className="text-ds-13 [overflow-wrap:anywhere]">
+                <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
+              </p>
+              {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
+            </div>
+          ) : null}
+          {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
+          <ProblemTalk problemId={row.id} />
         </div>
-      ) : null}
-      {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
-      <ProblemTalk problemId={row.id} />
+      </details>
       {reporter ? (
         <fieldset className="space-y-1">
           <legend className="text-ds-11 font-medium">Was the report true?</legend>
@@ -291,8 +299,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       </NativeSelect>
       {!faultPicked ? <p className="text-ds-11 font-medium" data-pick-fault-first="">Pick whose fault it was first. It decides who pays the card fee.</p> : null}
       <p className="text-ds-11 text-muted-foreground">
-        If you refund: the seller's fault = the whole payment back (the seller owes the card fee); the buyer's fault = the
-        item price back (the buyer's fee is kept); nobody's = the payment back minus the card fee.
+        If you refund. Seller's fault: all of it back, the seller owes the card fee. Buyer's fault: the item price back.
+        Nobody's: all of it back minus the card fee.
         {helprNeverPickedUp ? " The Helpr's fault (they took it and never picked it up) = the whole payment back, delivery included; the Helpr isn't paid and owes the card fee." : ""}
       </p>
       <label className="flex min-h-11 items-center gap-2 text-ds-13">

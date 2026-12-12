@@ -12,7 +12,7 @@
  * @mutate src/components/admin/settings/SignedProblemPhoto.tsx |   if (url.isError \|\| url.data === null) { |   if (url.isError \|\| url.data === null) { return null;
  * @mutate src/components/admin/settings/DeclutterProblemRefundRequest.tsx |   if (!d.refund_note && !d.refund_status) return null; |   return null;
  * @mutate src/components/admin/settings/DeclutterProblemRefundRequest.tsx |   return [...rows.filter((r) => r.reason === "safety"), ...rows.filter((r) => r.reason !== "safety")]; |   return rows;
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |           <ProblemPeople d={d} /> |
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |           <ProblemPeople d={d} orderId={orderId} /> |
  * @mutate src/components/admin/settings/DeclutterReviewCard.tsx |       {facts ? <p | {false ? <p
  * @mutate src/components/admin/settings/DeclutterFunnelCard.tsx |     out.push({ step, detail: null, events: own?.events ?? 0, people: own?.people ?? 0, sub: false }); |     if (own) out.push({ ...own, sub: false });
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx | onClick={() => { setReason(""); setAsking(part); }}> | onClick={() => { setReason("x"); void remove(part); }}>
@@ -39,6 +39,11 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
 vi.mock("@/lib/biometricGate", () => ({ requireBiometric: async () => true }));
 vi.mock("@/lib/helprTasks/photoUrl", () => ({ taskPhotoUrl: async (p: string) => `https://signed.test/${p}` }));
 vi.mock("@/lib/notifications", () => ({ createNotification: async (n: unknown) => { state.notes.push(n); return { error: null }; } }));
+// FTUD-206 (12-11): Message buyer/seller opens the two-way Team thread (AdminMessageUserDialog has its own tests).
+vi.mock("@/components/admin/AdminMessageUserDialog", () => ({
+  AdminMessageUserDialog: ({ profile, initialText }: { profile: { user_id: string } | null; initialText?: string }) =>
+    profile ? <p data-team-dialog={profile.user_id}>{initialText}</p> : null,
+}));
 vi.mock("@/lib/declutter/handover", () => ({
   fetchOpenProblemsWithDetail: async () => state.rows,
   handoverPhotoUrl: async (p: string) => { if (state.failSign.has(p)) throw new Error("sign failed"); return `https://signed.test/${p}`; },
@@ -211,10 +216,9 @@ describe("Q4-55 Declutter problems card", () => {
     expect(document.querySelector('[data-problem-person="seller"]')?.textContent).toContain("2 Declutter strikes");
     expect(document.querySelector('[data-problem-person="buyer"]')?.textContent).toContain("no Declutter strikes");
     fireEvent.click(screen.getByRole("button", { name: "Message seller" }));
-    fireEvent.change(await screen.findByLabelText("Message to the seller"), { target: { value: "Can you send a photo of the drawer?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(state.notes).toHaveLength(1));
-    expect(state.notes[0]).toMatchObject({ user_id: "s-1", message: "Can you send a photo of the drawer?", link: "/declutter?tab=selling" });
+    // FTUD-206: the two-way Team thread to the seller, about this order; no one-way bell notice.
+    expect((await waitFor(() => document.querySelector('[data-team-dialog="s-1"]')))?.textContent).toMatch(/^About your Declutter order HLP-/);
+    expect(state.notes).toHaveLength(0);
   });
 });
 

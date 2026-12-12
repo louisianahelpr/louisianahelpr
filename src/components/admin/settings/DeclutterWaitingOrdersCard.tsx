@@ -15,6 +15,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { endSentence } from "@/lib/utils";
 import { AdminCard } from "../AdminViewShell";
+import { OrderFindLink } from "./DeclutterOrderFindLink";
 
 const KIND: Record<string, string> = { porch: "Porch pickup", pickup_home: "Door pickup", meetup: "Meetup" };
 
@@ -33,7 +34,7 @@ function WaitingRow({ o, linked }: { o: WaitingOrder; linked: boolean }) {
     <li ref={ref} data-waiting-order={o.order_id} aria-current={linked ? "true" : undefined}
       className={`space-y-1 rounded-lg border p-3 text-sm ${linked ? "border-primary ring-2 ring-primary" : ""}`}>
       <p className="font-semibold">{o.items}</p>
-      <p className="text-muted-foreground">{KIND[o.handover] ?? o.handover}. Order {o.order_id.slice(0, 8)}.</p>
+      <p className="text-muted-foreground">{KIND[o.handover] ?? o.handover}. <OrderFindLink orderId={o.order_id} label={`Order ${o.order_id.slice(0, 8)}`} />.</p>
       <p>Buyer: {endSentence(o.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL)} Seller: {endSentence(o.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL)}</p>
       <p>
         {o.booked_for ? `Booked for ${orderWhen(o.booked_for)}. ` : ""}

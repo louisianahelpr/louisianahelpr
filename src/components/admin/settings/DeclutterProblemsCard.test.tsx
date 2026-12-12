@@ -13,7 +13,7 @@
  * the note. With declutter_admin_open_problems it shows the item, what was
  * paid, both names and the handover photos with time and place, and offers
  * "Damaged in delivery" only on an order a Helpr carries.
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail ? <ProblemDetail d={row.detail} /> : null} |
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail ? <ProblemDetail d={row.detail} orderId={row.order_id} /> : null} |
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  && helprDelivery && !!steps?.helpr_picked_up_at && row.detail?.order_status === "paid"; | ;
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.picked_up_photo_path) { |   if (false) {
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     mutationFn: () => adminDecideDeliveryDamage(row.id, note.trim() \|\| null), |     mutationFn: () => adminDecideProblem(row.id, "refund_buyer", "none", false, null),

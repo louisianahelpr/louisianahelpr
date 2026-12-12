@@ -15,6 +15,7 @@ import { adminSaveDonationPartner, fetchAllDonationPartners, type DonationPartne
 import { haulAwayErrorMessage } from "@/lib/declutter/haulAwayErrors";
 import { AdminCard } from "../AdminViewShell";
 import { FindAddressButton } from "./FindAddressButton";
+import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { Input } from "@/components/ui/input";
 
 type Draft = { id: string | null; parish: string; name: string; address: string; lat: string; lng: string; takes: string; active: boolean };
@@ -48,7 +49,17 @@ function PartnerForm({ draft, onDone }: { draft: Draft; onDone: () => void }) {
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="space-y-1 text-xs font-medium">Parish<Input className="w-full min-w-0" value={d.parish} maxLength={60} onChange={set("parish")} placeholder="East Baton Rouge" /></label>
         <label className="space-y-1 text-xs font-medium">Name<Input className="w-full min-w-0" value={d.name} maxLength={80} onChange={set("name")} placeholder="Goodwill Mid-City" /></label>
-        <label className="space-y-1 text-xs font-medium sm:col-span-2">Address<Input className="w-full min-w-0" value={d.address} maxLength={200} onChange={set("address")} /></label>
+        <div className="space-y-1 text-xs font-medium sm:col-span-2">
+          <label htmlFor={`${id}-addr`}>Address</label>
+          {/* FTUD-217 (12-11): pick the place from the list and the map point fills itself; typing numbers is the fallback. */}
+          <AddressAutocomplete id={`${id}-addr`} ariaLabel="Address" plainWithoutMapKit value={d.address}
+            onChange={(street) => setD((p) => ({ ...p, address: street.slice(0, 200) }))}
+            onPick={(a) => setD((p) => ({
+              ...p,
+              address: [a.street, a.city, [a.state, a.zipCode].filter(Boolean).join(" ")].filter(Boolean).join(", ").slice(0, 200),
+              ...(a.point ? { lat: String(a.point.lat), lng: String(a.point.lng) } : {}),
+            }))} />
+        </div>
         <FindAddressButton address={d.address} onFound={(lat, lng) => setD({ ...d, lat, lng })} />
         <label className="space-y-1 text-xs font-medium">Latitude<Input className="w-full min-w-0" inputMode="decimal" value={d.lat} onChange={set("lat")} placeholder="30.4515" /></label>
         <label className="space-y-1 text-xs font-medium">Longitude<Input className="w-full min-w-0" inputMode="decimal" value={d.lng} onChange={set("lng")} placeholder="-91.1871" /></label>
@@ -78,18 +89,22 @@ export function DonationPartnersCard() {
         {!partners.isLoading && !partners.isError && rows.length === 0 && <p className="text-sm text-muted-foreground">No partners yet. Add the first one.</p>}
         <ul className="divide-y divide-border">
           {rows.map((r) => (
-            <li key={r.id} className="flex items-start justify-between gap-3 py-2">
+            <li key={r.id} className="py-2">
+              <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold [overflow-wrap:anywhere]">{r.name}{r.active ? "" : " (retired)"}</p>
                 <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.parish} · {r.address}</p>
               </div>
               <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => setEditing(toDraft(r))}>Edit</Button>
+              </div>
+              {/* FTUD-217: Edit opens right under its row, not at the bottom of the list. */}
+              {editing?.id === r.id ? <PartnerForm key={r.id} draft={editing} onDone={() => setEditing(null)} /> : null}
             </li>
           ))}
         </ul>
-        {editing ? (
-          <PartnerForm key={editing.id ?? "new"} draft={editing} onDone={() => setEditing(null)} />
-        ) : (
+        {editing && editing.id === null ? (
+          <PartnerForm key="new" draft={editing} onDone={() => setEditing(null)} />
+        ) : editing ? null : (
           <Button type="button" size="sm" onClick={() => setEditing(EMPTY)}>Add a partner</Button>
         )}
       </div>

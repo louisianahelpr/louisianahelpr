@@ -47,6 +47,6 @@ describe("Declutter seller cancel: the words match what happened", () => {
   });
 
   it("D2-10: the confirm sheet says the listing comes down too", () => {
-    expect(sheet).toContain("Your listing comes down too; relist it from History.");
+    expect(sheet).toContain("Your listing comes down and its photos are deleted."); // FTUD-121
   });
 });

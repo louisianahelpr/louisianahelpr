@@ -28,7 +28,8 @@ const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 
 describe("CMP-5: the price nudge sweep", () => {
   it("reads the newest definitions", () => {
-    expect(newestFunction("declutter_price_nudge_cents").file).toContain("20261030141656");
+    // FTUD-130 (20261212013600): a lowest price at the price counts as none.
+    expect(newestFunction("declutter_price_nudge_cents").file).toContain("20261212013600");
     expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261211003000"); // Q4-80 DEC-350: paused days do not count
   });
 
@@ -63,7 +64,8 @@ describe("CMP-5: the price nudge sweep", () => {
     expect(sweep).toContain("REVOKE ALL ON FUNCTION public.declutter_price_nudge_sweep() FROM PUBLIC, anon, authenticated;");
     expect(sweep).toContain("GRANT EXECUTE ON FUNCTION public.declutter_price_nudge_sweep() TO service_role;");
     expect(sweep).toContain("SECURITY DEFINER SET search_path TO 'public', 'pg_temp' SET lock_timeout TO '1s'");
-    const sql = flat(migration("declutter_price_nudge_cents"));
+    // The mark table and the cron stay in the sweep's first migration (the price rule moved on, FTUD-130).
+    const sql = flat(readFileSync("supabase/migrations/20261030141656_declutter_price_nudge_sweep.sql", "utf8"));
     expect(sql).toContain("REVOKE ALL ON TABLE public.declutter_price_nudges FROM PUBLIC, anon, authenticated;");
     expect(sql).toContain("SECURITY DEFINER SET search_path TO 'public', 'pg_temp' SET lock_timeout TO '1s'");
     expect(sql).toContain("PERFORM cron.schedule('declutter-price-nudge', '43 15 * * *',");

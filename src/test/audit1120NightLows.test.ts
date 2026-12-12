@@ -77,9 +77,9 @@ describe("audit 11-20 night quick Lows", () => {
   it("5: the delete toast names History, not a Taken down section", () => {
     const en = readSource("src/lib/i18n/enListingParts.ts");
     const es = readSource("src/lib/i18n/esListingParts.ts");
-    expect(en).toContain("is under History in Selling if you want it back.");
+    expect(en).toContain("is under History in Selling. To sell it again, you'll add new photos.");
     expect(en).not.toContain("Taken down in Selling");
-    expect(es).toContain("está en Historial, en Vendiendo, si la quiere de nuevo.");
+    expect(es).toContain("está en Historial, en Vendiendo. Para venderla de nuevo");
     expect(es).not.toContain("Retirado, en Vendiendo");
   });
   it("27: Messages failure toasts come from the dictionary, with Spanish words", () => {

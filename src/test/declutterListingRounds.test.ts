@@ -10,7 +10,7 @@
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |       ELSIF r.relist_count < 3 THEN |       ELSIF r.relist_count < 5 THEN
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND i.listed_until <= now() + interval '3 days' |        AND i.listed_until <= now() + interval '1 hour'
  * @mutate supabase/migrations/20261028164424_declutter_listing_rounds.sql |     PERFORM cron.schedule('declutter-listing-rounds', '31 * * * *', |     PERFORM cron.schedule('declutter-listing-rounds-off', '31 * * * *',
- * @mutate src/lib/i18n/enListingParts.ts |   "lp.life": "30 days. If it hasn't sold, it goes back up by itself up to 3 more times (about 4 months). We'll remind you before each round ends.", |   "lp.life": "Until it sells or you take it down.",
+ * @mutate src/lib/i18n/enListingParts.ts |   "lp.life": "30 days. If it hasn't sold, it stays up by itself up to 3 more times (about 4 months). We'll remind you a few days before it comes down.", |   "lp.life": "Until it sells or you take it down.",
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -52,7 +52,8 @@ describe("Declutter listing rounds: the words match the rule the server runs", (
     // Q4-64 DEC-347: through declutter_notify_rollup, which sends the single notice via declutter_notify.
     expect(b).toContain("PERFORM public.declutter_notify_rollup(it.seller_id, 'info',");
     expect(body("declutter_notify_rollup")).toContain("PERFORM public.declutter_notify(p_user, p_type, p_title, p_message, p_link, p_other);");
-    expect(LISTING_LIFETIME).toContain("remind you before each round ends");
+    // FTUD-133 (20261212013600): only the last round is told, so the words say "before it comes down".
+    expect(LISTING_LIFETIME).toContain("remind you a few days before it comes down");
   });
 
   it("only live listings move (never one reserved under a buyer), and the cron runs hourly", () => {

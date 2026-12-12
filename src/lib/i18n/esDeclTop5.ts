@@ -159,4 +159,6 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.away.returnedNone": "El modo ausente está apagado. Ningún anuncio tenía que volver.",
   "dt5.away.returned1": "Bienvenido de vuelta. 1 anuncio está a la venta otra vez.",
   "dt5.away.returnedN": "Bienvenido de vuelta. {n} anuncios están a la venta otra vez.",
+  // FTUD-132
+  "dt5.sale.locks": "Mientras dure, no puede bajar precios, los anuncios nuevos entran en la oferta y las bajadas de precio de la tarde esperan hasta que termine.",
 };

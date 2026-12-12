@@ -197,7 +197,7 @@ describe("Manage a listing (board 158)", () => {
     for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows[rows.length - 1].textContent).toBe("Take downOff Declutter now. It stays in your Selling history.");
+    expect(rows[rows.length - 1].textContent).toBe("Take downPhotos deleted, can't be undone. Pausing keeps everything.");
   });
 
   it("D1-1: a live listing offers Edit listing, which opens the edit form; a paused one does not", async () => {
@@ -503,7 +503,7 @@ describe("Manage listing in Spanish (F260q)", () => {
       openExtras();
       expect(await screen.findByText("Cómo llega a los compradores")).toBeTruthy();
       expect(screen.getByText("Marcar vendido en otro lado")).toBeTruthy();
-      expect(screen.getByText("Lo retira y lo guarda en su historial; sin cargos")).toBeTruthy();
+      expect(screen.getByText("Las fotos se borran. No se puede volver a poner a la venta.")).toBeTruthy();
       expect(await screen.findByText(/^Ahora \$38/)).toBeTruthy();
       expect(await screen.findByText("Baja cada tarde, nunca menos de su precio más bajo.")).toBeTruthy();
       const text = document.body.textContent ?? "";

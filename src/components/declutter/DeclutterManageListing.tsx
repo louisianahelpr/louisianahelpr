@@ -51,6 +51,7 @@ import {
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
+import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
 import { ItemDeliveryRow } from "./SellerDeliverySettings";
 import { AutoFreeRow } from "./AutoFreeRow";
 import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
@@ -355,6 +356,15 @@ export function ManageListingSheet({
                 ? t("lp.m.soldWords")
                 : t("lp.m.takeDownWords")}
             </p>
+            {/* FTUD-122: take down deletes the photos; pausing loses nothing, so offer it right here. */}
+            {view === "delete" && item.status === "live" && (
+              <div className="space-y-1" data-manage-pause-instead="">
+                <InlineTextButton className="text-ds-14 font-semibold underline underline-offset-2" onClick={() => pause.mutate(undefined)} disabled={takeDown.isPending || pause.isPending}>
+                  {t("lp.m.pauseInstead")}
+                </InlineTextButton>
+                <p className="text-ds-13 text-muted-foreground">{t("lp.m.pauseBodyKept")}</p>
+              </div>
+            )}
             <SheetFooter>
               <SheetSecondaryAction onClick={() => setView("menu")} disabled={takeDown.isPending}>
                 {t("lp.pp.keep")}
@@ -436,11 +446,12 @@ function PriceEditor({
   onSaved: () => void;
 }) {
   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents));
-  // DEC-361: 0 = no lowest price saved yet; the box starts empty.
-  const [floor, setFloor] = useState(floorCents > 0 ? centsToDollars(floorCents) : "");
+  // DEC-361: 0 = no lowest price saved yet; the box starts empty. FTUD-128: a lowest price at the price is how "no
+  // lowest price" is saved (drops off, no counters), so that box starts empty too.
+  const [floor, setFloor] = useState(floorCents > 0 && floorCents < item.current_price_cents ? centsToDollars(floorCents) : "");
   const [touched, setTouched] = useState(false);
   const priceCents = dollarsToCents(price);
-  const floorC = dollarsToCents(floor);
+  const floorC = priceEditorFloorCents(floor, priceCents);
   const problem =
     priceCents == null || priceCents < 100 || priceCents > 100_000
       ? t("lp.m.pBetween")
@@ -487,7 +498,7 @@ function PriceEditor({
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
           <input id="manage-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
         </div>
-        <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestNote")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestBlank")} {t("lp.m.lowestNote")}</p>
       </div>
       <ShopSaleNote item={item} enabled={!relist} />
       {raising && !problem && (

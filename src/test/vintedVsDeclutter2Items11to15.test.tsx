@@ -37,8 +37,8 @@ import { enDeclOffers } from "@/lib/i18n/enDeclOffers";
 import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
 import { enNotifications } from "@/lib/i18n/enNotifications";
 import { esNotifications } from "@/lib/i18n/esNotifications";
-import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
-import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { enDeclBrowseHow } from "@/lib/i18n/enDeclBrowseHow";
+import { esDeclBrowseHow } from "@/lib/i18n/esDeclBrowseHow";
 
 const REPO = join(__dirname, "../..");
 const code = (p: string) => blankComments(readFileSync(join(REPO, p), "utf8"));
@@ -154,8 +154,8 @@ describe("#14 results bar: Price and Condition beside Sort, and how we sort", ()
     expect(sortHowKeys("price_low", true)).toEqual(["decl.how.price_low", "decl.how.held"]);
     expect(sortHowKeys("newest", false)).toEqual(["decl.how.newest", "decl.how.held"]);
     for (const k of ["decl.how.closest", "decl.how.newest", "decl.how.price_low", "decl.how.price_high", "decl.how.words", "decl.how.held"] as const) {
-      expect(enDeclBrowse[k]).toBeTruthy();
-      expect(esDeclutter[k as keyof typeof esDeclutter]).toBeTruthy();
+      expect(enDeclBrowseHow[k]).toBeTruthy();
+      expect(esDeclBrowseHow[k]).toBeTruthy();
     }
     expect(code("src/components/dashboard/FilterSheet.tsx")).toMatch(/data-filter-section=\{sectionKey\}/);
   });

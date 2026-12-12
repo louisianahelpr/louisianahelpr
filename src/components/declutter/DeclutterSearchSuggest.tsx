@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { titleSuggestions } from "@/lib/declutter/titleSuggest";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
+import "@/lib/i18n/enDeclBrowseHow";
 
 export default function DeclutterSearchSuggest({ query, titles, onPick }: { query: string; titles: readonly (string | null | undefined)[]; onPick: (q: string) => void }) {
   const { t } = useLanguage();

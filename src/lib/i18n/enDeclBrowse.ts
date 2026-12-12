@@ -95,12 +95,6 @@ export const enDeclBrowse = {
   "decl.sort.newest": "Newest",
   "decl.sort.price_low": "Lowest price",
   "decl.sort.price_high": "Highest price",
-  "decl.how.closest": "How we sort: closest to you first.",
-  "decl.how.newest": "How we sort: newest first.",
-  "decl.how.price_low": "How we sort: lowest price first.",
-  "decl.how.price_high": "How we sort: highest price first.",
-  "decl.how.words": "Items with your words in the title come first.",
-  "decl.how.held": "Items on hold for someone else go last.",
   "decl.results.one": "1 item",
   "decl.results.many": "{n} items",
   // Owner 11-21 ("the button just goes away"): after "Use my location" works, the line over the cards says so.
@@ -115,10 +109,6 @@ export const enDeclBrowse = {
   "decl.group.More": "More",
   // Declutter selling boost (owner 11-20): the row of the last 7 days' listings above the grid.
   "decl.newThisWeek": "New this week",
-  // Vinted vs Declutter part 2 #10 (owner 12-12): a row from the categories the member looked at or hearted.
-  "decl.lookedAt": "Because you looked at {category}",
-  // Vinted vs Declutter part 2 #7 (owner 12-12): phrases from live titles while a search is typed.
-  "decl.suggest": "Try",
   // FTU-1080: the heart's toast (declutterLightActions toastWatching).
   "decl.savedToast": "Saved. Find it under Buying › Saved. The seller may send you a lower price.",
   "decl.savedToastSee": "See it",

@@ -10,6 +10,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
+import "@/lib/i18n/enDeclBrowseHow";
 import { DECLUTTER_ROW, DECLUTTER_ROW_FULL } from "./DeclutterSkeletons";
 
 export default function DeclutterLookedRow({ category, items, card, full, firstN }: {

@@ -31,6 +31,7 @@ import { esDeliverFee } from "./esDeliverFee";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
 import { esDeclVd2 } from "./esDeclVd2";
+import { esDeclBrowseHow } from "./esDeclBrowseHow";
 import { esDeclShip } from "./esDeclShip";
 import { esTodos } from "./esTodos";
 import { esListingParts } from "./esListingParts";
@@ -106,6 +107,7 @@ export const es: Record<MsgKey, string> = {
   ...esDeclPayout,
   ...esDeclTop5,
   ...esDeclVd2,
+  ...esDeclBrowseHow,
   ...esDeclShip,
   ...esTodos,
   ...esListingParts,

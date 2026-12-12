@@ -39,7 +39,7 @@ export const HAUL_AWAY_ERROR_COPY: Record<string, string> = {
 export const HAUL_AWAY_CLIENT_ERROR_COPY: Record<string, string> = {
   // My listings: a never-paid haul-away job its poster can't delete (a declined card).
   haul_away_job_stuck:
-    "This haul-away job can't be removed from here because its card payment didn't go through. We've been told and will clear it.",
+    "This haul-away's card payment didn't go through. Try again tomorrow and it will come off, or finish paying in your posted jobs.",
 };
 
 const H = HAUL_AWAY_ERROR_COPY;

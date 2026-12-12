@@ -61,11 +61,8 @@ const SELL_FOR_ME_TITLE = "Help me list my things to sell";
 export const SELL_FOR_ME_NO_ACCOUNT_LINE =
   "You take the photos and write the listings in the app, on my account; I approve each one before it goes on sale.";
 
-/**
- * POST-H3 photo hand-off: a Helpr who shoots on their own phone sends the photos in the job's chat (it takes
- * photos: MessageBubble / ChatView attachments); the seller saves them and picks them when posting. No new path.
- */
-export const SELL_FOR_ME_PHOTO_LINE = "Photos you take on your phone: send them to me in our job chat.";
+/** DEC-555: photos go straight into each listing in the app, not through the job chat. */
+export const SELL_FOR_ME_PHOTO_LINE = "Add the photos to each listing in the app.";
 
 /**
  * The description template the poster fills in (under the 1000-character cap). POST-H15 (posting audit 10-30 #15):

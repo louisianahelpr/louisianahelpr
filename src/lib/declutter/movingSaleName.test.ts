@@ -1,7 +1,7 @@
 /**
  * Q2269: the moving sale's dates line and the seller's "name the sale" call.
  *
- * @mutate src/lib/declutter/movingSale.ts |   return `${short(startsOn)} – ${short(moveOutOn)} · ${itemsForSale(count, more)}`; |   return `${short(moveOutOn)} · ${itemsForSale(count, more)}`;
+ * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.through", `Moving sale through ${date} (move-out day) · ${items}`, { date, items }); |   return `${date} · ${items}`;
  * @mutate src/lib/declutter/moves.ts |   if (error && isMissingRpcNamed(error, "declutter_set_moving_sale")) return "not_deployed"; |
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -18,8 +18,8 @@ beforeEach(() => { h.calls.length = 0; h.next = { data: null, error: null }; });
 
 describe("Q2269 moving sale name and dates", () => {
   it("with a start date: 'Oct 30 – Nov 1 · 2 items for sale'; without one: the move-out line as before", () => {
-    expect(movingSaleWhen("2026-10-30", "2026-11-01", 2, "2026-10-20")).toBe("Oct 30 – Nov 1 · 2 items for sale");
-    expect(movingSaleWhen("2026-10-30", "2026-11-01", 1, "2026-10-20", true)).toBe("Oct 30 – Nov 1 · 1+ items for sale");
+    expect(movingSaleWhen("2026-10-30", "2026-11-01", 2, "2026-10-20")).toBe("Moving sale through Nov 1 (move-out day) · 2 items for sale");
+    expect(movingSaleWhen("2026-10-30", "2026-11-01", 1, "2026-10-20", true)).toBe("Moving sale through Nov 1 (move-out day) · 1+ items for sale");
     expect(movingSaleWhen(null, "2026-11-01", 2, "2026-10-20")).toBe(movingSaleLine("2026-11-01", 2, "2026-10-20"));
   });
 

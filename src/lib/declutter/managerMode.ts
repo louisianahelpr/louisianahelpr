@@ -126,7 +126,7 @@ export async function fetchWaitingDrafts(sellerId: string): Promise<WaitingDraft
     .eq("seller_id", sellerId).eq("status", "waiting").order("submitted_at", { ascending: true }));
   const rows = (subs ?? []) as { item_id: string; submitted_at: string }[];
   if (rows.length === 0) return [];
-  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents").in("id", rows.map((r) => r.item_id)));
+  const items = unwrap(await supabase.from("declutter_items").select("id, title, price_cents, status").in("id", rows.map((r) => r.item_id)).eq("status", "draft"));
   const byId = new Map(((items ?? []) as { id: string; title: string; price_cents: number }[]).map((i) => [i.id, i]));
   return rows.flatMap((r) => {
     const i = byId.get(r.item_id);

@@ -737,6 +737,8 @@ export const enDeclSell = {
   "dad.atAddress": "I'm at this address",
   "dad.placeholder": "Type your address",
   "dad.laOnly": "Helpr works in Louisiana only. Pick a Louisiana address.",
+  "dms.through": "Moving sale through {date} (move-out day) · {items}",
+  "dms.shareThrough": "{name}: moving sale through {date} on Louisiana Helpr",
   "dms.notDeployed": "Sale names aren't available yet. Try again later.",
   "dms.savedNone": "Saved. It shows once your items are listed.",
   "dms.saved": "Saved. Buyers see it on your moving sale.",

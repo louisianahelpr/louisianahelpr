@@ -69,6 +69,7 @@ export const enPublic = {
   // Polish 12-02 #185: the dead-end cards for an old or hidden profile / booking link (PublicProfilePage,
   // BookHelprPage, PublicProfileForward's BookHelprRoute), drawn through wordInLang so English stays these words.
   "pub.profileGone.title": "This profile isn’t available",
+  "pub.profileGone.bodyMember": "This person’s page isn’t public right now. You can still message them from your job.",
   "pub.profileGone.body": "The link may be old, or this profile isn’t public right now.",
   "pub.helprGone.title": "This Helpr isn’t available",
   "pub.helprGone.bodyPostJob": "The link may be old, or this profile isn’t public right now. You can still post a job for anyone nearby.",

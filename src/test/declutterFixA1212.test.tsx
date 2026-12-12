@@ -5,7 +5,7 @@
  * @mutate src/lib/i18n/enSellForm.ts | "sf.youGet": "You get at this price", | "sf.youGet": "You get if it sells today",
  * @mutate src/lib/i18n/enDeclutter.ts | never below your lowest price.", | never below your lowest price",
  * @mutate src/components/declutter/useSellBack.ts | hasInAppHistory(key) ? navigate(-1) : navigate("/declutter?tab=selling") | navigate("/declutter?tab=selling")
- * @mutate src/components/declutter/SellOneScreen.tsx | onBack={goBack} narrow> | backTo="/declutter?tab=selling" narrow>
+ * @mutate src/components/declutter/SellOneScreen.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={goBack} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
  * @mutate src/components/help/HelpEntryPanel.tsx |           {onDeclutter && ( |           {false && (
  * @mutate src/components/declutter/SellOneScreen.tsx |           {problemAt("photos")}\n          {/* "Sell it for me" | {/* "Sell it for me"
  * @mutate src/lib/i18n/enDeclDeliver.ts | "ddw.add.moveBody2": "Post a quick job, and a local Helpr | "ddw.add.moveBody2": "Book a local Helpr, and a local Helpr
@@ -31,7 +31,7 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), err
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.5, lng: -91.15 }) }));
 vi.mock("@/lib/helprTasks/api", () => ({
   fetchMyDeliveryStrikes: async () => 0,
-  fetchTaskView: async () => ({ handed_over_at: null, stuck_stage: null, source_kind: "declutter" }),
+  fetchTaskView: async () => ({ handed_over_at: null, stuck_stage: null, source_kind: "declutter_delivery" }),
   markPickedUp: vi.fn(), markDelivered: vi.fn(), reportPickupNoShow: vi.fn(), uploadTaskPhoto: vi.fn(),
 }));
 

@@ -64,7 +64,7 @@ export function FeatureSwitchesCard() {
   const phase = useFeedPhase({ status, fetchStatus });
 
   const applyChange = async (change: PendingChange) => {
-    const ok = await requireBiometric(`Confirm setting ${change.key} to ${FEATURE_AUDIENCE_LABEL[change.to]}`);
+    const ok = await requireBiometric(`Confirm setting ${featureSwitchTitle(change.key)} to ${FEATURE_AUDIENCE_LABEL[change.to]}`);
     if (!ok) {
       setPending(null);
       return;
@@ -76,7 +76,7 @@ export function FeatureSwitchesCard() {
       );
       // The RPC returns the audience it stored; anything else is not a write.
       if (stored !== change.to) throw new Error(`Switch ${change.key} reads ${String(stored)} after the change`);
-      toast.success(`${change.key} is now ${FEATURE_AUDIENCE_LABEL[change.to]}.`);
+      toast.success(`${featureSwitchTitle(change.key)} is now ${FEATURE_AUDIENCE_LABEL[change.to]}.`);
       await queryClient.invalidateQueries({ queryKey: [FEATURE_SWITCH_PREFIX] });
       // The "Preview" marks read which switches are open to everyone: re-ask, so a flip clears them now.
       await queryClient.invalidateQueries({ queryKey: SECTIONS_OPEN_QUERY_KEY });
@@ -142,7 +142,7 @@ export function FeatureSwitchesCard() {
                   {reachesMe[s.key as FeatureKey] ? "On for this account." : "Off for this account."}
                 </p>
               )}
-              <div className="flex flex-wrap gap-2" role="group" aria-label={`Audience for ${s.key}`}>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={`Audience for ${featureSwitchTitle(s.key)}`}>
                 {/* Design audit area 10 #4: the selected audience was a DISABLED solid button, faded to ~2.2:1, so it
                     read as the one you could not pick. It is now full-strength solid primary with a check; picking it
                     again does nothing (aria-disabled, no confirm), and the other two stay outline. */}
@@ -174,7 +174,7 @@ export function FeatureSwitchesCard() {
       <BrandConfirmDialog
         open={!!pending}
         onOpenChange={(open) => { if (!open && !saving) setPending(null); }}
-        title={pending ? `Set ${pending.key} to ${FEATURE_AUDIENCE_LABEL[pending.to]}?` : "Change switch?"}
+        title={pending ? `Set ${featureSwitchTitle(pending.key)} to ${FEATURE_AUDIENCE_LABEL[pending.to]}?` : "Change switch?"}
         description={pending ? AUDIENCE_CONSEQUENCE[pending.to] : ""}
         primaryLabel={saving ? "Saving…" : pending ? `Set to ${FEATURE_AUDIENCE_LABEL[pending.to]}` : "Confirm"}
         primaryTone={pending?.to === "everyone" ? "sienna" : "bark"}

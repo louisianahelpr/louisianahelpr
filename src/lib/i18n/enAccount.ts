@@ -116,6 +116,10 @@ export const enAccount = {
   "ss.keep": "Keep it",
   "ss.yesDelete": "Yes, delete it",
   "ss.delete": "Delete search",
+  // DEC-031: rename a saved search in its sheet.
+  "ss.name": "Name",
+  "ss.saveName": "Save name",
+  "ss.nameFailed": "We couldn't rename that search. Please try again.",
   "ss.pauseAll": "Pause all alerts",
   "ss.pauseAllBody": "Keep the searches, stop the alerts",
   // Audit 11-30 High #8: Account and security's cards (SecurityTab, PasswordResetCard, TwoFactorCard, the sessions list).
@@ -554,6 +558,7 @@ export const enAccount = {
   "str.notes.placeholder": "e.g. 2 beds, 1 bath. Strip beds, restock coffee.",
   "str.notes.public": "Goes in your public job description. Put door, lockbox or Wi-Fi codes in “Access & parking notes” when you post. Only the Helpr you book sees those.",
   "acct.help.getHelpNow": "Get help now",
+  "acct.help.declutter": "How Declutter works",
   "acct.help.answers": "Find a quick answer",
   "acct.help.openFailed": "Help didn't open. Tap Help to try again.",
   // Fix queue 12-03 Q3-20 (FTU-1342): a gift recipient sees their gift first, and what it is for.

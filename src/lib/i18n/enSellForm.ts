@@ -17,9 +17,9 @@ export const enSellForm = {
   "sf.freeOrDraftSub": "You have a priced listing saved from last time. Starting a free listing clears it.",
   "sf.startFree": "Start a free listing",
   "sf.continueDraft": "Continue my draft",
-  "sf.showItOff": "Show it off",
-  "sf.photosSubOne": "Add at least 1 photo, up to {max}. We write the listing from them.",
-  "sf.photosSub": "Add at least {n} photos, up to {max}. We write the listing from them.",
+  "sf.showItOff": "Photos",
+  "sf.photosSubOne": "Add at least 1 photo, up to {max}. We fill in the title and details from them, and you can change anything.",
+  "sf.photosSub": "Add at least {n} photos, up to {max}. We fill in the title and details from them, and you can change anything.",
   "sf.addPhotoOne": "Add at least 1 photo.",
   "sf.addPhotos": "Add at least {n} photos.",
   "sf.chooseWay": "Choose a way buyers can get it in Settings.",
@@ -46,7 +46,7 @@ export const enSellForm = {
   "sf.tradesLine": "Buyers can offer one of their listings instead of cash. Pickup only, no money changes hands, and if you accept, your item is held for them.",
   // FTUD-44
   "sf.tradesNeedPickup": "Trades are picked up from the porch or at home. Tick porch pickup to allow trades.",
-  "sf.youGet": "You get if it sells today",
+  "sf.youGet": "You get at this price",
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",
   "sf.raise": "Raise the price by $1",
@@ -54,7 +54,7 @@ export const enSellForm = {
   "sf.offersTitle": "Accept offers",
   "sf.offersOn": "Buyers can offer a lower price, and you say yes or no.",
   "sf.offersOff": "Buyers pay your price with Buy now; no offers.",
-  "sf.taxHead": "Before you post",
+  "sf.taxHead": "Before you post, confirm it's yours",
   "sf.taxLine": "Louisiana doesn't charge sales tax on occasional sales of your own things.",
   "sf.group.home": "Home",
   "sf.group.outdoors": "Outdoors",
@@ -169,9 +169,11 @@ export const enSellForm = {
   "sf.fs.saving": "Saving your pickup…",
   "sf.fs.loadFailed": "We couldn't load your selling settings.",
   "sf.fs.loadFailedBody": "Check your connection and try again.",
-  "sf.moreWays": "Moving out, several things, or free? More ways to sell",
+  "sf.moreWays": "More ways to sell",
+  "sf.moreWaysSub": "Several things, moving out, or giving it away",
   // Audit 12-1 #146: the give-away screen (?free=1) never asks "giving it away?".
-  "sf.moreWaysFree": "Several things? More ways to give away",
+  "sf.moreWaysFree": "More ways to give away",
+  "sf.moreWaysFreeSub": "Several things at once",
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).
   "sf.gu.cta": "Sign up to post",
   "sf.gu.head": "Create your free account to post",
@@ -203,9 +205,12 @@ export const enSellForm = {
   "sf.sifm.loadFailed": "We couldn't load businesses.",
   "sf.sifm.loading": "Loading businesses",
   "sf.sifm.quote": "Request a quote",
+  "sf.sifm.opening": "Opening…",
+  "sf.sifm.seeAll": "See all on Shops",
   // Audit 12-1 #35: the sell form's buyer preview card.
   "sf.buyersSee": "What buyers see",
   "sf.buyersSeeFree": "Free",
+  "sf.buyersSeeYouGet": "Their price at checkout. You still get {price}.",
   // FTU-1248: the address problem on a free listing (sellForm formProblemWords).
   "sf.fp.addressFree": "Add the pickup address. Only the person you give it to sees it.",
   // Fix queue 1203 Q4-33.

@@ -125,7 +125,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   sale_running: "End your sale to lower prices.",
   invalid_action: "That can't be done to this offer.",
   offer_not_found: "That offer isn't available.",
-  offer_not_open: "This offer is already closed.",
+  // DEC-114: a second Accept after the item went on hold says why it closed and that it can open again.
+  offer_not_open: "This offer closed. If someone else is paying for the item now, it opens again if they don't pay.",
   not_your_turn: "Waiting for the other side to answer.",
   offer_expired: "This offer ran out of time.",
   other_side_unavailable: "The other side can't trade on Declutter right now, so this can't go ahead.",

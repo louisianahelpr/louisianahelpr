@@ -24,7 +24,7 @@ export const enDeclVd2 = {
   "vd2.hiw.step3Title": "Get paid",
   "vd2.hiw.step3": "Your money goes to your bank 24 hours after the handover.",
   "vd2.hiw.sellerFee": "No seller fees. The seller pays $0 and keeps the whole item price.",
-  "vd2.hiw.buyerFee": "The buyer pays the item price plus a buyer's fee of {pct}% of the item price plus {cents} cents, once per checkout. You see the total before you pay.",
+  "vd2.hiw.buyerFee": "The buyer pays the item price plus a service fee of {pct}% of the item price plus {cents} cents, once per checkout. You see the total before you pay.",
   "vd2.hiw.protectTitle": "Buyer protection",
   "vd2.hiw.protect1": "You pay in the app. The seller is not paid at once.",
   "vd2.hiw.protect2": "After the handover you have 24 hours to check the item.",

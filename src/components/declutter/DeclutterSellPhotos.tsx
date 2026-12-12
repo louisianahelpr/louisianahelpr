@@ -8,7 +8,7 @@
  * under the photos and works from either kind (owner 2026-10-28).
  */
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Camera, X } from "lucide-react";
+import { Camera, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { photoPublicUrl, type DeclutterPhoto } from "@/lib/declutter/api";
@@ -118,7 +118,7 @@ export function SellPhotos({
             data-photo-dragging={reorder.dragging === i ? "" : undefined}
             data-photo-drop={reorder.dragging !== null && reorder.dragging !== i && reorder.over === i ? "" : undefined}
             {...reorder.handlers(i)}>
-            {/* The chips and X sit on the photo; Make cover sits under it, so its height never moves them. */}
+            {/* The chips, the X and the Make cover star all sit on the photo, so every tile row is the same height. */}
             <div className={`relative rounded-2xl ${reorder.dragging === i ? "ring-2 ring-[hsl(var(--bark)/0.45)]" : reorder.dragging !== null && reorder.over === i ? "ring-2 ring-[hsl(var(--bark))]" : ""}`}>
             {/* Only a local blob: preview is drawn, through FallbackImg, the shared photo <img> whose src passes
                 safePhotoSrc (CodeQL js/xss-through-dom #673, as the return drop-off preview does): no raw <img src>
@@ -132,12 +132,15 @@ export function SellPhotos({
               </span>
             ) : uploaded.length === 0 && i === 0 && <CoverChip />}
             <RemoveButton label={t("sf.ph.remove", { n: uploaded.length + i + 1 })} onClick={() => onRemoveHeld(i)} />
-            </div>
+            {/* FTU-1258: Make cover is a star in the tile's corner, like the X, not a 44px row under every photo. */}
             {onMakeCover && !heldFailed && uploaded.length + i > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onMakeCover(i)} aria-label={t("sf.ph.makeCoverAria", { n: uploaded.length + i + 1 })} className="w-full px-0 text-center text-ds-12 font-semibold text-[hsl(var(--sage-ink))]">
-                {t("sf.ph.makeCover")}
+              <Button type="button" variant="ghost" size="iconCompact" data-make-cover="" onClick={() => onMakeCover(i)} aria-label={t("sf.ph.makeCoverAria", { n: uploaded.length + i + 1 })} title={t("sf.ph.makeCover")} className="absolute top-0 left-0 [&_svg]:size-4">
+                <span className="w-7 h-7 rounded-full bg-background/90 text-[hsl(var(--sage-ink))] shadow flex items-center justify-center" aria-hidden>
+                  <Star className="w-4 h-4" />
+                </span>
               </Button>
             )}
+            </div>
           </li>
         ))}
         {addTile}

@@ -226,7 +226,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL | <Row {...row("size")} field="title" title={t("sell.size")} value={SIZE_LABEL
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
-    expect(await screen.findByRole("heading", { name: "Show it off" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Photos" })).toBeInTheDocument();
     // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
@@ -273,7 +273,7 @@ describe("photo-first selling, one screen", () => {
   it("Accept offers starts from the saved default; off is saved on the draft before it is listed, and remembered", async () => {
     savedRow.value = { keepUp: false, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: false };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
@@ -292,7 +292,7 @@ describe("photo-first selling, one screen", () => {
     const defaults = await import("@/lib/declutter/sellerDefaults");
     const save = vi.spyOn(defaults, "saveSellerDefaults");
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
@@ -311,7 +311,7 @@ describe("photo-first selling, one screen", () => {
 
   it("held photos wait on the device; Post creates the draft, uploads them, saves the price choice, then lists it", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-add-photos]")).not.toBeNull();
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     expect(await screen.findByText(/^3 of 12/)).toBeInTheDocument();
@@ -349,7 +349,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/useSellFlowState.ts |       const id = await createDraft(fields, wanted ?? undefined); |       const id = await createDraft(fields);
   it("photos upload when added, not on Post; Post creates the draft with their id and only attaches them", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await waitFor(() => expect(early.staged).toEqual([`${NEW_ID}:a.jpg`, `${NEW_ID}:b.jpg`]));
     expect(calls).toEqual([]);
@@ -369,7 +369,7 @@ describe("photo-first selling, one screen", () => {
   it("a photo taken out before Post, or a server that picked another id, never leaves an early upload attached", async () => {
     early.serverId = "11111111-2222-4333-8444-555555555555";
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await waitFor(() => expect(early.staged).toHaveLength(2));
     fireEvent.click(await screen.findByRole("button", { name: "Remove photo 1" }));
@@ -399,7 +399,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/useSellFlowState.ts | navigate("/declutter?tab=selling", { state | navigate("/declutter?view=selling", { state
   it("Post lands on ?tab=selling with the listing in router state, so \"Your listing is live\" opens", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -417,7 +417,7 @@ describe("photo-first selling, one screen", () => {
     async function postWithAFailure() {
       upload.failing = new Set(["b.jpg", "d.jpg"]);
       open();
-      await screen.findByRole("heading", { name: "Show it off" });
+      await screen.findByRole("heading", { name: "Photos" });
       addPhotos("a.jpg", "b.jpg", "c.jpg", "d.jpg");
       await screen.findByText("We wrote your listing. Check it before you post.");
       fillWaysAndTax();
@@ -453,7 +453,7 @@ describe("photo-first selling, one screen", () => {
     it("with none up, Post with is not offered", async () => {
       upload.failing = new Set(["a.jpg"]);
       open();
-      await screen.findByRole("heading", { name: "Show it off" });
+      await screen.findByRole("heading", { name: "Photos" });
       addPhotos("a.jpg");
       await screen.findByText("We wrote your listing. Check it before you post.");
       fillWaysAndTax();
@@ -467,7 +467,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellAiDraft.tsx |   const theirs = AI_KEYS.filter((k) => before.theirs.includes(k) \|\| current[k] !== before.base[k]); |   const theirs = AI_KEYS.filter((k) => before.theirs.includes(k) && current[k] !== before.base[k]);
   it("Write it again keeps what the seller changed and fills the rest", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
@@ -488,7 +488,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellAiDraft.tsx |     if (!memory.current) memory.current = { base: aiFieldsOf(blank ?? formRef.current), theirs: [] }; |     if (!memory.current) memory.current = { base: aiFieldsOf(formRef.current), theirs: [] };
   it("F326: what the seller typed before the first photo stays; the writer fills the rest", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     fireEvent.click(screen.getByRole("button", { name: "Add title" }));
@@ -516,7 +516,7 @@ describe("photo-first selling, one screen", () => {
   ])("F326: %s: nothing is filled in and the photos get one message", async (_name, extra) => {
     aiAnswer.extra = extra;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We couldn't see an item in this photo. Try another photo in good light.");
     expect(screen.queryByText("We wrote your listing. Check it before you post.")).toBeNull();
@@ -537,7 +537,7 @@ describe("photo-first selling, one screen", () => {
   it("Post while the AI is writing says so; when it finishes the seller checks it and taps Post it again", async () => {
     aiAnswer.hold = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We're writing your listing…");
     fillWaysAndTax();
@@ -556,7 +556,7 @@ describe("photo-first selling, one screen", () => {
   it("Post while the AI is writing still says what is really missing, and Don't post yet stops it", async () => {
     aiAnswer.hold = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We're writing your listing…");
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -578,7 +578,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellSummaryCard.tsx | {form.title.length}/80{form.title.length >= 80 ? t("sell.limit") : ""} | {form.title.length}/80
   it("F329: the open Title row names the box once, and counts the characters, red at the 80 limit", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     fireEvent.click(screen.getByRole("button", { name: /^(Add|Edit) title$/ }));
@@ -602,7 +602,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellSummaryCard.tsx | ${open ? " -my-3" : ""}`}> | `}>
   it("r2 #14: an open row's Done is on the label row, centred, and adds no height of its own", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     // DEC-320: before any photo the listing card is folded; "Fill it in myself" opens it.
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     const rows = document.querySelectorAll("[data-sell-row-head]");
@@ -621,7 +621,7 @@ describe("photo-first selling, one screen", () => {
 
   it("opening a row puts the cursor in it, and tapping the value opens it too", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
@@ -638,7 +638,7 @@ describe("photo-first selling, one screen", () => {
   it("the seller can make any photo the cover, and undo the AI's pick; after that the AI leaves it alone", async () => {
     aiAnswer.extra = { coverPhoto: 1 };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     await screen.findByText("We picked the best photo for the cover.");
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -663,7 +663,7 @@ describe("photo-first selling, one screen", () => {
   it("POST-S9: dragging photo 3 onto photo 1 makes it the cover, the AI leaves the order alone, and Post uploads in it", async () => {
     aiAnswer.extra = { coverPhoto: 1 };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     // The AI moved b.jpg to the front: b, a, c.
     await screen.findByText("We picked the best photo for the cover.");
@@ -693,15 +693,15 @@ describe("photo-first selling, one screen", () => {
 
   // Audit posting 1030 #12, #13: a giveaway talked about selling and offered a price.
   // @mutate src/components/declutter/SellOneScreen.tsx | title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} | title={tr("sf.sellAnItem")}
-  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow> | : "sf.sellAnItem")} backTo="/declutter?tab=selling" phoneHidesTitle narrow>
+  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle narrow>
   // @mutate src/components/declutter/SellSummaryCard.tsx | : field === "description" ? "text-foreground" : "font-semibold text-foreground"} | : "font-semibold text-foreground"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined} | instead={undefined}
   // @mutate src/components/declutter/SellOneScreen.tsx | {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />} | {<SellItForMeEntry />}
   // Design audit r2 #12: a phone showed only back + help over "Show it off"; the app bar names the page.
   // Train 11-18: on the one screen area 06b L12 hid the title; deep audit 11-22 #12 (owner rule: the back arrow sits
   // beside the title, never alone) paints it again at every width, as a giveaway always did (F341).
-  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow> | : "sf.sellAnItem")} backTo="/declutter?tab=selling" phoneHidesTitle hidesTitle narrow>
-  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr("sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr("sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
+  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} phoneHidesTitle hidesTitle narrow>
+  // @mutate src/components/declutter/DeclutterSellView.tsx | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow> | <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} phoneHidesTitle narrow>
   it("r2 #12: the saved draft's steps keep their \"Sell an item\" title on a phone (the one screen too: 11-22 #12)", async () => {
     const first = open();
     const title = await screen.findByRole("heading", { name: "Sell an item", level: 1 });
@@ -740,10 +740,10 @@ describe("photo-first selling, one screen", () => {
   // Area 06b L12 (design audit 11-18) hid "Sell an item" so the step's "Show it off" was the one painted heading, which
   // left the back arrow alone on its own row. Deep audit 11-22 #12: "<- Sell an item" beside the arrow at every width,
   // like "<- Give it away", with the step head under it.
-  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow> | : "sf.sellAnItem")} backTo="/declutter?tab=selling" hidesTitle={!form.free} narrow>
+  // @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} onBack={goBack} narrow> | : "sf.sellAnItem")} onBack={goBack} hidesTitle={!form.free} narrow>
   it("11-22 #12: Sell an item is painted beside the back arrow at every width, Show it off under it", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     const h1 = screen.getByRole("heading", { level: 1, name: "Sell an item" });
     expect(h1.hasAttribute("data-hides-title")).toBe(false);
     expect(h1.hasAttribute("data-phone-hides-title")).toBe(false);
@@ -754,7 +754,7 @@ describe("photo-first selling, one screen", () => {
   it("Post marks every problem at once and scrolls to the first", async () => {
     aiAnswer.extra = {};
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     const shown = (await screen.findAllByTestId("sell-form-problem")).map((p) => p.getAttribute("data-problem-at"));
     expect(shown).toEqual(expect.arrayContaining(["photos", "title", "price", "tax"]));
@@ -765,7 +765,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/SellOneScreen.tsx |         <BuyerPreview s={s} />\n |         {null}\n
   it("a preview as a buyer sits above Post, once there is a photo and a title", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     expect(document.querySelector("[data-sell-preview]")).toBeNull();
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
@@ -784,7 +784,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/components/declutter/useSellFlowState.ts |           const cleaned = await cleanListingPhoto(f); |           const cleaned = f;
   it("a photo this device can't prepare is said when it is added, by name, and isn't counted", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "bad.heic");
     await screen.findByText("We wrote your listing. Check it before you post.");
     expect(document.querySelector("[data-photo-count]")?.textContent).toContain("1 of 12");
@@ -798,7 +798,7 @@ describe("photo-first selling, one screen", () => {
     let release = () => {};
     upload.gate = new Promise<void>((r) => { release = r; });
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -819,7 +819,7 @@ describe("photo-first selling, one screen", () => {
     let release = () => {};
     upload.gate = new Promise<void>((r) => { release = r; });
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -832,7 +832,7 @@ describe("photo-first selling, one screen", () => {
   it("price drops off in settings: the lowest price is saved as the price and the step as 0, so it never drops", async () => {
     savedRow.value = { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
@@ -847,7 +847,7 @@ describe("photo-first selling, one screen", () => {
 
   it("Post will not go until what is missing is there, and says what only once it is tapped", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     // Audit #45: nothing is printed under the live Post until it is tapped.
     // @mutate src/components/declutter/SellOneScreen.tsx |     const here = tried ? problems.find((p) => p.at === at) : null; |     const here = problems.find((p) => p.at === at);
     expect(screen.queryByTestId("sell-form-problem")).toBeNull();
@@ -859,10 +859,10 @@ describe("photo-first selling, one screen", () => {
 
   // Audit DC-2: each blocker is said IN its own row; by the button only a short pointer.
   // @mutate src/components/declutter/SellSummaryCard.tsx |       {open && !instead && children}\n      {problem} |       {open && !instead && children}
-  // @mutate src/components/declutter/SellOneScreen.tsx |           {problemAt("settings")}\n |           \n
+  // @mutate src/components/declutter/SellOneScreen.tsx | price: problemAt("price"), | price: null,
   it("what blocks Post is said in the row that needs it, not only by the button (DC-2)", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -884,7 +884,7 @@ describe("photo-first selling, one screen", () => {
   it("no saved address: Post says so in the screen's own Pickup box (ease batch 11-20; was the settings row)", async () => {
     savedRow.places = [];
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(document.getElementById("sell-tax")!);
@@ -896,7 +896,7 @@ describe("photo-first selling, one screen", () => {
   it("the photo tool failed: Size shows our guess and never holds up Post; the seller's pick is what posts (DEC-313)", async () => {
     aiAnswer.fails = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(aiCalls).toHaveLength(1));
     await waitFor(() => expect(document.querySelector('[data-summary-row="size"]')).not.toBeNull());
@@ -935,7 +935,7 @@ describe("photo-first selling, one screen", () => {
   it("the photo tool failed on a give-away: no Size nudge holds it up (DEC-313)", async () => {
     aiAnswer.fails = true;
     open("/declutter/sell?free=1");
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(aiCalls).toHaveLength(1));
     await waitFor(() => expect(document.querySelector('[data-summary-row="size"]')).not.toBeNull());
@@ -957,7 +957,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/lib/i18n/enSellForm.ts | "sf.dragReorder": ". Hold and drag to reorder.", | "sf.dragReorder": ". Hold and drag to reorder on step 2.",
   it("the one screen never talks about steps (DC-1)", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     // FTU-1250 (fix queue 12-03): the title and the summary line say it; no third "check it" line on the one screen.
@@ -971,7 +971,7 @@ describe("photo-first selling, one screen", () => {
 
   it("a held photo can be taken out before Post, and never goes up", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     // FTU-1238: each photo shows as it is ready, so both are in before one is taken out.
     await screen.findByText(/^2 of 12/);
@@ -989,7 +989,7 @@ describe("photo-first selling, one screen", () => {
   it("a NEW listing: Claude writes it by itself once the first photos are added, fills the rows, and can write it again", async () => {
     aiAnswer.hold = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     // Before any photo there is nothing for Claude to read.
     expect(document.querySelector("[data-ai-draft]")).toBeNull();
     addPhotos("a.jpg", "b.jpg");
@@ -1042,7 +1042,7 @@ describe("photo-first selling, one screen", () => {
     // Previews named after their file, so the order is readable.
     URL.createObjectURL = vi.fn((f: Blob) => `blob:${(f as File).name}`);
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
     expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     expect(document.querySelector("[data-ai-photo-tip]")).toHaveTextContent("One more photo would help: A photo of the label");
@@ -1055,7 +1055,7 @@ describe("photo-first selling, one screen", () => {
   it("what the seller typed while Claude was writing is kept", async () => {
     aiAnswer.hold = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We're writing your listing…");
     expect(rowValue("title")).toBe("We're filling this in…");
@@ -1077,7 +1077,7 @@ describe("photo-first selling, one screen", () => {
     vi.mocked(api.setHandovers).mockClear();
     savedRow.value = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["delivery"], acceptsOffers: true };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -1089,7 +1089,7 @@ describe("photo-first selling, one screen", () => {
     cleanup();
     savedRow.value = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["meetup"], acceptsOffers: true };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -1113,7 +1113,7 @@ describe("photo-first selling, one screen", () => {
     let releaseCheck = () => {};
     post.checkGate = new Promise<void>((r) => { releaseCheck = r; });
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
@@ -1129,7 +1129,7 @@ describe("photo-first selling, one screen", () => {
   // @mutate src/lib/i18n/enSellForm.ts | "Not posted yet: {problem} Fix | "Fix
   it("LEAD-POST-SLOW: a Post that stops on the device names what stops it, right by the button", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     // Everything but the tax tick.

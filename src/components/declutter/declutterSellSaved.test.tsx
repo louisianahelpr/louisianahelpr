@@ -136,7 +136,7 @@ const savedMeta = () => h.disk.get("lh-sell-one-v1") as { form: { title: string 
 
 async function startAndEdit() {
   open();
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   addPhotos("a.jpg", "b.jpg");
   await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
@@ -203,7 +203,7 @@ describe("a new listing is kept on this device", () => {
 
   it("nothing to keep before there is a photo or a word", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     await new Promise((r) => setTimeout(r, 450));
     expect(savedMeta()).toBeUndefined();
     const leaving = new Event("beforeunload", { cancelable: true });
@@ -265,7 +265,7 @@ describe("a new listing is kept on this device", () => {
     cleanup();
     h.draftRow = { id: NEW_ID, status: "live" };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     await waitFor(() => expect(h.disk.has("lh-sell-one-v1")).toBe(false));
     expect(screen.queryByText("We kept your listing from last time.")).toBeNull();
     // Design audit 11-17 #21: with no photo the count line is not drawn at all.

@@ -132,7 +132,7 @@ describe("Q4-56 FTU-0849: the manager cards and Meetup times read in Spanish", (
     expect(screen.getByRole("button", { name: es("dsl.mgr.sendAnswer") })).toBeTruthy();
     expect(screen.getByRole("button", { name: es("dsl.mgr.sendForOk", { seller: "Kaci" }) })).toBeTruthy();
     for (const w of ["asked you to help sell", "Accept or decline", "You get", "approves each listing", "You handle", "Your share of", "on its way",
-      "Set up payouts", "Managing", "Mine", "Kaci's", "offered $30 for", "Offers", "Questions", "Drafts", "Answer for", "Send answer", "for OK",
+      "Set up payouts", "Managing", "My share", "Kaci's", "offered $30 for", "Offers", "Questions", "Drafts", "Answer for", "Send answer", "for OK",
       "Answer 1 offer", "No listings yet", "Free"]) {
       expect(container.textContent, w).not.toContain(w);
     }
@@ -147,11 +147,11 @@ describe("Q4-56 FTU-0849: the manager cards and Meetup times read in Spanish", (
     expect(container.textContent).toContain("$5 por artículo vendido");
     expect(container.textContent).toContain(es("dsl.mgr.part.offers"));
     expect(screen.getByRole("button", { name: es("dsl.mgr.endAccess") })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: es("dsl.mgr.changeParts") }));
+    fireEvent.click(screen.getByRole("button", { name: es("dsl.mgr.changeParts", { name: "Dana" }) }));
     expect(screen.getByRole("button", { name: es("dsl.mgr.save") })).toBeTruthy();
     expect(container.textContent).toContain("Venta de $40 · $5 para Dana · $35 para usted");
     expect(container.textContent).not.toMatch(/Cancel(?!ar)/);
-    for (const w of ["Managed by", "per item sold", "End access", "Change parts", "What they handle", "Offers", "Messages", "Save", " sale · ", "to you"]) {
+    for (const w of ["Managed by", "per item sold", "End access", "Change what", "What they handle", "Offers", "Messages", "Save", " sale · ", "to you"]) {
       expect(container.textContent, w).not.toContain(w);
     }
   });

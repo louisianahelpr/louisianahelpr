@@ -44,16 +44,17 @@ export const enPublic = {
   // Design audit areas 11-18 #9: /fees said nothing about Declutter. {pct} and {cents} are DECLUTTER_BUYER_FEE_PERCENT
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).
-  "fees.declutter": "On Declutter, the buyer pays the item price plus a buyer's fee of {pct}% of the item price and of any shipping or seller delivery charge, plus {cents} cents, once per checkout. If it's shipped, the buyer also pays the postage. The seller receives the whole item price.",
+  "fees.declutter": "On Declutter, the buyer pays the item price plus a service fee of {pct}% of the item price and of any shipping or seller delivery charge, plus {cents} cents, once per checkout. If it's shipped, the buyer also pays the postage. The seller receives the whole item price.",
+  "fees.declutterExample": "For example, a {price} item costs the buyer {total}, and the seller gets {price}.",
 
   "safety.title": "Safety",
-  "safety.idChecked": "Every member who hires or does jobs is ID checked: a photo ID, once per account, before they first send an offer or get hired.",
+  "safety.idChecked": "Everyone who hires, works or delivers is ID checked once with a photo ID: someone hiring before their first offer, a Helpr when first hired, a driver before their first delivery.",
   "safety.moneyHeld": "When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.",
   // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
   "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
   "safety.report": "Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve.",
   // Design audit areas 11-18 #9: the Declutter side of the same promises.
-  "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final.",
+  "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final. Buying and selling on Declutter never needs an ID.",
 
   // /legal's tab strip (LegalTabBar.tsx); the English is TAB_LABELS (legalSections.ts), held equal by the test.
   "legal.tab.terms": "Terms",

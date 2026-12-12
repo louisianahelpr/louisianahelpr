@@ -230,7 +230,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     try { await submitReviewOnce(); } finally { savingRef.current = false; }
   };
   const submitReviewOnce = async () => {
-    if (rating === 0) { hapticError(); toast.error("Please select a rating."); return; }
+    if (rating === 0) { hapticError(); toast.error(wordInLang("jdn.pickRating", "Please select a rating.")); return; }
     hapticMedium();
     setSaving(true);
     // `.select("id")` + unwrapMutation: a null error is not a review. An
@@ -344,7 +344,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
       if (data?.recent === true && !confirmAnother) { setTipRecentAsk(true); return; }
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
-      if (data?.paid === true) { toast("Your tip went through."); setStep(afterTipStep); return; }
+      if (data?.paid === true) { toast(wordInLang("jdn.tipWent", "Your tip went through.")); setStep(afterTipStep); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
       if (page) await checkoutPage.open(page);
       else throw new Error("Couldn't start checkout. Please try again.");
@@ -375,7 +375,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       <Dialog open={step === "review"} onOpenChange={() => { setStep("tip"); }}>
         <DialogContent
           stepped>
-          <DialogHero moment title="Job done" />
+          <DialogHero moment title={wordInLang("jdn.jobDone", "Job done")} />
           <div className="space-y-3 min-w-0">
             <JobDoneSummary
               jobId={jobId}
@@ -395,9 +395,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             </JobDoneSummary>
           </div>
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep("tip")}>Skip for now</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => setStep("tip")}>{wordInLang("jdn.notNow", "Not now")}</DialogSecondaryAction>
             <DialogPrimaryAction onClick={submitReview} disabled={saving || rating === 0}>
-              {saving ? "Sending…" : "Send review"}
+              {saving ? wordInLang("jdn.sending", "Sending…") : wordInLang("jdn.sendReview", "Send review")}
             </DialogPrimaryAction>
           </DialogFooter>
         </DialogContent>
@@ -421,9 +421,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             )}
           </div>
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep(afterTipStep)}>No tip</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => setStep(afterTipStep)}>{wordInLang("jdn.noTip", "No tip")}</DialogSecondaryAction>
             <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0, tipRecentAsk)} disabled={saving || !tipValid}>
-              {saving ? "Opening checkout…" : tipRecentAsk ? t("jp.tipSendAnother") : tipPayLabel(customTip)}
+              {saving ? wordInLang("jdn.openingCheckout", "Opening checkout…") : tipRecentAsk ? t("jp.tipSendAnother") : tipPayLabel(customTip)}
             </DialogPrimaryAction>
           </DialogFooter>
         </DialogContent>
@@ -493,7 +493,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           </div>
           {/* Lone footer control -> `outline`, not a bare ghost label. */}
           <DialogFooter>
-            <DialogSecondaryAction onClick={() => setStep("nps")}>Skip</DialogSecondaryAction>
+            <DialogSecondaryAction onClick={() => setStep("nps")}>{wordInLang("jdn.notNow", "Not now")}</DialogSecondaryAction>
           </DialogFooter>
         </DialogContent>
       </Dialog>

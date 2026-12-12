@@ -20,18 +20,12 @@
  *          A NEW listing has no draft yet (owner 2026-10-28): its 1-4 photos
  *          come in the body instead of an itemId (photosDraft), never stored,
  *          gated by declutter_assert_can_draft_from_photos as the caller plus
- *          an hourly cap, like the room scan below.
+ *          an hourly cap.
  *   wanted_check (audit 10-30 #8) judges the poster's own Wanted photos that are not decided yet, with the same banned
  *          rule, and records through declutter_record_wanted_ai_check (service role only). Members see a photo only
  *          once it passes; a flag holds it and files a report for an admin.
- *   room   moving-out mode (docs/specs/declutter-moving-out.md): 1-4 photos
- *          of a ROOM, sent in the request body, never stored; the model lists
- *          up to 15 items it sees, each through sanitizeDraft (so each fails
- *          closed on the banned check). Nothing is saved: the seller reviews
- *          the list and saves drafts through declutter_create_move_drafts.
- *          Extra gates: the 'declutter_moving_out' switch, the selling gates
- *          (declutter_assert_can_scan_room, with the caller's own token), and
- *          a per-member hourly cap on top of the per-minute one.
+ *   room   retired (DEC-329): the moving-out room scan went with the one Moving out flow (lead 2026-10-30); a
+ *          request for it answers 410 ai_unavailable and never calls the model.
  *   group  "Sell a bunch" (owner 2026-10-29): up to 8 photos of SEVERAL items,
  *          sent in the body, never stored. The model sorts them into items
  *          (the same thing from different angles is one item) and drafts each
@@ -63,8 +57,8 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import {
-  DECLUTTER_CATEGORIES, DELIVERY_SIZES, GROUP_MAX_PHOTOS, ROOM_MAX_ITEMS, groundPrice, groupPhotosFromBody, hintPointFromBody, roomPhotosFromBody,
-  sanitizeDraft, sanitizeGroups, sanitizeRoom, type DeclutterDraft, type SoldRange,
+  DECLUTTER_CATEGORIES, DELIVERY_SIZES, GROUP_MAX_PHOTOS, groundPrice, groupPhotosFromBody, hintPointFromBody, roomPhotosFromBody,
+  sanitizeDraft, sanitizeGroups, type DeclutterDraft, type SoldRange,
 } from "./sanitize.ts";
 import { fetchModelWithRetry } from "./modelRetry.ts";
 import { priceDraftFromLookup } from "./priceLookup.ts";
@@ -153,7 +147,7 @@ ${NO_ITEM_RULE}
 ${BANNED_RULE}`;
 
 /**
- * Photo coach (owner 2026-10-29), one item's draft only (room mode keeps ITEM_SCHEMA): what the labels
+ * Photo coach (owner 2026-10-29), one item's draft only: what the labels
  * say, the best cover photo, and at most one "one more photo would help" tip.
  */
 const DRAFT_SCHEMA = {
@@ -267,7 +261,9 @@ serve(withCheckSweep(async (req) => {
   const userId = authData.user.id;
 
   try {
-    if (body?.mode === "room") return await roomScan(req, anon, admin, authData.user, body);
+    // DEC-329: the room scan was retired with the one Moving out flow (lead 2026-10-30, docs/specs/declutter-moving-out.md);
+    // no app sends it, so it answers at once and spends nothing on the model.
+    if (body?.mode === "room") return json({ error: "ai_unavailable" }, 410);
     if (!shopItem && body?.mode === "group") return await groupScan(req, anon, body);
     if (!shopItem && body?.mode === "wanted_check") return await wantedCheck(req, admin, authData.user, body);
     // A NEW listing's photos, still on the device (owner 2026-10-28): draft from the body, store nothing.
@@ -719,77 +715,12 @@ async function groundWithOurSales(anon: Client, draft: DeclutterDraft, body: Rec
 // createClient<any>: the bare ReturnType<typeof createClient> resolves its generics to never, which deno check refuses (PR #3294).
 type Client = ReturnType<typeof createClient<any>>;
 
-/** Gate codes declutter_assert_can_scan_room and declutter_assert_can_draft_from_photos raise; anything else is ai_unavailable. */
+/** Gate codes declutter_assert_can_draft_from_photos raises; anything else is ai_unavailable. */
 const MEMBER_GATE_CODES = ["feature_disabled", "account_restricted", "declutter_strikes_blocked", "under_18", "not_authenticated"];
-
-/** Mode 'room': list the items in 1-4 room photos. Saves nothing, stores no photo. */
-async function roomScan(req: Request, anon: Client, admin: Client, user: Parameters<typeof requireFeature>[2], body: Record<string, unknown>): Promise<Response> {
-  const refused = await requireFeature(admin, "declutter_moving_out", user, corsHeaders);
-  if (refused) return refused;
-  // The selling gates (ban, 3 strikes, under 18), as the caller.
-  const { error: gateErr } = await anon.rpc("declutter_assert_can_scan_room");
-  if (gateErr) {
-    const code = MEMBER_GATE_CODES.find((c) => gateErr.message?.includes(c));
-    if (!code) console.error("[declutter-ai-draft] room gate failed:", gateErr.message);
-    return json({ error: code ?? "ai_unavailable" }, code ? 403 : 500);
-  }
-  // Counted after the gates, so a refused caller spends nothing (review nit 5).
-  const hourly = await checkRateLimit(req, { windowMs: 3_600_000, maxRequests: 20, keyPrefix: "declutter-ai-room" });
-  if (!hourly.allowed) return rateLimitResponse(hourly.retryAfter!, corsHeaders);
-  const photos = roomPhotosFromBody(body.photos);
-  if (!photos) return json({ error: "room_photos_invalid" }, 400);
-
-  const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
-  const systemPrompt = `You help a person in Louisiana who is MOVING OUT sell the USED HOUSEHOLD ITEMS in a room on Louisiana Helpr's Declutter section, from photos of the room.
-List each separate item a buyer could take home (at most ${ROOM_MAX_ITEMS}): furniture, appliances, lamps, decor, tools and the like. Skip the walls, floors, built-in fixtures, people, pets, papers and anything too small to sell on its own.
-For each item write a short, honest title (80 characters or fewer, no prices, no contact details), a plain description of what is visible (1-3 sentences), the best category, a delivery size (small = one person carries it in a car; large = needs a truck or a big SUV; xl = needs a truck and two people), and a condition rating from 1 to 5 stars (5 = like new, 4 = lightly used, 3 = used with visible wear, 2 = heavy wear or a fault, 1 = for parts or repair).
-${CATEGORY_RULE}
-${BANNED_RULE}`;
-  const answer = await askModel(
-    ANTHROPIC_API_KEY,
-    `${systemPrompt}${draftLanguageRule(body.lang)}`,
-    "List the items in this room that could be sold.",
-    photos.map((p) => ({ mediaType: "image/jpeg", base64: p })),
-    {
-      name: "list_room_items",
-      description: "The used household items visible in the room photos",
-      parameters: {
-        type: "object",
-        properties: { items: { type: "array", maxItems: ROOM_MAX_ITEMS, items: ITEM_SCHEMA } },
-        required: ["items"],
-        additionalProperties: false,
-      },
-    },
-  );
-  if (!answer.ok) {
-    console.error("[declutter-ai-draft] room model error:", answer.status, answer.detail);
-    return json({ error: "ai_unavailable" }, answer.status === 429 ? 429 : 502);
-  }
-  const parsed = answer.parsed;
-  // No tool call, or no list in it, is a model fault, not an empty room:
-  // say so (as the one-item path does) instead of "nothing found".
-  if (!parsed || !Array.isArray((parsed as { items?: unknown }).items)) {
-    console.error("[declutter-ai-draft] room answer had no item list");
-    return json({ error: "ai_unavailable" }, 502);
-  }
-  const items = sanitizeRoom(parsed);
-  return json({
-    items: items.map((d) => ({
-      title: d.title,
-      description: d.description,
-      category: d.category,
-      deliverySize: d.deliverySize,
-      conditionStars: d.conditionStars,
-      flagged: d.flagged,
-      flagReason: d.flagged ? d.flagReason : null,
-    })),
-  });
-}
 
 /**
  * Mode 'draft' for a NEW listing (owner 2026-10-28): 1-4 of the item's photos,
- * still on the seller's device, sent in the request body like the room scan.
+ * still on the seller's device, sent in the request body.
  * Never stored; nothing is saved. There is no draft yet, so the owner check is
  * the selling gates themselves (declutter_assert_can_draft_from_photos, with the
  * CALLER's token), and an hourly cap sits on top of the per-minute one.

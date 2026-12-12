@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | navigate(sellForMePostJobPath()); | navigate("/post-job");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <SellChooserEntry movingOutOn={movingOutOn} />\n | \n
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setCategory(p.category);\n    setTitle(kept?.title \|\| p.title); |     setTitle(kept?.title \|\| p.title);
- * @mutate src/components/declutter/SellOneScreen.tsx |           {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}\n | \n
+ * @mutate src/components/declutter/SellOneScreen.tsx |         {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}\n | \n
  * @mutate src/pages/post-job/usePostJobForm.ts |   const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) \|\| | const skipEntry = !!(
  * @mutate src/lib/declutter/sellForMe.ts | const SELL_FOR_ME_TITLE = "Help me list my things to sell"; | const SELL_FOR_ME_TITLE = "Help me list my things to sell, please";
  * Audit 10-30 #14: a reload keeps what was typed; the template only fills an empty start.
@@ -234,6 +234,44 @@ describe("Sell it for me: B, ask a local business", () => {
     // The member's one chat with THAT shop, opened over its page with the quote line started (ShopTalk quoteDraft).
     expect(await screen.findByTestId("where")).toHaveTextContent("/shops/s1?talk=00000000-0000-4000-8000-0000000000aa&ask=quote");
     expect(talk.opened).toEqual(["s1"]);
+  });
+
+  // DEC-567: six stacked shops ran past a phone screen. The sheet shows three, then "See all on Shops" in that group;
+  // only the tapped quote pill says it is opening.
+  // @mutate src/components/declutter/SellItForMe.tsx | const MAX_SHOPS = 3; | const MAX_SHOPS = 6;
+  // @mutate src/components/declutter/SellItForMe.tsx | aria-busy={ask.isPending && ask.variables === s.id} | aria-busy={ask.isPending}
+  it("DEC-567: at most 3 businesses, then See all on Shops in their group; a short list has no link", async () => {
+    state.shops = ["a", "b", "c", "d", "e", "f"].map((k) => ({ ...shop(`s-${k}`, `Shop ${k}`), group_slug: "home_services" }));
+    const { unmount } = show();
+    open();
+    const cards = await screen.findAllByTestId("sell-for-me-shop");
+    expect(cards).toHaveLength(3);
+    expect(screen.getByTestId("sell-for-me-see-all")).toHaveAttribute("href", "/shops?group=home_services");
+    expect(screen.getByTestId("sell-for-me-see-all")).toHaveTextContent("See all on Shops");
+    unmount();
+    state.shops = [shop("s1", "Bayou Consignment"), shop("s2", "Red Stick Estate Sales"), shop("s3", "Third Shop")];
+    show();
+    open();
+    expect(await screen.findAllByTestId("sell-for-me-shop")).toHaveLength(3);
+    expect(screen.queryByTestId("sell-for-me-see-all")).toBeNull();
+  });
+
+  it("DEC-567: only the tapped Request a quote pill says Opening", async () => {
+    state.shops = [shop("s1", "Bayou Consignment"), shop("s2", "Red Stick Estate Sales")];
+    let release: (v: string) => void = () => {};
+    const pending = new Promise<string>((r) => { release = r; });
+    const talkMod = await import("@/lib/shops/talk");
+    const spy = vi.spyOn(talkMod, "openShopTalk").mockImplementation(() => pending);
+    show();
+    open();
+    const cards = await screen.findAllByTestId("sell-for-me-shop");
+    fireEvent.click(within(cards[1]).getByTestId("sell-for-me-request-quote"));
+    expect(await within(cards[1]).findByText("Opening…")).toBeInTheDocument();
+    expect(within(cards[1]).getByTestId("sell-for-me-request-quote")).toHaveAttribute("aria-busy", "true");
+    expect(within(cards[0]).getByTestId("sell-for-me-request-quote")).toHaveTextContent("Request a quote");
+    expect(within(cards[0]).getByTestId("sell-for-me-request-quote")).toHaveAttribute("aria-busy", "false");
+    release("00000000-0000-4000-8000-0000000000aa");
+    spy.mockRestore();
   });
 
   // Audit 11-30 #86 (sell-forme-375-1.png): with none, "Or ask a local business" sat over an empty card; now the section

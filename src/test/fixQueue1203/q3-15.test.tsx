@@ -28,10 +28,10 @@
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("dsl.wh.post")} | <MoreText title="Post a Wanted"
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
- * @mutate supabase/migrations/20261211213000_q5_36_wanted_takedown_next_step.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
+ * @mutate supabase/migrations/20261212194402_dec438_wanted_takedown_photos_purged.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
- * @mutate supabase/migrations/20261211213000_q5_36_wanted_takedown_next_step.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
+ * @mutate supabase/migrations/20261212194402_dec438_wanted_takedown_photos_purged.sql | format('Your Wanted post for "%s" was taken down: %s. | format('Your Wanted for "%s" was taken down: %s.
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |               {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}\n |
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE g.seller_id = v_seller AND g.status = 'active' AND g.can_messages | WHERE g.seller_id = v_seller AND g.status = 'active'
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE o.id = p_order_id AND (o.buyer_id = v_uid OR o.seller_id = v_uid); | WHERE o.id = p_order_id;
@@ -177,7 +177,7 @@ describe("Q3-15", () => {
     expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toContain('<MoreText title={t("dsl.wh.post")}');
     expect(enDeclSell["dsl.wh.post"]).toBe("Post what you're looking for");
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
-    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't answer a Wanted post, because there's no price to offer.");
+    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't send an offer, but the person who asked is told when a free one matches what they want.");
     expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/publicación de Se busca/);
     expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
     expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");

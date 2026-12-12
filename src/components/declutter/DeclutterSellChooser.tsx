@@ -17,8 +17,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, History, Images, Package } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useSellBack } from "./useSellBack";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { savedSellWork } from "@/lib/declutter/bunchSaved";
+import { savedSellWork, type SavedSellWorkInfo } from "@/lib/declutter/bunchSaved";
 import AppPage from "@/components/AppPage";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { SPACE } from "@/components/ui/designScale";
@@ -54,8 +55,22 @@ function MoreText({ title, line }: { title: string; line: string }) {
   );
 }
 
+/** FTU-1259: the kept bunch's line: its item count when it has items, else the plain line. */
+export function keptBunchLine(k: SavedSellWorkInfo | undefined): string {
+  const n = k?.bunchItems ?? 0;
+  if (k?.moving) return n > 0 ? t(n === 1 ? "dsc.kept.moveLine1" : "dsc.kept.moveLineN", { n }) : t("dsc.kept.moveLine");
+  return n > 0 ? t(n === 1 ? "dsc.kept.bunchLine1" : "dsc.kept.bunchLineN", { n }) : t("dsc.kept.bunchLine");
+}
+
+/** FTU-1259: the kept one item's line: its title (or "Untitled") and how many photos. */
+export function keptOneLine(k: SavedSellWorkInfo | undefined): string {
+  const title = k?.oneTitle || t("dsc.kept.untitled");
+  const n = k?.onePhotos ?? 0;
+  return n === 0 ? title : t(n === 1 ? "dsc.kept.onePhoto1" : "dsc.kept.onePhotoN", { title, n });
+}
+
 /** Both kinds of kept work: which one to go back to (the chooser's one Continue row opens this). */
-function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; onClose: () => void; bunchTo: string; bunchLine: string }) {
+function KeptWorkSheet({ open, onClose, bunchTo, bunchLine, oneLine }: { open: boolean; onClose: () => void; bunchTo: string; bunchLine: string; oneLine: string }) {
   const webDesktop = useIsWebDesktop();
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -64,7 +79,7 @@ function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; o
         <SheetHero title={t("dsc.continue")} />
         <div className="mt-2 flex flex-col gap-3">
           <ChoiceCard compact data-kept-choice="bunch" to={bunchTo} icon={<Images className={ICON} />} title={bunchTo === SELL_MOVE_PATH ? t("dsc.kept.move") : t("dsc.kept.bunch")} line={bunchLine} />
-          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={t("dsc.kept.oneLine")} />
+          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={oneLine} />
         </div>
         <SheetFooter className="mt-4">
           <SheetSecondaryAction onClick={onClose}>{t("dsc.notNow")}</SheetSecondaryAction>
@@ -81,19 +96,22 @@ export default function DeclutterSellChooser() {
   const wanted = useFeature("declutter_wanted");
   const helpLine = useGetHelpLine();
   const [gettingHelp, setGettingHelp] = useState(false);
+  const goBack = useSellBack();
   // LEAD-BUNCH-DRAFT-KEEP (owner 10-31): work kept on this device is offered first, so leaving never feels like losing it.
   const { user } = useCurrentUser();
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", user?.id], queryFn: () => savedSellWork(user!.id), enabled: !!user?.id, staleTime: 0 });
   const [choosingKept, setChoosingKept] = useState(false);
   const bunchTo = kept.data?.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH;
-  const bunchLine = kept.data?.moving ? t("dsc.kept.moveLine") : t("dsc.kept.bunchLine");
+  // FTU-1259: each kept row names what it holds (the item's title and photos, the bunch's item count), not "Your one item."
+  const bunchLine = keptBunchLine(kept.data);
+  const oneLine = keptOneLine(kept.data);
   // One kind kept: the row goes straight back to it. Both: it opens KeptWorkSheet to pick one.
   const continueTo = kept.data?.bunch && kept.data.one ? { to: undefined } : kept.data?.bunch ? { to: bunchTo }
     : kept.data?.one ? { to: SELL_ONE_PATH } : null;
   return (
     // Deep audit 11-22 #12: one title beside the back arrow ("<- Sell something") at every width; a phone showed the
     // arrow alone on its own row, and 1440 showed "<- Sell" with a second "Sell something" under it.
-    <AppPage title={t("dsc.title")} backTo="/declutter?tab=selling" narrow>
+    <AppPage title={t("dsc.title")} onBack={goBack} narrow>
       <div className="space-y-5" data-sell-chooser="">
         {/* FTUD-172: a seller whose listings are hidden from buyers hears it before listing more. */}
         {user?.id && <SellerHiddenNotice userId={user.id} />}
@@ -129,7 +147,7 @@ export default function DeclutterSellChooser() {
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>
             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />
-            <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />
+            <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} oneLine={oneLine} />
             {/* FTUD-171: the not-allowed list before anything is posted, not only after a flag. */}
             <p className="text-ds-13 text-muted-foreground">
               <Link to={NOT_ALLOWED_HELP_PATH} className="font-semibold text-foreground underline underline-offset-2" data-sell-not-allowed="">{t("dsc.notAllowed")}</Link>

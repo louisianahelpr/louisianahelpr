@@ -22,6 +22,7 @@ import { SellShipAsk } from "./SellShipAsk";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
+import { useSellBack } from "./useSellBack";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow, titleIsSellers } from "./sellForm";
@@ -38,6 +39,8 @@ import { DEFAULT_DROP_PCT } from "@/lib/declutter/priceDrop";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
+import { ChevronRight, Layers } from "lucide-react";
+import { ListRowLink } from "@/components/ui/ListRow";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { SellGuestSignup } from "./SellGuestSignup";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
@@ -130,6 +133,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   // Sell buttons open this screen straight away now; kept Sell a bunch work is offered from here (LEAD-BUNCH-DRAFT-KEEP).
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", s.user?.id], queryFn: () => savedSellWork(s.user!.id), enabled: !!s.user?.id, staleTime: 0 });
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
+  const goBack = useSellBack();
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
   // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
@@ -213,7 +217,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
 
   if (first.failed) {
     return (
-      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
+      <AppPage title={tr("sf.sellAnItem")} onBack={goBack} narrow>
         <ErrorState variant="inline" title={tr("sf.fs.loadFailed")} body={tr("sf.fs.loadFailedBody")} onRetry={first.reload} />
       </AppPage>
     );
@@ -286,7 +290,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     // Audit 11-10 F341: a giveaway keeps its title on a phone too, so the first heading there is not just "Show it off".
     // Deep audit 11-22 #12: the back arrow sat alone on its own row over "Show it off". Selling now reads like giving
     // away ("<- Give it away"): the arrow beside the page's title at every width, the step head below it.
-    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
+    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={goBack} narrow>
       <div className="space-y-6" data-sell-one-screen="">
         {/* FTUD-12: who selling here is for, before any photo or sign-up. */}
         <SellForLouisianaLine />
@@ -343,23 +347,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             tipDone={ai.state.status === "done" || s.keptWork.restored}
             aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> : null}
           />
-          {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
-          {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
+          {/* FTU-1790: the photo problem sits right under the photos, never under the Sell it for me card. */}
           {problemAt("photos")}
-          {/* Every Sell button opens this screen now (ease batch 11-20); the other ways stay one tap away. */}
-          {/* FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link without hiding them. */}
-          {s.photoTotal === 0 && !s.keptWork.restored && (
-            <div className="flex flex-col items-start">
-              {!s.isGuest && kept.data?.bunch && (
-                <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-                  <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
-                </Button>
-              )}
-              <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-                <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>
-              </Button>
-            </div>
-          )}
         </section>
 
         <SellSummaryCard
@@ -453,6 +442,27 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         </Button>
         )}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>
+        {/* FTU-1253 / V-233: the other ways out sit under Post (the payouts prompt stays last), not above the form: "Sell it for me" (owner 2026-10-19:
+            a new listing only) and More ways as the same card row, so neither is a small link floating between cards.
+            FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link. */}
+        {s.photoTotal === 0 && !s.keptWork.restored && (
+          <div className="space-y-2" data-sell-other-ways="">
+            {!s.isGuest && kept.data?.bunch && (
+              <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
+                <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
+              </Button>
+            )}
+            <ListRowLink to={SELL_CHOOSER_PATH} data-sell-more-ways="" className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+              <Layers className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-ds-13">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</span>
+                <span className="block text-ds-11 text-muted-foreground">{tr(form.free ? "sf.moreWaysFreeSub" : "sf.moreWaysSub")}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </ListRowLink>
+          </div>
+        )}
+        {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
         {/* Payouts: only once money is owed (owner 2026-10-27, list first, set up at first sale); never on a give-away,
             which earns nothing (audit 1110 F340). Audit 11-10 F327: under Post it, not over the form: it arrives after
             its reads and pushed the whole form down (layout shift 0.169). */}

@@ -151,7 +151,7 @@ afterEach(cleanup);
 /** A returning seller lists from the Wanted link: a photo (Claude writes it at $45), the tax box, Post it. */
 async function postFromWanted() {
   open(ENTRY);
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("a.jpg")] } });
   await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(document.getElementById("sell-tax")!);

@@ -10,9 +10,9 @@
  *   2. Both columns are CHECKed to 1, 2, 5, 10, 20 (NULL = all) and sit in the deploy-lag list.
  *   3. The screen offers All, 1, 2, 5, 10, 20 for each and writes null for All; EN and ES words.
  *
- * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |     IF v_sent_today >= v_daily_max THEN |     IF v_sent_today > v_daily_max THEN
+ * @mutate supabase/migrations/20261212174946_push_carries_notification_id.sql |     IF v_sent_today >= v_daily_max THEN |     IF v_sent_today > v_daily_max THEN
  * @mutate supabase/migrations/20261212055843_notice_daily_max_for_alerts.sql | jsonb_build_object('New item matches your saved search', 'saved_search_daily_max') | jsonb_build_object('*', 'saved_search_daily_max')
- * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |        AND (v_daily_any_title OR n.title = NEW.title) |        AND true
+ * @mutate supabase/migrations/20261212174946_push_carries_notification_id.sql |        AND (v_daily_any_title OR n.title = NEW.title) |        AND true
  * @mutate src/components/notificationPreferences/DailyMaxChoices.tsx | e.target.value === "all" ? null : Number(e.target.value) | Number(e.target.value)
  * @mutate src/components/notificationPreferences/deployLagColumns.ts |   ...DAILY_MAX_COLUMNS,\n] as const; | ] as const;
  */

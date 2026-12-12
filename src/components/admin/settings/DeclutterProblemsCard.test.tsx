@@ -40,7 +40,7 @@
  * photos and the other side's words and photos are on the card.
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const [part, setPart] = useState(offer ? (offer / 100).toFixed(2) : ""); |   const [part, setPart] = useState("");
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const partOk = partCents !== null && itemsCents !== null && partCents < itemsCents; |   const partOk = partCents !== null;
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const canPart = row.detail?.order_status === "handed_over"; |   const canPart = true;
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const canPart = row.detail?.order_status === "handed_over" && !free; |   const canPart = true;
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | adminDecideProblem(...args, partCents) : | adminDecideProblem(...args, null) :
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail?.other_side_note ? ( |       {false ? (
  * A3-74 (lead 11-01): each problem shows its decide-by, and an overdue one says so (withDecideBy sorts them first).
@@ -195,7 +195,7 @@ describe("DeclutterProblemsCard: what the admin decides from (A2-13)", () => {
 // AL-5 (20261029000048): a strike for a proven false report, as its own explicit question.
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | falseOn ? false : strike, note.trim() \|\| null, falseOn] as const; | falseOn ? false : strike, note.trim() \|\| null, false] as const;
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const sentFault = falseOn ? (reporter as "buyer" \| "seller") : fault === "" ? "none" : fault; |   const sentFault = fault === "" ? "none" : fault;
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  disabled={decide.isPending \|\| !faultPicked \|\| (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button> |  disabled={decide.isPending \|\| !faultPicked}>Refund the buyer</Button>
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  disabled={decide.isPending \|\| !faultPicked \|\| (falseOn && againstReporter !== "refund_buyer")}>{free ? "Cancel the pickup" : "Refund the buyer"}</Button> |  disabled={decide.isPending \|\| !faultPicked}>{free ? "Cancel the pickup" : "Refund the buyer"}</Button>
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {reporter ? (\n        <fieldset className="space-y-1"> |       {false ? (\n        <fieldset className="space-y-1">
 describe("DeclutterProblemsCard: a false report (AL-5)", () => {
   it("a buyer's false report: the fault is the buyer's, only \"Pay the seller\" is left, and the call says false_report", async () => {

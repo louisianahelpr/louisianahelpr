@@ -109,7 +109,7 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     const items = [...container.querySelectorAll("[data-safety-body] li")].map((li) => li.textContent);
     expect(items.length).toBeGreaterThan(2);
     // Owner 2026-11-20: the ID check is for posting and doing jobs, never Declutter.
-    expect(items[0]).toMatch(/^Every member who hires or does jobs is ID checked/);
+    expect(items[0]).toMatch(/^Everyone who hires, works or delivers is ID checked/);
     expect(items).toContain("When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.");
     expect(items).toContain("Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve. How reporting works");
     // Owner 12-7 (H2): what Helpr does not cover, right after the money-held line.

@@ -1,7 +1,7 @@
 /**
  * F260q (owner 11-11 "Spanish EVERYTHING now"): the new-listing sell screen in the member's language. SellOneScreen's
  * own words (titles, what blocks Post, the photo trouble box, the progress view, Post it), the parts of SellFormParts
- * it shows (price box steppers, "You get if it sells today", the free note, Accept offers, the tax box head) and the
+ * it shows (price box steppers, "You get at this price", the free note, Accept offers, the tax box head) and the
  * trades switch come from enSellForm.ts / esSellForm.ts. An English member reads the old words, word for word.
  * formProblem's messages come from codes (sellForm.ts formProblemCode, "sf.fp.*"); the row Post marks and the price
  * step's check key off the code, never the words (a Spanish message used to land every problem on Settings).
@@ -9,7 +9,7 @@
  *
  * @mutate src/components/declutter/SellTradesRow.tsx | >{t("sf.tradesTitle")}< | >Open to trades?<
  * @mutate src/components/declutter/SellFormParts.tsx | >{t(offersWanted ? "sf.offersOn" : "sf.offersOff")}</span> | >{offersWanted ? "Buyers can offer a lower price, and you say yes or no." : "Buyers pay your price with Buy now; no offers."}</span>
- * @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.youGet")}\n |       You get if it sells today\n
+ * @mutate src/components/declutter/SellFormParts.tsx |       {t("sf.youGet")}\n |       You get at this price\n
  * @mutate src/components/declutter/SellFormParts.tsx | <div className="flex min-h-11 items-center gap-3 border-t border-border py-2 pt-3" data-sell-offers | <div className="flex min-h-11 items-center gap-3 py-2" data-sell-offers
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const headingWords = (h: CategoryGroupHeading) => t(HEADING_KEY[h]); | const headingWords = (h: CategoryGroupHeading) => h;
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const catWords = (k: string) => (CATEGORY_LABEL[k] ? t(`decl.cat.${k}` as MsgKey) : k); | const catWords = (k: string) => CATEGORY_LABEL[k] ?? k;
@@ -95,11 +95,11 @@ describe("the sell screen follows the member's language (F260q)", () => {
   it("English: the old words", () => {
     show();
     expect(screen.getByRole("switch", { name: /Open to trades\?/ })).toBeTruthy();
-    expect(screen.getByText("You get if it sells today")).toBeTruthy();
+    expect(screen.getByText("You get at this price")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Lower the price by $1" })).toBeTruthy();
     expect(screen.getByText(/^People nearby ask for it and pick a pickup time/)).toBeTruthy();
     expect(screen.getByText("Buyers can offer a lower price, and you say yes or no.")).toBeTruthy();
-    expect(screen.getByText("Before you post")).toBeTruthy(); // design audit r3 #27 (was "Confirm about this item")
+    expect(screen.getByText("Before you post, confirm it's yours")).toBeTruthy(); // design audit r3 #27 (was "Confirm about this item")
   });
 
   it("Spanish: the trades switch, price box, You get, free note, Accept offers and tax head, same amount", async () => {
@@ -107,7 +107,7 @@ describe("the sell screen follows the member's language (F260q)", () => {
     await ensureLangLoaded();
     show();
     expect(screen.getByRole("switch", { name: /¿Acepta intercambios\?/ })).toBeTruthy();
-    expect(screen.getByText("Usted recibe si se vende hoy")).toBeTruthy();
+    expect(screen.getByText("Usted recibe a este precio")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bajar el precio $1" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Precio" })).toBeTruthy();
     expect(screen.getByText(/^La gente cercana lo pide y escoge una hora/)).toBeTruthy();
@@ -115,7 +115,7 @@ describe("the sell screen follows the member's language (F260q)", () => {
     // Polish audit 11-27 #62 (11-25 #35): Accept offers is its own row under a hairline.
     expect(document.querySelector("[data-sell-offers]")?.className).toMatch(/\bborder-t\b/);
     expect(screen.getByText(/^Los compradores pueden ofrecer un precio más bajo/)).toBeTruthy();
-    expect(screen.getByText("Antes de publicar")).toBeTruthy();
+    expect(screen.getByText("Antes de publicar, confirme que es suyo")).toBeTruthy();
     expect(document.body.textContent).toMatch(/\$20(\.00)?/);
     expect(document.body.textContent).not.toMatch(/Open to trades|You get if|Free items|Accept offers|Confirm about/);
   });

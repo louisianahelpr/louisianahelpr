@@ -191,7 +191,7 @@ describe("the Wanted hub", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith(
-      "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline."));
+      "Closed. No more alerts or offers. The offer you already have stays in Buying until you accept or decline."));
   });
 
   // Audit W2: the form says where the post is measured from; W8: the "$" is grey until a price is typed.
@@ -320,7 +320,7 @@ describe("the Wanted hub", () => {
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
     expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $26.95 offer · by ${words}`]);
-    expect(card.textContent).not.toContain("answer the seller's reply in Buying");
+    expect(card.textContent).not.toContain("answer the seller's offer in Buying");
     expect(card.textContent).toContain(" · 20 days left");
     cleanup();
     mine.rows = [{ ...POST, replies: [{ ...POST.replies[0], status: "accepted", checkout_by: due, paid: false }] }];
@@ -359,10 +359,10 @@ describe("the Wanted hub", () => {
       return document.querySelector("li[data-wanted-post] [data-next-step]") as HTMLElement;
     };
     let l = await line([POST]);
-    expect(l.textContent).toBe("Next: answer the seller's reply in Buying");
+    expect(l.textContent).toBe("Next: answer the seller's offer in Buying");
     expect(l.getAttribute("data-next-step")).toBe("you");
     const second = { ...POST.replies[0], offer_id: "o3", item_title: "Pink bike" };
-    expect((await line([{ ...POST, replies: [POST.replies[0], second] }])).textContent).toBe("Next: answer the 2 sellers' replies in Buying");
+    expect((await line([{ ...POST, replies: [POST.replies[0], second] }])).textContent).toBe("Next: answer the 2 sellers' offers in Buying");
     expect((await line([{ ...POST, status: "expired", replies: [] }])).textContent).toBe("Next: post it again to keep looking");
     l = await line([{ ...POST, status: "closed", replies: [] }]);
     expect(l.getAttribute("data-next-step")).toBe("info");
@@ -470,7 +470,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).getByText("What are you looking for?")).toBeInTheDocument();
     expect(within(sheet).queryByRole("switch"), "no 'Let sellers near me reply' switch").toBeNull();
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
-    expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want, your top price and any photos you add. What you want and your top price also show on your public profile. Never your address.")).toBeInTheDocument();
     expect(within(sheet).getByText("Your Wanted post stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
     const price = within(sheet).getByLabelText("Most you'd pay (up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");

@@ -130,7 +130,6 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_admin_request_return_label: "tags", // train 7 (20261103212046): the return-label row copies the order's is_seed
   declutter_ship_problem_scan: "alerts", // train 7 (20261103204805): the opened problem copies is_seed; a test order raises no admin alert
   declutter_admin_item: "tags", // DEC-573 (20261210211000): the admin's read of one reported listing returns is_seed so the dialog says "a test listing"; admin-only, gates no money
-  declutter_admin_pending_items: "hides",
   declutter_admin_reported_questions: "tags", // B48 (20261101021934): the admin's read returns is_seed so the queue drops test questions and answers
   declutter_admin_reported_reviews: "tags", // A3-75 (20261102040000): the admin's read returns is_seed so the queue drops test reviews
   declutter_admin_reported_wanted: "tags", // posting audit #8 (20261030225143): the admin's read returns is_seed so the queue drops a test post

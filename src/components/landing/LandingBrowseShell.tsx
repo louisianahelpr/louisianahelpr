@@ -8,7 +8,7 @@ import { useGuestSpanish } from "./useGuestSpanish";
  * Declutter look the same: same section layout, header, card grid and see-all). Both modes draw it:
  *   - Jobs: "Live now / Open jobs near you", the just-finished job as the first card, then the newest open jobs
  *     (LiveJobsSection.tsx);
- *   - Declutter: "Popular now / Popular on Declutter", the popular listings (FreshDeclutterSection.tsx and its strip).
+ *   - Declutter: "Popular now / Finds on Declutter" (FTU-0053: cute keyword picks lead, so not "Popular"), the listings (FreshDeclutterSection.tsx and its strip).
  * The same padding, serif H2, one quiet line under it, the see-all link beside the heading from sm (under the
  * grid on a phone), and the max-w-6xl measure every landing section uses.
  */
@@ -96,7 +96,7 @@ export const JOBS_SHELL = {
 } as const;
 
 export const DECLUTTER_SHELL = {
-  title: "Popular on Declutter",
+  title: "Finds on Declutter",
   line: "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.",
   seeAll: { to: "/declutter", label: "Shop Declutter" },
 } as const;
@@ -123,7 +123,7 @@ const SHELL_WORD_KEYS: Record<string, string> = {
   "Open jobs in Louisiana": "landing.shell.jobsTitle",
   "You pick who helps. Paid only when it’s done.": "landing.shell.jobsLine",
   "Photo ID checked before anyone hires or heads out. Paid only when it’s done.": "landing.shell.jobsLineId",
-  "Popular on Declutter": "landing.shell.declutterTitle",
+  "Finds on Declutter": "landing.shell.declutterTitle",
   "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.": "landing.shell.declutterLine",
   "New on Declutter": "landing.shell.noJobsTitle",
   "No open jobs this minute. Here’s what neighbors are selling.": "landing.shell.noJobsLine",

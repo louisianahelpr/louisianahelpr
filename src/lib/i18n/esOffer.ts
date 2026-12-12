@@ -20,6 +20,7 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "offer.youPayIfYes": "Usted paga si el vendedor acepta",
   "offer.inclFee": "con la tarifa",
   "offer.help": "El vendedor tiene 48 horas para responder. No se cobra nada hasta que pague. Si acepta, pague dentro de 24 horas o recibe una falta.",
+  "offer.howBuying": "Cómo funciona comprar",
   "offer.send": "Enviar oferta",
   "offer.close": "Cancelar",
   "offer.cardCheckFailed": "No pudimos revisar su tarjeta guardada.",

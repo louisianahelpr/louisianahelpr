@@ -23,7 +23,8 @@
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
  * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className= | <HelprMark size="sm" emblemOnly to="/home" className=
- * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 h-11 | text-ds-11 h-11
+ * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 min-[375px]:text-ds-14 h-11 | text-ds-11 h-11
+ * @mutate src/pages/home/GuestAuthActions.tsx |  min-[375px]:text-ds-14 h-11 |  h-11
  * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
  * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/; | )$/;
@@ -307,10 +308,11 @@ describe("the header", () => {
     expect(bar).toContain('const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";');
   });
 
-  it("Join reads 13px from 360px; the gift and Join hide while search is open (words in it or focus)", () => {
+  it("Join reads 13px from 360px and 14px from 375px (FTU-0156); the gift and Join hide while search is open (words in it or focus)", () => {
     const s = code("src/pages/home/GuestAuthActions.tsx");
     // Visual check 2 (12-03): focus-only hiding made Join come back on the X's pointerdown, so the X moved and the tap missed.
-    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"');
+    // FTU-0156: 14px from 375px, like the web Navbar's Join / Log in (13px below 375 there too).
+    expect(s).toContain('className="text-ds-11 min-[360px]:text-ds-13 min-[375px]:text-ds-14 h-11 px-3 font-sans font-semibold btn-press whitespace-nowrap group-has-[[data-search-open]]/top:hidden"');
     expect(s.match(/group-has-\[\[data-search-open\]\]\/top:hidden/g) ?? []).toHaveLength(2);
     expect(s).not.toContain("focus-within]/top:hidden");
   });

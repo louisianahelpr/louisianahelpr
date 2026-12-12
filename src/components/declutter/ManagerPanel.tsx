@@ -266,7 +266,7 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
           <Button variant="outline" className="rounded-full" disabled={end.isPending} onClick={() => setEnding(true)} data-manager-end="">
             {offered ? t("dsl.mgr.takeBack") : t("dsl.mgr.endAccess")}
           </Button>
-          <Button className="rounded-full" onClick={() => setEditing(true)}>{t("dsl.mgr.changeParts")}</Button>
+          <Button className="rounded-full" onClick={() => setEditing(true)}>{t("dsl.mgr.changeParts", { name })}</Button>
         </div>
       )}
       <ConfirmSheet open={ending} pending={end.isPending} onConfirm={() => end.mutate()} onClose={() => setEnding(false)}

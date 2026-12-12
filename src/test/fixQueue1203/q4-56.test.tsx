@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/useSellFlowState.ts | setSizePicked(back.sizePicked ?? back.sizeKnown === true); | setSizePicked(back.sizeKnown === true);
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | aria-label={t("dsc.title")}> | aria-label="Sell something">
- * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx | aria-label={t("sf.ph.makeCoverAria", { n: uploaded.length + i + 1 })} | aria-label={`Make photo ${uploaded.length + i + 1} the cover`}
  * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
  * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…
  * @mutate src/components/declutter/SellerSetup.tsx | {save.isPending ? tr("dsu.saving") : tr("dsu.save")} | {save.isPending ? "Saving…" : "Save and continue"}
@@ -201,7 +201,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
     expect(rowValue("size")).toMatch(/^Large/);
@@ -219,7 +219,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
     const first = open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
     expect(rowValue("size")).toContain(", our guess");
@@ -237,7 +237,7 @@ describe("Q4-56: listing an item", () => {
     h.user = { id: "u1" };
     h.aiFails = true;
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(document.querySelector('[data-summary-row="size"]')).not.toBeNull());
     expect(rowValue("size")).toBe("Small (fits in a car), our guess");
@@ -290,7 +290,6 @@ describe("Q4-56: listing an item", () => {
     await ensureLangLoaded();
     const tiles = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg"), jpg("b.jpg")]} aiPanel={null} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} onMakeCover={() => {}} />);
     expect(tiles.container.textContent).toContain("Portada");
-    expect(tiles.container.textContent).toContain("Hacer portada");
     expect(screen.getByRole("group", { name: "Fotos" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Quitar la foto 1" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Hacer la foto 2 la portada" })).toBeTruthy();

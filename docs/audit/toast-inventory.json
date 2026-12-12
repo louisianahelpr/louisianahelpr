@@ -5026,7 +5026,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 156,
+      "line": 157,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5036,7 +5036,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 163,
+      "line": 164,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5046,7 +5046,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 168,
+      "line": 169,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5056,7 +5056,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 171,
+      "line": 172,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -5066,7 +5066,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 300,
+      "line": 301,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5076,7 +5076,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 301,
+      "line": 302,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5086,7 +5086,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 302,
+      "line": 303,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5096,7 +5096,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 303,
+      "line": 304,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5106,7 +5106,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 307,
+      "line": 308,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5116,7 +5116,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 318,
+      "line": 319,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5126,7 +5126,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 323,
+      "line": 324,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5136,7 +5136,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 331,
+      "line": 332,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -5196,7 +5196,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 366,
+      "line": 367,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5206,7 +5206,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 367,
+      "line": 368,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5216,7 +5216,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 371,
+      "line": 372,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -5226,7 +5226,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 382,
+      "line": 383,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5236,7 +5236,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 387,
+      "line": 388,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -5246,7 +5246,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 389,
+      "line": 390,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5266,7 +5266,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterShippingClaimsCard.tsx",
-      "line": 391,
+      "line": 392,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15750,7 +15750,7 @@
     },
     {
       "file": "src/components/profile/reviewsTab/reviewsAboutYou.tsx",
-      "line": 230,
+      "line": 231,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15781,11 +15781,11 @@
     },
     {
       "file": "src/components/profile/reviewsTab/reviewsAboutYou.tsx",
-      "line": 300,
+      "line": 301,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "already ? wordInLang(\"dcr.replyAlready\", \"You already replied to this review.\") : wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
+        "text": "already ? wordInLang(\"dcr.replyAlready\", \"You already replied to this review.\") : rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
         "branches": [
           {
             "form": "dynamic",
@@ -15814,28 +15814,7 @@
           },
           {
             "form": "dynamic",
-            "text": "wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")",
-            "from": "src/lib/i18n/inLang.ts",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "english"
-              },
-              {
-                "form": "dynamic",
-                "text": "w === key ? english : w",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "english"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "w"
-                  }
-                ]
-              }
-            ]
+            "text": "rpcErrorMessage(\"declutter_reply_to_review\", error) ?? wordInLang(\"jdn.replyFailed\", \"Couldn't save your reply. Try again?\")"
           }
         ]
       },

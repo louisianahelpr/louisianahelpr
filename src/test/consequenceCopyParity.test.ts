@@ -481,11 +481,6 @@ describe("review-turnaround promises come from reviewSla", () => {
         "Licenses & insurance screen states twice (rejection banner, business-name confirm); written once here so " +
         "the two can't drift. FINDING like the others: an admin works the queue by hand and nothing measures or " +
         "escalates this window",
-      // Fix queue 12-03 Q1-07 (DEC-199): the Deliver rules line now also says the third strike "puts your whole
-      // account under review", so the line matches SURFACE. Its 'within 2 hours' is NOT a review turnaround.
-      "src/lib/i18n/enDeclSell.ts":
-        "the Helpr delivery missed-pickup window, 'within 2 hours of the pickup time', delivered by public.helpr_task_sweep " +
-        "(accepted AND pickup_slot_start + interval '2 hours' <= now() records the delivery strike); not an admin review turnaround",
       // The payout-schedule lines (Money > How you get paid): they match SURFACE only for "after the job is approved".
       // Their 'within 2 business days' is NOT a review turnaround: it is the standard bank leg after Stripe pays the
       // balance out (STANDARD_PAYOUT_WINDOW in src/lib/payoutTiming.ts), delivered by the connected account's Stripe

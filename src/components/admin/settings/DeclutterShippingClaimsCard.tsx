@@ -104,7 +104,7 @@ function OrderPreview({ p, ask, busy, confirmLabel, onConfirm, onCancel }: {
     <div className="space-y-2 rounded-ds-sm border border-border p-3" data-order-preview={p.id}>
       {p.order ? (
         <p className="text-ds-13 [overflow-wrap:anywhere]">
-          {p.order.items}. Buyer: {p.order.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL}. Seller: {p.order.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL}. Order {p.id.slice(0, 8)}.
+          {p.order.items}. Buyer: {endSentence(p.order.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL)} Seller: {endSentence(p.order.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL)} Order {p.id.slice(0, 8)}.
         </p>
       ) : (
         <p className="text-ds-13">We couldn't show order {p.id.slice(0, 8)} here. Check it in Find an order before you confirm.</p>

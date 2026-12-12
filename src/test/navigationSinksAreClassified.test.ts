@@ -189,8 +189,6 @@ const CLASSIFIED: Record<string, string> = {
   "components/declutter/DeliveryRoute.tsx::maps.href": "routeMapsUrl() (src/lib/declutter/route.ts): a fixed https://www.google.com/maps/dir/?api=1 prefix + encodeURIComponent(address) per stop",
   "components/ReferralSection.tsx::href": "`sms:?&body=${encodeURIComponent(...)}` built on the line above",
   "components/admin/settings/DeclutterProblemPeople.tsx::teamThreadLink(p.id)": "teamThreadLink (src/lib/teamThread.ts) returns the fixed in-app path /messages?teamThread=<uuid>; the id is the order's buyer_id or seller_id uuid from the admin problem read (FTUD-206)",
-  "components/admin/settings/DeclutterProblemPeople.tsx::memberProfilePath(p.id)": "memberProfilePath (src/lib/profileLink/memberProfilePath.ts) returns the fixed in-app path `/user/${id}`; the id is the order's buyer_id or seller_id uuid from the admin problem read (DEC-575)",
-  "components/admin/settings/DeclutterReviewCard.tsx::memberProfilePath(row.seller_id)": "memberProfilePath returns the fixed in-app path `/user/${id}`; seller_id is the listing's uuid from the admin review queue (DEC-575)",
   "components/admin/AdminIDVReview.tsx::stripeSessionUrl(r.idv_session_id)": "fixed https://dashboard.stripe.com/... prefix + session id",
   "components/postjob/MaterialsPanel.tsx::amazonAffiliateUrl(item.searchUrl)": "src/lib/materialsGuide.ts static https://www.amazon.com/... literals with the Associates tag set (amazonAffiliateUrl keeps any non-amazon.com URL unchanged)",
   "pages/profile/strSettings/AddCalendarForm.tsx::helpUrl": "PLATFORM_HELP static literal map (pages/profile/strSettings/types)",
@@ -215,6 +213,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/admin/settings/DeclutterShippingClaimsCard.tsx::uspsTrackingUrl(o.tracking_code)": "uspsTrackingUrl() (lib/declutter/adminShipping.ts): a fixed https://tools.usps.com/... prefix + encodeURIComponent(code)",
   "components/admin/settings/DeclutterShippingTroubleCard.tsx::uspsTrackingUrl(t.tracking_code)": "uspsTrackingUrl() (lib/declutter/adminShipping.ts): a fixed https://tools.usps.com/... prefix + encodeURIComponent(code)",
   "components/admin/settings/DeclutterOrderLookupCard.tsx::stripeTransferUrl(o.payout_transfer_id)": "stripeTransferUrl() in the same file (FTUD-298): a fixed https://dashboard.stripe.com/connect/transfers/ prefix + encodeURIComponent(id)",
+  "components/admin/settings/DeclutterOrderFindLink.tsx::findOrderHref(orderId)": "findOrderHref() in the same file: the fixed in-app path /admin?view=declutter&find= + encodeURIComponent(orderId), put in the address bar with history.replaceState (FTUD M13)",
   "lib/declutter/errors.ts::signInAgainUrl(window.location.pathname + window.location.search)": "signInAgainUrl() in the same file: /login, with the current path as ?redirect= only after safeInternalRedirect() accepts it, encodeURIComponent-ed",
   "components/declutter/ReturnLabelPanel.tsx::url": "the EasyPost return-label URL the return-label worker stored (declutter_ship_return_label_bought), served only to the order's buyer by declutter_my_return_label (20261103212046)",
   // --- openExternalUrl callers: edge-function-returned Stripe URLs ---

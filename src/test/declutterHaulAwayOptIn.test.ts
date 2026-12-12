@@ -13,8 +13,8 @@
  * src/test/pglite/declutterHaulAwayOptIn.pglite.mjs (NEW_MIGRATION=skip: 23 red, the owner's case among them).
  *
  * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |        AND public.declutter_haul_away_opted_in(i.id)\n |        AND true\n
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
- * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s.', | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s. After that you can have a Helpr take it to donation.',
+ * @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql | CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN | CASE WHEN v_days <= 14 THEN
+ * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s.', | ELSE format('No one has claimed "%s" after four rounds. It comes down on %s. After that you can have a Helpr take it to donation.',
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT false; | ALTER TABLE public.declutter_item_private ADD COLUMN IF NOT EXISTS haul_away_opt_in boolean NOT NULL DEFAULT true;
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_set_haul_away_opt_in(uuid, boolean) FROM PUBLIC;
  * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |    WHERE i.seller_id = v_uid AND p.haul_away_opt_in; |    WHERE p.haul_away_opt_in;

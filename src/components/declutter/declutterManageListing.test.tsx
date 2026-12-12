@@ -425,7 +425,7 @@ describe("Manage a listing (board 158)", () => {
     sheet();
     fireEvent.click(await screen.findByText("Change price or lowest price"));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "25" } });
-    const said = `Buyers pay ${buyerPriceLabel(2500)} with the service fee.`;
+    const said = `Buyers pay ${buyerPriceLabel(2500)} with the fee.`;
     expect(buyerPriceLabel(2500)).not.toBe("$25.00");
     expect(screen.getByText(said)).toBeTruthy();
     expect(screen.getByLabelText("Price").getAttribute("aria-describedby")).toBe("manage-price-buyers");

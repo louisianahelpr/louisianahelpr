@@ -5383,7 +5383,7 @@
       "kind": "toast.success",
       "title": {
         "form": "template",
-        "text": "${change.key} is now ${FEATURE_AUDIENCE_LABEL[change.to]}."
+        "text": "${featureSwitchTitle(change.key)} is now ${FEATURE_AUDIENCE_LABEL[change.to]}."
       },
       "renders": false
     },

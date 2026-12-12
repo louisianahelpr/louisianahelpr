@@ -10,7 +10,7 @@
  * choices shown come from the answer's `rules`, so the screen never says a
  * number the server does not use.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MutableRefObject } from "react";
 import { useReportUnsaved } from "./settingsUnsaved";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
@@ -46,6 +46,15 @@ import { t } from "@/lib/i18n/language";
 export const MY_SELLER_DELIVERY_KEY = ["declutter", "my-seller-delivery"] as const;
 const KEY = MY_SELLER_DELIVERY_KEY;
 const FIRST_WINDOW: DeliveryWindow = { weekday: 6, starts: "09:00", ends: "12:00" };
+
+/**
+ * FTUD-27 (12-11): on Declutter settings, ticking "I'll deliver" and tapping the card's one Save only saved the tick;
+ * delivery itself needed the form's own "Save delivery" below. Bound to that card, the form shows no Save of its own:
+ * the card's Save runs `save` (the schedule, then delivery ON with the price), and its state says whether there is
+ * anything to save (`dirty`), whether it can be (`ok`) and what is still missing (`missing`).
+ */
+export type DeliveryBinding = { dirty: boolean; ok: boolean; missing: string | null };
+export type DeliveryBind = { ref: MutableRefObject<(() => Promise<MySellerDelivery>) | null>; onState: (s: DeliveryBinding) => void };
 
 /** The seller's settings, read only while the switch is on for them. */
 function useMySellerDelivery(on: boolean) {
@@ -87,7 +96,7 @@ export function SellerDeliveryCard() {
  * second "I can deliver" row or on/off switch of its own: saving it turns delivery on with those terms.
  * Guard: src/components/declutter/declutterSettings.test.tsx.
  */
-export function SellerDeliveryDetails() {
+export function SellerDeliveryDetails({ bind }: { bind?: DeliveryBind } = {}) {
   const on = useFeature("declutter_seller_delivery");
   const mine = useMySellerDelivery(on);
   if (!on) return null;
@@ -98,12 +107,12 @@ export function SellerDeliveryDetails() {
   return (
     <div role="group" aria-label={t("lp.sd.priceAndTimes")} data-seller-delivery-details=""
       className="rounded-[16px] border border-border bg-card">
-      <SellerDeliveryForm current={mine.data} onDone={() => undefined} embedded />
+      <SellerDeliveryForm current={mine.data} onDone={() => undefined} embedded bind={bind} />
     </div>
   );
 }
 
-function SellerDeliveryForm({ current, onDone, embedded = false }: { current: MySellerDelivery; onDone: () => void; embedded?: boolean }) {
+function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { current: MySellerDelivery; onDone: () => void; embedded?: boolean; bind?: DeliveryBind }) {
   const qc = useQueryClient();
   const rules = current.rules ?? SELLER_DELIVERY_RULES;
   // Embedded under the ticked "I'll deliver": delivery is what the tick means, so there is no switch to turn it on.
@@ -170,6 +179,20 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
     onError: (err) => toast.error(sellerDeliveryErrorMessage(err)),
   });
   const canSave = !enabled || formOk;
+  // FTUD-27: what the card's one Save needs to know. Delivery not yet on counts as something to save.
+  const savedFreeOver = current.free_over_cents ?? null;
+  const dirty = !current.enabled || current.rate_cents !== rateCents || savedFreeOver !== freeOverCents || current.radius_miles !== radius
+    || JSON.stringify(current.windows) !== JSON.stringify(windows) || JSON.stringify(current.days_off) !== JSON.stringify(daysOff);
+  if (bind) {
+    bind.ref.current = async () => {
+      await saveDeliverySchedule(windows, daysOff);
+      const s = await saveSellerDelivery(true, rateCents, radius, freeOverCents);
+      qc.setQueryData(KEY, s);
+      return s;
+    };
+  }
+  const onState = bind?.onState;
+  useEffect(() => { onState?.({ dirty, ok: formOk, missing }); }, [onState, dirty, formOk, missing]);
   return (
     <form className={`space-y-5 px-4 py-4 ${embedded ? "" : "border-t border-border"}`} onSubmit={(e) => { e.preventDefault(); if (canSave) save.mutate(); }}>
       {!embedded && (
@@ -276,10 +299,11 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
         </p>
       )}
       {missing && <p className="text-xs text-destructive-ink" role="status" data-sd-missing="">{missing}</p>}
-      <div className="flex flex-wrap gap-2">
+      {/* FTUD-27: bound to Declutter settings' card, its one Save saves this too; no second Save here. */}
+      {!bind && <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSave || save.isPending}>{save.isPending ? t("lp.sd.saving") : t("lp.sd.save")}</Button>
         {!embedded && <Button type="button" variant="outline" onClick={onDone} disabled={save.isPending}>{t("lp.sd.cancel")}</Button>}
-      </div>
+      </div>}
     </form>
   );
 }

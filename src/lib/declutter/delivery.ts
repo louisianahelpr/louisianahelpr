@@ -44,6 +44,12 @@ export interface DeliveryQuote {
   dropoff_area: string;
 }
 
+/**
+ * FTUD-4: past this many road miles the checkout says Helprs rarely take the trip (the price stays OWN-5's flat one).
+ * 60 miles is about an hour each way, the far end of a Baton Rouge to New Orleans run.
+ */
+export const LONG_TRIP_MILES = 60;
+
 function isQuote(q: unknown): q is DeliveryQuote {
   const x = q as Partial<DeliveryQuote> | null;
   return !!x && Number.isInteger(x.delivery_cents) && Number.isInteger(x.road_miles) && typeof x.size === "string";

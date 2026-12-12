@@ -16,6 +16,7 @@ import { ChipGroup, DropSchedule, StepperButton, dropRunTime } from "./Declutter
 import { PickupTimesEditor } from "./DeclutterPickupTimes";
 import { SellHandoverChoices } from "./SellHandoverChoices";
 import { SellerAddressField } from "./SellerAddressField";
+import { useShipOnlyOutsideLouisiana } from "./SellForLouisiana";
 import { SavedPlacesComeFirst, useHasPorchPlaces } from "./SellPorchPlaces";
 import { TaxStatementsCheck } from "./declutterUi";
 import { priceTooLowForDrops } from "./sellForm";
@@ -171,13 +172,15 @@ const PICKUP_TIMES_FREE_WITH_PLACES = () => t("sf.wy.timesFreePlaces");
 export function SellWaysFields({ s }: { s: SellFlow }) {
   const { form, set, ways, setWays, sellerDeliveryOpen, windows, setWindows, place } = s;
   const hasPlaces = useHasPorchPlaces();
+  // FTUD-12 / US ship only: with the switch on, a listing's own address may be outside Louisiana (it then ships only).
+  const shipOnlyOk = useShipOnlyOutsideLouisiana();
   return (<>
     <SellHandoverChoices ways={ways} setWays={(w: SellerHandover[]) => setWays(w)} free={form.free} sellerDeliveryOpen={sellerDeliveryOpen} pickupDays={windows.map((w) => w.weekday)} />
     {hasPlaces && <SavedPlacesComeFirst free={form.free} />}
     {/* Owner 10-30: no box for the area. Buyers see the city from this address (SellerAddressField). */}
     <div className="space-y-2">
       <FieldLabel htmlFor="sell-address" text={t("sf.wy.address")} />
-      <SellerAddressField id="sell-address" ariaLabel={t("sf.wy.address")} className={SELL_INPUT} value={form.pickupAddress} place={place}
+      <SellerAddressField id="sell-address" ariaLabel={t("sf.wy.address")} className={SELL_INPUT} value={form.pickupAddress} place={place} outsideOk={shipOnlyOk}
         onChange={(address, city) => { set("pickupAddress", address); set("areaLabel", city); }} />
       {/* DA-5: nobody pays for a free item; the address shows to the person it goes to once their pickup is set. */}
       <p className="text-ds-13 text-muted-foreground" data-sell-address-note="">

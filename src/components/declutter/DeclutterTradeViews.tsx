@@ -34,7 +34,7 @@ import { wayAllowed, waysEveryLineAllows } from "@/lib/declutter/handovers";
 import { NoWayWorks } from "./DeclutterHandoverTalk";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { fetchDeliveryQuote, type DeliveryQuote } from "@/lib/declutter/delivery";
+import { LONG_TRIP_MILES, fetchDeliveryQuote, type DeliveryQuote } from "@/lib/declutter/delivery";
 import { fetchMyLastDropoff } from "@/lib/declutter/lastDropoff";
 import { fetchSellerDeliveryOffer, sellerDeliveryAmounts, type DeliveryHandoff, type SellerDeliveryOffer } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
@@ -324,6 +324,12 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
                   </Button>
                   {/* Owner 2026-11-01: the price by size up front, this checkout's size marked, then the total once priced. */}
                   <DeliveryPriceList quote={liveQuote} size={checkoutSize.data ?? null} />
+                  {/* FTUD-4: the server refuses a drop-off outside Louisiana (delivery_outside_louisiana); a long trip is
+                      said before paying, since few Helprs take one. */}
+                  <p className="text-xs text-muted-foreground" data-delivery-la-only="">{t("dbuy.co.laOnly")}</p>
+                  {liveQuote && liveQuote.road_miles > LONG_TRIP_MILES && (
+                    <p role="note" className="text-xs font-semibold text-foreground" data-delivery-long-trip="">{t("dbuy.co.longTrip")}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">{t("dbuy.co.noHelprRefund")}</p>
                 </div>
               )}

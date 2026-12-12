@@ -2436,6 +2436,7 @@ export type Database = {
           sale_mode: string
           seller_hidden: boolean
           seller_id: string
+          ship_only: boolean
           ship_preset: string | null
           status: string
           submitted_at: string | null
@@ -2475,6 +2476,7 @@ export type Database = {
           sale_mode?: string
           seller_hidden?: boolean
           seller_id: string
+          ship_only?: boolean
           ship_preset?: string | null
           status?: string
           submitted_at?: string | null
@@ -2514,6 +2516,7 @@ export type Database = {
           sale_mode?: string
           seller_hidden?: boolean
           seller_id?: string
+          ship_only?: boolean
           ship_preset?: string | null
           status?: string
           submitted_at?: string | null
@@ -19445,6 +19448,7 @@ export type Database = {
         Returns: string
       }
       declutter_stop_my_seller_delivery: { Args: never; Returns: number }
+      declutter_stop_my_seller_delivery_to: { Args: { p_fallback: string }; Returns: number }
       declutter_withdraw_free_request: { Args: { p_request_id: string }; Returns: undefined }
       declutter_free_requests_for_item: {
         Args: { p_item_id: string }

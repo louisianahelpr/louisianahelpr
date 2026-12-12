@@ -429,6 +429,34 @@ export async function fetchItemWays(itemIds: string[]): Promise<Map<string, stri
 }
 
 /**
+ * FTUD-3: which of these listings can be shipped (the seller picked a box: declutter_items.ship_preset), for Browse's
+ * "Can ship" card line and its Ships filter. Read only while declutter_shipping is on. RLS decides; an id it hides is
+ * absent. A read that fails throws (unwrap), and Browse then shows no "Can ship" and filters nothing in.
+ */
+export async function fetchItemShips(itemIds: string[]): Promise<Set<string>> {
+  if (itemIds.length === 0) return new Set();
+  const rows = unwrap(await supabase.from("declutter_items").select("id").in("id", itemIds).not("ship_preset", "is", null)) as
+    { id: string }[] | null;
+  return new Set((rows ?? []).map((r) => r.id));
+}
+
+/**
+ * FTUD-3 / US ship only: one listing's box and whether shipping is its ONLY way (posted from outside Louisiana,
+ * 20261212040000). Null when the read is refused (a guest before that migration gave anon these columns) or the item is
+ * hidden: the item page then says nothing about shipping, never a guess.
+ */
+export async function fetchItemShip(itemId: string): Promise<{ box: string | null; shipOnly: boolean } | null> {
+  const r = await supabase.from("declutter_items").select("ship_preset, ship_only").eq("id", itemId).maybeSingle();
+  if (r.error) {
+    // Before the migration (no ship_only column, anon without the grant) the line is left out; said in the console.
+    console.warn("[declutter] item shipping read refused:", r.error.message);
+    return null;
+  }
+  const row = r.data as { ship_preset: string | null; ship_only: boolean | null } | null;
+  return row ? { box: row.ship_preset, shipOnly: row.ship_only === true } : null;
+}
+
+/**
  * BUY-52: the live listings whose price dropped from over `maxDollars` since `since` (a saved search's "N new" counts
  * them; saved_search_new_counts and this read share declutter_dropped_into_budget). Before that function is on the
  * server (PGRST202 / 42883) the answer is none, so Browse marks by live_at alone, as it did.

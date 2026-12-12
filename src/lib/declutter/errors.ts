@@ -289,6 +289,11 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   not_a_collect: "The seller isn't picking this one up.",
   address_required: "Type the address (up to 300 characters).",
   address_not_found: "We couldn't find that address. Check the street number, street and town.",
+  // FTUD-4 / FTUD-12 (20261212040000): Louisiana only, and ship only from outside it.
+  pickup_address_not_in_louisiana: "Declutter pickup is in Louisiana only. Use an address in Louisiana.",
+  ship_only_outside_louisiana: "Outside Louisiana, buyers can only get it by mail. Pick the box it ships in first.",
+  ship_only_needs_box: "This listing is outside Louisiana, so it can only be shipped. Keep a box picked, or take it down.",
+  delivery_outside_louisiana: "Delivery is in Louisiana only. Choose shipping or pickup instead.",
   refund_answer_late: "The 24 hours to answer are over, so Louisiana Helpr decides this one.",
   invalid_answer: "Pick an answer.",
   invalid_amount: "Offer an amount above $0 and below the item price. To give it all back, choose Refund in full.",

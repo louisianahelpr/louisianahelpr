@@ -146,6 +146,11 @@ export const enSellForm = {
   "sf.t.whereOffers": "{why} You can turn offers off from Manage listing.",
   "sf.t.whereTrades": "{why} You can turn trades on from Manage listing.",
   "sf.t.whereFree": "{why} You can choose when it becomes free from Manage listing.",
+  "sf.t.whereShip": "{why} You can turn on shipping from Manage listing.",
+  // FTUD-3: the one-time shipping ask on a small item.
+  "sf.ship.q": "Can you mail it?",
+  "sf.ship.sub": "Pick the box it fits in, and buyers who live farther away can have it shipped. They pay the postage.",
+  "sf.ship.no": "No, pickup only",
   "sf.t.sentAt": "Listed and sent at {price}. They have 48 hours to accept.",
   "sf.t.checking": "Listed. We're checking it first; answer their Wanted from Wanted near you once it's live.",
   "sf.t.freeNoWanted": "Listed for free. A free listing can't answer a Wanted post; they can find it in Browse.",

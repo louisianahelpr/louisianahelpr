@@ -6,8 +6,8 @@
  *
  * @mutate src/App.tsx |       <Route path="/declutter/settings" element= |       <Route path="/declutter/settings-old" element=
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx |             <MeetupTimesCard userId={user.id} />\n |             <MeetupTimesCard userId={user.id} />\n            <section aria-label="Pickup times" />\n
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />} | {sellerDeliveryOpen && <SellerDeliveryDetails />}
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />} |
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const delivering = sellerDeliveryOpen && draft.handovers.includes("seller_delivery"); |   const delivering = sellerDeliveryOpen;
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx | {delivering && <SellerDeliveryDetails bind={{ ref: deliverySave, onState: onDeliveryState }} />} |
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |       {!embedded && (\n      <div className="flex items-center justify-between gap-3"> |       {(\n      <div className="flex items-center justify-between gap-3">
  * @mutate src/components/declutter/SellerDeliverySettings.tsx |   const [enabled, setEnabled] = useState(embedded ? true : current.enabled); |   const [enabled, setEnabled] = useState(current.enabled);
  * Audit 11-10 F344: with no place saved, the card says which area and times new listings use now.
@@ -20,9 +20,9 @@
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | setWays={(w) => change({ handovers: w })} onSettingsPage /> | setWays={(w) => change({ handovers: w })} />
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   if (saved.isError) return <ErrorState variant="inline" title={t("lp.ld.loadFail")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (!done) {\n        toast.error(t("lp.ld.saveFail"));\n        return;\n      }\n |
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | disabled={save.isPending \|\| noWay \|\| !unsaved} | disabled={save.isPending \|\| !unsaved}
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx | disabled={save.isPending \|\| noWay \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked} | disabled={save.isPending \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked}
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | return [...new Set([...FLOOR_CHOICES, current])].sort | return [...FLOOR_CHOICES].sort
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData(["declutter", "seller-defaults", userId], draft);\n |
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData<SellerDefaults>(["declutter", "seller-defaults", userId], draft);\n      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | const shown = SELLER_WAYS.filter((w) => w !== "seller_delivery" \|\| sellerDeliveryOpen); | const shown = SELLER_WAYS;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useLeaveWarning(unsaved && !save.isPending);\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (pending.current) toast( |     if (false) toast(
@@ -146,7 +146,8 @@ describe("Declutter settings", () => {
     const details = await screen.findByRole("group", { name: "Your delivery price and times" });
     expect(within(details).getByRole("radiogroup", { name: "Your delivery price, per order" })).toBeInTheDocument();
     expect(within(details).getByText("When you can deliver")).toBeInTheDocument();
-    expect(within(details).getByRole("button", { name: "Save delivery" })).toBeInTheDocument();
+    // FTUD-27: the page's one Save saves the price and times too; the form has no Save of its own.
+    expect(within(details).queryByRole("button", { name: "Save delivery" })).toBeNull();
     expect(within(details).queryByRole("switch", { name: "Offer delivery to buyers" })).toBeNull();
     expect(within(details).queryByRole("button", { name: "Cancel" })).toBeNull();
     fireEvent.click(box);

@@ -3,11 +3,16 @@
  * PGlite proof for 20261212010000_declutter_q5_39_review_mine_and_other_side_gone.sql (fix queue 1203, packet Q5-39).
  *
  *   node src/test/pglite/q539ReviewMineGone.pglite.mjs                    # GREEN: applied 3x
- *   NEW_MIGRATION=skip node src/test/pglite/q539ReviewMineGone.pglite.mjs # RED: the bodies before it
+ *   NEW_MIGRATION=skip FIX_MIGRATION=skip node ...                      # RED: the bodies before both
+ *   FIX_MIGRATION=skip node src/test/pglite/q539ReviewMineGone.pglite.mjs # RED: without 20261212020404
+ * (NEW_MIGRATION=skip alone is green: 20261212020404 restates 20261212010000's bodies, DEC-509/511 included.)
  *
  * DEC-509: declutter_visible_reviews marks the caller's own review `mine`, and only that one.
  * DEC-511: declutter_leave_review raises other_side_gone when the other person's id on the order is NULL.
  * Same harness and stubs as q434DeclutterReviewsBadges.pglite.mjs; the 12-08 migration is applied first.
+ * land/ftud-1211: migrations apply in their real order: 12-08, 20261212001030 (FTUD-280/281), this one 3x, then
+ * 20261212020404 3x, which restates this one's bodies with FTUD-280's offered-tags check and FTUD-281's response_text.
+ * Without 20261212020404 (FIX_MIGRATION=skip) the later Q5-39 bodies drop both, and the FTUD checks below fail.
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (override with PGLITE_DIR).
  */
 import { readFileSync } from "node:fs";
@@ -19,7 +24,11 @@ const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathnam
 const read = (f) => readFileSync(f.startsWith("/") ? f : MIGDIR + f, "utf8");
 const BASE = read("20261208040000_declutter_reviews_badges_close_and_notify.sql");
 const NEW = read(process.env.MIGRATION_PATH ?? "20261212010000_declutter_q5_39_review_mine_and_other_side_gone.sql");
+const FTUD = read("20261212001030_ftud_280_281_declutter_review_tags_and_reply.sql");
+const FIX = read(process.env.FIX_PATH ?? "20261212020404_ftud_280_281_with_q5_39_reviews.sql");
 const skip = process.env.NEW_MIGRATION === "skip";
+const skipFix = process.env.FIX_MIGRATION === "skip";
+if (skipFix) console.log("FIX_MIGRATION=skip: running WITHOUT 20261212020404 (expect FAILs)");
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 
 function cut(file, name) {
@@ -100,7 +109,7 @@ CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE sql AS $$ S
 CREATE FUNCTION public.seed_hidden_for(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.contact_leak_reason(t text) RETURNS text LANGUAGE sql AS $$ SELECT NULL::text $$;
-CREATE FUNCTION public.declutter_review_tags_for(s text) RETURNS text[] LANGUAGE sql AS $$ SELECT ARRAY['friendly','on_time']::text[] $$;
+CREATE FUNCTION public.declutter_review_tags_for(p_side text) RETURNS text[] LANGUAGE sql AS $$ SELECT ARRAY['friendly','on_time']::text[] $$;
 CREATE FUNCTION public.declutter_order_side(b uuid, s uuid, u uuid) RETURNS text LANGUAGE sql
   AS $$ SELECT CASE WHEN u = b THEN 'buyer' WHEN u = s THEN 'seller' END $$;
 CREATE TABLE public.declutter_reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, reviewer_id uuid, reviewee_id uuid,
@@ -142,6 +151,7 @@ await db.exec(`GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated,
   GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO authenticated, anon;`);
 
 await db.exec(BASE);
+await db.exec(FTUD);
 let applied = 0;
 if (!skip) {
   for (let i = 0; i < 3; i++) {
@@ -150,6 +160,14 @@ if (!skip) {
   }
 }
 check("the migration applies three times", skip || applied === 3, `applied ${applied}`);
+let fixApplied = 0;
+if (!skipFix) {
+  for (let i = 0; i < 3; i++) {
+    await db.exec(FIX);
+    fixApplied++;
+  }
+}
+check("20261212020404 applies three times", skipFix || fixApplied === 3, `applied ${fixApplied}`);
 for (const [u, name] of [[SELLER, "Sally S."], [BUYER, "Bea B."], [BUYER2, "Bo B."], [TESTER, "Tess T."], [TWIN, "Sally T."],
   [BLOCKER, "Blake B."], [BADGE, "Gus G."], [BADGE2, "Hal H."]]) {
   await db.query(`INSERT INTO public.profiles (user_id, full_name, handle) VALUES ($1, $2, $3)`, [u, name, name.split(" ")[0].toLowerCase()]);
@@ -207,6 +225,24 @@ check("DEC-511: and nothing is saved", none === 0, `rows ${none}`);
 const fine = await order({ days: 3 });
 const rf = await leave(BUYER, fine);
 check("DEC-511: a normal review still goes through", !!rf.rows?.[0]?.id, rf.error ?? "");
+
+
+// FTUD-280/281 survive Q5-39 (20261212020404).
+const anon = await as(null, `SELECT public.declutter_visible_reviews('${SELLER}')`);
+check("visible reviews: anon still has no EXECUTE", /permission denied/.test(anon.error ?? ""), anon.error ?? JSON.stringify(anon.rows));
+await db.query(`UPDATE public.declutter_reviews SET response_text = 'Thank you', response_at = now() WHERE order_id = $1 AND reviewer_side = 'buyer'`, [o1]);
+const withReply = await as(BUYER, `SELECT * FROM public.declutter_visible_reviews('${SELLER}')`);
+const great = (withReply.rows ?? []).find((x) => x.comment === "Great");
+check("FTUD-281: the reviewee's public reply rides along with mine", great?.response_text === "Thank you" && great?.mine === true,
+  withReply.error ?? JSON.stringify(withReply.rows));
+const retired = await as(SELLER, `SELECT public.declutter_leave_review('${fine}', 4, 'Good', '{on_time}') AS id`);
+check("FTUD-280: a retired tag is refused on a new review", /invalid_tags/.test(retired.error ?? ""), retired.error ?? JSON.stringify(retired.rows));
+const offered = await as(SELLER, `SELECT public.declutter_leave_review('${fine}', 4, 'Good', '{friendly}') AS id`);
+check("FTUD-280: an offered tag goes through", !!offered.rows?.[0]?.id, offered.error ?? "");
+const gone2 = await order({ days: 3 });
+await db.query(`UPDATE public.declutter_orders SET buyer_id = NULL WHERE id = $1`, [gone2]);
+const rg2 = await as(SELLER, `SELECT public.declutter_leave_review('${gone2}', 4, 'Good', '{friendly}') AS id`);
+check("DEC-511 kept by 20261212020404: a review of a deleted buyer is refused", /other_side_gone/.test(rg2.error ?? ""), rg2.error ?? JSON.stringify(rg2.rows));
 
 console.log(failures ? `${failures} FAILED` : "ALL PASS");
 process.exit(failures ? 1 : 0);

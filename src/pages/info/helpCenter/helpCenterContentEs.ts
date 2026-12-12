@@ -127,7 +127,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     title: "Me cobraron de más",
     steps: [
       `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado), el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto y, en su primer trabajo pagado, ${SETUP_FEE_PHRASE_ES}.`,
-      `En Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+      `En Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y díganos la fecha y el monto del recibo. Si el error fue nuestro, se le devuelve todo.",
     ],
   },
@@ -245,7 +245,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo vendo?",
-        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan apagadas. Si las activa, el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivarlas otra vez en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
         q: "¿Qué no puedo vender?",
@@ -261,7 +261,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo hacer entregas de Declutter?",
-        a: "Sí, si tiene 18 años o más, no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona. Configura los pagos después de tomar su primera entrega.",
+        a: "Sí, si no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona. Configura los pagos después de tomar su primera entrega.",
+      },
+      {
+        q: "¿Necesito identificación para comprar o vender en Declutter?",
+        a: "No. Comprar, vender y los artículos gratis en Declutter nunca piden identificación. Para estar seguro, escoja Recoger en el porche o reúnase en un lugar público concurrido.",
       },
       {
         q: "¿Puedo regalar cosas en Declutter?",
@@ -338,7 +342,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",
-        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Su primer trabajo pagado también lleva ${SETUP_FEE_PHRASE_ES}, que se cobra una sola vez por cuenta, a menos que ya lo haya pagado en un trabajo que usted hizo.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
+        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Su primer trabajo pagado también lleva ${SETUP_FEE_PHRASE_ES}, que se cobra una sola vez por cuenta, a menos que ya lo haya pagado en un trabajo que usted hizo.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
         q: "¿Y si hay una disputa?",
@@ -357,7 +361,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Cómo se verifica a los Helprs?",
         get a() {
-          return `Los Helprs pueden subir sus licencias de oficio y su seguro, y las insignias de verificación aparecen en su perfil. En los trabajos de oficio (${credentialCategoryPhraseEs()}) usted también escoge quién puede postularse: cualquier persona, solo profesionales con licencia, o con licencia y seguro. Solo los Helprs que cumplen con lo que usted escogió pueden postularse. Las demás categorías están abiertas a cualquier Helpr.`;
+          return `${identityCheckOn() ? "Cada Helpr muestra una identificación con foto una sola vez, la primera vez que lo contratan, y un Helpr de entregas antes de su primera entrega. " : ""}Los Helprs pueden subir sus licencias de oficio y su seguro, y las insignias de verificación aparecen en su perfil. En los trabajos de oficio (${credentialCategoryPhraseEs()}) usted también escoge quién puede postularse: cualquier persona, solo profesionales con licencia, o con licencia y seguro. Solo los Helprs que cumplen con lo que usted escogió pueden postularse. Las demás categorías están abiertas a cualquier Helpr.`;
         },
       },
       {
@@ -415,7 +419,7 @@ const HELP_SHIPPING_GET_ITEM_ES = "Los artículos pequeños también se pueden e
 const HELP_SHIPPING_ITEMS_ES: FaqItemEs[] = [
   {
     q: "¿Cómo funciona el envío cuando compro?",
-    a: "Escoja Envíemelo al pagar y escriba su dirección (cualquiera de los 50 estados o DC). Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Su cargo de comprador se calcula sobre el precio del artículo más el envío. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
+    a: "Escoja Envíemelo al pagar y escriba su dirección (cualquiera de los 50 estados o DC). Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Su cargo por servicio se calcula sobre el precio del artículo más el envío. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
   },
   {
     q: "¿Y si mi paquete no llega, o llega roto?",

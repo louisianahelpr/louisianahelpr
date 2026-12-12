@@ -169,6 +169,7 @@ export const enDeclutter = {
   "decl.lwn.listedFree": "Listed for free",
   "decl.lwn.listedAt": "Listed at",
   "decl.lwn.today": "Today",
+  "decl.lwn.todayBuyersPay": "Today. Buyers pay {amount} with the fee, and you get the whole price.",
   "decl.lwn.dropTo": "Price can drop to",
   "decl.lwn.dropDetail": "That's {less} less. After that, {pct}% less each evening (rounded down to a whole dollar), never below your lowest price.",
   "decl.lwn.tellEach": "We'll tell you each time",

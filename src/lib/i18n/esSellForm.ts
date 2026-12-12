@@ -194,6 +194,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.sifm.seeAll": "Ver todos en Tiendas",
   "sf.buyersSee": "Lo que ven los compradores",
   "sf.buyersSeeFree": "Gratis",
+  "sf.buyersSeeYouGet": "Es su precio al pagar. Usted sigue recibiendo {price}.",
   "sf.fp.addressFree": "Agregue la dirección de recogida. Solo la ve la persona a quien se lo regala.",
   // Fix queue 1203 Q4-33.
   "sf.startOverBody": "Sus fotos y palabras de este anuncio se borran de este dispositivo.",

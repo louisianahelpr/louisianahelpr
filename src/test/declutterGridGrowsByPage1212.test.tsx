@@ -48,7 +48,8 @@ const grid = (path = "/declutter") =>
   );
 const cards = (c: HTMLElement) => c.querySelectorAll("[data-item-card]").length;
 const nearEnd = () => {
-  const o = observers.filter((x) => x.live).at(-1)!;
+  const liveOnes = observers.filter((x) => x.live);
+  const o = liveOnes[liveOnes.length - 1];
   act(() => o.cb([{ isIntersecting: true, target: o.target! } as unknown as IntersectionObserverEntry], o as unknown as IntersectionObserver));
 };
 
@@ -73,7 +74,7 @@ describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smoot
 
   it("(b) the end coming near mounts the next page, watched ahead of the scroller", () => {
     const { container } = grid();
-    expect(observers.at(-1)!.opts?.rootMargin).toBe(`0px 0px ${GROW_AHEAD_PX}px 0px`);
+    expect(observers[observers.length - 1].opts?.rootMargin).toBe(`0px 0px ${GROW_AHEAD_PX}px 0px`);
     nearEnd();
     expect(cards(container)).toBe(GRID_PAGE * 2);
     nearEnd();

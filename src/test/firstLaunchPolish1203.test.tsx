@@ -8,7 +8,7 @@
  *   - the text "How it works": three sides, the sell side gone while Declutter is closed, the Safety / Fees / Help row
  *     only when asked, no img / svg / button;
  *   - the end card under the guest read's cap and not at GUEST_JOBS_LIMIT, its alerts to NOTIFY_SIGNUP_URL;
- *   - the guest H goes to "/" with backHome and "/browse" otherwise (the members' H unchanged);
+ *   - the guest H goes to "/" with backHome and the guest home otherwise (guestHomePath, owner 12-12; the members' H unchanged);
  *   - Join 13px from 360px, gift and Join hidden while search is open;
  *   - ChecklistProgress draws its subtitle only when given, and Get started gives it.
  *
@@ -22,7 +22,7 @@
  * @mutate src/components/sections/GuestListEnd.tsx |       {!filters.hasFilters && <GuestHowItWorks | {<GuestHowItWorks
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
- * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className= | <HelprMark size="sm" emblemOnly to="/home" className=
+ * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className= | <HelprMark size="sm" emblemOnly to="/home" className=
  * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 h-11 | text-ds-11 h-11
  * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
@@ -32,8 +32,8 @@
  * on searches, the intro's language, skeleton/shell geometry, the zero-jobs bottom clearance, Spanish widen words, the
  * selected tab's no-op, the copy kept equal to the dictionary):
  * @mutate src/pages/home/DashboardGuest.tsx |         tightPanelGap\n |
- * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" end= | {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" end=
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" className="-mt-2" end={guestSell(true)} />
+ * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" /> | {appLook && <GuestSectionSwitch at="jobs" className="-mt-2" />
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" /> | <GuestSectionSwitch at="declutter" className="-mt-2" />
  * @mutate src/pages/home/DashboardGuest.tsx | const endExpected = view === "list" && feedReady | const endExpected = feedReady
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | after={itemsPhase !== "offline-empty" && !searched ? after : undefined} | after={after}
  * @mutate src/components/sections/GuestIntro.tsx |   useLanguage();\n |
@@ -42,14 +42,14 @@
  * @mutate src/lib/browseShellCards.mjs | <div class="mx-auto page-measure">${SHELL_GUEST_DESK_ROWS_HTML}` | <div class="mx-auto page-measure">`
  * @mutate src/lib/browseShellCards.mjs | border-b border-border/60 mt-1"> | border-b border-border/60 mt-1.5">
  * @mutate src/components/sections/GuestListEnd.tsx | wordInLang("decl.anyDistance", "Any distance") | "Any distance"
- * @mutate src/components/sections/GuestSectionSwitch.tsx |               onClick={sel ? (e) => e.preventDefault() : undefined}\n |
+ * @mutate src/components/sections/GuestSectionSwitch.tsx |               onClick={sel ? (e) => e.preventDefault() : () => writeLastSection(undefined, v)}\n |
  * @mutate src/components/sections/GuestIntroLines.tsx | inGapColumn ? "pt-1 -mb-2" : "py-2" | "py-2"
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | top={<div className="flex flex-col gap-4 -mb-4"> | top={<div className="flex flex-col gap-4">
  * Second review 12-03 (optional lazies, one Suspense on Declutter, the price line, focus-only hides, Spanish/Bigger text):
  * @mutate src/pages/home/DashboardGuest.tsx | const GuestListEnd = optionalLazy( | const GuestListEnd = lazy(
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const GuestHowItWorksLazy = optionalLazy( | const GuestHowItWorksLazy = lazy(
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />} | after={<GuestHowItWorksLazy at="declutter" links={!desktop} oneLine={desktop} />}
- * @mutate src/components/sections/GuestIntroLines.tsx | ${hidePriceLine && at === "jobs" ? " invisible" : ""} | ${""}
+ * @mutate src/components/sections/GuestIntroLines.tsx | ${hidePriceLine ? " invisible" : ""} | ${""}
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} /> |             <GuestIntro at="jobs" />
  * @mutate src/pages/home/DashboardGuest.tsx |   const hidePriceLine = phase === "offline-empty" \|\| (feedReady && filters.filteredJobs.length === 0); |   const hidePriceLine = false;
  * @mutate src/lib/browseShellCards.mjs |     shellPhoneTopHtml(emblem, empty) + |     shellPhoneTopHtml(emblem) +
@@ -66,17 +66,17 @@
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
  * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")}\n |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")} · Or hire someone for a job\n
- * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line} | {line}
+ * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine ? <span className="invisible">{line}</span> : line} | {line}
  * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
  * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
- * @mutate src/pages/home/DashboardGuest.tsx | <span className="min-[360px]:hidden [.senior-mode_&]:!inline"> | <span className="min-[360px]:hidden">
+ * @mutate src/pages/home/DashboardGuest.tsx | <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round /> | <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} />
  * @mutate src/components/sections/GuestHowItWorks.tsx | <nav aria-label={t("pub.how.linksAria")} | <nav aria-label={t("footer.help")}
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones /> | !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />
  * @mutate src/components/GuestBrowseSkeleton.tsx | <div className="h-11 [.senior-mode_&]:h-12" /> | <div className="h-11" />
  * @mutate src/pages/home/DashboardGuest.tsx | filters.selectedCategory && <div className="pt-2"><JobActiveFilters | filters.selectedCategory && <div><JobActiveFilters
  * Visual check 2 12-03 (one tap on Close search closes it, Spanish "Sell", the row's time ellipsis, the shell's empty
  * state, two facts on a phone, one rule above a capped list's How it works):
- * @mutate src/components/declutter/DeclutterGuestHome.tsx | <Plus aria-hidden className="h-3.5 w-3.5" />{t("decl.hv.sell")} | <Plus aria-hidden className="h-3.5 w-3.5" />{"Sell"}
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round /> | <SectionCreateFab section="declutter" text={"Sell"} round />
  * @mutate src/components/dashboard/JobCard.tsx | <span className="font-sans truncate" data-meta-time-tail=""> | <span className="font-sans whitespace-nowrap" data-meta-time-tail="">
  * @mutate src/components/dashboard/JobCard.tsx | overflow-hidden${row ? " shrink-[999]" : ""}`}> | overflow-hidden${""}`}>
  * @mutate src/lib/browseShellCards.mjs | <span class="font-sans truncate" data-meta-time-tail=""> | <span class="font-sans whitespace-nowrap" data-meta-time-tail="">
@@ -109,7 +109,7 @@ import { esPublic } from "@/lib/i18n/esPublic";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
-import { GuestTitleRowSell } from "@/components/declutter/DeclutterGuestHome";
+import { GuestSellFab } from "@/components/declutter/DeclutterGuestHome";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { useState } from "react";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
@@ -122,13 +122,12 @@ const inRouter = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRoute
 
 describe("the two intro lines", () => {
   it("are the approved words, line 1 bold, line 2 muted; desktop is one line", () => {
+    // Owner 12-12: "Louisiana’s local marketplace." leads both tabs; Declutter has no second line.
     expect(GUEST_INTRO_EN).toEqual({
-      lead: "Hire help, find work, or buy and sell in Louisiana.",
+      lead: "Louisiana’s local marketplace.",
       leadJobsOnly: "Hire help or find work in Louisiana.",
       jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
       jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-      leadDeclutter: "Used things for sale from Louisiana neighbors.",
-      declutter: "Buy now or make an offer. Pay in the app, then pick it up or meet up.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -137,11 +136,10 @@ describe("the two intro lines", () => {
     expect(ps[1].className).toMatch(/\btext-ds-13 text-muted-foreground\b/);
     cleanup();
     const d = render(<GuestIntro at="declutter" desktop />);
-    expect(d.container.querySelector("p[data-guest-intro]")!.textContent).toBe(`${GUEST_INTRO_EN.leadDeclutter} ${GUEST_INTRO_EN.declutter}`);
+    expect(d.container.querySelector("p[data-guest-intro]")!.textContent).toBe(GUEST_INTRO_EN.lead);
     cleanup();
-    // FTUD-221: the phone Declutter intro leads with used things for sale, not jobs.
     const ph = render(<GuestIntro at="declutter" />);
-    expect([...ph.container.querySelectorAll("[data-guest-intro] p")].map((p) => p.textContent)).toEqual([GUEST_INTRO_EN.leadDeclutter, GUEST_INTRO_EN.declutter]);
+    expect([...ph.container.querySelectorAll("[data-guest-intro] p")].map((p) => p.textContent)).toEqual([GUEST_INTRO_EN.lead]);
   });
 
   it("drop 'buy and sell' while Declutter is closed, never while the answer is out", () => {
@@ -165,7 +163,7 @@ describe("the two intro lines", () => {
     expect(SHELL_GUEST_TABS_HTML).toContain(`>${GUEST_INTRO_EN.lead}<`);
     expect(SHELL_GUEST_TABS_HTML).toContain(`>${GUEST_INTRO_EN.jobs}<`);
     expect(SHELL_GUEST_TABS_HTML).toMatch(/section-tab-selected">Jobs</);
-    expect(SHELL_GUEST_TABS_HTML).toContain("Post a job</span>");
+    expect(SHELL_GUEST_TABS_HTML).not.toContain("Post a job"); // owner 12-12: no pill in the tab row
     const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
     const html = browseShellHtml([row, { ...row, id: "j2" }], Date.parse("2026-12-03T00:00:00Z"));
     expect(html.length).toBeGreaterThan(1000);
@@ -188,12 +186,13 @@ describe("the two intro lines", () => {
 });
 
 describe('"+ Post a job"', () => {
-  it("ends the phone tab row and the desktop count row, to /post-job", () => {
-    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />}');
+  it("is the phone's round floating + (owner 12-12) and ends the desktop count row, to /post-job", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('<SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />');
     // Review 12-03: while search is open it hides below 1024px only (a held search no longer takes the way in away).
     expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/<SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\} className=\{filters\.searchOpen \? "hidden lg:inline-flex" : ""\} data-guest-post-job="" \/>\s*<BrowseTasksActions/);
-    // Below 360px, and with Bigger text at every width, the short label ("+ Publicar" in Spanish).
-    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/<span className="min-\[360px\]:hidden \[\.senior-mode_&\]:!inline">\{wordInLang\("pub\.guest\.postShort", "Post a job"\)\}<\/span>\s*<span className="hidden min-\[360px\]:inline \[\.senior-mode_&\]:!hidden">\{wordInLang\("cs\.postJob", "Post a job"\)\}<\/span>/);
+    // The round +'s word under it: "Post" ("Publicar" in Spanish).
+    expect(enPublic["pub.guest.postShort"]).toBe("Post");
+    expect(esPublic["pub.guest.postShort"]).toBe("Publicar");
   });
 });
 
@@ -299,9 +298,9 @@ describe("the end of a short guest list", () => {
 });
 
 describe("the header", () => {
-  it("the guest H goes to / with backHome (phone web) and /browse in the app; the members' H is unchanged", () => {
+  it("the guest H goes to / with backHome (phone web) and the guest home in the app; the members' H is unchanged", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
-    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : "\/browse"\} className=/);
+    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : guestHomePath\(\)\} className=/);
     // Fix queue Q1-12: the members' H goes through logoTo, which is still /home for anyone signed in (or holding a
     // stored session); only a signed-out visitor on the member bar goes to /.
     expect(bar.match(/<HelprMark size="sm" emblemOnly to=\{logoTo\} \/>/g) ?? []).toHaveLength(2);
@@ -349,16 +348,14 @@ describe("review fixes 12-03", () => {
     expect(GUEST_INTRO_EN.leadJobsOnly).toBe(enPublic["pub.guest.intro.leadJobsOnly"]);
     expect(GUEST_INTRO_EN.jobs).toBe(enPublic["pub.guest.intro.jobs"]);
     expect(GUEST_INTRO_EN.jobsDesk).toBe(enPublic["pub.guest.intro.jobsDesk"]);
-    expect(GUEST_INTRO_EN.declutter).toBe(enPublic["pub.guest.intro.declutter"]);
-    expect(GUEST_INTRO_EN.leadDeclutter).toBe(enPublic["pub.guest.intro.leadDeclutter"]);
     expect(SHELL_GUEST_TABS_HTML).toContain(GUEST_INTRO_EN.jobs);
   });
 
   it("both tab rows sit at y58 with nothing clipped: the scaffold's 4px gap, no -mt-2 on either row or its bones", () => {
     const dg = code("src/pages/home/DashboardGuest.tsx");
     expect(dg).toMatch(/<PageScaffold\s+maxWidth="narrow"\s+animate\s+tightGutter\s+tightPanelGap\s/);
-    expect(dg).toContain('{appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink');
-    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,');
+    expect(dg).toContain('{appLook && <GuestSectionSwitch at="jobs" />}');
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" />,');
     for (const f of ["src/pages/home/DashboardGuest.tsx", "src/components/declutter/DeclutterGuestHome.tsx", "src/components/declutter/DeclutterSkeletons.tsx", "src/components/GuestBrowseSkeleton.tsx"]) {
       expect(code(f), f).not.toMatch(/-mt-2/);
     }
@@ -475,17 +472,14 @@ describe("second review 12-03", () => {
     expect(g).not.toMatch(/<Suspense fallback=\{null\}><GuestHowItWorksLazy/);
   });
 
-  it("the back arrow hides on a guest bar while search is open; the pending tab row still shows + Post a job", () => {
+  it("the back arrow hides on a guest bar while search is open; the pending tab row holds its box", () => {
     expect(code("src/components/sections/AppTopBar.tsx")).toContain('<div className={`shrink-0${guestBar ? " group-has-[[data-search-open]]/top:hidden" : ""}`} data-top-bar-back="">');
     sections.settled = false;
-    inRouter(<GuestSectionSwitch at="jobs" end={<a href="/post-job" data-testid="end">Post a job</a>} />);
+    inRouter(<GuestSectionSwitch at="jobs" />);
     const row = document.querySelector("[data-guest-section-switch-pending]")!;
     expect(row.className).not.toMatch(/\binvisible\b/);
     expect(row.hasAttribute("aria-hidden")).toBe(false);
     expect(row.className).toMatch(/\bborder-transparent\b/);
-    const end = screen.getByTestId("end");
-    expect(end.closest(".invisible")).toBeNull();
-    expect(end.closest("[aria-hidden]")).toBeNull();
     expect(row.querySelectorAll(".invisible [data-guest-section-pending]")).toHaveLength(2);
   });
 
@@ -526,7 +520,7 @@ describe("second review 12-03", () => {
 describe("visual check 12-03", () => {
   it("the guest H keeps its shape: never shrunk in the row, hidden below 360px beside the back arrow (page and shell)", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
-    expect(bar).toContain('<HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />');
+    expect(bar).toContain('<HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />');
     const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
     const html = browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"), { src: "/h.webp", srcset: "/h.webp 1x" });
     const top = html.slice(html.indexOf("data-shell-phone-top"), html.indexOf('class="app-top-bar') + 2000);
@@ -609,12 +603,13 @@ describe("visual check 2 12-03", () => {
     expect(form()).toBeNull();
   });
 
-  it("2. the title-row Sell reads Spanish once es.ts lands, though its module loaded in English", async () => {
+  // Owner 12-12: the phone's Sell is the round "+" (GuestSellFab; the title-row pill is gone), its word under the "+".
+  it("2. the phone's round Sell reads Spanish once es.ts lands, though its module loaded in English", async () => {
     try {
       setLang("es");
       await ensureLangLoaded();
-      inRouter(<GuestTitleRowSell />);
-      expect(document.querySelector("[data-guest-sell]")!.textContent).toBe(esDeclutterSell());
+      inRouter(<GuestSellFab />);
+      expect(document.querySelector("[data-fab-word]")!.textContent).toBe(esDeclutterSell());
       expect(esDeclutterSell()).toBe("Vender");
     } finally {
       __resetLangForTests();
@@ -642,10 +637,10 @@ describe("visual check 2 12-03", () => {
     expect(SHELL_EMPTY_HTML.match(/<button /g) ?? []).toHaveLength(2);
   });
 
-  it("5. Declutter's line 2 names the item page's real button: 'Buy now' (en), 'Compre ya' beside 'Comprar ahora' (es)", () => {
-    expect(GUEST_INTRO_EN.declutter).toBe("Buy now or make an offer. Pay in the app, then pick it up or meet up.");
-    expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    expect(esPublic["pub.guest.intro.declutter"]).toBe("Compre ya o haga una oferta. Pague en la app y luego recójalo o encuéntrense.");
+  // Owner 12-12: Declutter's line 2 is gone (the intro is the one line); the item page's buttons still say "Buy now".
+  it("5. Declutter has no line 2 (owner 12-12); the item page's real button is 'Buy now'", () => {
+    expect(enPublic).not.toHaveProperty("pub.guest.intro.declutter");
+    expect(esPublic).not.toHaveProperty("pub.guest.intro.declutter");
     // The guest item page's button and the member's both say exactly "Buy now".
     expect(code("src/lib/i18n/enGuest.ts")).toContain('"g.buyNow": "Buy now",');
     expect(code("src/lib/i18n/enDeclutter.ts")).toContain('"decl.buy.now": "Buy now",');

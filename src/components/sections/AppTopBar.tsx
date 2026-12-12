@@ -12,6 +12,7 @@ import { PageTitleBar } from "@/components/header/PageTitleBar";
 import BackButton from "@/components/BackButton";
 import { sectionByKey, type SectionAdd, type SectionKey } from "./sectionsConfig";
 import { SECTION_ADD_CLS } from "./SectionAddLink";
+import { guestHomePath } from "@/lib/guestHomePath";
 import { writeLastSection } from "./lastSection";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -271,11 +272,12 @@ export function AppTopBar({
                 <h1 data-top-bar-title="" className="sr-only">{title}</h1>
                 <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden" data-top-bar-guest-logo="">
                   {/* First launch 12-03: a signed-out visitor's H never leads to the "Log in to see your Home" wall.
-                      Phone web (backHome) has a landing page, so "/"; the app stays on /browse. Guard:
+                      Phone web (backHome) has a landing page, so "/"; the app goes to the guest home (owner 12-12: Declutter unless
+                      Jobs was picked, guestHomePath). Guard:
                       src/test/firstLaunchPolish1203.test.tsx. */}
                   {/* Visual check 12-03 (problem 2): with the back arrow, a 320 row has no room for the H; it hides below
                       360px (design rule 4: the logo shrinks first, by hiding, never squashed to ~10px wide). */}
-                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
+                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
                 </div>
               </>
             ) : title ? (

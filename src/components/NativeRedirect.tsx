@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 /**
  * Native-only redirect for the marketing landing route. Lives in its own
@@ -29,7 +30,8 @@ const NativeRedirect = () => {
   // and auth-resolve phases are indistinguishable — one calm surface that
   // holds until the real destination paints its own skeleton.
   if (isLoading) return <div className="min-h-screen bg-premium-page" />;
-  return <Navigate to={user ? "/home" : "/browse"} replace />;
+  // Owner 12-12: a guest opens on Declutter unless this device picked Jobs (guestHomePath).
+  return <Navigate to={user ? "/home" : guestHomePath()} replace />;
 };
 
 export default NativeRedirect;

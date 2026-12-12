@@ -41,6 +41,9 @@ const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { defa
 const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
 const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
 const MapShowListPill = lazy(() => import("@/components/dashboard/MapShowListPill").then((m) => ({ default: m.MapShowListPill })));
+// Owner 12-12: the round "+" (Post a job) loads after the list, outside /browse's critical path (measured: in the page
+// chunk it cost /browse +2,236 B gz); a failed load draws nothing rather than the error screen.
+const SectionCreateFab = optionalLazy(() => import("@/components/sections/SectionCreateFab").then((m) => ({ default: m.SectionCreateFab })), "SectionCreateFab");
 const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
@@ -55,7 +58,6 @@ import { signupUrlFor, NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
-import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { GuestIntro } from "@/components/sections/GuestIntro";
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
@@ -105,6 +107,8 @@ function OnMount({ onMount }: { onMount: () => void }) {
 // Defined beside GuestBrowseSkeleton so the chunk-load placeholder lays its
 // bones out on the very grid the cards land on (Q169).
 const FEED_GRID_CLASS = GUEST_FEED_GRID_CLASS;
+/** The app look's list end: the dock clearance (pb-safe-nav's sum) plus the round "+"'s own (owner 12-12). */
+const GUEST_FAB_BOTTOM_CLASS = "pb-[calc(var(--safe-area-bottom,0px)+var(--bottom-nav-h,96px)+1rem+var(--section-fab-clearance,0px))]";
 
 const DashboardGuest = () => {
   const navigate = useNavigate();
@@ -252,19 +256,14 @@ const DashboardGuest = () => {
   // differs.
   // "+ Post a job"; below 360px "+ Post a job" / "+ Publicar" (the Spanish full label does not fit a 320 row).
   // Bigger text (html.senior-mode, review 12-03): the short label at every width, or the Spanish row runs off the right edge.
-  const postJobLabel = (
-    <>
-      <span className="min-[360px]:hidden [.senior-mode_&]:!inline">{wordInLang("pub.guest.postShort", "Post a job")}</span>
-      <span className="hidden min-[360px]:inline [.senior-mode_&]:!hidden">{wordInLang("cs.postJob", "Post a job")}</span>
-    </>
-  );
   const toolbar = (
     <>
     {/* M13 (iOS audit 11-16): the visible "Jobs | Declutter" switch, the same one guest Declutter starts with. Polish
         audit 11-27 #7: on the web the site bar above already has the Jobs and Declutter icons, so the chips were a second
         header row there; only the app's guest screen (no site bar) keeps them. First launch 12-03: underline tabs, 4px
-        under the bar (the scaffold's tightPanelGap, the members' gap), with "+ Post a job" at the row's end (someone who came to hire has a way in; /post-job allows a guest). */}
-    {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" label={postJobLabel} data-guest-post-job="" />} />}
+        under the bar (the scaffold's tightPanelGap, the members' gap). Owner 12-12: the row is the two tabs only; "+ Post a job"
+        is the round floating "+" at the bottom right (`postFab`, below). */}
+    {appLook && <GuestSectionSwitch at="jobs" />}
     {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
     {/* Review 12-03: the chip row owns its 8px under the tab row's hairline (design rule 5); nothing when no category is on. */}
     {appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} /></div>}
@@ -331,7 +330,9 @@ const DashboardGuest = () => {
   // clearance for MobileNav, which never renders for guests — see the
   // original comment this replaced): on web the page ends in the real
   // Footer, not a bottom dock, so a small fixed gap stands in for it instead.
-  const feedBottomClass = appLook ? "pb-safe-nav" : "pb-4";
+  // Owner 12-12: the app look's round "+" floats over the list's end, so the list ends its clearance higher
+  // (--section-fab-clearance, set while the button shows; SectionCreateFab), and the last row is never under it.
+  const feedBottomClass = appLook ? GUEST_FAB_BOTTOM_CLASS : "pb-4";
   // Web: no screen-tall reserve (Q1312: it left a big blank gap above the
   // footer). The Footer waits for the feed instead (the page's footer prop is feedSettled):
   // a footer first painted under settled content is a new node, not a shift.
@@ -540,6 +541,12 @@ const DashboardGuest = () => {
           </PullToRefreshWrapper>
         )}
         {detailDialog}
+        {/* Owner 12-12 (Marketplace / Vinted): ONE round "+" at the bottom right, over the dock on the shared clearance
+            (bottom-safe-nav, safe-area insets), named "Post a job" (sectionsConfig). Guard:
+            src/test/homeOpensOnDeclutter1212.test.tsx. */}
+        <Suspense fallback={null}>
+          <SectionCreateFab section="jobs" text={wordInLang("pub.guest.postShort", "Post")} round />
+        </Suspense>
       </PageScaffold>
     );
   }

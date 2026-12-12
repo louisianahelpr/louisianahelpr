@@ -10,6 +10,7 @@ import {
   Compass,
 } from "lucide-react";
 import { safeStorage } from "@/lib/safeStorage";
+import { guestHomePath } from "@/lib/guestHomePath";
 
 /**
  * Durable cache key for the Messages badge count. We mirror the last-known
@@ -52,9 +53,9 @@ export function writeCachedUnread(userId: string, n: number) {
   }
 }
 
-/** A guest's dock tab: Home opens /browse (the read-only home), Profile opens /login; the rest keep their path. */
+/** A guest's dock tab: Home opens the guest home (Declutter unless Jobs was picked, owner 12-12), Profile opens /login. */
 export function guestTabPath(path: string): string {
-  return path === "/home" ? "/browse" : path === "/profile" ? "/login" : path;
+  return path === "/home" ? guestHomePath() : path === "/profile" ? "/login" : path;
 }
 
 export const leftItems = [

@@ -1000,7 +1000,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wv.closedWord": "Cerrada",
   "dsl.wv.postedAgain": "Publicada otra vez por 30 días más.",
   "dsl.wv.removed": "Quitada.",
-  "dsl.wv.closedOne": "Cerrada. No más avisos ni respuestas. La respuesta que ya tiene se queda en Compras hasta que la acepte o la rechace.",
+  "dsl.wv.closedOne": "Cerrada. No más avisos ni ofertas. La oferta que ya tiene se queda en Compras hasta que la acepte o la rechace.",
   "dsl.wv.closedMany": "Cerrada. No más avisos ni respuestas. Las {n} respuestas que ya tiene se quedan en Compras hasta que las acepte o las rechace.",
   "dsl.wv.closedNone": "Cerrada. No más avisos ni respuestas para esta.",
   "dsl.wv.other": "Otro",

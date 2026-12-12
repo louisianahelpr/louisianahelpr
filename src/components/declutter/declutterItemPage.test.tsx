@@ -357,9 +357,9 @@ describe("the photo-first Declutter item page", () => {
     expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you for $50.");
     const rows = [...line.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent);
     expect(rows).toEqual([
-      "Small or medium$5",
-      "Large$50",
-      "Extra large$50",
+      "Small or medium (fits in a car)$5",
+      "Large (needs a truck)$50",
+      "Extra large (truck and two people)$50",
     ]);
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     expect(line.textContent).not.toContain("$70.20");

@@ -58,7 +58,7 @@ describe("free items are asked for, not grabbed", () => {
     // Audit 12-1 #54: the count is read once per row (asks) and the pill sits on its own line under the title.
     expect(selling).toContain('const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;');
     expect(selling).toContain("const requestsPill = asks > 0 ?");
-    // F260q: the words read enDeclutter (decl.sl.requests = "Requests ({n})").
+    // F260q: the words read enDeclutter (decl.sl.requests = "Who asked ({n})", FTU-1309).
     expect(selling).toContain('{t("decl.sl.requests", { n: asks })}');
     const buying = src("src/components/declutter/DeclutterBuyingViews.tsx");
     const dash = buying.slice(buying.indexOf("export function BuyingDash"));

@@ -811,7 +811,7 @@ export const enDeclSell = {
   "dsl.wv.closedWord": "Closed",
   "dsl.wv.postedAgain": "Posted again for another 30 days.",
   "dsl.wv.removed": "Removed.",
-  "dsl.wv.closedOne": "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline.",
+  "dsl.wv.closedOne": "Closed. No more alerts or offers. The offer you already have stays in Buying until you accept or decline.",
   "dsl.wv.closedMany": "Closed. No more alerts or answers. The {n} answers you already have stay in Buying until you accept or decline.",
   "dsl.wv.closedNone": "Closed. No more alerts or answers for this one.",
   "dsl.wv.other": "Other",

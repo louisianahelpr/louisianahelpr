@@ -90,13 +90,13 @@ describe("V-215: one line on the item page", () => {
     const how = document.querySelector("details[data-delivery-how]") as HTMLDetailsElement;
     expect(how.open).toBe(false);
     expect(how.querySelector("summary")?.textContent).toBe("How delivery pricing works");
-    expect([...how.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent)).toEqual(["Small or medium$5", "Large$50", "Extra large$50"]);
-    expect(marked()).toEqual(["Small or medium$5"]);
+    expect([...how.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent)).toEqual(["Small or medium (fits in a car)$5", "Large (needs a truck)$50", "Extra large (truck and two people)$50"]);
+    expect(marked()).toEqual(["Small or medium (fits in a car)$5"]);
   });
 
   it("V-215: at checkout the server's quote marks the row and is the total", () => {
     render(<DeliveryPriceList size="small" quote={{ road_miles: 40, size: "large", delivery_cents: 5000, base_cents: 5000, per_mile_cents: 0, size_cents: 0, dropoff_area: "Baker" }} />);
-    expect(marked()).toEqual(["Large$50"]);
+    expect(marked()).toEqual(["Large (needs a truck)$50"]);
     expect(document.querySelector("[data-delivery-total]")?.textContent).toBe("Delivery: $50");
   });
 

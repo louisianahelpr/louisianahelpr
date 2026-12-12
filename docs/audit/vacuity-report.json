@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-12T22:19:04.212Z",
-  "guards": 5290,
-  "registered": 5270,
+  "generated": "2026-12-12T23:24:30.056Z",
+  "guards": 5304,
+  "registered": 5284,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -102,6 +102,25 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/declutterOneNamePerThing.test.ts",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/declutterOwnerFactsCopy1212.test.tsx",
+      "why": [
+        "en (literal declared in this file) is both input and oracle",
+        "es (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/declutterSellPhotoCopy.test.ts",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {

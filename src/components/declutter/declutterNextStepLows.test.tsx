@@ -34,6 +34,9 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null, loading: false }) }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("./DeclutterHandoverTalk", () => ({ SellerTalks: () => null, NoWayWorks: () => null }));
+// VD2 #17 (12-12): the seller's order chat reads the buyer's town (declutter_order_buyer_town RPC). Unmocked, that read
+// hit the prod-network guard, whose afterEach throw skipped cleanup, so later tests read the last chat's line (shard 9).
+vi.mock("./OrderTalkBuyerTown", () => ({ OrderTalkBuyerTown: () => null }));
 vi.mock("./useOpenProblems", () => ({ useOpenProblems: () => new Map() }));
 vi.mock("./useMarkTalkRead", () => ({ useMarkTalkRead: () => {} }));
 vi.mock("./useOrderOtherPerson", () => ({ useOrderOtherPerson: () => ({ otherId: "u2", name: "Dana R", avatarUrl: null, first: "Dana", who: "Dana" }) }));

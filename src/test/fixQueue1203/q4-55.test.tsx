@@ -206,8 +206,9 @@ describe("Q4-55 Declutter problems card", () => {
     state.rows = [row({}, { buyer_strikes: 0, seller_strikes: 2 })];
     show(<DeclutterProblemsCard />);
     const buyer = await screen.findByRole("link", { name: "Hallie B" });
-    expect(buyer.getAttribute("href")).toContain("b-1");
-    expect(screen.getByRole("link", { name: "Sam S" }).getAttribute("href")).toContain("s-1");
+    // FTUD-297: names open admin People, not the public profile.
+    expect(buyer.getAttribute("href")).toBe("/admin?view=people&user=b-1");
+    expect(screen.getByRole("link", { name: "Sam S" }).getAttribute("href")).toBe("/admin?view=people&user=s-1");
     expect(document.querySelector('[data-problem-person="seller"]')?.textContent).toContain("2 Declutter strikes");
     expect(document.querySelector('[data-problem-person="buyer"]')?.textContent).toContain("no Declutter strikes");
     fireEvent.click(screen.getByRole("button", { name: "Message seller" }));
@@ -228,7 +229,7 @@ describe("Q4-55 listings to review", () => {
     }];
     show(<DeclutterReviewCard />);
     const seller = await screen.findByRole("link", { name: "Sue Seller" });
-    expect(seller.getAttribute("href")).toContain("s-9");
+    expect(seller.getAttribute("href")).toBe("/admin?view=people&user=s-9"); // FTUD-297
     expect(screen.getByText(/3 listings approved before/)).toBeTruthy();
     const facts = document.querySelector("[data-review-facts]")?.textContent ?? "";
     expect(facts).toContain("Lightly used");
@@ -245,14 +246,18 @@ describe("Q4-55 buying funnel", () => {
       { step: "item_view", detail: null, events: 40, people: 30 },
       { step: "buy_now_tap", detail: null, events: 9, people: 6 },
       { step: "payment_failed", detail: null, events: 2, people: 2 },
-      { step: "payment_failed", detail: "card_declined", events: 2, people: 2 },
+      { step: "payment_failed", detail: "card_declined", events: 1, people: 1 },
+      { step: "payment_failed", detail: "do_not_honor", events: 1, people: 1 },
+      { step: "payment_failed", detail: "some_new_code", events: 1, people: 1 },
     ];
     show(<DeclutterFunnelCard />);
     expect(await screen.findByText("Declutter buyers, step by step (last 7 days)")).toBeTruthy();
     await screen.findByText("Viewed an item");
     const rows = Array.from(document.querySelectorAll("[data-declutter-funnel] tbody tr")).map((tr) => Array.from(tr.querySelectorAll("td")).map((td) => td.textContent));
     expect(rows.map((r) => r[0])).toEqual([
-      "Viewed an item", "Tapped Buy now", "Opened the payment page", "Came back from the payment page", "Paid", "Payment failed", "· card declined",
+      "Viewed an item", "Tapped Buy now", "Opened the payment page", "Came back from the payment page", "Paid", "Payment failed",
+      // FTUD-300: decline codes in plain words; an unknown one still shows.
+      "· The bank said no, no reason given", "· The bank said no, no reason given", "· some new code",
     ]);
     expect(rows[4]).toEqual(["Paid", "0", "0", "0%"]);
     expect(rows[1][3]).toBe("20%");

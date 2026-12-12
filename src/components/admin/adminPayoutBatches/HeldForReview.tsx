@@ -212,6 +212,11 @@ export function HeldForReview() {
   return (
     <AdminCard id={HELD_FOR_REVIEW_ID} title="Held for review"
       subtitle="These won't pay themselves. Check Stripe first. Release one once the cause is fixed, or pay it by hand and mark it settled.">
+      {/* FTUD-299: what "check Stripe" means, in two steps, with the page to open. */}
+      <div className="space-y-0.5 text-ds-11 text-muted-foreground" data-testid="held-howto">
+        <p>1. Open <a href="https://dashboard.stripe.com/connect/transfers" target="_blank" rel="noreferrer" className="link-standard">Transfers in Stripe</a> and search the payee's email or the amount to see if this money already went out.</p>
+        <p>2. Nothing there: fix the reason below, then tap Release to automatic. Already sent: tap Mark settled by hand and paste its id (it starts with tr_).</p>
+      </div>
       {isLoading && <p className="text-ds-11 text-muted-foreground" data-testid="held-loading">Loading…</p>}
       {error && <p className="text-ds-11 text-destructive-ink" role="alert">{(error as { userMessage?: string }).userMessage ?? "Couldn't load the held payouts."}</p>}
       {!isLoading && !error && (rows ?? []).length === 0 && <p className="text-ds-11 text-muted-foreground">Nothing is held for review.</p>}

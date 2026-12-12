@@ -172,7 +172,7 @@ function RecordClaim() {
   const record = async () => {
     const cents = offerCentsFromInput(amount);
     if (!looksLikeOrderId(orderId)) return void toast.error(ORDER_ID_HELP);
-    if (!claimRef.trim()) return void toast.error("Enter the claim number from EasyPost or the carrier.");
+    if (!claimRef.trim()) return void toast.error("Enter the claim number from the carrier.");
     if (cents == null) return void toast.error("Enter the amount the claim paid, above $0.");
     if (!note.trim()) return void toast.error("Say what the claim was for.");
     setSaving(true);

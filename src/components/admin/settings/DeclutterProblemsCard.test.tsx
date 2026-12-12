@@ -134,7 +134,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
   it("a damaged item offers \"Damaged in delivery\", which sends the damage decision with the note", async () => {
     state.rows = [row("damaged", "buyer", [], helprHasIt())];
     show();
-    fireEvent.change(await screen.findByLabelText("Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one."), { target: { value: "Broken in the truck." } });
+    fireEvent.change(await screen.findByLabelText("Private note (not sent to either side)"), { target: { value: "Broken in the truck." } });
     fireEvent.click(screen.getByRole("button", { name: "Damaged in delivery" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["damage", "p1", "Broken in the truck."]]));
@@ -361,6 +361,9 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     const box = await screen.findByLabelText("Or refund part of the price (the buyer keeps the item)");
     expect((box as HTMLInputElement).value).toBe("5.00");
     expect(screen.getByText(/^The seller offered \$5(\.00)?\.$/)).toBeInTheDocument();
+    // FTUD-296: a "$" in front of the box and the item price beside it.
+    expect(document.querySelector("[data-admin-part-dollar]")?.textContent).toBe("$");
+    expect(document.querySelector("[data-admin-part-of]")?.textContent).toMatch(/^of \$\d+(\.\d\d)? item price$/);
     fireEvent.change(box, { target: { value: "32" } });
     expect(screen.getByRole("button", { name: "Refund part" })).toBeDisabled();
     fireEvent.change(box, { target: { value: "7.25" } });

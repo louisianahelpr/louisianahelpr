@@ -98,7 +98,7 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "Looks fine: pay the seller" }));
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
-    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payouts."));
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payout batches."));
     expect(invokeMock).not.toHaveBeenCalled();
   });
 

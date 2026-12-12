@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/problemReasons.ts | ["damaged", "It's damaged"], ["safety", "I felt unsafe"], ["other", "Something else"]],\n  },\n  seller | ["damaged", "It's damaged"], ["other", "Something else"]],\n  },\n  seller
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   const noWays = ticked !== null && ticked.length === 0 && free; |   const noWays = ticked !== null && ticked.length === 0;
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && (\n        <div id="declutter-more-from-seller" |       {!isSeller && afterPaint && (\n        <div id="declutter-more-from-seller"
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | but it's in their data download if they ask for one. | and it stays with us.
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | It's only in their data download if they ask for one. | It stays with us.
  */
 import { describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";
@@ -180,7 +180,9 @@ describe("Q1-16: Declutter item page", () => {
     const card = readFileSync(resolve(__dirname, "../../components/admin/settings/DeclutterProblemsCard.tsx"), "utf8");
     expect(card).not.toContain("both sides see it");
     expect(card).not.toContain("it isn't sent to the buyer or seller)");
-    expect(card).toMatch(/<label htmlFor=\{id\("note"\)\}[^>]*>Note for our records\. We don't send it to the buyer or seller, but it's in their data download if they ask for one\.<\/label>\s*<Textarea id=\{id\("note"\)\}/);
+    // FTUD-295: the label is short; the data-download fact is the hint right under the box.
+    expect(card).toMatch(/<label htmlFor=\{id\("note"\)\}[^>]*>Private note \(not sent to either side\)<\/label>\s*<Textarea id=\{id\("note"\)\}/);
+    expect(card).toContain("It's only in their data download if they ask for one.");
     // The label's "in their data download" is true only while the newest export_my_data keeps admin_note
     // in both declutter_problems copies. If a later migration strips it (like category_suggestions does),
     // this fails and the label must change with it.

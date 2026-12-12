@@ -241,7 +241,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       ) : null}
       {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
           hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
-      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
+      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payout batches, Other payout holds, once you're done.</p>}
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
       {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
       {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
@@ -310,9 +310,11 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           declutter_problems.admin_note only: no decision notice carries it and declutter_order_problem leaves it out (kept
           internal on purpose, guarded by declutterProblemDecisionNotices.test.ts and declutterOrderProblemDecision.test.ts).
           So the label says it isn't sent to them. It was a bare <input> that preflight drew with no border; now the shared Textarea. */}
-      <label htmlFor={id("note")} className="block text-ds-11 font-medium">Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one.</label>
-      <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
+      {/* FTUD-295: a short label; the data-download fact stays as a quiet hint under the box. */}
+      <label htmlFor={id("note")} className="block text-ds-11 font-medium">Private note (not sent to either side)</label>
+      <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]" aria-describedby={id("note-hint")}
         value={note} onChange={(e) => setNote(e.target.value)} />
+      <p id={id("note-hint")} className="text-ds-11 text-muted-foreground" data-admin-note-hint="">It's only in their data download if they ask for one.</p>
       <ProblemDecisionConfirm busy={busy} onCancel={() => setAsk(null)} onConfirm={(d) => void confirmed(d)}
         facts={ask ? { decision: ask, fault: sentFault, strike: falseOn ? false : strike, falseReporter: falseOn ? reporter : null, partCents, detail: row.detail ?? null } : null} />
       <fieldset disabled={busy} className="contents">
@@ -333,9 +335,14 @@ function ProblemItem({ row }: { row: ProblemRow }) {
         <div className="space-y-1" data-admin-part-refund="">
           <label htmlFor={id("part")} className="block text-ds-11 font-medium">Or refund part of the price (the buyer keeps the item)</label>
           {offer ? <p className="text-ds-11 text-muted-foreground">The seller offered {formatPrice(offer)}.</p> : null}
-          <div data-admin-part-row="" className="flex flex-wrap gap-2">
-            <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
-              value={part} onChange={(e) => setPart(e.target.value)} placeholder="$" />
+          {/* FTUD-296: a "$" in front of the box and the item price beside it, so the admin knows the ceiling. */}
+          <div data-admin-part-row="" className="flex flex-wrap items-center gap-2">
+            <div className="relative w-32">
+              <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ds-13 text-muted-foreground" data-admin-part-dollar="">$</span>
+              <input id={id("part")} inputMode="decimal" className="w-full rounded-lg border border-input bg-background py-2 pl-7 pr-3 text-ds-13"
+                value={part} onChange={(e) => setPart(e.target.value)} placeholder="0.00" />
+            </div>
+            {itemsCents ? <span className="text-ds-11 text-muted-foreground" data-admin-part-of="">of {formatPrice(itemsCents)} item price</span> : null}
             <Button variant="outline" onClick={() => setAsk("refund_part")} disabled={busy || !partOk || !faultPicked}>Refund part</Button>
           </div>
           {part.trim() && !partOk ? (

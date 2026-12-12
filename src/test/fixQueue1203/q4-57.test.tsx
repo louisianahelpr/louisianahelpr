@@ -45,7 +45,7 @@ vi.mock("@/lib/declutter/listForSeller", () => lfs);
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), requestAiDraftFromPhotos: vi.fn(() => new Promise(() => {})) }));
 const setup = vi.hoisted(() => ({ fetchSetupHelpr: vi.fn() }));
 vi.mock("@/lib/declutter/setupHelpr", async (orig) => ({ ...(await orig<object>()), fetchSetupHelpr: setup.fetchSetupHelpr }));
-const moves = vi.hoisted(() => ({ fetchMyMoveOutDate: vi.fn(), setMoveOutDate: vi.fn() }));
+const moves = vi.hoisted(() => ({ fetchMyMoveOutDate: vi.fn(), setMoveOutDate: vi.fn(), fetchMyMoveItems: vi.fn(async () => []) }));
 vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), ...moves }));
 const sale = vi.hoisted(() => ({ fetchSellerMovingSale: vi.fn() }));
 vi.mock("@/lib/declutter/movingSale", async (orig) => ({ ...(await orig<object>()), ...sale }));
@@ -314,7 +314,7 @@ describe("Q4-57", () => {
     mount(<BulkHeading title="Your listings" items={[]} bulk={bulk} action={<button type="button">Sell an item</button>} />);
     expect(screen.getByRole("button", { name: "Sell an item" })).toBeTruthy();
     const home = src("src/components/declutter/DeclutterHomeView.tsx");
-    expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{t\("decl\.hv\.sellOne"\)\}<\/SectionActionPill>\} \/>/); // FTUD-192: the words in the reader's language
+    expect(home).toMatch(/<BulkHeading title=\{searching \? t\("decl\.sl\.yours"\) : t\("decl\.sl\.yoursN", \{ n: liveListingCount\(all\) \}\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{t\("decl\.hv\.sellOne"\)\}<\/SectionActionPill>\} \/>/); // FTUD-192: the words in the reader's language
   });
 });
 

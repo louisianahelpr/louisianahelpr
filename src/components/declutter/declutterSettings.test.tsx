@@ -110,6 +110,8 @@ beforeEach(() => {
   vi.mocked(toast.error).mockClear();
 });
 
+const DROPS_ON: SellerDefaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
+
 describe("Declutter settings", () => {
   it("is a route, declared before the item page", () => {
     const app = readFileSync("src/App.tsx", "utf8");
@@ -155,6 +157,9 @@ describe("Declutter settings", () => {
     open();
     const button = await save();
     expect(button).toBeDisabled();
+    // FTUD-85 (M4): price drops start off; turning them on shows the choices at the app's defaults.
+    expect(screen.queryByRole("radiogroup", { name: "How much each evening" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: /Lower the price/ }));
     expect(radio("How much each evening", "5%")).toHaveAttribute("aria-checked", "true");
     expect(radio("Lowest price (part of your asking price)", "50%")).toHaveAttribute("aria-checked", "true");
     // Q2571 (audit 1102a): the five % chips are the compact size, so they fit one row of a 375 card ("75%" wrapped alone).
@@ -191,6 +196,7 @@ describe("Declutter settings", () => {
   });
 
   it("turning drops off hides its choices and is saved", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     open();
     const button = await save();
     fireEvent.click(screen.getByRole("switch", { name: /Lower the price/ }));
@@ -375,6 +381,7 @@ describe("Declutter settings", () => {
 
   it("a save that did not happen says so and keeps the edit", async () => {
     state.saveResult = false;
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     open();
     const button = await save();
     fireEvent.click(radio("How much each evening", "20%"));
@@ -387,6 +394,7 @@ describe("Declutter settings", () => {
 
   // NIGHT-SET-Declutterse-8: edits were lost without a word on leaving.
   it("an edit not saved says so, a closing tab asks first, and leaving says it wasn't saved", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const view = open();
     await save();
     expect(screen.queryByText("Not saved yet. Tap Save to keep these.")).toBeNull();
@@ -403,6 +411,7 @@ describe("Declutter settings", () => {
   });
 
   it("DS3-16: Back with an unsaved change asks first; Keep editing stays with the change, Leave goes; untouched, Back just goes", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const where = { path: "" };
     const Probe = () => { const l = useLocation(); where.path = l.pathname + l.search; return null; };
     const at = () => render(
@@ -438,6 +447,7 @@ describe("Declutter settings", () => {
   });
 
   it("saved, or never touched: leaving says nothing", async () => {
+    state.saved = DROPS_ON; // FTUD-85: drops start off, so these edits begin from a saved row with drops on.
     const first = open();
     await save();
     first.unmount();

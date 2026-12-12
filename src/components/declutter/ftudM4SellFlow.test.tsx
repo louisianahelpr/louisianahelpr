@@ -4,7 +4,7 @@
  *
  * @mutate src/lib/declutter/sellerDefaults.ts | freeAfterDays: null, handovers: ["porch"], acceptsOffers: true }; | freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, drops: true };
  * @mutate src/lib/i18n/enListingParts.ts | "lp.bc.noWords": "This one has no words yet. Tap Write my listing, | "lp.bc.noWords": "This one has no words yet. Tap Write it for me,
- * @mutate src/lib/i18n/esListingParts.ts | "lp.bc.noWords": "Este aún no tiene texto. Toque Escribir mi publicación, | "lp.bc.noWords": "Este aún no tiene texto. Toque Escríbalo por mí,
+ * @mutate src/lib/i18n/esListingParts.ts | "lp.bc.noWords": "Este aún no tiene texto. Toque Escribir mi anuncio, | "lp.bc.noWords": "Este aún no tiene texto. Toque Escríbalo por mí,
  * @mutate src/lib/declutter/bunch.ts |   return timeLeft((Math.max(0, total - done) * AI_CHECK_GAP_MS) / 1000); |   return "";
  * @mutate src/components/declutter/ManagerPanel.tsx | url: `${getPublicSiteUrl()}/signup` | url: getPublicSiteUrl()
  * @mutate src/components/declutter/DeclutterPriceHint.tsx | data-price-guide=""> | data-price-guide="" hidden>

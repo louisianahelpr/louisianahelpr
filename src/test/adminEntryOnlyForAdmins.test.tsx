@@ -34,6 +34,7 @@ const db = vi.hoisted(() => ({
   roleReads: 0,
 }));
 
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) => {

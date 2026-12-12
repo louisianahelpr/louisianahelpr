@@ -5,6 +5,7 @@
  * @mutate src/components/MobileNav.tsx |   const dock = [dockAll[0], ...shownSections.flatMap((sec) => dockAll.filter((item) => item !== dockAll[0] && item.path === sec.path))]; |   const dock = dockAll;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/lib/sectionPrefsRow", () => ({
   fetchSectionPrefsRow: async () => ({ data: null, error: null }),
   saveSectionPrefsRow: async () => ({ error: null }),

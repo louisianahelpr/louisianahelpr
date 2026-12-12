@@ -9,7 +9,7 @@
  * sender and the "N new" count) call public.declutter_search_matches, its SQL twin. The two agree case by case in
  * src/test/pglite/declutterSearchMatchParity.pglite.mjs (red with NEW_MIGRATION=skip, migration applied 3x).
  *
- * @mutate src/lib/declutter/browseFilters.ts |     if (!matchesSearch(query, item)) return false; |     if (query.trim() && !item.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
+ * @mutate src/lib/declutter/browseFilters.ts |   for (const { item } of rows) strength.set(item, browseMatchStrength(query, item)); |   for (const { item } of rows) strength.set(item, !query.trim() \|\| item.title.toLowerCase().includes(query.trim().toLowerCase()) ? 2 : 0);
  * @mutate src/lib/declutter/searchMatch.ts |   return words.every((w) => text.includes(w)); |   return text.includes(words.join(" "));
  * @mutate src/lib/declutter/searchMatch.ts |   if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1); |
  * @mutate src/lib/declutter/searchMatch.ts |   return [title, description ?? "", (category ?? "").replace(/_/g, " ")] |   return [title]

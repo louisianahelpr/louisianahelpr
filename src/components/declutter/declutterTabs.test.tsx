@@ -434,7 +434,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   // Audit 11-10 F310: "lamb" found nothing while "lamp" had items; a one-typo search is offered the one that finds them.
   // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {nearFinds && ( |                 {false && (
-  // @mutate src/lib/declutter/searchMatch.ts |     const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v)); |     const near = [...vocab].find((v) => v.length >= 4 && v === w);
+  // @mutate src/lib/declutter/searchMatch.ts |     const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v))\n | const near = [...vocab].find((v) => v.length >= 4 && v === w)\n
   it("a one-letter typo that finds nothing offers the search that would", async () => {
     state.live = [{ ...ITEM, id: "e2", seller_id: "s9", title: "Brass Floor Lamp" }];
     at("/declutter?q=lamb");

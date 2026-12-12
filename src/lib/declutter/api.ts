@@ -240,14 +240,30 @@ export async function fetchSellerListedCount(sellerId: string): Promise<number> 
  * page's greyed "Sold" card. Null for every other item (withdrawn, removed, rejected, hidden: nothing of it is shown),
  * and before the function is on prod.
  */
-export async function fetchSoldItemCard(itemId: string): Promise<{ title: string; photo_id: string | null } | null> {
+export async function fetchSoldItemCard(itemId: string): Promise<{ title: string; photo_id: string | null; category: string | null } | null> {
   const res = await supabase.rpc("declutter_sold_item_card", { p_item_id: itemId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_sold_item_card")) return null;
   // The function raises no codes (20261109194234), so it has no RPC_ERROR_COPY entry and no words to look up: a
   // failed read throws the database's own error. If it ever raises one, rpcErrorCopyCoverage asks for copy and wiring.
-  const card = rpcData(res as never, () => null) as { title?: unknown; photo_id?: unknown } | null;
+  const card = rpcData(res as never, () => null) as { title?: unknown; photo_id?: unknown; category?: unknown } | null;
   if (!card || typeof card.title !== "string") return null;
-  return { title: card.title, photo_id: typeof card.photo_id === "string" ? card.photo_id : null };
+  // FTUD-139 (20261212020643): the category key, for the Similar items row under a sold item.
+  return { title: card.title, photo_id: typeof card.photo_id === "string" ? card.photo_id : null, category: typeof card.category === "string" ? card.category : null };
+}
+
+/** FTUD-139: items for sale in one category (never `exceptItemId`), newest first, for the row under a sold item. */
+export async function fetchCategoryItems(category: string, exceptItemId: string, limit = 12): Promise<DeclutterItem[]> {
+  const rows = await readItems((cols) =>
+    supabase
+      .from("declutter_items")
+      .select(cols)
+      .eq("category", category)
+      .in("status", ["live", "reserved"])
+      .neq("id", exceptItemId)
+      .order("live_at", { ascending: false })
+      .limit(limit),
+  );
+  return (rows ?? []) as DeclutterItem[];
 }
 
 /**

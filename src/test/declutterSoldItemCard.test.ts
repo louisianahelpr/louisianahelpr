@@ -4,9 +4,9 @@
  * the NEWEST migration that defines each function (newestFunction). PGlite proof:
  * src/test/pglite/declutterSoldItemCard.pglite.mjs (31 pass; NEW_MIGRATION=skip red).
  *
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |        SELECT i.status IN ('sold', 'completed') |        SELECT i.status IN ('sold', 'completed', 'withdrawn')
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |   RETURN jsonb_build_object(\n    'title', v_title, |   RETURN jsonb_build_object(\n    'title', v_title, 'seller_id', (SELECT seller_id FROM public.declutter_items WHERE id = p_item_id),
- * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id) |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id AND r.status = 'pending')
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |        SELECT i.status IN ('sold', 'completed', 'sold_elsewhere') |        SELECT i.status IN ('sold', 'completed', 'sold_elsewhere', 'withdrawn')
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |   RETURN jsonb_build_object(\n    'title', v_title, |   RETURN jsonb_build_object(\n    'title', v_title, 'seller_id', (SELECT seller_id FROM public.declutter_items WHERE id = p_item_id),
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id) |                            WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id AND r.status = 'pending')
  * @mutate supabase/migrations/20261109194234_declutter_sold_item_card.sql | REVOKE ALL ON FUNCTION public.declutter_item_sold_visible(uuid) FROM PUBLIC, anon, authenticated; | GRANT EXECUTE ON FUNCTION public.declutter_item_sold_visible(uuid) TO anon;
  */
 import { readFileSync } from "node:fs";
@@ -22,10 +22,11 @@ const fileOf = (name: string) => {
 };
 
 describe("F061: a sold item's card (SQL)", () => {
-  it("the rule is sold or completed only, seller not out, no test item while hidden, Declutter on", () => {
+  it("the rule is sold, completed or sold_elsewhere only, seller not out, no test item while hidden, Declutter on", () => {
     const rule = code("declutter_item_sold_visible");
     expect(rule.length).toBeGreaterThan(200);
-    expect(rule).toContain("i.status IN ('sold', 'completed') AND NOT i.seller_hidden AND (NOT i.is_seed OR NOT public.seed_hidden_in_discovery())");
+    // FTUD-139 (20261212020643): sold_elsewhere is a sale too, so its card draws.
+    expect(rule).toContain("i.status IN ('sold', 'completed', 'sold_elsewhere') AND NOT i.seller_hidden AND (NOT i.is_seed OR NOT public.seed_hidden_in_discovery())");
     expect(rule).toContain("f.key = 'declutter' AND f.audience IN ('testers', 'everyone')");
     // lh-authz-rls 11-09: an admin cannot take down a sold item, so any report on it hides it.
     expect(rule).toContain("AND NOT EXISTS (SELECT 1 FROM public.reports r WHERE r.reported_type = 'declutter_item' AND r.reported_id = i.id)");
@@ -35,7 +36,8 @@ describe("F061: a sold item's card (SQL)", () => {
     const card = code("declutter_sold_item_card");
     expect(card).toContain("IF p_item_id IS NULL OR NOT public.declutter_item_sold_visible(p_item_id) THEN RETURN NULL;");
     const keys = [...card.matchAll(/'([a-z_]+)', /g)].map((m) => m[1]).sort();
-    expect(keys).toEqual(["photo_id", "title"]);
+    // FTUD-139: the category key, for the Similar items row.
+    expect(keys).toEqual(["category", "photo_id", "title"]);
     expect(card).not.toMatch(/seller_id'|description|floor|pickup|storage_path|price|area_label/);
   });
 
@@ -56,6 +58,6 @@ describe("F061: a sold item's card (SQL)", () => {
     const api = blankComments(readFileSync(resolve("src/lib/declutter/api.ts"), "utf8"));
     expect(api).toMatch(/supabase\.rpc\("declutter_sold_item_card"/);
     const view = blankComments(readFileSync(resolve("src/components/declutter/DeclutterItemView.tsx"), "utf8"));
-    expect(view).toContain("top={item.isError ? null : <SoldItemCard itemId={itemId} />}");
+    expect(view).toContain("top={<SoldItemCard itemId={itemId} />}");
   });
 });

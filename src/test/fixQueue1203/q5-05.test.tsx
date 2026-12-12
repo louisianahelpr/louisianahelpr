@@ -3,14 +3,14 @@
  * SQL behaviour (DEC-070, FTU-1081, DEC-064): src/test/pglite/q505ItemCardPickupBlockedSold.pglite.mjs
  * (red with NEW_MIGRATION=skip, green with 20261211190300 applied 3x). Link previews run the REAL api/share.ts.
  *
- * @mutate api/share.ts |     ? `From a neighbor${from}. Pay safely on Louisiana Helpr, then pick it up.` |     ? `From a neighbor${from} on Louisiana Helpr. Pick it up nearby.`
+ * @mutate api/share.ts |     ? `From a neighbor${from}. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.` |     ? `From a neighbor${from} on Louisiana Helpr. Pick it up nearby.`
  * @mutate api/share.ts |     title: "Not found — Helpr", |     title: "Page not found — Louisiana Helpr",
  * @mutate api/share.ts |Hire local help or buy and sell on Louisiana Helpr. |Find local shops and Helprs on Louisiana Helpr.
  * @mutate api/share.ts |      title: "Find a Helpr — Helpr", |      title: "Louisiana Helpr — Louisiana's local partner.",
  * @mutate src/components/declutter/SellerQuestionsToAnswer.tsx | new Set(["live", "paused", "reserved"]) | new Set(["live", "paused"])
  * @mutate src/components/declutter/DeclutterQuestions.tsx | questions.isLoading ? t("dq.headingPlain") : t("dq.heading", { n: list.length }) | t("dq.heading", { n: questions.isLoading ? 0 : list.length })
  * @mutate src/components/declutter/DeclutterQuestions.tsx | isSeller && !listingDown && !closed ? | isSeller && !listingDown ?
- * @mutate supabase/migrations/20261211190300_q5_05_item_card_pickup_and_blocked_sold.sql |          AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))\n |
+ * @mutate supabase/migrations/20261212020643_ftud_139_sold_elsewhere_card_and_category.sql |          AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))\n |
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -149,9 +149,9 @@ describe("Q5-05 link previews (api/share.ts)", () => {
 
   it("DEC-070 FTU-1081: the preview never says 'pick it up nearby'; a no-pickup item says get it delivered (no claim about who delivers)", async () => {
     expect((await item({ pickup: false })).desc).toBe("From a neighbor in Lafayette. Pay safely on Louisiana Helpr and get it delivered.");
-    expect((await item({ pickup: true })).desc).toBe("From a neighbor in Lafayette. Pay safely on Louisiana Helpr, then pick it up.");
+    expect((await item({ pickup: true })).desc).toBe("From a neighbor in Lafayette. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.");
     // An answer from before the card carried `pickup` reads as pickup.
-    expect((await item({})).desc).toContain("then pick it up.");
+    expect((await item({})).desc).toContain("Pick up, or get it delivered from $5.");
     expect((await item({ price_cents: 0, pickup: true })).desc).toBe("Free from a neighbor in Lafayette on Louisiana Helpr. Ask for it, then pick it up.");
     expect((await item({ price_cents: 0, pickup: false })).desc).toContain("get it delivered");
     expect(read("api/share.ts")).not.toContain("Pick it up nearby");
@@ -190,7 +190,8 @@ describe("Q5-05 migration (DEC-070, DEC-064)", () => {
     expect(body("declutter_public_item_card")).toContain("'pickup', (v_i.handovers IS NULL OR v_i.handovers && ARRAY['porch','meetup']::text[])");
   });
   it("DEC-064: the sold rule hides a sold item from a member blocked with its seller", () => {
-    expect(newestFunction("declutter_item_sold_visible").file).toContain("20261211190300");
+    // FTUD-139 (20261212020643) restates the rule (adds sold_elsewhere) and keeps the block check.
+    expect(newestFunction("declutter_item_sold_visible").file).toContain("20261212020643");
     const rule = body("declutter_item_sold_visible");
     expect(rule).toContain("p_item_id IS NOT NULL");
     expect(rule).toContain("AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))");

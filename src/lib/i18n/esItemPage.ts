@@ -58,6 +58,13 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.gone.notFoundBody": "Puede que el enlace esté roto.",
   "ip.gone.title": "Ya no está disponible.",
   "ip.gone.body": "No está a la venta ahora mismo. Puede que el vendedor lo haya vendido o lo haya quitado.",
+  // FTUD-139
+  "ip.gone.soldTitle": "Esto se vendió.",
+  "ip.gone.soldBody": "Alguien lo compró. Aquí hay cosas parecidas a la venta.",
+  "ip.gone.downTitle": "Esto se quitó.",
+  "ip.gone.downBody": "Ya no está a la venta.",
+  "ip.gone.seeMoreCat": "Ver más de {cat}",
+  "ip.rows.similarGone": "Cosas parecidas",
   "ip.gone.seeMore": "Ver más en Declutter",
   "ip.givenBy": "Lo regala",
   "ip.soldBy": "Lo vende",

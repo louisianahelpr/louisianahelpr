@@ -13,7 +13,12 @@ import { takePendingDeclutterSave } from "@/lib/declutter/guestSave";
  * item ids) flips on the tap, goes back to what it was if the write is refused (with the same error
  * toast as before), and is re-read from the server either way. Guard: useWatchToggle.test.tsx.
  */
-export function useWatchToggle(userId: string | null | undefined, onWatched?: () => void) {
+/**
+ * FTUD-66: `alsoSave` is an item a guest's heart asked for through the link itself (/declutter/item/<id>?save=1), which
+ * survives the confirm email opening in another browser where the stored pending save is missing. Saved once, together
+ * with the stored one (never twice when they are the same item).
+ */
+export function useWatchToggle(userId: string | null | undefined, onWatched?: () => void, alsoSave?: string | null) {
   const qc = useQueryClient();
   const key = ["declutter", "watching", userId];
   const toggle = useMutation({
@@ -44,8 +49,8 @@ export function useWatchToggle(userId: string | null | undefined, onWatched?: ()
   const { mutate } = toggle;
   useEffect(() => {
     if (!userId) return;
-    const id = takePendingDeclutterSave();
-    if (id) mutate({ id, on: true });
-  }, [userId, mutate]);
+    const ids = new Set([takePendingDeclutterSave(), alsoSave ?? null].filter((x): x is string => !!x));
+    for (const id of ids) mutate({ id, on: true });
+  }, [userId, mutate, alsoSave]);
   return toggle;
 }

@@ -27,6 +27,7 @@ import {
   fetchMySales,
   fetchMyItemReview,
   fetchPhotos,
+  fetchSoldItemCard,
   fetchWatching,
   photoPublicUrl,
 } from "@/lib/declutter/api";
@@ -52,7 +53,7 @@ import { Detail } from "./DeclutterItemDetail";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
-import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
+import { DeclutterItemRows, NewestItemsRow, SimilarToGoneRow, SoldItemCard, goneCategoryWords } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
@@ -82,6 +83,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { guestSaveItemHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
@@ -192,7 +194,17 @@ export default function ItemView({ itemId }: { itemId: string }) {
     && item.data.status === "live");
   const isWatching = watching.data?.has(itemId) ?? false;
   // SS-5: a new heart says where to find the item again. The heart fills on the tap (Q2018).
-  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate));
+  // FTUD-66: a guest's heart came back through sign-up as ?save=1: saved once (with any stored pending save), then
+  // the param is dropped so a reload or a shared link never saves again.
+  const wantsSave = params.get("save") === "1";
+  const saveFromLink = wantsSave && !!user && !!item.data && !ownListing ? itemId : null;
+  const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate), saveFromLink);
+  useEffect(() => {
+    if (!wantsSave || !user || !item.data) return;
+    const next = new URLSearchParams(params);
+    next.delete("save");
+    setParams(next, { replace: true });
+  }, [wantsSave, !!user, !!item.data]);
   // Owner request 11-05: one view per person, reported once the page has settled; never for the seller's own listing
   // (the server also drops admins, test accounts and test listings). Fire-and-forget: it never holds the page.
   const viewable = !!item.data && !ownListing && (item.data.status === "live" || item.data.status === "reserved");
@@ -202,6 +214,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);
 
+  // FTUD-139: an item that is gone says whether it sold (the sold card answers) or was taken down, and a sold one
+  // offers its category's other items. Same query key as SoldItemCard, so it is one read.
+  const goneItem = validId && !item.isLoading && !item.isError && !item.data;
+  const goneCard = useQuery({ queryKey: ["declutter", "sold-card", itemId], queryFn: () => fetchSoldItemCard(itemId), enabled: goneItem });
+
   // Audit 11-10 F316: a malformed link never asks the server for anything (the sold-card RPC answered a 400 for
   // "abc") and says the link is broken, not that the item sold.
   if (!validId) return <DeclutterItemUnavailable notFound more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
@@ -209,8 +226,19 @@ export default function ItemView({ itemId }: { itemId: string }) {
   if (item.isLoading || photos.isLoading) return <DeclutterItemSkeleton />;
   if (item.isError || !item.data) {
     // Deep audit 11-22 #19: a failed read is "couldn't load" with Try again, never "No longer available".
-    return <DeclutterItemUnavailable detail={item.isError ? declutterErrorMessage(item.error) : undefined} onRetry={item.isError ? () => void item.refetch() : undefined}
-      top={item.isError ? null : <SoldItemCard itemId={itemId} />} more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+    if (item.isError) {
+      return <DeclutterItemUnavailable detail={declutterErrorMessage(item.error)} onRetry={() => void item.refetch()}
+        more={<NewestItemsRow viewerId={user?.id ?? null} />} />;
+    }
+    const known = goneCard.isSuccess;
+    const sold = known ? goneCard.data : null;
+    const catWords = goneCategoryWords(sold?.category);
+    return <DeclutterItemUnavailable
+      title={!known ? undefined : sold ? wordInLang("ip.gone.soldTitle", "This sold.") : wordInLang("ip.gone.downTitle", "This was taken down.")}
+      detail={!known ? undefined : sold ? wordInLang("ip.gone.soldBody", "Someone bought it. Here are similar things for sale.") : wordInLang("ip.gone.downBody", "It's not for sale anymore.")}
+      onward={sold?.category && catWords ? { to: `/declutter?cat=${encodeURIComponent(sold.category)}`, label: wordInLang("ip.gone.seeMoreCat", `See more ${catWords}`, { cat: catWords }) } : undefined}
+      top={<SoldItemCard itemId={itemId} />}
+      more={sold?.category ? <SimilarToGoneRow category={sold.category} itemId={itemId} viewerId={user?.id ?? null} /> : known ? <NewestItemsRow viewerId={user?.id ?? null} /> : null} />;
   }
   const it = item.data;
   // Owner 11-20 #7: the title as shown (smart title case); the stored title and its share text are the seller's own.
@@ -270,6 +298,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // differently drawn 44px circles; owner 11-21: no circles on header icons).
   const saveShare = (
     <div className="flex shrink-0 items-center gap-1" data-item-save-share="">
+      {/* FTUD-66: a guest (most arrive from a Facebook link) gets the heart too; it opens sign-up and saves this item. */}
+      {canAct && !user && (
+        <Button asChild variant="ghost" size="iconCompact">
+          <Link to={guestSaveItemHref(itemId)} onClick={() => rememberPendingDeclutterSave(itemId)} aria-label={t("decl.item.save")} data-item-guest-heart="">
+            <Heart className="!h-[22px] !w-[22px]" fill="none" />
+          </Link>
+        </Button>
+      )}
       {canAct && user && (
         <Button
           type="button"

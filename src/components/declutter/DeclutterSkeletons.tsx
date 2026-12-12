@@ -292,7 +292,11 @@ export function isItemId(id: string | undefined): id is string {
  * A buyer from a Facebook link was told "No longer available" during a short outage. A failed load says "We couldn't
  * load this item." with Try again (the shared ErrorState); "No longer available" is kept for an item really gone.
  */
-export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry }: { detail?: string; more?: ReactNode; top?: ReactNode; notFound?: boolean; onRetry?: () => void }) {
+/**
+ * FTUD-139: `title` says what happened when the page knows ("This sold."); `onward` replaces the "See more on
+ * Declutter" button (a sold item's "See more <category>").
+ */
+export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry, title, onward }: { detail?: string; more?: ReactNode; top?: ReactNode; notFound?: boolean; onRetry?: () => void; title?: string; onward?: { to: string; label: string } }) {
   // Q2565 (Auditor 1, audit 1102a): a sold or taken-down item opened from a share, a notice or a saved link was a
   // dead end (a notice and an empty screen). It now offers the way on, and the page is titled for where it is.
   // Audit 11-10 F316: a link whose id is not an item id at all (/declutter/item/abc) is a broken link, not a sale:
@@ -307,12 +311,12 @@ export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry 
       {onRetry ? (
         <ErrorState variant="inline" title={wordInLang("ip.gone.loadFailed", "We couldn't load this item.")} body={typeof navigator !== "undefined" && navigator.onLine === false ? wordInLang("ip.gone.offline", "You're offline. Check your connection, then try again.") : detail ?? wordInLang("ip.gone.loadFailedBody", "Something went wrong on our end. It may still be for sale, so try again in a moment.")} onRetry={onRetry} />
       ) : (
-        <DeclutterNotice tone="warn" title={notFound ? wordInLang("ip.gone.notFound", "We couldn't find that item.") : wordInLang("ip.gone.title", "No longer available.")}>
+        <DeclutterNotice tone="warn" title={notFound ? wordInLang("ip.gone.notFound", "We couldn't find that item.") : title ?? wordInLang("ip.gone.title", "No longer available.")}>
           {notFound ? wordInLang("ip.gone.notFoundBody", "The link may be broken.") : detail ?? wordInLang("ip.gone.body", "It's not for sale right now. The seller may have sold it or taken it down.")}
         </DeclutterNotice>
       )}
       <Button asChild variant={onRetry ? "outline" : "primary"} className="mt-4 w-full sm:w-auto" data-item-unavailable-onward="">
-        <Link to="/declutter">{wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link>
+        <Link to={onward?.to ?? "/declutter"}>{onward?.label ?? wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link>
       </Button>
       {/* F061 (UI audit 11-09): something to look at instead of a blank page (the item page passes the newest row). */}
       {more}

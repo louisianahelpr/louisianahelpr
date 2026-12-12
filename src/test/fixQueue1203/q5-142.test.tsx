@@ -8,7 +8,7 @@
  *
  * @mutate src/components/declutter/declutterLightActions.ts | toast(t("decl.savedToast"), | toast("Saved. Find it under Buying, in Saved.",
  * @mutate src/components/declutter/sellForm.ts | code === "address" && free ? "sf.fp.addressFree" : | false ? "sf.fp.addressFree" :
- * @mutate src/components/declutter/useWatchToggle.ts | if (id) mutate({ id, on: true }); | void id;
+ * @mutate src/components/declutter/useWatchToggle.ts | for (const id of ids) mutate({ id, on: true }); | void ids;
  * @mutate src/components/declutter/DeclutterItemCard.tsx | onClick={() => rememberPendingDeclutterSave(item.id)} | onClick={() => undefined}
  * @mutate src/lib/declutter/newThisWeek.ts | others - fresh.length < NEW_THIS_WEEK_GRID_MIN | fresh.length >= others
  */

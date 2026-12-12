@@ -6,7 +6,7 @@
  * Not in Louisiana when the address ends in a ZIP that is not a Louisiana ZIP (70000-71499, the Shops rule), ends in
  * another state's two letters, or the point is outside Louisiana drawn a few miles wide of the border (a Louisiana seller
  * by the river or the Sabine is never told no; the ZIP and state words catch the rest). No point and no words: unknown,
- * so yes. src/test/declutterLouisianaChecks.test.ts keeps LA_OUTLINE equal to the migration's.
+ * so yes. src/test/fixQueue1203/ftud-h1.test.tsx keeps LA_OUTLINE equal to the migration's.
  */
 
 /** Louisiana, a few miles wide of the border, as [lng, lat]. */

@@ -109,6 +109,9 @@ describe("FTUD-12 / FTUD-4: Louisiana, the same rule in the app and on the serve
     }
     expect(addressSaysOutsideLouisiana("9 Elm St, Dallas, TX 75201")).toBe(true);
     expect(addressSaysOutsideLouisiana("9 Elm St, Jackson, MS")).toBe(true);
+    // A ZIP alone says it too.
+    expect(addressSaysOutsideLouisiana("9 Elm St, Dallas 75201")).toBe(true);
+    expect(addressSaysOutsideLouisiana("9 Elm St, Lafayette 70501")).toBe(false);
     expect(addressSaysOutsideLouisiana("2 Oak Ave, Monroe, LA 71201, USA")).toBe(false);
     expect(inLouisiana(30.45, -91.15, "9 Elm St, Dallas, TX 75201")).toBe(false);
   });
@@ -138,7 +141,8 @@ describe("FTUD-12 / FTUD-4: Louisiana, the same rule in the app and on the serve
   });
 
   it("FTUD-12: a TYPED address in another state is said at once, not only a pick from the list", async () => {
-    const place = { locate: vi.fn(async () => ({ lat: 32.78, lng: -96.8, address: "x" })), takePicked: vi.fn() };
+    // The address's own words say Texas: said at once, even before (or without) a point from the lookup.
+    const place = { locate: vi.fn(() => new Promise<never>(() => {})), takePicked: vi.fn() };
     const field = (v: string) => <QueryClientProvider client={new QueryClient()}><SellerAddressField id="a" ariaLabel="address" value={v} onChange={() => {}} place={place} /></QueryClientProvider>;
     const { rerender } = render(field(""));
     rerender(field("9 Elm St, Dallas, TX 75201"));
@@ -172,11 +176,13 @@ describe("FTUD-27: ticking I'll deliver and the one Save turns delivery on", () 
     wrap(<ListingDefaultsCard userId="u1" />);
     await waitFor(() => expect(tile()).not.toBeChecked());
     fireEvent.click(tile());
-    expect(screen.queryByRole("button", { name: "Save delivery" })).toBeNull();
     // No price yet: Save waits and says what is missing.
     const save = screen.getByRole("button", { name: "Save" });
     await waitFor(() => expect(save).toBeDisabled());
-    fireEvent.click(await screen.findByRole("radio", { name: /^Free/ }));
+    const free = await screen.findByRole("radio", { name: /^Free/ });
+    // The delivery form is up, with no Save of its own.
+    expect(screen.queryByRole("button", { name: "Save delivery" })).toBeNull();
+    fireEvent.click(free);
     await waitFor(() => expect(save).not.toBeDisabled());
     fireEvent.click(save);
     await waitFor(() => expect(h.saved).not.toBeNull());

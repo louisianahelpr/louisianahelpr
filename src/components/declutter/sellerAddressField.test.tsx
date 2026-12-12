@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/SellPorchPlaces.tsx | const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address, { forPickup: true }); | const point = await place.locate(address);
  * @mutate src/components/declutter/SellerAddressField.tsx |             place.takePicked({ ...point, address });\n |
- * @mutate src/components/declutter/SellerAddressField.tsx | if (st && !/^(la\|louisiana)$/i.test(st)) { | if (false) {
+ * @mutate src/components/declutter/SellerAddressField.tsx | const outside = !!st && !/^(la\|louisiana)$/i.test(st); | const outside = false;
  * @mutate src/components/declutter/SellerAddressField.tsx | onChange(address, city.trim() \|\| areaFromAddress(address)); | onChange(address, street);
  * @mutate src/components/postjob/AddressAutocomplete.tsx | const houseFound = !!sub && !!thor && typeof lat | const houseFound = typeof lat
  * @mutate src/components/postjob/AddressAutocomplete.tsx | if (mapKitStatus !== "ready" && !plainWithoutMapKit) { | if (mapKitStatus !== "ready") {

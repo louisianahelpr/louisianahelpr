@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-BquuhX27.js"])))=>i.map(i=>d[i]);
+import{Ri as e}from"./app-shared-B4oT4BGu.js";import{c as t}from"./preload-helper-DodJttzY.js";var n=e(`Badge`,{web:()=>t(()=>import(`./web-BquuhX27.js`).then(e=>new e.BadgeWeb),__vite__mapDeps([0]))});export{n as Badge};

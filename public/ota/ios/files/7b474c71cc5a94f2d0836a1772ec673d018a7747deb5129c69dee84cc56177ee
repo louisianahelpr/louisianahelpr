@@ -1,1 +1,0 @@
-import{vr as e}from"./app-shared-IZ04LdFm.js";import{n as t,t as n}from"./push-ask-DDv2QnXO.js";function r(){let{user:r}=e();return t(r?.id),n(),null}export{r as default};

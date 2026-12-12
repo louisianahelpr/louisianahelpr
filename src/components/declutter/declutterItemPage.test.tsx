@@ -425,7 +425,7 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0 };
     const free = open();
     await screen.findByRole("region", { name: "Price and condition" });
-    expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
+    expect(await screen.findByText(/Public: everyone sees your question and the answer/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Make (an )?offer/);
     free.unmount();
     state.item = { ...ITEM };
@@ -440,7 +440,7 @@ describe("the photo-first Declutter item page", () => {
   it("DB3: an offers-off listing's Questions hint never says Make an offer", async () => {
     state.item = { ...ITEM, accepts_offers: false };
     open();
-    expect(await screen.findByText(/Everyone can see questions and answers/)).toBeInTheDocument();
+    expect(await screen.findByText(/Public: everyone sees your question and the answer/)).toBeInTheDocument();
     expect(document.querySelector("[data-question-make-offer]")).toBeNull();
     expect(screen.queryByText(/Want to make a deal\?/)).toBeNull();
   });

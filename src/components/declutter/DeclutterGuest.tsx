@@ -215,13 +215,19 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
 export function DeclutterGuestAskReport() {
   const location = useLocation();
   const login = `/login?redirect=${here(location)}`;
+  // FTUD-160: a guest usually has no account, so "Log in to ask" was a dead end. Join free comes first and lands back
+  // on the Questions list; that questions are public is said before they start. Log in stays as the second link.
+  const back = encodeURIComponent(`${location.pathname}${location.search}#declutter-questions`);
   return (
     <div className="space-y-2">
       <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
         <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
-        <Button asChild variant="outline" size="sm" className="rounded-full">
-          <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link to={`/signup?redirect=${back}`} data-guest-ask-signup="">{gw("g.askSignUp")}</Link>
+          </Button>
+          <Link to={`/login?redirect=${back}`} data-guest-ask-login="" className="link-standard text-sm font-medium">{gw("g.askLogin")}</Link>
+        </div>
       </section>
       <div className="flex justify-center pt-2">
         <Button asChild variant="ghost" size="sm" className="border border-border font-medium tracking-normal text-muted-foreground [&_svg]:size-4">

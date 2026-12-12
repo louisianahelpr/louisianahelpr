@@ -32,8 +32,9 @@ export const enGuest = {
   "g.openJob": "1 open job",
   "g.guidesShort": "Guides", // audit 11-30 High #1: the phone header's gift guides link (480 to md)
   "g.askTitle": "Questions", // V-213: the guest item page's Questions and Report line
-  "g.askBody": "Log in to ask the seller a question.",
-  "g.askLogin": "Log in to ask",
+  "g.askBody": "Join free to ask the seller. Questions and answers are public.",
+  "g.askSignUp": "Join free to ask",
+  "g.askLogin": "Log in",
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
   // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
   "g.notifyWorkLands": "Notify me when work lands",

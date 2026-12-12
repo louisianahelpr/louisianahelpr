@@ -15,7 +15,6 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.noUnreadBody": "Está al día. Los mensajes nuevos aparecen aquí.",
   "msg.ot.youLast": "Último mensaje: usted",
   "msg.ot.sentPhoto": "Envió una foto",
-  "msg.ot.formerMember": "Exmiembro",
   "msg.ot.sellerLast": "Último mensaje: el vendedor",
   "msg.ot.buyerLast": "Último mensaje: el comprador",
   "msg.ot.yourOrder": "Su pedido",

@@ -21,7 +21,6 @@ export const enMessages = {
   "msg.seeAll": "See all messages",
   "msg.ot.youLast": "You wrote last",
   "msg.ot.sentPhoto": "Sent a photo",
-  "msg.ot.formerMember": "Former member",
   "msg.ot.sellerLast": "The seller wrote last",
   "msg.ot.buyerLast": "The buyer wrote last",
   "msg.ot.yourOrder": "Your order",

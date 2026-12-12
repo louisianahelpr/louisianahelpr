@@ -85,7 +85,7 @@ describe("Q5-147", () => {
     expect(nav).toContain('const badgeName = `${dockBadgeText(badgeCount)} ${shown}${badgeKey?.startsWith("todo") ? ` ${tr("nav.toDo")}` : ""}`;');
     expect(nav).toMatch(/showBadge \? badgeName :/);
     const rail = src("src/components/DesktopSidebarNav.tsx");
-    expect(rail).toContain('"aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,');
+    expect(rail).toContain('"aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown}${sub ? ` ${sub}` : ""} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,');
   });
 
   it("FTU-1622: a desktop mouse drag from the left margin never slides the page or goes Back; a finger still does", () => {

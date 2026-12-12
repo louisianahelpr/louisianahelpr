@@ -23,6 +23,7 @@ import { OptimizedImage } from "@/components/ui/optimized-image";
 import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME, UNREAD_MARK } from "./ConversationRow";
 import { messageStatusChipFor } from "./messageStatusChip";
 import { rowAge } from "./rowAge";
+import "@/lib/i18n/enAccount";
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
 
@@ -51,7 +52,7 @@ export function orderTalkRowLine(row: Pick<OrderTalkListRow, "side" | "last_mine
  */
 export function orderTalkRowSecondLine(row: Pick<OrderTalkListRow, "side" | "last_mine" | "other_name" | "last_text" | "last_photo">): string {
   if (row.other_name === undefined) return `${row.side === "buyer" ? t("msg.ot.bought") : t("msg.ot.sold")} · ${orderTalkRowLine(row)}`;
-  const name = row.other_name ?? t("msg.ot.formerMember");
+  const name = row.other_name ?? t("acct.goneName");
   const said = row.last_photo ? t("msg.ot.sentPhoto") : (row.last_text ?? "");
   return said ? `${name} · ${said}` : name;
 }

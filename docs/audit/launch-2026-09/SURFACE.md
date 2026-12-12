@@ -21,16 +21,16 @@ reports coverage against THIS file, not against the route list.
 | Overlay surfaces | **instance** | 284 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1404 (across 416 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 70 |
-| Multi-step flows — probable | flow | 42 |
-| Back/next navigation only | flow | 75 |
+| Multi-step flows — confirmed | flow | 71 |
+| Multi-step flows — probable | flow | 41 |
+| Back/next navigation only | flow | 76 |
 | Forms (submittable) | form | 163 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 225 |
 | Email templates | **exported template** | 29 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **1015** |
+| **Navigable surfaces** (places a person can stand) | mixed | **1016** |
 | **Copy surfaces** (strings a person may read) | mixed | **1465** |
-| **Total auditable surface** | mixed | **2480** |
+| **Total auditable surface** | mixed | **2481** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -72,7 +72,7 @@ they differ, the reason is understood:
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 284 | 130 | agree within method (script counts every menu instance) |
 | Forms | 163 | ~38 | agree |
-| Confirmed multi-step flows | 70 | 9 | agree; the agent excluded section routers this script still counts |
+| Confirmed multi-step flows | 71 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -519,6 +519,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/components/declutter/OrderCardHead.tsx` | compare, nav-handler, union-state |
 | `src/components/declutter/sellForm.ts` | compare |
 | `src/components/declutter/SellingHowSteps.tsx` | step-array |
+| `src/components/declutter/SellOneScreen.tsx` | nav-handler, union-state |
 | `src/components/declutter/SellProgress.tsx` | compare |
 | `src/components/disputeTimeline/DisputeDecisionCard.tsx` | compare |
 | `src/components/identity/IdentityPromptCard.tsx` | switch |
@@ -599,7 +600,6 @@ A useState string-union of 2+ states. Some are real flows, some are display-stat
 | `src/components/declutter/ManagerActForSeller.tsx` | union-state |
 | `src/components/declutter/ManagerPanel.tsx` | union-state |
 | `src/components/declutter/SellerDeliverySettings.tsx` | union-state |
-| `src/components/declutter/SellOneScreen.tsx` | union-state |
 | `src/components/declutter/useSellFlowState.ts` | union-state |
 | `src/components/DisputeTimelineDialog.tsx` | union-state |
 | `src/components/jobs/InstantBookingCard.tsx` | union-state |
@@ -638,6 +638,7 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/components/declutter/DeclutterBunchView.tsx` | nav-handler |
 | `src/components/declutter/DeclutterEditListing.tsx` | nav-handler |
 | `src/components/declutter/DeclutterPayForSeller.tsx` | nav-handler |
+| `src/components/declutter/DeclutterSellChooser.tsx` | nav-handler |
 | `src/components/declutter/DeclutterTradeViews.tsx` | nav-handler |
 | `src/components/declutter/DeliveryRouteMap.tsx` | nav-handler |
 | `src/components/declutter/payForSellerProps.ts` | nav-handler |

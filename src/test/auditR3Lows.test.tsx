@@ -3,7 +3,7 @@
  *
  * @mutate src/components/dashboard/PhotoLightbox.tsx |       {mode === "single" && photos.length > 1 && ( |       {mode === "single" && (
  * @mutate src/pages/posts/EditJobDialog.tsx | <Input aria-label="Location" className="text-ellipsis" value={location} | <Input aria-label="Location" value={location}
- * @mutate src/lib/i18n/enSellForm.ts | "sf.taxHead": "Before you post", | "sf.taxHead": "Confirm about this item",
+ * @mutate src/lib/i18n/enSellForm.ts | "sf.taxHead": "Before you post, confirm it's yours", | "sf.taxHead": "Confirm about this item",
  * @mutate src/pages/auth/ResetPassword.tsx | (ready && !linkError) \|\| verifying ? wl("fd.reset.setNew", "Set a new password") : wl("fd.reset.title", "Reset your password") | wl("fd.reset.setNew", "Set a new password")
  * @mutate src/pages/auth/ResetPassword.tsx | <Button asChild variant="primary" size="authMain" className="w-full rounded-full"> | <Button asChild variant="outline" size="authMain" className="w-full rounded-full">
  * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx | className="py-2 flex flex-col gap-0.5"> | className="py-2 flex items-baseline justify-between gap-3 text-ds-13">
@@ -27,9 +27,9 @@ describe("design audit round 3, Lows", () => {
     expect(code("src/pages/posts/EditJobDialog.tsx")).toMatch(/<Input aria-label="Location" className="text-ellipsis"/);
   });
 
-  it("#27 the Sell form's confirm card is titled 'Before you post' (and in Spanish)", () => {
-    expect(code("src/lib/i18n/enSellForm.ts")).toContain('"sf.taxHead": "Before you post",');
-    expect(code("src/lib/i18n/esSellForm.ts")).toContain('"sf.taxHead": "Antes de publicar",');
+  it("#27 the Sell form's confirm card is titled 'Before you post' and says why the tick (FTU-1256), in Spanish too", () => {
+    expect(code("src/lib/i18n/enSellForm.ts")).toContain(`"sf.taxHead": "Before you post, confirm it's yours",`);
+    expect(code("src/lib/i18n/esSellForm.ts")).toContain('"sf.taxHead": "Antes de publicar, confirme que es suyo",');
   });
 
   it("#47 Reset password with no usable link: titled like /forgot-password, the request button is primary", () => {

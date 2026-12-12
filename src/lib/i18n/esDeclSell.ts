@@ -493,6 +493,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.stop.reported": "Reportado. Louisiana Helpr lo va a revisar y decidir. Mientras tanto no se le cuenta como que no se presentó.",
   "ddv.stop.awayLabel": "El vendedor no estaba: una foto de la puerta, tomada en la dirección de recogida",
   "ddv.stop.awayQ": "¿Reportar que el vendedor no estaba?",
+  "ddv.stop.awayWait": "Si no hay nadie, espere. Desde {when} puede reportarlo aquí.",
   "ddv.stop.awayLink": "¿El vendedor no estaba?",
   "ddv.stop.awayLinkShop": "¿La tienda no estaba?",
   "ddv.stop.awayPorch": "¿El artículo está en el porche? Tome mejor la foto de Recogido de arriba.",

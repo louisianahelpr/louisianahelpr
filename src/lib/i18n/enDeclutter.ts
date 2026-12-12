@@ -170,7 +170,7 @@ export const enDeclutter = {
   "decl.lwn.listedAt": "Listed at",
   "decl.lwn.today": "Today",
   "decl.lwn.dropTo": "Price can drop to",
-  "decl.lwn.dropDetail": "That's {less} less. After that, {pct}% less each evening (rounded down to a whole dollar), never below your lowest price",
+  "decl.lwn.dropDetail": "That's {less} less. After that, {pct}% less each evening (rounded down to a whole dollar), never below your lowest price.",
   "decl.lwn.tellEach": "We'll tell you each time",
   "decl.lwn.whenClaimed": "When it's claimed",
   "decl.lwn.whenSells": "When it sells",

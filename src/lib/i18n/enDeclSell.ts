@@ -347,6 +347,7 @@ export const enDeclSell = {
   "ddv.stop.reported": "Reported. Louisiana Helpr will look at it and decide. You're not counted as a no-show meanwhile.",
   "ddv.stop.awayLabel": "The seller wasn't there: a photo of the door, taken at the pickup address",
   "ddv.stop.awayQ": "Report that the seller wasn't there?",
+  "ddv.stop.awayWait": "If nobody's there, wait. From {when} you can report it here.",
   "ddv.stop.awayLink": "The seller wasn't there?",
   "ddv.stop.awayLinkShop": "The shop wasn't there?",
   "ddv.stop.awayPorch": "Item on the porch? Take the Picked up photo above instead.",

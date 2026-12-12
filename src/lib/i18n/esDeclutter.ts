@@ -278,7 +278,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.lwn.listedAt": "Publicado a",
   "decl.lwn.today": "Hoy",
   "decl.lwn.dropTo": "El precio puede bajar a",
-  "decl.lwn.dropDetail": "Son {less} menos. Después, {pct}% menos cada tarde (redondeado hacia abajo al dólar), nunca menos de su precio más bajo",
+  "decl.lwn.dropDetail": "Son {less} menos. Después, {pct}% menos cada tarde (redondeado hacia abajo al dólar), nunca menos de su precio más bajo.",
   "decl.lwn.tellEach": "Le avisaremos cada vez",
   "decl.lwn.whenClaimed": "Cuando lo pidan",
   "decl.lwn.whenSells": "Cuando se venda",

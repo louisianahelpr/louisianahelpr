@@ -93,7 +93,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
             )}
             {top.length > 0 && (
               <span data-seller-tags="" className="block truncate text-xs text-foreground">
-                {top.map((t) => `${t.label} (${t.count})`).join(" · ")}
+                {top.map((x) => wordInLang("dcr.profile.tagCount", `${x.count} said ${x.label}`, { n: x.count, tag: x.label })).join(" · ")}
               </span>
             )}
             {pickupCount > 0 && <span data-seller-pickups="" className="block text-xs text-foreground">{pickupsLabel(pickupCount)}</span>}

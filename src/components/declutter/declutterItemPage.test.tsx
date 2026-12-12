@@ -526,7 +526,7 @@ describe("the photo-first Declutter item page", () => {
     // @mutate src/components/declutter/DeclutterSellerCard.tsx | {top.length > 0 && ( | {false && (
     state.tags = [["as_described", "easy_pickup"], ["as_described"], []];
     const { unmount } = open();
-    await waitFor(() => expect(document.querySelector("[data-seller-tags]")?.textContent).toBe("As described (2) · Easy pickup (1)"));
+    await waitFor(() => expect(document.querySelector("[data-seller-tags]")?.textContent).toBe("2 said As described · 1 said Easy pickup"));
     unmount();
     state.tags = [[], []];
     open();

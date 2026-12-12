@@ -20853,6 +20853,7 @@ export type Database = {
           comment: string
           created_at: string
           id: string
+          mine: boolean
           reviewer_side: string
           stars: number
           tags: string[]

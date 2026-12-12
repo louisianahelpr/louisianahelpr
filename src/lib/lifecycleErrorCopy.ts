@@ -844,6 +844,7 @@ export const RPC_ERROR_COPY = {
     review_contact_info: DC.review_contact_info,
     review_window_closed: DC.review_window_closed,
     sale_refunded: DC.sale_refunded,
+    other_side_gone: DC.other_side_gone,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,

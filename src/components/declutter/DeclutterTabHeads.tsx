@@ -62,6 +62,8 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
   // key as StrikeReasons), its end dates soonest first.
   const rows = useQuery({ queryKey: ["declutter", "strikes", userId, "reasons"], queryFn: () => fetchMyActiveStrikeReasons(userId), enabled: n >= 3 });
   const reopens = n >= 3 && rows.data?.length === n ? declutterReopensOn(rows.data.map((r) => r.expires_at).sort()) : null;
+  // DEC-513: a failed read must not look like "no strikes"; the Selling and Buying tabs say so and offer Try again.
+  if (strikes.isError && !pausedOnly) return <ErrorState variant="inline" title={t("dsl.strike.loadFailed")} onRetry={() => void strikes.refetch()} />;
   if (n === 0) return null;
   if (pausedOnly && n < 3) return null;
   // Audit 12-1 #6: the strike line in the reader's language (#66 too; the same words as the full notice's title).

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterProfileSection.tsx |   if (all.length === 0 && soldCount === 0) return null; |   if (false) return null;
  * @mutate src/components/declutter/DeclutterProfileSection.tsx | queryFn: () => fetchProfileReviews(userId), enabled: on }); | queryFn: () => fetchProfileReviews(userId), enabled: true });
  * @mutate src/components/declutter/DeclutterProfileSection.tsx |           onRetry={() => { void reviews.refetch(); void sold.refetch(); }} |           onRetry={() => { void reviews.refetch(); }}
- * @mutate src/components/declutter/DeclutterProfileSection.tsx |   const words = reviews.filter((r) => r.comment && r.comment.trim()).slice(0, 3); |   const words = reviews.filter((r) => r.comment && r.comment.trim());
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx |   const words = commented.slice(0, shown); |   const words = commented;
  * @mutate src/lib/declutter/profile.ts |   return { avg: Math.round((sum / reviews.length) * 10) / 10, count: reviews.length }; |   return { avg: Math.round(sum / reviews.length), count: reviews.length };
  * "N sold" (lead 2026-10-28, builder 1's 20261028202132):
  * @mutate src/components/declutter/DeclutterProfileSection.tsx |         {soldCount > 0 && all.length > 0 && <p | {soldCount >= 0 && all.length >= 0 && <p
@@ -104,7 +104,7 @@ describe("Declutter sales and reviews on a profile (#61)", () => {
     const buyers = section.querySelector('[data-profile-reviews="From buyers"]')!;
     expect(buyers).toHaveTextContent("4.6");
     expect(buyers).toHaveTextContent("5 reviews");
-    expect(buyers).toHaveTextContent("Easy pickup (2) · As described (1)");
+    expect(buyers).toHaveTextContent("2 said Easy pickup · 1 said As described");
     expect(buyers).toHaveTextContent("Easy pickup, exactly as shown.");
     expect(buyers).toHaveTextContent("Third.");
     expect(buyers).not.toHaveTextContent("Fourth, too old to show.");

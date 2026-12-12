@@ -62,11 +62,13 @@ export function mainInboxEmptyBody(declutterOn: boolean): string {
 }
 
 /** The chips: All, Unread, then the sections (in Customize order). */
-export type InboxFilter = "all" | "unread" | "archived" | SectionKey;
+export type InboxFilter = "all" | "unread" | "todo" | "archived" | SectionKey;
 
 /** `?section=` read against the chips; All when absent or unknown. */
 export function coerceInboxFilter(raw: string | null, sections: readonly SectionKey[]): InboxFilter {
   if (raw === "unread") return "unread";
+  // Vinted vs Declutter 12-11 #11: order chats whose next step is yours.
+  if (raw === "todo") return "todo";
   // Archived (owner-approved polish 2026-11-20): the archive view as a chip, always offered.
   if (raw === "archived") return "archived";
   if (raw && (sections as readonly string[]).includes(raw)) return raw as SectionKey;
@@ -79,6 +81,8 @@ export function threadsForFilter(list: readonly Conversation[], filter: InboxFil
   if (filter === "unread") return list.filter((c) => c.unread > 0);
   // The Archived chip reads the archive itself (ConversationList's archived view), never the live inbox.
   if (filter === "archived") return [];
+  // #11: "To do" lists order chats only (useMessageSections), no job threads.
+  if (filter === "todo") return [];
   return threadsForSection(list, filter);
 }
 

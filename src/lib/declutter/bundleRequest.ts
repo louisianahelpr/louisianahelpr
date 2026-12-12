@@ -47,6 +47,17 @@ export interface BundleRequest {
 
 /** The fewest and most items one ask may hold (the server's bundle_size bound). */
 export const BUNDLE_MIN_ITEMS = 2;
+
+/**
+ * Vinted vs Declutter 12-11 #12: the bundle picker's top line. With the seller's "Buy 2+, get N% off", short of 2
+ * picked it says how many more ("Add 1 more to get 10% off"); at 2 or more it names the deal. Null with no deal.
+ */
+export function bundleProgressWords(picked: number, percent: number | null): string | null {
+  if (!percent || percent <= 0) return null;
+  const need = BUNDLE_MIN_ITEMS - picked;
+  if (need > 0) return t("dof.ba.addMore", { n: need, percent });
+  return t("dof.ba.dealOn", { percent });
+}
 export const BUNDLE_MAX_ITEMS = 20;
 
 type Row = Omit<BundleRequest, "items"> & {

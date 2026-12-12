@@ -92,9 +92,9 @@ export interface FilterSheetProps {
  *  and painting them in the brand's structural color is what makes this
  *  surface read as OURS instead of unstyled Radix (see the density &
  *  brand-surface-fit block in the audit standard). */
-function Section({ title, trailing, children }: { title: string; trailing?: ReactNode; children: ReactNode }) {
+function Section({ sectionKey, title, trailing, children }: { sectionKey?: string; title: string; trailing?: ReactNode; children: ReactNode }) {
   return (
-    <div className="pt-2.5 first:pt-0 border-t border-[hsl(var(--bark)/0.10)] first:border-t-0">
+    <div data-filter-section={sectionKey} className="pt-2.5 first:pt-0 border-t border-[hsl(var(--bark)/0.10)] first:border-t-0">
       <div className="flex items-center justify-between gap-3 mb-1">
         {/* Quiet gray sans eyebrow — owner's explicit pick (2026-08-24) over
             both the olive sans and the sienna-serif variants tried in the
@@ -123,7 +123,7 @@ function FilterBody({
   // M10: folded sections stay folded until asked for, unless one of them is already filtering the list.
   const [moreOpen, setMoreOpen] = useState(() => folded.some((s) => s.active));
   const section = (s: FilterSheetSection) => (
-    <Section key={s.key} title={s.title} trailing={s.trailing}>
+    <Section key={s.key} sectionKey={s.key} title={s.title} trailing={s.trailing}>
       {s.content}
     </Section>
   );

@@ -72,7 +72,7 @@ ok(refused(await me(SELLER, `INSERT INTO public.declutter_bumps (item_id, seller
 ok(refused(await me(SELLER, `UPDATE public.declutter_items SET bumped_until = now() + interval '30 days' WHERE id = '${LIVE}'`), /permission denied/), "the seller cannot write bumped_until directly");
 ok(refused(await me(SELLER, `SELECT public.declutter_bump_paid('${s1[0]?.bump_id}', 'cs_test_x', 100)`), /permission denied/), "a member cannot call the paid step");
 ok(refused(await me(SELLER, `SELECT public.declutter_bump_attach('${s1[0]?.bump_id}', 'cs_test_x')`), /permission denied/), "a member cannot call the attach step");
-// Prod grants anon column by column (23 columns); the world grants none, so the column grant itself is checked.
+// Prod grants anon column by column (23 columns, read 2026-12-11); the world grants none, so the column grant itself is checked.
 ok(one(await svc(`SELECT has_column_privilege('anon', 'public.declutter_items', 'bumped_until', 'SELECT')`)) === true,
   "a guest can read bumped_until for browse (column grant)");
 

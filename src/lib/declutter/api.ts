@@ -441,7 +441,7 @@ export async function fetchItemShips(itemIds: string[]): Promise<Set<string>> {
 
 /**
  * FTUD-3 / US ship only: one listing's box and whether shipping is its ONLY way (posted from outside Louisiana,
- * 20261211233944). Null when the read is refused (a guest before that migration gave anon these columns) or the item is
+ * 20261212030000). Null when the read is refused (a guest before that migration gave anon these columns) or the item is
  * hidden: the item page then says nothing about shipping, never a guess.
  */
 export async function fetchItemShip(itemId: string): Promise<{ box: string | null; shipOnly: boolean } | null> {

@@ -279,7 +279,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   not_a_collect: "The seller isn't picking this one up.",
   address_required: "Type the address (up to 300 characters).",
   address_not_found: "We couldn't find that address. Check the street number, street and town.",
-  // FTUD-4 / FTUD-12 (20261211233944): Louisiana only, and ship only from outside it.
+  // FTUD-4 / FTUD-12 (20261212030000): Louisiana only, and ship only from outside it.
   pickup_address_not_in_louisiana: "Declutter pickup is in Louisiana only. Use an address in Louisiana.",
   ship_only_outside_louisiana: "Outside Louisiana, buyers can only get it by mail. Pick the box it ships in first.",
   ship_only_needs_box: "This listing is outside Louisiana, so it can only be shipped. Keep a box picked, or take it down.",

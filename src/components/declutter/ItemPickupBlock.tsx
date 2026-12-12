@@ -132,7 +132,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   // FTU-1053 (fix queue 1203, Q4-44): checkout always offers Helpr delivery on a paid item, so the block says so too,
   // not only the ways the seller ticked (a porch-only listing read "no delivery" here and a delivery price table above).
   if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: t("pb.deliveryPriced") });
-  // FTUD-3: shipping is one more way. A ship-only listing (posted from outside Louisiana, 20261211233944) has no other.
+  // FTUD-3: shipping is one more way. A ship-only listing (posted from outside Louisiana, 20261212030000) has no other.
   const ships = shippingOn && !free && !!ship.data?.box;
   const shipOnly = ships && ship.data?.shipOnly === true;
   if (shipOnly) rows.splice(0, rows.length);

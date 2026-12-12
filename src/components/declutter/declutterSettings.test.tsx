@@ -22,7 +22,7 @@
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (!done) {\n        toast.error(t("lp.ld.saveFail"));\n        return;\n      }\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | disabled={save.isPending \|\| noWay \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked} | disabled={save.isPending \|\| !unsaved \|\| offUnanswered \|\| deliveryBlocked}
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | return [...new Set([...FLOOR_CHOICES, current])].sort | return [...FLOOR_CHOICES].sort
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData(["declutter", "seller-defaults", userId], draft);\n |
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       qc.setQueryData<SellerDefaults>(["declutter", "seller-defaults", userId], draft);\n      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx | const shown = SELLER_WAYS.filter((w) => w !== "seller_delivery" \|\| sellerDeliveryOpen); | const shown = SELLER_WAYS;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   useLeaveWarning(unsaved && !save.isPending);\n |
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |     if (pending.current) toast( |     if (false) toast(
@@ -144,7 +144,8 @@ describe("Declutter settings", () => {
     const details = await screen.findByRole("group", { name: "Your delivery price and times" });
     expect(within(details).getByRole("radiogroup", { name: "Your delivery price, per order" })).toBeInTheDocument();
     expect(within(details).getByText("When you can deliver")).toBeInTheDocument();
-    expect(within(details).getByRole("button", { name: "Save delivery" })).toBeInTheDocument();
+    // FTUD-27: the page's one Save saves the price and times too; the form has no Save of its own.
+    expect(within(details).queryByRole("button", { name: "Save delivery" })).toBeNull();
     expect(within(details).queryByRole("switch", { name: "Offer delivery to buyers" })).toBeNull();
     expect(within(details).queryByRole("button", { name: "Cancel" })).toBeNull();
     fireEvent.click(box);

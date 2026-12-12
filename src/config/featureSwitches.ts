@@ -165,7 +165,7 @@ export const FEATURE_SWITCH_KEYS = [
   // checkout's "Ship it to me" (DeclutterTradeViews, useFeature("declutter_shipping"); B131).
   "declutter_shipping",
   // Declutter sellers outside Louisiana (owner 2026-12-11, FTUD lane): they may post items they SHIP ONLY; pickup and
-  // Helpr delivery stay Louisiana only. Created OFF by 20261211233944; the posting trigger reads
+  // Helpr delivery stay Louisiana only. Created OFF by 20261212030000; the posting trigger reads
   // feature_enabled_for_user for the seller. Read by the first Sell screen's "For sellers in Louisiana" line and the
   // sell form's address box (SellForLouisiana.tsx).
   "declutter_us_ship_only_sellers",

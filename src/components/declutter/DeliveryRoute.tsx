@@ -29,8 +29,12 @@ const DeliveryRouteMap = lazy(() => import("./DeliveryRouteMap"));
 
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-/** FTU-1294: a drop-off or return time on a later day names the day, so it never reads as today. */
-const dayClock = (iso: string) => (new Date(iso).toDateString() === new Date().toDateString() ? clock(iso) : `${day(iso)}, ${clock(iso)}`);
+/** FTU-1294: a drop-off or return time on a later day uses the day-aware line, so it never reads as today. */
+const whenText = (kind: "drop" | "return", iso: string) => {
+  const today = new Date(iso).toDateString() === new Date().toDateString();
+  const key = kind === "return" ? (today ? "ddv.route.returnWhen" : "ddv.route.returnWhenDay") : today ? "ddw.route.dropAbout" : "ddw.route.dropAboutDay";
+  return t(key, { day: day(iso), time: clock(iso) });
+};
 
 const PLACE_WORDS = {
   // A2-12: the seller never chooses porch or door for a Helpr pickup, so the route says both ("seller").
@@ -77,8 +81,8 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
               ? <>{t("ddw.route.pickWindow", { day: day(s.slot_start), from: clock(s.slot_start), to: clock(s.slot_end) })}</>
               // Audit 12-1 #204: a pickup with no window (already handed over) never reads as a drop-off.
               : pickup ? <>{t("ddw.route.pickAny")}</>
-              : s.kind === "return" ? <>{t("ddv.route.returnWhen", { time: dayClock(s.arrive_at) })}</>
-              : <>{t("ddw.route.dropAbout", { time: dayClock(s.arrive_at) })}</>}
+              : s.kind === "return" ? <>{whenText("return", s.arrive_at)}</>
+              : <>{whenText("drop", s.arrive_at)}</>}
             {/* D3-9: whole miles rounded up, the same as the delivery's own "about N miles" (declutter_road_miles). */}
             {s.leg_miles > 0 && <span className="text-muted-foreground"> · {t(s.seq === 1 ? "ddw.route.legYou" : "ddw.route.legLast", { mi: Math.ceil(s.leg_miles) })}</span>}
           </p>

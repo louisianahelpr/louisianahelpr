@@ -70,6 +70,7 @@ export const enDeclDeliver = {
   "ddw.route.pickWindow": "Pick up {day}, {from} to {to}",
   "ddw.route.pickAny": "Pick up any time now",
   "ddw.route.dropAbout": "Drop off about {time}, any time after the pickup",
+  "ddw.route.dropAboutDay": "Drop off {day} about {time}, any time after the pickup",
   "ddw.route.legYou": "about {mi} mi from you",
   "ddw.route.legLast": "about {mi} mi from the last stop",
   "ddw.route.late": "You may be late for this pickup time.",
@@ -377,7 +378,7 @@ export const enDeclDeliver = {
   "ddw.q518.noneBusy": "None you can take right now. Busy areas below show where deliveries are waiting. Some need a truck or are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.noneBusyFar": "None you can take right now. Busy areas below show where deliveries are waiting. Some are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.toVehicle": "Go to Your vehicle",
-  "ddw.nh.missedIt": "Didn't make it? Tap Back out above: another Helpr can take it, and it counts as a strike.",
+  "ddw.nh.missedIt": "Didn't make it? You don't have to answer. If there's no answer by then, the delivery goes to another Helpr and you get a strike.",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;
 

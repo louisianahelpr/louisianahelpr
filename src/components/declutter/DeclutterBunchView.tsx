@@ -51,6 +51,7 @@ import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
 import { BunchPileCard } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
+import { HaulAwayAllOptIn } from "./HaulAwayAllOptIn";
 import { BunchResults } from "./DeclutterBunchResults";
 import { BunchRow } from "./DeclutterBunchRow";
 import { BunchDraftsSection } from "./BunchDraftsSection";
@@ -487,6 +488,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
+      {/* FTUD-23: the haul-away (and donate) choice, offered once for everything just listed. */}
+      {results && <HaulAwayAllOptIn itemIds={results.flatMap((r) => ("status" in r && r.id ? [r.id] : []))} />}
 
       {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (

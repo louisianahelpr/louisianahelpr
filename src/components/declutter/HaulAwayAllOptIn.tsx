@@ -1,26 +1,26 @@
 /**
  * FTUD-23: right after Sell a bunch lists its items, one offer of "If these don't sell, offer me a haul-away" with
  * "Turn on for all", so a seller with 30 items doesn't tap 30 switches in Manage listing. Off by default (owner
- * 2026-11-20): nothing is turned on until the seller taps. Hidden while haul-away is not open for the member (the
- * opt-in state reads null) and until the migration is on prod ("not_deployed"), as HaulAwayOptInRow is.
+ * 2026-11-20): nothing is turned on until the seller taps. Hidden unless the 'declutter_haul_away' switch is on for
+ * the member (as the Haul it away card is); nothing is read until the tap, so listing never waits on it.
  */
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useFeature } from "@/hooks/useFeature";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchHaulAwayOptIn, setHaulAwayOptIn } from "@/lib/declutter/api";
+import { setHaulAwayOptIn } from "@/lib/declutter/api";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
 export function HaulAwayAllOptIn({ itemIds }: { itemIds: string[] }) {
   const qc = useQueryClient();
-  const first = itemIds[0];
-  const state = useQuery({ queryKey: ["declutter", "haul-away-opt-in", first], queryFn: () => fetchHaulAwayOptIn(first), enabled: !!first });
+  const on = useFeature("declutter_haul_away");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  if (!first || state.data === null || state.data === "not_deployed" || state.isError || state.isLoading) return null;
+  if (!on || itemIds.length === 0) return null;
   async function turnOnAll() {
     if (saving) return;
     setSaving(true);

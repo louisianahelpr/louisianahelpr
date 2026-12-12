@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261027222743_declutter_donate.sql |   WHEN (NEW.status = 'completed' AND OLD.status IS DISTINCT FROM NEW.status) |   WHEN (NEW.status = 'completed')
  * @mutate src/lib/declutter/haulAway.ts |       `Drop off at ${partner.name}, ${partner.address}.`,\n |
  * @mutate src/lib/declutter/donate.ts |   return mine.every((r) => r!.partner_name === first.partner_name && r!.partner_address === first.partner_address) |   return true
- * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         if (picked) p = d.buildDonationPrefill(rows, picked) ?? p; |
+ * @mutate src/pages/post-job/useHaulAwayPrefill.ts |         const donation = picked ? d.buildDonationPrefill(rows, picked) : null; |         const donation = null;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

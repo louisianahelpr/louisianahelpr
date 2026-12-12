@@ -396,8 +396,8 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
     await ensureLangLoaded();
     const { container } = wrap(<ListedForYouCard userId="u1" />);
     await screen.findByText("Mesa");
-    for (const w of ["Ana escribió estas 2 publicaciones por usted.", "Esta no", "Aprobar las 2"]) expect(container.textContent, w).toContain(w);
-    for (const w of ["wrote these", "Not this one", "Approve all"]) expect(container.textContent, w).not.toContain(w);
+    for (const w of ["Ana escribió estas 2 publicaciones por usted.", "Quitar publicación", "Aprobar las 2"]) expect(container.textContent, w).toContain(w);
+    for (const w of ["wrote these", "Remove listing", "Approve all"]) expect(container.textContent, w).not.toContain(w);
   });
 
   it("FTU-1233: a manager's drafts waiting for the seller's OK read in Spanish", async () => {

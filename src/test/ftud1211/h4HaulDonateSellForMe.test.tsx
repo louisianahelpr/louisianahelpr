@@ -17,7 +17,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-const st = vi.hoisted(() => ({ partners: [] as unknown[], optIns: [] as string[], optState: false as boolean | null }));
+const st = vi.hoisted(() => ({ partners: [] as unknown[], optIns: [] as string[], haulOn: true }));
 
 vi.mock("@/lib/declutter/donate", () => ({
   fetchDonationPartnersNear: async () => st.partners,
@@ -27,9 +27,9 @@ vi.mock("@/lib/declutter/donate", () => ({
 }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<object>()),
-  fetchHaulAwayOptIn: async () => st.optState,
   setHaulAwayOptIn: async (id: string) => { st.optIns.push(id); return true; },
 }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => st.haulOn, useFeatureStatus: () => ({ on: st.haulOn, settled: true }) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 
 import { movingSaleHaulPlan } from "@/lib/declutter/haulAwayLink";
@@ -63,7 +63,7 @@ function row(over: Partial<HaulAwayRow>): HaulAwayRow {
   } as HaulAwayRow;
 }
 
-beforeEach(() => { st.partners = []; st.optIns = []; st.optState = false; });
+beforeEach(() => { st.partners = []; st.optIns = []; st.haulOn = true; });
 afterEach(cleanup);
 
 describe("FTUD-20: the moving sale's haul-away waits for the server's 14 days, and says the day", () => {
@@ -168,10 +168,9 @@ describe("FTUD-23: the haul-away choice once for everything just listed", () => 
     expect(enListingParts["lp.haulOptExplainer"]).toMatch(/charity/);
     expect(esListingParts["lp.haulOptExplainer"]).toMatch(/benéfica/);
   });
-  it("hidden while haul-away is not open for the member", async () => {
-    st.optState = null;
+  it("hidden while haul-away is not open for the member", () => {
+    st.haulOn = false;
     const { container } = wrap(<HaulAwayAllOptIn itemIds={["a"]} />);
-    await new Promise((r) => setTimeout(r, 20));
     expect(container.querySelector("[data-haul-all-opt-in]")).toBeNull();
   });
 });

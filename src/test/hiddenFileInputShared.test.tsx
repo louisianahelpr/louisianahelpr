@@ -31,7 +31,8 @@ const FILES: Record<string, { n: number; peer?: boolean }> = {
   "src/components/declutter/DeclutterBunchPhotos.tsx": { n: 1, peer: true },
   "src/components/declutter/DeclutterProblemPhotos.tsx": { n: 1 },
   "src/components/declutter/DeclutterWantedViews.tsx": { n: 1 },
-  "src/components/declutter/DeclutterBunchView.tsx": { n: 1 },
+  // FTUD-19: Add photos, and Fill them in myself (each photo a blank item, no photo tool).
+  "src/components/declutter/DeclutterBunchView.tsx": { n: 2 },
   "src/components/declutter/DeclutterSellPhotos.tsx": { n: 1 },
 };
 

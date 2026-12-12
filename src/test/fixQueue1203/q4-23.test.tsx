@@ -404,7 +404,7 @@ describe("Q4-23 / Q4-53", () => {
   it("FTU-1197: the Listing defaults intro no longer says listings already up never change; the rows that do change them say so", () => {
     expect(enListingParts["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
     expect(enListingParts["lp.ld.intro"]).not.toContain("won't change");
-    expect(esListingParts["lp.ld.intro"]).toContain("a menos que una opción de abajo diga que cambia todas sus publicaciones");
+    expect(esListingParts["lp.ld.intro"]).toContain("a menos que una opción de abajo diga que cambia todos sus anuncios");
     expect(esListingParts["lp.ld.intro"]).not.toContain("no cambian");
     // The two rows inside the card that act on listings already up each say it.
     expect(enDeclutter["decl.bundle.applies"]).toContain("every listing you have, even ones already up");

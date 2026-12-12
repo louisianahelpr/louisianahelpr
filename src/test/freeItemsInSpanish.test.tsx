@@ -100,7 +100,7 @@ describe("free items follow the member's language (F260q)", () => {
     expect(screen.getByRole("button", { name: "Elegir" })).toBeTruthy();
     cleanup();
     show(<FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => {}} />);
-    expect(screen.getByText("Recogida en el porche")).toBeTruthy();
+    expect(screen.getByText("Recoger en el porche")).toBeTruthy();
     expect(screen.getByText(esFree["free.checkoutLine"])).toBeTruthy();
     expect(screen.queryByText(/Porch pickup|picked up only/)).toBeNull();
   });

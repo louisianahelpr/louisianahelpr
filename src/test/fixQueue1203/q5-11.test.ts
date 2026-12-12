@@ -78,8 +78,8 @@ describe("Q5-11", () => {
   it("DEC-117 / FTU-0786 / FTU-0799 / FTU-1073 / FTU-1209: the words", () => {
     expect(enDeclutter["decl.ofa.allOn"]).toBe("Turn offers on for all");
     expect(enDeclutter["decl.ofa.allOff"]).toBe("Turn offers off for all");
-    expect(esDeclutter["decl.ofa.allOn"]).toBe("Activar ofertas en todas");
-    expect(esDeclutter["decl.ofa.allOff"]).toBe("Apagar ofertas en todas");
+    expect(esDeclutter["decl.ofa.allOn"]).toBe("Activar ofertas en todos");
+    expect(esDeclutter["decl.ofa.allOff"]).toBe("Apagar ofertas en todos");
     expect(enDeclutter["decl.item.delivered"]).toBe("A local Helpr (a neighbor who does jobs on Louisiana Helpr) can deliver it, priced by size:");
     expect(esDeclutter["decl.item.delivered"]).toContain("Louisiana Helpr");
     expect(enDeclutter["decl.card.trades"]).toBe("Open to trades");

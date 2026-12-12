@@ -28,7 +28,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.reviewMany": "{n} reseñas",
   "ip.memberSince": "Miembro desde {date}",
   "ip.buyerProtection": "Protección al comprador",
-  "ip.porchPickup": "Recogida en el porche",
+  "ip.porchPickup": "Recoger en el porche",
   "ip.breadcrumb": "Dónde está este artículo en Declutter",
   "ip.protectionHow": "Cómo funciona la protección al comprador",
   "ip.photosFailed": "Las fotos no cargaron.",

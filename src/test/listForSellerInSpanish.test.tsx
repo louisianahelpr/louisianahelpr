@@ -58,13 +58,13 @@ describe("F260q: the list-for-the-seller panel follows the member's language", (
     expect(screen.getByText(/Va a la cuenta de Ann/)).toBeTruthy();
     expect(screen.getByText(/Aún no enviada/)).toBeTruthy();
     expect(screen.getByText(/Esperando su aprobación/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Agregar publicación para Ann" }));
-    const form = screen.getByRole("form", { name: "Nueva publicación para Ann" });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar anuncio para Ann" }));
+    const form = screen.getByRole("form", { name: "Nuevo anuncio para Ann" });
     expect(form.textContent).toContain("Título");
     expect(form.textContent).toContain("Vecindario o pueblo");
     const options = [...form.querySelectorAll("option")].map((o) => o.textContent ?? "");
     for (const english of ["Lightly used", "Large (needs a truck)", "Furniture"]) expect(options, english).not.toContain(english);
-    expect(screen.getByRole("button", { name: "Guardar publicación" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Guardar anuncio" })).toBeTruthy();
   });
 
   it("Spanish: several drafts say how many", async () => {

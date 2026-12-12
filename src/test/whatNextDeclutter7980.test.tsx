@@ -178,7 +178,7 @@ describe("board 80 in Spanish (F260q)", () => {
     try {
       items.s = { id: "s", title: "Lámpara", status: "live", sale_mode: "offers", current_price_cents: 4000, live_at: new Date(Date.now() - 60e3).toISOString(), last_price_drop_on: null };
       renderListed("s", "live");
-      expect(await screen.findByRole("heading", { name: "Su publicación está activa" })).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: "Su anuncio está activo" })).toBeTruthy();
       const text = screen.getByTestId("what-next-sheet").textContent ?? "";
       expect(text).toContain("Publicado a $40");
       expect(text).toContain("El precio puede bajar a $38");

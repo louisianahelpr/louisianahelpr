@@ -67,7 +67,7 @@ describe("Sell a bunch's saved drafts card follows the member's language (F260q)
     const { container } = show();
     const button = await screen.findByRole("button", { name: "Publicar todos mis borradores" });
     expect(container.textContent).toContain("Sus borradores guardados");
-    expect(container.textContent).toContain("Tiene 2 publicaciones sin terminar. Publíquelas juntas, o termine cada una en Vendiendo.");
+    expect(container.textContent).toContain("Tiene 2 anuncios sin terminar. Publíquelos juntos, o termine cada uno en Vendiendo.");
     fireEvent.click(button);
     expect((await screen.findByRole("alert")).textContent).toBe("Marque la casilla debajo de las cuatro declaraciones antes de publicar sus borradores.");
     expect(container.textContent).not.toMatch(/saved drafts|unfinished|List them|Tick the box/);

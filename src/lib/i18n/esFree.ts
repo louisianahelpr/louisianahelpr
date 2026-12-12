@@ -50,7 +50,7 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.giverPicks": "Quien lo regala elige quién se lo lleva. Le avisaremos en cualquier caso.",
   "free.pausedUntil": "Podrá pedir artículos gratis de nuevo el {date}.",
   "free.pausedBody": "No recogió un artículo gratis, así que los artículos gratis quedan en pausa por 30 días.",
-  "free.porchTitle": "Recogida en el porche",
+  "free.porchTitle": "Recoger en el porche",
   "free.porchWords": "Quien lo regala se lo deja afuera; no hace falta verse. La dirección, al confirmar.",
   "free.homeTitle": "En la casa de quien lo regala",
   "free.homeWords": "Recójalo en su puerta. La dirección, al confirmar.",

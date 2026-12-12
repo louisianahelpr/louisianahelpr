@@ -77,7 +77,7 @@ describe("Your page link card follows the member's language (F260q)", () => {
     expect(await show()).toContain("Su perfil público: louisianahelpr.com/u/eli-b");
     const sale = await show({ forSale: 3 });
     expect(sale).toContain("3 artículos a la venta");
-    expect(sale).toContain("Compartir sus publicaciones");
+    expect(sale).toContain("Compartir sus anuncios");
     expect(sale).not.toContain("Share your listings");
     await show({ slim: true });
     fireEvent.click(screen.getByRole("button", { name: "Copiar el enlace de su perfil público" }));

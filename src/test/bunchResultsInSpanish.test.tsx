@@ -78,7 +78,7 @@ describe("Sell a bunch's moving sale, fee gate and results follow the member's l
     await ensureLangLoaded();
     const { container } = show();
     await screen.findByText("Llevarse lo que quede");
-    for (const w of ["Venta por mudanza", "Fecha de mudanza", "Contratar a un Helpr para el día de la mudanza", "Llevarse lo que quede", "1 anuncio ya está publicado", "no se publicó:", "Sigue en la lista.", "1 a la venta, 1 en revisión.", "(en revisión)", "Publicar más", "Ver sus publicaciones"]) {
+    for (const w of ["Venta por mudanza", "Fecha de mudanza", "Contratar a un Helpr para el día de la mudanza", "Llevarse lo que quede", "1 anuncio ya está publicado", "no se publicó:", "Sigue en la lista.", "1 a la venta, 1 en revisión.", "(en revisión)", "Publicar más", "Ver sus anuncios"]) {
       expect(container.textContent, w).toContain(w);
     }
     expect(bunchIntro(true)).toMatch(/^¿Se muda\?/);

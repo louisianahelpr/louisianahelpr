@@ -120,7 +120,7 @@ describe("Q1-10 (12-07)", () => {
     wrap(<SellPorchPlaces card />);
     await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe(enListingParts["lp.pp.noTimesNext"]));
     expect(document.querySelector("[data-pickup-now]")!.textContent).not.toMatch(/first listing/);
-    expect((esListingParts as Record<string, string>)["lp.pp.noTimesNext"]).toMatch(/^Todavía no tiene horarios de recogida\..*próxima publicación/);
+    expect((esListingParts as Record<string, string>)["lp.pp.noTimesNext"]).toMatch(/^Todavía no tiene horarios de recogida\..*próximo anuncio/);
   });
 
   it("V-241: saved times still read as the seller's times (the same line Sell shows)", async () => {

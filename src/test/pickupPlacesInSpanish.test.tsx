@@ -90,7 +90,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     setLang("es");
     await ensureLangLoaded();
     show();
-    expect(await screen.findByText(/Por ahora, los compradores recogen en la dirección de cada publicación, Todos los días 7:00 AM–9:00 PM\./)).toBeTruthy();
+    expect(await screen.findByText(/Por ahora, los compradores recogen en la dirección de cada anuncio, Todos los días 7:00 AM–9:00 PM\./)).toBeTruthy();
     expect(screen.getByText(/Agregue una dirección de recogida para poner otros días u horas\./)).toBeTruthy();
     expect(screen.getByText(/^¿Guarda cosas en más de una dirección\? Guarde hasta 5, cada una con sus propios días y horas\. Los compradores eligen una/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Agregar una dirección de recogida" }));

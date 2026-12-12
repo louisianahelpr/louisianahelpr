@@ -1,0 +1,85 @@
+/**
+ * BROWSE MOUNTS ITS CARDS A PAGE AT A TIME (owner 12-12, on her iPhone: "when scrolling through declutter items it's
+ * not a smooth scroll"). Measured 2026-12-12: prod had 400 live listings (SELECT count(*) FROM declutter_items WHERE
+ * status = 'live'); fetchLiveItems reads up to 500, and the grid mounted every one of them at once, so opening the tab
+ * built ~400 cards (a link, a photo, an icon, a heart button, an IntersectionObserver and a store listener each), and
+ * every later re-render of Browse (save counts, the watch list, ships and bundles arriving just after the first paint,
+ * each heart tap) re-rendered all ~400 while the member was scrolling. Thumbnails were not the cause: the card already
+ * asks for the 340/480 px WebP square (13-24 KB, curl the same day, against 359-447 KB originals).
+ *
+ * Now the grid mounts GRID_PAGE cards, and the next GRID_PAGE once its end comes within GROW_AHEAD_PX of the bottom of
+ * the list's scroller (further than useLoadPhotoAhead's LOAD_AHEAD_PX, so the next cards' photos still start early).
+ * How many were shown is kept per Browse address for the visit, so Back from an item page finds the card it left from
+ * (ScrollToTop restores the offset into a grid that is as long as before). With no IntersectionObserver every card
+ * shows, as before. The Free tab's near and farther grids use it too (12-12). Guard:
+ * src/test/declutterGridGrowsByPage1212.test.tsx.
+ */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+
+/** Cards mounted at first, and added each time the end comes near: about six screens of two-column cards at 375. */
+export const GRID_PAGE = 24;
+/** How far below what the list shows the grid's end may be before the next page mounts. */
+export const GROW_AHEAD_PX = 2000;
+
+/** Cards shown per Browse address during this visit (Back restores the scroll into a grid as long as before). */
+const shownByAddress = new Map<string, number>();
+
+/** Tests only. */
+export function resetGrowingGridMemory() {
+  shownByAddress.clear();
+}
+
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if (y === "auto" || y === "scroll") return p;
+  }
+  return null;
+}
+
+export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, memoryKey = "", testId }: {
+  rows: T[];
+  rowKey: (row: T) => string;
+  renderRow: (row: T, index: number) => ReactNode;
+  className: string;
+  /** Two grids on one address (Free's near + farther) each remember their own count. */
+  memoryKey?: string;
+  testId?: string;
+}) {
+  const { pathname, search } = useLocation();
+  const address = `${pathname}${search}#${memoryKey}`;
+  const [shown, setShown] = useState(() => Math.max(GRID_PAGE, shownByAddress.get(address) ?? 0));
+  const end = useRef<HTMLLIElement>(null);
+  const more = rows.length > shown;
+  useEffect(() => {
+    const el = end.current;
+    if (!more || !el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShown(rows.length);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        setShown((n) => {
+          const next = n + GRID_PAGE;
+          shownByAddress.set(address, next);
+          return next;
+        });
+      },
+      { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+    // `shown` re-arms the observer after each page, so an end still in reach grows again.
+  }, [more, shown, rows.length, address]);
+  return (
+    <ul className={className} data-testid={testId} data-growing-grid="" data-grid-shown={Math.min(shown, rows.length)}>
+      {rows.slice(0, shown).map((row, index) => (
+        <li key={rowKey(row)} className="min-w-0">{renderRow(row, index)}</li>
+      ))}
+      {more && <li ref={end} aria-hidden data-grid-end="" className="col-span-full h-px" />}
+    </ul>
+  );
+}

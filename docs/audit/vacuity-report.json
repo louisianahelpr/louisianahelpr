@@ -1,12 +1,13 @@
 {
-  "generated": "2026-12-12T12:40:39.934Z",
-  "guards": 5192,
-  "registered": 5179,
+  "generated": "2026-12-12T14:16:56.197Z",
+  "guards": 5288,
+  "registered": 5268,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
     "src/test/fixQueue1203/q3-49.test.ts",
+    "src/test/fixQueue1203/q4-113.test.tsx",
     "src/test/fixQueue1203/q4-16-editViolation.test.tsx",
     "src/test/fixQueue1203/q4-45.test.tsx",
     "src/test/fixQueue1203/q5-105.test.tsx",
@@ -15,12 +16,19 @@
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
     "src/test/fixQueue1203/q5-156.test.tsx",
+    "src/test/fixQueue1203/q5-25.test.ts",
+    "src/test/fixQueue1203/q5-33.test.tsx",
+    "src/test/fixQueue1203/q5-34.test.tsx",
+    "src/test/fixQueue1203/q5-39.test.tsx",
+    "src/test/fixQueue1203/q5-40.test.tsx",
+    "src/test/ftud1211/l11AdminPolish.test.tsx",
     "src/test/sponsorHttpsPageUrl.test.ts"
   ],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
     "src/components/admin/adminTestMarkedRows.test.ts",
     "src/components/declutter/demandLine.test.tsx",
+    "src/components/declutter/ftudM2PayoutsRefunds.test.tsx",
     "src/lib/browseEmptyCopy.test.ts",
     "src/lib/disputeEvidencePhotos.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
@@ -29,6 +37,7 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/ftud-l8-copy.test.ts",
     "src/test/fixQueue1203/own-2.test.tsx",
     "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-10-1208.test.tsx",
@@ -49,6 +58,7 @@
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
     "src/test/fixQueue1203/q4-114.test.tsx",
+    "src/test/fixQueue1203/q4-127.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-29-offline.test.tsx",
@@ -60,9 +70,19 @@
     "src/test/fixQueue1203/q4-73.test.tsx",
     "src/test/fixQueue1203/q4-95.test.tsx",
     "src/test/fixQueue1203/q4-98.test.ts",
+    "src/test/fixQueue1203/q5-04.test.tsx",
+    "src/test/fixQueue1203/q5-07.test.tsx",
+    "src/test/fixQueue1203/q5-12.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
+    "src/test/fixQueue1203/q5-18.test.tsx",
+    "src/test/fixQueue1203/q5-25.test.ts",
+    "src/test/fixQueue1203/q5-43.test.tsx",
+    "src/test/ftudL3BuyCheckoutCart.test.tsx",
+    "src/test/ftudL6SellerToolsMoney.test.tsx",
+    "src/test/ftudM12ReferralAccountLifecycle.test.tsx",
+    "src/test/ftudSellPolish1211.test.ts",
     "src/test/giftGuideBudgetCaps1120.test.ts",
     "src/test/giftGuideCoversMatchGuide.test.ts",
     "src/test/giftGuideTapSizes1120.test.ts",
@@ -82,6 +102,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/ftud-l8-copy.test.ts",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {

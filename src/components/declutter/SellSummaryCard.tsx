@@ -179,6 +179,8 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         {!busy && (
           <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={false}>
             <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+            {/* FTUD-87: the seller learns buyers can pick Helpr delivery and why the size matters. */}
+            {!form.free && <p className="text-sm text-muted-foreground" data-size-explainer="">{t("sf.sizeExplain")}</p>}
           </Row>
         )}
         <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>

@@ -139,8 +139,9 @@ describe("Q4-02 Declutter delivery", () => {
     expect(words).toMatch(/told the day once a Helpr takes it/);
     expect(HANDOVER_WORDS.delivery).toBe(words);
     expect(esDeclPanels["ho.words.delivery"]).toMatch(/puerta con una foto/);
-    expect(enDeclBuy["dbuy.co.noHelprRefund"]).toMatch(/You can offer the Helpr more while you wait\.$/);
-    expect(esDeclPanels["dbuy.co.noHelprRefund"]).toMatch(/ofrecerle más al Helpr\.$/);
+    // FTUD-110: checkout's fine print is one short line now; "offer more pay" lives on the waiting order (ddv.raise.open).
+    expect(enDeclBuy["dbuy.co.noHelprRefund"]).toBe("If no Helpr takes it in 2 days, what you paid for delivery comes back.");
+    expect(enDeclSell["ddv.raise.open"]).toBe("No Helpr yet? Offer more pay");
   });
 
   it("DEC-217: the empty open-deliveries state points to Go online above", () => {
@@ -268,7 +269,7 @@ describe("Q4-02 Declutter delivery", () => {
     wrap(<NoHelprChoice orderId="o1" />);
     expect(await screen.findByText(/Once you book a time, the sale goes ahead\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
-    expect(await screen.findByText(/You get \$42\.87 back: what you paid for the item, less the card cost\. The \$18 you paid for delivery is already on its way back\. No strike\./)).toBeTruthy();
+    expect(await screen.findByText(/You get \$42\.87 back: the \$45 you paid for the item, less the card cost, which we don't get back when a sale is cancelled\. The \$18 you paid for delivery is already on its way back\. No strike\./)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Keep the sale" })).toBeTruthy();
     // membersSeeNoFeeWords (owner 2026-10-25): no fee named, no fee number.
     const text = document.body.textContent ?? "";

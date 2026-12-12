@@ -78,6 +78,8 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
             ? t("ddw.add.moveBody2")
             : t("ddw.add.handBody2")}
         </p>
+        {/* FTUD-100: "Move it to my place" is not the flat $5/$50 Helpr delivery (picked only at checkout); it says so. */}
+        {kinds.includes("move") && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery="">{t("ddw.add.notDelivery")}</p>}
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
             <Link

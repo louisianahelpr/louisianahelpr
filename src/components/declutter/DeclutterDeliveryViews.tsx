@@ -538,7 +538,8 @@ function DeliverViewBody() {
   const yourDeliveries = (
     <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
       <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
-      {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>}
+      {/* FTUD-116: no "You have no delivery strikes" line at 0; the count shows once there is one. */}
+      {strikes.isSuccess && strikes.data > 0 && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>}
       {mine.isError ? (
         <ErrorState variant="inline" title={tr("ddv.mineErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
       ) : mine.isLoading ? (

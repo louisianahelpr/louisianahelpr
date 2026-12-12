@@ -238,6 +238,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // Q3-31 review (FTU-1228)
   "sf.fs.porchMeansSaved": "Recogida en el porche: usted lo deja afuera en su dirección de recogida y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
   "sf.sizeGuess": ", calculado por nosotros",
+  "sf.sizeExplain": "Los compradores también pueden elegir la entrega con Helpr. Un conductor lo recoge en sus horas de recogida. El tamaño fija el precio de la entrega ($5 pequeño, $50 grande).",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Portada",
   "sf.ph.group": "Fotos",

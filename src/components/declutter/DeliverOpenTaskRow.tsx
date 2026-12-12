@@ -98,6 +98,9 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
     if (el && new URLSearchParams(window.location.search).get("task") === t.task_id) el.scrollIntoView?.({ block: "start" });
   }, [t.task_id]);
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
+  // FTUD-119: a card whose pickup deadline has passed can't be booked; it says so on the card, with no time button.
+  // (helpr_tasks_open_near keeps a task until open_until, and does not check the seller's times.)
+  const pastDeadline = Date.parse(t.latest_pickup_at) <= Date.now();
   return (
     <li ref={fromJobs} className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-start gap-3">
@@ -154,7 +157,9 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
       <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p>
       {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}
       {restored !== null && <RestoredPickNote />}
-      {picking ? (
+      {pastDeadline ? (
+        <p className="text-ds-13 font-semibold text-muted-foreground" data-no-pickup-left="">{tl("ddw.open.noTimesLeft")}</p>
+      ) : picking ? (
         <div className="space-y-2">
           <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}

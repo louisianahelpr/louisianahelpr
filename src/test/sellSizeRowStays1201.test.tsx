@@ -75,4 +75,17 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
     expect(sizeRow(container)).not.toBeNull();
     expect(container.textContent).toContain("Large (needs a truck), our guess");
   });
+
+  it("FTUD-87: the open Size row tells the seller about Helpr delivery and why size sets its price", () => {
+    // @mutate src/components/declutter/SellSummaryCard.tsx | {!form.free && <p className="text-sm text-muted-foreground" data-size-explainer=""> | {false && <p className="text-sm text-muted-foreground" data-size-explainer="">
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <SellSummaryCard s={flow(true, false)} open="size" setOpen={() => {}} priceExtras={null} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(container.querySelector("[data-size-explainer]")?.textContent).toBe(
+      "Buyers can also choose Helpr delivery. A driver picks it up during your pickup times. Size sets the delivery price ($5 small, $50 large).");
+  });
 });

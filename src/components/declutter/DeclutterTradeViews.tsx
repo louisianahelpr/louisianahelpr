@@ -34,7 +34,7 @@ import { wayAllowed, waysEveryLineAllows } from "@/lib/declutter/handovers";
 import { NoWayWorks } from "./DeclutterHandoverTalk";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { fetchDeliveryQuote, type DeliveryQuote } from "@/lib/declutter/delivery";
+import { deliveryPriceCents, fetchDeliveryQuote, type DeliveryQuote } from "@/lib/declutter/delivery";
 import { fetchMyLastDropoff } from "@/lib/declutter/lastDropoff";
 import { fetchSellerDeliveryOffer, sellerDeliveryAmounts, type DeliveryHandoff, type SellerDeliveryOffer } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
@@ -282,7 +282,10 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               <span className="block text-ds-13 text-muted-foreground">{handoverWords(h)}</span>
             </span>
             <span className="shrink-0 text-ds-15 font-bold text-[hsl(var(--accent-ink))]">
-              {h === "delivery" ? (liveQuote ? formatPrice(liveQuote.delivery_cents) : <span className="font-medium text-muted-foreground">{t("dbuy.co.getAPrice")}</span>)
+              {h === "delivery" ? (liveQuote ? formatPrice(liveQuote.delivery_cents)
+                  // FTUD-64: the flat price ($5, or $50 with a large item) shows at once; the address only says where it goes.
+                  : checkoutSize.data ? <span data-delivery-flat-price="">{formatPrice(deliveryPriceCents([checkoutSize.data]))}</span>
+                  : <span className="font-medium text-muted-foreground">{t("dbuy.co.getAPrice")}</span>)
                 : h === "ship" ? (shipQuote ? formatPrice(shipQuote.rate_cents) : <span className="font-semibold text-muted-foreground">{t("dbuy.co.getAPrice")}</span>)
                 : h === "seller_delivery" ? (sdState === "no_times"
                   ? <span className="font-semibold text-muted-foreground">{sellerDeliveryPriceWords(sdOffer.data, sdState)}</span>

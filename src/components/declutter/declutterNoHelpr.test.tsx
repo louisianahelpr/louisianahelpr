@@ -4,6 +4,8 @@
  * (only 15 minutes after the pickup time, behind a sheet) and the Helpr's answer box.
  *
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), | {t("dnh.sheetBody", { refund: formatPrice(c.card_fee_cents),
+ * FTUD-120: the sheet says plainly how much was paid for the item and how much comes back.
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx | paid: formatPrice(c.refund_cents + c.card_fee_cents) | paid: formatPrice(c.refund_cents)
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | onClick={() => setAsking(true)}>\n        {t("dnh.cancelBtn" | onClick={() => cancel.mutate()}>\n        {t("dnh.cancelBtn"
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null; |   if (false) return null;
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (!r \|\| r.settled_at) return null; |   if (!r) return null;
@@ -64,7 +66,7 @@ describe("BUY-2: the buyer's choice after no Helpr", () => {
     // DEC-211 / FTU-0985 (audit 12-03): the amount is on the button, before the sheet opens.
     fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
     expect(state.calls).toEqual([]);
-    expect(await screen.findByText(/You get \$42\.87 back: what you paid for the item, less the card cost\./)).toBeTruthy();
+    expect(await screen.findByText(/You get \$42\.87 back: the \$45 you paid for the item, less the card cost, which we don't get back when a sale is cancelled\./)).toBeTruthy();
     // membersSeeNoFeeWords (owner 2026-10-25): the amount only, no fee named.
     expect(document.body.textContent ?? "").not.toMatch(/card fee/i);
     fireEvent.click(screen.getByRole("button", { name: "Cancel the sale" }));

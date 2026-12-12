@@ -211,8 +211,12 @@ describe("Q4-44", () => {
     h.ways = ["porch"];
     wrap(block({ deliveryAlways: true }));
     await waitFor(() => expect(document.querySelector('[data-pickup-way="delivery"]')).not.toBeNull());
-    expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery");
-    expect(document.querySelector('[data-item-pickup-hours="delivery"]')?.textContent).toBe("Priced by size, at any distance.");
+    // FTUD-65: the line names the flat price itself, under "Ways to get it"; no "Best for big items", no hours line.
+    // @mutate src/components/declutter/ItemPickupBlock.tsx | const heading = rows.some((r) => r.way === "delivery") ? t("pb.waysToGet") : plainHeading; | const heading = plainHeading;
+    expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery: $5 to your door ($50 for large items)");
+    expect(document.querySelector("#declutter-pickup")?.textContent).toBe("Ways to get it");
+    expect(document.querySelector('[data-item-pickup-hours="delivery"]')).toBeNull();
+    expect(document.querySelector("[data-item-pickup-block]")?.textContent).not.toMatch(/Best for big items|at any distance/);
     cleanup();
     // Not for the seller's own view or a free item (no deliveryAlways), and never twice.
     wrap(block({ deliveryAlways: false }));

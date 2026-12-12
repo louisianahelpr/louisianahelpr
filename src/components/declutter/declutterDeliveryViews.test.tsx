@@ -358,7 +358,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     state.vehicle = null;
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
     expect(await screen.findByText("Add your car under Your vehicle to take deliveries.")).toBeInTheDocument();
     expect(screen.queryByText("Pick up in Mid-City")).toBeNull();
@@ -416,10 +416,20 @@ describe("DeliverView (the Helpr's screen)", () => {
     await waitFor(() => expect(state.calls).toEqual([["vehicle", true, false, false, null]]));
   });
 
+  // @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const pastDeadline = Date.parse(t.latest_pickup_at) <= Date.now(); |   const pastDeadline = false;
+  it("FTUD-119: an open delivery whose pickup deadline has passed says it can't be booked, with no time button", async () => {
+    state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
+      dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
+      latest_pickup_at: new Date(Date.now() - 60_000).toISOString() }];
+    show(<DeliverView />);
+    expect(await screen.findByText("No pickup times left. This one can't be booked.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose a pickup time" })).toBeNull();
+  });
+
   it("an open delivery shows area words and take-home pay, and is taken with a pickup time", async () => {
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     show(<DeliverView />);
     // Board 50: the route as areas only, the take-home amount, addresses only after accepting.
     expect(await screen.findByText("Pick up in Mid-City")).toBeInTheDocument();
@@ -558,7 +568,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   // FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): the Deliver tab says the Helpr's strike count, and a late back-out says
   // which strike it would be.
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |           null,
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && strikes.data > 0 && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
   it("FTU-1262: the strike count on Deliver and in a late Back out sheet", async () => {
     state.strikes = 1;
     state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
@@ -569,6 +579,18 @@ describe("DeliverView (the Helpr's screen)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Back out" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet.textContent).toContain("unless the seller moved the time. This would be your second delivery strike. Strikes don't go away.");
+  });
+
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {strikes.isSuccess && strikes.data > 0 && <p | {strikes.isSuccess && <p
+  it("FTUD-116: no strike line at all while the Helpr has none", async () => {
+    state.strikes = 0;
+    state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",
+      trip_miles: 9, take_home_cents: 2620, pickup_slot_start: "2026-10-20T15:00:00Z", payout_status: null }];
+    state.view = { ...VIEW, role: "helpr", status: "accepted", pickup_slot_start: "2000-01-01T15:00:00Z", pickup_address: "1234 Example St" };
+    show(<DeliverView />);
+    await screen.findByRole("button", { name: "Back out" });
+    expect(document.querySelector("[data-delivery-strikes]")).toBeNull();
+    expect(screen.queryByText("You have no delivery strikes.")).toBeNull();
   });
 
   it("FTU-1262: a failed strike read only leaves the count out", async () => {
@@ -812,7 +834,7 @@ describe("DeliverView: payout setup comes after taking a delivery (Q2416)", () =
   it("taking a delivery offers payout setup to the Helpr who took it", async () => {
     state.open = [{ task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
       dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2026-10-18T15:00:00Z",
-      latest_pickup_at: "2026-10-23T15:00:00Z" }];
+      latest_pickup_at: "2099-10-23T15:00:00Z" }];
     await showRouted(<DeliverView />);
     fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
     fireEvent.change(await screen.findByLabelText(/Pickup time/), { target: { value: "2026-10-20T10:00" } });

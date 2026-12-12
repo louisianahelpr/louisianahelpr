@@ -256,6 +256,7 @@ export const enSellForm = {
   // Q3-31 review (FTU-1228): the address is already saved, so no address box is on screen to call "this address".
   "sf.fs.porchMeansSaved": "Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.",
   "sf.sizeGuess": ", our guess",
+  "sf.sizeExplain": "Buyers can also choose Helpr delivery. A driver picks it up during your pickup times. Size sets the delivery price ($5 small, $50 large).",
   // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
   "sf.ph.cover": "Cover",
   "sf.ph.group": "Photos",

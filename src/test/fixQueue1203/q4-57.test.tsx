@@ -140,6 +140,10 @@ describe("Q4-57", () => {
     expect(panel.textContent).toContain(en["ddw.add.moveBody2"]);
     expect(panel.textContent).not.toMatch(/like any job|· Open/);
     expect(en["ddw.add.moveBody2"]).toMatch(/name your price on the next screen/);
+    // FTUD-100: a pickup order's "Move it to my place" says it is a separate priced job, not the $5/$50 Helpr delivery.
+    // @mutate src/components/declutter/DeclutterAddHelpr.tsx | {kinds.includes("move") && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery=""> | {false && <p className="text-ds-13 text-muted-foreground" data-move-not-delivery="">
+    expect(panel.querySelector("[data-move-not-delivery]")?.textContent).toBe(
+      "This isn't Helpr delivery ($5, or $50 for large items), which you pick at checkout. Moving it now is a separate job that you price.");
   });
 
   it("DEC-538: a paid job waiting on the buyer, being fixed, or in a dispute says so instead of Posted", async () => {

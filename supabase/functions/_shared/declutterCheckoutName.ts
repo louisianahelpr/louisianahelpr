@@ -23,3 +23,28 @@ export function declutterCheckoutLineName(titles: ReadonlyArray<string | null | 
   const more = clean.length - 1;
   return more === 0 ? first : `${first} + ${more} more ${more === 1 ? "item" : "items"}`;
 }
+
+/**
+ * The purchase lines on Stripe's Declutter payment page (owner 2026-12-12, pop-up, FTU-1083): the app shows the item
+ * price and the service fee as two lines, so the Stripe page does too. The cents are the order's own frozen
+ * items_cents and premium_cents, never recomputed: the lines always add up to exactly items + premium, so the page's
+ * amount_total (and the total check in declutter-checkout) is unchanged. A zero fee, or an order with no item cents,
+ * keeps the one combined line (Stripe is never sent a $0 line).
+ *
+ * Guards: src/test/declutterOwnerDecisions1212.test.tsx, src/test/edge/declutter-payments.test.ts ("owner 12-12").
+ */
+
+/** The name of the fee line on Stripe's page, the same "service fee" the app and the Terms use. */
+export const DECLUTTER_SERVICE_FEE_LINE_NAME = "Service fee";
+
+export interface DeclutterPurchaseLine {
+  name: string;
+  cents: number;
+}
+
+export function declutterPurchaseLines(itemsCents: number, premiumCents: number, purchaseName: string): DeclutterPurchaseLine[] {
+  if (itemsCents > 0 && premiumCents > 0) {
+    return [{ name: purchaseName, cents: itemsCents }, { name: DECLUTTER_SERVICE_FEE_LINE_NAME, cents: premiumCents }];
+  }
+  return [{ name: purchaseName, cents: itemsCents + premiumCents }];
+}

@@ -61,6 +61,19 @@ function jobIdFromLink(link: string): string | null {
 
 let listenersAttached = false;
 
+/**
+ * DEC-476: a push carries its notices row id (fan_out_push_on_notification -> send-push-notification
+ * `notification_id`). Tapping it marks that row read; the bell's realtime UPDATE handler (notificationFeed.ts) then
+ * drops it from the count. supabase-js waits for the restored session before the request, so a cold-launch tap
+ * still writes as the member. Zero rows is legitimate here (the notice was retired or deleted after the push went
+ * out, or another account is signed in now), so only an error is reported; the tap still navigates either way.
+ */
+export async function markPushNoticeRead(id: unknown): Promise<void> {
+  if (typeof id !== "string" || id.length === 0) return;
+  const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id).select("id");
+  if (error) report(error, { tags: { source: "nativePush.markPushNoticeRead" }, context: { notificationId: id } });
+}
+
 // Pending token captured before supabase.auth has restored the session
 // from local storage. APNs sometimes delivers the device token in
 // <100ms of register() — faster than supabase-js's session hydration —
@@ -358,6 +371,8 @@ export function useNativePushSetup() {
           // server-side category added ahead of an app release should do.
           const actionId = action.actionId;
           if (actionId === "dismiss") return;
+          // DEC-476: the member opened this notice from the push, so the bell and app icon stop counting it.
+          void markPushNoticeRead(action.notification?.data?.notification_id);
           if (typeof link === "string" && link.startsWith("/")) {
             // Tag the navigation with ?ref=notif so the receiving page can
             // capture the attribution source via useJobRef().

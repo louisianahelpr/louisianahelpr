@@ -34,7 +34,8 @@ describe("Q5-25", () => {
   });
 
   it("DEC-334 / FTU-0861 / FTU-1247: the photo line says at least 1, up to the max", () => {
-    expect(enSellForm["sf.photosSubOne"]).toBe("Add at least 1 photo, up to {max}. We write the listing from them.");
+    // V-232: says what "we" fill in, and that the seller can change it.
+    expect(enSellForm["sf.photosSubOne"]).toBe("Add at least 1 photo, up to {max}. We fill in the title and details from them, and you can change anything.");
     expect(enSellForm["sf.gu.photosSub"]).toMatch(/^Add at least 1 photo, up to \{max\}\./);
     expect(esSellForm["sf.photosSubOne"]).toContain("al menos 1");
     expect(esSellForm["sf.gu.photosSub"]).toContain("al menos 1");

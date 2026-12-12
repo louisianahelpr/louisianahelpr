@@ -29,7 +29,7 @@ const terms = code("src/pages/info/legal/TermsSection.tsx");
 describe("the Terms match the real prices (owner 2026-12-11)", () => {
   it("the buyer's fee words cover the shipping", () => {
     expect(DECLUTTER_BUYER_FEE_WORDS).toBe("5% of the item price and of any shipping or seller delivery charge, plus 70 cents");
-    expect(terms).toContain("the item price plus a buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
+    expect(terms).toContain("the item price plus a service fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout");
   });
 
   it("shipping goes anywhere in the US, in the Terms and in Help", () => {

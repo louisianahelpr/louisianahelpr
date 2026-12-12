@@ -162,7 +162,7 @@ describe("DEC-150 / FTU-1060 / FTU-0770: no 'automatic charges' a Declutter buye
     const dir = join(REPO, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /FUNCTION public\.declutter_save_card\s*\(/.test(readFileSync(join(dir, f), "utf8"))).pop() ?? "";
-    expect(newest).toBe("20261204083605_declutter_card_saved_notice_no_automatic_charges.sql");
+    expect(newest).toBe("20261212140500_declutter_card_saved_opens_buying.sql"); // DEC-483 restated it (link only)
     const notice = /'Card saved',\s*'((?:[^']|'')*)'/.exec(readFileSync(join(dir, newest), "utf8"))?.[1].replace(/''/g, "'");
     expect(notice).toBe(consent.replace("We'll save this card", "We saved this card"));
     expect(read("supabase/functions/_shared/noticeEs.ts")).toContain(`["${notice}", "Guardamos esta tarjeta`);

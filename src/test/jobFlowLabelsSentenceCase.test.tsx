@@ -61,9 +61,9 @@ describe("F35: the job's last steps are sentence case", () => {
     const src = code("components/reviewPanel/ReviewForm.tsx");
     // The static text right before each footer action's closing tag.
     const labels = [...src.matchAll(/>\s*([A-Z][^<>{}\n]*?)\s*<\/Dialog(?:Secondary|Primary)Action>/g)].map((m) => m[1]);
-    // Inventory floor: the review dialog's own dismiss ("Skip for now").
+    // Inventory floor: the review dialog's own dismiss ("Not now", FTU-0443: one dismiss word across review, tip and share).
     expect(labels.length).toBeGreaterThan(0);
-    expect(labels).toContain("Skip for now");
+    expect(labels).toContain("Not now");
     expect(labels.filter((l) => /\b(Thanks|Tip)\b/.test(l)), "a Title Case tip button is back").toEqual([]);
   });
 

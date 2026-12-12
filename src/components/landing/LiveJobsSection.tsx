@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { LandingProof, useProofLine } from "./LandingProof";
@@ -102,6 +103,8 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
     const kept = keptJobs();
     return kept ? { kind: "ok", jobs: kept } : { kind: "loading" };
   });
+  // FTU-0056: "Try again" on the failed state starts the read over (a phone that just got its signal back).
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
@@ -183,7 +186,7 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
       cancelled = true;
       io.disconnect();
     };
-  }, []);
+  }, [tries]);
 
   const line = useProofLine();
   // F260q (owner 11-11): Spanish when the visitor's language is Spanish (enLanding.ts / esLanding.ts); the shell's
@@ -217,6 +220,19 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
           <p className="text-ds-15" style={{ color: "var(--lp-body)" }} data-testid="landing-live-jobs-failed">
             {w("landing.live.failed", "We couldn’t load the newest jobs just now. The full board has every open job.")}
           </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            data-testid="landing-live-jobs-retry"
+            onClick={() => {
+              setState({ kind: "loading" });
+              setTries((n) => n + 1);
+            }}
+          >
+            {w("landing.tryAgain", "Try again")}
+          </Button>
         </>
       )}
       {/* F011 (owner's UI audit 11-09): while loading, the finished job and ONE placeholder row on a phone (the jobs'

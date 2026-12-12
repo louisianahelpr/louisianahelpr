@@ -1,6 +1,6 @@
 import { type RefObject } from "react";
 import { BookOpen, Compass, LifeBuoy } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverDismissLayer, PopoverPortal } from "@/components/ui/popover";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
@@ -16,6 +16,8 @@ export default function HelpEntryPanel({
   onClose: () => void;
   onGetHelp: () => void;
 }) {
+  // FTU-1789: on a Declutter screen (selling, buying) the first answer is how Declutter works, above Get help now.
+  const onDeclutter = useLocation().pathname.startsWith("/declutter");
   return (
     <Popover open onOpenChange={(next) => !next && onClose()}>
       <PopoverAnchor virtualRef={anchorRef} />
@@ -35,6 +37,18 @@ export default function HelpEntryPanel({
         }}
       >
         <div className="flex flex-col items-start gap-2">
+          {onDeclutter && (
+            <Link
+              to="/help#faq-declutter"
+              data-testid="help-entry-declutter"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center gap-1.5 text-ds-14 font-semibold underline underline-offset-2"
+              style={{ color: "hsl(var(--bark))" }}
+            >
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {wordInLang("acct.help.declutter", "How Declutter works")}
+            </Link>
+          )}
           <Button type="button" size="sm" className="w-full gap-1.5 rounded-full" onClick={onGetHelp}>
             <LifeBuoy className="w-4 h-4" aria-hidden="true" />
             {wordInLang("acct.help.getHelpNow", "Get help now")}

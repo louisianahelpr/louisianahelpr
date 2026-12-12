@@ -15,7 +15,7 @@
 // invoked by edge functions and DB triggers via service_role.
 //
 // ── Body shape ───────────────────────────────────────────────────────
-//   { user_id, title, body, link?, thread_id?, badge?,
+//   { user_id, title, body, link?, thread_id?, notification_id?, badge?,
 //     media_url?, category?, time_sensitive? }
 //
 // ── Rich-notification fields ─────────────────────────────────────────
@@ -90,6 +90,8 @@ interface PushPayload {
   body: string
   link?: string
   thread_id?: string
+  // DEC-476: the notices row this push is for (fan_out_push_on_notification); the app's tap marks it read.
+  notification_id?: string
   badge?: number
   // Rich-notification additions — all optional, all backward-compatible
   // with callers that only send the basic fields.
@@ -172,6 +174,8 @@ async function sendApnsOne(
       ...(timeSensitive ? { 'interruption-level': 'time-sensitive' } : {}),
     },
     ...(payload.link ? { link: payload.link } : {}),
+    // DEC-476: a custom key, read by the tap handler (src/lib/nativePush.ts) to mark the notice read.
+    ...(payload.notification_id ? { notification_id: payload.notification_id } : {}),
     // Custom keys outside `aps` survive APNs delivery and reach the NSE
     // / didReceive handler verbatim. The NSE reads `media-url`, downloads
     // it, and attaches the result before calling its content handler.

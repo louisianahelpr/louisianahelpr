@@ -11,7 +11,7 @@
  * src/lib/declutter/money.ts) is pinned ABSENT: no fee sentence in the section carries an amount or a percent,
  * and the one-time account setup fee sentence stays.
  *
- * @mutate src/pages/info/legal/TermsSection.tsx | the item price plus a buyer’s fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout | the item price plus a buyer’s fee of 5% of the item total + $0.70, once per checkout
+ * @mutate src/pages/info/legal/TermsSection.tsx | the item price plus a service fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout | the item price plus a service fee of 5% of the item total + $0.70, once per checkout
  * @mutate src/pages/info/legal/TermsSection.tsx | everything back, delivery included. | everything back, the $24 delivery fee too.
  * @mutate src/pages/info/legal/TermsSection.tsx | at least 1 and at most 12 photos | at least 3 and at most 12 photos
  * @mutate src/pages/info/legal/TermsSection.tsx | $5 when every item is small, or $50 when any item is large or extra large | $6 when every item is small, or $50 when any item is large or extra large

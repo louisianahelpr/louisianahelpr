@@ -23,7 +23,7 @@ describe("Q3-07 V-229 sell form check", () => {
     const taxLine = enSellForm["sf.taxLine"];
     expect(card().textContent).not.toContain(taxLine);
     // The heading, the statements and the checkbox are still there.
-    expect(screen.getByText("Before you post")).toBeTruthy();
+    expect(screen.getByText("Before you post, confirm it's yours")).toBeTruthy();
     expect(document.getElementById("sell-tax")).not.toBeNull();
     const why = screen.getByRole("button", { name: "Why we ask" });
     expect(why.getAttribute("aria-expanded")).toBe("false");

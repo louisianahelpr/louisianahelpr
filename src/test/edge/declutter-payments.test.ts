@@ -906,6 +906,26 @@ describe("declutter-checkout: pay", () => {
     expect(clientOf(attach)?.key).toBe("service-key");
   });
 
+  // Owner 2026-12-12 (pop-up, FTU-1083): the service fee is its own line on Stripe's page, and the lines still add up to
+  // exactly the order's total (the amount_total the function checks), for a zero, a small and a large fee.
+  // @mutate supabase/functions/_shared/declutterCheckoutName.ts | return [{ name: purchaseName, cents: itemsCents }, { name: DECLUTTER_SERVICE_FEE_LINE_NAME, cents: premiumCents }]; | return [{ name: purchaseName, cents: itemsCents }, { name: DECLUTTER_SERVICE_FEE_LINE_NAME, cents: premiumCents + 1 }];
+  it.each([
+    ["zero fee", 4000, 0, [["Declutter purchase", 4000]]],
+    ["small fee", 100, 75, [["Declutter purchase", 100], ["Service fee", 75]]],
+    ["large fee", 500000, 25070, [["Declutter purchase", 500000], ["Service fee", 25070]]],
+  ] as const)("owner 12-12: %s: the item and the service fee lines total exactly the order", async (_label, items, fee, lines) => {
+    const fn = await load();
+    scenario.rpc.declutter_start_checkout = order({ items_cents: items, premium_cents: fee, total_cents: items + fee });
+    scenario.rpc.declutter_attach_checkout_session = null;
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_split", url: "https://x/split", amount_total: items + fee });
+    const res = await fn.fetch(payReq(fn));
+    expect(res.status).toBe(200);
+    const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
+    expect(params.line_items.map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount])).toEqual(lines);
+    expect(params.line_items.reduce((s: number, l: any) => s + l.price_data.unit_amount * l.quantity, 0)).toBe(items + fee);
+    expect(rpcs("declutter_attach_checkout_session")[0]?.args).toEqual({ p_order_id: ORDER, p_session_id: "cs_live_split" });
+  });
+
   // Q2352: the setup fee the order froze rides the page on its own line, outside the sale's total.
   // @mutate supabase/functions/declutter-checkout/index.ts |   if (setupFeeCents > 0) { |   if (false) {
   // @mutate supabase/functions/declutter-checkout/index.ts |   if (session.amount_total !== chargeCents) { |   if (session.amount_total !== order.total_cents) {
@@ -919,14 +939,14 @@ describe("declutter-checkout: pay", () => {
     expect(res.status).toBe(200);
     const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
     expect(params.line_items.map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount])).toEqual([
-      ["Declutter purchase", 4600], ["One-time account setup fee", 200],
+      ["Declutter purchase", 4000], ["Service fee", 600], ["One-time account setup fee", 200],
     ]);
     expect(params.metadata).toMatchObject({ setup_fee_cents: "200" });
     expect(rpcs("declutter_attach_checkout_session")[0]?.args).toEqual({ p_order_id: ORDER, p_session_id: "cs_live_fee" });
   });
   // Audit 1a #15 (2026-10-29): one page read "Pay Helpr", another "Declutter purchase". The purchase line
   // always names what is being bought: the item's title, read from the order's own cart lines.
-  // @mutate supabase/functions/declutter-checkout/index.ts |       product_data: { name: purchaseName, tax_code: NONTAXABLE_TAX_CODE } } }, |       product_data: { name: "Declutter purchase", tax_code: NONTAXABLE_TAX_CODE } } },
+  // @mutate supabase/functions/declutter-checkout/index.ts |       product_data: { name: l.name, tax_code: NONTAXABLE_TAX_CODE } } })); |       product_data: { name: "Declutter purchase", tax_code: NONTAXABLE_TAX_CODE } } }));
   // @mutate supabase/functions/declutter-checkout/index.ts |     .select("declutter_items(title)").eq("order_id", order.order_id); |     .select("declutter_items(title)").eq("order_id", "none");
   it("audit 1a #15: the purchase line carries the item's own title, on a page with a setup fee line too", async () => {
     const fn = await load();
@@ -939,7 +959,7 @@ describe("declutter-checkout: pay", () => {
     expect(res.status).toBe(200);
     const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
     expect(params.line_items.map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount])).toEqual([
-      ["Blue coffee mug", 4600], ["One-time account setup fee", 200],
+      ["Blue coffee mug", 4000], ["Service fee", 600], ["One-time account setup fee", 200],
     ]);
     const read = (scenario.readQueries ?? []).find((q) => q.table === "declutter_cart_items" && q.cols.includes("title"));
     expect(read?.filters).toEqual([{ op: "eq", column: "order_id", value: ORDER }]);
@@ -1575,12 +1595,13 @@ describe("declutter-checkout: Helpr delivery (slice 5)", () => {
     expect(res.status).toBe(200);
     const [params] = stripeMock.checkout.sessions.create.mock.calls[0];
     expect(params.line_items.map((l: any) => [l.price_data.product_data.name, l.price_data.unit_amount])).toEqual([
-      ["Declutter purchase", 4270], ["Helpr delivery", 2400],
+      ["Declutter purchase", 4000], ["Service fee", 270], ["Helpr delivery", 2400],
     ]);
-    // Owner 2026-10-25 (issue #3672): the Stripe page a buyer reads names no fee; the one purchase line carries the
-    // items and the premium together, so the page still totals exactly the order.
-    // @mutate supabase/functions/declutter-checkout/index.ts | unit_amount: order.items_cents + order.premium_cents, | unit_amount: order.items_cents,
-    expect(params.line_items.map((l: any) => l.price_data.product_data.name).join(" ")).not.toMatch(/fee|%|¢/i);
+    // Owner 2026-12-12 (pop-up, FTU-1083; replaces the 10-25 one-line page, issue #3672): the item and the service fee
+    // are two lines, like the app, and the page still totals exactly the order.
+    // @mutate supabase/functions/declutter-checkout/index.ts | declutterPurchaseLines(order.items_cents, order.premium_cents, purchaseName) | declutterPurchaseLines(order.items_cents, 0, purchaseName)
+    expect(params.line_items.reduce((s: number, l: any) => s + l.price_data.unit_amount * l.quantity, 0)).toBe(6670);
+    expect(params.line_items.map((l: any) => l.price_data.product_data.name).join(" ")).not.toMatch(/%|¢/i);
     expect(rpcs("declutter_start_checkout")[0]?.args).toEqual({ p_seller_id: SELLER, p_handover: "delivery" });
   });
 

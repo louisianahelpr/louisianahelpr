@@ -98,7 +98,7 @@ import { mapkitKeyFromEnv, signMapkitJwt } from "../_shared/mapkitJwt.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { storedStripeCustomer, StripeCustomerUnavailable, withStoredWalletCustomer, withWalletCustomer } from "../_shared/stripeCustomer.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
-import { declutterCheckoutLineName } from "../_shared/declutterCheckoutName.ts";
+import { declutterCheckoutLineName, declutterPurchaseLines } from "../_shared/declutterCheckoutName.ts";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS, TIP_PAYMENT_METHOD_TYPES, tipChargeBreakdown } from "../_shared/tipFees.ts";
 import { checkIdentityHold, checkPayoutHold, PAYOUT_HELD_CODE } from "../_shared/payoutHold.ts";
 import { noteDestinationChargeRefused } from "../_shared/livePayoutHold.ts";
@@ -752,9 +752,9 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     console.error(`[declutter-checkout] order ${order.order_id} carries tax before the tax slice`);
     return json({ error: TRY_AGAIN }, 500);
   }
-  // Owner 2026-10-25 (issue #3672): members never see a fee name or number, so
-  // the page shows ONE line for the purchase, the items and the buyer's premium
-  // together (the same cents the order froze; the total check below is unchanged).
+  // Owner 2026-12-12 (pop-up, FTU-1083; replaces the 10-25 one-line page, issue #3672): the page shows the item
+  // price and the service fee as two lines, like the app. The same cents the order froze, split only
+  // (declutterPurchaseLines), so the page still totals exactly the order and the total check below is unchanged.
   // Audit 1a #15 (2026-10-29): that line carries the item's own title (or the first
   // title + how many more), never a generic label, so every page names what is
   // being bought. A failed title read is logged and falls back to the generic name:
@@ -765,10 +765,9 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
   const purchaseName = declutterCheckoutLineName(
     ((titleRows ?? []) as { declutter_items: { title?: string | null } | null }[]).map((r) => r.declutter_items?.title),
   );
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-    { quantity: 1, price_data: { currency: "usd", unit_amount: order.items_cents + order.premium_cents,
-      product_data: { name: purchaseName, tax_code: NONTAXABLE_TAX_CODE } } },
-  ];
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = declutterPurchaseLines(order.items_cents, order.premium_cents, purchaseName)
+    .map((l) => ({ quantity: 1, price_data: { currency: "usd", unit_amount: l.cents,
+      product_data: { name: l.name, tax_code: NONTAXABLE_TAX_CODE } } }));
   if (deliveryCents > 0) {
     // $5, or $50 with a large item, at any distance (owner 2026-12-11): computed and frozen in SQL.
     // Seller delivery: the seller's flat rate, frozen in SQL (20261027153244).

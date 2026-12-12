@@ -29,9 +29,10 @@ export const enDeclPanels = {
   "dp.hintInArea": "Most items like this sold for {range} in this area",
   "dp.hintBasis": "Based on {n}+ Declutter sales of items in the same category and condition, within about 25 miles, in the last year.",
 
-  "dp.sizeSmall": "Small or medium",
-  "dp.sizeLarge": "Large",
-  "dp.sizeXl": "Extra large",
+  // FTU-1297: the buyer's price list uses the Helpr's size words (decl.size.*), so both sides read the same three sizes.
+  "dp.sizeSmall": "Small or medium (fits in a car)",
+  "dp.sizeLarge": "Large (needs a truck)",
+  "dp.sizeXl": "Extra large (truck and two people)",
   "dp.total": "Delivery: {price}",
 
   // Handover ways (handoverCopy.ts HANDOVER_TITLE / HANDOVER_WORDS, word for word; declutterPanelsInSpanish checks).

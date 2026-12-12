@@ -177,7 +177,7 @@ const AdminIDVReview = () => {
       if (error) throw await functionInvokeError(error);
       confirmConsequential(
         decision === "manual_verify"
-          ? "Approved — they can post and accept jobs now."
+          ? "Approved. They can now send offers and get paid."
           : decision === "request_id_reupload"
             ? "Sent. They have a fresh verification attempt."
             : "Rejected. They stay listed here so this can be undone.",

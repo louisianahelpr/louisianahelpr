@@ -9,7 +9,7 @@
  * is live (quickListHref / answerAfterListing, owner 2026-10-30).
  */
 import { ToggleChip } from "@/components/ui/ToggleChip";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -289,7 +289,7 @@ export function WantedIntro() {
 }
 
 /** DEC-431: with no known area only the seller's alert link works (it uses the listing's own area); the list needs `at`. */
-export function WantedNearSection({ at, userId }: { at: { lat: number; lng: number } | null; userId: string }) {
+export function WantedNearSection({ at, userId, where }: { at: { lat: number; lng: number } | null; userId: string; where?: ReactNode }) {
   // Audit 11-30 #41: the section's head, loading, error and empty card in the member's language (enDeclSell dsl.wh.*).
   const { t: tr } = useLanguage();
   const near = useQuery({ queryKey: ["declutter", "wanted-near", at?.lat, at?.lng], queryFn: () => fetchWantedNear(at!), enabled: !!at });
@@ -331,6 +331,7 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
   return (
     <section className="space-y-2" aria-labelledby="wanted-near-title" data-wanted-near="">
       <h2 id="wanted-near-title" className="text-base font-semibold">{tr("dsl.wh.near")}</h2>
+      {where}
       <p className="text-ds-14 text-muted-foreground" data-wanted-near-sub="">{tr("dsl.wh.nearSub")}</p>
       {near.isError ? (
         <ErrorState variant="inline" title={tr("dsl.wh.nearErr")} body={declutterErrorMessage(near.error)} onRetry={() => void near.refetch()} />

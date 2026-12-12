@@ -25,7 +25,7 @@ export const HELP_SHIPPING_ITEMS: { q: string; a: string }[] = [
     // can be bought (S3 6b4cd65f31, cddab0cac0); ship-by 3 business days (declutter_ship_by); shipped/delivered
     // notices (20261103201840).
     q: "How does shipping work when I buy?",
-    a: "Pick Ship it to me at checkout and enter your street address (any of the 50 states or DC). You see up to three postage choices, cheapest first, and shipping shows as its own line in your total. Your buyer's fee is figured on the item price plus the postage. Your card is only held at first: if the label can't be bought, the hold is released and you're never charged. The seller has 3 business days to hand the package to the carrier, and you can track it on your order. We tell you when it ships and when it's delivered.",
+    a: "Pick Ship it to me at checkout and enter your street address (any of the 50 states or DC). You see up to three postage choices, cheapest first, and shipping shows as its own line in your total. Your service fee is figured on the item price plus the postage. Your card is only held at first: if the label can't be bought, the hold is released and you're never charged. The seller has 3 business days to hand the package to the carrier, and you can track it on your order. We tell you when it ships and when it's delivered.",
   },
   {
     // Spec 5.3: never-shipped sweep (19be83ce1e) and ship_lost sweep (20261103203204) refund everything; a problem

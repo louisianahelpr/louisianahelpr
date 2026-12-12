@@ -591,8 +591,11 @@ export const enListingParts = {
   "lp.sd.daysOff": "Days off",
   "lp.sd.removeDayAria": "Remove {day}",
   "lp.sd.remove": "Remove",
-  "lp.sd.addDayOff": "Add day off",
-  "lp.sd.note": "You see the buyer's address after they pay. They choose \"Leave it at my door\" (take a photo when you leave it) or \"Hand it to me\". A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back. You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If you mark it delivered and the buyer says nothing, you're paid about 48 hours later.",
+  "lp.sd.daysOffHelp": "Pick a date and it's added.",
+  // FTUD-344: the signup note as three bullets (DEC-216's facts, unchanged); note3 is sellerPayoutRule("seller_delivery").
+  "lp.sd.note1": "You see the buyer's address after they pay. They choose \"Leave it at my door\" (take a photo when you leave it) or \"Hand it to me\".",
+  "lp.sd.note2": "A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back.",
+  "lp.sd.note3": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If you mark it delivered and the buyer says nothing, you're paid about 48 hours later.",
   "lp.sd.offHint": "Turn it on to set your price, how far you'll go and when you can deliver. Buyers near you can then pick a time at checkout.",
   "lp.sd.saving": "Saving…",
   "lp.sd.save": "Save delivery",

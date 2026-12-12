@@ -21,7 +21,7 @@
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | USING (tipper_id = (SELECT auth.uid()) OR helpr_id = (SELECT auth.uid())); | USING (true);
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql |  IF r.payment_status = 'paid' THEN\n    RETURN jsonb_build_object('result', 'already' |  IF false THEN\n    RETURN jsonb_build_object('result', 'already'
  * @mutate supabase/migrations/20261028014848_helpr_task_tips.sql | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.helpr_task_tip_paid(uuid, text, text, integer) FROM PUBLIC, anon;
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel | {side === "buyer" && <DeliveryTipPanel
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {side === "buyer" && v.status === "confirmed" && <HelprThanksCard | {side === "buyer" && <HelprThanksCard
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | tipCents={tips.data?.get(t.task_id) ?? 0} | tipCents={0}
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |  v_held := NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = t.helpr_id AND pr.stripe_account_id IS NOT NULL); |  v_held := false;
  * @mutate supabase/migrations/20261106194913_shops_helpr_delivery.sql | WHERE x.task_id = t.id AND x.held AND x.payment_status = 'paid' AND x.payout_transfer_id IS NULL), '[]'::jsonb) | WHERE x.task_id = t.id AND x.held AND x.payment_status = 'paid'), '[]'::jsonb)
@@ -100,7 +100,9 @@ describe("tips on Declutter deliveries (Q2453)", () => {
 
   it("the buyer's delivery card offers the tip only once it is done, through the job tip's picker and total", () => {
     const view = src("src/components/declutter/DeclutterDeliveryViews.tsx");
-    expect(view).toContain('{side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}');
+    // FTUD-347: the tip sits in the one after-delivery card (HelprThanksCard: the stars, then the tip).
+    expect(view).toContain('{side === "buyer" && v.status === "confirmed" && <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />}');
+    expect(src("src/components/declutter/HelprDeliveryReview.tsx")).toContain("<DeliveryTipPanel taskId={taskId} helprFirstName={helprFirstName} bare />");
     const panel = src("src/components/declutter/DeliveryTipPanel.tsx");
     expect(panel).toMatch(/import \{ TipCostBreakdown, TipPicker, centsLabel, tipPayLabel \} from "@\/components\/TipCostBreakdown";/);
     expect(panel).toContain("startDeliveryTip(taskId, cents, attempt.current, asksForEmbeddedCheckout(embeddedOn))");

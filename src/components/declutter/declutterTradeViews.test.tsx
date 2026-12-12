@@ -170,7 +170,7 @@ vi.mock("@/lib/declutter/delivery", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/delivery")>()),
   fetchDeliveryQuote: async (sellerId: string, address: string) => {
     state.quotes.push({ sellerId, address });
-    return { road_miles: 5, size: "large", delivery_cents: state.quoteCents, base_cents: 1000, per_mile_cents: 1000, size_cents: 2000, dropoff_area: "Baker, LA" };
+    return { road_miles: 5, size: "large", delivery_cents: state.quoteCents, base_cents: state.quoteCents, per_mile_cents: 0, size_cents: 0, dropoff_area: "Baker, LA" };
   },
 }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -1559,7 +1559,7 @@ describe("Declutter slice 3 screens", () => {
     fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
     fireEvent.click(screen.getByRole("button", { name: "Get price" }));
     // Owner 2026-11-01: the price list by size, then the priced total under it (DeliveryPriceList).
-    expect(await screen.findByText(/About 5 miles · \$40/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Delivery: \$40$/)).toBeInTheDocument();
     // The quote joins the bill as its own line: $3 item + $0.85 service fee + $40 delivery, $43.85 in all.
     // @mutate src/components/declutter/DeclutterTradeViews.tsx |         wayCents={delivering ? liveQuote?.delivery_cents ?? null : | wayCents={delivering ? null :
     const bill = document.querySelector("[data-checkout-breakdown]")!;
@@ -1571,8 +1571,8 @@ describe("Declutter slice 3 screens", () => {
     state.deliveryOn = false;
   });
 
-  // Q1930 (lead re-review 11-04): routed road miles land in the background after the first quote, so the price frozen
-  // at Pay can differ from the one shown, up or down. Pay carries the shown price; the server refuses a different one
+  // Q1930 (lead re-review 11-04): the price frozen at Pay can differ
+  //  from the one shown, up or down. Pay carries the shown price; the server refuses a different one
   // (delivery_rate_changed) and the screen prices it again before the buyer taps Pay again.
   // @mutate src/components/declutter/DeclutterTradeViews.tsx |               if (delivering && (err as { message?: string } \| null)?.message === "delivery_rate_changed") priceIt.mutate(undefined); | ;
   for (const [dir, now, pay] of [["higher", 5200, "Pay $55.85"], ["lower", 3000, "Pay $33.85"]] as const) {
@@ -1586,7 +1586,7 @@ describe("Declutter slice 3 screens", () => {
       fireEvent.change(screen.getByLabelText(/Deliver to/), { target: { value: "900 Far Rd, Baker, LA" } });
       fireEvent.click(screen.getByRole("button", { name: "Get price" }));
       await screen.findByRole("button", { name: "Pay $43.85" });
-      // Apple's routed miles landed meanwhile: the server now prices it differently.
+      // The server now prices it differently (a larger size, a new price).
       state.serverDeliveryCents = now;
       state.quoteCents = now;
       fireEvent.click(screen.getByRole("button", { name: "Pay $43.85" }));

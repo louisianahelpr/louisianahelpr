@@ -56,9 +56,10 @@ describe("DEC-227 + FTU-1009 + FTU-1291 copy", () => {
     expect(enDeclDeliver["ddw.sug.tooManyReleases"]).toBe("You backed out of or missed 3 deliveries this week. You can take new ones again in a few days.");
     expect(esDeclDeliver["ddw.sug.tooManyReleases"]).toMatch(/no llegó/);
   });
-  it("DEC-227: the toggle matches the 'On your way' section", () => {
-    expect(enDeclDeliver["ddw.open.ways"]).toBe("Show more on your way");
-    expect(enDeclDeliver["ddw.open.hideWays"]).toBe("Hide more on your way");
+  // FTUD-345 (12-11) replaced the vague "more on your way" toggle with plain "more stops" wording.
+  it("DEC-227: the toggle is one plain pair, show and hide", () => {
+    expect(enDeclDeliver["ddw.open.ways"]).toBe("Add more stops on this trip");
+    expect(enDeclDeliver["ddw.open.hideWays"]).toBe("Hide more stops");
   });
 });
 

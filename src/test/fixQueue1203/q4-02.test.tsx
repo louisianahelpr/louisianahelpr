@@ -151,13 +151,14 @@ describe("Q4-02 Declutter delivery", () => {
   });
 
   it("DEC-216: the I can deliver note says no cancelling, one move, the 24-hour rule and the real payout timing", async () => {
-    const note = enListingParts["lp.sd.note"];
+    // FTUD-344: the note is three bullets (lp.sd.note1..3); the same facts, the payout rule word for word as the last.
+    const note = [enListingParts["lp.sd.note1"], enListingParts["lp.sd.note2"], enListingParts["lp.sd.note3"]].join(" ");
     expect(note).toMatch(/A booked delivery can't be cancelled, and either of you can move it once\./);
     expect(note).toMatch(/if you don't answer within 24 hours they get everything back\./);
-    expect(note.endsWith(sellerPayoutRule("seller_delivery"))).toBe(true);
+    expect(enListingParts["lp.sd.note3"]).toBe(sellerPayoutRule("seller_delivery"));
     expect(note).not.toMatch(/You're paid with the item/);
     // The Spanish note says the BUYER gets everything back (review 12-05: "se le devuelve todo" read as the seller).
-    const esNote = esListingParts["lp.sd.note"];
+    const esNote = [esListingParts["lp.sd.note1"], esListingParts["lp.sd.note2"], esListingParts["lp.sd.note3"]].join(" ");
     expect(esNote).toMatch(/si usted no responde en 24 horas, el comprador recibe todo de vuelta\./);
     expect(esNote).not.toMatch(/se le devuelve todo/);
     // The buyer picks the handoff, not the seller (usted "Elige" alone reads as "you choose").
@@ -166,7 +167,8 @@ describe("Q4-02 Declutter delivery", () => {
     h.feature = true;
     wrap(<SellerDeliveryCard />);
     fireEvent.click(await screen.findByRole("button", { name: /I can deliver/ }));
-    expect((await screen.findByText(note)).hasAttribute("data-sd-signup-note")).toBe(true);
+    const bullets = (await screen.findByText(enListingParts["lp.sd.note1"])).closest("[data-sd-signup-note]");
+    expect([...(bullets?.querySelectorAll("li") ?? [])].map((li) => li.textContent)).toEqual([enListingParts["lp.sd.note1"], enListingParts["lp.sd.note2"], enListingParts["lp.sd.note3"]]);
     // The seller's "Ask for a new time" says it can be done once.
     expect(enDeclBuy["dso.moveOnce"]).toBe("You can ask for a new time once.");
     expect(code("src/components/declutter/SellerDeliveryOrder.tsx")).toMatch(/data-move-once="">\{t\("dso\.moveOnce"\)\}/);
@@ -182,7 +184,7 @@ describe("Q4-02 Declutter delivery", () => {
     expect(screen.getByText(esListingParts["lp.sd.radiusLabel"])).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.sd.daysOff"])).toBeTruthy();
     expect(screen.getByRole("button", { name: esListingParts["lp.sd.save"] })).toBeTruthy();
-    expect(screen.getByText(esListingParts["lp.sd.note"])).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.sd.note3"])).toBeTruthy();
     expect(document.body.textContent ?? "").not.toMatch(/Save delivery|How far you'll go|Days off|Your delivery price/);
     cleanup();
     const due = [{ id: "a" }, { id: "b" }] as DeclutterItem[];

@@ -3,7 +3,7 @@
  * of DeclutterDeliveryViews to keep it under the component size threshold.
  */
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -57,6 +57,7 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
   // FTU-1272: the chips fold behind one button, and their reads start only when it is opened.
   const [picking, setPicking] = useState(restored !== null);
   const [showWay, setShowWay] = useState(false);
+  const [showPayRules, setShowPayRules] = useState(false);
   const [taken, setTaken] = useState(false);
   // DEC-200: the first delivery payout loses the one-time setup fee; no figure until that is known (QuotePriceStepper).
   const { feeCents, feeKnown } = useDeliverFirstPayFee();
@@ -93,9 +94,13 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
         : undefined);
     },
   });
+  // OWN-6: a delivery tapped on the Jobs list (?task=) opens on its own card here.
+  const fromJobs = useCallback((el: HTMLLIElement | null) => {
+    if (el && new URLSearchParams(window.location.search).get("task") === t.task_id) el.scrollIntoView?.({ block: "start" });
+  }, [t.task_id]);
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
   return (
-    <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
+    <li ref={fromJobs} className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-start gap-3">
         {/* FTU-0979: the item's photo, so a Helpr can judge the size and the trip before taking it (as the route's stop card). */}
         {/* No photo (a shop delivery, a removed item) or a failed one: the tinted placeholder shows, never a blank box (DA-15). */}
@@ -108,6 +113,8 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
           {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
           <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
           <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
+          {/* FTUD-345: the size sits under the title (one line), not as its own "What you're carrying" block. */}
+          <p className="text-ds-13 text-muted-foreground" data-open-task-size="">{sizeWords(t.size)}</p>
         </div>
       </div>
       <ol className="space-y-3" aria-label={tl("ddw.open.route")}>
@@ -130,10 +137,6 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
           </div>
         </li>
       </ol>
-      <div className="space-y-0.5">
-        <p className="text-ds-13 font-semibold">{tl("ddw.open.carrying")}</p>
-        <p className="text-ds-13 text-muted-foreground">{sizeWords(t.size)}</p>
-      </div>
       <div className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.08)] p-3 space-y-1">
         {/* Owner 11-01 (lead): no "You take home" label, the figure alone; a screen reader hears "Your pay". */}
         <p className="flex items-baseline justify-end gap-3" data-delivery-take-home="">
@@ -143,9 +146,12 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
         {feeKnown && pay.feeTaken && (
           <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
         )}
-        <p className="text-ds-12 text-muted-foreground">
-          {tl("ddw.open.paidWhen")}
-        </p>
+        {/* FTUD-345: the payment rules fold behind "How payment works", so the card stays short. */}
+        <Button type="button" variant="link" size="sm" className="px-0 text-ds-12 font-semibold underline decoration-current text-[color:inherit]"
+          aria-expanded={showPayRules} onClick={() => setShowPayRules((v) => !v)} data-open-task-pay-rules="">
+          {tl("ddw.open.howPay")}
+        </Button>
+        {showPayRules && <p className="text-ds-12 text-muted-foreground">{tl("ddw.open.paidWhen")}</p>}
       </div>
       <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p>
       {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}

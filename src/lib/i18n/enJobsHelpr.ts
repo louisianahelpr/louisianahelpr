@@ -204,6 +204,15 @@ export const enJobsHelpr = {
   "jh.ap.noDetails": "We couldn't load this job's details. You can still apply.",
   // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
   "jh.browseHowTo": "Open a job to see the details and apply.",
+  // OWN-6: the open deliveries on the Jobs list.
+  "jh.dlv.title": "Deliveries you can take",
+  "jh.dlv.kind": "Delivery",
+  "jh.dlv.route": "{from} to {to}",
+  "jh.dlv.sizeSmall": "Fits in a car",
+  "jh.dlv.sizeLarge": "Needs a truck",
+  "jh.dlv.sizeXl": "Needs a truck and two people",
+  "jh.dlv.pay": "Your pay",
+  "jh.dlv.seeAll": "See all {n} deliveries",
   // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
   "jh.loadingMore": "Loading more jobs…",
   // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.

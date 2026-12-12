@@ -245,7 +245,7 @@ describe("Q5-140", () => {
     const prompt = src("components/declutter/DeclutterTradesPrompt.tsx");
     expect(prompt).not.toContain(">Not now<");
     expect(prompt).toContain('{t("decl.tp.later")}');
-    expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items (you share the pay with them)");
+    expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items. That delivery pays {pay}, and you share it with them.");
     expect(enDeclDeliver["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
     expect(esDeclDeliver["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
   });

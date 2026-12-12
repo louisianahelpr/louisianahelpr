@@ -213,7 +213,7 @@ describe("Q4-44", () => {
     wrap(block({ deliveryAlways: true }));
     await waitFor(() => expect(document.querySelector('[data-pickup-way="delivery"]')).not.toBeNull());
     expect(document.querySelector('[data-pickup-way="delivery"] p')?.textContent).toBe("Helpr delivery");
-    expect(document.querySelector('[data-item-pickup-hours="delivery"]')?.textContent).toBe("Priced by size and road miles.");
+    expect(document.querySelector('[data-item-pickup-hours="delivery"]')?.textContent).toBe("Priced by size, at any distance.");
     cleanup();
     // Not for the seller's own view or a free item (no deliveryAlways), and never twice.
     wrap(block({ deliveryAlways: false }));
@@ -229,7 +229,7 @@ describe("Q4-44", () => {
     // V-215 (2026-12-11): the line and its price are DeliveryEstimateLine's now.
     expect(view).toContain("<DeliveryEstimateLine ");
     expect(code("src/components/declutter/DeliveryEstimateLine.tsx")).toContain('"decl.item.deliveredAlone"');
-    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? A local driver can bring it to you, from {price}.");
+    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? A local driver can bring it to you for {price}.");
     expect(esDeclutter["decl.item.deliveredAlone"]).toBeTruthy();
     expect(esDeclPanels["pb.deliveryPriced"]).toBeTruthy();
   });

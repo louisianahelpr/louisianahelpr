@@ -35,7 +35,7 @@ import {
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { dayOffAllowed, dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";
+import { dayOffBounds, dayOffLabel, withDayOff } from "@/lib/declutter/daysOff";
 import { PickupTimesEditor } from "./DeclutterPickupTimes";
 import { Input } from "@/components/ui/input";
 import "@/lib/i18n/enListingParts";
@@ -246,18 +246,23 @@ function SellerDeliveryForm({ current, onDone, embedded = false }: { current: My
             ))}
           </ul>
         )}
-        <div className="flex gap-2">
-          <Input id="sd-day-off" type="date" className="min-w-0"
-            min={dayOffBounds().min} max={dayOffBounds().max} value={newDay} onChange={(e) => setNewDay(e.target.value)} />
-          <Button type="button" variant="outline" size="sm" disabled={!dayOffAllowed(newDay) || daysOff.includes(newDay) || daysOff.length >= 60}
-            onClick={() => { setDaysOff((xs) => [...xs, newDay].sort()); setNewDay(""); }}>
-            {t("lp.sd.addDayOff")}
-          </Button>
-        </div>
+        {/* FTUD-344: picking a date adds it (one step). A day the rule refuses stays in the box, so it can be changed. */}
+        <Input id="sd-day-off" type="date" className="min-w-0 max-w-[14rem]" aria-describedby="sd-day-off-help"
+          min={dayOffBounds().min} max={dayOffBounds().max} value={newDay}
+          onChange={(e) => {
+            const next = withDayOff(daysOff, e.target.value);
+            if (next) { setDaysOff(next); setNewDay(""); } else setNewDay(e.target.value);
+          }} />
+        <p id="sd-day-off-help" className="text-xs text-muted-foreground">{t("lp.sd.daysOffHelp")}</p>
       </div>
       {/* DEC-216 (audit 12-03): what a seller signs up for: no cancelling, one move each, the 24-hour not-delivered
           rule, and the real payout timing (sellerPayoutRule("seller_delivery"), word for word). */}
-      <p className="text-xs text-muted-foreground" data-sd-signup-note="">{t("lp.sd.note")}</p>
+      {/* FTUD-344: the same rules as three short bullets, not one long paragraph. */}
+      <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground" data-sd-signup-note="">
+        <li>{t("lp.sd.note1")}</li>
+        <li>{t("lp.sd.note2")}</li>
+        <li>{t("lp.sd.note3")}</li>
+      </ul>
       </>
       ) : (
         <p className="text-xs text-muted-foreground" data-sd-off-hint="">

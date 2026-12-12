@@ -109,14 +109,14 @@ describe("DEC-198: 3 Declutter strikes never hide the deliveries a Helpr already
     const near = screen.getByRole("region", { name: enDeclSell["ddv.nearAria"] });
     await waitFor(() => expect(near.textContent).toContain(enDeclSell["ddv.ny.closed"]));
     // No "go online" to be offered deliveries they can't take, and no sorting button.
-    expect(screen.queryByRole("region", { name: "Go online for deliveries" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Get new deliveries as they come in" })).toBeNull();
     expect(screen.queryByRole("button", { name: enDeclSell["ddv.nearest"] })).toBeNull();
   });
 
   it("DEC-198: (control) without a refusal, Go online and the open list show", async () => {
     state.mine = [{ ...MINE, status: "picked_up", payout_status: null }];
     show(<DeliverView />);
-    expect(await screen.findByRole("region", { name: "Go online for deliveries" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Get new deliveries as they come in" })).toBeInTheDocument();
     expect(screen.queryByText(enDeclSell["ddv.ny.closed"])).toBeNull();
   });
 

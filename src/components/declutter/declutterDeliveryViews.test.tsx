@@ -429,7 +429,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(screen.getByText("$26.20")).toBeInTheDocument();
     // BUY-38: the drop-off follows helpr_task_dropoff_shows_at, so "unlock when you accept" was untrue for a first delivery.
     // @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
-    expect(screen.getByText("The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.")).toBeInTheDocument();
+    expect(screen.getByText("You get the pickup address when you accept, and the drop-off 2 hours before pickup (right away once you've finished a delivery).")).toBeInTheDocument();
     expect(screen.queryByText(/unlock when you accept/)).toBeNull();
     // FTU-1272: the times fold behind one button.
     fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));

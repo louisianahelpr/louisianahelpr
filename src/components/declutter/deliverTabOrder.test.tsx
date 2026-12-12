@@ -84,7 +84,7 @@ function order(container: HTMLElement): string[] {
     .map((el) => el.getAttribute("aria-label") ?? document.getElementById(el.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() ?? "");
 }
 
-const PAY = /A 5-mile trip \(seller to buyer\) pays you/;
+const PAY = /A Declutter delivery pays you/;
 
 beforeEach(() => {
   state.vehicle = null;
@@ -110,7 +110,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
     await screen.findByText("Blue mug");
     await screen.findByRole("switch", { name: "Online for deliveries" });
     expect(order(container)).toEqual([
-      "Deliver Declutter items and get paid", "Go online for deliveries", "Deliveries near you", "Busy right now", "Your vehicle",
+      "Deliver Declutter items and get paid", "Get new deliveries as they come in", "Deliveries near you", "Busy right now", "Your vehicle",
     ]);
     expect(screen.queryByText(PAY)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Deliver Declutter items and get paid" }));
@@ -123,7 +123,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Vehicle saved.")).toBeInTheDocument();
     await screen.findByRole("switch", { name: "Online for deliveries" });
-    await waitFor(() => expect(order(container).slice(0, 3)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Go online for deliveries"]));
+    await waitFor(() => expect(order(container).slice(0, 3)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Get new deliveries as they come in"]));
     expect(screen.getByText("Vehicle saved.")).toBeInTheDocument();
   });
 

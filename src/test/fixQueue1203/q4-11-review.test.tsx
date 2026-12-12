@@ -131,7 +131,8 @@ describe("Q4-11: DEC-207 the buyer rates the delivery Helpr after \"I got it\"",
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterDeliveryViews.tsx"), "utf8"));
     const gotIt = src.slice(src.indexOf("mutationFn: () => confirmReceived(taskId)"), src.indexOf("onError:", src.indexOf("mutationFn: () => confirmReceived(taskId)")));
     expect(gotIt).toMatch(/markReviewPrompt\(orderId\);\s+markHelprReviewPrompt\(taskId\);/);
-    expect(src).toMatch(/return <><HelprDeliveryReview taskId=\{taskId\} helprFirstName=\{v\.helpr_first_name\} \/><DeliveryTipPanel/);
+    // FTUD-347: beside the tip, in the one after-delivery card.
+    expect(src).toContain("return <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />;");
   });
 
   it("DEC-207: a Spanish buyer reads the rating card in Spanish", async () => {

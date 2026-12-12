@@ -35,8 +35,7 @@ import { payoutAccountReady } from "@/lib/payoutAfterHire";
 import { StepTracker } from "@/components/tracker/StepTracker";
 import { DeliveryRaisePanel } from "./DeliveryRaisePanel";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
-import { DeliveryTipPanel } from "./DeliveryTipPanel";
-import { HelprDeliveryReview } from "./HelprDeliveryReview";
+import { HelprThanksCard } from "./HelprDeliveryReview";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
@@ -137,7 +136,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   if (tipOnly) {
     if (side !== "buyer" || v.status !== "confirmed") return null;
     // DEC-207: the buyer rates the delivery Helpr here too, beside the tip.
-    return <><HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} /><DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /></>;
+    return <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />;
   }
   const who = v.helpr_first_name ?? tr("ddw.yourHelpr");
   let line: string;
@@ -225,8 +224,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* Q1929 (row 40): the buyer may raise the pay while no Helpr has it; it also lists their raises. */}
       {side === "buyer" && <DeliveryRaisePanel orderId={orderId} />}
       {/* Q2453: once it is done, the buyer may tip the Helpr (the job tip's money, 100% to the Helpr). */}
-      {side === "buyer" && v.status === "confirmed" && <HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} />}
-      {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}
+      {/* FTUD-347: one card after "I got it": the stars, then an optional tip. */}
+      {side === "buyer" && v.status === "confirmed" && <HelprThanksCard taskId={taskId} helprFirstName={v.helpr_first_name} confirmedAt={v.confirmed_at} />}
       {canConfirm && (
         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}>
           {tr("ddw.v.gotIt")}

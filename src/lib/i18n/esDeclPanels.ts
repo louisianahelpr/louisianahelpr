@@ -685,6 +685,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.wrongWithIt": "Algo está mal con el artículo",
   "dhs.gotItFree2": "Toque Lo recibí cuando lo tenga. Si algo está mal, toque primero Algo está mal con el artículo.",
   "dns.notPutOut": "No lo dejaron afuera",
+  "dns.porchSellerUntil": "El vendedor tiene hasta {when} para dejarlo afuera.",
   "dbuy.order.pickupDetails": "Detalles de la recogida",
   "dbuy.order.orderDetails": "Detalles del pedido",
   "dhs.weLookTap": "Toque Algo está mal con el artículo y lo revisaremos antes de que se le pague a nadie.",

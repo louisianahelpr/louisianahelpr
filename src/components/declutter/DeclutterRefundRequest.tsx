@@ -227,6 +227,7 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
           {t(reason === "not_received" ? "drf.neverGotSent" : "drf.giveBackFirst", { who })}
           </p>
           <p>{t("drr.heldLine", { who: cap(who) })}</p>
+          <p data-refund-when-back="">{t("drf.whenBack")}</p>
         </div>
         {/* DEC-254 / FTU-0817: a dark Send always says why, the problem form's way (DeclutterProblemForm). */}
         {!reason ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.pickReason")}</p>

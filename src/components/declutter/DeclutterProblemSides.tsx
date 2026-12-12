@@ -12,6 +12,7 @@
  * problem shows nothing here, like a decided one.
  */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -93,7 +94,14 @@ export function DeclutterProblemDecided({ orderId, side, errorShownBelow = false
   if (!words) return null;
   const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
-  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>;
+  // FTUD-77: a decision with no next step; one link to support with the order already in the subject line.
+  const subject = t("dpr.decidedSubject", { ref: orderId.slice(0, 8).toUpperCase() });
+  return (
+    <div className="space-y-1">
+      <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>
+      <p className="text-ds-13"><Link to={`/support?topic=message&subject=${encodeURIComponent(subject)}`} className="font-medium underline underline-offset-2" data-problem-decided-support="">{t("dpr.decidedQuestions")}</Link></p>
+    </div>
+  );
 }
 
 /**

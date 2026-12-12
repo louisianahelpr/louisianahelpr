@@ -48,11 +48,11 @@ export const enDeclPayout = {
   // DEC-210 / FTU-0974 (audit 12-03): the payout prompt after a Helpr takes a delivery. Nobody hired them and it is
   // not a job, and the ID check already ran at accept, so these words name neither.
   "dpo.hiredDelivery.title": "Delivery booked. Add your bank to get paid.",
-  "dpo.hiredDelivery.body": "It's yours. Stripe adds your bank in one short step, a few minutes, once. Your pay for this delivery is held safely until then.",
+  "dpo.hiredDelivery.body": "It's yours. Stripe asks for your name, birthday, address, the last 4 of your SSN, your phone and your bank. The law requires this, and it goes to Stripe, not us. About 5 minutes, once. Your pay for this delivery is held safely until then.",
   "dpo.hiredDelivery.pausedTitle": "Delivery booked.",
   "dpo.hiredDelivery.pausedBody": "It's yours. Your pay for this delivery is held safely until your payout account is ready.",
   "dpo.soldTitle": "You sold {items}. Add your bank to get your {amount}.",
-  "dpo.whatSetupAsks": "We hold the money safely until you add your bank. Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank. It takes about 5 minutes. We send it once the sale is final.",
+  "dpo.whatSetupAsks": "We hold the money safely until you add your bank. Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number, your phone and your bank. The law requires this, and it goes to Stripe, not us. It takes about 5 minutes, once. We send it once the sale is final.",
   "dpo.addBank": "Add my bank with Stripe",
   "dpo.opening": "Opening Stripe…",
   "dpo.onceChecked": "{gets} as soon as Stripe finishes checking your bank.",

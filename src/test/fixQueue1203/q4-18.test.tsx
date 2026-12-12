@@ -185,7 +185,7 @@ describe("Q4-63: problems, refunds and returns", () => {
     for (const r of screen.getAllByRole("radio")) expect(r.getAttribute("aria-checked")).toBe("false");
     const facts = document.querySelector("[data-refund-ask-facts]")!;
     expect(facts.className).toContain("text-ds-13");
-    expect(facts.querySelectorAll("p")).toHaveLength(3);
+    expect(facts.querySelectorAll("p")).toHaveLength(4); // FTUD-76 added when the money arrives
     expect(facts.textContent).toContain("Nikki has 24 hours to refund it all, offer part, or say no. If they don't answer, we decide.");
     expect(facts.textContent).not.toMatch(/back to your card/);
     expect((screen.getByLabelText("Tell Nikki what's wrong (needed)") as HTMLTextAreaElement).placeholder).toBe("What's wrong with it? Photos help.");

@@ -8,10 +8,6 @@ import { lazy } from "react";
 import { loadModule } from "@/lib/loadModule";
 
 export const DeclutterNewThisWeek = lazy(() => import("./DeclutterNewThisWeek"));
-// Vinted vs Declutter part 2 #10: "Because you looked at <category>", its own chunk, fetched only when the row shows.
-export const DeclutterLookedRow = lazy(() => import("./DeclutterLookedRow"));
-// Vinted vs Declutter part 2 #7: search suggestions from live titles, fetched only once a search is typed.
-export const DeclutterSearchSuggest = lazy(() => import("./DeclutterSearchSuggest"));
 if (typeof window !== "undefined") {
   // loadModule (dynamicImportThenDoesNoWork): the early start does no work on the module, it only warms the chunk.
   void loadModule(() => import("./DeclutterNewThisWeek")).catch(() => {

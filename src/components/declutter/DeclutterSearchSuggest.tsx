@@ -7,7 +7,7 @@ import { titleSuggestions } from "@/lib/declutter/titleSuggest";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
 
-export default function DeclutterSearchSuggest({ query, titles, onPick }: { query: string; titles: readonly string[]; onPick: (q: string) => void }) {
+export default function DeclutterSearchSuggest({ query, titles, onPick }: { query: string; titles: readonly (string | null | undefined)[]; onPick: (q: string) => void }) {
   const { t } = useLanguage();
   const list = titleSuggestions(query, titles);
   if (list.length === 0) return null;

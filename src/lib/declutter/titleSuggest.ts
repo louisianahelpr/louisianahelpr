@@ -8,14 +8,14 @@ const SPLIT = /[^a-z0-9]+/;
 export const SUGGEST_MAX = 5;
 const PHRASE_MAX = 3;
 
-const words = (s: string) => s.toLowerCase().split(SPLIT).filter(Boolean);
+const words = (s: string | null | undefined) => (s ?? "").toLowerCase().split(SPLIT).filter(Boolean);
 
 /**
  * Phrases from `titles` that continue what was typed: the typed words in order, the last one only begun, then up to
  * PHRASE_MAX words in all. Most-listed first, then shorter, then A-Z. Never the query itself; none for an empty query
  * or one shorter than 2 letters.
  */
-export function titleSuggestions(query: string, titles: readonly string[], max = SUGGEST_MAX): string[] {
+export function titleSuggestions(query: string, titles: readonly (string | null | undefined)[], max = SUGGEST_MAX): string[] {
   const typed = words(query);
   if (typed.length === 0 || typed.join("").length < 2) return [];
   const done = typed.slice(0, -1);

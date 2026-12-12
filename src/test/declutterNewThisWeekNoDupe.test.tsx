@@ -7,7 +7,7 @@
  * cards leave the grid below (so no listing is on the page twice, and the count stays the whole list), and its cards
  * are the grid's own card (same render: heart, photo tag, price), at the grid's column width.
  *
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !freshIds.has(r.item.id)); |   const gridRows = rows;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !rowIds.has(r.item.id)); |   const gridRows = rows;
  * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh; |   return others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |             {card(it, n)} |             <a data-item-card="" href={`/declutter/item/${it.id}`}>{it.title}</a>
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">

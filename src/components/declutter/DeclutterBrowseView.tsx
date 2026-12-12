@@ -70,7 +70,8 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
-import { DeclutterLookedRow, DeclutterNewThisWeek, DeclutterSearchSuggest } from "./declutterNewThisWeekLazy";
+import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
+import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExtrasLazy";
 import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
 
@@ -529,7 +530,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : (
           <>
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
-          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
+          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
           <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
             {gridRows.map(({ item, miles }, index) => (
               <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}</li>

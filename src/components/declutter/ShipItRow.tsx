@@ -79,6 +79,9 @@ export function ShipItRow({ itemId, small, category, rowClassName }: { itemId: s
           </label>
         )}
         <p className="text-ds-13 text-muted-foreground">{t("lp.sh.line")}</p>
+        {/* VD-11 (owner 2026-12-11): who pays the label, as the code does it: the buyer's checkout adds the postage as its
+            own Shipping line (declutter-checkout) and the label is bought at that rate; the seller's payout is items only. */}
+        <p className="text-ds-13 text-muted-foreground" data-ship-who-pays="">{t("lp.sh.whoPays")}</p>
       </div>
     </li>
   );

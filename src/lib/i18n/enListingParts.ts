@@ -512,6 +512,7 @@ export const enListingParts = {
   "lp.dr.listed": "{n} listed.",
   "lp.m.takeDownWords": "Its photos are removed and open offers close. Nothing is charged. You can relist it from History, but you'll need new photos.",
   "lp.sh.line": "Buyers in Louisiana can have it mailed. Pick the box it fits in. Under 4 oz ships cheapest.",
+  "lp.sh.whoPays": "The buyer pays shipping at checkout.",
   "lp.ed.saved.saved": "Saved.",
   "lp.ed.saved.live_again": "Saved. It's live with your changes.",
   "lp.ed.saved.held": "Saved. Someone from Louisiana Helpr will look at your changes before buyers see it again.",

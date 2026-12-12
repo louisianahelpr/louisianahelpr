@@ -1,0 +1,133 @@
+/**
+ * DECLUTTER BROWSE MOUNTS ITS CARDS A PAGE AT A TIME (owner 12-12 on her iPhone: "when scrolling through declutter
+ * items it's not a smooth scroll"). Prod had 400 live listings that day and the grid mounted all of them at once, so
+ * every Browse re-render (save counts, watch list, ships, bundles, each heart tap) re-rendered ~400 cards mid-scroll.
+ *
+ * (a) a long list (ROWS) mounts GRID_PAGE cards, plus one end marker;
+ * (b) the end marker coming within GROW_AHEAD_PX of the list's scroller mounts the next GRID_PAGE;
+ * (c) Back to the same Browse address mounts as many as were shown (the restored scroll lands on the same card);
+ * (d) with no IntersectionObserver every row shows (never a list cut short);
+ * (e) Browse's grid goes through DeclutterGrowingGrid, never a bare map over every row;
+ * (f) the Free tab's near and farther grids go through it too, each remembering its own count.
+ *
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       {rows.slice(0, shown).map((row, index) => ( |       {rows.map((row, index) => (
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |         const next = n + GRID_PAGE; |         const next = n;
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |           shownByAddress.set(address, next); |           shownByAddress.delete(address);
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       setShown(rows.length); |       setShown(GRID_PAGE);
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` }, |       { root: null },
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
+ * @mutate src/components/declutter/DeclutterFreeView.tsx |       {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} | {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near.slice(0, 0)}
+ * @mutate src/components/declutter/DeclutterFreeView.tsx | memoryKey="free-far" | memoryKey="free-near"
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, cleanup, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "./helpers/blankNonCode";
+import { DeclutterGrowingGrid, GRID_PAGE, GROW_AHEAD_PX, resetGrowingGridMemory } from "@/components/declutter/DeclutterGrowingGrid";
+
+const ROOT = resolve(__dirname, "../..");
+const ROWS = Array.from({ length: 400 }, (_, n) => ({ id: `i${n}` }));
+
+const observers: { cb: IntersectionObserverCallback; opts?: IntersectionObserverInit; target?: Element; live: boolean }[] = [];
+class FakeIO {
+  private me: (typeof observers)[number];
+  constructor(cb: IntersectionObserverCallback, opts?: IntersectionObserverInit) {
+    this.me = { cb, opts, live: true };
+    observers.push(this.me);
+  }
+  observe(t: Element) { this.me.target = t; }
+  disconnect() { this.me.live = false; }
+  unobserve() {}
+  takeRecords() { return []; }
+}
+
+const grid = (path = "/declutter") =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <DeclutterGrowingGrid className="grid" rows={ROWS} rowKey={(r) => r.id} renderRow={(r) => <a data-item-card="" href={`/declutter/item/${r.id}`}>{r.id}</a>} />
+    </MemoryRouter>,
+  );
+const cards = (c: HTMLElement) => c.querySelectorAll("[data-item-card]").length;
+const nearEnd = () => {
+  const liveOnes = observers.filter((x) => x.live);
+  const o = liveOnes[liveOnes.length - 1];
+  act(() => o.cb([{ isIntersecting: true, target: o.target! } as unknown as IntersectionObserverEntry], o as unknown as IntersectionObserver));
+};
+
+beforeEach(() => {
+  observers.length = 0;
+  resetGrowingGridMemory();
+  vi.stubGlobal("IntersectionObserver", FakeIO);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smooth scroll)", () => {
+  it("(a) a long list mounts one page of cards and an end marker", () => {
+    const { container } = grid();
+    expect(GRID_PAGE).toBeGreaterThan(11);
+    expect(GRID_PAGE).toBeLessThan(ROWS.length / 4);
+    expect(cards(container)).toBe(GRID_PAGE);
+    expect(container.querySelectorAll("[data-grid-end]").length).toBe(1);
+  });
+
+  it("(b) the end coming near mounts the next page, watched ahead of the scroller", () => {
+    const { container } = grid();
+    expect(observers[observers.length - 1].opts?.rootMargin).toBe(`0px 0px ${GROW_AHEAD_PX}px 0px`);
+    nearEnd();
+    expect(cards(container)).toBe(GRID_PAGE * 2);
+    nearEnd();
+    expect(cards(container)).toBe(GRID_PAGE * 3);
+  });
+
+  it("(c) Back to the same address mounts as many cards as were shown", () => {
+    const first = grid("/declutter?q=lamp");
+    nearEnd();
+    nearEnd();
+    first.unmount();
+    const { container } = grid("/declutter?q=lamp");
+    expect(cards(container)).toBe(GRID_PAGE * 3);
+  });
+
+  it("(d) without IntersectionObserver every row shows", () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const { container } = grid();
+    expect(cards(container)).toBe(ROWS.length);
+    expect(container.querySelectorAll("[data-grid-end]").length).toBe(0);
+  });
+
+  it("(e) Browse's grid goes through DeclutterGrowingGrid", () => {
+    const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8"));
+    expect(src).toMatch(/<DeclutterGrowingGrid\b[^>]*\brows=\{gridRows\}/);
+    expect(src).not.toMatch(/gridRows\.map\(/);
+  });
+
+  it("(f) Free's near and farther grids grow by page too, each with its own remembered count", () => {
+    const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterFreeView.tsx"), "utf8"));
+    const grids = [...src.matchAll(/<DeclutterGrowingGrid\b(?:(?!\/>)[\s\S])*?\brows=\{(\w+)\}(?:(?!\/>)[\s\S])*\/>/g)];
+    expect(grids.length).toBeGreaterThan(1);
+    expect(grids.map((m) => m[1]).sort()).toEqual(["far", "near"]);
+    const keys = grids.map((m) => /memoryKey="([^"]+)"/.exec(m[0])?.[1]);
+    expect(new Set(keys).size).toBe(2);
+    expect(src).not.toMatch(/\b(near|far)\.map\(/);
+    // Two grids on one address keep separate counts.
+    const two = (path: string) =>
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <DeclutterGrowingGrid className="g" memoryKey="free-near" rows={ROWS} rowKey={(r) => r.id} renderRow={(r) => <a data-item-card="" data-near="" href="#">{r.id}</a>} />
+          <DeclutterGrowingGrid className="g" memoryKey="free-far" rows={ROWS} rowKey={(r) => `f${r.id}`} renderRow={(r) => <a data-item-card="" data-far="" href="#">{r.id}</a>} />
+        </MemoryRouter>,
+      );
+    const first = two("/declutter?tab=free");
+    nearEnd(); // grows the second (far) grid's observer only
+    first.unmount();
+    const { container } = two("/declutter?tab=free");
+    expect(container.querySelectorAll("[data-near]").length).toBe(GRID_PAGE);
+    expect(container.querySelectorAll("[data-far]").length).toBe(GRID_PAGE * 2);
+  });
+});

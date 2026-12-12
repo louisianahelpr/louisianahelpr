@@ -261,6 +261,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   // Q4-34 (20261208040000): DEC-497 the review window closes when reviews go public; DEC-498 a full refund undid the sale.
   review_window_closed: "Reviews close 14 days after the handover.",
+  other_side_gone: "This member left Louisiana Helpr, so there is no one to review.",
   sale_refunded: "This sale was refunded in full, so it can't be reviewed.",
   refund_amount_unknown: "We couldn't work out this refund. Louisiana Helpr will sort it out.",
   refund_not_found: "That refund wasn't found.",

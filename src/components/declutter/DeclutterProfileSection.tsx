@@ -25,10 +25,13 @@ const monthYear = (iso: string) => new Date(iso).toLocaleDateString(getLang() ==
 
 function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; reviews: ProfileReview[] }) {
   const [reporting, setReporting] = useState<string | null>(null);
+  // DEC-510: the three newest first, then "See more" opens ten at a time.
+  const [shown, setShown] = useState(3);
   const sum = reviewSummary(reviews);
   if (!sum) return null;
   const tags = topReviewTags(reviews.map((r) => r.tags));
-  const words = reviews.filter((r) => r.comment && r.comment.trim()).slice(0, 3);
+  const commented = reviews.filter((r) => r.comment && r.comment.trim());
+  const words = commented.slice(0, shown);
   return (
     <div className="space-y-2" data-profile-reviews={mark}>
       <p className="flex flex-wrap items-center gap-x-1.5 text-ds-14">
@@ -40,7 +43,7 @@ function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; re
           <span aria-hidden>·</span> {sum.count === 1 ? t("dcr.profile.review1") : t("dcr.profile.reviews", { n: sum.count })}
         </span>
       </p>
-      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((x) => `${x.label} (${x.count})`).join(" · ")}</p>}
+      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((x) => t("dcr.profile.tagCount", { n: x.count, tag: x.label })).join(" · ")}</p>}
       {words.length > 0 && (
         <ul className="space-y-2">
           {words.map((r) => (
@@ -50,13 +53,21 @@ function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; re
                 <p className="text-ds-12 text-muted-foreground">
                   {r.stars === 1 ? t("dcr.profile.star1") : t("dcr.profile.stars", { n: r.stars })} · {monthYear(r.created_at)}
                 </p>
-                <Button type="button" variant="ghost" size="sm" className="shrink-0 pl-4 pr-0 text-ds-13 font-normal text-muted-foreground" onClick={() => setReporting(r.id)} data-report="declutter_review">
-                  {t("dcr.profile.report")}
-                </Button>
+                {/* DEC-509: no Report on your own review (the server refuses it). */}
+                {!r.mine && (
+                  <Button type="button" variant="ghost" size="sm" className="shrink-0 pl-4 pr-0 text-ds-13 font-normal text-muted-foreground" onClick={() => setReporting(r.id)} data-report="declutter_review">
+                    {t("dcr.profile.report")}
+                  </Button>
+                )}
               </div>
             </li>
           ))}
         </ul>
+      )}
+      {commented.length > words.length && (
+        <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold" onClick={() => setShown((n) => n + (n === 3 ? 7 : 10))} data-see-more-reviews={mark}>
+          {t("dcr.profile.seeMore")}
+        </Button>
       )}
       {reporting && (
         <Suspense fallback={null}>

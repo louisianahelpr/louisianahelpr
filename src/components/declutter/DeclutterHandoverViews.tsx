@@ -305,7 +305,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
-          <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} />
+          <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free={items === 0} handover={order.handover} />
         </>
       ) : cancelled ? (
         <CancelledOrderNote side={order.side} userId={userId} itemIds={order.lines.map((l) => l.item_id)} orderId={order.orderId} />

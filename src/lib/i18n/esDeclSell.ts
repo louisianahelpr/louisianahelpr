@@ -129,6 +129,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.strike.why": "¿Por qué?",
   "dsl.strike.hide": "Ocultar",
   "dsl.strike.goesAway": "Se borra el {day}.",
+  "dsl.strike.loadFailed": "No pudimos revisar sus faltas ahora.",
   "dsl.strike.whyFailed": "No pudimos cargar el motivo ahora.",
   "dsl.strike.r.missed_checkout": "No pagó a tiempo un artículo que iba a comprar.",
   "dsl.strike.r.not_picked_up": "No recogió un artículo que compró.",

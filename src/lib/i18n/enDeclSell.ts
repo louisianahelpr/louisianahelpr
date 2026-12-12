@@ -134,6 +134,7 @@ export const enDeclSell = {
   "dsl.strike.why": "Why?",
   "dsl.strike.hide": "Hide",
   "dsl.strike.goesAway": "Goes away {day}.",
+  "dsl.strike.loadFailed": "We couldn't check your strikes right now.",
   "dsl.strike.whyFailed": "We couldn't load why right now.",
   "dsl.strike.r.missed_checkout": "You didn't pay in time for an item you were buying.",
   "dsl.strike.r.not_picked_up": "You didn't pick up an item you bought.",

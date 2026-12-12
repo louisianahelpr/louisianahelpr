@@ -312,7 +312,8 @@ describe("D2-1: the paid-order chat", () => {
     state.open = false;
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     expect(await screen.findByText("Yes, after 9.")).toBeTruthy();
-    expect(screen.getByText(/This chat has ended\./)).toBeTruthy();
+    // DEC-514: closed before the handover (no end time), the pickup still goes ahead.
+    expect(screen.getByText(/This chat is closed\. Your pickup still goes ahead as booked\./)).toBeTruthy();
     expect(screen.queryByLabelText("Message")).toBeNull();
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
   });

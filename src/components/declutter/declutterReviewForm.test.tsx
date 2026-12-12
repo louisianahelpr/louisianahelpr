@@ -117,7 +117,7 @@ describe("board 163: reviews after a sale", () => {
     renderIt("seller");
     const sheet = await openSheet();
     expect(await within(sheet).findByText("How was selling to Tommy?")).toBeInTheDocument();
-    expect(within(sheet).getByRole("button", { name: "Paid fast" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Showed up on time" })).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: "As described" })).toBeNull();
     fireEvent.click(within(sheet).getByRole("radio", { name: "5 stars" }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Send review" }));

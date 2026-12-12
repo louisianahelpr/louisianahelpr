@@ -430,6 +430,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 </li>
               )}
             </ul>
+            {/* Vinted vs Declutter 12-11 #8: the one-line protection words show by default up by the price; the tap still
+                opens the full words and the Help link. Never a line under Buy or Pay (owner rule Q2633). */}
+            {it.current_price_cents > 0 && !isSeller && !boughtByMe && (
+              <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p>
+            )}
             {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
               <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
                 <p>{it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}</p>

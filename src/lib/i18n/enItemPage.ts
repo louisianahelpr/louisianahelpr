@@ -37,6 +37,7 @@ export const enItemPage = {
   "ip.memberSince": "Member since {date}",
   // Owner 11-20 (item page polish #5): the one meta row under the condition chip.
   "ip.buyerProtection": "Buyer protection",
+  "ip.protectedShort": "Pay in the app. If it isn't as described, you get your money back.",
   "ip.porchPickup": "Porch pickup",
   "ip.breadcrumb": "Where this item is in Declutter",
   // Fix queue 1203 Q4-17 (FTU-0773, V-210, DEC-049, DEC-050, DEC-057, V-214).

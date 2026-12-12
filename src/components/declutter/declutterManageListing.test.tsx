@@ -96,6 +96,7 @@ vi.mock("@/lib/declutter/aiReply", () => ({
 
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { ManageListingSheet, SellerListingPanel } from "./DeclutterManageListing";
+import { buyerPriceLabel } from "./BuyerPrice";
 
 const item = (over: Record<string, unknown> = {}) => ({
   id: "i1", seller_id: "me", status: "live", title: "Mid-century lamp", description: "", category: "home_decor",
@@ -416,6 +417,20 @@ describe("Manage a listing (board 158)", () => {
     fireEvent.change(screen.getByLabelText("Lowest you'll take"), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Save price" }));
     await waitFor(() => expect(calls).toContainEqual(["price", "i1", 2500, 2000]));
+  });
+
+  // DEC-365: buyers see one fee-included price, so Change price says what that is as the seller types.
+  // @mutate src/components/declutter/DeclutterManageListing.tsx | {buyerSees && <p id="manage-price-buyers" | {false && <p id="manage-price-buyers"
+  it("Change price says what buyers pay, with the service fee, live as it's typed", async () => {
+    sheet();
+    fireEvent.click(await screen.findByText("Change price or lowest price"));
+    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "25" } });
+    const said = `Buyers pay ${buyerPriceLabel(2500)} with the service fee.`;
+    expect(buyerPriceLabel(2500)).not.toBe("$25.00");
+    expect(screen.getByText(said)).toBeTruthy();
+    expect(screen.getByLabelText("Price").getAttribute("aria-describedby")).toBe("manage-price-buyers");
+    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "0" } });
+    expect(screen.queryByText(/^Buyers pay/)).toBeNull();
   });
 
   // NIGHT-SELL-Sellinglist-6: under the lowest was only said on Save, and the seller had to find the other box.

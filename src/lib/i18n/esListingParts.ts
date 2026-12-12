@@ -259,6 +259,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.tBack": "De nuevo a la venta.",
   "lp.m.tSoldDone": "Marcado como vendido en otro lado. Ya no está a la venta y queda en su historial de ventas.",
   "lp.m.tDeleted": "Retirada. {title} está en Historial, en Vendiendo. Para venderla de nuevo, tendrá que agregar fotos nuevas.",
+  "lp.m.buyersPay": "Los compradores pagan {price} con la tarifa de servicio.",
   "lp.m.pBetween": "El precio debe estar entre $1 y $1,000.",
   "lp.m.pRaise": "Esto es más que los {price} con que lo publicó. Si nadie ha hecho una oferta todavía, este será el nuevo precio.",
   "lp.m.pUnder": "{price} está por debajo de su precio más bajo, {floor}.",

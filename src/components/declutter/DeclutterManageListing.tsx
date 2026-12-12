@@ -51,6 +51,7 @@ import {
 } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { buyerPriceLabel } from "./BuyerPrice";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { priceEditorFloorCents } from "@/lib/declutter/priceFloor";
 import { ItemDeliveryRow } from "./SellerDeliverySettings";
@@ -463,6 +464,7 @@ function PriceEditor({
   // FTU-0854: a price above the listed one is sent; the server takes it as the new listed price while no buyer has
   // acted on the listing (20261210230000), and refuses it with price_above_listed otherwise.
   const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000;
+  const buyerSees = priceCents != null && priceCents >= 100 && priceCents <= 100_000 ? buyerPriceLabel(priceCents) : null;
   const save = useListingAction(
     async () => {
       await setListingPrice(item.id, priceCents!, floorC!);
@@ -486,8 +488,10 @@ function PriceEditor({
         <label htmlFor="manage-price" className="block text-ds-13 font-semibold">{t("lp.m.gPrice")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
+          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} aria-describedby={buyerSees ? "manage-price-buyers" : undefined} />
         </div>
+        {/* DEC-365: buyers see one fee-included price (owner 11-27), so the box says what that is, live as it's typed. */}
+        {buyerSees && <p id="manage-price-buyers" className="text-ds-13 text-muted-foreground" data-buyer-sees="">{t("lp.m.buyersPay", { price: buyerSees })}</p>}
       </div>
       <div className="space-y-2">
         <label htmlFor="manage-floor" className="block text-ds-13 font-semibold">{t("lp.m.lowestLabel")}</label>

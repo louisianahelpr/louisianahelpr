@@ -55,6 +55,8 @@ export const enDeclutter = {
   "decl.item.about": "About this item",
   "decl.item.category": "Category",
   "decl.item.size": "Delivery size",
+  // FTUD-127: a paused listing's preview says buyers see it once it's back on sale.
+  "decl.item.previewPaused": "Paused. Buyers see this once it's back on sale",
   "decl.item.previewTitle": "This is what buyers see",
   "decl.item.previewBack": "Back to your listing",
   "decl.item.conditionSr": "Condition: ",

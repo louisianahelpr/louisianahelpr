@@ -90,6 +90,12 @@ const TOOLS_OPEN_AT = 3;
  * `promos` (FTU-0844): the "Let a friend sell for you" ask and "Deliver for pay". A seller who has never listed does
  * not see them; a newer seller finds them inside the folded "Seller tools" row.
  */
+/** FTUD-124: from this many listings up, Selling's Tools group (Sale, Away, settings) goes above the lists. */
+export const TOOLS_FIRST_AT = 20;
+export function toolsAboveList(listed: number): boolean {
+  return listed > TOOLS_FIRST_AT;
+}
+
 export function SellingDash({ todo, userId, listings, settings, promos, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; promos?: ReactNode; searching?: boolean }) {
   const [only, toggle] = useStatusFilter(SELLING);
   // FTU-0867 / FTU-1204: the To do "drops" row acts, like the nudge it replaces: Manage at Change price for the first
@@ -155,6 +161,33 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   // chips and every sale card, so the search looked like it did nothing. While a search is on, only the listings show
   // (with "1 listing matches" or the no-match card at the top, MyListingsView).
   if (searching) return <div className="space-y-6" data-selling-searching="">{listings}</div>;
+  // FTUD-124: a seller with many listings had Away mode, Sale and settings below every row (about 340 rows down). Over
+  // TOOLS_FIRST_AT listings, the Tools group sits above the lists instead.
+  const toolsFirst = toolsAboveList(listed);
+  // Deep audit 11-22 #49: Shop sale, Away mode, Trades, Let a friend sell and the settings row sat one after another
+  // down the tab; they are one "Tools" group now, after the work and the lists. The shop-wide sale shows while
+  // something is for sale (#4); the trades card until answered (owner 11-08, F399); settings belong to the whole
+  // tab, not one chip's list (DC-9).
+  const tools = only === null ? (
+        <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
+          <SectionHeading title={t("decl.mv.tools")} />
+          {toolsFolded && (
+            <div className="rounded-[20px] border border-border bg-card" data-seller-tools-toggle="">
+              <CardDisclosureHeader icon={Wrench} title={t("decl.mv.sellerTools")} summary={t("decl.mv.sellerToolsSub")} open={showTools} onToggle={() => setToolsOpen((v) => !v)} />
+            </div>
+          )}
+          {hasListings && showTools && (
+            <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
+              {/* DEC-353: with nothing priced live (away, or all sold or reserved) a sale that is on or set still shows. */}
+              <ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />
+              <AwayCard userId={userId} />
+            </div>
+          )}
+          {showTools && <DeclutterTradesPrompt userId={userId} />}
+          {hasListings && showTools && promos}
+          {settings}
+        </section>
+  ) : null;
   if (mine.isPending || !topSettled) return <DeclutterTabBones />;
   return (
     <div className="space-y-6">
@@ -181,6 +214,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
           ...(history > 0 ? [{ key: "taken" as const, label: t("decl.mv.history"), count: history }] : []),
         ]}
       />}
+      {toolsFirst && tools}
       {soldFirst && sold}
       {only === "offers" && toAnswer === 0 && todo && <DeclutterNotice title={t("decl.mv.nothingToAnswer")} />}
       {only === "offers" && reports.size > 0 && <PaidOrders side="seller" show={(id) => reports.has(id)} title={t("dsl.reportsTitle")} />}
@@ -197,30 +231,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
       {show("taken") && <TakenDownSection items={takenDown} ended={ended} userId={userId} />}
       {/* Declutter top 5 (owner 11-19), after the work that waits on the seller (11-20 #5): the week's numbers (#2). */}
       {only === null && hasListings && <SellingWeek />}
-      {/* Deep audit 11-22 #49: Shop sale, Away mode, Trades, Let a friend sell and the settings row sat one after another
-          down the tab; they are one "Tools" group now, after the work and the lists. The shop-wide sale shows while
-          something is for sale (#4); the trades card until answered (owner 11-08, F399); settings belong to the whole
-          tab, not one chip's list (DC-9). */}
-      {only === null && (
-        <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
-          <SectionHeading title={t("decl.mv.tools")} />
-          {toolsFolded && (
-            <div className="rounded-[20px] border border-border bg-card" data-seller-tools-toggle="">
-              <CardDisclosureHeader icon={Wrench} title={t("decl.mv.sellerTools")} summary={t("decl.mv.sellerToolsSub")} open={showTools} onToggle={() => setToolsOpen((v) => !v)} />
-            </div>
-          )}
-          {hasListings && showTools && (
-            <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">
-              {/* DEC-353: with nothing priced live (away, or all sold or reserved) a sale that is on or set still shows. */}
-              <ShopSaleCard userId={userId} onlyIfSet={!pricedLive} />
-              <AwayCard userId={userId} />
-            </div>
-          )}
-          {showTools && <DeclutterTradesPrompt userId={userId} />}
-          {hasListings && showTools && promos}
-          {settings}
-        </section>
-      )}
+      {!toolsFirst && tools}
     </div>
   );
 }

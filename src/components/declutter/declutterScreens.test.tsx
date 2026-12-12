@@ -643,7 +643,7 @@ describe("Declutter controls are the shared ones", () => {
     await toStep5();
     const row = document.querySelector('[data-review-row="How long it stays up"]');
     expect(row).not.toBeNull();
-    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it goes back up by itself up to 3 more times/);
+    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
     // Not editable: the seller has no length to choose.
     expect(row!.querySelector("button")).toBeNull();
   });
@@ -700,7 +700,8 @@ describe("Declutter controls are the shared ones", () => {
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
     await toStep5();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
-    expect(screen.getByText("It renews every 30 days until someone buys it. You can turn this off anytime.")).toBeInTheDocument();
+    // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
+    expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));

@@ -149,6 +149,6 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     expect(card.indexOf("<SellTradesRow s={s} />")).toBeGreaterThan(card.indexOf('title="Condition"'));
     expect(src("src/components/declutter/useSellerDefaultsPrefill.ts")).toMatch(/setTradesWanted\?\.\(row\?\.acceptsTrades === true\)/);
     expect(src("src/components/declutter/useSellerDefaultsPrefill.ts")).toMatch(/acceptsTrades: tradesWanted/);
-    expect(src("src/components/declutter/DeclutterMineViews.tsx")).toMatch(/\{only === null && \(\s*<section [^>]*data-selling-tools=""[^]*?<DeclutterTradesPrompt userId=\{userId\} \/>/); // #49: in the Tools group
+    expect(src("src/components/declutter/DeclutterMineViews.tsx")).toMatch(/only === null \? \(\s*<section [^>]*data-selling-tools=""[^]*?<DeclutterTradesPrompt userId=\{userId\} \/>/); // #49: in the Tools group
   });
 });

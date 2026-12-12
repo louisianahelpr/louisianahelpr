@@ -119,6 +119,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.item.about": "Sobre este artículo",
   "decl.item.category": "Categoría",
   "decl.item.size": "Tamaño para entrega",
+  // FTUD-127: a paused listing's preview says buyers see it once it's back on sale.
+  "decl.item.previewPaused": "En pausa. Los compradores lo ven así cuando vuelva a la venta",
   "decl.item.previewTitle": "Así lo ven los compradores",
   "decl.item.previewBack": "Volver a su anuncio",
   "decl.item.conditionSr": "Estado: ",

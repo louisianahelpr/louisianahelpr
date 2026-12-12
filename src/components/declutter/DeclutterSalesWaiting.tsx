@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyCart, sellerCancelSale, type CartLine } from "@/lib/declutter/api";
@@ -105,6 +106,14 @@ export function SalesWaiting({ emptyNotice = false }: { emptyNotice?: boolean } 
                   <NextStep className="!text-ds-13" value={kind === "paid"
                     ? { who: "them", text: t("dsl.sw.paid.line", { by: orderWhen(l.checkout_by) }) }
                     : { who: "them", text: WORDS[kind].line, by: timeLeft(l.checkout_by) }} />
+                  {/* FTUD-121: a paid sale needs nothing from the seller (it goes back on sale by itself), and cancelling
+                      costs a strike and the photos, so Cancel is a quiet link there, not a button. */}
+                  {kind === "paid" ? (
+                    <InlineTextButton className="text-ds-13 text-muted-foreground underline underline-offset-2" data-waiting-cancel-quiet=""
+                      disabled={cancel.isPending || !l.item_id} onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}>
+                      {WORDS[kind].cancel}
+                    </InlineTextButton>
+                  ) : (
                   <Button
                     type="button"
                     variant="outline"
@@ -115,6 +124,7 @@ export function SalesWaiting({ emptyNotice = false }: { emptyNotice?: boolean } 
                   >
                     {WORDS[kind].cancel}
                   </Button>
+                  )}
                 </div>
               </li>
             ))}

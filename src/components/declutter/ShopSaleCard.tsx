@@ -142,6 +142,8 @@ function StartSaleSheet({ userId, onClose, onDone }: { userId: string; onClose: 
       confirmDisabled={lowersNone} onConfirm={() => start.mutate()} onClose={onClose} testId="declutter-shop-sale">
       <span className="block space-y-3">
         <span className="block">{t("dt5.sale.sheetBody")}</span>
+        {/* FTUD-132: what a running sale locks (20261211004000 refuses a lower price; new listings join; drops wait). */}
+        <span className="block text-ds-13 text-muted-foreground" data-shop-sale-locks="">{t("dt5.sale.locks")}</span>
         <span role="group" aria-label={t("dt5.sale.title")} className="flex flex-wrap gap-2">
           {SHOP_SALE_PERCENTS.map((p) => (
             <ToggleChip key={p} pressed={pct === p} onClick={() => setPct(p)} data-shop-sale-pct={p}>{t("dt5.sale.pctOff", { pct: p })}</ToggleChip>

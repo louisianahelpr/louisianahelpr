@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents, updated_at = now(); |     ON CONFLICT (item_id) DO NOTHING;
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     IF v_addresses <> 1 THEN |     IF v_addresses < 1 THEN
- * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 && floorCents < item.current_price_cents ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -115,21 +115,17 @@ describe("Q4-80 Manage listing", () => {
     await waitFor(() => expect(calls).toEqual([["relist", "i1"]]));
   });
 
-  it("DEC-361: Change price on a listing with no lowest-price row opens the editor with an empty lowest price, and saving sets one", async () => {
+  it("DEC-361 + FTUD-128: Change price on a listing with no lowest-price row opens the editor with an empty lowest price; blank saves the price as the lowest", async () => {
     st.noFloor = true;
     const v = sheet({}, "price");
-    expect(await screen.findByText("Set a lowest price to change this listing's price.")).toBeTruthy();
+    expect(await screen.findByText("No lowest price yet. Add one, or leave it blank.")).toBeTruthy();
     expect(v.container.ownerDocument.querySelector('[data-manage-listing] .animate-pulse')).toBeNull();
     const floor = screen.getByLabelText("Lowest you'll take") as HTMLInputElement;
     expect(floor.value).toBe("");
     expect((screen.getByLabelText("Price") as HTMLInputElement).value).toBe("38");
-    // Saving with no lowest price says what is missing and sends nothing.
+    // FTUD-128: blank is fine; it saves the price itself as the lowest (no drops, no counteroffers).
     fireEvent.click(screen.getByRole("button", { name: "Save price" }));
-    expect(await screen.findByText("Your lowest price must be at least $1 and no more than your price.")).toBeTruthy();
-    expect(calls).toEqual([]);
-    fireEvent.change(floor, { target: { value: "20" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save price" }));
-    await waitFor(() => expect(calls).toEqual([["price", "i1", 3800, 2000]]));
+    await waitFor(() => expect(calls).toEqual([["price", "i1", 3800, 3800]]));
   });
 
   it("DEC-355: a listing posted with drops off can turn them on: it asks for a lowest price under the price, then sets the step", async () => {
@@ -163,7 +159,7 @@ describe("Q4-80 Manage listing", () => {
     expect(enListingParts["lp.m.relist"]).toBe("Put back on sale");
     expect(enListingParts["lp.m.tBack"]).toBe("Back on sale.");
     expect(enListingParts["lp.m.relistNew"]).toBe("Put back on sale at a new price");
-    expect(enListingParts["lp.m.pausedEdit"]).toBe("Put it back on sale first to edit or preview it.");
+    expect(enListingParts["lp.m.pausedEdit"]).toBe("Put it back on sale first to edit it. You can still preview it.");
     expect(enDeclTop5["dt5.home.relist1"]).toBe("1 paused listing: put it back on sale");
     expect(enDeclTop5["dt5.home.relistN"]).toBe("{n} paused listings: put them back on sale");
     for (const k of ["lp.m.relist", "lp.m.relistNew", "lp.m.relistAt", "lp.m.relisting", "lp.m.pausedEdit", "lp.m.relistNote"] as const) {

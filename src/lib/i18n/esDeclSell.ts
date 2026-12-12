@@ -129,6 +129,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.sw.strikesNow": "Tiene {n} de 3 faltas.",
   "dsl.sw.loadError": "No pudimos cargar sus ventas.",
   "dsl.strike.paused": "Declutter está pausado para usted hasta que una de ellas se borre. Cada falta se borra 1 año después de recibirla.",
+  "dsl.strike.wrong": "¿Cree que es un error?",
+  "dsl.strike.tellUs": "Cuéntenos",
   "dsl.strike.each": "Cada falta se borra 1 año después de recibirla. Con 3 faltas no puede comprar ni vender en Declutter hasta que una se borre.",
   "dsl.strike.why": "¿Por qué?",
   "dsl.strike.help": "Cómo funcionan las faltas",

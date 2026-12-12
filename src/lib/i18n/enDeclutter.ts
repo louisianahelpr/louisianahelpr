@@ -126,8 +126,8 @@ export const enDeclutter = {
   "decl.st.claimedWaiting": "Claimed · waiting for pickup",
   "decl.help.draft": "Finish the listing to put it up for sale.",
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
-  "decl.help.rejected": "This listing wasn't approved. The reason is below.",
-  "decl.help.removed": "Taken down by Louisiana Helpr. The reason is below.",
+  "decl.help.rejected": "This listing wasn't approved. The reason is below. Fix it and send it again.",
+  "decl.help.removed": "Taken down by Louisiana Helpr. The reason is below. A removed listing can't come back.",
   "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",
   "decl.help.withdrawn": "Buyers can't see it. Relist it to put it up again with new photos.",
   "decl.yourListing": "Your listing: {status}",
@@ -326,6 +326,15 @@ export const enDeclutter = {
   "decl.end.putting": "Putting it back…",
   "decl.end.back": "It's back on sale.",
   "decl.end.addPhoto": "Add a photo, then post it.",
+  // FTUD-50 (20261212030000): a listing that wasn't approved comes back to a draft, photos and all.
+  "decl.fix.button": "Fix and send again",
+  "decl.fix.opening": "Opening…",
+  "decl.fix.done": "Fix what the note asked for, then post it again.",
+  // FTUD-49: a listing that ran all four rounds can be listed again as a fresh listing, or taken down.
+  "decl.again.button": "List it again",
+  "decl.again.done": "Check the details, then post it again.",
+  "decl.end.whyRounds": "It was up for 4 months without selling, so it came off sale. List it again to start fresh, or take it down.",
+  "decl.end.whyOther": "It's off sale, so buyers can't see it.",
   "decl.lwn.another": "List another item",
   "decl.mine.saved": "Saved ({n})",
   // DEC-034: the way into your saved searches from My Declutter.

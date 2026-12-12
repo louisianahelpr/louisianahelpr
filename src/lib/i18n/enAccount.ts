@@ -334,7 +334,8 @@ export const enAccount = {
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
   "ref.ruleA": "When a friend joins with your code, ",
   "ref.ruleB": "you each get $5",
-  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total, paid to your bank.",
+  // FTUD-53: the $5 only cashes out to a bank, which opens after a sale or a hire; said up front.
+  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total. It goes to your bank once you've sold something or been hired.",
   "ref.yourCode": "Your referral code",
   "ref.share": "Share",
   "ref.text": "Text",
@@ -350,7 +351,7 @@ export const enAccount = {
   "ref.step1": "Share your code with friends",
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
-  "ref.step4": "Cash out to your bank once your payout account is set up",
+  "ref.step4": "The $5 goes to your bank once you've sold something or been hired",
   // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
   "gc.shopDeclutter": "Shop Declutter",
   "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
@@ -570,6 +571,7 @@ export const enAccount = {
   "gc.needAmount": "Pick an amount to continue.",
   // Fix queue 12-03 Q3-28 (V-384 FTU-0685 FTU-1361 FTU-1368 FTU-0631 V-342 V-375)
   "ref.step3b": "When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count.",
+  "ref.stepRefund": "If that Declutter sale or purchase is refunded, the $5 comes back off",
   "ref.cashOutTitle2": "Cash out to your bank",
   "ref.toBank": "${amount} to your bank, through your payout account",
   "ref.shareText": "Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code {code} and we each get $5 once we have both done a job or a Declutter sale or purchase.",

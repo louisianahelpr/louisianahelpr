@@ -185,7 +185,7 @@ describe("Q1-10 (12-07)", () => {
     expect(screen.queryByText("Connect Stripe to cash out")).toBeNull();
     expect(document.querySelector("[data-referral-set-up-payouts]")).toBeNull();
     expect(screen.getByRole("button", { name: "$5" })).toHaveProperty("disabled", true);
-    expect(screen.getByText("Cash out to your bank once your payout account is set up")).toBeTruthy();
+    expect(screen.getByText("The $5 goes to your bank once you've sold something or been hired")).toBeTruthy();
     expect(screen.queryByText("Cash out directly to your Stripe account")).toBeNull();
   });
 

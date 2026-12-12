@@ -232,7 +232,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               by running the live trigger in PGlite: the referrer topped out at
               $25 across 5 credits and the 6th was silently suppressed. The
               enforced ceiling is the dollar figure, so that is what we state. */}
-          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total, paid to your bank.")}
+          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total. It goes to your bank once you've sold something or been hired.")}
         </p>
         <p className="text-ds-13 font-sans text-muted-foreground">
           {wordInLang("ref.yourCode", "Your referral code")}
@@ -305,7 +305,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             wordInLang("ref.step1", "Share your code with friends"),
             wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
             wordInLang("ref.step3b", "When you have both finished a job, or a sale or purchase that was picked up or delivered, you each get $5. Free items don't count."),
-            wordInLang("ref.step4", "Cash out to your bank once your payout account is set up"),
+            // FTUD-55: the refund rule (referral_unsettle_for, 20261130030445) is said before it happens.
+            wordInLang("ref.stepRefund", "If that Declutter sale or purchase is refunded, the $5 comes back off"),
+            wordInLang("ref.step4", "The $5 goes to your bank once you've sold something or been hired"),
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-sans font-bold text-ds-12">

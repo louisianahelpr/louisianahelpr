@@ -129,6 +129,8 @@ serve(async (req) => {
           code: active.reason ?? "job",
           ...(active.side ? { side: active.side } : {}),
           ...(active.why ? { why: active.why } : {}),
+          // FTUD-56: the blocking Declutter order, so the button opens it.
+          ...(active.orderId ? { order_id: active.orderId } : {}),
         }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );

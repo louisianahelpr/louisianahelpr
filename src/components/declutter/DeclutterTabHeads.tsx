@@ -116,6 +116,11 @@ export function StrikeReasons({ userId }: { userId: string }) {
           {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
         </li>
       ))}
+      {/* FTUD-51: a strike can be a mistake; the way to say so sits under the reasons (notice and paused Sell screen). */}
+      <li className="list-none -ml-5 pt-1" data-strike-appeal="">
+        {t("dsl.strike.wrong")}{" "}
+        <Link to="/profile?tab=support&topic=declutter_order" className="font-semibold underline underline-offset-2">{t("dsl.strike.tellUs")}</Link>
+      </li>
     </ul>
   );
 }

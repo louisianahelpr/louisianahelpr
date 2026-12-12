@@ -39,6 +39,7 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.nAsked": "{n} lo pidieron",
   "free.askedAt": "Lo pidió: {time}",
   "free.orderAsked": "En el orden en que lo pidieron",
+  "free.timeTooSoon": " · muy pronto para elegir (faltan menos de 2 horas)",
   "free.stars": "{rating} estrellas, {n} reseñas",
   "free.starsOne": "{rating} estrellas, 1 reseña",
   "free.noReviews": "Aún no tiene reseñas",

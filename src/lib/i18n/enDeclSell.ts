@@ -136,6 +136,9 @@ export const enDeclSell = {
   "dsl.sw.strikesNow": "You have {n} of 3 strikes.",
   "dsl.sw.loadError": "We couldn't load your sales.",
   "dsl.strike.paused": "Declutter is paused for you until one of them goes away. Each strike goes away 1 year after you got it.",
+  // FTUD-51: under the strike reasons.
+  "dsl.strike.wrong": "Think this is wrong?",
+  "dsl.strike.tellUs": "Tell us",
   "dsl.strike.each": "Each strike goes away 1 year after you got it. At 3 strikes you can't buy or sell on Declutter until one goes away.",
   "dsl.strike.why": "Why?",
   "dsl.strike.help": "How strikes work",

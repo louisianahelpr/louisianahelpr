@@ -213,6 +213,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // Q4-48 review (DEC-470): the listing notices that are now emailed to the seller.
   ["Your sale is waiting for a check", "Su venta está esperando una revisión"],
   ["Your listing needs a change", "Su anuncio necesita un cambio"],
+  // FTUD-50 (20261212030000): the rejection notice's new title.
+  ["Your listing wasn't approved", "Su anuncio no fue aprobado"],
   ["Your listing came down", "Su anuncio se retiró"],
   ["Your listing was taken down", "Su anuncio fue retirado"],
   // SHO-112: a held Shops item (S009 20261112222000, shops_notify_item_held 20261206185508).
@@ -419,6 +421,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Our automatic check flagged "{q}" ({any}). Our team will look at it before you\'re paid.', 'Nuestra revisión automática marcó "{q}" ({any}). Nuestro equipo lo revisará antes de que le paguen.'],
   ['Our automatic check flagged "{q}" ({any}). Our team will look at it. Buyers can\'t see it until then.', 'Nuestra revisión automática marcó "{q}" ({any}). Nuestro equipo lo va a revisar. Los compradores no lo ven hasta entonces.'],
   ['Our automatic check flagged "{q}" ({any}). Someone from Louisiana Helpr will look at it. Buyers can\'t see it until then.', 'Nuestra revisión automática marcó "{q}" ({any}). Alguien de Louisiana Helpr lo va a revisar. Los compradores no lo ven hasta entonces.'],
+  // FTUD-50 (20261212030000): the rejection notice now ends with the next step (before the shorter shape, which would swallow it).
+  ['"{q}" wasn\'t approved: {any} Open it on your Selling tab and tap Fix and send again.', '"{q}" no fue aprobado: {any} Ábralo en su pestaña Vendiendo y toque Corregir y enviar otra vez.'],
   ['"{q}" wasn\'t approved: {any}', '"{q}" no fue aprobado: {any}'],
   ['"{q}" was taken down: {any}', '"{q}" fue retirado: {any}'],
   ['"{q}" was up four times without a buyer, so it\'s off sale now. Open Selling to have a Helpr take it to donation.', '"{q}" estuvo publicado cuatro veces sin comprador, así que ya no está a la venta. Abra Vendiendo para que un Helpr lo lleve a donación.'],

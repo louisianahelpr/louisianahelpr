@@ -92,7 +92,7 @@ describe("DEC-508: each Declutter block on deleting an account says its own thin
   });
 
   it("DEC-508: the server sentences are not the jobs one", () => {
-    expect(Object.keys(mod.DECLUTTER_WHY_MESSAGES).sort()).toEqual(["cart_buyer", "cart_seller", "payout", "problem", "refund", "refund_declined"]);
+    expect(Object.keys(mod.DECLUTTER_WHY_MESSAGES).sort()).toEqual(["cart_buyer", "cart_seller", "delivery", "payout", "payout_failed", "problem", "raise", "refund", "refund_declined"]);
     for (const m of Object.values(mod.DECLUTTER_WHY_MESSAGES)) expect(m).not.toMatch(/job/i);
   });
 

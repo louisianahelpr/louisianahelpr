@@ -3,7 +3,7 @@
  * people have finished a job or a Declutter sale or purchase. Every screen
  * states that one rule; none says "your first job" alone.
  *
- * @mutate src/components/ReferralSection.tsx | wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total, paid to your bank.") | wordInLang("ref.ruleC", " when their first job is done. Up to $25 total, paid to your bank.")
+ * @mutate src/components/ReferralSection.tsx | wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. A sale or purchase counts once the item is picked up or delivered, and free items don't count. Up to $25 total. It goes to your bank once you've sold something or been hired.") | wordInLang("ref.ruleC", " when their first job is done. Up to $25 total, paid to your bank.")
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

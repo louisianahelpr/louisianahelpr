@@ -259,6 +259,9 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     t("deleteAccount.keptPayments"),
     t("deleteAccount.keptReviewsWritten"),
     t("deleteAccount.keptPaidJobs"),
+    // FTUD-57: strikes stay tied to an ID fingerprint (20261102032514) and finished sales read "Former member".
+    t("deleteAccount.keptStrikes"),
+    t("deleteAccount.keptSales"),
     // Caller-supplied, and it leads nothing — the shared three are the same
     // for everybody, and the extra row is the one that only applies here.
     ...(extraKeptItems ?? []),

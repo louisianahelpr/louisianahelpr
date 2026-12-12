@@ -292,7 +292,7 @@ describe("DEC-459 / FTU-0495: the bell count follows the server", () => {
 describe("DEC-470 / DEC-485 / FTU-0500 / FTU-0488: each switch says what it sends, and sends it", () => {
   it("DEC-470: held, needs-a-change, came-down and sale-check listing notices are emailed, and only those", () => {
     const trg = newestWith(/CREATE TRIGGER trg_email_declutter_notice\s/);
-    expect(trg).toMatch(/OR \(NEW\.type = 'declutter_listings'\s+AND NEW\.title IN \('Your listing is waiting for a check', 'Your listing needs a change',\s+'Your listing came down', 'Your listing was taken down',\s+'Your sale is waiting for a check'\)\)\)/);
+    expect(trg).toMatch(/OR \(NEW\.type = 'declutter_listings'\s+AND NEW\.title IN \('Your listing is waiting for a check', 'Your listing needs a change', 'Your listing wasn''t approved',\s+'Your listing came down', 'Your listing was taken down',\s+'Your sale is waiting for a check'\)\)\)/);
     const listings = declutterRows.find((r) => r.key === "declutter_listings");
     expect(listings?.noEmailSwitch, "Listings has a real Email switch").toBeUndefined();
     expect(declutterRows.filter((r) => r.noEmailSwitch).length).toBe(0);

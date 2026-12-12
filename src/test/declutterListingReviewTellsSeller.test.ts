@@ -5,9 +5,9 @@
  * audit row but sent no notice. Reads the NEWEST definition, so a later
  * restatement that drops either notice turns this red.
  *
- * @mutate supabase/migrations/20261103221614_q2390_review_refund_withdraw_no_show_cancel_book_not_found_is_404.sql | 'Your listing is live', | 'Listing updated',
- * @mutate supabase/migrations/20261103221614_q2390_review_refund_withdraw_no_show_cancel_book_not_found_is_404.sql | 'Your listing needs a change', | 'Listing updated',
- * @mutate supabase/migrations/20261103221614_q2390_review_refund_withdraw_no_show_cancel_book_not_found_is_404.sql | '" wasn''t approved: ' \|\| v_note, | '" wasn''t approved.',
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'info', 'Your listing is live', | 'info', 'Listing updated',
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'info', 'Your listing wasn''t approved', | 'info', 'Listing updated',
+ * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | '" wasn''t approved: ' \|\| v_note | '" wasn''t approved.'
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
@@ -23,7 +23,8 @@ describe("Q2414: a Declutter listing decision reaches the seller", () => {
   it("the newest review function notifies the seller on approve and on reject", () => {
     expect(def, "declutter_admin_review_item is defined").toBeTruthy();
     expect(body).toMatch(/declutter_notify\(v_seller, 'info', 'Your listing is live'/);
-    expect(body).toMatch(/declutter_notify\(v_seller, 'info', 'Your listing needs a change'/);
+    // FTUD-50 (20261212030000): retitled from "Your listing needs a change".
+    expect(body).toMatch(/declutter_notify\(v_seller, 'info', 'Your listing wasn''t approved'/);
   });
 
   it("a rejection says why, in the admin's own note", () => {

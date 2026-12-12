@@ -73,7 +73,7 @@ describe("Referrals (Q3-28)", () => {
   it("V-384 FTU-1361: the reward is money paid to your bank, never 'credits' or 'Stripe payout account'", async () => {
     wrap(<ReferralSection userId="u1" />);
     const rule = await waitFor(() => document.querySelector("[data-referral-rule]")!);
-    expect(rule.textContent).toContain("Up to $25 total, paid to your bank.");
+    expect(rule.textContent).toContain("Up to $25 total. It goes to your bank once you've sold something or been hired.");
     expect(rule.textContent).not.toMatch(/credits/i);
     expect(screen.getByText("Cash out to your bank")).toBeTruthy();
     const line = document.querySelector("[data-referral-cash-out-line]")!;
@@ -83,7 +83,7 @@ describe("Referrals (Q3-28)", () => {
     expect(page).not.toMatch(/Stripe/);
     expect(page).not.toMatch(/Cash out credits|referral credits/);
     // Spanish says the same thing.
-    expect(esAccount["ref.ruleC"]).toContain("pagados a su banco");
+    expect(esAccount["ref.ruleC"]).toContain("Va a su banco");
     expect(esAccount["ref.ruleC"]).not.toMatch(/créditos/);
     expect(esAccount["ref.toBank"]).toContain("banco");
     expect(esAccount["ref.cashOutTitle2"]).toBe("Cobrar a su banco");

@@ -355,6 +355,10 @@
       "destination": "/api/share?_og=declutter&_id=:id"
     },
     {
+      "source": "/sitemap-items.xml",
+      "destination": "/api/share?_og=sitemap-items"
+    },
+    {
       "source": "/browse",
       "destination": "/api/share?_og=page&_id=browse"
     },
@@ -953,7 +957,7 @@
       ]
     },
     {
-      "source": "/declutter/item/(.*)",
+      "source": "/declutter/item/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

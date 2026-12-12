@@ -123,7 +123,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
   });
   const page = async (id: string) => handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=declutter&_id=${id}`));
 
-  it("a live item previews with its photo, title, price and town, noindex, linking back to the item", async () => {
+  it("a live item previews with its photo, title, price and town, indexed (FTUD-33), linking back to the item", async () => {
     answer = { title: "Oak rocking chair", price_cents: 2500, area_label: "Mid-City, Baton Rouge", photo_id: PHOTO };
     const res = await page(ITEM);
     expect(res.headers.get("Vercel-CDN-Cache-Control")).toBe("public, s-maxage=60, stale-while-revalidate=60");
@@ -134,7 +134,9 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     expect(html).toContain('<meta property="product:price:currency" content="USD" />');
     expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pay safely on Louisiana Helpr, then pick it up."');
     expect(html).not.toMatch(/pay in the app/i);
-    expect(html).toContain('<meta name="robots" content="noindex, follow"');
+    // FTUD-33 (12-11): a live item is indexed, in the page and with no X-Robots-Tag header.
+    expect(html).toContain('<meta name="robots" content="index, follow"');
+    expect(res.headers.get("X-Robots-Tag")).toBeNull();
     expect(html).toContain(`<meta property="og:url" content="https://www.louisianahelpr.com/declutter/item/${ITEM}"`);
     expect(html).toContain(`<link rel="canonical" href="https://www.louisianahelpr.com/declutter/item/${ITEM}"`);
     // Owner 11-20 (site polish E): the safe-crop card drawn by api/og-item.ts, a 1200x630 PNG.
@@ -193,14 +195,17 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
 
   it("an item the card may not show, or a non-id path, is a noindex 'isn't available' card", async () => {
     answer = null;
-    let html = await (await page(ITEM)).text();
+    const gone = await page(ITEM);
+    let html = await gone.text();
     expect(html).toContain("This item isn&#39;t available");
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
+    // FTUD-33: a sold or removed item says noindex in the header too (vercel.json no longer sends it for an item id).
+    expect(gone.headers.get("X-Robots-Tag")).toBe("noindex");
     html = await (await page("not-an-id")).text();
     expect(html).toContain("This item isn&#39;t available");
   });
 
-  it("vercel.json rewrites item ids to the card before the SPA catch-all and sends X-Robots-Tag: noindex", () => {
+  it("vercel.json rewrites item ids to the card before the SPA catch-all; only a non-id item path gets X-Robots-Tag: noindex", () => {
     const v = JSON.parse(read("vercel.json")) as {
       rewrites: { source: string; destination: string }[];
       headers: { source: string; headers: { key: string; value: string }[] }[];
@@ -208,7 +213,10 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     const rw = v.rewrites.find((r) => r.destination === "/api/share?_og=declutter&_id=:id");
     expect(rw?.source.startsWith("/declutter/item/:id(")).toBe(true);
     expect(v.rewrites.indexOf(rw!)).toBeLessThan(v.rewrites.findIndex((r) => r.destination === "/index.html"));
-    expect(v.headers.find((x) => x.source === "/declutter/item/(.*)")?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex" });
+    // FTUD-33: an item id is indexed when live (api/share.ts says noindex itself for a gone one), so the blanket rule is gone.
+    expect(v.headers.find((x) => x.source === "/declutter/item/(.*)")).toBeUndefined();
+    const nonId = v.headers.find((x) => x.source.startsWith("/declutter/item/:path((?!"));
+    expect(nonId?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex" });
   });
 
   it("robots.txt keeps the item path fetchable (a Disallow would kill the preview)", () => {

@@ -630,8 +630,13 @@ async function fetchPublicItemCard(id: string): Promise<ItemLookup> {
   }
 }
 
-/** The item page opens for a guest too (BUY-16), but it is never indexed: a sold or withdrawn item must not linger in search. */
-const DECLUTTER_ITEM_ROBOTS = "noindex, follow";
+/**
+ * FTUD-33 (12-11, SEO everywhere): a live item page is indexed, so a neighbor searching "rocking chair Lafayette" can
+ * find it. A sold, withdrawn, hidden or unknown item stays out (noindex in the page AND the header): the card answers
+ * NULL for those, so a listing leaves search the minute it is gone. The live ones are listed in /sitemap-items.xml.
+ */
+export const DECLUTTER_ITEM_ROBOTS_OPEN = "index, follow";
+export const DECLUTTER_ITEM_ROBOTS = "noindex, follow";
 /** Minutes, not a day: a sold or withdrawn item stops previewing as for sale. */
 const DECLUTTER_ITEM_CDN_CACHE = "public, s-maxage=60, stale-while-revalidate=60";
 
@@ -662,6 +667,7 @@ function unavailableItemMeta(url: string): Meta {
     description: "It may have sold or been taken down. Find more secondhand finds from neighbors on Louisiana Helpr.",
     url,
     robots: DECLUTTER_ITEM_ROBOTS,
+    noindexHeader: true,
     cdnCache: DECLUTTER_ITEM_CDN_CACHE,
   };
 }
@@ -701,7 +707,8 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
     // delivery-only item, and a free item is asked for, not paid for.
     description: clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200),
     url,
-    robots: DECLUTTER_ITEM_ROBOTS,
+    robots: DECLUTTER_ITEM_ROBOTS_OPEN,
+    noindexHeader: false,
     image: itemImage(id, item, title),
     cdnCache: DECLUTTER_ITEM_CDN_CACHE,
   };
@@ -1785,6 +1792,57 @@ async function fetchDeclutterFirstPhotos(): Promise<string[] | null> {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * FTUD-33 (12-11): /sitemap-items.xml, every live Declutter item
+ * ------------------------------------------------------------------ */
+
+/** Google reads up to 50,000 URLs per sitemap file; the newest this many live items is far more than Declutter holds. */
+export const ITEM_SITEMAP_MAX = 5000;
+/** Ten minutes at the edge: a new listing reaches the sitemap soon, and a sold one leaves it soon. */
+const ITEM_SITEMAP_CDN_CACHE = "public, s-maxage=600, stale-while-revalidate=600";
+
+/**
+ * The live items a guest may read (the anon "guests read live" policy, 20261031060656: live or reserved, not a hidden
+ * seller's, not test data, only while Declutter is open to everyone). Only `live` goes in: a reserved item is on its way
+ * to a buyer. Null when the read failed, so the caller answers an error instead of an empty sitemap.
+ */
+async function fetchLiveItemIds(): Promise<{ id: string; live_at: string | null }[] | null> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  const base = SUPABASE_URL.replace(/\/$/, "");
+  const q = `select=id,live_at&status=eq.live&order=live_at.desc&limit=${ITEM_SITEMAP_MAX}`;
+  try {
+    const res = await fetch(`${base}/rest/v1/declutter_items?${q}`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as unknown;
+    return Array.isArray(rows) ? (rows as { id: string; live_at: string | null }[]) : null;
+  } catch {
+    // Timeout or network: the caller answers 503 so a crawler keeps its last copy rather than dropping every item.
+    return null;
+  }
+}
+
+export function itemSitemapXml(rows: readonly { id: unknown; live_at?: unknown }[]): string {
+  const urls = rows
+    .filter((r) => typeof r.id === "string" && UUID_RE.test(r.id))
+    .map((r) => {
+      const day = typeof r.live_at === "string" && /^\d{4}-\d{2}-\d{2}/.test(r.live_at) ? r.live_at.slice(0, 10) : null;
+      return `  <url>\n    <loc>${SITE_ORIGIN}/declutter/item/${(r.id as string).toLowerCase()}</loc>\n${day ? `    <lastmod>${day}</lastmod>\n` : ""}  </url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}${urls.length ? "\n" : ""}</urlset>\n`;
+}
+
+async function itemSitemapResponse(): Promise<Response> {
+  const rows = await fetchLiveItemIds();
+  if (!rows) return new Response("Try again soon", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "600" } });
+  return new Response(itemSitemapXml(rows), {
+    status: 200,
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Vercel-CDN-Cache-Control": ITEM_SITEMAP_CDN_CACHE },
+  });
+}
+
 function isDeclutterPage(url: URL): boolean {
   const route = resolveRoute(url);
   return !!route && route.kind === "page" && route.id === "declutter";
@@ -1846,6 +1904,7 @@ export default {
       // Q2393: vercel.json sends every path App.tsx does not declare here. The
       // SPA still renders its Not Found page; crawlers see a real 404.
       if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody(), true), undefined, 404);
+      if (url.searchParams.get("_og") === "sitemap-items") return await itemSitemapResponse();
       // SEO P1 (owner 11-19): an unknown guide, service or town is a real 404 with a helpful page, an old guide slug a
       // 301 to its guide now (the page forwards it too), never the homepage under a 200.
       const seo = seoFor(url);
@@ -1856,7 +1915,11 @@ export default {
       const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), routePath(url)));
       // L7: a /u page whose card could not be read fails closed (noindex), like every other unknown.
       // SHO-008: a shop card that could not be read fails closed too (vercel.json no longer sends its header).
-      if (!meta) return respond(shell, undefined, 200, resolveRoute(url)?.kind === "profile" || resolveRoute(url)?.kind === "shop");
+      // FTUD-33: so does a Declutter item card (vercel.json no longer sends its header for an item id).
+      if (!meta) {
+        const kind = resolveRoute(url)?.kind;
+        return respond(shell, undefined, 200, kind === "profile" || kind === "shop" || kind === "declutter");
+      }
       // A shop card goes stale within minutes, never a day: a shop hidden,
       // paused or closed must stop previewing (lh-authz-rls should-fix 2).
       // A Declutter item card likewise: sold or withdrawn stops previewing (Q2426).

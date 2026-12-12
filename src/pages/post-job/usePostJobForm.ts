@@ -23,6 +23,7 @@ import { useJobFormEffects } from "./useJobFormEffects";
 import { giftCardIdToSend, usePostJobGiftCard } from "./usePostJobGiftCard";
 import { expireCancelledCheckout, readCheckoutCancelReturn } from "./checkoutCancelReturn";
 import { useSavedJobAddress } from "./useSavedJobAddress";
+import type { DonationPartner } from "./donationLine";
 import { useHaulAwayPrefill } from "./useHaulAwayPrefill";
 import { postScreenDepth, usePostStepHistory } from "./usePostStepHistory";
 import { SELL_FOR_ME_PARAM } from "@/lib/declutter/sellForMe";
@@ -424,6 +425,8 @@ export function usePostJobForm() {
   });
 
   // Declutter haul-away: the seller's unsold listing(s) pre-fill a moving job.
+  // FTUD-25: a donation haul-away's charity, named on Details and kept at the top of the job on submit.
+  const [haulAwayDonation, setDonationPartner] = useState<DonationPartner | null>(null);
   const haulAwayItemIds = useHaulAwayPrefill(searchParams, {
     setCategory,
     setTitle,
@@ -435,6 +438,7 @@ export function usePostJobForm() {
     setZipCode,
     setRequirePhotoProof,
     addPrefillImages,
+    setDonationPartner,
   });
 
   // Form-population operations (AI apply, entry-landing choices, template
@@ -630,6 +634,7 @@ export function usePostJobForm() {
     giftCardId: giftCardIdToSend(giftCardId, giftCard),
     turnoverId: searchParams.get("turnover"),
     haulAwayItemIds,
+    haulAwayDonation,
     declutterOrderId,
     maintenanceRequestId: searchParams.get("maintenance"),
     uploadAndAttachPhotos,
@@ -766,6 +771,7 @@ export function usePostJobForm() {
     prefillOpensDetails: prefillOpensDetails(searchParams),
     // D4-7: the haul-away's items once its pre-fill loaded; Details says it is the haul-away.
     haulAwayItemIds,
+    haulAwayDonation,
     // Q2471 #3: "Book <Helpr> again" (rebook + offerTo + bookAgain) opens at When and where once its copy lands.
     prefillOpensWhen: prefillOpensWhen(searchParams),
     entryPanel,

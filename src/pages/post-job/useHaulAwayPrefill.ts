@@ -19,6 +19,8 @@ interface Setters {
   setZipCode: (v: string) => void;
   setRequirePhotoProof: (v: boolean) => void;
   addPrefillImages: (files: File[]) => void;
+  /** FTUD-25: the charity a donation haul-away drops at, so Details names it and submit keeps its line. */
+  setDonationPartner?: (p: { name: string; address: string } | null) => void;
 }
 
 /**
@@ -123,13 +125,16 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
           },
         ) : null;
         if (!live) return;
+        const plain = p;
         if (picked) p = d.buildDonationPrefill(rows, { ...picked, takes }, lang) ?? p;
         else toast(t("postJob.haul.noCharity"));
+        // FTUD-25: the form names the charity as a fixed line, receipt included.
+        if (picked && p && p !== plain) s.setDonationPartner?.({ name: picked.name, address: picked.address });
       }
       if (!p) {
         toast(rows.some((r) => r.state === "booked" || r.state === "paying")
           ? t("postJob.haul.alreadyBooked")
-          : t("postJob.haul.cantNow"));
+          : t("postJob.haulNotNow"));
         return;
       }
       const left = rows.length - p.itemIds.length;

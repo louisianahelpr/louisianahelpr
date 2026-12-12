@@ -35,7 +35,7 @@ import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type Sel
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
 import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, sortTimeLeftLine, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
+  addPhotosToItem, addSorted, askGroup, blankItem, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, sortTimeLeftLine, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
   type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
 } from "@/lib/declutter/bunch";
 import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
@@ -51,6 +51,7 @@ import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
 import { BunchPileCard } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
+import { HaulAwayAllOptIn } from "./HaulAwayAllOptIn";
 import { BunchResults } from "./DeclutterBunchResults";
 import { BunchRow } from "./DeclutterBunchRow";
 import { BunchDraftsSection } from "./BunchDraftsSection";
@@ -115,6 +116,10 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [results, setResults] = useState<BunchOutcome[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const selfFileRef = useRef<HTMLInputElement>(null);
+  // FTUD-19 (owner: AI is optional, single AND bulk): "Fill them in myself" makes each photo a blank item, and a split
+  // then stays blank too. Nothing is sent to the photo tool in this mode.
+  const [selfFill, setSelfFill] = useState(false);
 
   // LEAD-BUNCH-34-SLOW: while sorting, each thumbnail is its small copy (no second full decode); previews fill in after.
   const [adding, setAdding] = useState<{ ready: number; total: number } | null>(null);
@@ -203,6 +208,29 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     setPhotos((ps) => [...ps, ...added]);
     setSortNote(picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null);
     await sortPhotos(added);
+  }
+
+  /** FTUD-19: photos the seller fills in themselves. Each one is its own blank item (merge or move photos to group them). */
+  async function onPhotosSelf(list: FileList | null) {
+    const picked = Array.from(list ?? []);
+    if (selfFileRef.current) selfFileRef.current.value = "";
+    if (picked.length === 0) return;
+    const room = BUNCH_MAX_PHOTOS - photos.length;
+    if (room <= 0) {
+      setSortNote(t("lp.bv.mostPhotos", { max: BUNCH_MAX_PHOTOS }));
+      return;
+    }
+    setSelfFill(true);
+    const added = picked.slice(0, room).map((file) => ({ key: `ph${Date.now().toString(36)}_${++photoSeq}`, file }));
+    const { photos: usable, unusable } = await keepCleanablePhotos(added, []);
+    const notes = [picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null, unusablePhotosNote(unusable)].filter(Boolean);
+    setSortNote(notes.length ? notes.join(" ") : null);
+    if (usable.length === 0) return;
+    const blanks = usable.map((p) => blankItem([p.key]));
+    setUndo(null);
+    setPhotos((ps) => [...ps, ...usable]);
+    setItems((its) => addSorted(its, blanks));
+    setOpenRows((m) => { const next = new Map(m); for (const it of blanks) next.set(it.key, true); return next; });
   }
 
   /** Sort these photos. Each batch's items reach the list as it finishes; what can't be sorted comes back together, with why. */
@@ -377,7 +405,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const made = next.find((x) => !had.has(x.key));
     if (made) {
       setOpenRows((m) => new Map(m).set(made.key, true));
-      void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
+      // FTUD-19: a seller filling items in themselves gets a blank split, never a photo-tool call.
+      if (!selfFill) void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
     }
   }
 
@@ -477,6 +506,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
+      {/* FTUD-23: the haul-away (and donate) choice, offered once for everything just listed. */}
+      {results && <HaulAwayAllOptIn itemIds={results.flatMap((r) => ("status" in r && r.id ? [r.id] : []))} />}
 
       {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (
@@ -523,6 +554,14 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
             <label htmlFor="bunch-files">{photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")}</label>
           </Button>
         )}
+        {/* FTUD-19: AI is optional. Each photo becomes a blank item the seller writes; nothing goes to the photo tool. */}
+        <HiddenFileInput ref={selfFileRef} accept="image/*" multiple id="bunch-files-self" aria-label={t("lp.bv.fillMyself")} disabled={blocked} onChange={(e) => void onPhotosSelf(e.target.files)} />
+        {!blocked && (
+          <Button asChild variant="outline" size="sm" className="cursor-pointer" data-bunch-fill-myself="">
+            <label htmlFor="bunch-files-self">{t("lp.bv.fillMyself")}</label>
+          </Button>
+        )}
+        <p className="text-xs text-muted-foreground">{t("lp.bv.fillMyselfLine")}</p>
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
         <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
         {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} left={sorting.total > sorting.done ? sortTimeLeftLine(sorting.done, sorting.total) : null} />}

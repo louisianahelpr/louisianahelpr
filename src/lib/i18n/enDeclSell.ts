@@ -623,7 +623,7 @@ export const enDeclSell = {
   "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",
   "dsc.more.helprLine": "Hire a local Helpr to take the photos and list it. You set what you pay them.",
   "dsc.more.friend": "Ask a friend",
-  "dsc.more.friendLine": "Someone you trust lists it for you and keeps the share you set.",
+  "dsc.more.friendLine": "Someone you trust answers offers and questions for you and sends your drafts to you for an OK. They keep the share you set.",
   "dsc.more.wantedLine": "Looking to buy instead? Tell sellers near you what you want.",
   // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
   "ddv.v.truckIsCar": "A truck counts as a car.",
@@ -771,8 +771,9 @@ export const enDeclSell = {
   "dms.name": "Sale name",
   "dms.optional": "(optional)",
   "dms.namePlaceholder": "Moving to Lafayette · everything goes",
-  "dms.starts": "Sale starts",
-  "dms.startsNote": "(optional, ends on your move-out date)",
+  // FTUD-22: the date only shows on the sale; it holds nothing back, so the words say so.
+  "dms.starts": "Start date to show on your sale",
+  "dms.startsNote": "(optional) Items can sell as soon as they're listed. The sale ends on your move-out date.",
   "dms.pickDate": "Pick a date",
   "dms.publicNote": "Buyers see the name and dates on your moving sale. Keep phone numbers and links out.",
   "dms.stopped": "Stopped watching the items in this sale.",
@@ -922,6 +923,12 @@ export const enDeclSell = {
   "dsl.haul.jobOne": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. The pay covers any dump or drop-off fee. You won't be charged more. Once it's booked, it comes off sale.",
   "dsl.haul.jobMany": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. The pay covers any dump or drop-off fee. You won't be charged more. Once it's booked, they come off sale.",
   "dsl.haul.minNote": "Why ${n} for something small: it's one trip at any distance, with two stops (your place, then the drop-off). You can change the pay when you post.",
+  // FTUD-24 / FTUD-21 / FTUD-26: a charity drop says donating is free; the 10-item cap is said; no charity near is said.
+  "dsl.don.costOne": "Donating is free. You pay the Helpr ${n} to pick it up and drop it off, like any job. The money is held until the work is approved. Once it's booked, it comes off sale.",
+  "dsl.don.costMany": "Donating is free. You pay the Helpr ${n} to pick them up and drop them off, like any job. The money is held until the work is approved. Once it's booked, they come off sale.",
+  "dsl.haul.capMoreOne": "One haul-away takes up to 10 items, so this one takes 10. The one left shows here once it's booked, so you can book another.",
+  "dsl.haul.capMore": "One haul-away takes up to 10 items, so this one takes 10. The other {n} show here once it's booked, so you can book another.",
+  "dsl.don.noneNear": "No partner charities near you yet, so there's no donation receipt for now.",
   "dsl.don.choose": "Pick where it goes",
   "dsl.don.helpr": "Helpr's choice",
   "dsl.don.helprSub": "A donation center, or the dump if donation won't take it. No receipt.",

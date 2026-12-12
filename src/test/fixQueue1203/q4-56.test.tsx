@@ -17,7 +17,7 @@
  * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items }); |   return `Moving out ${date}. ${items}.`;
  * @mutate src/lib/declutter/moves.ts | return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000."); | return "Give each item a price between $1 and $1,000.";
  * @mutate src/lib/declutter/photos.ts |   return wordInLang("dph.uncleanable", LISTING_PHOTO_UNCLEANABLE); |   return LISTING_PHOTO_UNCLEANABLE;
- * @mutate src/components/declutter/ListedForYouCard.tsx |                 {t("lfs.ap.notThis")} |                 Not this one
+ * @mutate src/components/declutter/ListedForYouCard.tsx |                 {t("lfs.ap.notThis")} |                 Remove listing
  * @mutate src/components/declutter/ListedForYouCard.tsx | {rows.length === 1 ? t("lfs.ap.wroteOne", { who }) : t("lfs.ap.wroteN", { who, n: rows.length })} | {who} wrote these listings for you.
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | className="text-base font-semibold">{t("lfs.ap.title")}</h2> | className="text-base font-semibold">Waiting for your OK</h2>
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | placeholder={t("lfs.mw.notePh")} | placeholder="What to change"
@@ -335,7 +335,7 @@ describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
     cleanup();
     const sale = wrap(<MovingSaleDetails userId="u1" moveOutOn="2026-12-20" today="2026-12-07" />);
     for (const k of ["dms.name", "dms.starts", "dms.publicNote", "dms.save"] as const) expect(sale.container.textContent, k).toContain(esDeclSell[k]);
-    expect(sale.container.textContent).not.toMatch(/Sale name|Sale starts|Save sale details/);
+    expect(sale.container.textContent).not.toMatch(/Sale name|Start date to show|Save sale details/);
   });
 
   it("DEC-314: the moving sale line, the row checks, the photo notes and the saved-work notes read in Spanish", async () => {
@@ -396,10 +396,10 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
     await ensureLangLoaded();
     const { container } = wrap(<ListedForYouCard userId="u1" />);
     await screen.findByText("Mesa");
-    // FTUD-353: "Este no" sits behind the row's "..." button, whose name is in Spanish too.
+    // FTUD-353: "Quitar anuncio" sits behind the row's "..." button, whose name is in Spanish too.
     fireEvent.click(screen.getByRole("button", { name: "Más opciones para Mesa" }));
-    for (const w of ["Ana escribió estos 2 anuncios por usted.", "Este no", "Aprobar los 2"]) expect(container.textContent, w).toContain(w);
-    for (const w of ["wrote these", "Not this one", "Approve all"]) expect(container.textContent, w).not.toContain(w);
+    for (const w of ["Ana escribió estos 2 anuncios por usted.", "Quitar anuncio", "Aprobar los 2"]) expect(container.textContent, w).toContain(w);
+    for (const w of ["wrote these", "Remove listing", "Approve all"]) expect(container.textContent, w).not.toContain(w);
   });
 
   it("FTU-1233: a manager's drafts waiting for the seller's OK read in Spanish", async () => {

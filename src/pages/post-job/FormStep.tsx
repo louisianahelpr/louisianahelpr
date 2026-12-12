@@ -329,8 +329,10 @@ export function FormStep({ form }: FormStepProps) {
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
             <p data-testid="haul-away-line" className="rounded-[20px] liquid-glass p-card text-sm">
-              {/* FTUD-153: in the member's language. */}
-              {form.haulAwayItemIds.length === 1 ? t("postJob.haul.lineOne") : t("postJob.haul.lineMany", { n: form.haulAwayItemIds.length })}
+              {/* FTUD-153 / FTUD-25: in the member's language; a donation names the charity as a fixed line, receipt included. */}
+              {form.haulAwayDonation
+                ? t("postJob.haulDonate", { name: form.haulAwayDonation.name, address: form.haulAwayDonation.address })
+                : form.haulAwayItemIds.length === 1 ? t("postJob.haul.lineOne") : t("postJob.haul.lineMany", { n: form.haulAwayItemIds.length })}
             </p>
           )}
           {form.declutterOrderId && !form.haulAwayItemIds?.length && <DeclutterOrderLine />}

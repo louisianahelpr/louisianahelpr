@@ -54,23 +54,23 @@ afterEach(cleanup);
 describe("Q4-114", () => {
   it("DEC-530: Not this one asks first and declines only on Remove it", async () => {
     wrap(<ListedForYouCard userId="s1" />);
-    // FTUD-353 (12-11): the row shows one Approve; Edit and Not this one sit behind the "..." button.
+    // FTUD-353 (12-11): the row shows one Approve; Edit and Remove listing sit behind the "..." button.
     await screen.findByText("Oak dresser");
-    expect(screen.queryByRole("button", { name: "Not this one" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove listing" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit Oak dresser before approving" })).toBeNull();
     const more = screen.getByRole("button", { name: "More choices for Oak dresser" });
     expect(more.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(more);
     expect(more.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("button", { name: "Edit Oak dresser before approving" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Not this one" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove listing" }));
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("Don't sell Oak dresser?")).toBeTruthy();
-    expect(within(sheet).getByText("The listing and its photos are removed and Dana is told.")).toBeTruthy();
+    expect(within(sheet).getByText("The listing and the photos Dana took are deleted, and Dana is told. You can't undo this. To keep it and change it yourself, tap Edit before approving instead.")).toBeTruthy();
     expect(st.declined).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     expect(st.declined).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Not this one" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove listing" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove it" }));
     await waitFor(() => expect(st.declined).toEqual(["i1"]));
   });

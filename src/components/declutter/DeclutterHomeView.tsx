@@ -152,7 +152,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       // Owner 2026-11-20: only listings the seller asked a haul-away for (plus one already booked or linked).
       const rows = lib.offeredHaulAwayRows(all, optedIn);
       // The items one trip can take, by the same rule as the server's link (isPostable).
-      return { rows, optedIn, trip: lib.oneTripGroup(rows) };
+      return { rows, optedIn, trip: lib.oneTripGroup(rows), tripMore: lib.oneTripLeftOver(rows) };
     },
   });
   const haulById = useMemo(() => new Map<string, HaulAwayRow>((haul.data?.rows ?? []).map((r) => [r.item_id, r])), [haul.data]);
@@ -238,7 +238,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       {/* FTUD-105: the receipts stay on screen during a search (HaulAwayCard, which carries them, steps aside). */}
       {haulOn && searching && <DonationReceipts />}
       {haulOn && !haul.isError && !searching && (
-        <HaulAwayCard group={haul.data?.trip ?? []} pausedCount={list.filter((i) => i.status === "paused" && !!haul.data?.optedIn.has(i.id)).length} />
+        <HaulAwayCard group={haul.data?.trip ?? []} moreCount={haul.data?.tripMore ?? 0} pausedCount={list.filter((i) => i.status === "paused" && !!haul.data?.optedIn.has(i.id)).length} />
       )}
     {haulOn && haul.isError && (
       <ErrorState variant="inline" title={t("decl.sl.haulFail")} body={declutterErrorMessage(haul.error)} onRetry={() => void haul.refetch()} />

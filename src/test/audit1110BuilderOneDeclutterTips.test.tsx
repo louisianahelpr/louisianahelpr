@@ -60,7 +60,7 @@ describe("F343: Moving out sale reads as its own thing", () => {
     expect(view.indexOf("<BunchMovingDayHelp")).toBeGreaterThan(view.indexOf('id="bunch-photos"'));
     expect(screen.getByRole("link", { name: "Hire a Helpr for moving day" }).getAttribute("href")).toBe("/post-job?movingDay=1");
     // Audit 12-1 #202: nothing listed, nothing to haul: no "Haul away what's left" opening the same moving-day job.
-    // @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |         {haulIds.length > 0 && ( |         {true && (
+    // @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |         {plan.ids.length > 0 && ( |         {true && (
     await screen.findByRole("link", { name: "Hire a Helpr for moving day" });
     expect(screen.queryByRole("link", { name: "Haul away what's left" })).toBeNull();
     // No sale yet: End the moving sale stays off.

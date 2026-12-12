@@ -154,9 +154,13 @@ export interface MoveItem {
   area_label: string;
   /** For the photo-less card's icon (PhotoPlaceholder). */
   category?: string;
+  /** FTUD-20: when it went on sale, so "Haul away what's left" knows when a haul-away opens (14 days after). */
+  live_at?: string | null;
+  submitted_at?: string | null;
+  created_at?: string | null;
 }
 
-const MOVE_ITEM_COLUMNS = "id, status, title, current_price_cents, area_label, category";
+const MOVE_ITEM_COLUMNS = "id, status, title, current_price_cents, area_label, category, live_at, submitted_at, created_at";
 
 /** The seller's own moving-sale listings, every status still worth showing. */
 export async function fetchMyMoveItems(userId: string): Promise<MoveItem[]> {

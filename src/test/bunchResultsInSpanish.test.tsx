@@ -22,7 +22,7 @@ import { esListingParts } from "@/lib/i18n/esListingParts";
 
 vi.mock("@/lib/declutter/moves", () => ({
   // Audit 12-1 #202: "Haul away what's left" shows only with a listed, unsold sale item to haul.
-  fetchMyMoveItems: vi.fn(async () => [{ id: "m1", status: "live", title: "Oak desk", current_price_cents: 4000, area_label: "Baker" }]),
+  fetchMyMoveItems: vi.fn(async () => [{ id: "m1", status: "live", title: "Oak desk", current_price_cents: 4000, area_label: "Baker", live_at: "2026-01-01T00:00:00Z" }]),
   fetchMyMoveOutDate: vi.fn(async () => null),
   formatMoveDate: (d: string) => d,
   moveDateProblem: () => null,

@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DatePickerField } from "@/components/DatePickerField";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
+import { haulAwayPostJobPath, movingSaleHaulPlan } from "@/lib/declutter/haulAwayLink";
 import { movingDayPostJobPath } from "@/lib/declutter/movingDayJob";
 import { fetchMyMoveItems, fetchMyMoveOutDate, formatMoveDate, moveDateProblem, setMoveOutDate } from "@/lib/declutter/moves";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
@@ -119,8 +119,10 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
   const myDate = useQuery({ queryKey: ["declutter", "my-move-date", userId], queryFn: fetchMyMoveOutDate });
   const items = useQuery({ queryKey: ["declutter", "move-items", userId], queryFn: () => fetchMyMoveItems(userId) });
   const current = myDate.data ?? null;
-  // D4-6: the listed, unsold sale items "Haul away what's left" pre-fills (Post a job keeps the ones a haul-away takes).
-  const haulIds = useMemo(() => (items.data ?? []).filter((i) => i.status === "live" || i.status === "paused").map((i) => i.id), [items.data]);
+  // D4-6 / FTUD-20 / FTUD-21: the unsold sale items "Haul away what's left" pre-fills, by the server's rule (14 days on
+  // sale, or off sale; paused ones refused), at most one trip's 10. None ready yet: the button waits and says the day.
+  const listed = useMemo(() => (items.data ?? []).filter((i) => i.status === "live" || i.status === "paused" || i.status === "ended"), [items.data]);
+  const plan = useMemo(() => movingSaleHaulPlan(listed), [listed]);
   return (
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4" aria-label={t("lp.mv.hire")} data-bunch-moving-day="">
       <p className="text-sm text-muted-foreground">{t("lp.mv.help")}</p>
@@ -131,12 +133,27 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
         </Button>
         {/* Audit 12-1 #202: with nothing listed there is nothing left to haul, and the button opened the same moving-day
             job as the one beside it; it shows only when it pre-fills a haul-away of the sale's items. */}
-        {haulIds.length > 0 && (
+        {plan.ids.length > 0 && (
           <Button asChild variant="outline" size="sm" className={MOVING_DAY_BUTTON}>
-            <Link to={haulAwayPostJobPath(haulIds)}>{t("lp.mv.haul")}</Link>
+            <Link to={haulAwayPostJobPath(plan.ids)}>{t("lp.mv.haul")}</Link>
+          </Button>
+        )}
+        {plan.ids.length === 0 && plan.opensOn && (
+          <Button type="button" variant="outline" size="sm" className={MOVING_DAY_BUTTON} disabled data-bunch-haul-waits="">
+            {t("lp.mv.haul")}
           </Button>
         )}
       </div>
+      {plan.ids.length === 0 && plan.opensOn && (
+        <p className="text-xs text-muted-foreground" data-bunch-haul-opens="">
+          {t("lp.mv.haulOpens", { date: formatMoveDate(plan.opensOn, getLang() === "es") })}
+        </p>
+      )}
+      {plan.more > 0 && (
+        <p className="text-xs text-muted-foreground" data-bunch-haul-more="">
+          {t(plan.more === 1 ? "lp.mv.haulMoreOne" : "lp.mv.haulMore", { n: plan.more })}
+        </p>
+      )}
     </section>
   );
 }

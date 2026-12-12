@@ -31,12 +31,14 @@ import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { toastWatching } from "./declutterLightActions";
 import { useFreeAsksToPick } from "./FreeAsksToPick";
+import { DeclutterGrowingGrid } from "./DeclutterGrowingGrid";
 
 const FREE_ONLY = { ...NO_FILTERS, freeOnly: true };
 /** FTUD-245: Browse with the Free filter on, so search and filters work on free items and keep Free. */
 export const FREE_SEARCH_PATH = "/declutter?free=1";
 /** FTU-1329: free items are pickup only, so items past this many miles sit under "Farther away". */
 export const FREE_NEAR_MILES = 25;
+const freeRowKey = (r: { item: { id: string } }) => r.item.id;
 
 
 export function FreeView({ userId }: { userId: string }) {
@@ -88,15 +90,13 @@ export function FreeView({ userId }: { userId: string }) {
   const near = rows.filter((r) => r.miles == null || r.miles <= FREE_NEAR_MILES);
   const far = rows.filter((r) => r.miles != null && r.miles > FREE_NEAR_MILES);
   const card = ({ item, miles }: (typeof rows)[number]) => (
-    <li key={item.id} className="min-w-0">
-      <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={approximate}
-        save={{
-          on: watching.data?.has(item.id) ?? false,
-          toggle: () => toggleWatch.mutate({ id: item.id, on: !(watching.data?.has(item.id) ?? false) }),
-          pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id,
-        }}
-      />
-    </li>
+    <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={approximate}
+      save={{
+        on: watching.data?.has(item.id) ?? false,
+        toggle: () => toggleWatch.mutate({ id: item.id, on: !(watching.data?.has(item.id) ?? false) }),
+        pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id,
+      }}
+    />
   );
   return (
     <div className="space-y-4">
@@ -112,11 +112,12 @@ export function FreeView({ userId }: { userId: string }) {
       <p className="text-ds-14 text-muted-foreground" data-free-intro="">{t("decl.fv.intro")}</p>
       {/* FTUD-245: the Free tab has no search or filters of its own; this opens Browse with Free on, and it stays on. */}
       <p><Link to={FREE_SEARCH_PATH} className="inline-flex min-h-11 items-center text-ds-14 font-semibold underline underline-offset-2" data-free-search="">{t("decl.fv.search")}</Link></p>
-      {near.length > 0 && <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">{near.map(card)}</ul>}
+      {/* Owner 12-12 ("not a smooth scroll"): a page of cards at a time, as on Browse (DeclutterGrowingGrid). */}
+      {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} rowKey={freeRowKey} renderRow={card} />}
       {far.length > 0 && (
         <>
           <h2 className="text-base font-semibold text-muted-foreground" data-free-farther="">{t("decl.fv.farther")}</h2>
-          <ul className={DECLUTTER_GRID} data-testid={near.length > 0 ? "declutter-free-farther" : "declutter-free-list"}>{far.map(card)}</ul>
+          <DeclutterGrowingGrid className={DECLUTTER_GRID} testId={near.length > 0 ? "declutter-free-farther" : "declutter-free-list"} memoryKey="free-far" rows={far} rowKey={freeRowKey} renderRow={card} />
         </>
       )}
     </div>

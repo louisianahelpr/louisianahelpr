@@ -12,8 +12,8 @@
  * defects RED, incl. the old no-argument overload left in place, which makes
  * a no-argument call ambiguous).
  *
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |        AND (COALESCE(p_include_test, false) OR NOT EXISTS (SELECT 1 FROM public.profiles sp WHERE sp.user_id = i.seller_id AND sp.is_seed)) |        AND true
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql | declutter_admin_pending_items(p_include_test boolean DEFAULT false) | declutter_admin_pending_items(p_include_test boolean DEFAULT true)
+ * @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql |        AND (COALESCE(p_include_test, false) OR NOT public.is_test_subject(i.seller_id)) |        AND true
+ * @mutate supabase/migrations/20261212190000_dec586_declutter_admin_queues_hide_test_subjects.sql | declutter_admin_pending_items(p_include_test boolean DEFAULT false) | declutter_admin_pending_items(p_include_test boolean DEFAULT true)
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
@@ -29,7 +29,8 @@ describe("admin Declutter review card hides test listings", () => {
   });
 
   it("declutter_admin_pending_items leaves out is_seed sellers unless the admin asks", () => {
-    expect(body).toMatch(/AND \(COALESCE\(p_include_test, false\) OR NOT EXISTS \(SELECT 1 FROM public\.profiles sp WHERE sp\.user_id = i\.seller_id AND sp\.is_seed\)\)/);
+    // DEC-586 (20261212190000): every test subject (is_seed, test_accounts, a fixture email), not is_seed alone.
+    expect(body).toMatch(/AND \(COALESCE\(p_include_test, false\) OR NOT public\.is_test_subject\(i\.seller_id\)\)/);
   });
 
   it("by default (a call with no argument) the test listings stay hidden", () => {

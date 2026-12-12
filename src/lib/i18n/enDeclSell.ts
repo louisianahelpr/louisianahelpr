@@ -831,6 +831,7 @@ export const enDeclSell = {
   "dsl.wv.removeBody": "It comes off your list for good, with its photos. Any offer you already have stays in Buying.",
   // DEC-252: Take back says what ends with it, for each side; a report with an agreed return stays with us.
   "dpr.takeBackBody.buyer": "We stop looking at it, and the seller is paid once the sale is final. If you asked for a refund, that request ends too. You can't report this sale or ask for a refund on it again.",
+  "dpr.takeBackNoShowLapsed": "The buyer said you didn't show, and your time to answer has run out. Once you take this back, the sale closes: the buyer gets all their money back and you get a strike.",
   "dpr.takeBackBody.seller": "We stop looking at it, and the buyer's money is no longer held for it. You can't report this sale again.",
   "dpr.returnAgreed": "A return was agreed on this sale, so we decide it.",
   // Fix queue 12-03 Q4-95 DEC-247: a failed read says so, with Try again.

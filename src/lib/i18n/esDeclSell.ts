@@ -1019,6 +1019,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wv.removeTitle": "¿Quitar esta publicación?",
   "dsl.wv.removeBody": "Sale de su lista para siempre, con sus fotos. Cualquier oferta que ya tenga se queda en Compras.",
   "dpr.takeBackBody.buyer": "Dejamos de revisarlo, y al vendedor se le paga cuando la venta sea final. Si pidió un reembolso, esa solicitud también termina. No puede volver a reportar esta venta ni pedir un reembolso por ella.",
+  "dpr.takeBackNoShowLapsed": "El comprador dijo que usted no se presentó, y su tiempo para responder ya terminó. Si retira esto, la venta se cierra: el comprador recibe todo su dinero de vuelta y usted recibe una falta.",
   "dpr.takeBackBody.seller": "Dejamos de revisarlo, y el dinero del comprador ya no queda retenido por él. No puede volver a reportar esta venta.",
   "dpr.returnAgreed": "Se acordó una devolución en esta venta, así que nosotros lo decidimos.",
   "dsl.strike.r.problem_decided": "Nuestro equipo revisó un problema en una venta de Declutter y decidió que fue responsabilidad suya.",

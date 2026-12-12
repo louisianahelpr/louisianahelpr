@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx |       if (!aiDone) return;\n      setCheckWritten(true); |       postNow.current();\n      if (!aiDone) return;\n      setCheckWritten(true);
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (!writing && !s.categoryKnown) unanswered.push | if (false) unanswered.push
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (!writing && !s.conditionKnown) unanswered.push | if (false) unanswered.push
- * @mutate src/components/declutter/SellSummaryCard.tsx | empty={!categoryKnown}> | empty={false}>
+ * @mutate src/components/declutter/SellSummaryCard.tsx | empty={!categoryKnown} | empty={false}
  * @mutate src/components/declutter/SellSummaryCard.tsx | empty={!conditionKnown}> | empty={false}>
  * @mutate src/components/declutter/SellSummaryCard.tsx |             {!form.free && <SellHowPaid />} |
  * @mutate src/components/declutter/SellSummaryCard.tsx | title={t("sell.detailsOptional")} | title={t("sell.details")}

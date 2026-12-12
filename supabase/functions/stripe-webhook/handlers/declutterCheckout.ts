@@ -47,8 +47,9 @@ import { recordDeclutterCardAsWalletDefault, recordDeclutterOrderCardAsWalletDef
 import { storedStripeCustomer } from "../../_shared/stripeCustomer.ts";
 import { tipChargeBreakdown } from "../../_shared/tipFees.ts";
 import { holdBackPaidTip } from "../../_shared/heldTipRepay.ts";
+import { bumpReceiptWords } from "../../_shared/declutterBumpReceipt.ts";
 
-const DECLUTTER_KINDS = new Set(["declutter_card", "declutter_order", "declutter_raise", "declutter_delivery_tip"]);
+const DECLUTTER_KINDS = new Set(["declutter_card", "declutter_order", "declutter_raise", "declutter_delivery_tip", "declutter_bump"]);
 
 /** True for a Checkout Session Declutter created. */
 export function isDeclutterSession(session: { metadata?: unknown } | null | undefined): boolean {
@@ -77,6 +78,57 @@ export async function settleDeclutterSession(
   if (meta.kind === "declutter_order") return settleOrder(event, session, meta, ctx);
   if (meta.kind === "declutter_raise") return settleRaise(event, session, meta, ctx);
   if (meta.kind === "declutter_delivery_tip") return settleDeliveryTip(session, meta, ctx);
+  if (meta.kind === "declutter_bump") return settleBump(session, meta, ctx);
+}
+
+type BumpPaidAnswer = { result: "paid" | "already" | "unknown" | "session_mismatch" | "amount_mismatch" | "item_gone"; bumped_until?: string; item_id?: string; seller_id?: string };
+
+/**
+ * VD-10 (owner 2026-12-11): the seller paid to bump a listing (declutter-checkout action bump; a platform charge,
+ * nobody else is paid). declutter_bump_paid marks the row paid ONCE (a replay answers 'already') and extends
+ * bumped_until. A paid page we cannot apply (no row, another page, another amount, the listing deleted) pages ops to
+ * refund it and returns (a retry cannot fix it); a database error THROWS so Stripe redelivers.
+ */
+async function settleBump(
+  session: Stripe.Checkout.Session,
+  meta: Record<string, string>,
+  ctx: WebhookContext,
+): Promise<void> {
+  const { supabase, logStep } = ctx;
+  if (session.mode !== "payment" || !meta.bump_id) {
+    logStep("Declutter bump session ignored (shape)", { id: session.id, mode: session.mode });
+    return;
+  }
+  if (session.payment_status !== "paid") {
+    logStep("Declutter bump session completed unpaid", { id: session.id, payment_status: session.payment_status });
+    return;
+  }
+  const amount = session.amount_total;
+  if (typeof amount !== "number") throw new Error(`declutter bump session ${session.id} paid without an amount`);
+  const { data, error } = await supabase.rpc("declutter_bump_paid", { p_bump_id: meta.bump_id, p_session_id: session.id, p_amount_cents: amount });
+  if (error) throw new Error(`declutter_bump_paid failed: ${error.message}`);
+  const answer = data as BumpPaidAnswer | null;
+  if (!answer || typeof answer !== "object" || !("result" in answer)) throw new Error(`declutter_bump_paid gave no answer for bump ${meta.bump_id}`);
+  logStep("Declutter bump settled", { bump: meta.bump_id, result: answer.result });
+  if (answer.result !== "paid" && answer.result !== "already") {
+    await postSlackOpsAlert({
+      kind: "money_at_risk",
+      severity: "critical",
+      title: "Declutter bump paid but not applied",
+      message: `Session ${session.id} was paid (${dollars(amount)}) for a bump, but it was not applied (${answer.result}). Refund the seller in Stripe.`,
+      fields: { Bump: meta.bump_id, Item: meta.item_id ?? "?" },
+    });
+    return;
+  }
+  if (answer.result === "paid" && answer.bumped_until && answer.seller_id) {
+    const days = meta.days === "7" ? 7 : 1;
+    const { data: item } = await supabase.from("declutter_items").select("title").eq("id", answer.item_id ?? "").maybeSingle();
+    const title = (item as { title?: string | null } | null)?.title ?? "";
+    const words = { en: bumpReceiptWords(days, amount, answer.bumped_until, title, "en"), es: bumpReceiptWords(days, amount, answer.bumped_until, title, "es") };
+    await sendMoneyEmail(ctx, answer.seller_id, "declutter_bump_receipt", { en: words.en.subject, es: words.es.subject },
+      { en: words.en.body, es: words.es.body }, (lang) => words[lang].receipt,
+      { path: "/declutter?view=selling", label: { en: words.en.actionLabel, es: words.es.actionLabel } });
+  }
 }
 
 type TipPaidAnswer = { result: "paid" | "already" | "unknown" | "session_mismatch"; tip_id?: string; helpr_id?: string; tip_cents?: number; held?: boolean; attached?: boolean };
@@ -769,7 +821,9 @@ async function sendMoneyEmail(
   templateName: string,
   subject: MoneyWords,
   body: MoneyWords,
-  receipt?: EmailReceipt | null,
+  receipt?: EmailReceipt | null | ((lang: "en" | "es") => EmailReceipt),
+  /** VD-10: a seller's email opens Selling; the default is the buyer's Buying. */
+  link?: { path: string; label: { en: string; es: string } },
 ): Promise<void> {
   if (!userId) return;
   try {
@@ -784,8 +838,9 @@ async function sendMoneyEmail(
     }
     // AUD31-35: the branded notice email (greeting, sign-off, settings footer), not one raw paragraph.
     const { html, text } = await declutterEmailParts({
-      title: say(subject), message: say(body), path: "/declutter?tab=buying", actionLabel: lang === "es" ? "Abrir Comprando" : "Open Buying",
-      fullName: (profile as { full_name?: string | null } | null)?.full_name, receipt, lang,
+      title: say(subject), message: say(body), path: link?.path ?? "/declutter?tab=buying",
+      actionLabel: link ? link.label[lang] : lang === "es" ? "Abrir Comprando" : "Open Buying",
+      fullName: (profile as { full_name?: string | null } | null)?.full_name, receipt: typeof receipt === "function" ? receipt(lang) : receipt, lang,
     });
     const result = await queueEmail(supabase, { to, subject: say(subject), templateName, html, text });
     if (!result.ok) {

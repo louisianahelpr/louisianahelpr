@@ -891,6 +891,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/tipFees.ts";`,
   );
 
+  // VD-10 Bump receipt words: `_shared/declutterBumpReceipt.ts` has ZERO imports (pure words), so the REAL module runs.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/declutterBumpReceipt\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/declutterBumpReceipt.ts";`,
+  );
+
   // Caught-value text: `_shared/caughtMessage.ts` has ZERO imports (a pure
   // function), so the REAL module runs — what a failed run reports in its
   // response body is exactly what the cron and admin tests assert.

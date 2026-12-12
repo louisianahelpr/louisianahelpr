@@ -442,6 +442,12 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   tip_not_sent: "Your tip couldn't be sent, so nothing was charged. Please try again later.",
   tip_already_paid: "This tip already went through. Thank you!",
   tip_page_closed: "That tip page closed. Close this and open it again to tip.",
+  // VD-10: declutter-checkout's bump refusals and declutter_bump_start's.
+  bump_unavailable: "Bumps aren't ready yet. Try again later. Nothing was charged.",
+  bump_already_paid: "That bump already went through.",
+  bump_page_closed: "That payment page closed. Tap the bump again to open a new one.",
+  bump_not_live: "Only a listing that is up for sale can be bumped.",
+  invalid_bump_days: "Pick 1 day or 7 days.",
 };
 
 /**

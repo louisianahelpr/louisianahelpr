@@ -1565,9 +1565,11 @@ export default defineConfig(({ mode, command }) => ({
             // declutter-item-pages (useMarkTalkRead's chunk), so a chunk cycle. Entered from My Posts, decl-item-first
             // then ran before declutter-item-pages and threw "reading 'set'" (addDesignedKeys' map), the import resolved
             // undefined, and chunkReload reloaded /jobs?tab=posted in a loop (#5251 smoke, fa947daac5).
+            // KidsSafetyLine.tsx (VD-8, 12-11): the item page and the sell form both load it; a chunk of its own put one more
+            // name in main's preload maps and took /admin?kpi-sparkline over its budget (154 KB gz vs 146 +5%).
             {
               name: "decl-leaves",
-              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)$/,
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts|KidsSafetyLine\.tsx)$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false

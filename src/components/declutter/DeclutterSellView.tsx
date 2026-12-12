@@ -39,6 +39,7 @@ import { CategoryDrillDown } from "./CategoryDrillDown";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { pickupWindowsProblem } from "./DeclutterPickupTimes";
 import PriceHint from "./DeclutterPriceHint";
+import RecentSold from "./DeclutterRecentSold";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { handoverSummary, wayTitle } from "./SellHandoverChoices";
@@ -193,6 +194,8 @@ function SellSteps({ itemId }: { itemId: string }) {
             place="near_you"
             at={hintAt}
           />}
+          {/* VD-3 (owner 12-11): a few real sales with their prices, beside the range. */}
+          {!form.free && <RecentSold category={form.category} conditionStars={form.conditionStars} at={hintAt} />}
         </section>
       )}
 

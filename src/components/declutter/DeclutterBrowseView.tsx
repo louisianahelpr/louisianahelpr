@@ -31,6 +31,7 @@ import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLa
 import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
+import { fetchBumpedUntil, withBumps } from "@/lib/declutter/bump";
 import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
@@ -275,12 +276,14 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // The pins are read only while a map is on screen.
   const pins = useQuery({ queryKey: ["declutter", "map-pins"], queryFn: fetchMapPins, enabled: mapShown && others.length > 0 });
 
+  const bumps = useQuery({ queryKey: ["declutter", "bumped"], queryFn: () => fetchBumpedUntil(), enabled: others.length > 0, staleTime: 60_000 });
   const now = new Date();
   const outlook = new Map(others.map((i) => [i.id, dropOutlook(i, drops.data?.get(i.id), now)]));
   const showDrops = [...outlook.values()].some((o) => o.planned);
   // F205: a tie (one spot, one live_at) keeps the first answer's order when the full list replaces it, so nothing moves.
   const firstOrder = useMemo(() => (capped ? new Map(capped.items.map((it, n) => [String(it.id), n])) : undefined), [capped]);
-  const nearest = nearestFirst(others, from, from ? maxMiles : null, firstOrder);
+  // VD-10 Bump: the running bumps, their own read; a failed read shows the list unbumped (never empty).
+  const nearest = nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null, firstOrder);
   const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data);
   const q = query.trim().toLowerCase();
   // Audit 1110 F311: a zip code in the search box finds no listing (location lives in Filters > Distance), and a search

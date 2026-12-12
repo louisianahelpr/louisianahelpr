@@ -28,6 +28,16 @@ vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null }
 // src/test/giftGuideRailCounts1122.test.tsx unmocks it.
 vi.mock("@/lib/sbsFeaturedCount", () => ({ featuredLocalCount: async () => 0 }));
 
+// VD-7 (owner 12-11): the sell form's price field reads the seller's bundle discount (src/lib/declutter/sellBundlePct.ts).
+// Tests not ABOUT that get "off" (null), so the test files that render the sell screen never reach Supabase for it;
+// src/test/vintedVsDeclutter1211.test.tsx loads the real one.
+vi.mock("@/lib/declutter/sellBundlePct", () => ({ useSellBundlePct: () => null }));
+
+// VD-10 Bump (owner 12-11): Browse and Manage listing read the running bumps (src/lib/declutter/bump.ts
+// fetchBumpedUntil). Tests not ABOUT bumps get "none bumped", so the screens that render Browse never reach Supabase
+// for it; src/test/declutterBump.test.tsx mocks its own answer over the real module.
+vi.mock("@/lib/declutter/bump", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bump")>()), fetchBumpedUntil: async () => new Map() }));
+
 // Unmount every render after every test, in every file. RTL only registers its
 // own auto-cleanup when a test file imports it statically; a file that loads it
 // with `await import(...)` left its renders mounted, and a React update fired

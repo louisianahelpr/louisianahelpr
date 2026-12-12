@@ -10,8 +10,8 @@
  *
  * @mutate src/components/landing/LandingBrowseShell.tsx |   title: "Finds on Declutter", |   title: "Popular on Declutter",
  * @mutate src/lib/i18n/esLanding.ts | "landing.shell.declutterTitle": "Hallazgos en Declutter" | "landing.shell.declutterTitle": "Lo más popular en Declutter"
- * @mutate src/components/CompletionPrompts.tsx | setStep("tip")}>Not now< | setStep("tip")}>Skip for now<
- * @mutate src/components/CompletionPrompts.tsx | setStep("nps")}>Not now< | setStep("nps")}>Skip<
+ * @mutate src/components/CompletionPrompts.tsx | setStep("tip")}>{wordInLang("jdn.notNow", "Not now")}< | setStep("tip")}>{wordInLang("jdn.notNow", "Skip for now")}<
+ * @mutate src/components/CompletionPrompts.tsx | setStep("nps")}>{wordInLang("jdn.notNow", "Not now")}< | setStep("nps")}>Skip<
  * @mutate src/pages/jobs/appliedJobCard/HelperDoneBands.tsx | label="Leave a review" | label="Leave a Review"
  * @mutate supabase/functions/_shared/confirmReminder.ts | This is the only reminder we'll send. | This is the last reminder we'll send.
  * @mutate supabase/functions/_shared/confirmReminder.ts | or buy and sell on Declutter, yet. | yet.
@@ -36,7 +36,8 @@ describe("dfix-e-1212 copy fixes", () => {
 
   it("FTU-0443: the review and share steps say Not now, never Skip", () => {
     const src = code("src/components/CompletionPrompts.tsx");
-    const labels = [...src.matchAll(/>\s*([A-Z][^<>{}\n]*?)\s*<\/DialogSecondaryAction>/g)].map((m) => m[1]);
+    // FTU-0427: a label is plain text or read by key, wordInLang("jdn.x", "<English>"); either way its English counts.
+    const labels = [...src.matchAll(/>\s*(?:([A-Z][^<>{}\n]*?)|\{wordInLang\("[^"]+", "([^"]+)"\)\})\s*<\/DialogSecondaryAction>/g)].map((m) => m[1] ?? m[2]);
     // Inventory floor: review, tip and share each have a secondary.
     expect(labels.length).toBeGreaterThan(2);
     expect(labels.filter((l) => l === "Not now")).toHaveLength(2);

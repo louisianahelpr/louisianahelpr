@@ -24,6 +24,7 @@
  *   declutter_questions, email_declutter_questions  migration 20261030170443 (Q2488)
  *   shops_* and email_shops_*  migration 20261108201153 (shops audit 11-08 #6, 6 columns)
  *   giveaway_reminders, email_giveaway_reminders  migration 20261119200128 (25 Days reminders; the row hides until both exist)
+ *   saved_search_daily_max, price_drop_daily_max  migration 20261212055843 (Vinted vs Declutter #16; the choices hide until both exist)
  */
 const DECLUTTER_KINDS = [
   "declutter_listings", "declutter_offers", "declutter_sales", "declutter_pickups",
@@ -35,6 +36,9 @@ const SHOPS_KINDS = ["shops_orders", "shops_messages", "shops_updates", "shops_f
 const ADMIN_ACTIVITY_KINDS = ["admin_activity"] as const;
 
 const GIVEAWAY_KINDS = ["giveaway_reminders"] as const;
+
+/** #16: the "most a day" choices for saved-search and price-drop alerts. */
+const DAILY_MAX_COLUMNS = ["saved_search_daily_max", "price_drop_daily_max"] as const;
 
 const DEPLOY_LAG_COLUMNS = [
   "email_enabled", "saved_helper_availability", "email_quote_reminders",
@@ -50,6 +54,7 @@ const DEPLOY_LAG_COLUMNS = [
   ...ADMIN_ACTIVITY_KINDS.map((k) => `email_${k}` as const),
   ...GIVEAWAY_KINDS,
   ...GIVEAWAY_KINDS.map((k) => `email_${k}` as const),
+  ...DAILY_MAX_COLUMNS,
 ] as const;
 
 type LagColumn = (typeof DEPLOY_LAG_COLUMNS)[number];
@@ -82,3 +87,6 @@ export const giveawayColumnsPresent = (present: ColumnPresence): boolean =>
 export function stripMissingColumns(payload: object, present: ColumnPresence): void {
   for (const c of DEPLOY_LAG_COLUMNS) if (!present[c]) delete (payload as Record<string, unknown>)[c];
 }
+
+/** #16: both "most a day" columns are deployed (the two choices show only then). */
+export const dailyMaxColumnsPresent = (present: ColumnPresence): boolean => DAILY_MAX_COLUMNS.every((c) => present[c]);

@@ -19,9 +19,10 @@ import { promotionsEmailOn } from "@/lib/promotionsEmail";
 import { SwitchSlot } from "./notificationPreferences/SwitchSlot";
 import { MainRowGroups } from "./notificationPreferences/MainRowGroups";
 import { groupOffCount } from "./notificationPreferences/groupOffCount";
-import { ALL_PRESENT, columnsPresentIn, declutterColumnsPresent, shopsColumnsPresent, adminActivityColumnsPresent, stripMissingColumns, type ColumnPresence } from "./notificationPreferences/deployLagColumns";
+import { ALL_PRESENT, columnsPresentIn, dailyMaxColumnsPresent, declutterColumnsPresent, shopsColumnsPresent, adminActivityColumnsPresent, stripMissingColumns, type ColumnPresence } from "./notificationPreferences/deployLagColumns";
 import { CategoryRow } from "./notificationPreferences/CategoryRow";
 import { DeclutterNotificationGroup } from "./notificationPreferences/DeclutterNotificationGroup";
+import { DailyMaxChoices } from "./notificationPreferences/DailyMaxChoices";
 import { ShopsNotificationGroup } from "./notificationPreferences/ShopsNotificationGroup";
 import { AdminActivityNotificationGroup } from "./notificationPreferences/AdminActivityNotificationGroup";
 import { JobRemindersGroup } from "./notificationPreferences/JobRemindersGroup";
@@ -485,7 +486,8 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}
-      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)} />}
+      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)}
+        dailyMax={dailyMaxColumnsPresent(columns) ? <DailyMaxChoices prefs={prefs} patchPrefs={patchPrefs} disabled={locked || !prefs.push_enabled || saving} /> : null} />}
       {/* The Shops group (shops audit 11-08 #6): once its columns are deployed, like Declutter's. */}
       {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, shopsRows, shownOn)} />}
       {/* Admins only (owner 11-12): the bell's member-activity notices; push and email off by default. */}

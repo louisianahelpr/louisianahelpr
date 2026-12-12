@@ -104,6 +104,10 @@ const UNREACHABLE: Allowlist = {
     .map((code) => [code, { reason: "no code's words at this site: AdminListingDialog (admin console only) shows one fixed load-error line and a Retry" }])),
   // Q4-34 DEC-501 (20261210200527) and Q4-80 FTU-1763 (20261211005000): both reads are revoked from anon.
   declutter_block_preview: { not_authenticated: { reason: ANON_REVOKED } },
+  // VD2 (20261212054844): both reads are signed-in only (EXECUTE revoked from anon) and show no words on a failed read:
+  // the seller card drops its checks row (DeclutterSellerCard), the order chat drops the buyer's town (OrderTalkBuyerTown).
+  declutter_seller_checks: { not_authenticated: { reason: ANON_REVOKED } },
+  declutter_order_buyer_town: { not_authenticated: { reason: ANON_REVOKED } },
   declutter_free_picked_for_item: { not_authenticated: { reason: ANON_REVOKED } },
   // Q4-33 DEC-319 (20261208031747): attachStagedPhotos (src/lib/declutter/api.ts) never shows a refusal of the one-call
   // attach: any refusal falls back to the one-photo path (addPhotoSteadily -> declutter_add_item_photo), whose own codes

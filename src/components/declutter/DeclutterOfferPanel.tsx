@@ -7,7 +7,7 @@
  * pay page also saves the card for later offers. Only an offer asks for a card,
  * because it is charged later. Moved out of DeclutterTradeViews.tsx unchanged (component size limit).
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -21,13 +21,12 @@ import { noDeliveryWay, totalPhrase, type NoDeliveryWay } from "@/lib/declutter/
 import { deliveryPriceCents } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { refusedForItemState } from "@/lib/declutter/itemStateRefusal";
-import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
+import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, OFFERS_PER_ITEM_PER_DAY, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
 import { BuyerTotal } from "./BuyerTotal";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { afterCardFromState, cardCancelledFromState, offerAmountFromState, rememberAfterCard, type AfterCardAction } from "@/lib/declutter/afterCard";
 import { DeclutterNotice } from "./declutterUi";
-import { OfferSentWhatNext } from "./OfferSentWhatNext";
 import { readOfferOutcome, type OfferOutcome } from "@/lib/declutter/offerOutcome";
 import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { HoldChecking, myHoldOn, myOpenOfferOn, ReservedForYou, YourOfferBox } from "./DeclutterYourOffer";
@@ -39,6 +38,15 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enOffer";
 import "@/lib/i18n/enDeclutter";
+
+// Q178 (VD2 land 12-12): the "What next" sheet shows only after an offer is sent, so it loads then, not with every cold
+// item page (its sheet and words were on the item page's critical path, over budget).
+function useLatched(on: boolean): boolean {
+  const [latched, setLatched] = useState(on);
+  if (on && !latched) setLatched(true);
+  return latched || on;
+}
+const OfferSentWhatNext = lazy(() => import("./OfferSentWhatNext").then((m) => ({ default: m.OfferSentWhatNext })));
 
 /**
  * Row 36, as the step INSIDE an offer (owner, 2026-10-19; owner 11-07: offers
@@ -235,6 +243,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           : null;
   // Board 79: the offer just sent, for the "What next" sheet (replaces the toast).
   const [sentCents, setSentCents] = useState<number | null>(null);
+  // Latched on: the lazy sheet stays mounted after its first open (see OfferSentWhatNext below).
+  const whatNextLoaded = useLatched(sentCents !== null);
   // DEC-082: what really happened to it (the seller's automatic answers can accept or counter at once).
   const [sentOutcome, setSentOutcome] = useState<OfferOutcome>({ kind: "sent" });
   const toCheckout = checkoutLinkFor(item.seller_id);
@@ -502,6 +512,8 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               ? offerProblem
               : t("offer.help")}
           </p>
+          {/* VD2 item 3 (owner 12-12): the server's daily limit (B27), said before the buyer is turned away. */}
+          <p className="text-ds-12 text-muted-foreground" data-offer-daily-limit="">{t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })}</p>
           {/* Owner 11-07: ONE offer button, under the total. */}
           <Button
             type="submit"
@@ -526,11 +538,16 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       {checkingCard && (
         <p role="status" className="text-sm text-muted-foreground">{t("offer.checkingCard")}</p>
       )}
-      <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
-        onClose={() => setSentCents(null)}
-        onBrowse={() => { setSentCents(null); navigate("/declutter"); }}
-        onCheckout={() => { setSentCents(null); navigate(toCheckout); }}
-        onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }} />
+      {/* Mounted from the first sent offer on and kept, so closing it still animates and hands focus back to the panel. */}
+      {whatNextLoaded && (
+        <Suspense fallback={null}>
+          <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
+            onClose={() => setSentCents(null)}
+            onBrowse={() => { setSentCents(null); navigate("/declutter"); }}
+            onCheckout={() => { setSentCents(null); navigate(toCheckout); }}
+            onAnswer={(offerId) => { setSentCents(null); navigate(`/declutter?tab=buying&offer=${offerId}`); }} />
+        </Suspense>
+      )}
     </section>
   );
 }

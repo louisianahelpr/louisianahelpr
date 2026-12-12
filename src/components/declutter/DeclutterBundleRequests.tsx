@@ -27,6 +27,7 @@ import { bundleIdsFromState, bundleReturnFromState } from "@/lib/declutter/after
 import { BundleCardStep } from "./BundleCardStep";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
+import { fetchBundleRule } from "@/lib/declutter/bundle";
 import {
   BUNDLE_MAX_ITEMS,
   BUNDLE_MIN_ITEMS,
@@ -34,6 +35,7 @@ import {
   bundleAskMissing,
   bundleCheckoutTotalCents,
   bundleItemChip,
+  bundleProgressWords,
   bundleTotalCents,
   buyerStatusWords,
   fetchBundleRequests,
@@ -107,6 +109,8 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(backIds ?? [item.id]));
   const [missing, setMissing] = useState(false);
   const mine = useBundleRequests("buyer", viewerId);
+  // #12: the seller's bundle percent, the same key as the item page's bundle row (one read, shared).
+  const rule = useQuery({ queryKey: ["declutter", "bundle-rule", item.seller_id], queryFn: () => fetchBundleRule(item.seller_id), enabled: open });
   const openAsk = (mine.data ?? []).find((r) => r.seller_id === item.seller_id && r.status === "open" && new Date(r.respond_by).getTime() > Date.now());
   const ask = useMutation({
     // Only items still on offer here (remembered ids that sold meanwhile are left out).
@@ -159,6 +163,10 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
         {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
         <p className="text-sm text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
+      {/* Vinted vs Declutter 12-11 #12: how close the pick is to the seller's bundle deal, on top. */}
+      {bundleProgressWords(pickedItems.length, rule.data ?? null) && (
+        <p className="text-sm font-semibold text-primary" data-bundle-progress="" aria-live="polite">{bundleProgressWords(pickedItems.length, rule.data ?? null)}</p>
+      )}
       <ul className="divide-y divide-border">
         {choices.map((c) => (
           <li key={c.id}>
@@ -171,6 +179,13 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           </li>
         ))}
       </ul>
+      {/* #12: a running total of what is picked (fee in, before any bundle deal), at the bottom of the list. */}
+      {pickedItems.length > 0 && (
+        <p className="flex items-center justify-between text-sm" data-bundle-running-total="" aria-live="polite">
+          <span className="text-muted-foreground">{t(rule.data ? "dof.ba.totalBeforeDeal" : "dof.ba.total", { n: pickedItems.length })}</span>
+          <span className="font-semibold tabular-nums">{formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))}</span>
+        </p>
+      )}
       {/* FTU-0769: no card saved, so the seller could never accept: ask for one first, then come back to this ask. */}
       {needCard && card.none && (
         <BundleCardStep

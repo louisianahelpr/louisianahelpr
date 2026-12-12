@@ -165,6 +165,8 @@ vi.mock("@/lib/declutter/trades", async (orig) => ({
   fetchMyTrades: async () => [],
 }));
 vi.mock("@/lib/declutter/sellerBadges", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/sellerBadges")>()), fetchOnTimeHandovers: async () => null, fetchActiveBand: async () => null }));
+// VD2 item 9: the seller card reads the seller's account checks (declutter_seller_checks); none here, so the card is unchanged.
+vi.mock("@/lib/declutter/sellerChecks", async (orig) => ({ ...(await orig<object>()), fetchSellerChecks: async () => null }));
 // Declutter top 5 #3: the item page's "in demand" line reads nothing here.
 vi.mock("@/lib/declutter/demand", async (orig) => ({ ...(await orig<object>()), fetchItemDemand: async () => null }));
 vi.mock("@/lib/declutter/api", () => ({

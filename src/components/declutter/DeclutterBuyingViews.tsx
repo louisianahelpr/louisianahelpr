@@ -7,6 +7,7 @@
  * ~25 KB gz it never draws; src/boot/declutterRoute.ts starts the tab the URL asks for, and DeclutterMineLazy.tsx warms
  * the other once the page has settled. Guard: src/boot/declutterTabsLoadAlone.test.ts.
  */
+import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,6 @@ import { ShoppingBag } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { FreePauseLine, MyFreeAsks, useMyFreeAsks } from "./DeclutterFreeClaim";
-import { WatchingList } from "./DeclutterWatching";
 import { BundleRequestsSection } from "./DeclutterBundleRequests";
 import { TradeOffersSection } from "./DeclutterTradeOffers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -33,6 +33,10 @@ import { useMyTrades } from "./useMyTrades";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+
+// SS-5 hearted items load on their own: VD2's saved sold/ended rows put Buying 0.50 KB gz over its critical-path
+// budget once main's vd-1211 train landed (Q178; the budget is never raised). Data-driven list, below everything else.
+const WatchingList = lazy(() => import("./DeclutterWatching").then((m) => ({ default: m.WatchingList })));
 
 const BUCKET_KEYS = ORDER_BUCKETS.map((b) => b.key);
 
@@ -149,7 +153,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
       {/* The Free change (Q2487): the free items this member asked for, until the giver picks. */}
       <MyFreeAsks />
       {/* SS-5: the items the member hearted, so they can be found again. */}
-      <WatchingList />
+      <Suspense fallback={null}><WatchingList /></Suspense>
     </div>
   );
 }

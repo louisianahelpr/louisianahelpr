@@ -35,6 +35,11 @@ import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
+// VD2 item 9: the seller card reads the seller's account checks; none here, so the card is unchanged.
+vi.mock("@/lib/declutter/sellerChecks", async (orig) => ({ ...(await orig<object>()), fetchSellerChecks: async () => null }));
+// VD2 item 10: an item page counts a look on this device; here it would give a later Browse test a "Because you looked
+// at" row repeating the same listings, so no look is counted.
+vi.mock("@/lib/declutter/lookedCategoriesStore", async (orig) => ({ ...(await orig<object>()), noteLookedCategory: () => {} }));
 import { act, within, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

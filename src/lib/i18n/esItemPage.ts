@@ -28,6 +28,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.reviewMany": "{n} reseñas",
   "ip.memberSince": "Miembro desde {date}",
   "ip.buyerProtection": "Protección al comprador",
+  "ip.protectedShort": "Pague en la app. Si no es como se describió, le devolvemos su dinero.",
   "ip.porchPickup": "Recogida en el porche",
   "ip.breadcrumb": "Dónde está este artículo en Declutter",
   "ip.protectionHow": "Cómo funciona la protección al comprador",
@@ -89,4 +90,9 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.paidCheckAgain": "Revisar otra vez",
   "ip.mapRegion": "Mapa de artículos a la venta",
   "ip.deliverTo": "Entregar en",
+  "ip.check.email": "Correo revisado",
+  "ip.check.phone": "Teléfono revisado",
+  "ip.checksLabel": "Revisiones de la cuenta",
+  // VD2 item 3 (owner 12-12): the offer sheet's daily limit. Here so the item page loads no extra string file (Q178).
+  "vd2.offer.dailyLimit": "Puede hacer {n} ofertas al día en este artículo.",
 };

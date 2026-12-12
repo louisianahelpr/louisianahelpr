@@ -10220,6 +10220,7 @@ export type Database = {
           messages: boolean
           new_offers: boolean
           payments: boolean
+          price_drop_daily_max: number | null
           promotions: boolean
           push_enabled: boolean
           quiet_end: string | null
@@ -10234,6 +10235,7 @@ export type Database = {
           reviews: boolean
           saved_helper_availability: boolean
           saved_searches_paused: boolean
+          saved_search_daily_max: number | null
           shops_messages: boolean
           shops_orders: boolean
           giveaway_reminders: boolean
@@ -10295,6 +10297,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10309,6 +10312,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean
@@ -10370,6 +10374,7 @@ export type Database = {
           messages?: boolean
           new_offers?: boolean
           payments?: boolean
+          price_drop_daily_max?: number | null
           promotions?: boolean
           push_enabled?: boolean
           quiet_end?: string | null
@@ -10384,6 +10389,7 @@ export type Database = {
           reviews?: boolean
           saved_helper_availability?: boolean
           saved_searches_paused?: boolean
+          saved_search_daily_max?: number | null
           shops_messages?: boolean
           shops_orders?: boolean
           giveaway_reminders?: boolean
@@ -10400,16 +10406,19 @@ export type Database = {
       }
       notification_type_pref_map: {
         Row: {
+          daily_max_columns: Json | null
           description: string | null
           pref_column: string | null
           type: string
         }
         Insert: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           type: string
         }
         Update: {
+          daily_max_columns?: Json | null
           description?: string | null
           pref_column?: string | null
           type?: string
@@ -18797,6 +18806,8 @@ export type Database = {
         Returns: string
       }
       declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
+      declutter_order_buyer_town: { Args: { p_order_id: string }; Returns: string }
+      declutter_seller_checks: { Args: { p_seller_id: string }; Returns: Json }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {

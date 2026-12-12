@@ -126,7 +126,18 @@ export const isShopsMoneyNotice = (n: Pick<Notification, "type" | "title">): boo
  * stay their own rows. Order is kept. `more` is what the lead row hides until
  * its "N more on this job" toggle opens it.
  */
-export type FoldedRow = { n: Notification; more: Notification[]; jobsPosted?: boolean };
+export type FoldedRow = { n: Notification; more: Notification[]; jobsPosted?: boolean; similar?: boolean };
+
+/**
+ * Vinted vs Declutter 12-11 #13: the Declutter item a notice is about, read from its link (/declutter/item/<id>, or
+ * Selling's ?still= / ?manage=), or null. Used for the row's item photo and to fold repeats about one item.
+ */
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const ITEM_IN_LINK = new RegExp(`^/declutter(?:/item/(${UUID})(?:[/?#]|$)|[^#]*[?&](?:still|manage)=(${UUID})(?:[&#]|$))`, "i");
+export const declutterNoticeItemId = (n: Pick<Notification, "link">): string | null => {
+  const m = ITEM_IN_LINK.exec(n.link ?? "");
+  return m ? (m[1] ?? m[2] ?? null) : null;
+};
 
 /** FTU-0486: where the "{n} new jobs posted" row goes. */
 export const JOBS_POSTED_HREF = "/jobs?tab=browse";
@@ -148,6 +159,7 @@ export const isJobPostedBroadcast = (n: Pick<Notification, "type" | "job_id" | "
 export const foldByJob = (items: Notification[], dayKey = "day"): FoldedRow[] => {
   const out: FoldedRow[] = [];
   const byJob = new Map<string, FoldedRow>();
+  const byRepeat = new Map<string, FoldedRow>();
   // FTU-0486 (audit 12-3): every member hears about every new job (owner 10-09), so a day could hold dozens of
   // "New job posted" rows about strangers' jobs, burying the few notices that need the member. Two or more of them in
   // one day fold into ONE row, "{n} new jobs posted", that goes to Browse; its toggle opens every one of them.
@@ -180,9 +192,19 @@ export const foldByJob = (items: Notification[], dayKey = "day"): FoldedRow[] =>
       lead.more.push(n);
       continue;
     }
+    // #13: the same Declutter notice about the same item, more than once in a day ("New question" on your lamp three
+    // times), folds into one row with "2 more like this".
+    const itemId = declutterNoticeItemId(n);
+    const repeatKey = itemId ? `decl:${itemId}:${n.type}:${n.title}` : null;
+    const repeatLead = repeatKey ? byRepeat.get(repeatKey) : undefined;
+    if (repeatLead) {
+      repeatLead.more.push(n);
+      continue;
+    }
     const row: FoldedRow = { n, more: [] };
     out.push(row);
     if (n.job_id) byJob.set(n.job_id, row);
+    if (repeatKey) { row.similar = true; byRepeat.set(repeatKey, row); }
   }
   return out;
 };

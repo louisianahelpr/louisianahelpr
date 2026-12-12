@@ -8,7 +8,11 @@ import type { Notification } from "./types";
  * the type icon. Every other notice shows its type icon bare, in its tone's colour (polish audit 11-27 #13: no tinted
  * circle behind it; owner rule, no icons in circles).
  */
-export function NotificationLeading({ n, face }: { n: Notification; face: NotificationFace | undefined }) {
+export function NotificationLeading({ n, face, photo }: { n: Notification; face: NotificationFace | undefined; photo?: string | null }) {
+  // Vinted vs Declutter 12-11 #13: a Declutter notice about one item shows that item's photo (useNotificationItemPhotos).
+  if (photo) {
+    return <img data-notif-photo="" loading="lazy" decoding="async" src={photo} alt="" width={40} height={40} className="shrink-0 w-10 h-10 rounded-lg object-cover bg-muted" />;
+  }
   if (n.actor_id && face) {
     return (
       <UserAvatar

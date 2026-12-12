@@ -44,6 +44,7 @@ const RELY_ON_PARENT = [
   "src/components/declutter/DeclutterPriceHint.tsx enDeclPanels",
   "src/components/declutter/DeclutterSuggestedReply.tsx enQuestions", // FTU-1781: only ever inside DeclutterQuestions' answer sheet
   "src/components/declutter/DemandLine.tsx enItemPage", // Declutter top 5 #3/#4: only ever inside the item page
+  "src/components/declutter/DeclutterOfferPanel.tsx enItemPage", // VD2 land 12-12: the offer sheet renders only inside DeclutterItemView (its one importer), which imports enItemPage
   "src/components/declutter/FreeAskSheet.tsx enFree",
   "src/components/declutter/OfferSentWhatNext.tsx enOffer",
   "src/components/declutter/sellForm.ts enSellForm",

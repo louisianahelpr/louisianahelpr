@@ -8,6 +8,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, type RefObject } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { askForRefund } from "@/lib/declutter/askRefundEvent";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -52,6 +53,11 @@ export function useScrollToLinkedOrder(ref: RefObject<HTMLElement>, linked: bool
     if (!linked || done.current || !el) return;
     done.current = true;
     onOpen();
+    // Vinted vs Declutter part 2 #6 (owner 12-12): Help's "Your recent orders" links carry &report=1, so the opened card
+    // goes on to its own Report a problem (the refund ask, or the 24-hour check block), once the card has drawn it.
+    const sp = new URLSearchParams(window.location.search);
+    const reportId = sp.get("report") === "1" ? sp.get("order") : null;
+    const reportTimer = reportId ? window.setTimeout(() => askForRefund(reportId), 400) : 0;
     const place = () => {
       el.scrollIntoView?.({ block: "start" });
       const a = document.activeElement;
@@ -64,6 +70,7 @@ export function useScrollToLinkedOrder(ref: RefObject<HTMLElement>, linked: bool
     let frame = 0;
     const stop = () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(reportTimer);
       for (const ev of USER_MOVES) window.removeEventListener(ev, stop, true);
     };
     for (const ev of USER_MOVES) window.addEventListener(ev, stop, { capture: true, passive: true });

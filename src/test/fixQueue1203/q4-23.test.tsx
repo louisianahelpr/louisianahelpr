@@ -56,6 +56,8 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   // FTU-0769: BundleAsk reads the buyer's saved card; here the buyer has one, so the ask goes as before.
   fetchMyCard: async () => ({ brand: "visa", last4: "4242" }),
 }));
+// Vinted vs Declutter #12: BundleAsk reads the seller's bundle percent; none here.
+vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bundle")>()), fetchBundleRule: async () => null }));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundleRequest")>()),
   fetchBundleRequests: async () => { if (h.bundleError) throw h.bundleError; return h.bundleRows; },
@@ -264,7 +266,8 @@ describe("Q4-23 / Q4-53", () => {
   it("DEC-092: the ask shows fee-included prices and one checkout total; the seller confirms before Accept", async () => {
     wrap(<BundleAsk item={item("i1", "Lamp", 2000)} others={[item("i2", "Rug", 1500)]} viewerId="b1" />);
     fireEvent.click(await screen.findByRole("button", { name: /Not ready to pay yet\?/ }));
-    expect(screen.getByText("$21.70")).toBeTruthy(); // $20 + 5% + 70c
+    // $20 + 5% + 70c on the item's own line (the running total under the list says it too, #12).
+    expect(screen.getByRole("checkbox", { name: "Lamp" }).closest("label")?.textContent).toContain("$21.70");
     expect(screen.queryByText("$20")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Rug" }));
     expect(bundleCheckoutTotalCents([2000, 1500])).toBe(checkoutAmounts([2000, 1500]).totalCents);

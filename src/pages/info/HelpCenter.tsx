@@ -1,5 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
@@ -38,6 +38,9 @@ import { useLanguage } from "@/lib/i18n/language";
 import { loadModule } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
 import type { CommonProblem } from "./helpCenter/helpCenterContent";
+
+// Vinted vs Declutter part 2 #6: a member's last 3 Declutter orders, its own chunk (a guest downloads none of it).
+const HelpRecentOrders = lazy(() => import("./helpCenter/HelpRecentOrders"));
 
 type HelpEs = typeof import("./helpCenter/helpCenterContentEs");
 const helpEsModule = () => loadModule(() => import("./helpCenter/helpCenterContentEs"));
@@ -465,6 +468,7 @@ const HelpCenter = () => {
           </div>}
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
           {/* V-640/FTU-0919: say what the site is, then Getting started, before the problem shortcuts. */}
+          {!searching && user && <Suspense fallback={null}><HelpRecentOrders userId={user.id} /></Suspense>}
           {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
           {!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))}
           {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}

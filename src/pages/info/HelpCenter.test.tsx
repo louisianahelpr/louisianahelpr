@@ -13,6 +13,9 @@ import { shouldShowDisputeLink } from "@/components/jobs/DisputeLink";
 
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // Its top bar's Help needs the app's providers.
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
+// A member's recent Declutter orders (its own query; src/test/helpOrdersAndBuyerTown.test.ts covers it) need the app's
+// QueryClient; these tests read the topics.
+vi.mock("./helpCenter/HelpRecentOrders", () => ({ default: () => null }));
 // F236/F258: the setup fee amount is read live (a query); the tests give it the prod value.
 vi.mock("@/hooks/useOnboardingFee", async (orig) => ({ ...(await orig<typeof import("@/hooks/useOnboardingFee")>()), useOnboardingFeeCents: () => 200 }));
 vi.mock("@/integrations/supabase/client", () => ({

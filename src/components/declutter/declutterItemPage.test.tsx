@@ -262,12 +262,15 @@ describe("the photo-first Declutter item page", () => {
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")} | {t("ip.protectedPorch")}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p> | null
   it("F229: a paid listing says what protects the buyer; porch only where it is offered; none on a free item", async () => {
     const { unmount } = open();
     const toggle = await screen.findByRole("button", { name: "Buyer protection" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle.closest("[data-item-meta]")).not.toBeNull();
     expect(screen.queryByText(/never in cash/)).toBeNull();
+    // Vinted vs Declutter 12-11 #8: the one-line protection words show by default, up by the price (not under Buy).
+    expect(screen.getByText("Pay in the app. If it isn't as described, you get your money back.")).toHaveAttribute("data-item-protected-line");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/^No need to meet:/).textContent).toBe("No need to meet: the seller leaves it out for you. You pay in the app, never in cash, and we hold the money until the sale is final. You get 24 hours after pickup to report a problem. If it isn't as described or the seller doesn't show, you get your money back.");
@@ -281,6 +284,7 @@ describe("the photo-first Declutter item page", () => {
     open();
     await screen.findByText("Oak Rocking Chair", { selector: "h2" });
     expect(screen.queryByText(/never in cash/)).toBeNull();
+    expect(document.querySelector("[data-item-protected-line]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Buyer protection" })).toBeNull();
   });
 

@@ -68,6 +68,7 @@ import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
 import { recordItemView } from "@/lib/declutter/itemViews";
+import { useNoteLookedCategory } from "./useNoteLookedCategory";
 import { ItemViewsCount } from "./ItemViewsCount";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
@@ -186,6 +187,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const viewable = !!item.data && !ownListing && (item.data.status === "live" || item.data.status === "reserved");
   const signedIn = !!user;
   useEffect(() => (viewable ? recordItemView(itemId, signedIn) : undefined), [viewable, itemId, signedIn]);
+  // Vinted vs Declutter part 2 #10: the look counts toward Browse's "Because you looked at <category>" (on this device).
+  useNoteLookedCategory(viewable ? item.data?.category ?? null : null, itemId);
   // Owner 11-07: everything below the item (the seller's badges, "More from this seller", "Similar items") is read
   // only once the item and its photos have painted, never in their loading gate (pages under 2 s; Facebook guests).
   const afterPaint = useAfterPaint(!!item.data && !photos.isLoading);
@@ -431,6 +434,11 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 </li>
               )}
             </ul>
+            {/* Vinted vs Declutter 12-11 #8: the one-line protection words show by default up by the price; the tap still
+                opens the full words and the Help link. Never a line under Buy or Pay (owner rule Q2633). */}
+            {it.current_price_cents > 0 && !isSeller && !boughtByMe && (
+              <p data-item-protected-line="" className="text-ds-13 text-muted-foreground">{t("ip.protectedShort")}</p>
+            )}
             {it.current_price_cents > 0 && !isSeller && !boughtByMe && protectionOpen && (
               <div id="item-protection" data-item-protected-detail="" className="space-y-1 rounded-xl bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground">
                 <p>{it.porch_ok !== false ? t("ip.protectedPorch") : t("ip.protected")}</p>

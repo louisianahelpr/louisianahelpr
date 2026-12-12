@@ -40,6 +40,7 @@ import { fetchSellerDeliveryOffer, sellerDeliveryAmounts, type DeliveryHandoff, 
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
 import { SellerDeliveryPicker, sellerDeliveryPriceWords, sellerDeliveryState } from "./SellerDeliveryChoice";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { useDockYield } from "@/components/mobileNav/useDockYield";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { report } from "@/lib/errorLogger";
 import { DeclutterNotice } from "./declutterUi";
@@ -110,6 +111,8 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  */
 function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();
+  // Vinted vs Declutter 12-11 #15: a quiet checkout. While a pay card shows, the bottom menu steps aside.
+  useDockYield(true);
   const qc = useQueryClient();
   const deliveryOpen = useFeature("declutter");
   // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch).

@@ -1,0 +1,44 @@
+/**
+ * Vinted vs Declutter part 2, items 1-5 (owner 12-12 "Build all 17"): what each condition means, the Sold band on
+ * saved items, the offer sheet's daily limit, the order chat's safety line and the "How Declutter works" page.
+ * Importing this file registers them with t() (enRegistry.ts). Spanish: esDeclVd2.ts.
+ */
+import { addEnglish } from "./enRegistry";
+
+export const enDeclVd2 = {
+  "vd2.condWhat.5": "Never used or used once or twice. No marks.",
+  "vd2.condWhat.4": "Used a little. Small signs of use, works well.",
+  "vd2.condWhat.3": "Used a lot. Scuffs or marks you can see, works well.",
+  "vd2.condWhat.2": "Big marks, or something does not work right. The seller says what.",
+  "vd2.condWhat.1": "Does not work. For fixing or for parts.",
+  "vd2.condWhatTitle": "What each condition means",
+
+  "vd2.ot.safety": "Keep chats and payments on Helpr. The seller is paid 24 hours after the handover, and either of you can report a problem from the order.",
+
+  "vd2.hiw.title": "How Declutter works",
+  "vd2.hiw.sellTitle": "Selling",
+  "vd2.hiw.step1Title": "List it",
+  "vd2.hiw.step1": "Add photos, a title and a price. Listing is free.",
+  "vd2.hiw.step2Title": "Hand it over",
+  "vd2.hiw.step2": "Meet the buyer, let them pick it up, or a local Helpr delivers it.",
+  "vd2.hiw.step3Title": "Get paid",
+  "vd2.hiw.step3": "Your money goes to your bank 24 hours after the handover.",
+  "vd2.hiw.sellerFee": "No seller fees. The seller pays $0 and keeps the whole item price.",
+  "vd2.hiw.buyerFee": "The buyer pays the item price plus a buyer's fee of {pct}% of the item price plus {cents} cents, once per checkout. You see the total before you pay.",
+  "vd2.hiw.protectTitle": "Buyer protection",
+  "vd2.hiw.protect1": "You pay in the app. The seller is not paid at once.",
+  "vd2.hiw.protect2": "After the handover you have 24 hours to check the item.",
+  "vd2.hiw.protect3": "If something is wrong, tap Report a problem on your order. The seller is not paid while a problem is open.",
+  "vd2.hiw.more": "More questions? See",
+  "vd2.hiw.help": "Help",
+  "vd2.hiw.browse": "Browse Declutter",
+  // VD2 item 2 (owner 12-12): saved items that sold or ended. Here, not in DeclOffers, since Watching loads on its own.
+  "vd2.saved.sold": "Sold",
+  "vd2.saved.ended": "No longer for sale",
+  "vd2.saved.seeSimilar": "See similar",
+  "vd2.saved.seeSimilarAria": "See items like {title}",
+  // Vinted vs Declutter part 2 #17 (owner 12-12): the buyer's town, never the address. Not in enChatParts (item page, Q178).
+  "cp.ot.buyerTown": "Buyer is in {town}",
+} as const;
+
+addEnglish(enDeclVd2);

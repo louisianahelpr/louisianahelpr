@@ -1331,15 +1331,29 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // VD2 land (12-12, Q178): main's preload map names every lazy chunk (~14 B gz each, on every route's boot;
+            // /admin?kpi-sparkline and /posts sat within 0.01 KB of their budgets). Chunks that only ever load together
+            // with another are one chunk: OpenMailButton and enVerify always load with confirm-link (/signup-pending),
+            // ConditionMeanings with enDeclVd2 (its words), money.ts with formatPrice (price-words), NativePushSetup with
+            // native-push, WebPushHooks with push-ask. Measured on the built graph: no route loads one without the other.
             // The scanner-safe confirm link rules (supabase/functions/_shared/confirmLink.ts, ~9 KB raw, zero imports)
             // and their one src/lib reader, signupResume.ts (only /signup and /signup-pending import it): shared-late
             // took both, so /login downloaded them. Their own chunk (land #5187, 2026-12-07: /login sat 0.05 KB over
             // its critical-path budget). Both files, not confirmLink alone: alone, shared-late (signupResume) still
             // imported it and /login kept it (CI run 47963963682).
+            // ConditionMeanings (VD2 item 1) draws only enDeclVd2's and enDeclutter's words; every importer loads both.
+            // Above the per-dictionary groups (20), which would otherwise take enDeclVd2 alone.
+            {
+              name: "i18n-enDeclVd2",
+              test: /[\\/]src[\\/](lib[\\/]i18n[\\/]enDeclVd2\.ts|components[\\/]declutter[\\/]ConditionMeanings\.tsx)$/,
+              priority: 21,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             {
               name: "confirm-link",
-              test: /[\\/](supabase[\\/]functions[\\/]_shared[\\/]confirmLink|src[\\/]lib[\\/]signupResume)\.ts$/,
-              priority: 20,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared[\\/]confirmLink\.ts|src[\\/](lib[\\/](signupResume|i18n[\\/]enVerify)\.ts|pages[\\/]auth[\\/]signupPending[\\/]OpenMailButton\.tsx))$/,
+              priority: 21, // above the per-dictionary groups (20): enVerify rides here, see above
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
@@ -1375,14 +1389,7 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,
             },
-            // src/lib/declutter/delivery.ts.
-            {
-              name: "money-shared",
-              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]money\.ts$/,
-              priority: 20,
-              minSize: 0,
-              includeDependenciesRecursively: false /* deps stay with their readers */,
-            },
+            // supabase/functions/_shared/money.ts (src/lib/declutter/delivery.ts reads it) rides in price-words below.
             // the post-job checkout and src/lib/cardHoldRead.ts.
             {
               name: "card-hold-copy",
@@ -1789,7 +1796,7 @@ export default defineConfig(({ mode, command }) => ({
             // every route that needed any other leaf (the item page, Selling: lifecycle errors, openExternalUrl) downloaded it.
             {
               name: "native-push",
-              test: /[\\/]src[\\/]lib[\\/](nativePush|deepLinkRouter)\.ts$/,
+              test: /[\\/]src[\\/](lib[\\/](nativePush|deepLinkRouter)\.ts|components[\\/]NativePushSetup\.tsx)$/,
               // Q2705 pass 3: with deepLinkRouter (only nativePush imports it; /jobs' feed reached it through nativePush,
               // and alone in signed-in-deep it made this chunk import that one). Above signed-in-deep (16). Once /jobs' feed stopped importing it, no first screen reaches
               // it, so signedInSplit counts it as deep; at 15.9 it fell into signed-in-deep and every lazy import of it
@@ -1816,7 +1823,7 @@ export default defineConfig(({ mode, command }) => ({
             // then imported that chunk (Earnings 367 -> 450 KB gz, 5 -> 6 rounds).
             {
               name: "price-words",
-              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]formatPrice\.ts$/,
+              test: /[\\/](src[\\/]lib[\\/]declutter[\\/]formatPrice|supabase[\\/]functions[\\/]_shared[\\/]money)\.ts$/,
               priority: 19, // above every group that wanted it (signed-in-deep 16, declutter-first-screen)
               minSize: 0,
               includeDependenciesRecursively: false
@@ -1879,7 +1886,7 @@ export default defineConfig(({ mode, command }) => ({
             },
             {
               name: "push-ask",
-              test: /[\\/]src[\\/](hooks[\\/]useWebPush|lib[\\/]pushPermissionNudge|lib[\\/]webPushSupport)\.ts$/,
+              test: /[\\/]src[\\/]((hooks[\\/]useWebPush|lib[\\/]pushPermissionNudge|lib[\\/]webPushSupport)\.ts|components[\\/]WebPushHooks\.tsx)$/,
               priority: 19,
               minSize: 0,
               includeDependenciesRecursively: false

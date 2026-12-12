@@ -35,6 +35,7 @@ await db.exec(`
   CREATE TABLE public.error_logs (severity text, message text, tags jsonb, context jsonb);
   CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, language text);
   CREATE SCHEMA IF NOT EXISTS auth;
+  CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY); -- referral_credit_removals.user_id's FK target
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.uid', true), '')::uuid $$;
   CREATE FUNCTION public.check_referral_bonus() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
   CREATE TRIGGER check_referral_bonus_on_job AFTER UPDATE ON public.jobs FOR EACH ROW EXECUTE FUNCTION public.check_referral_bonus();
@@ -62,10 +63,11 @@ const job = async (helper, customer) => {
   const [{ id }] = (await db.query(`INSERT INTO public.jobs (status, helper_id, customer_id) VALUES ('open', $1, $2) RETURNING id`, [helper, customer])).rows;
   await db.query(`UPDATE public.jobs SET status = 'completed' WHERE id = $1`, [id]);
 };
-const pair = (a, b, code) => db.query(`INSERT INTO public.referrals (referrer_id, referred_id, referral_code_id) VALUES ($1, $2, $3)`, [a, b, code]);
+const user = (id) => db.query(`INSERT INTO auth.users (id) VALUES ($1) ON CONFLICT DO NOTHING`, [id]);
+const pair = async (a, b, code) => { await user(a); await user(b); return db.query(`INSERT INTO public.referrals (referrer_id, referred_id, referral_code_id) VALUES ($1, $2, $3)`, [a, b, code]); };
 
 const note = async (who) => (await db.query(`SELECT title, message FROM public.notifications WHERE user_id = $1 ORDER BY ctid DESC LIMIT 1`, [who])).rows[0] ?? null;
-const prof = (id, name, lang = "en") => db.query(`INSERT INTO public.profiles (user_id, full_name, language) VALUES ($1, $2, $3)`, [id, name, lang]);
+const prof = async (id, name, lang = "en") => { await user(id); return db.query(`INSERT INTO public.profiles (user_id, full_name, language) VALUES ($1, $2, $3)`, [id, name, lang]); };
 
 // FTUD-193: the buyer's own purchase vs a friend's order, in the member's language.
 const REF = U(1), FRIEND = U(2), STRANGER = U(3);

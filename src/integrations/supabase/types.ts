@@ -19070,7 +19070,7 @@ export type Database = {
       declutter_admin_mark_ship_claim_sent: { Args: { p_claim_id: string; p_sent_ref: string }; Returns: Json }
       declutter_admin_request_return_label: { Args: { p_note: string; p_order_id: string }; Returns: Json }
       declutter_admin_open_problems: {
-        Args: { p_include_test?: boolean }
+        Args: { p_include_test?: boolean; p_with_case?: boolean }
         Returns: {
           bundle_discount_cents: number
           buyer_id: string

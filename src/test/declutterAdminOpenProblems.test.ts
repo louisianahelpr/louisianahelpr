@@ -60,9 +60,9 @@ describe("admin Declutter problems: one admin-only read with the whole case", ()
     expect(flat).toContain("public.member_display_name(bp.full_name)");
     expect(flat).toContain("public.member_display_name(sp.full_name)");
     expect(flat).toContain("o.handover = 'delivery', p.other_side_note, p.other_side_photo_paths, rr.offer_cents, h.missed_set_out_photo_path, p.buyer_wants, rr.reason, rr.note, rr.photo_paths, rr.status, rr.return_way, rr.return_dropped_off_at, rr.return_photo_path, rr.returned_photo_path, rr.seller_note, CASE WHEN o.buyer_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.buyer_id) END, CASE WHEN o.seller_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.seller_id) END, p.buyer_side_note, p.buyer_side_photo_paths, "
-      + "(SELECT to_jsonb(c) FROM public.declutter_admin_problem_case(p.id) c LIMIT 1), "
-      + "(SELECT COALESCE(jsonb_agg(to_jsonb(t) - 'ordinality' ORDER BY t.ordinality), '[]'::jsonb) "
-      + "FROM public.declutter_admin_problem_talk(p.id) WITH ORDINALITY t) FROM public.declutter_problems p");
+      + "CASE WHEN p_with_case THEN (SELECT to_jsonb(c) FROM public.declutter_admin_problem_case(p.id) c LIMIT 1) END, "
+      + "CASE WHEN p_with_case THEN (SELECT COALESCE(jsonb_agg(to_jsonb(t) - 'ordinality' ORDER BY t.ordinality), '[]'::jsonb) "
+      + "FROM public.declutter_admin_problem_talk(p.id) WITH ORDINALITY t) END FROM public.declutter_problems p");
     expect(flat).toContain("LEFT JOIN public.declutter_refund_requests rr ON rr.order_id = o.id");
   });
 });

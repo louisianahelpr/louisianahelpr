@@ -121,6 +121,9 @@ check(Array.isArray(one.talk) && one.talk.map((t) => t.body).join(",") === "firs
 check(!!one.talk?.[0] && !("ordinality" in one.talk[0]) && one.talk[0].side === "buyer", "talk rows keep the read's columns only", one.talk?.[0]);
 check(Array.isArray(two.talk) && two.talk.length === 0, "a problem with no talk gets an empty list", two.talk);
 check(two.case_facts?.handover === "porch", "the second problem carries its own case", two.case_facts);
+// DEC-604 review: the rail's count asks without the case and chat (neither per-problem read runs).
+const light = await as(ADMIN, `SELECT count(*)::int AS n, count(case_facts)::int AS c, count(talk)::int AS t FROM public.declutter_admin_open_problems(true, false)`);
+check(!light.error && light.rows[0].n === 2 && light.rows[0].c === 0 && light.rows[0].t === 0, "a count call (p_with_case false) carries neither", light.error ?? light.rows?.[0]);
 const denied = await as(BUYER, `SELECT * FROM public.declutter_admin_open_problems(true)`);
 check(!!denied.error || (denied.rows ?? []).length === 0, "a non-admin is still refused", denied);
 console.log(failures ? `${failures} FAILED` : "ALL PASS");

@@ -702,8 +702,11 @@ type AdminProblemRow = Omit<AdminProblemDetail, "item_titles" | "item_photo_path
  * `includeTest`: the admin's "Show test listings" switch (audit 1028 part 2, D2-4). The server hides every problem on
  * a test (is_seed) order unless p_include_test, so without it a test-account problem could never be decided in the UI.
  */
-export async function fetchOpenProblemsWithDetail(includeTest = false): Promise<AdminProblem[]> {
-  const res = await supabase.rpc("declutter_admin_open_problems", { p_include_test: includeTest });
+export async function fetchOpenProblemsWithDetail(includeTest = false, opts: { withCase?: boolean } = {}): Promise<AdminProblem[]> {
+  // DEC-604 review: a count (the admin rail badge) asks withCase false, so the server runs no per-problem case or chat
+  // read. Only sent when false, so the card's call is the same one-argument call an older server answers.
+  const res = await supabase.rpc("declutter_admin_open_problems",
+    opts.withCase === false ? { p_include_test: includeTest, p_with_case: false } : { p_include_test: includeTest });
   if (res.error && isMissingRpcNamed(res.error, "declutter_admin_open_problems")) {
     const rows = (await fetchOpenProblemsForAdmin()) as Omit<AdminProblem, "detail">[];
     return rows.map((r) => ({ ...r, detail: null }));

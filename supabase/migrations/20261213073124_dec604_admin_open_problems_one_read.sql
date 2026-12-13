@@ -4,10 +4,11 @@
 -- (case_facts, talk), built by calling the two existing admin reads per row, so their rules (admin check, the sides'
 -- words only, no names or addresses) stay in one place. The card signs each bucket's photos in one batch.
 -- Restated from 20261213072439 (DEC-236); only the lines marked CHANGED (DEC-604) are new. The return type grows, so
--- DROP + CREATE, with its grants again.
+-- DROP + CREATE, with its grants again. CHANGED (DEC-604 review): a second argument, p_with_case (default true), so
+-- the admin rail's count badge (adminRailBadges.ts) asks with false and runs neither per-problem read.
 
 DROP FUNCTION IF EXISTS public.declutter_admin_open_problems(boolean);
-CREATE OR REPLACE FUNCTION public.declutter_admin_open_problems(p_include_test boolean DEFAULT false)
+CREATE OR REPLACE FUNCTION public.declutter_admin_open_problems(p_include_test boolean DEFAULT false, p_with_case boolean DEFAULT true)
 RETURNS TABLE(problem_id uuid, order_id uuid, reporter_side text, reason text, note text, problem_photo_paths text[],
   reported_at timestamptz, handover text, order_status text, items_cents integer, bundle_discount_cents integer,
   delivery_cents integer, premium_cents integer, tax_cents integer, total_cents integer, paid_at timestamptz,
@@ -64,9 +65,9 @@ BEGIN
            -- CHANGED (DEC-236)
            p.buyer_side_note, p.buyer_side_photo_paths,
            -- CHANGED (DEC-604)
-           (SELECT to_jsonb(c) FROM public.declutter_admin_problem_case(p.id) c LIMIT 1),
-           (SELECT COALESCE(jsonb_agg(to_jsonb(t) - 'ordinality' ORDER BY t.ordinality), '[]'::jsonb)
-              FROM public.declutter_admin_problem_talk(p.id) WITH ORDINALITY t)
+           CASE WHEN p_with_case THEN (SELECT to_jsonb(c) FROM public.declutter_admin_problem_case(p.id) c LIMIT 1) END,
+           CASE WHEN p_with_case THEN (SELECT COALESCE(jsonb_agg(to_jsonb(t) - 'ordinality' ORDER BY t.ordinality), '[]'::jsonb)
+              FROM public.declutter_admin_problem_talk(p.id) WITH ORDINALITY t) END
       FROM public.declutter_problems p
       JOIN public.declutter_orders o ON o.id = p.order_id
       LEFT JOIN public.profiles bp ON bp.user_id = o.buyer_id
@@ -88,5 +89,5 @@ BEGIN
      ORDER BY (p.reason = 'safety') DESC, p.created_at, p.id;
 END;
 $fn$;
-REVOKE ALL ON FUNCTION public.declutter_admin_open_problems(boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.declutter_admin_open_problems(boolean) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.declutter_admin_open_problems(boolean, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.declutter_admin_open_problems(boolean, boolean) TO authenticated, service_role;

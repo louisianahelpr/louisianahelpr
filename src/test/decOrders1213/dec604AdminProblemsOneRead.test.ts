@@ -9,6 +9,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       await seedAdminProblemReads(qc, rows); |       void rows;
  * @mutate src/components/admin/settings/DeclutterProblemTalk.tsx | fetchProblemTalk(problemId), staleTime: SEEDED_FRESH_MS }); | fetchProblemTalk(problemId) });
  * @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |   case_facts jsonb, talk jsonb) |   case_facts jsonb)
+ * @mutate src/components/admin/adminRailBadges.ts | fetchOpenProblemsWithDetail(false, { withCase: false }) | fetchOpenProblemsWithDetail(false)
  */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -83,6 +84,10 @@ describe("DEC-604: the admin Problems card reads once, not once per problem", ()
     expect(def.file).toMatch(/dec604_admin_open_problems_one_read/);
     expect(def.stmt).toContain("case_facts jsonb, talk jsonb)");
     expect(def.stmt).toContain("public.declutter_admin_problem_case(p.id)");
+    // The rail's count badge asks without them (DEC-604 review): neither per-problem read runs for a count.
+    expect(def.stmt).toContain("p_with_case boolean DEFAULT true)");
+    expect(def.stmt.match(/CASE WHEN p_with_case THEN \(SELECT/g)?.length).toBe(2);
+    expect(readFileSync("src/components/admin/adminRailBadges.ts", "utf8")).toContain("fetchOpenProblemsWithDetail(false, { withCase: false })");
     expect(def.stmt).toContain("public.declutter_admin_problem_talk(p.id) WITH ORDINALITY");
   });
 });

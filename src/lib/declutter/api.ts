@@ -953,7 +953,8 @@ export interface SellerDeliveryTerms { rate_cents: number; radius_miles: number;
 export async function fetchItemSellerDeliveryTerms(itemId: string): Promise<SellerDeliveryTerms | null> {
   const r = await supabase.rpc("declutter_item_seller_delivery_terms", { p_item_id: itemId });
   if (r.error && isMissingRpcNamed(r.error, "declutter_item_seller_delivery_terms")) return null;
-  const rows = rpcData(r, (e) => rpcErrorMessage("declutter_item_seller_delivery_terms", e)) as SellerDeliveryTerms[] | null;
+  // Raises nothing of its own (a listing the caller may not see answers zero rows), so a failure is the transport's.
+  const rows = rpcData(r, () => null) as SellerDeliveryTerms[] | null;
   return rows?.[0] ?? null;
 }
 

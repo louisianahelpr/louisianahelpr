@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-13T15:15:04.791Z",
-  "guards": 5321,
-  "registered": 5301,
+  "generated": "2026-12-13T17:26:48.414Z",
+  "guards": 5331,
+  "registered": 5311,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -33,6 +33,8 @@
     "src/lib/disputeEvidencePhotos.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",
+    "src/test/decOrders1213/dec267SiblingFormsOneLayout.test.ts",
+    "src/test/decOrders1213/problemRefundFieldsAre16px.test.ts",
     "src/test/declutterGiftOnlyClose.test.ts",
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",

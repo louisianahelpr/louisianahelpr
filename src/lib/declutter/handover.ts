@@ -622,6 +622,12 @@ export interface AdminProblemDetail {
   /** D2-3 / D2-14 (20261029231235): the other side's words and photos, and the seller's last part offer. Absent before. */
   other_side_note?: string | null;
   other_side_photo_paths?: string[] | null;
+  /**
+   * DEC-236 (20261213072439): on a Helpr- or system-reported problem the buyer's own side (other_side_* is then the
+   * seller's). Absent before.
+   */
+  buyer_side_note?: string | null;
+  buyer_side_photo_paths?: string[] | null;
   refund_offer_cents?: number | null;
   /**
    * DEC-155 (Q1-06 review, 20261203201746): the porch photo from a missed pickup. The seller's missed-pickup report

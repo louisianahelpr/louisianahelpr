@@ -1015,7 +1015,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // D2-3 (20261029225634, lh-authz-rls approve 2026-10-29): the other side's words and photos on an open problem; names declutter_refunds only as its notice kind; records no refund and moves no money.
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
       // Q5-16 (money review 12-12): only the admin notice link changes; no refund change.
-      declutter_problem_add_side: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 79a2219987eada8f",
+      // DEC-236 (20261213072439): a Helpr/system problem's buyer side goes in buyer_side_*, and a Helpr reporter's notice
+      // opens Deliver; it still records no refund and moves no money.
+      declutter_problem_add_side: "20261213072439_dec236_declutter_problem_buyer_side.sql 1d750b53407c2762",
       // Returns (20261030071818, builder 80; restated 20261030164712, Q2486: the distance reads the order's pickup points): names declutter_refunds only as its notice kind; records no refund and moves no money (the drop-off photo and time only).
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only, lead PASS); no refund logic changed.
       // FTU-0850 (20261211171158): within 40 km while the seller's spot is unconfirmed, marked return_spot_unchecked, and the seller's

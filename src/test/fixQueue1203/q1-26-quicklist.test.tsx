@@ -8,7 +8,7 @@
  * The harness is sellOneQuickList.test.tsx's (real DeclutterSellPage, SellOneScreen, useSellFlowState, the AI draft
  * and the first-sale save); only the data layer is stubbed, and replyToWanted records what would be sent.
  *
- * @mutate src/components/declutter/useSellFlowState.ts |         if (out.kind === "ask") { |         if (out.kind === "ask") { void replyToWanted(answer.wantedId, id, out.cents);
+ * @mutate src/components/declutter/useSellFlowState.ts |         if (out.kind === "ask" \|\| out.kind === "askLater") { |         if (out.kind === "ask" \|\| out.kind === "askLater") { void replyToWanted(answer.wantedId, id, out.cents);
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.answer && <WantedAnswerCard answer={s.answer} />} |
  * @mutate src/components/declutter/useSellFlowState.ts |   const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : answerBlank)); |   const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : EMPTY));
  */

@@ -305,15 +305,26 @@ export function readWantedAnswer(params: URLSearchParams): WantedAnswer | null {
  * After Post: what a listing made from a Wanted post can do next. Nothing is sent here (DEC-413: the old version sent
  * an offer the seller never saw, under their own lowest price). A LIVE listing (a clean automatic check) asks the
  * seller first, with the highest offer it can make: the lower of their Wanted price and the listing's price. A listing
- * waiting for review cannot answer yet (the server takes only a live listing), and a free one has no price to offer.
+ * waiting for review asks the same way, and its Send waits on the server until it is live (DEC-440); a free one has
+ * no price to offer.
  */
 export function answerAfterListing(
   a: WantedAnswer, status: "live" | "pending_review", priceCents: number | null,
-): { kind: "ask"; cents: number } | { kind: "checking" } | { kind: "free" } {
-  if (status !== "live") return { kind: "checking" };
+): { kind: "ask"; cents: number } | { kind: "askLater"; cents: number } | { kind: "free" } {
   const cents = priceCents === null ? 0 : Math.min(a.maxCents, priceCents);
   if (cents < 100) return { kind: "free" };
+  // DEC-440: a listing held for review asks too; the seller's Send is held on the server and sent once it is live
+  // (declutter_wanted_queue_answer, sent by the declutter_wanted_send_pending_answers cron, which tells the seller).
+  if (status !== "live") return { kind: "askLater", cents };
   return { kind: "ask", cents };
+}
+
+/** DEC-440: the seller's Send for a listing still in review. The server sends it once the listing is live. */
+export async function queueWantedAnswer(wantedId: string, itemId: string, cents: number): Promise<void> {
+  rpcData(
+    await supabase.rpc("declutter_wanted_queue_answer", { p_wanted_id: wantedId, p_item_id: itemId, p_amount_cents: cents }),
+    (e) => rpcErrorMessage("declutter_wanted_queue_answer", e),
+  );
 }
 
 /** Audit 10-30 #9: change your own open post. The server checks everything again and matches it again. */

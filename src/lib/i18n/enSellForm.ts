@@ -154,7 +154,7 @@ export const enSellForm = {
   "sf.ship.sub": "Pick the box it fits in, and buyers who live farther away can have it shipped. They pay the postage.",
   "sf.ship.no": "No, pickup only",
   "sf.t.sentAt": "Listed and sent at {price}. They have 48 hours to accept.",
-  "sf.t.checking": "Listed. We're checking it first; answer their Wanted from Wanted near you once it's live.",
+  "sf.t.queuedAt": "Listed. We're checking it first, then we send your offer at {price} and tell you.",
   "sf.t.freeNoWanted": "Listed for free. A free listing can't answer a Wanted post; they can find it in Browse.",
   "sf.t.answerFailed": "Listed, but the answer wasn't sent: {why}",
   // Ease batch (owner-approved 11-20): a first sale's pickup on the one screen (FirstSalePickup.tsx), and the way out to
@@ -230,6 +230,8 @@ export const enSellForm = {
   "sf.wa.askTitle": "Send {who} an offer?",
   "sf.wa.askTitleNoName": "Send them an offer?",
   "sf.wa.askBody": "Your listing is up. Set the price for this offer. They have 48 hours to accept.",
+  "sf.wa.askBodyLater": "We're checking your listing first. Set the price now and we send this offer the moment it's live. They then have 48 hours to accept.",
+  "sf.wa.sendLaterAt": "Send at {price} once it's live",
   "sf.wa.price": "Offer price",
   "sf.wa.upTo": "Up to {max}, the lower of their Wanted price and your price.",
   "sf.wa.underFloor": "That's under your lowest price of {floor}. Only send it if you're OK selling for that.",

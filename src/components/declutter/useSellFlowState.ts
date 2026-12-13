@@ -59,7 +59,7 @@ import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { cleanListingPhoto, keptCopyFresh, unusablePhotosNote } from "@/lib/declutter/photos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { answerAfterListing, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
+import { answerAfterListing, queueWantedAnswer, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
 import { formatPrice } from "@/lib/declutter/distance";
 import { startsFree } from "@/lib/declutter/sellChooser";
 import { useKeepUp } from "./KeepUpRow";
@@ -104,7 +104,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const answerBlank = useMemo<FormState>(() => (answer?.what.trim() ? { ...EMPTY, title: answer.what.trim() } : EMPTY), [answer?.what]);
   const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : answerBlank));
   // DEC-413: once a listing made from a Wanted post is live, the offer waits for the seller to see its price and say Send.
-  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null; flagged: boolean } | null>(null);
+  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live" | "pending_review"; limitCents: number; floorCents: number | null; flagged: boolean } | null>(null);
   const [answerSending, setAnswerSending] = useState(false);
   const place = useExactAddressPoint();
   const coords = place.point;
@@ -728,15 +728,14 @@ export function useSellFlowState(urlItemId: string | null) {
         // DEC-413: nothing is sent yet. A live priced listing opens the confirm (SellWantedAnswer), where the seller sees
         // the offer's price, can change it, and is warned when it is under their own lowest price.
         const out = answerAfterListing(answer, status, form.free ? null : dollarsToCents(form.price));
-        if (out.kind === "ask") {
+        if (out.kind === "ask" || out.kind === "askLater") {
           // The lowest price the listing was saved with, when its price drops (with drops off it is the price itself).
           const choice = priceChoiceToSave(form);
-          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null, flagged: flaggedAtPost });
+          // DEC-440: a listing in review asks too; its Send is held on the server until the listing is live.
+          setAnswerOffer({ itemId: id, status: out.kind === "ask" ? "live" : "pending_review", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null, flagged: flaggedAtPost });
           return;
         }
-        toast(out.kind === "checking"
-          ? tr("sf.t.checking")
-          : tr("sf.t.freeNoWanted"));
+        toast(tr("sf.t.freeNoWanted"));
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
       if (flaggedAtPost) {
@@ -753,11 +752,26 @@ export function useSellFlowState(urlItemId: string | null) {
     }
   }
 
+  /** DEC-440: the Selling tab, after a held answer. */
+  function navigateToSelling(opts: { state: { justListed: unknown } }): void {
+    navigate("/declutter?tab=selling", opts);
+  }
+
   /** DEC-413: the seller said Send on the confirm, at the price they set there. The server checks every rule again. */
   async function sendAnswer(cents: number): Promise<void> {
     if (!answer || !answerOffer) return;
     setAnswerSending(true);
     try {
+      if (answerOffer.status === "pending_review") {
+        // DEC-440: held on the server and sent once the listing is live; the seller is told then, sent or not.
+        await queueWantedAnswer(answer.wantedId, answerOffer.itemId, cents);
+        const justListed = { itemId: answerOffer.itemId, status: answerOffer.status, ...(answerOffer.flagged ? { flagged: true } : {}) };
+        setAnswerOffer(null);
+        toast(tr("sf.t.queuedAt", { price: formatPrice(cents) }));
+        // Board 80: the Selling tab's "What next" sheet, as after any Post.
+        navigateToSelling({ state: { justListed } });
+        return;
+      }
       await replyToWanted(answer.wantedId, answerOffer.itemId, cents);
       setAnswerOffer(null);
       toast(tr("sf.t.sentAt", { price: formatPrice(cents) }));

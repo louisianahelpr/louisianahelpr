@@ -8,9 +8,9 @@
  * defects: no admin check, decided problems shown, test orders shown, not the first photo, full names, a wrong
  * Helpr flag, a switch gate, newest first, anon granted).
  */
-// @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id |   IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id
-// @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |        AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) |        AND true
-// @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |      WHERE p.status = 'open' |      WHERE true
+// @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id |   IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id
+// @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |        AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) |        AND true
+// @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |      WHERE p.status = 'open' |      WHERE true
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -33,7 +33,9 @@ const COLUMNS = ["problem_id", "order_id", "reporter_side", "reason", "note", "p
   "buyer_wants", "refund_reason", "refund_note", "refund_photo_paths", "refund_status", "return_way", "return_dropped_off_at",
   "return_photo_path", "returned_photo_path", "refund_seller_note", "buyer_strikes", "seller_strikes",
   // DEC-236 (20261213072439): the buyer's own side of a Helpr- or system-reported problem.
-  "buyer_side_note", "buyer_side_photo_paths"];
+  "buyer_side_note", "buyer_side_photo_paths",
+  // DEC-604 (20261213073124): each problem's case facts and chat, so the card makes no per-problem read.
+  "case_facts", "talk"];
 
 describe("admin Declutter problems: one admin-only read with the whole case", () => {
   it("reads the definition (floor)", () => {
@@ -57,7 +59,10 @@ describe("admin Declutter problems: one admin-only read with the whole case", ()
     expect(flat).toContain("WHERE p.status = 'open' AND (COALESCE(p_include_test, false) OR NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id))) ORDER BY (p.reason = 'safety') DESC, p.created_at, p.id;");
     expect(flat).toContain("public.member_display_name(bp.full_name)");
     expect(flat).toContain("public.member_display_name(sp.full_name)");
-    expect(flat).toContain("o.handover = 'delivery', p.other_side_note, p.other_side_photo_paths, rr.offer_cents, h.missed_set_out_photo_path, p.buyer_wants, rr.reason, rr.note, rr.photo_paths, rr.status, rr.return_way, rr.return_dropped_off_at, rr.return_photo_path, rr.returned_photo_path, rr.seller_note, CASE WHEN o.buyer_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.buyer_id) END, CASE WHEN o.seller_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.seller_id) END, p.buyer_side_note, p.buyer_side_photo_paths FROM public.declutter_problems p");
+    expect(flat).toContain("o.handover = 'delivery', p.other_side_note, p.other_side_photo_paths, rr.offer_cents, h.missed_set_out_photo_path, p.buyer_wants, rr.reason, rr.note, rr.photo_paths, rr.status, rr.return_way, rr.return_dropped_off_at, rr.return_photo_path, rr.returned_photo_path, rr.seller_note, CASE WHEN o.buyer_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.buyer_id) END, CASE WHEN o.seller_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.seller_id) END, p.buyer_side_note, p.buyer_side_photo_paths, "
+      + "(SELECT to_jsonb(c) FROM public.declutter_admin_problem_case(p.id) c LIMIT 1), "
+      + "(SELECT COALESCE(jsonb_agg(to_jsonb(t) - 'ordinality' ORDER BY t.ordinality), '[]'::jsonb) "
+      + "FROM public.declutter_admin_problem_talk(p.id) WITH ORDINALITY t) FROM public.declutter_problems p");
     expect(flat).toContain("LEFT JOIN public.declutter_refund_requests rr ON rr.order_id = o.id");
   });
 });

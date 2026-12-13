@@ -18,6 +18,7 @@ import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import type { SellerWindow } from "@/lib/declutter/pickupSlots";
+import type { ProblemCase, ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
 import { assertLivePhoto } from "@/lib/declutter/livePhoto";
 
 function rpcData<T>(result: { data: T; error: { message: string } | null }, words: (e: unknown) => string | null): T {
@@ -651,6 +652,12 @@ export interface AdminProblemDetail {
   return_photo_path?: string | null;
   returned_photo_path?: string | null;
   refund_seller_note?: string | null;
+  /**
+   * DEC-604 (20261213073124): the problem's case facts and its chat, in the list read itself (the card then makes no
+   * case or talk read of its own). Absent (undefined) before that migration; null case = no row.
+   */
+  case_facts?: ProblemCase | null;
+  talk?: ProblemTalkRow[] | null;
 }
 export interface AdminProblem {
   id: string;

@@ -44,7 +44,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | adminDecideProblem(...args, partCents) : | adminDecideProblem(...args, null) :
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail?.other_side_note ? ( |       {false ? (
  * A3-74 (lead 11-01): each problem shows its decide-by, and an overdue one says so (withDecideBy sorts them first).
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), |     queryFn: async () => safetyFirst(await fetchOpenProblemsWithDetail(includeTest)),
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       return safetyFirst(await withDecideBy(rows)); |       return safetyFirst(rows);
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by | Decide by
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 
 // Audit 1028 part 2, D2-4: with "Show test listings" on, the card asks the server for test accounts' problems too.
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), | withDecideBy(await fetchOpenProblemsWithDetail())),
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | const rows = await fetchOpenProblemsWithDetail(includeTest); | const rows = await fetchOpenProblemsWithDetail();
 describe("DeclutterProblemsCard: test accounts' problems (D2-4)", () => {
   it("off by default; on, the read asks for them and the card says so", async () => {
     const off = show();

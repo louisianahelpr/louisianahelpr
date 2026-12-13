@@ -9,6 +9,7 @@
 import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { useQuery } from "@tanstack/react-query";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
+import { SEEDED_FRESH_MS } from "@/lib/declutter/adminProblemSeed";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemCase, type ProblemCase } from "@/lib/declutter/adminProblemCase";
 import { handoverPhotoUrl, type AdminProblemDetail } from "@/lib/declutter/handover";
@@ -79,7 +80,7 @@ function ShotColumn({ title, shots }: { title: string; shots: Shot[] }) {
 
 /** The order's steps and both sides' photos for one problem. */
 export function ProblemCaseView({ problemId, d }: { problemId: string; d: AdminProblemDetail }) {
-  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", problemId], queryFn: () => fetchProblemCase(problemId) });
+  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", problemId], queryFn: () => fetchProblemCase(problemId), staleTime: SEEDED_FRESH_MS });
   const c = kase.data ?? null;
   const shots = sideShots(d, c);
   return (

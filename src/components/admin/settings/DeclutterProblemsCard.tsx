@@ -26,6 +26,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblemConfirm";
 import { ProblemPeople } from "./DeclutterProblemPeople";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
+import { SEEDED_FRESH_MS, seedAdminProblemReads } from "@/lib/declutter/adminProblemSeed";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
 import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
 import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
@@ -184,7 +185,8 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
   // own: "The Helpr's" fault while the Helpr has the job but never picked it up (helpr_fault_not_possible), the
   // can't-finish decision only once the Helpr has it (not_a_delivery_in_transit). The order's steps (the same read
   // ProblemCaseView makes, so no second request) say which; until they are known both are offered, as before.
-  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", row.id], queryFn: () => fetchProblemCase(row.id) });
+  // DEC-604: seeded from the list read when the server carries it (seedAdminProblemReads), so no read of its own then.
+  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", row.id], queryFn: () => fetchProblemCase(row.id), staleTime: SEEDED_FRESH_MS });
   const steps = kase.data ?? null;
   const helprDelivery = !!row.detail?.helpr_delivery;
   const helprNeverPickedUp = helprDelivery && (steps ? !!steps.helpr_accepted_at && !steps.helpr_picked_up_at : true);
@@ -440,12 +442,18 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
   const on = useFeature("declutter");
   // FTUD-59: the seller whose failed-check sale was just decided, so the card asks about their payout hold.
   const [holdAsk, setHoldAsk] = useState<{ sellerId: string; sellerName: string | null } | null>(null);
+  const qc = useQueryClient();
   const open = useQuery({
     // ["declutter", "admin-problems"] stays the prefix a decision invalidates.
     queryKey: ["declutter", "admin-problems", includeTest ? "with-test" : "real-only"],
     // A3-74: each with its decide-by, the overdue ones first.
     // DEC-257: safety reports first, then the overdue ones, then the rest.
-    queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))),
+    // DEC-604: the case, the chat and every photo link come with the list (one read, one signing per bucket).
+    queryFn: async () => {
+      const rows = await fetchOpenProblemsWithDetail(includeTest);
+      await seedAdminProblemReads(qc, rows);
+      return safetyFirst(await withDecideBy(rows));
+    },
   });
   // Row 62: paid sales (and their problems) carry on with the switch off, so an open problem always shows
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.

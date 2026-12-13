@@ -19075,8 +19075,11 @@ export type Database = {
           bundle_discount_cents: number
           buyer_id: string
           buyer_name: string
+          buyer_side_note: string
+          buyer_side_photo_paths: string[]
           buyer_strikes: number
           buyer_wants: string
+          case_facts: Json
           confirmed_at: string
           confirmed_by: string
           delivery_cents: number
@@ -19117,6 +19120,7 @@ export type Database = {
           set_out_at: string
           set_out_photo_path: string
           tax_cents: number
+          talk: Json
           total_cents: number
         }[]
       }

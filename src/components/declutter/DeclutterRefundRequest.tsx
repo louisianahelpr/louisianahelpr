@@ -50,6 +50,7 @@ import { SellerSideFields, SellerSideShown } from "./DeclutterRefundSellerSide";
 import { DeclutterRefundAskUs } from "./DeclutterRefundAskUs";
 import { decidesBy } from "@/lib/declutter/decideBy";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
@@ -235,9 +236,10 @@ function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequ
         {/* DEC-254 / FTU-0817: a dark Send always says why, the problem form's way (DeclutterProblemForm). */}
         {!reason ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.pickReason")}</p>
           : !note.trim() ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.writeNote", { who })}</p> : null}
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={ask.isPending} onClick={() => setOpen(false)}>{t("drf.notNow")}</Button>
-          <Button type="button" variant="primary" size="sm" disabled={ask.isPending || !reason || !note.trim()} onClick={() => { if (reason) ask.mutate(reason); }}>{t("drf.sendSeller")}</Button>
+        {/* DEC-267: the F388 layout every sibling form uses (one main button, a quiet "Not now" under it). */}
+        <div className="flex flex-col items-start gap-1" data-refund-ask-actions="">
+          <Button type="button" variant="primary" size="sm" className="w-full sm:w-auto" disabled={ask.isPending || !reason || !note.trim()} onClick={() => { if (reason) ask.mutate(reason); }}>{t("drf.sendSeller")}</Button>
+          <Button type="button" variant="link" size="sm" className="px-0" disabled={ask.isPending} onClick={() => setOpen(false)}>{t("drf.notNow")}</Button>
         </div>
       </fieldset>
     );
@@ -479,7 +481,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       {choice === "part" && (
         <div>
           <label htmlFor={`${id}-amount`} className="block text-ds-11 font-medium">{t("drf.howMuch", { amount: refundDollars(v.items_cents) })}</label>
-          <input id={`${id}-amount`} className={amountInput} inputMode="decimal" value={amount} placeholder="$" onChange={(e) => setAmount(e.target.value)} />
+          <Input id={`${id}-amount`} className={amountInput} inputMode="decimal" value={amount} placeholder="$" onChange={(e) => setAmount(e.target.value)} />
         </div>
       )}
       {(choice === "part" || choice === "decline") && (

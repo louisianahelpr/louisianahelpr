@@ -104,6 +104,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.name": "Nombre",
   "ss.saveName": "Guardar nombre",
   "ss.nameFailed": "No pudimos cambiar el nombre de esa búsqueda. Inténtelo otra vez.",
+  "ss.editFilters": "Cambiar filtros",
+  "ss.editFiltersBody": "Cambie las palabras, el precio o la distancia en Explorar y toque Actualizar búsqueda guardada.",
   "ss.pauseAll": "Pausar todos los avisos",
   "ss.pauseAllBody": "Conservar las búsquedas, detener los avisos",
   "acct.photoUnreadable": "No pudimos abrir esa foto. Pruebe con un JPG o PNG.",

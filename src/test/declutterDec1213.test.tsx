@@ -25,6 +25,16 @@
  *
  * @mutate src/components/profile/publicProfile/PublicProfileMovingSale.tsx |         <GuestMovingSale handle={handle} /> |         {null}
  * @mutate src/components/declutter/GuestMovingSale.tsx | <Link to={`/signup?redirect=${back}`} data-guest-follow-sale=""> | <Link to="/signup" data-guest-follow-sale="">
+ * DEC-031 (the rest): a saved search's filters could not be changed, only deleted and saved again (resetting "N new").
+ * Its sheet now has Edit filters (Browse with ?edit=<id>); there the pill is "Update saved search", which UPDATEs the
+ * row's words, category, prices, distance and filters (authenticated holds UPDATE on them, prod 12-13) and keeps a
+ * default name in step with the words.
+ *
+ * @mutate src/components/savedSearches/SaveSearchButton.tsx |   if (editing && !sameSearch(editing, | if (false && !sameSearch(editing,
+ * @mutate src/lib/savedSearches.ts |     ...(renamed ? {} : { name: defaultName(d) }), |     ...{},
+ * @mutate src/lib/savedSearches.ts |     ...(d.section === "declutter" ? extrasAsColumns(d.extras) : {}), |     ...{},
+ * @mutate src/pages/profile/SavedSearchesTab.tsx | onClick={() => { const to = editFiltersPath(search); close(); navigate(to); }} | onClick={() => close()}
+ *
  * @mutate src/lib/declutter/movingSale.ts |   if (!s \|\| !Array.isArray(s.items) \|\| s.items.length === 0) return null; |   return null;
  */
 import { readFileSync } from "node:fs";
@@ -41,11 +51,30 @@ const h = vi.hoisted(() => ({
   termsCalls: 0,
   rpc: [] as { fn: string; args: unknown }[],
   rpcData: null as unknown,
+  rows: [] as Record<string, unknown>[],
+  updates: [] as { table: string; patch: unknown; eq: [string, unknown][] }[],
 }));
+
+/** A PostgREST chain: select reads h.rows; update records its patch and the eq filters, then answers one row. */
+function chain(table: string) {
+  const st = { patch: null as unknown, eq: [] as [string, unknown][] };
+  const c: Record<string, unknown> = {
+    select: () => c, order: () => c, limit: () => c,
+    eq: (k: string, v: unknown) => { st.eq.push([k, v]); return c; },
+    update: (p: unknown) => { st.patch = p; return c; },
+    then: (ok: (r: unknown) => unknown) => {
+      if (st.patch) h.updates.push({ table, patch: st.patch, eq: st.eq });
+      return Promise.resolve(st.patch ? { data: [{ id: "s1" }], error: null } : { data: h.rows, error: null }).then(ok);
+    },
+  };
+  return c;
+}
+vi.mock("@/lib/pageSettled", async (orig) => ({ ...(await orig<object>()), whenPageSettled: (cb: () => void) => { cb(); return () => {}; } }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     rpc: (fn: string, args: unknown) => { h.rpc.push({ fn, args }); return Promise.resolve({ data: h.rpcData, error: null }); },
+    from: (table: string) => chain(table),
     storage: { from: () => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://photos.test/${p}` } }) }) },
   },
 }));
@@ -68,6 +97,8 @@ import { LONG_PRESS_MS } from "@/components/declutter/heldPhotoReorder";
 import { GuestMovingSale } from "@/components/declutter/GuestMovingSale";
 import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MemoryRouter } from "react-router-dom";
+import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
+import { editFiltersPath, type SavedSearch } from "@/lib/savedSearches";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 const photo = (n: number) => ({ id: `p${n}`, item_id: "i1", storage_path: `00000000-0000-4000-8000-000000000001/declutter/00000000-0000-4000-8000-000000000101/${n}.jpg`, position: n });
@@ -222,5 +253,58 @@ describe("DEC-311: a guest who opens a shared moving sale sees it", () => {
     expect(body).not.toMatch(/address/i);
     const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071636_declutter_public_moving_sale.sql"), "utf8")).replace(/\s+/g, " ");
     expect(mig).toContain("GRANT EXECUTE ON FUNCTION public.declutter_public_moving_sale(text) TO anon, service_role;");
+  });
+});
+
+describe("DEC-031: a saved search's filters change in place", () => {
+  const row = (over: Partial<SavedSearch> = {}): SavedSearch => ({
+    id: "s1", name: "“crib” in Declutter", section: "declutter", query: "crib", category: null, min_budget: null, max_budget: 50,
+    radius_miles: 25, parish: null, location_keyword: null, notify_enabled: true, notify_email: false, last_seen_at: "2026-12-01T00:00:00Z",
+    created_at: "2026-11-01T00:00:00Z", free_only: false, porch_only: false, drops_only: false, conditions: [], trades_only: false, ways: [],
+    origin_lat: 30.22, origin_lng: -92.02, ...over,
+  });
+  const draft = { section: "declutter" as const, query: "baby crib", category: null, minDollars: null, maxDollars: 80, radiusMiles: 10,
+    origin: { lat: 30.2241, lng: -92.0198 }, extras: { freeOnly: false, porchOnly: true, dropsOnly: false, conditions: [] } };
+  const draw = (at: string, d = draft) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[at]}><SaveSearchButton userId="u1" draft={d} /></MemoryRouter></QueryClientProvider>);
+  };
+
+  it("Edit filters opens Declutter Browse with the search's filters and ?edit=<id>", () => {
+    const to = editFiltersPath(row());
+    expect(to.startsWith("/declutter?")).toBe(true);
+    const p = new URLSearchParams(to.split("?")[1]);
+    expect([p.get("q"), p.get("max"), p.get("mi"), p.get("edit")]).toEqual(["crib", "50", "25", "s1"]);
+    const sheet = read("src/pages/profile/SavedSearchesTab.tsx");
+    expect(sheet).toContain('{search.section === "declutter" && (');
+    expect(sheet).toContain("onClick={() => { const to = editFiltersPath(search); close(); navigate(to); }}");
+  });
+
+  it("Browse from Edit filters with new filters says Update saved search, and it updates that row in place", async () => {
+    h.rows = [row()];
+    h.updates = [];
+    draw("/declutter?q=baby+crib&max=80&mi=10&edit=s1");
+    fireEvent.click(await screen.findByRole("button", { name: "Update saved search" }));
+    await waitFor(() => expect(h.updates.length).toBe(1));
+    const u = h.updates[0];
+    expect(u.table).toBe("saved_searches");
+    expect(u.eq).toEqual([["id", "s1"], ["user_id", "u1"]]);
+    expect(u.patch).toMatchObject({ query: "baby crib", max_budget: 80, min_budget: null, radius_miles: 10, name: "“baby crib” in Declutter",
+      porch_only: true, free_only: false, origin_lat: 30.22, origin_lng: -92.02 });
+    expect(u.patch).not.toHaveProperty("notify_enabled");
+    expect(u.patch).not.toHaveProperty("last_seen_at");
+  });
+
+  it("a name the member typed is kept; without ?edit the pill is the usual one", async () => {
+    h.rows = [row({ name: "Nursery" })];
+    h.updates = [];
+    draw("/declutter?q=baby+crib&edit=s1");
+    fireEvent.click(await screen.findByRole("button", { name: "Update saved search" }));
+    await waitFor(() => expect(h.updates.length).toBe(1));
+    expect(h.updates[0].patch).not.toHaveProperty("name");
+    cleanup();
+    draw("/declutter?q=baby+crib");
+    expect(await screen.findByRole("button", { name: "Save this search" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Update saved search" })).toBeNull();
   });
 });

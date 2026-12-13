@@ -197,6 +197,13 @@ export function rowSummary(s: SavedSearch, paused = false): string {
   return [...section, channel, ...filterWords(s, !named)].join(" · ");
 }
 
+/** DEC-031: Edit filters: Declutter Browse with the search's filters on and ?edit=<id>, where the pill becomes
+ *  "Update saved search" (SaveSearchButton). */
+export function editFiltersPath(s: SavedSearch): string {
+  const path = resultsPath(s);
+  return `${path}${path.includes("?") ? "&" : "?"}edit=${encodeURIComponent(s.id)}`;
+}
+
 /** Where tapping a saved search goes: that section's Browse with the filters on. */
 export function resultsPath(s: SavedSearch): string {
   const p = new URLSearchParams();
@@ -323,6 +330,33 @@ export async function updateSavedSearch(userId: string, id: string, patch: { not
   unwrapMutation(
     await supabase.from("saved_searches").update(patch).eq("id", id).eq("user_id", userId).select("id"),
     { action: "update this alert", rejectedMessage: "That saved search is no longer there. Refreshing the list." },
+  );
+}
+
+/**
+ * DEC-031: a saved search's filters changed in place, from Browse opened with ?edit=<id> (Edit filters in its sheet).
+ * Its alerts, email and "N new" stay. A name the member never changed follows the new words; one they typed stays.
+ * Every filter column is written, so a filter turned off is cleared too.
+ */
+export async function updateSavedSearchFilters(userId: string, search: SavedSearch, d: SearchDraft): Promise<void> {
+  const renamed = search.name !== defaultName({ section: d.section, query: search.query ?? "", category: search.category });
+  const patch = {
+    query: d.query.trim() || null,
+    category: d.category,
+    min_budget: d.minDollars,
+    max_budget: d.maxDollars,
+    radius_miles: d.radiusMiles,
+    ...(renamed ? {} : { name: defaultName(d) }),
+    ...(d.section === "declutter" ? extrasAsColumns(d.extras) : {}),
+    // As createSavedSearch: two decimals, no home address. No distance, no origin; a distance with no position keeps
+    // the one saved.
+    ...(!d.radiusMiles
+      ? { origin_lat: null, origin_lng: null }
+      : d.origin ? { origin_lat: Math.round(d.origin.lat * 100) / 100, origin_lng: Math.round(d.origin.lng * 100) / 100 } : {}),
+  };
+  unwrapMutation(
+    await supabase.from("saved_searches").update(patch).eq("id", search.id).eq("user_id", userId).select("id"),
+    { action: "update this search", rejectedMessage: "That saved search is no longer there. Refreshing the list." },
   );
 }
 

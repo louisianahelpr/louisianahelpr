@@ -38,6 +38,10 @@ export const enSearch = {
   "srch.byCategory": "Browse by category",
   "srch.save": "Save this search",
   "srch.savedPill": "Search saved",
+  // DEC-031: Browse opened from a saved search's Edit filters.
+  "srch.update": "Update saved search",
+  "srch.updated": "Saved search updated.",
+  "srch.updateFailed": "We couldn't update that search. Please try again.",
   "srch.seeAllDeclutter": "See all {n} in Declutter",
   "srch.onHold": "On hold",
   // SHO-015: past 20 shops, the way on to Shops Browse with the same words.

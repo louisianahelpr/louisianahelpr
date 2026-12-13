@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Bell, Check } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { extrasAsColumns, fetchSavedSearches, sameSearch, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { extrasAsColumns, fetchSavedSearches, sameSearch, updateSavedSearchFilters, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { mutationErrorMessage } from "@/lib/mutationResult";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { whenPageSettled } from "@/lib/routePrefetch";
 import "@/lib/i18n/enSearch";
@@ -63,7 +65,36 @@ export function SaveSearchButton({ draft, sections, userId, compact = false }: {
     if (sections && !section) return false;
     return sameSearch(r, section ? { ...draft, section } : draft);
   });
+  // DEC-031: opened from a saved search's Edit filters (?edit=<id>): while the filters differ from that search, the pill
+  // updates it in place (its alerts and "N new" stay) instead of saving a second one.
+  const editId = new URLSearchParams(useLocation().search).get("edit");
+  const editing = editId ? (list.data ?? []).find((r) => r.id === editId && (!sections || sections.some((s) => s === r.section))) ?? null : null;
+  const qc = useQueryClient();
+  const update = useMutation({
+    mutationFn: () => updateSavedSearchFilters(userId ?? "", editing!, { ...draft, section: (sections?.find((s) => s === editing!.section) ?? draft.section) }),
+    onSuccess: () => {
+      toast(t("srch.updated"));
+      void qc.invalidateQueries({ queryKey: ["saved-searches"] });
+    },
+    onError: (err) => toast.error(mutationErrorMessage(err, t("srch.updateFailed"))),
+  });
   if (!userId) return null;
+  if (editing && !sameSearch(editing, { ...draft, section: (sections?.find((s) => s === editing.section) ?? draft.section) })) {
+    return (
+      <button
+        type="button"
+        onClick={() => update.mutate()}
+        disabled={update.isPending}
+        aria-busy={update.isPending}
+        data-testid="update-saved-search"
+        className={`self-start inline-flex items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
+        style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
+      >
+        <Bell className="w-4 h-4" aria-hidden />
+        {t("srch.update")}
+      </button>
+    );
+  }
   const isSaved = alreadySaved || (!!saved && sameSearch({ section: saved.section, query: saved.query, category: saved.category, min_budget: saved.minDollars,
     max_budget: saved.maxDollars, radius_miles: saved.radiusMiles, ...extrasAsColumns(saved.extras) }, sections ? { ...draft, section: saved.section } : draft));
   if (isSaved) {

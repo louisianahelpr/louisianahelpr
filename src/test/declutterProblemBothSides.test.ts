@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |   IF p.reporter_id IS NOT DISTINCT FROM v_uid OR p.reporter_side = v_side THEN | IF false THEN
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |  COALESCE(r.photo_paths, '{}'))\n    RETURNING id INTO v_problem; |  '{}')\n    RETURNING id INTO v_problem;
  * @mutate supabase/migrations/20261112060000_declutter_order_talk_photos.sql |                            OR (split_part(p_name, '/', 3) = 'problem' AND o.status = 'handed_over' |                            OR (o.status = 'handed_over'
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', COALESCE(p_photo_paths, '{}')) |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', '{}')
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', COALESCE(p_photo_paths, '{}')) |   VALUES (o.id, p_reason, btrim(p_note), now() + interval '24 hours', '{}')
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

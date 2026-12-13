@@ -4,7 +4,7 @@
  * trg_declutter_cart_items_retire_notices (20261102113853) then marks them read when the cart line is paid, missed or
  * removed. Read from the newest definition the migrations leave (any dollar-quote tag, comments ignored).
  *
- * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |       PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', 'Choose a pickup within 24 hours', |       PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', 'Choose a pickup within 24 hours',
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |       PERFORM public.declutter_notice_ref(r.id); -- CHANGED (DEC-472): the reminder is retired when this line is paid, missed or removed\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', 'Choose a pickup within 24 hours', |       PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', 'Choose a pickup within 24 hours',
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -17,7 +17,7 @@ const REMINDERS = ["Choose a pickup within 24 hours", "Check out within 24 hours
 
 describe("Q4-99 DEC-472: checkout reminders retire when the cart line is paid, missed or removed", () => {
   it("DEC-472 the newest declutter_deadline_sweep is the one that stamps the reminders", () => {
-    expect(def?.file).toMatch(/20261211040000_q4_99_checkout_reminders_retire_when_paid\.sql$/);
+    expect(def?.file).toMatch(/20261213071506_dec_notices_clear_reopen_words_nudge_title\.sql$/); // DEC-482 restated it after Q4-99
   });
 
   it("DEC-472 every reminder call is directly preceded by declutter_notice_ref(r.id)", () => {

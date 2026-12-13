@@ -2,7 +2,7 @@
  * Fix queue 1203 Q4-44 (Declutter item page: pickup block, guest view, question notices, freshness). One test per
  * finding, named with its id. Backend proof for DEC-048: src/test/pglite/declutterQuestionNoticeAnchor.pglite.mjs.
  *
- * @mutate supabase/migrations/20261208050000_declutter_question_notice_anchor.sql |         '/declutter/item/' \|\| v_item.id::text \|\| '#declutter-questions', NEW.asker_id); |         '/declutter/item/' \|\| v_item.id::text, NEW.asker_id);
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |         '/declutter/item/' \|\| v_item.id::text \|\| '#declutter-questions', NEW.asker_id); |         '/declutter/item/' \|\| v_item.id::text, NEW.asker_id);
  * @mutate src/lib/nativePush.ts |     return url.pathname + (url.search \|\| "") + (url.hash \|\| ""); |     return url.pathname + (url.search \|\| "");
  * @mutate src/components/declutter/DeclutterQuestions.tsx | toast(t("dq.questionPostedTold")); | toast(t("dq.questionPosted"));
  * @mutate src/components/declutter/DeclutterGuest.tsx |   if (viewWant) return gw(viewWant); |
@@ -86,7 +86,7 @@ const block = (over: Partial<Parameters<typeof ItemPickupBlock>[0]> = {}) => (
 describe("Q4-44", () => {
   it("DEC-048 / FTU-1059: both question notices open the item at the questions, a push tap keeps the hash, and the toast says they'll be told", () => {
     const def = newestFunction("declutter_question_notice");
-    expect(def.file).toBe("20261208050000_declutter_question_notice_anchor.sql");
+    expect(def.file).toBe("20261213071506_dec_notices_clear_reopen_words_nudge_title.sql"); // DEC-460 restated it (the notice carries the question)
     const links = [...def.body.matchAll(/'\/declutter\/item\/'\s*\|\|\s*v_item\.id::text([^,]*),/g)].map((m) => m[1].trim());
     expect(links.length).toBe(2);
     for (const l of links) expect(l).toBe("|| '#declutter-questions'");

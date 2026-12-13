@@ -37,7 +37,7 @@ const FREE = [
   { item_id: "f1", created_at: "2026-11-01T11:00:00Z", declutter_items: { title: "Patio chairs" } },
 ];
 const ORDER = { id: "so1", status: "held", accept_by: "2099-01-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] };
-const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER] };
+const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER], seller_asks: [] };
 
 vi.mock("@/hooks/useActivityData", () => ({
   CORE_STALE: 60_000,
@@ -104,10 +104,19 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     expect(titles(result).some((t) => /Pecan pralines/.test(t))).toBe(true);
     await settle();
-    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "shop_orders"]]);
+    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "seller_asks", "shop_orders"]]); // DEC-465: seller_asks has no old call
     expect(rig.calls).toEqual(["rpc:my_badge_reads"]);
     // Inventory floor: the read covers all six sections this guard counts.
     expect(rig.keys[0].length).toBeGreaterThan(5);
+  });
+
+  it("DEC-465: the seller's asks come in the same one read and become to-dos (no extra call)", async () => {
+    const asks = [{ kind: "question", id: "q1", item_id: "i1", order_id: null, title: "Oak chair", n: 1, due: null }];
+    rig.badge = () => ({ data: { ...ALL_SECTIONS, seller_asks: asks }, error: null });
+    const { result } = run();
+    await waitFor(() => expect(titles(result)).toContain("Answer a question about Oak chair"));
+    await settle();
+    expect(rig.calls).toEqual(["rpc:my_badge_reads"]);
   });
 
   it("a section the server could not read (null) falls back to ONLY its own old call, and its to-do still shows", async () => {

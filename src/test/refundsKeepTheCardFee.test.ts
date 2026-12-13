@@ -978,7 +978,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // closes through declutter_close_paid_order as admin_no_fault (keep_card_fee, already pinned) with no strike, in
       // place of buyer_no_show (keep_buyer_fee). It records no refund itself. Was 20261117041858 f74db8e876ba297e.
       // Q5-16 (money review 12-12): only the 60-day admin notice link changes; no refund change.
-      declutter_handover_sweep: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql 724abac533df0668",
+      declutter_handover_sweep: "20261213071506_dec_notices_clear_reopen_words_nudge_title.sql 5a2e600a197c7920", // DEC-482: each row clears the notice order first; every refund path unchanged (Q5-16 before it)
       // Board 141: the ONE refund after the handover. Full = declutter_record_refund (keep_card_fee for the seller's
       // refund; the admin's fault reasons keep their policy) on the payment minus a delivery fee a Helpr earned (B69);
       // part = EXACTLY the offered amount (agreed_part, below the item price, card_fee_cents 0). Refuses a payout

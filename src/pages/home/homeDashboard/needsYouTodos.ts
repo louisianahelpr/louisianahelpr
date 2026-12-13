@@ -53,6 +53,8 @@ export interface NeedsYouInputs {
   declutterFreeAsks?: readonly FreeAskToPick[];
   /** F363 (owner 11-11): open problems on the member's purchases (a seller's report puts the order under Needs you). */
   declutterProblems?: readonly import("@/lib/declutter/declutterTodos").TodoProblem[];
+  /** DEC-465: the seller's questions, trade offers, bundle asks and buyer reports (my_badge_reads 'seller_asks'). */
+  declutterSellerAsks?: readonly import("@/lib/declutter/declutterTodos").SellerAsk[];
   /** The active continue days of my jobs under way, by job id (useContinueDays). */
   continueDays?: Readonly<Record<string, ContinueDay>>;
   /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
@@ -222,7 +224,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       },
     });
   }
-  for (const d of declutterTodos(i.declutterCart ?? [], i.declutterOffers ?? [], now, i.declutterRefunds ?? [], i.declutterFreeAsks ?? [], i.declutterProblems ?? [])) {
+  for (const d of declutterTodos(i.declutterCart ?? [], i.declutterOffers ?? [], now, i.declutterRefunds ?? [], i.declutterFreeAsks ?? [], i.declutterProblems ?? [], i.declutterSellerAsks ?? [])) {
     const [tier, at] = rank(d.due, d.waiting, Infinity, now);
     ranked.push({ tier, at, item: d.item });
   }

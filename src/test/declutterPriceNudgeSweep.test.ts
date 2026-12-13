@@ -1,17 +1,17 @@
 /**
  * CMP-5 (lead decision 2026-10-30 05:00Z), the server half: once per listing per 14 days, a priced listing live 14
- * days unsold with price drops off gets "<item> hasn't sold yet. Drop the price?" linking to Selling's Manage with
+ * days unsold with price drops off gets "Drop the price?" ("<item>" hasn't sold yet, DEC-479) linking to Selling's Manage with
  * about 15% off filled in. Never a free item, drops on, an is_seed listing, a test account's or a seed profile's
  * listing (owner rule: test stuff never shows).
  *
  * Behaviour: src/test/pglite/declutterPriceNudgeSweep.pglite.mjs (26 PASS applied 3x; NEW_MIGRATION=skip RED; a
  * planted body without the test-account skip 4 FAIL).
  *
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = i.seller_id)\n |
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = i.seller_id AND pr.is_seed)\n |
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT COALESCE(i.is_seed, false)\n |
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n       AND NOT (i.sale_mode = 'offers' AND i.drop_pct > 0 AND NOT COALESCE(p.drops_stopped, false))\n |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                         WHERE n.item_id = i.id AND n.notified_at > now() - interval '14 days') |                         WHERE n.item_id = i.id)
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = i.seller_id)\n |
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |        AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = i.seller_id AND pr.is_seed)\n |
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |        AND NOT COALESCE(i.is_seed, false)\n |
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n       AND NOT (i.sale_mode = 'offers' AND i.drop_pct > 0 AND NOT COALESCE(p.drops_stopped, false))\n |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |                         WHERE n.item_id = i.id AND n.notified_at > now() - interval '14 days') |                         WHERE n.item_id = i.id)
  * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql | REVOKE ALL ON FUNCTION public.declutter_price_nudge_sweep() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_price_nudge_sweep() FROM PUBLIC;
  * @mutate src/lib/declutter/priceNudge.ts |   return `/declutter?tab=selling&manage=${encodeURIComponent(itemId)}&drop=1`; |   return `/declutter?tab=selling&manage=${encodeURIComponent(itemId)}`;
  */
@@ -30,7 +30,7 @@ describe("CMP-5: the price nudge sweep", () => {
   it("reads the newest definitions", () => {
     // FTUD-130 (20261212013600): a lowest price at the price counts as none.
     expect(newestFunction("declutter_price_nudge_cents").file).toContain("20261212013600");
-    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261211003000"); // Q4-80 DEC-350: paused days do not count
+    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261213071506"); // Q4-80 DEC-350 (20261211003000): paused days do not count; DEC-479 (20261213071506): short title
   });
 
   it("who is told: live 14+ days, priced, drops off, no sale or accepted offer, never test data", () => {
@@ -52,7 +52,7 @@ describe("CMP-5: the price nudge sweep", () => {
   it("claims before telling (once per 14 days even with two runs), and links where the screen reads it", () => {
     const b = flat(newestFunction("declutter_price_nudge_sweep").body);
     expect(b).toContain("ON CONFLICT (item_id) DO UPDATE SET notified_at = now() WHERE n.notified_at <= now() - interval '14 days' RETURNING n.item_id INTO v_claimed; CONTINUE WHEN v_claimed IS NULL;");
-    expect(b).toContain("format('%s hasn''t sold yet. Drop the price?', r.title)");
+    expect(b).toContain("'Drop the price?', format('\"%s\" hasn''t sold yet. Try $%s, about 15%% less. Nothing changes until you save it.', r.title, v_cents / 100)"); // DEC-479
     expect(b).toContain("'/declutter?tab=selling&manage=' || r.id::text || '&drop=1'");
     const link = priceNudgePath("a0000000-0000-4000-8000-000000000001");
     expect(link).toBe("/declutter?tab=selling&manage=a0000000-0000-4000-8000-000000000001&drop=1");

@@ -46,4 +46,12 @@ export const enDeclTodos = {
   "dt.bookTimeAction": "Choose time",
   "dt.paidBy": "Buying · paid · {by}",
   "dt.paid": "Buying · paid",
+  // DEC-465: the seller's questions, trade offers, bundle asks and buyer reports.
+  "dt.yourItem": "your item",
+  "dt.question": "Answer a question about {item}",
+  "dt.answer": "Answer",
+  "dt.trade": "Answer a trade offer for {item}",
+  "dt.bundle": "Answer a bundle request ({n} items)",
+  "dt.reportSide": "Add your side: the buyer reported a problem with {item}",
+  "dt.reportMeta": "Selling · the buyer reported a problem",
 } as const;

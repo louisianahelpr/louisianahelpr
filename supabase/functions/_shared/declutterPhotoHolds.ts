@@ -3,14 +3,25 @@
 // back if the listing ever leaves 'removed'. declutter_item_photos_to_move lists every object in the wrong bucket right
 // now (stateless), so a failed move is simply listed again on the next cron run. Run by declutter-money in its own
 // try. The same mover as Q1957's shop photos (shopPhotoHolds.ts).
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+/**
+ * The part of the service-role client the mover uses. Structural and dependency-free (no npm: import), so the app's
+ * type check and vitest can load this module (src/test/decOrders1213/dec579MoverKeepsOnlyCopy.test.ts), as
+ * purgeBuckets.ts does; declutter-money passes its real client.
+ */
+export interface PhotoMoverClient {
+  // deno-lint-ignore no-explicit-any
+  rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: { message: string; code?: string } | null }>;
+  // deno-lint-ignore no-explicit-any
+  storage: { from(bucket: string): any };
+}
 
 interface DeclutterPhotoMove { storage_path: string; from_bucket: string; to_bucket: string }
 
 const BUCKETS = new Set(["job-photos", "declutter-photos-held"]);
 
 /** Whether the object is in that bucket right now. A failed or unclear answer is "no", so nothing is removed on a guess. */
-async function sourceStillThere(admin: SupabaseClient, bucket: string, path: string): Promise<boolean> {
+async function sourceStillThere(admin: PhotoMoverClient, bucket: string, path: string): Promise<boolean> {
   const cut = path.lastIndexOf("/");
   const dir = cut >= 0 ? path.slice(0, cut) : "";
   const name = cut >= 0 ? path.slice(cut + 1) : path;
@@ -20,7 +31,7 @@ async function sourceStillThere(admin: SupabaseClient, bucket: string, path: str
 }
 
 /** Moves each listed object; returns how many moved and the failures (path: message), never throws on one failure. */
-export async function moveDeclutterPhotoHolds(admin: SupabaseClient, limit = 200): Promise<{ moved: number; failures: string[] }> {
+export async function moveDeclutterPhotoHolds(admin: PhotoMoverClient, limit = 200): Promise<{ moved: number; failures: string[] }> {
   const { data, error } = await admin.rpc("declutter_item_photos_to_move", { p_limit: limit });
   if (error) {
     // Not deployed yet (PGRST202): nothing to move.

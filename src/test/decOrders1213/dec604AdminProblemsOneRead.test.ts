@@ -50,7 +50,7 @@ describe("DEC-604: the admin Problems card reads once, not once per problem", ()
     const qc = new QueryClient();
     const rows = [row("p1", "buyer"), row("p22", "helpr"), row("p333", "system", {}, true)] as unknown as Rows;
     // p333 has no talk in the read: still seeded, as an empty chat.
-    (rows[2].detail as Record<string, unknown>).talk = null;
+    rows[2].detail!.talk = null;
     await seedAdminProblemReads(qc, rows);
     expect(qc.getQueryData(["declutter", "admin-problem-case", "p1"])).toMatchObject({ handover: "delivery" });
     expect(qc.getQueryData(["declutter", "admin-problem-talk", "p1"])).toEqual([{ kind: "chat", side: "buyer", body: "hi" }]);

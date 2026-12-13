@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -89,7 +90,8 @@ export function DeclutterStopSale({ itemId, reportId, title, onDone }: {
     setBusy(true);
     try {
       const done = await stopListingSale(itemId, note.trim(), reportId);
-      toast.success(done === "problem_opened"
+      // A stopped sale holds or cancels money: the consequential exception to the no-success-toast policy (toastPolicy).
+      confirmConsequential(done === "problem_opened"
         ? "Sale stopped. The money stays held, and the order is on the Problems card to decide."
         : "Listing taken down. The buyer was told nothing was charged.");
       setOpen(false);

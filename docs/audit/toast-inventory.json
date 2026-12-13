@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1407,
     "files": 416,
-    "rendering": 1332,
-    "suppressedByPolicy": 75,
+    "rendering": 1333,
+    "suppressedByPolicy": 74,
     "byKind": {
-      "confirmConsequential": 49,
+      "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
       "toast": 312,
       "toast.error": 908,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 82,
+      "toast.success": 81,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
@@ -4339,7 +4339,7 @@
     },
     {
       "file": "src/components/admin/adminReports/DeclutterTakeDown.tsx",
-      "line": 40,
+      "line": 41,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -4349,7 +4349,7 @@
     },
     {
       "file": "src/components/admin/adminReports/DeclutterTakeDown.tsx",
-      "line": 44,
+      "line": 45,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4359,8 +4359,8 @@
     },
     {
       "file": "src/components/admin/adminReports/DeclutterTakeDown.tsx",
-      "line": 92,
-      "kind": "toast.success",
+      "line": 94,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "done === \"problem_opened\" ? \"Sale stopped. The money stays held, and the order is on the Problems card to decide.\" : \"Listing taken down. The buyer was told nothing was charged.\"",
@@ -4375,11 +4375,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/admin/adminReports/DeclutterTakeDown.tsx",
-      "line": 98,
+      "line": 100,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

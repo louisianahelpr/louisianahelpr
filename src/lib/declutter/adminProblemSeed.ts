@@ -24,12 +24,12 @@ const HANDOVER_KEYS = (p: string) => [["declutter", "problem-photo", p], ["declu
 const TASK_KEY = (p: string) => ["helpr-tasks", "photo", p] as const;
 
 /** Whether the rows came from the one-read list (DEC-604); an older server's rows have no case_facts key. */
-export function rowsCarryCase(rows: AdminProblem[]): boolean {
+function rowsCarryCase(rows: AdminProblem[]): boolean {
   return rows.some((r) => !!r.detail && Object.prototype.hasOwnProperty.call(r.detail, "case_facts"));
 }
 
 /** Every photo path the card shows for these rows, by bucket. */
-export function problemPhotoPaths(rows: AdminProblem[]): { handover: string[]; task: string[] } {
+function problemPhotoPaths(rows: AdminProblem[]): { handover: string[]; task: string[] } {
   const handover = new Set<string>();
   const task = new Set<string>();
   const add = (set: Set<string>, p: string | null | undefined) => { if (p && isStorageObjectPath(p)) set.add(p); };
@@ -49,7 +49,10 @@ async function signAll(bucket: string, paths: string[]): Promise<Map<string, str
   const out = new Map<string, string>();
   if (paths.length === 0) return out;
   try {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(paths, SIGNED_FOR_S);
+    // Sign only storage paths (signedUrlOnlyForStoragePaths); problemPhotoPaths already filtered, this is the gate.
+    const only = paths.filter((p) => isStorageObjectPath(p));
+    if (only.length === 0) return out;
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(only, SIGNED_FOR_S);
     if (error) {
       console.warn("[declutter] admin problem photos: batch signing failed", error.message);
       return out;

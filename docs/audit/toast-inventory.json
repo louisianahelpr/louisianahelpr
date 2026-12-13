@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1405,
+    "calls": 1406,
     "files": 416,
-    "rendering": 1331,
+    "rendering": 1332,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 49,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 312,
+      "toast": 313,
       "toast.error": 907,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 348,
       "template": 77,
-      "dynamic": 1040,
+      "dynamic": 1041,
       "jsx": 0
     }
   },
@@ -13099,51 +13099,24 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 737,
+      "line": 738,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "out.kind === \"checking\" ? tr(\"sf.t.checking\") : tr(\"sf.t.freeNoWanted\")",
+        "text": "tr(\"sf.t.freeNoWanted\")",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
             "form": "dynamic",
-            "text": "tr(\"sf.t.checking\")",
-            "from": "src/lib/i18n/language.ts",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "form": "dynamic",
-            "text": "tr(\"sf.t.freeNoWanted\")",
-            "from": "src/lib/i18n/language.ts",
-            "branches": [
+                "text": "s"
+              },
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
               }
             ]
           }
@@ -13153,7 +13126,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 749,
+      "line": 748,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13163,7 +13136,34 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 763,
+      "line": 770,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"sf.t.queuedAt\", { price: formatPrice(cents) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/useSellFlowState.ts",
+      "line": 777,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13190,7 +13190,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 767,
+      "line": 781,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

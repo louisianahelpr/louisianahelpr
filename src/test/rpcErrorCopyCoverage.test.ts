@@ -91,6 +91,10 @@ const UNREACHABLE: Allowlist = {
   // DEC-604 (20261213073124): the admin problems list calls declutter_admin_problem_case(p.id) for each row it is
   // already returning, after its own admin check, so that read's problem_not_found has no row to miss.
   declutter_admin_open_problems: { problem_not_found: { reason: "declutter_admin_problem_case is called only with the id of a problem row the list is returning, after the list's own admin check" } },
+  // DEC-014 (20261213073819): the map's pins for Browse's ids. DeclutterMap shows one fixed "map failed" line with a
+  // Retry for any pin read error (pinsError), so no code's words exist at that site.
+  declutter_browse_pins: Object.fromEntries(["declutter_pin_secret_missing", "feature_disabled", "not_authenticated", "too_many_items"]
+    .map((code) => [code, { reason: "DeclutterMap shows one fixed map-failed line with a Retry for any pin read error; no code's words at that site" }])),
   // Job visits (20261209235000): EXECUTE on all four is revoked from anon. get_job_visits' read shows no words at all
   // (a failed read hides the visit panel; JobVisitPanel).
   get_job_visits: { not_authenticated: { reason: ANON_REVOKED } },

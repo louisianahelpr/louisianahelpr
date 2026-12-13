@@ -230,7 +230,7 @@ describe("the sell flow's toasts follow the member's language (F260q)", () => {
     expect(where).toContain('"sf.t.whereKeepUp"');
     expect(src).toContain("toast.error(tr(where, { why: declutterErrorMessage(err) }));");
     expect(where).not.toMatch(/"You can/);
-    for (const k of ["sf.t.priceRange", "sf.t.maxPhotos", "sf.t.sentAt", "sf.t.checking", "sf.t.answerFailed"] as const) {
+    for (const k of ["sf.t.priceRange", "sf.t.maxPhotos", "sf.t.sentAt", "sf.t.queuedAt", "sf.t.answerFailed"] as const) {
       expect(esSellForm[k], k).toBeTruthy();
       expect(esSellForm[k], k).not.toBe(enSellForm[k]);
     }

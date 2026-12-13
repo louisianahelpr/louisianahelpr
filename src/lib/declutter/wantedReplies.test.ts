@@ -8,7 +8,7 @@
  * @mutate src/lib/declutter/wanted.ts |   if (res.error && isMissingRpcNamed(res.error, "declutter_wanted_browse")) return []; |
  * @mutate src/lib/declutter/wanted.ts |     replies: parseReplies(w.replies), |     replies: (w.replies ?? []) as WantedReply[],
  * @mutate src/lib/declutter/wanted.ts |     photo_paths: Array.isArray(w.photo_paths) ? w.photo_paths : [], |     photo_paths: w.photo_paths,
- * @mutate src/lib/declutter/wanted.ts |   if (status !== "live") return { kind: "checking" }; |
+ * @mutate src/lib/declutter/wanted.ts |   if (status !== "live") return { kind: "askLater", cents }; |
  * @mutate src/lib/declutter/wanted.ts |   const cents = priceCents === null ? 0 : Math.min(a.maxCents, priceCents); |   const cents = priceCents ?? 0;
  * @mutate src/lib/declutter/wanted.ts |   if (cents < 100) return { kind: "free" }; |
  * @mutate src/lib/declutter/wanted.ts |   if (!UUID_RE.test(wantedId) \|\| !Number.isInteger(maxCents) \|\| maxCents < 100) return null; |   if (!wantedId) return null;
@@ -87,8 +87,9 @@ describe("Q2267 Wanted replies (client)", () => {
       expect(answerAfterListing(a, "live", 2000)).toEqual({ kind: "ask", cents: 2000 });
       expect(h.calls).toEqual([]);
     });
-    it("a listing in review, or a free one, never sends", () => {
-      expect(answerAfterListing(a, "pending_review", 2000)).toEqual({ kind: "checking" });
+    // DEC-440: a listing in review asks too (askLater); its Send is held on the server until it is live.
+    it("a listing in review asks to hold the answer, a free one never sends", () => {
+      expect(answerAfterListing(a, "pending_review", 2000)).toEqual({ kind: "askLater", cents: 2000 });
       expect(answerAfterListing(a, "live", null)).toEqual({ kind: "free" });
       expect(h.calls).toEqual([]);
     });

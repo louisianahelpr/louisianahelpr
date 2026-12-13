@@ -20668,6 +20668,7 @@ export type Database = {
         Args: { p_note: string; p_photo_paths?: string[]; p_problem_id: string }
         Returns: Json
       }
+      declutter_problem_awaits_seller: { Args: { p_problem: string }; Returns: boolean }
       declutter_problem_set_wants: {
         Args: { p_problem_id: string; p_wants: string }
         Returns: string

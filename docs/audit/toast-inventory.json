@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1408,
+    "calls": 1409,
     "files": 417,
-    "rendering": 1334,
+    "rendering": 1335,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 49,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 313,
+      "toast": 314,
       "toast.error": 909,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 348,
       "template": 77,
-      "dynamic": 1043,
+      "dynamic": 1044,
       "jsx": 0
     }
   },
@@ -6484,7 +6484,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 287,
+      "line": 289,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6494,7 +6494,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 291,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6504,7 +6504,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 298,
+      "line": 300,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13109,51 +13109,24 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 755,
+      "line": 756,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "out.kind === \"checking\" ? tr(\"sf.t.checking\") : tr(\"sf.t.freeNoWanted\")",
+        "text": "tr(\"sf.t.freeNoWanted\")",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
             "form": "dynamic",
-            "text": "tr(\"sf.t.checking\")",
-            "from": "src/lib/i18n/language.ts",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "form": "dynamic",
-            "text": "tr(\"sf.t.freeNoWanted\")",
-            "from": "src/lib/i18n/language.ts",
-            "branches": [
+                "text": "s"
+              },
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
               }
             ]
           }
@@ -13163,7 +13136,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 767,
+      "line": 766,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13173,7 +13146,34 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 781,
+      "line": 788,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"sf.t.queuedAt\", { price: formatPrice(cents) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/useSellFlowState.ts",
+      "line": 795,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13200,7 +13200,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 785,
+      "line": 799,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

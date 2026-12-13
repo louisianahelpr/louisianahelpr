@@ -88,6 +88,10 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // DEC-014 (20261213073819): the map's pins for Browse's ids. DeclutterMap shows one fixed "map failed" line with a
+  // Retry for any pin read error (pinsError), so no code's words exist at that site.
+  declutter_browse_pins: Object.fromEntries(["declutter_pin_secret_missing", "feature_disabled", "not_authenticated", "too_many_items"]
+    .map((code) => [code, { reason: "DeclutterMap shows one fixed map-failed line with a Retry for any pin read error; no code's words at that site" }])),
   // Job visits (20261209235000): EXECUTE on all four is revoked from anon. get_job_visits' read shows no words at all
   // (a failed read hides the visit panel; JobVisitPanel).
   get_job_visits: { not_authenticated: { reason: ANON_REVOKED } },

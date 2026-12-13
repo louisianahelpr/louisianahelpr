@@ -140,25 +140,68 @@ export interface DraftFields {
   pickupLng: number;
 }
 
-/** Live (and reserved) listings the switch lets this member read; RLS decides. */
+/**
+ * DEC-014: the entry's hand-over lists (a guest's REST read, GUEST_ITEMS_LIMIT in src/boot/guestDeclutterPrefetch.ts,
+ * and declutter_guest_first_screen) stop at 500 rows. A list that long may be cut, so it is not used: the paged read
+ * below gets every listing. Guard: src/test/declutterBrowsePaged.test.ts.
+ */
+export const HANDOVER_LIST_CAP = 500;
+/** One declutter_browse page (the server's own ceiling is 250). */
+export const BROWSE_PAGE_ROWS = 250;
+
+type BrowsePage = { items: (DeclutterItem & { miles?: number | null })[]; total: number; more: boolean };
+
+/** One page of public.declutter_browse (20261213073819), newest first, the member's own listings included. */
+async function browsePage(offset: number): Promise<BrowsePage | "not_deployed"> {
+  const res = await supabase.rpc("declutter_browse", { p_sort: "newest", p_offset: offset, p_limit: BROWSE_PAGE_ROWS, p_exclude_own: false, p_with_photos: false });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_browse")) return "not_deployed";
+  // It raises no designed refusal (a read: the row policies decide), so no words: Browse's own load error shows.
+  const page = rpcData(res, () => null) as unknown as BrowsePage | null;
+  return page ?? { items: [], total: 0, more: false };
+}
+
+/** Live (and reserved) listings the switch lets this member read; RLS decides. Every one of them (DEC-014). */
 export async function fetchLiveItems(): Promise<DeclutterItem[]> {
   // Started at boot on a cold /declutter (src/boot/declutterPrefetch.ts); taken once. Failed, old, not deployed yet, or
   // a list longer than the answer: ask as before. DEC-013 (20261204083859): the first answer leaves out the member's own
   // listings (owner 2026-11-25: they show under Selling), so a handed-over list has none; Browse and Free drop them anyway.
   const prefetched = await takeFirstScreenItems();
   if (prefetched) return prefetched as unknown as DeclutterItem[];
-  // Q2705: a guest's cold /declutter asked this same read from the entry (src/boot/guestDeclutterPrefetch.ts).
+  // Q2705: a guest's cold /declutter asked this same read from the entry (src/boot/guestDeclutterPrefetch.ts). DEC-014:
+  // only when it is shorter than its cap, so it is the whole list.
   const guest = await takeGuestItems();
-  if (guest) return guest as DeclutterItem[];
-  const rows = await readItems((cols) =>
-    supabase
-      .from("declutter_items")
-      .select(cols)
-      .in("status", ["live", "reserved"])
-      .order("live_at", { ascending: false })
-      .limit(500),
-  );
-  return (rows ?? []) as DeclutterItem[];
+  if (guest && guest.length < HANDOVER_LIST_CAP) return guest as DeclutterItem[];
+  // DEC-014: the server pages (declutter_browse; the row policies decide, as the table read did). The first page says
+  // how many there are; the rest are asked together.
+  const first = await browsePage(0);
+  if (first === "not_deployed") {
+    // Before db-deploy puts declutter_browse on prod: the table read as before (newest 500).
+    console.warn("[declutter] declutter_browse not deployed yet; Browse reads the newest 500");
+    const rows = await readItems((cols) =>
+      supabase.from("declutter_items").select(cols).in("status", ["live", "reserved"]).order("live_at", { ascending: false }).limit(HANDOVER_LIST_CAP),
+    );
+    return (rows ?? []) as DeclutterItem[];
+  }
+  const offsets: number[] = [];
+  for (let at = BROWSE_PAGE_ROWS; first.more && at < first.total; at += BROWSE_PAGE_ROWS) offsets.push(at);
+  const rest = await Promise.all(offsets.map((at) => browsePage(at)));
+  const seen = new Set<string>();
+  const out: DeclutterItem[] = [];
+  for (const page of [first, ...rest]) {
+    // The first page answered, so a later one cannot be missing; never show a silently shorter list.
+    if (page === "not_deployed") throw new Error("declutter_browse page missing");
+    for (const row of page.items) {
+      // A listing that moved between pages while they were read shows once.
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      const item = { ...row };
+      delete item.miles; // declutter_browse's own field, not a listing column
+      out.push(item);
+    }
+  }
+  // The order every reader of ["declutter", "live"] had: newest first (Browse sorts again for its own view).
+  const at = (i: DeclutterItem) => (i.live_at ? Date.parse(i.live_at) : -Infinity);
+  return out.sort((a, b) => at(b) - at(a));
 }
 
 /** A Browse map pin: the item's ROUGH AREA (owner 2026-10-28), never its pickup point. */
@@ -174,7 +217,19 @@ export interface DeclutterMapPin {
  * plots these and nothing else (never area_lat/area_lng). Before the RPC is deployed: no pins (an empty map), never
  * a fallback to another point.
  */
-export async function fetchMapPins(): Promise<Map<string, DeclutterMapPin>> {
+export async function fetchMapPins(itemIds: readonly string[]): Promise<Map<string, DeclutterMapPin>> {
+  if (itemIds.length === 0) return new Map();
+  // DEC-014: the pins of exactly the listings Browse holds (declutter_browse_pins, 20261213073819), any age. The older
+  // declutter_map_pins() stopped at the newest 500; it answers only until db-deploy puts the new one on prod.
+  const res = await supabase.rpc("declutter_browse_pins", { p_item_ids: [...itemIds] });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_browse_pins")) return fetchNewestMapPins();
+  // The map shows one fixed "map failed" line with a Retry for any pin read error, so no code's words here.
+  const rows = rpcData(res, () => null) ?? [];
+  return new Map(rows.map((r) => [r.item_id, { lat: Number(r.pin_lat), lng: Number(r.pin_lng) }]));
+}
+
+/** The map's pins before declutter_browse_pins is on prod: the newest 500 (declutter_map_pins()). */
+async function fetchNewestMapPins(): Promise<Map<string, DeclutterMapPin>> {
   const res = await supabase.rpc("declutter_map_pins");
   if (res.error && isMissingRpcNamed(res.error, "declutter_map_pins")) {
     console.warn("[declutter] declutter_map_pins not deployed yet; the map shows no pins");
@@ -419,6 +474,17 @@ export async function setDropPct(itemId: string, pct: number): Promise<number> {
 }
 
 /**
+ * DEC-014: Browse's per-item reads send every id in the URL (`id=in.(...)`, ~37 characters each). Past the old 500-row
+ * cap that URL would keep growing with the listings, so the ids go in batches of ID_BATCH, read together.
+ */
+export const ID_BATCH = 150;
+async function inBatches<T>(ids: readonly string[], read: (batch: string[]) => Promise<T[] | null>): Promise<T[]> {
+  const batches: string[][] = [];
+  for (let at = 0; at < ids.length; at += ID_BATCH) batches.push(ids.slice(at, at + ID_BATCH));
+  return (await Promise.all(batches.map(read))).flatMap((rows) => rows ?? []);
+}
+
+/**
  * Browse's batch of the same two columns (board 25's "May drop tonight" tag and
  * the "Price drops" filter), one read for every card; RLS decides as above.
  */
@@ -427,8 +493,8 @@ export async function fetchDropStates(itemIds: string[]): Promise<Map<string, Dr
   if (itemIds.length === 0) return out;
   // Q2705 (11-07): a guest preview carries the drop columns of its items (declutter_guest_preview).
   const prefetched = (await takeFirstScreenDropStates(itemIds)) ?? ((await takeGuestDropStates(itemIds)) as (DropStateRow & { id: string })[] | null);
-  const rows = prefetched ?? (await readDropColumns((cols) => supabase.from("declutter_items").select(cols).in("id", itemIds), "id, ")) as
-    (DropStateRow & { id: string })[] | null;
+  const rows = prefetched ?? await inBatches(itemIds, async (batch) =>
+    (await readDropColumns((cols) => supabase.from("declutter_items").select(cols).in("id", batch), "id, ")) as (DropStateRow & { id: string })[] | null);
   for (const r of rows ?? []) out.set(r.id, { sale_mode: r.sale_mode, last_price_drop_on: r.last_price_drop_on, drop_pct: r.drop_pct, drops_stopped: r.drops_stopped });
   return out;
 }
@@ -440,9 +506,9 @@ export async function fetchDropStates(itemIds: string[]): Promise<Map<string, Dr
 export async function fetchItemWays(itemIds: string[]): Promise<Map<string, string[] | null>> {
   const out = new Map<string, string[] | null>();
   if (itemIds.length === 0) return out;
-  const rows = unwrap(await supabase.from("declutter_items").select("id, handovers").in("id", itemIds)) as
-    { id: string; handovers: string[] | null }[] | null;
-  for (const r of rows ?? []) out.set(r.id, r.handovers ?? null);
+  const rows = await inBatches(itemIds, async (batch) =>
+    unwrap(await supabase.from("declutter_items").select("id, handovers").in("id", batch)) as { id: string; handovers: string[] | null }[] | null);
+  for (const r of rows) out.set(r.id, r.handovers ?? null);
   return out;
 }
 
@@ -453,9 +519,9 @@ export async function fetchItemWays(itemIds: string[]): Promise<Map<string, stri
  */
 export async function fetchItemShips(itemIds: string[]): Promise<Set<string>> {
   if (itemIds.length === 0) return new Set();
-  const rows = unwrap(await supabase.from("declutter_items").select("id").in("id", itemIds).not("ship_preset", "is", null)) as
-    { id: string }[] | null;
-  return new Set((rows ?? []).map((r) => r.id));
+  const rows = await inBatches(itemIds, async (batch) =>
+    unwrap(await supabase.from("declutter_items").select("id").in("id", batch).not("ship_preset", "is", null)) as { id: string }[] | null);
+  return new Set(rows.map((r) => r.id));
 }
 
 /**
@@ -495,14 +561,14 @@ export async function fetchPhotos(itemIds: string[], read: BootRead = {}): Promi
   if (bootItem) return bootItem as DeclutterPhoto[];
   // FTU-1762: as fetchItem, asking the server spends the boot photo rows.
   if (itemIds.length === 1) spendItemPrefetch(itemIds[0], "photos");
-  const rows = unwrap(
+  // DEC-014: in batches; each batch by position, and a card's cover is its own lowest position (firstPhotos).
+  return inBatches(itemIds, async (batch) => unwrap(
     await supabase
       .from("declutter_item_photos")
       .select("id, item_id, storage_path, position")
-      .in("item_id", itemIds)
+      .in("item_id", batch)
       .order("position", { ascending: true }),
-  );
-  return (rows ?? []) as DeclutterPhoto[];
+  ) as DeclutterPhoto[] | null);
 }
 
 /**

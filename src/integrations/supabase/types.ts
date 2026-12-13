@@ -5178,6 +5178,38 @@ export type Database = {
           },
         ]
       }
+      declutter_wanted_pending_answers: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          item_id: string
+          seller_id: string
+          wanted_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          item_id: string
+          seller_id: string
+          wanted_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          item_id?: string
+          seller_id?: string
+          wanted_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "declutter_wanted_pending_answers_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "declutter_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       declutter_free_pauses: {
         Row: {
           created_at: string
@@ -17898,6 +17930,34 @@ export type Database = {
     Functions: {
       declutter_away_return: { Args: { p_seller: string }; Returns: number }
       declutter_away_sweep: { Args: never; Returns: Json }
+      declutter_browse: {
+        Args: {
+          p_category?: string
+          p_conditions?: number[]
+          p_exclude_own?: boolean
+          p_free_only?: boolean
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_max_cents?: number
+          p_max_miles?: number
+          p_min_cents?: number
+          p_offset?: number
+          p_query?: string
+          p_sort?: string
+          p_trades_only?: boolean
+          p_with_photos?: boolean
+        }
+        Returns: Json
+      }
+      declutter_browse_pins: {
+        Args: { p_item_ids: string[] }
+        Returns: {
+          item_id: string
+          pin_lat: number
+          pin_lng: number
+        }[]
+      }
       declutter_bulk_discount: {
         Args: { p_item_ids: string[]; p_percent_off: number }
         Returns: number
@@ -21279,6 +21339,11 @@ export type Database = {
         Returns: number
       }
       declutter_wanted_sweep: { Args: never; Returns: Json }
+      declutter_wanted_send_pending_answers: { Args: never; Returns: Json }
+      declutter_wanted_queue_answer: {
+        Args: { p_amount_cents: number; p_item_id: string; p_wanted_id: string }
+        Returns: undefined
+      }
       declutter_wanted_category_near: { Args: { p_category: string }; Returns: string[] }
       declutter_wanted_text_problem: { Args: { p_what: string }; Returns: string }
       declutter_wanted_tsquery: { Args: { p_what: string }; Returns: unknown }

@@ -1606,6 +1606,17 @@ export const RPC_ERROR_COPY = {
     wanted_busy: DC.wanted_busy,
     wanted_not_found: DC.wanted_not_found,
   },
+  // DEC-440: the seller's Send for a listing still in review (held, then sent once it is live).
+  declutter_wanted_queue_answer: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_reply_amount: DC.invalid_reply_amount,
+    item_not_available: DC.item_not_available,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
   declutter_my_wanted: {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,

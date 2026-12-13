@@ -17406,7 +17406,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchButton.tsx",
-      "line": 76,
+      "line": 77,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17416,7 +17416,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchButton.tsx",
-      "line": 79,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

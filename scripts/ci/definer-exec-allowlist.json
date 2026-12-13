@@ -19,6 +19,8 @@
     "declutter_guest_item_pickup_places(uuid)": "client",
     "declutter_guest_item_pickup_windows(uuid)": "client",
     "declutter_guest_item_questions(uuid)": "client",
+    "declutter_item_seller_delivery_terms(uuid)": "client",
+    "declutter_public_moving_sale(text)": "client",
     "features_open_to_everyone()": "client",
     "identity_check_on_for_everyone()": "client",
     "rentals_public_listing(text)": "reviewed 2026-10-19 (Q2188): the public Homes listing link (D12) /r/<slug>, for anyone with the link (signed out too). Returns one listing's coarse facts only while rentals_public_listing_visible holds (live, not expired, ownership approved, owner not banned, not taken down, Homes open to everyone, not a test/seed owner): city + ZIP never the street, no owner or listing id, no storage path (photos by id/ref), and no size/lot/year for a home for sale; a hidden or unknown slug is P0002 listing_not_found. Proof: src/test/pglite/homesPublicLink.pglite.mjs. The /r/ page that calls it comes with the Slice 3 client.",
@@ -57,6 +59,8 @@
     "gift_wish_list_unshare(text, text)": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Signed out by design: deletes a SNAPSHOT (user_id NULL) only when the presented token's hash matches its claim; never an account's row. Returns only true/false."
   },
   "authenticated": {
+    "declutter_item_seller_delivery_terms(uuid)": "client",
+    "declutter_set_photo_order(uuid, uuid[])": "client",
     "accept_application(uuid, timestamp with time zone, text)": "client",
     "admin_payout_batch_money_modes()": "client",
     "admin_sales_tax_adjustments(timestamp with time zone, timestamp with time zone)": "reviewed 2026-11-04 (Q14): Q1918 + Q2148 (2) (20261105021744, lead design OK 8:25 PM): raises admin only unless has_role(auth.uid(), 'admin'); read-only list of live, non-seed sales-tax corrections to subtract from Stripe's Tax report; no app caller yet (Admin CSV is part 2).",

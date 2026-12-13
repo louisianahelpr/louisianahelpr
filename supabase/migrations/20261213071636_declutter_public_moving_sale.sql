@@ -59,10 +59,10 @@ BEGIN
 
   SELECT coalesce(jsonb_agg(jsonb_build_object(
            'id', x.id, 'title', x.title, 'current_price_cents', x.current_price_cents, 'status', x.status,
-           'photo_path', x.photo_path) ORDER BY x.live_at DESC NULLS LAST, x.id), '[]'::jsonb)
+           'category', x.category, 'photo_path', x.photo_path) ORDER BY x.live_at DESC NULLS LAST, x.id), '[]'::jsonb)
     INTO v_items
     FROM (
-      SELECT i.id, i.title, i.current_price_cents, i.status, i.live_at,
+      SELECT i.id, i.title, i.current_price_cents, i.status, i.category, i.live_at,
              (SELECT ph.storage_path FROM public.declutter_item_photos ph WHERE ph.item_id = i.id ORDER BY ph.position LIMIT 1) AS photo_path
         FROM public.declutter_items i
        WHERE i.seller_id = v_seller

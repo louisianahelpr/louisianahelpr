@@ -54,7 +54,7 @@ CREATE FUNCTION public.declutter_seller_out(p uuid) RETURNS boolean LANGUAGE sql
 CREATE TABLE public.declutter_items (
   id uuid PRIMARY KEY, seller_id uuid NOT NULL, status text NOT NULL, title text, current_price_cents int,
   in_moving_sale boolean NOT NULL DEFAULT false, seller_hidden boolean NOT NULL DEFAULT false, is_seed boolean NOT NULL DEFAULT false,
-  live_at timestamptz
+  live_at timestamptz, category text
 );
 CREATE TABLE public.declutter_item_private (
   item_id uuid PRIMARY KEY, move_out_on date, sale_name text, sale_starts_on date, pickup_address text, updated_at timestamptz DEFAULT now()

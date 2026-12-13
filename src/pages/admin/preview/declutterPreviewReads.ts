@@ -21,7 +21,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_guest_item_questions", "declutter_guest_seller_card", "declutter_guest_seller_first_name", "declutter_has_agreed_sales",
   "declutter_haul_away_opt_in_state", "declutter_haul_away_opt_ins",
   "declutter_haul_away_state", "declutter_helpr_job_listings", "declutter_i_reviewed", "declutter_item_address", "declutter_item_demand", "declutter_item_save_counts", "declutter_item_spot_set_by_seller",
-  "declutter_item_pickup_places", "declutter_item_pickup_windows", "declutter_item_questions",
+  "declutter_item_pickup_places", "declutter_item_pickup_windows", "declutter_item_questions", "declutter_item_seller_delivery_terms", "declutter_public_moving_sale",
   "declutter_keep_up_state", "declutter_listed_for_me", "declutter_listing_manage_state", "declutter_managed_overview",
   "declutter_manager_message_labels", "declutter_map_pins", "declutter_meetup_spot_suggestions",
   "declutter_meetup_spots_near", "declutter_my_cart", "declutter_my_donations", "declutter_my_ended_put_back", "declutter_my_free_pause",

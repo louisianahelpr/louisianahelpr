@@ -62,7 +62,7 @@ function useGiverFirstName(itemId: string, sellerId: string, guest: boolean, ena
 
 /** "A or B" / "A, B or C". */
 /** DEC-065: "Seller delivers: $10 within 15 miles" / "Seller delivers: free within 15 miles". */
-export function sellerDeliveryTitle(d: SellerDeliveryTerms): string {
+function sellerDeliveryTitle(d: SellerDeliveryTerms): string {
   const miles = d.radius_miles === 1 ? t("pb.sd.oneMile") : t("pb.sd.miles", { n: d.radius_miles });
   return d.rate_cents > 0 ? t("pb.sd.priced", { price: formatPrice(d.rate_cents), miles }) : t("pb.sd.free", { miles });
 }

@@ -60,7 +60,7 @@ const h = vi.hoisted(() => ({
   termsCalls: 0,
   rpc: [] as { fn: string; args: unknown }[],
   rpcData: null as unknown,
-  rows: [] as Record<string, unknown>[],
+  rows: [] as unknown[],
   updates: [] as { table: string; patch: unknown; eq: [string, unknown][] }[],
 }));
 

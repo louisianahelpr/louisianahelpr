@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { extrasAsColumns, fetchSavedSearches, sameSearch, updateSavedSearchFilters, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 import { mutationErrorMessage } from "@/lib/mutationResult";
+import { Button } from "@/components/ui/button";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { whenPageSettled } from "@/lib/routePrefetch";
 import "@/lib/i18n/enSearch";
@@ -81,18 +82,18 @@ export function SaveSearchButton({ draft, sections, userId, compact = false, edi
   if (!userId) return null;
   if (editing && !sameSearch(editing, { ...draft, section: (sections?.find((s) => s === editing.section) ?? draft.section) })) {
     return (
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={() => update.mutate()}
         disabled={update.isPending}
         aria-busy={update.isPending}
         data-testid="update-saved-search"
-        className={`inline-flex self-start items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
-        style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
+        className={`inline-flex self-start min-h-[44px] rounded-full gap-1.5 font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
       >
         <Bell className="w-4 h-4" aria-hidden />
         {t("srch.update")}
-      </button>
+      </Button>
     );
   }
   const isSaved = alreadySaved || (!!saved && sameSearch({ section: saved.section, query: saved.query, category: saved.category, min_budget: saved.minDollars,

@@ -120,9 +120,9 @@ export async function fetchSellerMovingSale(sellerId: string): Promise<SellerMov
 }
 
 /** DEC-311: one item of a moving sale as a guest sees it (no area, no category: only what the card draws). */
-export interface PublicMovingSaleItem { id: string; title: string; current_price_cents: number; status: string; photo_path: string | null }
+interface PublicMovingSaleItem { id: string; title: string; current_price_cents: number; status: string; category?: string | null; photo_path: string | null }
 /** No move-out date: a guest is never told it (lead 12-13). */
-export interface PublicMovingSale { saleName: string | null; startsOn: string | null; items: PublicMovingSaleItem[] }
+interface PublicMovingSale { saleName: string | null; startsOn: string | null; items: PublicMovingSaleItem[] }
 
 /**
  * DEC-311: the moving sale on a member's public page, for a GUEST (declutter_public_moving_sale, anon only; a member

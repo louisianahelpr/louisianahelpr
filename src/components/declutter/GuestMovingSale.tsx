@@ -15,6 +15,8 @@ import { photoPublicUrl } from "@/lib/declutter/api";
 import { fetchPublicMovingSale, guestMovingSaleLine, louisianaToday } from "@/lib/declutter/movingSale";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -44,7 +46,12 @@ export function GuestMovingSale({ handle }: { handle: string }) {
           <li key={it.id} className="min-w-0" data-guest-sale-item={it.id}>
             <Link to={`/declutter/item/${it.id}`} className="block rounded-2xl border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="aspect-square overflow-hidden rounded-xl bg-photo-empty">
-                {it.photo_path && <FallbackImg src={photoPublicUrl(it.photo_path)} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                {it.photo_path ? (
+                  <FallbackImg src={photoPublicUrl(it.photo_path)} alt="" loading="lazy" className="w-full h-full object-cover"
+                    fallback={<PhotoPlaceholder icon={categoryIcon(it.category)} seed={it.category ?? it.id} className="h-full w-full" />} />
+                ) : (
+                  <PhotoPlaceholder icon={categoryIcon(it.category)} seed={it.category ?? it.id} className="h-full w-full" />
+                )}
               </div>
               <div className="px-1 pt-2 min-w-0">
                 <p className="text-ds-15 font-bold tabular-nums text-foreground">{buyerPriceLabel(it.current_price_cents)}</p>

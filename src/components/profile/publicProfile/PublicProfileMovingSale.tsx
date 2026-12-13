@@ -49,17 +49,12 @@ export function PublicProfileMovingSale({ handle, currentUserId, isMe }: { handl
     staleTime: 5 * 60_000,
   });
   const sellerId = isMe ? currentUserId : q.data?.id ?? null;
-  if (!currentUserId) {
-    return (
-      <div id="moving-sale" data-testid="pp-moving-sale" className="empty:hidden">
-        <GuestMovingSale handle={handle} />
-      </div>
-    );
-  }
-  if (!sellerId) return null;
+  if (currentUserId && !sellerId) return null;
   return (
     <div id="moving-sale" data-testid="pp-moving-sale" className="empty:hidden">
-      <MovingSaleBanner sellerId={sellerId} />
+      {!currentUserId ? (
+        <GuestMovingSale handle={handle} />
+      ) : sellerId && <MovingSaleBanner sellerId={sellerId} />}
     </div>
   );
 }

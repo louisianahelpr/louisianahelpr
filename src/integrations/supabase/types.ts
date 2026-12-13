@@ -2080,7 +2080,7 @@ export type Database = {
       declutter_handovers: {
         Row: {
           set_out_distance_m: number | null
-          code: string
+          code: string | null
           confirmed_at: string | null
           confirmed_by: string | null
           created_at: string
@@ -2101,7 +2101,7 @@ export type Database = {
         }
         Insert: {
           set_out_distance_m?: number | null
-          code: string
+          code?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
@@ -2122,7 +2122,7 @@ export type Database = {
         }
         Update: {
           set_out_distance_m?: number | null
-          code?: string
+          code?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created_at?: string
@@ -6896,7 +6896,7 @@ export type Database = {
           delivered_at: string | null
           dropoff_address: string
           dropoff_area: string
-          dropoff_code: string
+          dropoff_code: string | null
           dropoff_distance_m: number | null
           dropoff_lat: number
           dropoff_lng: number
@@ -6965,7 +6965,7 @@ export type Database = {
           delivered_at?: string | null
           dropoff_address: string
           dropoff_area: string
-          dropoff_code: string
+          dropoff_code?: string | null
           dropoff_distance_m?: number | null
           dropoff_lat: number
           dropoff_lng: number
@@ -7034,7 +7034,7 @@ export type Database = {
           delivered_at?: string | null
           dropoff_address?: string
           dropoff_area?: string
-          dropoff_code?: string
+          dropoff_code?: string | null
           dropoff_distance_m?: number | null
           dropoff_lat?: number
           dropoff_lng?: number

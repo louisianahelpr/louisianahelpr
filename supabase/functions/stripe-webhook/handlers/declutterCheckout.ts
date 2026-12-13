@@ -40,7 +40,7 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { queueEmail } from "../../_shared/resend.ts";
-import { declutterEmailParts, declutterReceiptFor, emailSeller, memberEmailLang } from "../../_shared/declutterSellerEmail.ts";
+import { declutterEmailParts, declutterReceiptFor, declutterWhenSellerPaid, emailSeller, memberEmailLang } from "../../_shared/declutterSellerEmail.ts";
 import type { EmailReceipt } from "../../_shared/email-templates/notification.tsx";
 import { recordDeclutterFunnel } from "./_declutterFunnel.ts";
 import { recordDeclutterCardAsWalletDefault, recordDeclutterOrderCardAsWalletDefault } from "./_walletDefaultCard.ts";
@@ -583,13 +583,7 @@ async function settleOrder(
     // DEC-134: the app's own rule for when the seller is paid (dbuy.co.paidPickup / paidSd / paidOnDelivery), never
     // "held until you have your items" (the seller is paid without the buyer's tap after a while; lh-money-escrow).
     const handover = parties?.handover ?? null;
-    const whenPaid = handover === "delivery"
-      ? { en: "It's paid to the seller once the delivery is done.", es: "Se le paga al vendedor cuando se completa la entrega." }
-      : handover === "seller_delivery"
-      ? { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered.",
-          es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que lo marque como entregado." }
-      : { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it.",
-          es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que el vendedor diga que usted lo tiene." };
+    const whenPaid = declutterWhenSellerPaid(handover);
     // DEC-134: the next step is the one the "Payment received" bell gives (declutter_paid_next_step), not a fixed guess.
     // A failed read gives no next line rather than a stale one. Its words are English, so a Spanish receipt points to Buying.
     const { data: nextStep, error: nextErr } = await supabase.rpc("declutter_paid_next_step", { p_order_id: orderId });

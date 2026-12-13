@@ -18,6 +18,7 @@ import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import type { SellerWindow } from "@/lib/declutter/pickupSlots";
+import type { ProblemCase, ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
 import { assertLivePhoto } from "@/lib/declutter/livePhoto";
 
 function rpcData<T>(result: { data: T; error: { message: string } | null }, words: (e: unknown) => string | null): T {
@@ -622,6 +623,12 @@ export interface AdminProblemDetail {
   /** D2-3 / D2-14 (20261029231235): the other side's words and photos, and the seller's last part offer. Absent before. */
   other_side_note?: string | null;
   other_side_photo_paths?: string[] | null;
+  /**
+   * DEC-236 (20261213072439): on a Helpr- or system-reported problem the buyer's own side (other_side_* is then the
+   * seller's). Absent before.
+   */
+  buyer_side_note?: string | null;
+  buyer_side_photo_paths?: string[] | null;
   refund_offer_cents?: number | null;
   /**
    * DEC-155 (Q1-06 review, 20261203201746): the porch photo from a missed pickup. The seller's missed-pickup report
@@ -645,6 +652,12 @@ export interface AdminProblemDetail {
   return_photo_path?: string | null;
   returned_photo_path?: string | null;
   refund_seller_note?: string | null;
+  /**
+   * DEC-604 (20261213073124): the problem's case facts and its chat, in the list read itself (the card then makes no
+   * case or talk read of its own). Absent (undefined) before that migration; null case = no row.
+   */
+  case_facts?: ProblemCase | null;
+  talk?: ProblemTalkRow[] | null;
 }
 export interface AdminProblem {
   id: string;
@@ -689,8 +702,11 @@ type AdminProblemRow = Omit<AdminProblemDetail, "item_titles" | "item_photo_path
  * `includeTest`: the admin's "Show test listings" switch (audit 1028 part 2, D2-4). The server hides every problem on
  * a test (is_seed) order unless p_include_test, so without it a test-account problem could never be decided in the UI.
  */
-export async function fetchOpenProblemsWithDetail(includeTest = false): Promise<AdminProblem[]> {
-  const res = await supabase.rpc("declutter_admin_open_problems", { p_include_test: includeTest });
+export async function fetchOpenProblemsWithDetail(includeTest = false, opts: { withCase?: boolean } = {}): Promise<AdminProblem[]> {
+  // DEC-604 review: a count (the admin rail badge) asks withCase false, so the server runs no per-problem case or chat
+  // read. Only sent when false, so the card's call is the same one-argument call an older server answers.
+  const res = await supabase.rpc("declutter_admin_open_problems",
+    opts.withCase === false ? { p_include_test: includeTest, p_with_case: false } : { p_include_test: includeTest });
   if (res.error && isMissingRpcNamed(res.error, "declutter_admin_open_problems")) {
     const rows = (await fetchOpenProblemsForAdmin()) as Omit<AdminProblem, "detail">[];
     return rows.map((r) => ({ ...r, detail: null }));

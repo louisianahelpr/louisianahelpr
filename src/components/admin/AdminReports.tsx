@@ -33,7 +33,7 @@ import { REPORT_FILTERS } from "@/components/admin/adminReports/reportFilters";
 import { WANTED_REPORT } from "@/components/admin/adminReports/reportedWanted";
 import { countedReports, fetchReports } from "@/components/admin/adminReports/fetchReports";
 import { Switch } from "@/components/ui/switch";
-import { DeclutterTakeDown } from "@/components/admin/adminReports/DeclutterTakeDown";
+import { DeclutterStopSale, DeclutterTakeDown } from "@/components/admin/adminReports/DeclutterTakeDown";
 import { WantedReportPanel } from "@/components/admin/adminReports/WantedReportPanel";
 import { ReportedCopy } from "@/components/admin/adminReports/ReportedCopy";
 import { ShopReportPanel } from "@/components/admin/adminReports/ShopReportPanel";
@@ -429,6 +429,9 @@ const AdminReports = () => {
                     )}
                     {report.reported_listing_down_ok && (
                       <DeclutterTakeDown itemId={report.reported_id} reportId={report.id} title={report.reported_name ?? "This listing"} onDone={loadReports} />
+                    )}
+                    {report.reported_listing_sale_stop_ok && (
+                      <DeclutterStopSale itemId={report.reported_id} reportId={report.id} title={report.reported_name ?? "This listing"} onDone={loadReports} />
                     )}
                     <Button
                       size="sm"

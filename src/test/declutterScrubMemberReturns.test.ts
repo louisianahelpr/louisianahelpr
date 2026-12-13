@@ -6,9 +6,9 @@
  * Backend proof: src/test/pglite/declutterScrubMemberReturns.pglite.mjs (3x; red on the previous body and on its
  * planted defects).
  *
- * @mutate supabase/migrations/20261102035139_declutter_scrub_member_returns.sql |          return_address = NULL, return_lat = NULL, return_lng = NULL |          return_lat = return_lat
- * @mutate supabase/migrations/20261102035139_declutter_scrub_member_returns.sql |      SET other_side_note = NULL, other_side_photo_paths = '{}' |      SET other_side_note = other_side_note
- * @mutate supabase/migrations/20261102035139_declutter_scrub_member_returns.sql |    WHERE q.order_id = o.id AND o.buyer_id = p_user_id |    WHERE q.order_id = o.id AND o.seller_id = p_user_id
+ * @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |          return_address = NULL, return_lat = NULL, return_lng = NULL |          return_lat = return_lat
+ * @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |      SET other_side_note = NULL, other_side_photo_paths = '{}' |      SET other_side_note = other_side_note
+ * @mutate supabase/migrations/20261213072439_dec236_declutter_problem_buyer_side.sql |    WHERE q.order_id = o.id AND o.buyer_id = p_user_id |    WHERE q.order_id = o.id AND o.seller_id = p_user_id
  * @mutate supabase/functions/_shared/accountPurge.ts | await admin.rpc("declutter_scrub_member", { p_user_id: userId }) | await admin.rpc("declutter_scrub_member_off", { p_user_id: userId })
  */
 import { describe, expect, it } from "vitest";

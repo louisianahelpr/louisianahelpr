@@ -2,8 +2,9 @@
  * Audit DC-9: Selling's "To answer" counted only offers, so a buyer's question on a live listing never showed there.
  * This is the questions half: every unanswered question on the seller's listings that are on sale (live, paused or reserved),
  * oldest first, each linking to its item page, where the answer (and Claude's suggested reply) already lives
- * (DeclutterQuestions). Same read key for the Selling tab badge, the chip count and the list, so they always agree and
- * it is one cached read; it is only made for a member with a listing on sale.
+ * (DeclutterQuestions). The chip count and the list share this one cached read; it is only made for a member with a
+ * listing on sale. The Selling tab dot, the dock badge and Home's To-do count the same questions from the badge read
+ * (my_badge_reads 'seller_asks', DEC-465), on the same rule (on sale, unanswered, not removed).
  */
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";

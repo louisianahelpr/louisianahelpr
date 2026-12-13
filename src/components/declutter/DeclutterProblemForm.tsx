@@ -21,7 +21,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 
 /**
  * F360a (owner 11-11 ~2:10 PM): the buyer says what would make it right, for an item problem (a no-show, a delivery

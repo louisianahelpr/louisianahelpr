@@ -4,7 +4,7 @@
  * tab (20261031100935). Behaviour: src/test/pglite/declutterProblemNoticesNameTheItem.pglite.mjs (17 PASS, 3x;
  * NEW_MIGRATION=skip 6 FAIL).
  *
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */
@@ -23,7 +23,8 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       // DEC-256 (Q4-46, 20261209171446) restated declutter_report_problem: the notice names the recipient's side.
       // DEC-257 (Q4-55, 20261209205500) restated it again: a safety report's admin notice says SAFETY.
       // DEC-587 (Q5-16, 20261211210100) restated it again: the admin alert opens the Declutter queue (/admin?view=declutter).
-      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261211210100");
+      // DEC-460 (20261213071506) restated declutter_ask_refund: its notice carries the request.
+      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261213071506" : "20261211210100");
       expect(flat(n).length, n).toBeGreaterThan(1500);
     }
   });

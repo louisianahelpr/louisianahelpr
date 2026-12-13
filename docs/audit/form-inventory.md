@@ -62,7 +62,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminPayoutBatches/HeldForReview.tsx` | input×3, textarea×1 | text, checkbox |  | held-sale · held-howto · held-loading · held-row · held-siblings · Stripe id · settle-ref-ok · settle-ref-warnings |
 | `src/components/admin/AdminReferrals.tsx` | input×1 | search |  | Search referrals by name or code · Search by name or code… · Clear search · Copy referral code |
 | `src/components/admin/AdminReports.tsx` | checkbox/switch/radio×1 |  |  | reports-show-test |
-| `src/components/admin/adminReports/DeclutterTakeDown.tsx` | textarea×1 |  | 500 | Reason the seller reads |
+| `src/components/admin/adminReports/DeclutterTakeDown.tsx` | textarea×2 |  | 500 | Reason the seller reads |
 | `src/components/admin/adminReports/HomeReportPanel.tsx` | textarea×1 |  | 500 | Reason the owner reads |
 | `src/components/admin/adminReports/ReportedCopy.tsx` | textarea×1 |  | 500 |  |
 | `src/components/admin/adminReports/ShopReportPanel.tsx` | textarea×1 |  | 500 | shop-report-links · Reason the owner reads |

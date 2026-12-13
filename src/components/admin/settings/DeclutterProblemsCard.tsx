@@ -26,6 +26,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblemConfirm";
 import { ProblemPeople } from "./DeclutterProblemPeople";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
+import { SEEDED_FRESH_MS, seedAdminProblemReads } from "@/lib/declutter/adminProblemSeed";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
 import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
 import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
@@ -124,6 +125,14 @@ const REASON_WORDS: Record<string, string> = {
 };
 
 /**
+ * DEC-236: whose words other_side_* holds. A buyer's report: the seller's; a seller's report: the buyer's; a Helpr's or
+ * the system's: the seller's (20261213072439 puts the buyer's in buyer_side_*).
+ */
+function otherSideOf(reporterSide: string): "buyer" | "seller" {
+  return reporterSide === "seller" ? "buyer" : "seller";
+}
+
+/**
  * A problem nobody reported (reporter_side 'system'): the 60-day held sale, or (DEC-569, 20261207102543) a sold
  * listing that failed its check, sent here by an admin to refund the buyer. Its note's opening words say which
  * (CHECK_PROBLEM_NOTE_START); the flag itself is on the Sales waiting on a check row, never in the note.
@@ -176,7 +185,8 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
   // own: "The Helpr's" fault while the Helpr has the job but never picked it up (helpr_fault_not_possible), the
   // can't-finish decision only once the Helpr has it (not_a_delivery_in_transit). The order's steps (the same read
   // ProblemCaseView makes, so no second request) say which; until they are known both are offered, as before.
-  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", row.id], queryFn: () => fetchProblemCase(row.id) });
+  // DEC-604: seeded from the list read when the server carries it (seedAdminProblemReads), so no read of its own then.
+  const kase = useQuery({ queryKey: ["declutter", "admin-problem-case", row.id], queryFn: () => fetchProblemCase(row.id), staleTime: SEEDED_FRESH_MS });
   const steps = kase.data ?? null;
   const helprDelivery = !!row.detail?.helpr_delivery;
   const helprNeverPickedUp = helprDelivery && (steps ? !!steps.helpr_accepted_at && !steps.helpr_picked_up_at : true);
@@ -283,9 +293,18 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           {row.detail?.other_side_note ? (
             <div className="space-y-1" data-admin-other-side="">
               <p className="text-ds-13 [overflow-wrap:anywhere]">
-                <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
+                <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${otherSideOf(row.reporter_side)}'s side:`}</span> {row.detail.other_side_note}
               </p>
               {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
+            </div>
+          ) : null}
+          {/* DEC-236: a Helpr- or system-reported problem has the buyer's side too, in its own slot, under its own name. */}
+          {row.detail?.buyer_side_note ? (
+            <div className="space-y-1" data-admin-buyer-side="">
+              <p className="text-ds-13 [overflow-wrap:anywhere]">
+                <span className="font-semibold">The buyer's side:</span> {row.detail.buyer_side_note}
+              </p>
+              {(row.detail.buyer_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The buyer's photo ${i + 1}`} />)}
             </div>
           ) : null}
           {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
@@ -423,12 +442,18 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
   const on = useFeature("declutter");
   // FTUD-59: the seller whose failed-check sale was just decided, so the card asks about their payout hold.
   const [holdAsk, setHoldAsk] = useState<{ sellerId: string; sellerName: string | null } | null>(null);
+  const qc = useQueryClient();
   const open = useQuery({
     // ["declutter", "admin-problems"] stays the prefix a decision invalidates.
     queryKey: ["declutter", "admin-problems", includeTest ? "with-test" : "real-only"],
     // A3-74: each with its decide-by, the overdue ones first.
     // DEC-257: safety reports first, then the overdue ones, then the rest.
-    queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))),
+    // DEC-604: the case, the chat and every photo link come with the list (one read, one signing per bucket).
+    queryFn: async () => {
+      const rows = await fetchOpenProblemsWithDetail(includeTest);
+      await seedAdminProblemReads(qc, rows);
+      return safetyFirst(await withDecideBy(rows));
+    },
   });
   // Row 62: paid sales (and their problems) carry on with the switch off, so an open problem always shows
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.

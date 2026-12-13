@@ -24,6 +24,8 @@ export type Report = {
   reported_job_exists?: boolean;
   /** Item B: a reported listing still up (live, paused or held), so an admin can take it down. */
   reported_listing_down_ok?: boolean;
+  /** DEC-572: a reported listing a buyer reserved or paid for, so the admin can stop the sale. */
+  reported_listing_sale_stop_ok?: boolean;
   /** Audit 10-30 #8: a reported Wanted post, read through declutter_admin_reported_wanted. */
   reported_wanted?: ReportedWanted;
   /** Shops H2: a reported shop or shop item, read through shops_admin_reported. */

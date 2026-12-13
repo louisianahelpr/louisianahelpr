@@ -58,6 +58,7 @@ import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { ManagerSaleShareGate } from "./ManagerSaleShareGate";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { useOrderProblemRow } from "./useOrderProblemRow";
+import { handoverRowWanted, usePaidHandoverRowsWait } from "./usePaidHandoverRows";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
 import { BuyerCheckWindow } from "./BuyerCheckWindow";
 import { CancelledOrderNote } from "./CancelledOrderNote";
@@ -136,6 +137,8 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   // DB-6: on Buying, what needs the buyer comes first and history (Done, Cancelled) last; on Selling (soldstates-2),
   // the sales still to hand over, then handed over, then refunded.
   const shown = views ? byBucket(chosen, views) : liveSalesFirst(chosen);
+  // DEC-183: every card's handover row in one batched read, under the cards' own key, before the cards draw.
+  const handoversWait = usePaidHandoverRowsWait(shown, payouts.data);
   if (shown.length === 0 || !userId) return null;
   const waitingOnReads = bookings.isLoading || payouts.isLoading;
   // VERIFY 11-20 (measured with a layout-shift + ResizeObserver run at 390, ~/.lh-shots/declutter-selling-shift-1120):
@@ -144,7 +147,8 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   // first card moved down 31px on screen (Selling CLS +0.03-0.05). While those reads (and the open-problem read, which
   // adds the on-hold note) are on the way, the section draws a card-height box per card instead, and the cards arrive
   // whole.
-  const cardsWait = waitingOnReads || !problemsAnswered;
+  // DEC-183: and the handover rows, which drive the porch step, "It's out" and the buyer's "I got it" (they flipped after paint).
+  const cardsWait = waitingOnReads || !problemsAnswered || handoversWait;
   if (bookings.isError) {
     return <ErrorState variant="inline" title={t("dho.loadErr")} body={declutterErrorMessage(bookings.error)} onRetry={() => void bookings.refetch()} />;
   }
@@ -199,7 +203,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   // refunded order's card (enabled: !done) got item_not_found and logged a QueryCache error on every Buying load.
   const handoverRow = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId),
     // F360b: a seller's handed-over card reads it too, for the payout day (24 hours after confirmed_at).
-    enabled: order.status === "paid" || (order.status === "handed_over" && order.side === "seller" && !!payout) });
+    enabled: handoverRowWanted(order, payout) });
   const noShowWaiting = !!handoverRow.data?.no_show_reported_at;
   const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at; // FTU-1146: the porch photo's Report a problem is the buyer's only one
   const porchBuyerCard = order.handover === "porch" && order.side === "buyer"; // FTUD-72: its no-show waits for the porch window's end too.

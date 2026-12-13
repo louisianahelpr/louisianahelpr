@@ -218,6 +218,7 @@ export const es: Record<MsgKey, string> = {
   "nav.you": "Perfil",
   "nav.explore": "Explorar",
   "nav.declutter": "Declutter",
+  "nav.declutterSub": "Cosas usadas de vecinos",
   "nav.shops": "Tiendas",
   "nav.homes": "Casas",
   "nav.create": "Publicar o vender",

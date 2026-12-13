@@ -214,7 +214,7 @@ function DeclutterMemberHome() {
   const lists: Array<{ value: Exclude<DeclutterTab, "browse">; label: string; labelKey: `decl.tab.${Exclude<DeclutterTab, "browse">}`; count?: number; quiet?: number }> = [
     { value: "buying", label: "Buying", labelKey: "decl.tab.buying", count: needsYou.declutterBuying },
     { value: "selling", label: "Selling", labelKey: "decl.tab.selling", quiet: forSale, count: needsYou.declutterSelling },
-    { value: "deliver", label: "Deliver", labelKey: "decl.tab.deliver" },
+    { value: "deliver", label: "Deliver for pay", labelKey: "decl.tab.deliver" },
     ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []),
     { value: "free", label: "Free", labelKey: "decl.tab.free" },
   ];

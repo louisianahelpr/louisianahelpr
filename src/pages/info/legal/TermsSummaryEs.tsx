@@ -32,7 +32,7 @@ function termsSummaryEsItems({ idOn, feeLabel, posterPaysNothing }: { idOn: bool
         ? "No hay cargo por publicar cada trabajo: quien publica paga el precio del trabajo (y cualquier bono de urgencia que agregue) y nada más, salvo el impuesto sobre las ventas donde aplique y, una sola vez por cuenta, el cargo único de configuración de la cuenta."
         : "Quien publica paga el precio del trabajo más la tarifa de servicio que se muestra al pagar, antes de pagar."
     } Louisiana Helpr se queda con una tarifa de servicio de cada pago a un Helpr; un Helpr siempre ve cuánto va a recibir antes de postularse.`,
-    `Cargo único de configuración de la cuenta${feeLabel ? `: ${feeLabel}` : ""}, una sola vez por cuenta. En Declutter, el comprador paga una tarifa de comprador de ${buyerFeeEs}, una vez por compra; el vendedor recibe el precio completo del artículo.`,
+    `Cargo único de configuración de la cuenta${feeLabel ? `: ${feeLabel}` : ""}, una sola vez por cuenta. En Declutter, el comprador paga una tarifa de servicio de ${buyerFeeEs}, una vez por compra; el vendedor recibe el precio completo del artículo.`,
     "Las cancelaciones, las disputas y las reglas de conducta están en la pestaña Community Rules (Reglas de la comunidad) y forman parte de este acuerdo.",
     "Los Helprs son contratistas independientes, no empleados.",
     "Usted usa Helpr bajo su propio riesgo. Somos el mercado, no una parte de ningún trabajo: no somos responsables de pérdidas, robos, daños a la propiedad ni lesiones, y usted acepta indemnizarnos.",

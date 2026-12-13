@@ -781,7 +781,7 @@ serve(async (req) => {
     }
     // No payout without a verified ID (owner 2026-10-30): a wait, no try used, the payee told. Owner 2026-11-20: never
     // for a Declutter seller (declutterKindSkipsIdHold says which kinds) nor a Shops seller (no ID check for Shops;
-    // 20261120203904); a Declutter manager and a delivery Helpr still wait.
+    // 20261120203904); owner 2026-12-12: nor a Declutter manager's share. A delivery Helpr still waits.
     const idHold = declutterKindSkipsIdHold(kind) || kind === "shop" ? { kind: "clear" as const } : await checkIdentityHold(admin, payeeId);
     if (idHold.kind === "error") {
       await skipRow(kind, payoutId, payeeId, amountCents, 15, "transient", `ID check read failed: ${idHold.message}`);

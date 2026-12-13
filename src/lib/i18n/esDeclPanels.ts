@@ -615,6 +615,11 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "pb.waysError": "No pudimos cargar cómo puede recibirlo.",
   "pb.deliveryPriced": "Entrega con Helpr: $5 hasta su puerta ($50 si el artículo es grande)",
   "pb.waysToGet": "Cómo recibirlo",
+  "pb.sd.priced": "El vendedor lo entrega: {price} dentro de {miles}",
+  "pb.sd.free": "El vendedor lo entrega: gratis dentro de {miles}",
+  "pb.sd.freeOver": "Gratis en pedidos de {over} o más de este vendedor.",
+  "pb.sd.oneMile": "1 milla",
+  "pb.sd.miles": "{n} millas",
   "dp.how": "Cómo se calcula el precio de la entrega",
   "dp.note": "Se paga una vez por compra, a una sola puerta, a cualquier distancia. Si algún artículo es grande o muy grande, toda la entrega cuesta el precio de los grandes.",
   // FTU-0825 (fix queue 12-03 Q3-43)

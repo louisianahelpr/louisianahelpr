@@ -1,0 +1,156 @@
+/**
+ * Declutter deep-audit fixes, lane 12-13 (browse, saved searches, item page, sell form). One block per finding id.
+ *
+ * DEC-330: on a saved draft, uploaded photos had only Remove; Make cover and drag worked only for photos still on the
+ * device. Uploaded tiles now carry Make cover and drag, saved by declutter_set_photo_order (20261213071322; backend
+ * proof src/test/pglite/declutterSetPhotoOrder.pglite.mjs, 3x replay, NEW_MIGRATION=skip RED, and RED with the
+ * constraint left non-deferrable).
+ *
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx | onClick={() => onReorderUploaded(i, 0)} | onClick={() => {}}
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx |   const reorderUp = useHeldPhotoReorder(uploaded.length, onReorderUploaded, "uploaded"); |   const reorderUp = useHeldPhotoReorder(uploaded.length, undefined, "uploaded");
+ * @mutate src/components/declutter/useSellFlowState.ts |       await setPhotoOrder(itemId, next.map((p) => p.id)); |       void next;
+ * @mutate supabase/migrations/20261213071322_declutter_set_photo_order.sql |        AND NOT condeferrable | AND false
+ *
+ * DEC-065: "Seller delivers" on the item page had no price or range. ItemPickupBlock reads
+ * declutter_item_seller_delivery_terms (20261213071635; proof src/test/pglite/declutterItemSellerDeliveryTerms.pglite.mjs)
+ * and says "Seller delivers: $10 within 15 miles" (or "free within").
+ *
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | title: terms.data ? sellerDeliveryTitle(terms.data) : handoverTitle(w), | title: handoverTitle(w),
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | enabled: sellerDelivers }); | enabled: false });
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+
+const h = vi.hoisted(() => ({
+  ways: ["porch", "seller_delivery"] as string[],
+  terms: { rate_cents: 1000, radius_miles: 15, free_over_cents: 5000 } as { rate_cents: number; radius_miles: number; free_over_cents: number | null } | null,
+  termsCalls: 0,
+}));
+
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchItemHandovers: async () => h.ways,
+  fetchItemSellerDeliveryTerms: async () => { h.termsCalls++; return h.terms; },
+  fetchItemShip: async () => null,
+  fetchSellerCard: async () => null,
+  fetchGuestSellerFirstName: async () => null,
+}));
+vi.mock("@/lib/declutter/handover", async (orig) => ({ ...(await orig<object>()), fetchItemPickupWindows: async () => [] }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchItemPickupPlaces: async () => [] }));
+
+import { SellPhotos } from "@/components/declutter/DeclutterSellPhotos";
+import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
+import { LONG_PRESS_MS } from "@/components/declutter/heldPhotoReorder";
+
+const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
+const photo = (n: number) => ({ id: `p${n}`, item_id: "i1", storage_path: `00000000-0000-4000-8000-000000000001/declutter/00000000-0000-4000-8000-000000000101/${n}.jpg`, position: n });
+
+afterEach(() => {
+  cleanup();
+  delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+  vi.useRealTimers();
+});
+
+describe("DEC-330: uploaded photos on a draft can be made the cover and reordered", () => {
+  const uploaded = [photo(0), photo(1), photo(2)];
+  const draw = (onReorderUploaded = vi.fn()) => {
+    render(<SellPhotos uploaded={uploaded} held={[]} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} onReorderUploaded={onReorderUploaded} aiPanel={null} />);
+    return onReorderUploaded;
+  };
+  const tiles = () => [...document.querySelectorAll<HTMLElement>("[data-uploaded-index]")];
+
+  it("every uploaded photo but the cover has Make cover, and it moves that photo to the front", () => {
+    const onMove = draw();
+    expect(tiles().length).toBe(3);
+    expect(document.querySelectorAll("[data-uploaded-cover]").length).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: "Make photo 3 the cover" }));
+    expect(onMove).toHaveBeenCalledWith(2, 0);
+    expect(screen.queryByRole("button", { name: "Make photo 1 the cover" })).toBeNull();
+  });
+
+  it("a finger held on an uploaded photo drags it onto another's place", () => {
+    vi.useFakeTimers();
+    const onMove = draw();
+    (document as { elementFromPoint: (x: number, y: number) => Element | null }).elementFromPoint = () => tiles()[2];
+    fireEvent.pointerDown(tiles()[0], { button: 0, pointerType: "touch", clientX: 10, clientY: 10, pointerId: 1 });
+    act(() => { vi.advanceTimersByTime(LONG_PRESS_MS); });
+    expect(tiles()[0].hasAttribute("data-photo-dragging")).toBe(true);
+    fireEvent.pointerMove(tiles()[0], { pointerType: "touch", clientX: 200, clientY: 10, pointerId: 1 });
+    fireEvent.pointerUp(tiles()[0], { pointerType: "touch", clientX: 200, clientY: 10, pointerId: 1 });
+    expect(onMove).toHaveBeenCalledWith(0, 2);
+  });
+
+  it("without the reorder handler (nothing to save to) uploaded tiles stay as before: Remove only", () => {
+    render(<SellPhotos uploaded={uploaded} held={[]} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} aiPanel={null} />);
+    expect(document.querySelectorAll("[data-uploaded-cover]").length).toBe(0);
+  });
+
+  it("the draft steps and the one screen pass the reorder, and it saves the whole order through declutter_set_photo_order", () => {
+    for (const f of ["src/components/declutter/DeclutterSellView.tsx", "src/components/declutter/SellOneScreen.tsx"]) {
+      expect(read(f)).toContain("onReorderUploaded={(from, to) => void s.reorderUploaded(from, to)}");
+    }
+    const flow = read("src/components/declutter/useSellFlowState.ts");
+    const fn = flow.slice(flow.indexOf("async function reorderUploaded("), flow.indexOf("async function notBlocking("));
+    expect(fn.length).toBeGreaterThan(200);
+    expect(fn).toContain("const next = moveTo(was, from, to);");
+    expect(fn).toContain("await setPhotoOrder(itemId, next.map((p) => p.id));");
+    expect(read("src/lib/declutter/api.ts")).toContain('supabase.rpc("declutter_set_photo_order", { p_item_id: itemId, p_photo_ids: photoIds })');
+  });
+
+  it("the newest declutter_set_photo_order is the seller's own draft or live item, every photo once, and the constraint defers", () => {
+    const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
+    const body = blankSqlComments(defs.get("declutter_set_photo_order")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body.length).toBeGreaterThan(800);
+    expect(body).toContain("WHERE i.id = p_item_id AND i.seller_id = v_uid FOR UPDATE;");
+    expect(body).toContain("IF NOT FOUND OR v_status NOT IN ('draft', 'live') THEN");
+    expect(body).toContain("OR cardinality(p_photo_ids) <> v_have OR (SELECT count(DISTINCT x) FROM unnest(p_photo_ids) x) <> v_have");
+    const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071322_declutter_set_photo_order.sql"), "utf8")).replace(/\s+/g, " ");
+    expect(mig).toContain("ADD CONSTRAINT declutter_item_photos_position_key UNIQUE (item_id, position) DEFERRABLE INITIALLY IMMEDIATE;");
+    expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_set_photo_order(uuid, uuid[]) FROM PUBLIC, anon;");
+  });
+});
+
+describe("DEC-065: the item page says the seller's own delivery price and range", () => {
+  const draw = () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <ItemPickupBlock itemId="i1" sellerId="s1" guest porchOk areaLabel="Lafayette" free={false} isSeller={false} showAddressNote={false} readTimes={false} />
+      </QueryClientProvider>,
+    );
+  };
+  const row = () => document.querySelector('[data-pickup-way="seller_delivery"]');
+
+  it("a paid rate: 'Seller delivers: $10 within 15 miles', and the free-over amount under it", async () => {
+    h.ways = ["porch", "seller_delivery"];
+    h.terms = { rate_cents: 1000, radius_miles: 15, free_over_cents: 5000 };
+    draw();
+    await waitFor(() => expect(row()?.textContent).toContain("Seller delivers: $10 within 15 miles"));
+    expect(row()?.textContent).toContain("Free on orders of $50 or more from this seller.");
+  });
+
+  it("free delivery within 1 mile", async () => {
+    h.terms = { rate_cents: 0, radius_miles: 1, free_over_cents: null };
+    draw();
+    await waitFor(() => expect(row()?.textContent).toContain("Seller delivers: free within 1 mile"));
+  });
+
+  it("no terms to show keeps the plain row; a listing without seller delivery never asks", async () => {
+    h.terms = null;
+    draw();
+    await waitFor(() => expect(row()).not.toBeNull());
+    expect(row()?.querySelector("p")?.textContent).toBe("Seller delivers");
+    cleanup();
+    h.termsCalls = 0;
+    h.ways = ["porch"];
+    draw();
+    await waitFor(() => expect(document.querySelector('[data-pickup-way="porch"]')).not.toBeNull());
+    expect(h.termsCalls).toBe(0);
+  });
+});

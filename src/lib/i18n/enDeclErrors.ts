@@ -45,6 +45,7 @@ export const enDeclErrors = {
   "de.photo_not_uploaded": "That photo didn't finish uploading. Try adding it again.",
   "de.photo_not_found": "That photo was already removed.",
   "de.too_many_photos": "A listing can have up to 12 photos.",
+  "de.photos_changed": "The photos changed. Refresh and try again.",
   "de.too_few_photos": "A listing needs at least one photo. Add the new one before you remove the last.",
   "de.own_item": "This is your own item.",
   "de.question_rate_limited": "You've asked a lot of questions today. Try again tomorrow.",

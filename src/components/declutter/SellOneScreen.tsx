@@ -336,6 +336,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
               void s.onFiles(f);
             }}
             onRemoveUploaded={(photoId) => void s.onRemovePhoto(photoId)}
+            onReorderUploaded={(from, to) => void s.reorderUploaded(from, to)}
             onRemoveHeld={(i) => setHeld((h) => h.filter((_, j) => j !== i))}
             uploading={uploading}
             heldFailed={s.failedHeld > 0}

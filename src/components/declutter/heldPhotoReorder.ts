@@ -27,17 +27,19 @@ export function moveTo<T>(list: readonly T[], from: number, to: number): T[] {
   return next;
 }
 
-/** The held-photo index under a screen point: the tile carries `data-held-index`. */
-function indexAt(x: number, y: number): number | null {
+/** The photo index under a screen point: a held tile carries `data-held-index`, an uploaded one (DEC-330)
+ *  `data-uploaded-index`. */
+function indexAt(x: number, y: number, kind: PhotoKind): number | null {
   const el = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
-  const tile = el?.closest<HTMLElement>("[data-held-index]");
-  const n = tile ? Number(tile.dataset.heldIndex) : NaN;
+  const tile = el?.closest<HTMLElement>(`[data-${kind}-index]`);
+  const n = tile ? Number(kind === "held" ? tile.dataset.heldIndex : tile.dataset.uploadedIndex) : NaN;
   return Number.isInteger(n) ? n : null;
 }
 
+type PhotoKind = "held" | "uploaded";
 type Press = { index: number; x: number; y: number; touch: boolean; active: boolean; timer: number | null };
 
-export function useHeldPhotoReorder(count: number, onMove: ((from: number, to: number) => void) | undefined) {
+export function useHeldPhotoReorder(count: number, onMove: ((from: number, to: number) => void) | undefined, kind: PhotoKind = "held") {
   const press = useRef<Press | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -95,12 +97,12 @@ export function useHeldPhotoReorder(count: number, onMove: ((from: number, to: n
           p.active = true;
           setDragging(p.index);
         }
-        setOver(indexAt(e.clientX, e.clientY) ?? p.index);
+        setOver(indexAt(e.clientX, e.clientY, kind) ?? p.index);
       },
       onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
         const p = press.current;
         if (p?.active) {
-          const to = indexAt(e.clientX, e.clientY);
+          const to = indexAt(e.clientX, e.clientY, kind);
           if (to !== null && to !== p.index) onMove(p.index, to);
         }
         stop();

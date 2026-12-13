@@ -15,7 +15,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchGuestSellerFirstName, fetchItemHandovers, fetchItemShip, fetchSellerCard, type SellerHandover } from "@/lib/declutter/api";
+import { fetchGuestSellerFirstName, fetchItemHandovers, fetchItemSellerDeliveryTerms, fetchItemShip, fetchSellerCard, type SellerDeliveryTerms, type SellerHandover } from "@/lib/declutter/api";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { useFeature } from "@/hooks/useFeature";
 import { formatName } from "@/lib/utils";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -60,6 +61,12 @@ function useGiverFirstName(itemId: string, sellerId: string, guest: boolean, ena
 }
 
 /** "A or B" / "A, B or C". */
+/** DEC-065: "Seller delivers: $10 within 15 miles" / "Seller delivers: free within 15 miles". */
+export function sellerDeliveryTitle(d: SellerDeliveryTerms): string {
+  const miles = d.radius_miles === 1 ? t("pb.sd.oneMile") : t("pb.sd.miles", { n: d.radius_miles });
+  return d.rate_cents > 0 ? t("pb.sd.priced", { price: formatPrice(d.rate_cents), miles }) : t("pb.sd.free", { miles });
+}
+
 function orList(xs: string[]): string {
   if (xs.length <= 1) return xs[0] ?? "";
   return `${xs.slice(0, -1).join(", ")} ${t("pb.or")} ${xs[xs.length - 1]}`;
@@ -102,6 +109,9 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     queryFn: () => fetchItemPickupWindows(itemId, guest),
     enabled: readTimes && !!plan.usual,
   });
+  // DEC-065: the seller's own delivery price and range, read only when the listing offers it.
+  const sellerDelivers = Array.isArray(ways.data) && ways.data.includes("seller_delivery");
+  const terms = useQuery({ queryKey: ["declutter", "item-seller-delivery", itemId, ...who], queryFn: () => fetchItemSellerDeliveryTerms(itemId), enabled: sellerDelivers });
   const way = noDeliveryWay(ways.data);
   const plainHeading = t(way === "none" ? "pb.delivery" : way === "meetup" ? "pb.meetup" : "pb.pickup");
 
@@ -126,7 +136,11 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   }
   // FTUD-65: Helpr delivery says its flat price on its own line ("Helpr delivery: $5 to your door ($50 for large items)").
   const deliveryTitle = t("pb.deliveryPriced");
-  for (const w of ["seller_delivery", "delivery"] as const) if (ticked?.includes(w)) rows.push({ way: w, title: w === "delivery" ? deliveryTitle : handoverTitle(w), hours: "" });
+  for (const w of ["seller_delivery", "delivery"] as const) {
+    if (!ticked?.includes(w)) continue;
+    if (w === "delivery") rows.push({ way: w, title: deliveryTitle, hours: "" });
+    else rows.push({ way: w, title: terms.data ? sellerDeliveryTitle(terms.data) : handoverTitle(w), hours: terms.data?.free_over_cents && terms.data.rate_cents > 0 ? t("pb.sd.freeOver", { over: formatPrice(terms.data.free_over_cents) }) : "" });
+  }
   // DEC-045 fold (deep audit 12-03): Helpr delivery is always allowed on a paid item (DC-4, 20261030045905) though the
   // sell flow never saves it as a tick, so a paid item with no ticks lists it instead of "hasn't said how".
   const noWays = ticked !== null && ticked.length === 0 && free;

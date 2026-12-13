@@ -4122,6 +4122,9 @@ export type Database = {
           other_side_photo_paths: string[]
           admin_note: string | null
           buyer_wants: string | null
+          buyer_side_at: string | null
+          buyer_side_note: string | null
+          buyer_side_photo_paths: string[]
           created_at: string
           decided_at: string | null
           decided_by: string | null
@@ -4146,6 +4149,9 @@ export type Database = {
           other_side_photo_paths?: string[]
           admin_note?: string | null
           buyer_wants?: string | null
+          buyer_side_at?: string | null
+          buyer_side_note?: string | null
+          buyer_side_photo_paths?: string[]
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
@@ -4170,6 +4176,9 @@ export type Database = {
           other_side_photo_paths?: string[]
           admin_note?: string | null
           buyer_wants?: string | null
+          buyer_side_at?: string | null
+          buyer_side_note?: string | null
+          buyer_side_photo_paths?: string[]
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
@@ -18950,6 +18959,14 @@ export type Database = {
         Returns: boolean
       }
       declutter_photo_purge_done: { Args: { p_paths: string[] }; Returns: number }
+      declutter_item_photos_to_move: {
+        Args: { p_limit?: number }
+        Returns: {
+          from_bucket: string
+          storage_path: string
+          to_bucket: string
+        }[]
+      }
       declutter_photo_purge_due: {
         Args: { p_limit?: number; p_seller?: string }
         Returns: {

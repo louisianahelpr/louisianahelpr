@@ -18,7 +18,7 @@
  * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |           refund_id = CASE WHEN p_decision IN ('refund_buyer', 'refund_part') THEN (v_out->>'refund_id')::uuid ELSE refund_id END, |           refund_id = refund_id,
  * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql |                           WHEN v_policy = 'keep_card_fee' THEN ' That''s all you paid, less the card cost.'\n | \n
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |       'admin_decided', r.status IN ('agreed', 'declined') | 'admin_decided', r.status IN ('agreed', 'declined', 'to_admin')
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | 'Give the item back to the seller; message the seller from your order. Your refund | 'Give the item back to the seller; arrange it in Messages. Your refund
+ * @mutate supabase/migrations/20261212190100_ftu1174_refund_no_notice_names_the_button.sql | 'Give the item back to the seller; message the seller from your order. Your refund | 'Give the item back to the seller; arrange it in Messages. Your refund
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

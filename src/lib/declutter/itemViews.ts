@@ -5,7 +5,8 @@
  *
  * recordItemView: the item page reports one view, fire-and-forget, only once the page has settled (whenPageSettled),
  * so it never competes with the page's own reads (owner rule: nothing slow). Once per item per tab session. A guest
- * is told apart by a random id kept on the device (localStorage); a member by their account.
+ * is told apart by a random id kept on the device (localStorage); a member by their account (and, DEC-033, the same
+ * device id, used only to drop that device's guest views).
  *
  * fetchMyItemViewCounts: the seller's own counts (item id -> people), read only for the seller.
  */
@@ -21,7 +22,9 @@ import { trackFunnel } from "@/lib/declutter/funnel";
 
 /** Sends the view itself. Never throws: a view that fails to record is not something the viewer should ever see. */
 async function sendItemView(itemId: string, signedIn: boolean): Promise<void> {
-  const device = signedIn ? null : viewerDeviceId();
+  // DEC-033: a member sends the device id too, so the server drops this device's guest view of the item (one person,
+  // not two) and its signed-out views of the member's own items (20261212191645).
+  const device = viewerDeviceId();
   if (!signedIn && !device) return;
   try {
     await sendItemViewRpc(itemId, device);

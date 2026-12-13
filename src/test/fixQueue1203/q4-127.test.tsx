@@ -74,7 +74,7 @@ describe("DEC-278 every payout status has words", () => {
     st.grants = [grant({})];
     st.shares = [share({ order_id: "a", payout_status: "held_for_review" }), share({ order_id: "b", payout_status: "settled_by_hand" })];
     mount();
-    fireEvent.click(screen.getByRole("tab", { name: "Mine" }));
+    fireEvent.click(screen.getByRole("tab", { name: "My share" }));
     const rows = document.querySelectorAll("[data-manager-share]");
     expect([...rows].map((r) => r.textContent)).toEqual(["$5 · on hold", "$5 · paid by Louisiana Helpr"]);
     expect(document.body.textContent).not.toContain("undefined");

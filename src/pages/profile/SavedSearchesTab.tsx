@@ -10,6 +10,7 @@ import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { Sheet, SheetContent, SheetDestructiveAction, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
@@ -33,6 +34,7 @@ import {
   rowSummary,
   setPaused,
   updateSavedSearch,
+  SAVED_SEARCH_NAME_MAX,
   type SavedSearch,
 } from "@/lib/savedSearches";
 
@@ -91,16 +93,36 @@ function SearchSheet({ search, userId, onClose }: { search: SavedSearch | null; 
       toast.error(mutationErrorMessage(err, t("ss.deleteFailed")));
     },
   });
-  const busy = change.isPending || remove.isPending;
+  // DEC-031: the name was fixed to the default ("crib" in Declutter); it can be changed here.
+  const [draft, setDraft] = useState<string | null>(null);
+  const newName = (draft ?? "").trim().slice(0, SAVED_SEARCH_NAME_MAX);
+  const rename = useMutation({
+    mutationFn: () => updateSavedSearch(userId, search!.id, { name: newName }),
+    onSuccess: () => { setDraft(null); void qc.invalidateQueries({ queryKey: SAVED_SEARCHES_KEY }); },
+    onError: (err) => {
+      report(err, { tags: { source: "SavedSearchesTab.rename" } });
+      hapticError();
+      toast.error(mutationErrorMessage(err, t("ss.nameFailed")));
+    },
+  });
+  const busy = change.isPending || remove.isPending || rename.isPending;
   // Deleting can't be undone, so it asks once, here in the sheet.
   const [asking, setAsking] = useState(false);
-  const close = () => { setAsking(false); onClose(); };
+  const close = () => { setAsking(false); setDraft(null); onClose(); };
   return (
     <Sheet open={!!search} onOpenChange={(o) => !o && close()}>
       <SheetContent side="bottom" floor data-testid="saved-search-sheet" onOpenAutoFocus={(e) => e.preventDefault()}>
         {search && (
           <>
             <SheetHero title={search.name} />
+            <form className="mb-3 flex items-end gap-2" data-saved-search-rename=""
+              onSubmit={(e) => { e.preventDefault(); if (newName && newName !== search.name) rename.mutate(); }}>
+              <label className="flex-1 min-w-0">
+                <span className="block font-sans text-ds-13 font-medium mb-1">{t("ss.name")}</span>
+                <Input value={draft ?? search.name} maxLength={SAVED_SEARCH_NAME_MAX} disabled={busy} onChange={(e) => setDraft(e.target.value)} />
+              </label>
+              <Button type="submit" variant="outline" disabled={busy || !newName || newName === search.name} aria-busy={rename.isPending}>{t("ss.saveName")}</Button>
+            </form>
             <div className="rounded-2xl overflow-hidden" style={card}>
               <label className="flex items-center gap-3 px-4 py-3 min-h-[56px] border-b border-border">
                 <span className="flex-1 min-w-0">

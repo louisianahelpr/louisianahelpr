@@ -29,6 +29,7 @@ export const esOfferCards: Record<keyof typeof enOfferCards, string> = {
   "dof.theirOffer": "su oferta",
   "dof.theirPrice": "su precio",
   "dof.theirCounter": "su contraoferta",
+  "dof.theyPay": "Pagaría {amount} con la tarifa",
   "dof.youOffered": "Usted ofreció {amount}",
   "dof.yourOffer": "su oferta",
   "dof.yourPrice": "su precio",

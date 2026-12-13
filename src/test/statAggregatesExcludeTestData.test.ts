@@ -259,6 +259,9 @@ const ALLOWED: Record<string, string> = {
   request_job_schedule_change: "counts one job's own pending schedule-change request by the other side, for the words of that job's notice, not a stat over members",
   // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): admin "Looks fine" counts ONE seller's other flagged sales still
   // waiting, to decide whether the check's payout hold on that seller may lift; a gate on one payout hold, not a stat.
+  // DEC-586 (20261212190030): the admin pending queue counts ONE seller's own approved listings (a "first listing?"
+  // badge on that seller's card); the queue itself leaves test sellers out unless the admin asks (is_test_subject).
+  declutter_admin_pending_items: "counts one seller's own approved listings (a.seller_id = i.seller_id) for that card's badge, not a stat over members; the queue hides test sellers by is_test_subject unless p_include_test",
   declutter_admin_flagged_sale_looks_fine: "counts one seller's own other flagged sales still waiting (i.seller_id = the item's seller) to decide whether that seller's check hold lifts; payout-hold logic for one member, never a number anyone reads",
   // DEC-554 (20261211230500): caps ONE job's waiting drafts (100) and ONE Helpr's listings in the last hour (30);
   // a rate limit on the caller's own rows, not a stat. Leaving test rows out would only let a test account past the cap.

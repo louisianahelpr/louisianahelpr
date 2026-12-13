@@ -28,7 +28,7 @@
  * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
  * @mutate supabase/migrations/20261212050000_ftud_h7_free_pick_lead_listing_lifecycle.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
- * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
+ * @mutate supabase/migrations/20261212191152_helpr_open_deliveries_nearest_saved_area.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

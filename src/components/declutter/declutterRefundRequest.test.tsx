@@ -22,7 +22,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(r.offer_cents ?? 0) })}</p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | amount: refundDollars(r.offer_cents ?? 0) })}</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : ""}\n          </p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | : ""}\n          </p>
  * @mutate src/lib/i18n/enDeclRefund.ts | "drf.decideBy": "We usually decide within 2 days (by {when}).", | "drf.decideBy": "We decide soon.",
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && <DeclutterRefundAskUs | {true && <DeclutterRefundAskUs
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {canReport && <DeclutterRefundAskUs | {true && <DeclutterRefundAskUs
  * D2-5 (audit 1b #5): a request Louisiana Helpr decided says so on both sides, never "is looking" or "said no".
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (r.status === "declined" && r.admin_decided) return | if (false) return

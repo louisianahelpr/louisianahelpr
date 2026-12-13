@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {waitsForSlot && !free && <p className="mt-1 text-ds-13 text-muted-foreground" data-got-it-asks=""> | {false && <p data-got-it-asks="">
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     if (!v.can_ask) return reportOther; |     if (!v.can_ask) return null;
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {reportOther}\n |           \n
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const reportOther = v.can_report && !problemOpen ? | const reportOther = false ?
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const reportOther = canReport && !problemOpen ? | const reportOther = false ?
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {booked.length > 0 && info.data.status === "refunded" && <p | {false && <p
  * @mutate src/lib/declutter/setupHelpr.ts | raw.status === "handed_over" \|\| raw.status === "refunded" ? raw.status : "paid" | raw.status === "handed_over" ? "handed_over" : "paid"
  * @mutate src/components/declutter/useReviewAction.ts |   return Number.isFinite(handedAt) && handedAt + REVIEW_WINDOW_MS > now; |   return Number.isFinite(handedAt);

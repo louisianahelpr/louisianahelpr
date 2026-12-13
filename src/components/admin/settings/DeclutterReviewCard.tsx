@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useFeature } from "@/hooks/useFeature";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchPendingForAdmin, photoPublicUrl, reviewListing } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -59,6 +60,9 @@ function whyWaiting(row: Pick<PendingRow, "ai_checked_at" | "ai_flag_reason">): 
 
 function PendingItem({ row }: { row: PendingRow }) {
   const qc = useQueryClient();
+  // DEC-599: the server refuses an admin's own listing (own_listing), so the card says so instead of offering buttons.
+  const { user } = useAuthReady();
+  const mine = !!user?.id && user.id === row.seller_id;
   const [note, setNote] = useState("");
   // DEC-578: a flag is usually about what is in the photo, so each one opens full size.
   const { open: openPhoto, viewer } = useInAppPhotoViewer(row.photo_paths.map((p) => photoPublicUrl(p)), row.photo_paths.map((_, i) => `Listing photo ${i + 1}`));
@@ -95,20 +99,26 @@ function PendingItem({ row }: { row: PendingRow }) {
       </p>
       {row.was_live ? <p className="text-xs font-medium" data-review-edited="">Edited after it went live</p> : null}
       {row.description && <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.description}</p>}
-      <label className="block text-xs font-medium" htmlFor={`dcl-note-${row.item_id}`}>Reason, if you reject it (the seller sees this)</label>
-      <Input
-        id={`dcl-note-${row.item_id}`}
-        className="w-full"
-        maxLength={500}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => decide.mutate(false)} disabled={decide.isPending || !note.trim()}>
-          Reject
-        </Button>
-        <Button onClick={() => decide.mutate(true)} disabled={decide.isPending}>Approve</Button>
-      </div>
+      {mine ? (
+        <p className="text-sm font-medium" data-own-listing="">This is your own listing. Another admin must decide it.</p>
+      ) : (
+        <>
+        <label className="block text-xs font-medium" htmlFor={`dcl-note-${row.item_id}`}>Reason, if you reject it (the seller sees this)</label>
+        <Input
+          id={`dcl-note-${row.item_id}`}
+          className="w-full"
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => decide.mutate(false)} disabled={decide.isPending || !note.trim()}>
+            Reject
+          </Button>
+          <Button onClick={() => decide.mutate(true)} disabled={decide.isPending}>Approve</Button>
+        </div>
+        </>
+      )}
     </li>
   );
 }

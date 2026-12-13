@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             <WantedPostSafety post={w} menu /> |             <div className="w-full"><WantedPostSafety post={w} /></div>
  * @mutate src/lib/declutter/wanted.ts | const WANTED_STOP_WORDS = new Set([ | const WANTED_STOP_WORDS = new Set<string>(); void new Set([
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |         <SheetHero title={t("dsl.wr.sheetTitle")} /> |         <SheetHero title={t("dsl.wr.title")} />
- * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |  or less. Tap to offer it to them.', |  or less.',
+ * @mutate supabase/migrations/20261212193712_dec437_wanted_rematch_on_price_drop.sql |  or less. Tap to offer it to them.', |  or less.',
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -17,6 +17,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { wantedFormProblems, type WantedNear } from "@/lib/declutter/wanted";
 import { t } from "@/lib/i18n/language";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 const post: WantedNear = { id: "w1", what: "Girls 20 inch bike with training wheels", max_price_cents: 3000, poster_name: "Ann S.", miles: 3, photo_path: null, photo_paths: [], replied: false } as unknown as WantedNear;
@@ -113,7 +114,7 @@ describe("Q5-35 Wanted posts", () => {
   });
 
   it("DEC-447: the seller's alert names the kind of thing and says what tapping does (new migration)", () => {
-    const sql = read("supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql");
+    const sql = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_wanted_record_match")?.stmt ?? "";
     expect(sql).toContain("'Someone near you wants an item like yours'");
     expect(sql).toContain("or less. Tap to offer it to them.'");
     expect(sql).not.toContain("'Someone near you wants one'");

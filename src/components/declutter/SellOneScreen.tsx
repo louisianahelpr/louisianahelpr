@@ -39,6 +39,8 @@ import { DEFAULT_DROP_PCT } from "@/lib/declutter/priceDrop";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
+import { ChevronRight, Layers } from "lucide-react";
+import { ListRowLink } from "@/components/ui/ListRow";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { SellGuestSignup } from "./SellGuestSignup";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
@@ -347,22 +349,6 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           />
           {/* FTU-1790: the photo problem sits right under the photos, never under the Sell it for me card. */}
           {problemAt("photos")}
-          {/* "Sell it for me" (owner 2026-10-19): a new listing only, never on a draft already started. */}
-          {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
-          {/* Every Sell button opens this screen now (ease batch 11-20); the other ways stay one tap away. */}
-          {/* FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link without hiding them. */}
-          {s.photoTotal === 0 && !s.keptWork.restored && (
-            <div className="flex flex-col items-start">
-              {!s.isGuest && kept.data?.bunch && (
-                <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-                  <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
-                </Button>
-              )}
-              <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
-                <Link to={SELL_CHOOSER_PATH} data-sell-more-ways="">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</Link>
-              </Button>
-            </div>
-          )}
         </section>
 
         <SellSummaryCard
@@ -456,6 +442,27 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         </Button>
         )}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>
+        {/* FTU-1253 / V-233: the other ways out sit under Post (the payouts prompt stays last), not above the form: "Sell it for me" (owner 2026-10-19:
+            a new listing only) and More ways as the same card row, so neither is a small link floating between cards.
+            FTUD-90: guests see the other ways too, and saved Sell-several work adds its Continue link. */}
+        {s.photoTotal === 0 && !s.keptWork.restored && (
+          <div className="space-y-2" data-sell-other-ways="">
+            {!s.isGuest && kept.data?.bunch && (
+              <Button asChild variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]">
+                <Link to={kept.data.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH} data-sell-continue-bunch="">{tr("sf.continueBunch")}</Link>
+              </Button>
+            )}
+            <ListRowLink to={SELL_CHOOSER_PATH} data-sell-more-ways="" className="gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+              <Layers className="h-5 w-5 shrink-0" aria-hidden />
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-ds-13">{tr(form.free ? "sf.moreWaysFree" : "sf.moreWays")}</span>
+                <span className="block text-ds-11 text-muted-foreground">{tr(form.free ? "sf.moreWaysFreeSub" : "sf.moreWaysSub")}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </ListRowLink>
+          </div>
+        )}
+        {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}
         {/* Payouts: only once money is owed (owner 2026-10-27, list first, set up at first sale); never on a give-away,
             which earns nothing (audit 1110 F340). Audit 11-10 F327: under Post it, not over the form: it arrives after
             its reads and pushed the whole form down (layout shift 0.169). */}

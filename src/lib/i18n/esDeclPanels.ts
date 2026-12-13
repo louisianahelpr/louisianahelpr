@@ -112,6 +112,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "sell.chargeForIt": "Cobrar por él",
   "sell.category": "Categoría",
   "sell.condition": "Estado",
+  "sell.condClash": "Su título dice que está usado o gastado. Como nuevo quiere decir que se ve sin usar. Elija el que corresponda.",
   "sell.size": "Tamaño",
   "sell.details": "Detalles",
   "sell.detailsPlaceholder": "Algo más que los compradores deban saber (opcional)",

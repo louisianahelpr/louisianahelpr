@@ -7,7 +7,7 @@
  * NEW_MIGRATION=skip). These tests read the NEWEST definitions so a later restatement cannot quietly undo them.
  *
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |         AND NEW.saver_offer_id IS NULL AND NOT coalesce(NEW.auto_liker, false) THEN |         THEN
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |   IF v_item.status = 'pending_review' THEN\n    RAISE EXCEPTION 'item_in_review' |   IF false THEN\n    RAISE EXCEPTION 'item_in_review'
+ * @mutate supabase/migrations/20261212190000_ftu0875_offer_notices_match_the_buttons.sql |   IF v_item.status = 'pending_review' THEN\n    RAISE EXCEPTION 'item_in_review' |   IF false THEN\n    RAISE EXCEPTION 'item_in_review'
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => setSayNo(true)}> | onClick={() => answer.mutate([])}>
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |         : offerChipWords(o); |         : offerStatusWords(o.status);
  */

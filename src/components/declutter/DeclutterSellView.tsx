@@ -146,7 +146,7 @@ function SellSteps({ itemId }: { itemId: string }) {
   const shownStep = skipWays && step === 5 ? 4 : step;
   return (
     // Design audit r2 #12: the phone app bar names the page ("Sell an item"); only "Show it off" read as a title.
-    <AppPage title={tr("sf.sellAnItem")} onBack={back} narrow>
+    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow>
       {/* Board 31a/48/31b/49/158: one question per step, "n of 5" progress (spec §3 "Step-by-step flows"). */}
       <div className="space-y-5">
       <div className="flex items-center gap-3" data-sell-progress={step}>

@@ -158,7 +158,7 @@ describe("Q4-79 DEC-305: the one-item screen sends each photo once", () => {
 
   it("DEC-305: mounted, then brought back twice: each photo goes up once, into one folder, and Post attaches those copies", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg", "b.jpg");
     await screen.findByText("We wrote your listing. Check it before you post.");
     // Both copies are up and kept with the work, under the one id they went up with.
@@ -189,7 +189,7 @@ describe("Q4-79 DEC-305: the one-item screen sends each photo once", () => {
 
   it("DEC-305: work kept before the fix (no id, no copies) still sends its photos once when it comes back", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(Object.keys(savedMeta()?.staged ?? {})).toHaveLength(1));
     const older: Record<string, unknown> = { ...savedMeta() };
@@ -211,7 +211,7 @@ describe("Q4-79 DEC-305: the one-item screen sends each photo once", () => {
 
   it("DEC-305: a kept copy past its age (the server sweep removes unattached copies after 24 h) is sent again, not attached", async () => {
     open();
-    await screen.findByRole("heading", { name: "Show it off" });
+    await screen.findByRole("heading", { name: "Photos" });
     addPhotos("a.jpg");
     await waitFor(() => expect(Object.keys(savedMeta()?.staged ?? {})).toHaveLength(1));
     const meta = savedMeta()!;

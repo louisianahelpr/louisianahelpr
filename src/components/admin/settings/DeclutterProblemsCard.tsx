@@ -29,6 +29,7 @@ import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
 import { ManagerShare, ShipmentFacts, useOrderExtras } from "./DeclutterShipmentFacts";
 import { CheckHoldPrompt } from "./DeclutterCheckHoldPrompt";
+import { useAuthReady } from "@/hooks/useAuthReady";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -81,7 +82,8 @@ function ProblemDetail({ d, orderId }: { d: AdminProblemDetail; orderId: string 
         ) : null}
         <div className="min-w-0 space-y-0.5">
           <p className="font-semibold [overflow-wrap:anywhere]">{title}{more > 0 ? ` and ${more} more` : ""}</p>
-          {d.total_cents != null && (
+          {/* DEC-584: a free claim has no money, so no Paid line. */}
+          {isFreeOrder(d) ? <p className="text-ds-13" data-free-claim="">Free item</p> : d.total_cents != null && (
             <p className="text-ds-13">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
           )}
           {/* DEC-577: each name opens the profile, with that side's strikes and a message button. */}
@@ -93,6 +95,14 @@ function ProblemDetail({ d, orderId }: { d: AdminProblemDetail; orderId: string 
       ) : null}
     </div>
   );
+}
+
+/**
+ * DEC-584: a free claim (paid_with 'free') is the only $0 order: prod read 12-12, 38 orders, total_cents = 0 on exactly
+ * the 1 free one. No card, no fee, no refund: the decision is only whether the handover stands.
+ */
+export function isFreeOrder(d: AdminProblemDetail | null | undefined): boolean {
+  return d?.total_cents === 0;
 }
 
 const CONFIRMED_BY_WORDS: Record<string, string> = {
@@ -132,6 +142,9 @@ function SidePhoto({ path, alt }: { path: string; alt: string }) {
 
 function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?: (sellerId: string, sellerName: string | null) => void }) {
   const qc = useQueryClient();
+  // DEC-599: the server refuses a decision on a sale the admin bought or sold, so the card says so instead of offering buttons.
+  const { user } = useAuthReady();
+  const mine = !!user?.id && (user.id === row.detail?.buyer_id || user.id === row.detail?.seller_id);
   // FTUD-62 / FTUD-63: tracking and delivery proof on a shipped order, and the seller's manager with their share.
   const extras = useOrderExtras([row.order_id]);
   const x = extras.data?.[row.order_id];
@@ -147,7 +160,8 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
   const partCents = offerCentsFromInput(part);
   const itemsCents = row.detail?.items_cents ?? null;
   const partOk = partCents !== null && itemsCents !== null && partCents < itemsCents;
-  const canPart = row.detail?.order_status === "handed_over";
+  const free = isFreeOrder(row.detail);
+  const canPart = row.detail?.order_status === "handed_over" && !free;
   // A Helpr's report is a delivery matter: it is never marked false here.
   const reporter = row.reporter_side === "buyer" || row.reporter_side === "seller" ? row.reporter_side : null;
   // A false report goes against the reporter: the one decision left.
@@ -173,7 +187,8 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
       return decision === "refund_part" ? adminDecideProblem(...args, partCents) : adminDecideProblem(...args);
     },
     onSuccess: (_r, decision) => {
-      const done = decision === "refund_buyer" ? "Decided: the buyer is refunded."
+      const done = free ? (decision === "refund_buyer" ? "Decided: the free pickup is cancelled." : "Decided: the handover stands.")
+        : decision === "refund_buyer" ? "Decided: the buyer is refunded."
         : decision === "refund_part" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.`
           : "Decided: the seller is paid.";
       // DEC-576: toast.success is suppressed app-wide (toastPolicy); a money decision is the sanctioned exception.
@@ -277,6 +292,9 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           <ProblemTalk problemId={row.id} />
         </div>
       </details>
+      {mine ? (
+        <p className="text-ds-13 font-medium" data-own-sale="">This is your own sale. Another admin must decide it.</p>
+      ) : (<>
       {reporter ? (
         <fieldset className="space-y-1">
           <legend className="text-ds-11 font-medium">Was the report true?</legend>
@@ -290,7 +308,7 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           </label>
           {falseReport ? (
             <p className="text-ds-11 text-muted-foreground">
-              The fault is the {reporter}'s, and only "{againstReporter === "pay_seller" ? "Pay the seller" : "Refund the buyer"}" is left.
+              The fault is the {reporter}'s, and only "{againstReporter === "pay_seller" ? (free ? "Let the handover stand" : "Pay the seller") : (free ? "Cancel the pickup" : "Refund the buyer")}" is left.
               3 strikes lock them out of Declutter.
             </p>
           ) : null}
@@ -306,12 +324,12 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
         <option value="buyer">The buyer's</option>
         {helprNeverPickedUp ? <option value="helpr">The Helpr's</option> : null}
       </NativeSelect>
-      {!faultPicked ? <p className="text-ds-11 font-medium" data-pick-fault-first="">Pick whose fault it was first. It decides who pays the card fee.</p> : null}
-      <p className="text-ds-11 text-muted-foreground">
+      {!faultPicked ? <p className="text-ds-11 font-medium" data-pick-fault-first="">{free ? "Pick whose fault it was first." : "Pick whose fault it was first. It decides who pays the card fee."}</p> : null}
+      {!free && <p className="text-ds-11 text-muted-foreground" data-fee-rules="">
         If you refund. Seller's fault: all of it back, the seller owes the card fee. Buyer's fault: the item price back.
         Nobody's: all of it back minus the card fee.
         {helprNeverPickedUp ? " The Helpr's fault (they took it and never picked it up) = the whole payment back, delivery included; the Helpr isn't paid and owes the card fee." : ""}
-      </p>
+      </p>}
       <label className="flex min-h-11 items-center gap-2 text-ds-13">
         <input type="checkbox" className="h-[18px] w-[18px] min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} checked={strike && !falseOn} disabled={fault === "none" || fault === "" || falseOn} onChange={(e) => setStrike(e.target.checked)} />
         Give the at-fault side a strike
@@ -338,10 +356,10 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
       <div data-admin-decide="" className="flex flex-wrap gap-2">
         {/* DEC-580: the server always refuses "Pay the seller" on a Helpr's report (delivery_decision_needed). */}
         {row.reporter_side !== "helpr" && (
-          <Button variant="outline" onClick={() => setAsk("pay_seller")} disabled={decide.isPending || !faultPicked || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>
+          <Button variant="outline" onClick={() => setAsk("pay_seller")} disabled={decide.isPending || !faultPicked || helprFault || (falseOn && againstReporter !== "pay_seller")}>{free ? "Let the handover stand" : "Pay the seller"}</Button>
         )}
         {!refundRefused && (
-          <Button onClick={() => setAsk("refund_buyer")} disabled={decide.isPending || !faultPicked || (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button>
+          <Button onClick={() => setAsk("refund_buyer")} disabled={decide.isPending || !faultPicked || (falseOn && againstReporter !== "refund_buyer")}>{free ? "Cancel the pickup" : "Refund the buyer"}</Button>
         )}
       </div>
       </fieldset>
@@ -395,6 +413,7 @@ function ProblemItem({ row, onCheckDecided }: { row: ProblemRow; onCheckDecided?
           </Button>
         </div>
       )}
+      </>)}
     </li>
   );
 }

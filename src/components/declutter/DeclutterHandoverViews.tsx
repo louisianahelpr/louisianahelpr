@@ -57,6 +57,7 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { ManagerSaleShareGate } from "./ManagerSaleShareGate";
 import { useOpenProblemsRead } from "./useOpenProblems";
+import { useOrderProblemRow } from "./useOrderProblemRow";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
 import { BuyerCheckWindow } from "./BuyerCheckWindow";
 import { CancelledOrderNote } from "./CancelledOrderNote";
@@ -223,10 +224,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   const lastProblem = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId),
     enabled: done && order.side === "seller" && !!payout && items > 0 && !problem });
   const saleDecided = lastProblem.data?.status === "decided" || handoverRow.data?.confirmed_by === "admin";
-  // FTU-0820 review: has the side that did not report already added its side? The same read and key as
-  // DeclutterProblemSides (one fetch), so the note stops asking for it once it is in.
-  const openProblemRow = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId), enabled: !!problem });
-  const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at || openProblemRow.data.other_side_note);
+  // FTU-0820 review (the other side added its words) and DEC-259 (this member took back their report): useOrderProblemRow.
+  const { otherSideAdded, tookBack } = useOrderProblemRow(order.orderId, order.side, problem);
   // Buying's tracker: the card shows its steps and ONE next action; the rest opens under Details, at that action.
   const [open, setOpen] = useState(false);
   // Audit 1c D3-7: a Helpr delivery's "I got it" opened Details only; it now opens the "Do you have it?" sheet too.
@@ -301,7 +300,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}</p>}
           {refundRequests && items > 0 && (
             <Suspense fallback={null}>
-              <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} />
+              <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} tookBack={tookBack} />
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
@@ -368,10 +367,10 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
-            const noShow = booking?.slot_start && !problem
+            const noShow = booking?.slot_start && !problem && !tookBack
               ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} porchWindowEnd={porchBuyerCard ? porchBuyerWindowEnd(booking) : null} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
-            const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
+            const report = !problem && !tookBack ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst

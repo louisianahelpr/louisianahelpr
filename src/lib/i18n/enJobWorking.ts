@@ -352,6 +352,18 @@ export const enJobWorking = {
   "jw.page.originForPurchase": "For a Declutter purchase:",
   "jw.page.originSeeOrder": "See the order",
   "jw.page.seeDeclutterOrder": "See your Declutter order",
+  // FTU-0427: the Job done, review and tip dialogs' own words.
+  "jdn.tipTitleNoName": "Add a tip?",
+  "jdn.noTip": "No tip",
+  "jdn.ok": "OK",
+  "jdn.openingCheckout": "Opening checkout…",
+  "jdn.jobDone": "Job done",
+  "jdn.notNow": "Not now",
+  "jdn.sending": "Sending…",
+  "jdn.sendReview": "Send review",
+  "jdn.tipWent": "Your tip went through.",
+  "jdn.validAmount": "Enter a valid amount.",
+  "jdn.pickRating": "Please select a rating.",
 } as const;
 
 addEnglish(enJobWorking);

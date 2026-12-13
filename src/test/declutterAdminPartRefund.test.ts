@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   IF p_decision = 'refund_part' AND o.status <> 'handed_over' THEN | IF false THEN
  * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   IF p_decision = 'refund_part' AND (p_part_cents <= 0 OR p_part_cents >= o.items_cents) THEN |   IF p_decision = 'refund_part' AND p_part_cents <= 0 THEN
  * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |       v_out := public.declutter_refund_after_handover(o.id, 'refund_request_part', p_part_cents); |       v_out := public.declutter_refund_after_handover(o.id, 'admin_no_fault', NULL);
- * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |            p.other_side_note, p.other_side_photo_paths, rr.offer_cents |            p.other_side_note, p.other_side_photo_paths, NULL::integer
+ * @mutate supabase/migrations/20261212190030_dec586_declutter_admin_queues_hide_test_subjects.sql |            p.other_side_note, p.other_side_photo_paths, rr.offer_cents |            p.other_side_note, p.other_side_photo_paths, NULL::integer
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

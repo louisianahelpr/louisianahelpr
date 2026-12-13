@@ -131,8 +131,8 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
 
 // ── FTU-0767 / FTU-1760 / DEC-122 SQL (review 12-03: 20261203181503) ─────────────────────────────────────────────────
 // Behaviour runs verbatim in src/test/pglite/fixQueueQ105Review.pglite.mjs (ALL PASS; 16 FAILED with NEW_MIGRATION=skip).
-// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
-// @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
+// @mutate supabase/migrations/20261212190000_ftu0875_offer_notices_match_the_buttons.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
+// @mutate supabase/migrations/20261212190000_ftu0875_offer_notices_match_the_buttons.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
 // @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
 // @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
 describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the buyer's price", () => {
@@ -141,10 +141,10 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
 
   it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
     expect(defs.get("declutter_auto_offer_new_saver")?.file).toContain("20261212030000"); // FTUD-15 restated it (saver floor); FIX's buyer-fee words kept verbatim
-    expect(defs.get("declutter_make_offer")?.file).toContain("20261211200400"); // Q5-10 DEC-099 restated it with one seller notice
+    expect(defs.get("declutter_make_offer")?.file).toContain("20261212190000"); // FTU-0875 restated it with the buttons' words; // Q5-10 DEC-099 restated it with one seller notice
     // Restated by Q4-53 (20261209210000: DEC-093 item_in_review, DEC-087 one saver bell); the buyer-fee words verbatim.
     expect(defs.get("declutter_send_saver_offer")?.file).toContain("20261212030000"); // FTUD-15 restated it
-    expect(defs.get("declutter_respond_offer")?.file).toContain("20261211200400"); // Q4-112 restated it after Q4-53, adding the seller's take-back
+    expect(defs.get("declutter_respond_offer")?.file).toContain("20261212190000"); // FTU-0875 restated it with the buttons' words; // Q4-112 restated it after Q4-53, adding the seller's take-back
     const respond = def("declutter_respond_offer");
     const counter = respond.slice(respond.indexOf("'New counteroffer'"), respond.indexOf("RETURN 'countered';"));
     expect(counter).toContain(`CASE WHEN v_side = 'seller' THEN ${fee("p_amount_cents")}`);

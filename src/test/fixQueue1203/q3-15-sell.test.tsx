@@ -132,7 +132,7 @@ const savedMeta = () => h.disk.get("lh-sell-one-v1") as { form: { title: string 
 
 async function startAndEdit() {
   open();
-  await screen.findByRole("heading", { name: "Show it off" });
+  await screen.findByRole("heading", { name: "Photos" });
   addPhotos("a.jpg", "b.jpg");
   await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(screen.getByRole("button", { name: "Edit title" }));

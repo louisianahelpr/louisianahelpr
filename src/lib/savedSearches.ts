@@ -316,7 +316,10 @@ export async function createSavedSearch(userId: string, d: SearchDraft, email: b
   return id;
 }
 
-export async function updateSavedSearch(userId: string, id: string, patch: { notify_enabled?: boolean; notify_email?: boolean }): Promise<void> {
+/** DEC-031: a saved search's name, trimmed and at most this long. */
+export const SAVED_SEARCH_NAME_MAX = 60;
+
+export async function updateSavedSearch(userId: string, id: string, patch: { notify_enabled?: boolean; notify_email?: boolean; name?: string }): Promise<void> {
   unwrapMutation(
     await supabase.from("saved_searches").update(patch).eq("id", id).eq("user_id", userId).select("id"),
     { action: "update this alert", rejectedMessage: "That saved search is no longer there. Refreshing the list." },

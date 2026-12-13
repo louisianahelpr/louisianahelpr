@@ -116,6 +116,10 @@ export const enAccount = {
   "ss.keep": "Keep it",
   "ss.yesDelete": "Yes, delete it",
   "ss.delete": "Delete search",
+  // DEC-031: rename a saved search in its sheet.
+  "ss.name": "Name",
+  "ss.saveName": "Save name",
+  "ss.nameFailed": "We couldn't rename that search. Please try again.",
   "ss.pauseAll": "Pause all alerts",
   "ss.pauseAllBody": "Keep the searches, stop the alerts",
   // Audit 11-30 High #8: Account and security's cards (SecurityTab, PasswordResetCard, TwoFactorCard, the sessions list).

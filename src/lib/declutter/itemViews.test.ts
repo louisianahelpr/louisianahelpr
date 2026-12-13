@@ -5,18 +5,18 @@
  *    an admin, a test account or a test listing, counts once per person, and the count RPC answers only the caller's
  *    own items; no migration grants the table itself to anon or authenticated.
  *  - client: the item page reports a view only after the page settled, once per item per session; a guest sends a
- *    kept device id, a member none.
+ *    kept device id; a member sends the same id (DEC-033), so the server merges the two.
  *  - display: the "N views" line on the item page is behind isSeller (buyers never see it), and the item page never
  *    reports the seller's own listing.
  * Behaviour on real Postgres: src/test/pglite/declutterItemViews.pglite.mjs (14 PASS; FAILs with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | IF v_uid = v_seller | IF false
- * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | OR public.is_test_member(v_uid) THEN | THEN
+ * @mutate supabase/migrations/20261212191645_declutter_item_views_one_person_per_device.sql | IF v_uid = v_seller | IF false
+ * @mutate supabase/migrations/20261212191645_declutter_item_views_one_person_per_device.sql | OR public.is_test_member(v_uid) THEN | THEN
  * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | WHERE i.seller_id = (SELECT auth.uid()) | WHERE true
- * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | interval '1 hour') >= 30 THEN | interval '1 hour') >= 30000 THEN
+ * @mutate supabase/migrations/20261212191645_declutter_item_views_one_person_per_device.sql | interval '1 hour') >= 30 THEN | interval '1 hour') >= 30000 THEN
  * @mutate supabase/migrations/20261105163501_declutter_item_views.sql | PERFORM public.attach_unconfirmed_email_gate(); | NULL;
  * @mutate src/lib/declutter/itemViews.ts | sent.add(key); | void key;
- * @mutate src/lib/declutter/itemViews.ts | const device = signedIn ? null : viewerDeviceId(); | const device = signedIn ? null : crypto.randomUUID();
+ * @mutate src/lib/declutter/itemViews.ts | const device = viewerDeviceId(); | const device = signedIn ? null : crypto.randomUUID();
  * @mutate src/components/declutter/DeclutterItemView.tsx | {isSeller && (\n              <div data-item-seller-meta="" | {true && (\n              <div data-item-seller-meta=""
  * @mutate src/components/declutter/DeclutterItemView.tsx | const viewable = !!item.data && !ownListing && | const viewable = !!item.data &&
  */
@@ -100,18 +100,21 @@ describe("item views: the item page reports a view once, after the page settled"
     settled.splice(0).forEach((cb) => cb());
     await Promise.resolve();
     expect(rpc).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith("item-1", null);
+    expect(rpc).toHaveBeenCalledWith("item-1", window.localStorage.getItem("lh.declutter.viewer"));
+    expect(rpc.mock.calls[0][1]).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("a guest sends the same kept device id on every item; a member sends none", async () => {
+  it("a guest sends the same kept device id on every item; a member sends that same id (DEC-033)", async () => {
     recordItemView("item-a", false);
     recordItemView("item-b", false);
+    recordItemView("item-c", true);
     settled.splice(0).forEach((cb) => cb());
     await Promise.resolve();
     const ids = rpc.mock.calls.map((c) => c[1]);
-    expect(ids).toHaveLength(2);
+    expect(ids).toHaveLength(3);
     expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
     expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).toBe(ids[0]);
   });
 
   it("says people, singular and plural", () => {

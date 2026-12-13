@@ -17,8 +17,8 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | {t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })} | {t("dsl.wr.noneListed", { who: whoWords(who) })}
  * @mutate src/lib/i18n/esDeclSell.ts |   "dsl.wr.which": "¿Cuál de sus anuncios?", |   "dsl.wr.which": "Which of your listings?",
  * @mutate src/lib/i18n/esDeclSell.ts |   "dsl.free.toGive": "Cosas gratis para regalar", |   "dsl.free.toGive": "Free items to give",
- * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |      AND i.current_price_cents >= 100\n |
- * @mutate supabase/migrations/20261212000000_q5_35_wanted_seller_alert_next_step.sql |      AND NOT EXISTS (SELECT 1 FROM public.declutter_offers o WHERE o.wanted_id = w.id AND o.item_id = i.id)\n |
+ * @mutate supabase/migrations/20261212193712_dec437_wanted_rematch_on_price_drop.sql |      AND i.current_price_cents >= 100\n |
+ * @mutate supabase/migrations/20261212193712_dec437_wanted_rematch_on_price_drop.sql |      AND NOT EXISTS (SELECT 1 FROM public.declutter_offers o WHERE o.wanted_id = w.id AND o.item_id = i.id)\n |
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -210,7 +210,7 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
   const body = blankSqlComments(def?.stmt ?? "");
 
   it("DEC-417: a free listing never alerts its seller, and the poster reads 'free', never '$0'", () => {
-    expect(def?.file).toBe("20261212000000_q5_35_wanted_seller_alert_next_step.sql"); // Q5-35 restated it (DEC-447); the DEC-417/418 lines below still hold
+    expect(def?.file).toBe("20261212193712_dec437_wanted_rematch_on_price_drop.sql"); // Q5-35 restated it (DEC-447), DEC-437 restated it again; the DEC-417/418 lines below still hold
     expect(body).toMatch(/v_floor <= w\.max_price_cents\s+AND i\.current_price_cents >= 100/);
     expect(body).toContain(`CASE WHEN i.current_price_cents = 0 THEN '"' || i.title || '" is free near you.'`);
   });

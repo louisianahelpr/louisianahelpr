@@ -120,7 +120,7 @@ describe("Q4-96", () => {
     expect(noShowButtonShows({ side: "seller", handover: "porch" }, slot, { set_out_at: slot }, t + 16 * 60_000)).toBe(true);
     expect(noShowButtonShows({ side: "buyer", handover: "porch" }, slot, { set_out_at: slot }, t + 16 * 60_000)).toBe(false);
     const card = read("src/components/declutter/DeclutterHandoverViews.tsx");
-    expect(card).toContain("const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} ");
+    expect(card).toContain("const report = !problem && !tookBack ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} ");
     // The card's own kind: the porch buyer's button is "It wasn't put out"; nothing while a problem is open or before the time.
     const booked = { slot_start: slot, pickup_day: null } as unknown as Parameters<typeof noShowKind>[1];
     vi.setSystemTime(t + 16 * 60_000);

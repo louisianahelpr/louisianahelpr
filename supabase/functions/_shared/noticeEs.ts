@@ -633,6 +633,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {amount} offer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['{name} sent a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['You got a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
+  // FTU-0875 (20261212190000): the same notices in the offer card's button words (Accept / Say no / Answer with a price).
+  ['{name} offered {amount} on "{q}". Accept, say no or answer with a price within 48 hours.', '{name} ofreció {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['You got a {amount} offer on "{q}". Accept, say no or answer with a price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['{name} sent a {amount} counteroffer on "{q}". Accept, say no or answer with a price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
+  ['You got a {amount} counteroffer on "{q}". Accept, say no or answer with a price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, diga que no o responda con un precio en menos de 48 horas.'],
   // FTU-1310 (fix queue Q3-37): a seller's answer to a Wanted post is an offer with a 48-hour answer (20261209120008).
   ["Offer on your Wanted post", "Oferta para su Se busca"],
   ['{name} offers "{q}" for {amount} with the fee. Open Buying to accept, decline or send a different price within 48 hours.', '{name} ofrece "{q}" por {amount} con la tarifa. Abra Comprando para aceptar, rechazar o enviar otro precio en menos de 48 horas.'],
@@ -1132,6 +1137,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The items you asked for are no longer available. Nothing was charged.", "Los artículos que pidió ya no están disponibles. No se cobró nada."],
   ["The other side of a reported Declutter problem added their side. It is in the problem case.", "La otra parte de un problema reportado en Declutter agregó su versión. Está en el caso del problema."],
   ["The seller didn't agree to a refund. If you still think something is wrong, report a problem within 24 hours and our team decides.", "El vendedor no aceptó un reembolso. Si todavía cree que algo está mal, reporte un problema dentro de 24 horas y nuestro equipo decide."],
+  // FTU-1174 (20261212190100): the same notice names the order's button, "Ask us to decide" (drf.askUs).
+  ["The seller didn't agree to a refund. If you still think something is wrong, tap Ask us to decide on your order within 24 hours.", "El vendedor no aceptó un reembolso. Si todavía cree que algo está mal, toque Pedirnos que decidamos en su pedido dentro de 24 horas."],
   ["The seller handed a delivery to the Helpr 2 hours ago and the Helpr hasn't tapped Picked up. No strike was given.", "El vendedor le entregó un artículo al Helpr hace 2 horas y el Helpr no ha tocado Recogido. No se dio ninguna falta."],
   ["The seller said no to your bundle request this time. Nothing was charged.", "El vendedor dijo que no a su solicitud de paquete esta vez. No se cobró nada."],
   ["The seller wants to accept your bundle request. Save a card in Declutter so they can; it is charged only when you check out.", "El vendedor quiere aceptar su solicitud de paquete. Guarde una tarjeta en Declutter para que pueda hacerlo; solo se cobra cuando usted paga."],
@@ -1158,6 +1165,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your refund request goes to Louisiana Helpr. We look at both sides and decide. The seller isn't paid until then.", "Su solicitud de reembolso pasa a Louisiana Helpr. Revisamos las dos partes y decidimos. Al vendedor no se le paga hasta entonces."],
   ["Your sale ended. Prices are back.", "Su rebaja terminó. Los precios volvieron a la normalidad."],
   ["Your trade pickup is set. Next: choose when to pick it up. No money changes hands.", "La recogida de su intercambio está fijada. Siguiente: elija cuándo recogerlo. No se paga dinero."],
+  // DEC-437: the Wanted poster's match alert (declutter_wanted_record_match), including the price-drop replay.
+  ["A match for what you want", "Algo que coincide con lo que busca"],
+  ['"{q}" dropped to {amount} near you.', '"{q}" bajó a {amount} cerca de usted.'],
+  ['"{q}" is free near you now.', '"{q}" ahora está gratis cerca de usted.'],
+  ['"{q}" is free near you.', '"{q}" está gratis cerca de usted.'],
+  ['"{q}" was just listed near you for {amount}.', '"{q}" se acaba de publicar cerca de usted por {amount}.'],
 ];
 
 const MONTHS: Record<string, string> = {

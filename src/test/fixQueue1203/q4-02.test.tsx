@@ -14,7 +14,7 @@
  * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
  * @mutate src/lib/declutter/decideBy.ts |   const locale = lang === "es" ? "es-US" : "en-US"; |   const locale = "en-US";
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === side \|\| otherSideAdded ? "dpr.decideBy" | problem.reporter_side === side ? "dpr.decideBy"
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at \|\| openProblemRow.data.other_side_note); |   const otherSideAdded = false;
+ * @mutate src/components/declutter/useOrderProblemRow.ts |   const otherSideAdded = !!problem && row?.id === problem.id && !!(row.other_side_at \|\| row.other_side_note); |   const otherSideAdded = false;
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
  * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
  * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
@@ -424,7 +424,8 @@ describe("Q4-02 Declutter delivery", () => {
     cleanup();
     // The order card reads the other side from the same problem read as the sides box (other_side_at / other_side_note).
     const views = code("src/components/declutter/DeclutterHandoverViews.tsx");
-    expect(views).toMatch(/openProblemRow\.data\.other_side_at \|\| openProblemRow\.data\.other_side_note/);
+    expect(code("src/components/declutter/useOrderProblemRow.ts")).toMatch(/row\.other_side_at \|\| row\.other_side_note/);
+    expect(views).toContain("useOrderProblemRow(order.orderId, order.side, problem)");
     expect(views.match(/otherSideAdded=\{otherSideAdded\}/g)?.length).toBe(2);
   });
 

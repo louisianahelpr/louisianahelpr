@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/aiReply.ts |     body: { mode: "offer", itemId, lang }, |     body: { mode: "offer", itemId },
  * @mutate src/lib/declutter/timeLeft.ts |   return `${timeLeft(iso, now)} ${t("dp.deadlineBy", { when: orderWhen(iso) })}`; |   return timeLeft(iso, now);
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | when: deadlineWords(r.respond_by) | when: orderWhen(r.respond_by)
- * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |       PERFORM set_config('declutter.auto_accept', 'on', true); |       PERFORM set_config('declutter.auto_accept', 'off', true);
+ * @mutate supabase/migrations/20261212190000_ftu0875_offer_notices_match_the_buttons.sql |       PERFORM set_config('declutter.auto_accept', 'on', true); |       PERFORM set_config('declutter.auto_accept', 'off', true);
  * @mutate supabase/functions/declutter-ai-reply/index.ts | Write the reason in Spanish. | Write the reason in English.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -103,7 +103,8 @@ describe("Q5-10 DEC-099 one seller notice for one auto-accept", () => {
 
   it("the three functions are restated by the new migration (floor)", () => {
     for (const n of ["declutter_take_item", "declutter_make_offer", "declutter_respond_offer"]) {
-      expect(defs.get(n)?.file).toMatch(FILE);
+      // FTU-0875 (20261212190000) restated make_offer and respond_offer verbatim with only the offer notice's words.
+      expect(defs.get(n)?.file).toMatch(n === "declutter_take_item" ? FILE : /20261212190000_ftu0875_offer_notices_match_the_buttons\.sql$/);
       expect(flat(n).length).toBeGreaterThan(3000);
     }
   });

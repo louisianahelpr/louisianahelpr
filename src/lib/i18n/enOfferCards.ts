@@ -35,6 +35,7 @@ export const enOfferCards = {
   "dof.theirPrice": "their price",
   "dof.theirCounter": "their counter",
   // FTUD-135: under the seller's counter, what the buyer offered first (fee included, like every buyer amount).
+  "dof.theyPay": "They'd pay {amount} with the fee",
   "dof.youOffered": "You offered {amount}",
   "dof.yourOffer": "your offer",
   "dof.yourPrice": "your price",

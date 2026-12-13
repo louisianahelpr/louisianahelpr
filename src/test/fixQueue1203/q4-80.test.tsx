@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/ManageListingParts.tsx |     if (floorCents === null \|\| floorCents >= price) { setAskPct(pct); return; } |     if (floorCents === null) { setAskPct(pct); return; }
  * @mutate src/components/declutter/AwayMode.tsx | toast(n === 0 ? t("dt5.away.returnedNone") : n === 1 ? t("dt5.away.returned1") : t("dt5.away.returnedN", { n })) | toast(t("dt5.away.returned"))
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |     RAISE EXCEPTION 'pickup_windows_required' USING ERRCODE = '22023'; |     NULL;
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents, updated_at = now(); |     ON CONFLICT (item_id) DO NOTHING;
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     IF v_addresses <> 1 THEN |     IF v_addresses < 1 THEN
  * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 && floorCents < item.current_price_cents ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))

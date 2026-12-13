@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF v_side <> 'buyer' THEN\n    -- the seller cannot tap | IF false THEN\n    -- the seller cannot tap
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('code', 'buyer', 'seller', 'porch', 'auto', 'admin')); |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('scan', 'code', 'buyer', 'porch', 'auto', 'admin'));
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF o.handover NOT IN ('pickup_home', 'meetup') THEN\n    RAISE EXCEPTION 'not_a_door_pickup' | IF false THEN\n    RAISE EXCEPTION 'not_a_door_pickup'
- * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
+ * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   IF NEW.confirmed_by = 'code' AND | IF false AND
  * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |   IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN |   IF p_by IS NULL OR p_by NOT IN ('code', 'customer', 'auto', 'admin') THEN
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start > now()) THEN | IF false THEN
@@ -162,7 +162,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then 20261117041858: every candidate query leaves seed orders out; porch rule unchanged.
     // Then 20261203191532 (fix queue 12-03 Q1-06, DEC-158): step (b) closes as nobody's fault when no time was open; porch rule unchanged.
     // Then 20261211210100 (Q5-16, DEC-587): restated verbatim, only the admin alert's link; porch rule unchanged.
-    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql");
+    // Then 20261213071506 (DEC-482): each row clears the notice order first; porch rule unchanged.
+    expect(DEFS.get("declutter_handover_sweep")?.file).toBe("20261213071506_dec_notices_clear_reopen_words_nudge_title.sql");
     // porch: both the query and the re-check under the lock
     expect(sw.split("(o2.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);
     expect(sw.split("(o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL AND h.set_out_at + interval '24 hours' <= now()))").length - 1).toBe(1);

@@ -1,6 +1,6 @@
 /**
  * CMP-5 (lead decision 2026-10-30 05:00Z): a paid listing live 14 days with no sale and no accepted offer gets ONE
- * nudge, "<item> hasn't sold yet. Drop the price?", suggesting about 15% lower (whole dollars, never below the
+ * nudge, "Drop the price?" ("<item>" hasn't sold yet, DEC-479), suggesting about 15% lower (whole dollars, never below the
  * seller's lowest price), linking to Manage with that price filled in. Free items, items whose price drops are on,
  * and test data never get one. Selling shows the same nudge as a row. The server sweep sends the notice (once per
  * listing per 14 days); this file is the rule the screen shows, kept pure so both Selling and its tests read it.

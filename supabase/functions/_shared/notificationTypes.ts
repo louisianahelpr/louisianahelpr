@@ -78,8 +78,13 @@ export const NOTIFICATION_TYPE_MAP: Record<string, { prefCol: string; category: 
   // their EMAIL as `quote_reminder`, so the member's own "Quote reminders"
   // email switch decides it (owner 2026-10-21).
   quote_reminder:    { prefCol: 'email_quote_reminders',  category: 'quote_reminders' },
-  // Declutter (20261028162048): each kind on its own email twin. Only pickup
-  // reminders and price drops send email today; the rest are push + bell.
+  // Declutter (20261028162048): each kind on its own email twin. Which notices
+  // email is decided by trg_email_declutter_notice (newest 20261212175247):
+  // offers, sales, pickups, refunds and questions email (less the titles it
+  // lists: chat lines, edits, Buy now taps, notices with their own email); a
+  // listing notice emails only when the listing is held, needs a change or
+  // came down (DEC-470). Trades email through trg_email_declutter_trade_notice,
+  // price drops from declutter_price_drop_alert itself.
   declutter_listings:    { prefCol: 'email_declutter_listings',    category: 'declutter_listings' },
   declutter_offers:      { prefCol: 'email_declutter_offers',      category: 'declutter_offers' },
   declutter_sales:       { prefCol: 'email_declutter_sales',       category: 'declutter_sales' },

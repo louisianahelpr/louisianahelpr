@@ -62,7 +62,8 @@ describe("declutter-photo-purge", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, due: 1, removed: 1 });
     expect(dueCalls()).toEqual([{ p_limit: 500, p_seller: null }]);
-    expect(scenario.storage.removeCalls).toEqual([[PATH]]);
+    // DEC-579: job-photos, then the private declutter-photos-held bucket (a taken-down listing's photo sits there).
+    expect(scenario.storage.removeCalls).toEqual([[PATH], [PATH]]);
     const done = (scenario.rpcCalls ?? []).filter((c) => c.name === "declutter_photo_purge_done").map((c) => c.args);
     expect(done).toEqual([{ p_paths: [PATH] }]);
   });
@@ -104,7 +105,7 @@ describe("declutter-photo-purge", () => {
     expect(await res.json()).toMatchObject({ ok: true, due: 2, removed: 1 });
     const recheck = (scenario.rpcCalls ?? []).filter((c) => c.name === "declutter_photo_purge_recheck").map((c) => c.args);
     expect(recheck).toEqual([{ p_paths: [PATH, other] }]);
-    expect(scenario.storage.removeCalls).toEqual([[other]]);
+    expect(scenario.storage.removeCalls).toEqual([[other], [other]]);
   });
 
   it("a failed re-check removes nothing and fails the run", async () => {

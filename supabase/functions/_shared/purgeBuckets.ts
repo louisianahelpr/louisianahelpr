@@ -62,6 +62,9 @@ export const IDENTITY_SUBFOLDERS = [
   // Porch and problem photos (20261017055502): the PRIVATE declutter-handover
   // bucket, same <uid>/declutter/ folder, erased with the account as before.
   { bucket: "declutter-handover", folder: "declutter" },
+  // DEC-579 (20261213074134): a taken-down listing's photos, held in the PRIVATE declutter-photos-held bucket at the
+  // same <uid>/declutter/ path; they go with the account too.
+  { bucket: "declutter-photos-held", folder: "declutter" },
   { bucket: "job-photos", folder: "quotes" },
   // A Helpr's truck photo (20261017055505, row 41; it may show a plate): the
   // PRIVATE helpr-tasks bucket at <uid>/vehicle/. The task photos beside it
@@ -113,7 +116,7 @@ export const IDENTITY_SUBFOLDERS = [
  * empty this list and set the EXACT check in
  * src/test/declutterPhotosPurged.test.ts to [] in the same commit.
  */
-export const SUBFOLDER_BUCKETS_MAY_NOT_EXIST_YET: readonly string[] = ["declutter-handover", "helpr-tasks", "listing-photos"];
+export const SUBFOLDER_BUCKETS_MAY_NOT_EXIST_YET: readonly string[] = ["declutter-handover", "helpr-tasks", "listing-photos", "declutter-photos-held"];
 
 /**
  * Splits the subfolder buckets Storage does not have into the ones whose

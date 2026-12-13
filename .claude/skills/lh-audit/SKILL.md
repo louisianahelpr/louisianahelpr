@@ -1398,28 +1398,16 @@ on the way to their first success.
   search, 6 topic cards, contact = `admin@louisianahelpr.com`, Mon–Fri 8am–6pm CST)
   must both be driven — search returns results, links resolve, contact info matches
   everywhere. `/support` must redirect to `/help`.
-- **Every standalone feature route is driven, not just the main tabs.** From
-  `App.tsx`: `/pets` (PetProfiles), `/evacuation` (EvacuationMode, public),
-  `/family` (FamilyDashboard) + `/family/accept/:token` (invite accept),
-  `/home-history` + `/work-record` (job history, poster vs helper), `/gift-card (retired old route)`
-  (community credit donation/redemption), `/analytics` (HelperAnalytics), plus
-  STR iCal sync (`str-ical-sync`, StrSettings) and AI job builder (`ai-job-builder`). Each is a must-drive cell: it renders, its primary
-  flow works end-to-end (e.g. accept a family invite, add a pet), and empty/error/
-  loading states are handled. Credit-bearing routes here (referrals, gift card)
-  additionally get the High-value **credit-economy** reconciliation treatment above.
-- **Family accounts — permissions, shared payment, and invite BOTH sides.**
-  `/family` (`FamilyDashboard`) + `/family/accept/:token` is a multi-user surface, so
-  drive it as a permission + money model, not just a page render. Invite flow both
-  ends: the inviter sends an invite (email validation, dupe/self-invite blocked) and
-  the invitee **accepts via the token link** (valid/expired/already-used token all
-  handled, cold-start-safe). Permissions: define and verify who in a family can post
-  jobs, spend, and manage members — a member must not silently exceed an owner's
-  intent (spending limit/approval if the product has one), and member removal
-  actually revokes access. Shared payment: if a family shares a payment method or
-  pooled balance, a charge is attributed to the right member and reconciles like any
-  other money path (idempotent, no double-spend across members). A family member who
-  can spend without authorization, an invite token that's reusable/never-expires, or
-  a removed member who retains access is a HIGH finding.
+- **Every long-tail feature surface is driven, not just the main tabs.** The seven
+  pages that used to be standalone routes — `/pets` (PetProfiles), `/home-history`,
+  `/work-record`, `/analytics` (HelperAnalytics), `/str-ical-sync` (StrSettings),
+  `/auto-tip`, `/wrapped` — moved to Profile tabs and are covered by the `?tab=` drive
+  above (App.tsx line 161 comment). `/evacuation`, `/family` (FamilyDashboard), and
+  `/gift-card` were retired — all render NotFound. The AI job builder is a panel
+  inside `/post-job` (`EntryChoice.tsx`), not a standalone route. Each remaining
+  long-tail surface is a must-drive cell: it renders, its primary flow works
+  end-to-end (e.g. add a pet, check the work record), and empty/error/loading states
+  are handled.
 - **AI job builder — generated content is moderated, bounded, and user-owned.**
   `ai-job-builder` turns a prompt into a draft listing, so its output is UGC that
   reaches a public surface. Verify: the generated job text passes the SAME moderation

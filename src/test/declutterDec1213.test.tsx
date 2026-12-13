@@ -25,6 +25,14 @@
  *
  * @mutate src/components/profile/publicProfile/PublicProfileMovingSale.tsx |         <GuestMovingSale handle={handle} /> |         {null}
  * @mutate src/components/declutter/GuestMovingSale.tsx | <Link to={`/signup?redirect=${back}`} data-guest-follow-sale=""> | <Link to="/signup" data-guest-follow-sale="">
+ *
+ * DEC-311 follow-up (lead 12-13): a guest is never told the move-out date, the day a stranger's house will be empty.
+ * declutter_public_moving_sale no longer returns move_out_on (it still uses it to end the sale), fetchPublicMovingSale
+ * drops it even from an older deployment, and GuestMovingSale's line is the start (if any) and the item count only.
+ *
+ * @mutate supabase/migrations/20261213071636_declutter_public_moving_sale.sql |     'sale_name', v_name, |     'move_out_on', v_date, 'sale_name', v_name,
+ * @mutate src/lib/declutter/movingSale.ts |   return { saleName: s.sale_name ?? null, | return { moveOutOn: s.move_out_on, saleName: s.sale_name ?? null,
+ * @mutate src/components/declutter/GuestMovingSale.tsx | {guestMovingSaleLine(sale.data.startsOn, sale.data.items.length, louisianaToday())} | {`Moving out Jan 10. ${sale.data.items.length} items for sale.`}
  * DEC-031 (the rest): a saved search's filters could not be changed, only deleted and saved again (resetting "N new").
  * Its sheet now has Edit filters (Browse with ?edit=<id>); there the pill is "Update saved search", which UPDATEs the
  * row's words, category, prices, distance and filters (authenticated holds UPDATE on them, prod 12-13) and keeps a
@@ -100,6 +108,7 @@ import { PublicProfileMovingSale } from "@/components/profile/publicProfile/Publ
 import { MemoryRouter } from "react-router-dom";
 import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
 import { editFiltersPath, type SavedSearch } from "@/lib/savedSearches";
+import { fetchPublicMovingSale } from "@/lib/declutter/movingSale";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 const photo = (n: number) => ({ id: `p${n}`, item_id: "i1", storage_path: `00000000-0000-4000-8000-000000000001/declutter/00000000-0000-4000-8000-000000000101/${n}.jpg`, position: n });
@@ -254,6 +263,37 @@ describe("DEC-311: a guest who opens a shared moving sale sees it", () => {
     expect(body).not.toMatch(/address/i);
     const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071636_declutter_public_moving_sale.sql"), "utf8")).replace(/\s+/g, " ");
     expect(mig).toContain("GRANT EXECUTE ON FUNCTION public.declutter_public_moving_sale(text) TO anon, service_role;");
+  });
+
+  it("a guest is never told the move-out date: not in the RPC's answer, not in the read, not on the screen", async () => {
+    // RPC: the newest definition's answer object has no move_out_on key (it still ends the sale on that date).
+    const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
+    const body = blankSqlComments(defs.get("declutter_public_moving_sale")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body.length).toBeGreaterThan(1000);
+    const answer = body.slice(body.lastIndexOf("RETURN jsonb_build_object("));
+    expect(answer).toContain("'sale_name', v_name");
+    expect(answer).toContain("'sale_starts_on'");
+    expect(answer).not.toMatch(/move_out|v_date\s*,|'moves?_?out/i);
+    expect(body).toContain("IF v_date IS NULL OR v_date < v_today THEN RETURN NULL;");
+    // Read: even an older deployment that still sends move_out_on never reaches the screen through the read.
+    h.rpc = [];
+    h.rpcData = { ...sale(2), sale_starts_on: "2099-01-03" };
+    const got = await fetchPublicMovingSale("eli-b");
+    expect(got?.startsOn).toBe("2099-01-03");
+    expect(got?.items.length).toBe(2);
+    expect(JSON.stringify(got)).not.toContain("2099-01-10");
+    expect(Object.keys(got ?? {})).not.toContain("moveOutOn");
+    // Screen: no move-out day, no "Moving out", no "through"; the start and the count stay.
+    for (const startsOn of [null, "2099-01-03"]) {
+      cleanup();
+      h.rpcData = { ...sale(3), sale_starts_on: startsOn };
+      const r = draw(<GuestMovingSale handle="eli-b" />);
+      await screen.findByRole("heading", { name: "Eli moves out" });
+      const text = r.container.textContent ?? "";
+      expect(text).toContain("3 items for sale");
+      expect(text).not.toMatch(/Jan 10|January 10|2099-01-10|moving out|move-out|through/i);
+      if (startsOn) expect(text).toContain("Jan 3");
+    }
   });
 });
 

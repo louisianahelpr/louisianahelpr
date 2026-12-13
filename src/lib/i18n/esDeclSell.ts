@@ -765,6 +765,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dms.stopped": "Ya no sigue los artículos de esta venta.",
   "dms.followingSome": "Siguiendo {done} de {total} artículos. Los demás ya no están a la venta.",
   "dms.followingAll": "Siguiendo. Le avisamos si bajan de precio.",
+  "dms.guestStarts": "Empieza el {date} · {items}",
   "dms.through": "Venta por mudanza hasta el {date} (día de la mudanza) · {items}",
   "dms.shareThrough": "{name}: venta por mudanza hasta el {date} en Louisiana Helpr",
   "dms.title": "Venta por mudanza",

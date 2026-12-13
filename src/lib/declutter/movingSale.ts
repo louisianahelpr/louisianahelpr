@@ -38,6 +38,17 @@ function itemsForSale(count: number, more: boolean): string {
   return count === 1 ? wordInLang("dms.itemsOne", `${count} item for sale`, { n: count }) : wordInLang("dms.itemsN", `${count} items for sale`, { n: count });
 }
 
+/**
+ * DEC-311 follow-up (lead 12-13): a GUEST's line, never the move-out date (to a stranger it is the day the house will
+ * be empty). "Starts Jan 3 · 3 items for sale" while the start is ahead, else "3 items for sale".
+ */
+export function guestMovingSaleLine(startsOn: string | null, count: number, today: string): string {
+  const items = itemsForSale(count, false);
+  if (!startsOn || startsOn <= today) return items;
+  const date = shortMoveDate(startsOn);
+  return wordInLang("dms.guestStarts", `Starts ${date} · ${items}`, { date, items });
+}
+
 /** "Oct 30 – Nov 1 · 2 items for sale" once the seller set a start date (Q2269); else movingSaleLine. */
 export function movingSaleWhen(startsOn: string | null, moveOutOn: string, count: number, today: string, more = false): string {
   if (!startsOn) return movingSaleLine(moveOutOn, count, today, more);
@@ -110,7 +121,8 @@ export async function fetchSellerMovingSale(sellerId: string): Promise<SellerMov
 
 /** DEC-311: one item of a moving sale as a guest sees it (no area, no category: only what the card draws). */
 export interface PublicMovingSaleItem { id: string; title: string; current_price_cents: number; status: string; photo_path: string | null }
-export interface PublicMovingSale { moveOutOn: string; saleName: string | null; startsOn: string | null; items: PublicMovingSaleItem[] }
+/** No move-out date: a guest is never told it (lead 12-13). */
+export interface PublicMovingSale { saleName: string | null; startsOn: string | null; items: PublicMovingSaleItem[] }
 
 /**
  * DEC-311: the moving sale on a member's public page, for a GUEST (declutter_public_moving_sale, anon only; a member
@@ -119,7 +131,8 @@ export interface PublicMovingSale { moveOutOn: string; saleName: string | null; 
 export async function fetchPublicMovingSale(handle: string): Promise<PublicMovingSale | null> {
   const r = await supabase.rpc("declutter_public_moving_sale", { p_handle: handle });
   if (r.error && isMissingRpcNamed(r.error, "declutter_public_moving_sale")) return null;
-  const s = unwrap(r) as { move_out_on: string; sale_name: string | null; sale_starts_on: string | null; items: PublicMovingSaleItem[] } | null;
+  // move_out_on is read only to drop it: an older deployment of the read still sent it.
+  const s = unwrap(r) as { move_out_on?: string; sale_name: string | null; sale_starts_on: string | null; items: PublicMovingSaleItem[] } | null;
   if (!s || !Array.isArray(s.items) || s.items.length === 0) return null;
-  return { moveOutOn: s.move_out_on, saleName: s.sale_name ?? null, startsOn: s.sale_starts_on ?? null, items: s.items };
+  return { saleName: s.sale_name ?? null, startsOn: s.sale_starts_on ?? null, items: s.items };
 }

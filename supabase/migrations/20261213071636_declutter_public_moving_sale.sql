@@ -2,12 +2,15 @@
 -- (PublicProfileMovingSale drew nothing signed out; declutter_seller_moving_sale raises not_authenticated for anon).
 -- The people a seller shares a moving sale with on Facebook are mostly not members yet.
 --
--- declutter_public_moving_sale(p_handle): for a GUEST, the sale on that member's public page: the move-out date, the
--- sale's name and start (the same values declutter_seller_moving_sale gives members), and its live or reserved items
+-- declutter_public_moving_sale(p_handle): for a GUEST, the sale on that member's public page: the sale's name and start
+-- (the same values declutter_seller_moving_sale gives members), and its live or reserved items
 -- (id, title, price, status, cover photo path), newest first, at most 48. Never an address. Answers NULL unless
 -- Declutter and moving-out mode are open to everyone, the handle has a public page, the seller is not hidden or out,
 -- and the move-out date has not passed. Test (is_seed) items never show to guests. A member gets NULL here and reads
 -- the member banner (declutter_seller_moving_sale), which knows blocks and follows.
+--
+-- Never the move-out date (lead 12-13, review of PR #5289): to a stranger it says the day the house will be empty. It
+-- still ends the sale (NULL once it has passed) and caps the start, but it is not in the answer.
 CREATE OR REPLACE FUNCTION public.declutter_public_moving_sale(p_handle text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -72,7 +75,6 @@ BEGIN
     ) x;
 
   RETURN jsonb_build_object(
-    'move_out_on', v_date,
     'sale_name', v_name,
     -- A start after a moved move-out date is not shown (as declutter_seller_moving_sale).
     'sale_starts_on', CASE WHEN v_start <= v_date THEN v_start END,

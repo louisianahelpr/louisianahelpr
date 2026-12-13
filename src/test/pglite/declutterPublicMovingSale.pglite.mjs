@@ -109,7 +109,7 @@ const sale = async (handle, uid = null) => {
 // M1
 const s = await sale("eli-b");
 const ids = (s?.items ?? []).map((i) => i.id);
-ok(!!s && !s.error && s.sale_name === "Eli moves out" && !!s.move_out_on && !!s.sale_starts_on, `M1 [fix] a guest gets the sale's date, name and start (${JSON.stringify(s)?.slice(0, 160)})`);
+ok(!!s && !s.error && s.sale_name === "Eli moves out" && !("move_out_on" in (s ?? {})) && !!s.sale_starts_on, `M1 [fix] a guest gets the sale's name and start, never the move-out date (${JSON.stringify(s)?.slice(0, 160)})`);
 ok(JSON.stringify(ids) === JSON.stringify([B, A]), `M1 [fix] its live and reserved items, newest first (${ids.length})`);
 ok(s?.items?.find((i) => i.id === A)?.photo_path === "a/declutter/a/0.jpg", "M1 [fix] each item carries its cover photo (position 0)");
 // M2

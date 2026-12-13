@@ -1,7 +1,7 @@
 /**
  * DEC-311: the moving sale on a member's public page (/u/<handle>) for a GUEST. A seller's "Share sale" sends people
- * here, mostly people who are not members yet; before this they saw a profile with no sale on it. The sale's name, when
- * it ends, its items (each opens the item page, which guests can read), and "Follow sale", which signs them up and
+ * here, mostly people who are not members yet; before this they saw a profile with no sale on it. The sale's name, its
+ * start (never the move-out date: to a stranger that is the day the house will be empty, lead 12-13), its items (each opens the item page, which guests can read), and "Follow sale", which signs them up and
  * brings them back here, where the member banner (MovingSaleBanner) has the real Follow. Never an address.
  * Nothing at all while there is no sale (its absence is the empty state, as the member banner).
  * Read: declutter_public_moving_sale (anon only). Guard: src/test/declutterDec1213.test.tsx.
@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { photoPublicUrl } from "@/lib/declutter/api";
-import { fetchPublicMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
+import { fetchPublicMovingSale, guestMovingSaleLine, louisianaToday } from "@/lib/declutter/movingSale";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { FallbackImg } from "./FallbackImg";
 import { useLanguage } from "@/lib/i18n/language";
@@ -35,7 +35,7 @@ export function GuestMovingSale({ handle }: { handle: string }) {
         <div className="min-w-0">
           <h2 id="guest-moving-sale-title" className="text-base font-semibold leading-snug [overflow-wrap:anywhere]">{sale.data.saleName ?? wordInLang("dms.title", "Moving sale")}</h2>
           <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
-            {movingSaleWhen(sale.data.startsOn, sale.data.moveOutOn, sale.data.items.length, louisianaToday())}
+            {guestMovingSaleLine(sale.data.startsOn, sale.data.items.length, louisianaToday())}
           </p>
         </div>
       </div>

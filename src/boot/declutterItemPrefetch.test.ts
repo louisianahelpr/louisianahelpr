@@ -87,7 +87,8 @@ describe("a cold item page's reads and first photo start from the entry (B100)",
     });
     const src = code("src/lib/declutter/api.ts");
     expect(src).toContain('readItems((cols) => supabase.from("declutter_items").select(cols).eq("id", itemId).maybeSingle())');
-    expect(src).toContain('.from("declutter_item_photos")\n      .select("id, item_id, storage_path, position")\n      .in("item_id", itemIds)\n      .order("position", { ascending: true })');
+    // DEC-014: fetchPhotos sends its ids in batches of ID_BATCH; one item is one batch, so one URL as here.
+    expect(src).toContain('.from("declutter_item_photos")\n      .select("id, item_id, storage_path, position")\n      .in("item_id", batch)\n      .order("position", { ascending: true })');
   });
 
   it("the preload is the gallery's first frame exactly (src, srcset, sizes), so the gallery's request is answered from it", () => {

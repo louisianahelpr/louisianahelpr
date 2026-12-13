@@ -17898,6 +17898,34 @@ export type Database = {
     Functions: {
       declutter_away_return: { Args: { p_seller: string }; Returns: number }
       declutter_away_sweep: { Args: never; Returns: Json }
+      declutter_browse: {
+        Args: {
+          p_category?: string
+          p_conditions?: number[]
+          p_exclude_own?: boolean
+          p_free_only?: boolean
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_max_cents?: number
+          p_max_miles?: number
+          p_min_cents?: number
+          p_offset?: number
+          p_query?: string
+          p_sort?: string
+          p_trades_only?: boolean
+          p_with_photos?: boolean
+        }
+        Returns: Json
+      }
+      declutter_browse_pins: {
+        Args: { p_item_ids: string[] }
+        Returns: {
+          item_id: string
+          pin_lat: number
+          pin_lng: number
+        }[]
+      }
       declutter_bulk_discount: {
         Args: { p_item_ids: string[]; p_percent_off: number }
         Returns: number

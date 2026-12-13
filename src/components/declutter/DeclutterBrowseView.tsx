@@ -256,7 +256,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const toggleWatch = useWatchToggle(userId, () => toastWatching(navigate));
   const mapShown = desktop ? mapVisible : member && phoneView === "map";
   // The pins are read only while a map is on screen.
-  const pins = useQuery({ queryKey: ["declutter", "map-pins"], queryFn: fetchMapPins, enabled: mapShown && others.length > 0 });
+  // DEC-014: the pins of exactly the listings held here (any age; the old read stopped at the newest 500).
+  const pinIds = useMemo(() => others.map((i) => i.id), [others]);
+  const pins = useQuery({ queryKey: ["declutter", "map-pins", pinIds.join(",")], queryFn: () => fetchMapPins(pinIds), enabled: mapShown && others.length > 0, placeholderData: keepPreviousData });
 
   const bumps = useQuery({ queryKey: ["declutter", "bumped"], queryFn: () => fetchBumpedUntil(), enabled: others.length > 0, staleTime: 60_000 });
   const now = new Date();

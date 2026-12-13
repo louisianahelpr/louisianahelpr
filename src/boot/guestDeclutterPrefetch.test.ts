@@ -195,8 +195,10 @@ describe("a guest's cold /declutter starts its reads from the entry (Q2705)", ()
     expect(guestPhotosUrl(BASE, ["a", "b"])).toBe((photos as unknown as { url: URL }).url.toString());
     // ...and the app's reads still are those (api.ts).
     const api = code("src/lib/declutter/api.ts");
-    expect(api).toMatch(/\.from\("declutter_items"\)\s*\.select\(cols\)\s*\.in\("status", \["live", "reserved"\]\)\s*\.order\("live_at", \{ ascending: false \}\)\s*\.limit\(500\)/);
-    expect(api).toMatch(/\.from\("declutter_item_photos"\)\s*\.select\("id, item_id, storage_path, position"\)\s*\.in\("item_id", itemIds\)\s*\.order\("position", \{ ascending: true \}\)/);
+    // DEC-014: the table read is fetchLiveItems' read until declutter_browse is deployed, at the hand-over's own cap
+    // (HANDOVER_LIST_CAP = GUEST_ITEMS_LIMIT, src/test/declutterBrowsePaged.test.ts); the photo ids go in batches.
+    expect(api).toMatch(/\.from\("declutter_items"\)\s*\.select\(cols\)\s*\.in\("status", \["live", "reserved"\]\)\s*\.order\("live_at", \{ ascending: false \}\)\s*\.limit\(HANDOVER_LIST_CAP\)/);
+    expect(api).toMatch(/\.from\("declutter_item_photos"\)\s*\.select\("id, item_id, storage_path, position"\)\s*\.in\("item_id", batch\)\s*\.order\("position", \{ ascending: true \}\)/);
   });
 
   it("does nothing for a stored session of any kind (a member reads as the member), or on another page", async () => {

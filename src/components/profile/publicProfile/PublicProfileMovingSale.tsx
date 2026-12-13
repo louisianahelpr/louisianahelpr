@@ -5,13 +5,15 @@
  *
  * The page knows only the handle. Your own page: your own id. Someone else's: the id from rpc_hire_target_by_handle on
  * the key PublicProfileMemberActions already reads (signed-in only; nothing across a block), so no second request.
- * Guests: nothing (the banner's switches are off for them anyway). Guard: src/test/publicProfileMovingSale.test.tsx.
+ * Guests (DEC-311): GuestMovingSale, from declutter_public_moving_sale by the handle, since "Share sale" sends people here
+ * who are mostly not members yet. Guard: src/test/publicProfileMovingSale.test.tsx, src/test/declutterDec1213.test.tsx.
  */
 import { useQuery } from "@tanstack/react-query";
 import { MovingSaleBanner } from "@/components/declutter/MovingSaleBanner";
 import { hireTargetByHandle } from "@/lib/hireMe";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { fetchSellerMovingSale } from "@/lib/declutter/movingSale";
+import { GuestMovingSale } from "@/components/declutter/GuestMovingSale";
 
 /**
  * FTU-0228 (fix queue 1203): does this member have a moving sale the viewer can see? true / false, or null while the
@@ -47,7 +49,14 @@ export function PublicProfileMovingSale({ handle, currentUserId, isMe }: { handl
     staleTime: 5 * 60_000,
   });
   const sellerId = isMe ? currentUserId : q.data?.id ?? null;
-  if (!currentUserId || !sellerId) return null;
+  if (!currentUserId) {
+    return (
+      <div id="moving-sale" data-testid="pp-moving-sale" className="empty:hidden">
+        <GuestMovingSale handle={handle} />
+      </div>
+    );
+  }
+  if (!sellerId) return null;
   return (
     <div id="moving-sale" data-testid="pp-moving-sale" className="empty:hidden">
       <MovingSaleBanner sellerId={sellerId} />

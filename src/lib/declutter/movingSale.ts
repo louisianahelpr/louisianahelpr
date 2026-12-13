@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import type { MoveItem } from "@/lib/declutter/moves";
 import { daysBetween, formatMoveDate } from "@/lib/declutter/moveDates";
@@ -105,4 +106,20 @@ export async function fetchSellerMovingSale(sellerId: string): Promise<SellerMov
   ) ?? []) as MoveItem[];
   if (rows.length === 0) return null;
   return { moveOutOn: sale.move_out_on, saleName: sale.sale_name ?? null, startsOn: sale.sale_starts_on ?? null, items: rows.slice(0, MOVING_SALE_READ_LIMIT), more: rows.length > MOVING_SALE_READ_LIMIT };
+}
+
+/** DEC-311: one item of a moving sale as a guest sees it (no area, no category: only what the card draws). */
+export interface PublicMovingSaleItem { id: string; title: string; current_price_cents: number; status: string; photo_path: string | null }
+export interface PublicMovingSale { moveOutOn: string; saleName: string | null; startsOn: string | null; items: PublicMovingSaleItem[] }
+
+/**
+ * DEC-311: the moving sale on a member's public page, for a GUEST (declutter_public_moving_sale, anon only; a member
+ * reads fetchSellerMovingSale). null when there is none, it has ended, or the read is not deployed yet.
+ */
+export async function fetchPublicMovingSale(handle: string): Promise<PublicMovingSale | null> {
+  const r = await supabase.rpc("declutter_public_moving_sale", { p_handle: handle });
+  if (r.error && isMissingRpcNamed(r.error, "declutter_public_moving_sale")) return null;
+  const s = unwrap(r) as { move_out_on: string; sale_name: string | null; sale_starts_on: string | null; items: PublicMovingSaleItem[] } | null;
+  if (!s || !Array.isArray(s.items) || s.items.length === 0) return null;
+  return { moveOutOn: s.move_out_on, saleName: s.sale_name ?? null, startsOn: s.sale_starts_on ?? null, items: s.items };
 }

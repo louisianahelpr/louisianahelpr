@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | onClick={() => onReorderUploaded(i, 0)} | onClick={() => {}}
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |   const reorderUp = useHeldPhotoReorder(uploaded.length, onReorderUploaded, "uploaded"); |   const reorderUp = useHeldPhotoReorder(uploaded.length, undefined, "uploaded");
  * @mutate src/components/declutter/useSellFlowState.ts |       await setPhotoOrder(itemId, next.map((p) => p.id)); |       void next;
- * @mutate supabase/migrations/20261213071322_declutter_set_photo_order.sql |        AND NOT condeferrable | AND false
+ * @mutate supabase/migrations/20261213071322_declutter_set_photo_order.sql | UNIQUE (item_id, position) DEFERRABLE INITIALLY IMMEDIATE; | UNIQUE (item_id, position);
  *
  * DEC-065: "Seller delivers" on the item page had no price or range. ItemPickupBlock reads
  * declutter_item_seller_delivery_terms (20261213071635; proof src/test/pglite/declutterItemSellerDeliveryTerms.pglite.mjs)
@@ -17,6 +17,15 @@
  *
  * @mutate src/components/declutter/ItemPickupBlock.tsx | title: terms.data ? sellerDeliveryTitle(terms.data) : handoverTitle(w), | title: handoverTitle(w),
  * @mutate src/components/declutter/ItemPickupBlock.tsx | enabled: sellerDelivers }); | enabled: false });
+ *
+ * DEC-311: a guest opening a shared moving sale (/u/<handle>) saw no sale. PublicProfileMovingSale now draws
+ * GuestMovingSale for a guest, from declutter_public_moving_sale (20261213071636, anon only; proof
+ * src/test/pglite/declutterPublicMovingSale.pglite.mjs): the sale's name, when it ends, its items, and Follow sale ->
+ * sign-up and back.
+ *
+ * @mutate src/components/profile/publicProfile/PublicProfileMovingSale.tsx |         <GuestMovingSale handle={handle} /> |         {null}
+ * @mutate src/components/declutter/GuestMovingSale.tsx | <Link to={`/signup?redirect=${back}`} data-guest-follow-sale=""> | <Link to="/signup" data-guest-follow-sale="">
+ * @mutate src/lib/declutter/movingSale.ts |   if (!s \|\| !Array.isArray(s.items) \|\| s.items.length === 0) return null; |   return null;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -30,6 +39,15 @@ const h = vi.hoisted(() => ({
   ways: ["porch", "seller_delivery"] as string[],
   terms: { rate_cents: 1000, radius_miles: 15, free_over_cents: 5000 } as { rate_cents: number; radius_miles: number; free_over_cents: number | null } | null,
   termsCalls: 0,
+  rpc: [] as { fn: string; args: unknown }[],
+  rpcData: null as unknown,
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: (fn: string, args: unknown) => { h.rpc.push({ fn, args }); return Promise.resolve({ data: h.rpcData, error: null }); },
+    storage: { from: () => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://photos.test/${p}` } }) }) },
+  },
 }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
@@ -47,6 +65,9 @@ vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>
 import { SellPhotos } from "@/components/declutter/DeclutterSellPhotos";
 import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
 import { LONG_PRESS_MS } from "@/components/declutter/heldPhotoReorder";
+import { GuestMovingSale } from "@/components/declutter/GuestMovingSale";
+import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
+import { MemoryRouter } from "react-router-dom";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 const photo = (n: number) => ({ id: `p${n}`, item_id: "i1", storage_path: `00000000-0000-4000-8000-000000000001/declutter/00000000-0000-4000-8000-000000000101/${n}.jpg`, position: n });
@@ -112,6 +133,7 @@ describe("DEC-330: uploaded photos on a draft can be made the cover and reordere
     expect(body).toContain("OR cardinality(p_photo_ids) <> v_have OR (SELECT count(DISTINCT x) FROM unnest(p_photo_ids) x) <> v_have");
     const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071322_declutter_set_photo_order.sql"), "utf8")).replace(/\s+/g, " ");
     expect(mig).toContain("ADD CONSTRAINT declutter_item_photos_position_key UNIQUE (item_id, position) DEFERRABLE INITIALLY IMMEDIATE;");
+    expect(mig).toContain("AND conrelid = 'public.declutter_item_photos'::regclass AND NOT condeferrable ) THEN");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_set_photo_order(uuid, uuid[]) FROM PUBLIC, anon;");
   });
 });
@@ -152,5 +174,53 @@ describe("DEC-065: the item page says the seller's own delivery price and range"
     draw();
     await waitFor(() => expect(document.querySelector('[data-pickup-way="porch"]')).not.toBeNull());
     expect(h.termsCalls).toBe(0);
+  });
+});
+
+describe("DEC-311: a guest who opens a shared moving sale sees it", () => {
+  const sale = (n: number) => ({
+    move_out_on: "2099-01-10", sale_name: "Eli moves out", sale_starts_on: null,
+    items: Array.from({ length: n }, (_, i) => ({ id: `it${i}`, title: `Thing ${i}`, current_price_cents: 1000, status: "live", photo_path: null })),
+  });
+  const draw = (node: JSX.Element) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/u/eli-b?from=declutter"]}>{node}</MemoryRouter></QueryClientProvider>);
+  };
+
+  it("the guest's /u page reads the sale by the handle and draws its name, items and Follow sale -> sign-up and back", async () => {
+    h.rpc = [];
+    h.rpcData = sale(8);
+    draw(<PublicProfileMovingSale handle="eli-b" currentUserId={null} isMe={false} />);
+    expect(await screen.findByRole("heading", { name: "Eli moves out" })).toBeTruthy();
+    expect(h.rpc).toEqual([{ fn: "declutter_public_moving_sale", args: { p_handle: "eli-b" } }]);
+    expect(document.querySelectorAll("[data-guest-sale-item]").length).toBe(6);
+    expect(screen.getByRole("link", { name: /Thing 0/ }).getAttribute("href")).toBe("/declutter/item/it0");
+    expect(screen.getByRole("link", { name: "Follow sale" }).getAttribute("href")).toBe(`/signup?redirect=${encodeURIComponent("/u/eli-b?from=declutter")}`);
+    fireEvent.click(screen.getByRole("button", { name: "Show all 8" }));
+    expect(document.querySelectorAll("[data-guest-sale-item]").length).toBe(8);
+  });
+
+  it("no sale (or none left) draws nothing", async () => {
+    h.rpc = [];
+    h.rpcData = null;
+    const r = draw(<GuestMovingSale handle="eli-b" />);
+    await waitFor(() => expect(h.rpc.length).toBe(1));
+    expect(r.container.querySelector("[data-testid='guest-moving-sale']")).toBeNull();
+    cleanup();
+    h.rpcData = sale(0);
+    const r2 = draw(<GuestMovingSale handle="eli-b" />);
+    await waitFor(() => expect(h.rpc.length).toBe(2));
+    expect(r2.container.querySelector("[data-testid='guest-moving-sale']")).toBeNull();
+  });
+
+  it("the newest declutter_public_moving_sale is for guests only, never an address, test items left out", () => {
+    const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
+    const body = blankSqlComments(defs.get("declutter_public_moving_sale")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body.length).toBeGreaterThan(1000);
+    expect(body).toContain("IF (SELECT auth.uid()) IS NOT NULL OR p_handle IS NULL");
+    expect(body).toContain("AND NOT i.seller_hidden AND NOT i.is_seed;");
+    expect(body).not.toMatch(/address/i);
+    const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071636_declutter_public_moving_sale.sql"), "utf8")).replace(/\s+/g, " ");
+    expect(mig).toContain("GRANT EXECUTE ON FUNCTION public.declutter_public_moving_sale(text) TO anon, service_role;");
   });
 });

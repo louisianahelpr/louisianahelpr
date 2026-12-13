@@ -11,6 +11,22 @@ export interface TodoProblem {
   /** The buyer has not added their side yet (declutter_order_problem's other_side_note is empty). Unknown = false. */
   awaits_buyer: boolean;
 }
+
+/**
+ * DEC-465: what waits on the member as a SELLER beyond offers, refunds and free asks (my_badge_reads 'seller_asks'):
+ * a buyer's question, an open trade offer, a bundle ask, or a buyer's problem report still missing the seller's side.
+ */
+export interface SellerAsk {
+  kind: "question" | "trade" | "bundle" | "report";
+  id: string;
+  item_id: string | null;
+  order_id: string | null;
+  title: string | null;
+  /** Items in a bundle ask (or on the reported order). */
+  n: number;
+  /** The answer-by time (trades, bundle asks); null when there is none. */
+  due: string | null;
+}
 import { formatCents } from "@/lib/shops/formatCents";
 import { buyNowTotalCents, checkoutAmounts } from "@/lib/declutter/money";
 import type { TodoItem } from "@/pages/home/homeDashboard/needsYouTodos";
@@ -65,6 +81,7 @@ export function declutterTodos(
   refunds: readonly MyRefundTodo[] = [],
   freeAsks: readonly FreeAskToPick[] = [],
   problems: readonly TodoProblem[] = [],
+  sellerAsks: readonly SellerAsk[] = [],
 ): { item: TodoItem; due: number | null; waiting: boolean }[] {
   const out: { item: TodoItem; due: number | null; waiting: boolean }[] = [];
   // F363 side effect (owner 11-11): each ORDER is one to-do, even with two moves on it (a refund offer to answer AND
@@ -260,6 +277,49 @@ export function declutterTodos(
         action: w("dt.pick", "Pick"),
       },
     });
+  }
+  // DEC-465: the seller's questions, trade offers, bundle asks and buyer reports, so the Selling dot, the dock badge and
+  // Home count what Selling's "To answer" counts. A reported order that already has a row (its refund) stays one row.
+  for (const a of sellerAsks) {
+    const dueMs = a.due ? Date.parse(a.due) : NaN;
+    if (Number.isFinite(dueMs) && dueMs < now) continue;
+    const due = Number.isFinite(dueMs) ? dueMs : null;
+    const item = a.title || w("dt.yourItem", "your item");
+    const when = due !== null ? ` · ${by(due)}` : "";
+    if (a.kind === "question" && a.item_id) {
+      out.push({ due, waiting: true, item: {
+        id: `dq-${a.id}`, section: "declutter",
+        title: w("dt.question", `Answer a question about ${item}`, { item }),
+        meta: `${side(true)} · ${item}`,
+        to: `/declutter/item/${a.item_id}#declutter-questions`,
+        action: w("dt.answer", "Answer"),
+      } });
+    } else if (a.kind === "trade") {
+      out.push({ due, waiting: true, item: {
+        id: `dt-${a.id}`, section: "declutter",
+        title: w("dt.trade", `Answer a trade offer for ${item}`, { item }),
+        meta: `${side(true)}${when}`,
+        to: "/declutter?tab=selling&status=offers",
+        action: w("dt.answerOffer", "Answer offer"),
+      } });
+    } else if (a.kind === "bundle") {
+      out.push({ due, waiting: true, item: {
+        id: `db-${a.id}`, section: "declutter",
+        title: w("dt.bundle", `Answer a bundle request (${a.n} items)`, { n: a.n }),
+        meta: `${side(true)}${when}`,
+        to: "/declutter?tab=selling&status=offers",
+        action: w("dt.answerReq", "Answer request"),
+      } });
+    } else if (a.kind === "report" && a.order_id && !ordersWithRow.has(a.order_id)) {
+      ordersWithRow.add(a.order_id);
+      out.push({ due, waiting: true, item: {
+        id: `dp-${a.order_id}`, section: "declutter",
+        title: w("dt.reportSide", `Add your side: the buyer reported a problem with ${item}`, { item }),
+        meta: w("dt.reportMeta", "Selling · the buyer reported a problem"),
+        to: `/declutter?tab=selling&order=${a.order_id}`,
+        action: w("dt.addSide", "Add your side"),
+      } });
+    }
   }
   return out;
 }

@@ -100,7 +100,7 @@ const N = Date.UTC(2026, 6, 15, 15, 43, 0); // the cron's 15:43 UTC, 10:43 AM CD
   check("live 14 days minus 1 ms: not told yet", r.told === 0 && r.at === null, JSON.stringify(r));
   await seed({ liveAt: N - 14 * D });
   const r2 = await sweep(N);
-  check("live exactly 14 days: told, nudge stamped with the clock", r2.told === 1 && r2.at === "2026-07-15 15:43:00+00" && r2.sent[0] === "Oak chair hasn't sold yet. Drop the price?", JSON.stringify(r2));
+  check("live exactly 14 days: told, nudge stamped with the clock", r2.told === 1 && r2.at === "2026-07-15 15:43:00+00" && r2.sent[0] === "Drop the price?" /* DEC-479: short title */, JSON.stringify(r2));
   const again = await sweep(N + D);
   check("the next day: not told again", again.told === 0, JSON.stringify(again));
 }

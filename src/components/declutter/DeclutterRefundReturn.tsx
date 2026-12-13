@@ -34,7 +34,7 @@ const ConfirmPickupSpot = lazy(() => import("./ConfirmPickupSpot").then((m) => (
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 
 /**
  * "the seller" at the start of a sentence. Audit BUY-32: the panels were handed an already capitalised `who`, so the

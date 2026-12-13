@@ -34,7 +34,7 @@ import { t as tNow, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclPanels";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 
 export function ProblemPhotos({ paths }: { paths: string[] }) {
   const urls = useQuery({

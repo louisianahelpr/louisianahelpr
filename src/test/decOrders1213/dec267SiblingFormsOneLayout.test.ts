@@ -22,7 +22,7 @@ const FORMS = {
   problem: "src/components/declutter/DeclutterProblemForm.tsx",
   sides: "src/components/declutter/DeclutterProblemSides.tsx",
 };
-const PROBLEM_FIELD = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const PROBLEM_FIELD = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 
 describe("DEC-267: sibling problem, side and refund forms share one layout and one field look", () => {
   it("no hand-made text <input> is left in the refund ask or the return form (radios and checkboxes aside)", () => {
@@ -40,7 +40,7 @@ describe("DEC-267: sibling problem, side and refund forms share one layout and o
     expect(read(FORMS.problem)).toContain(`const input = "${PROBLEM_FIELD}"`);
     const noShow = read(FORMS.noShow);
     // Same border, background and padding; text-ds-15 (16px), never under it: iOS zooms into a field under 16px.
-    expect(noShow).toContain(`className="${PROBLEM_FIELD.replace("text-ds-13", "text-ds-15")}"`);
+    expect(noShow).toContain(`className="${PROBLEM_FIELD}"`);
     expect(noShow).not.toMatch(/glass-field px-3 py-2 text-ds-15/);
   });
 

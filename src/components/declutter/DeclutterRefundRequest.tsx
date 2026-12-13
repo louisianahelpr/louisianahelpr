@@ -59,7 +59,7 @@ import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { invalidateProblemReads } from "./paidOrders";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
 const amountInput = `${input} max-w-[12rem]`;
 

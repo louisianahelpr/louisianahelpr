@@ -53,7 +53,8 @@ export async function sendOrderMessage(orderId: string, body: string, photoPath?
     (e) => rpcErrorMessage("declutter_send_order_message", e)) as string;
 }
 
-/** One row of Messages -> Declutter: one of the caller's own order chats (never a person's id or name, never words). */
+/** One row of Messages -> Declutter: one of the caller's own order chats (never a person's id; owner 12-12: the other
+ *  side's short name and the last message's first 60 characters, 20261212192613). */
 export interface OrderTalkListRow {
   order_id: string;
   side: "buyer" | "seller";
@@ -71,6 +72,13 @@ export interface OrderTalkListRow {
   unread?: boolean;
   /** The order's status (paid, handed_over, refunded, ...). Absent before deploy: no stage chip. */
   stage?: string;
+  /** Owner 12-12 (20261212192613): the other side's name ("Eli H."); null once they deleted their account. Absent
+   *  before that migration deploys, which keeps the older "You bought this · The seller wrote last" line. */
+  other_name?: string | null;
+  /** The last message's first 60 characters; null for a photo. */
+  last_text?: string | null;
+  /** True when the last message is a photo with no words. */
+  last_photo?: boolean;
 }
 
 /** The row's 44px photo: a small square from the image transform (2x), the original when no transform URL forms. */

@@ -20,7 +20,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
 
   "decl.tab.buying": "Comprando",
   "decl.tab.selling": "Vendiendo",
-  "decl.tab.deliver": "Entregar",
+  "decl.tab.deliver": "Entregar por pago",
   "decl.tab.wanted": "Se busca",
   "decl.tab.free": "Gratis",
   "decl.myDeclutter": "Mi Declutter",

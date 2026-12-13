@@ -38,10 +38,10 @@ describe("Declutter order-chat rows say unread and where the order stands (#138)
     expect(screen.getByText("Oak chair").className).not.toMatch(/font-bold/);
   });
 
-  it("a paid order's open chat says Paid; handed over and refunded say so; an ended chat says Ended, not a stage", () => {
+  it("a paid order's open chat says Pickup next (owner 12-12); handed over says Picked up, refunded says so; an ended chat says Ended, not a stage", () => {
     show(row({ stage: "paid" }));
-    expect(document.querySelector("[data-order-talk-stage=paid]")?.textContent).toBe("Paid");
-    expect(orderTalkStageWords(row({ stage: "handed_over" }))).toBe("Handed over");
+    expect(document.querySelector("[data-order-talk-stage=paid]")?.textContent).toBe("Pickup next");
+    expect(orderTalkStageWords(row({ stage: "handed_over" }))).toBe("Picked up");
     expect(orderTalkStageWords(row({ stage: "refunded" }))).toBe("Refunded");
     expect(orderTalkStageWords(row({ stage: "paid", open: false }))).toBeNull();
     expect(orderTalkStageWords(row({ stage: undefined }))).toBeNull(); // before the migration deploys

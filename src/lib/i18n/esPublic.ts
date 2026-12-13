@@ -10,7 +10,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "footer.help": "Centro de ayuda",
   "footer.fees": "Tarifas",
   "footer.safety": "Seguridad",
-  "footer.holidays": "Fiestas en Luisiana",
+  "footer.holidays": "Luces y eventos navideños",
   "footer.contact": "Contáctenos",
   "footer.legal": "Legal",
   "footer.terms": "Términos",

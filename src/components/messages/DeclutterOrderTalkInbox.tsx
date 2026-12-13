@@ -23,6 +23,7 @@ import { OptimizedImage } from "@/components/ui/optimized-image";
 import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME, UNREAD_MARK } from "./ConversationRow";
 import { messageStatusChipFor } from "./messageStatusChip";
 import { rowAge } from "./rowAge";
+import "@/lib/i18n/enAccount";
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
 
@@ -42,6 +43,18 @@ export interface OrderTalkInbox {
 export function orderTalkRowLine(row: Pick<OrderTalkListRow, "side" | "last_mine">): string {
   if (row.last_mine) return t("msg.ot.youLast");
   return row.side === "buyer" ? t("msg.ot.sellerLast") : t("msg.ot.buyerLast");
+}
+
+/**
+ * Owner 2026-12-12 (pop-up, DEC-490): the row's second line is "{the other person's name} · {the last message's first
+ * 60 characters}" ("Sent a photo" for a photo; "Former member" once they deleted their account). Before the
+ * 20261212192613 columns arrive (an older server), the row keeps the older "You bought this · The seller wrote last".
+ */
+export function orderTalkRowSecondLine(row: Pick<OrderTalkListRow, "side" | "last_mine" | "other_name" | "last_text" | "last_photo">): string {
+  if (row.other_name === undefined) return `${row.side === "buyer" ? t("msg.ot.bought") : t("msg.ot.sold")} · ${orderTalkRowLine(row)}`;
+  const name = row.other_name ?? t("acct.goneName");
+  const said = row.last_photo ? t("msg.ot.sentPhoto") : (row.last_text ?? "");
+  return said ? `${name} · ${said}` : name;
 }
 
 /** The row's name: the order's first item, or "Your order" once that item is gone. Search matches on this too. */
@@ -102,12 +115,12 @@ export function OrderTalkRow({ row }: { row: OrderTalkListRow }) {
           </span>
         </span>
         <span className="block text-ds-12 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-order-talk-line=""
-          title={`${row.side !== "buyer" ? t("msg.ot.sold") : t("msg.ot.bought")} · ${orderTalkRowLine(row)}`}>
+          title={orderTalkRowSecondLine(row)}>
           {/* Design audit 11-17 #6: "Ended" rides this second line (as a job row's status chip does), so the title
               keeps the whole first line instead of truncating at ~12 characters. */}
           {stage && <span className="mr-1.5 inline-block align-middle text-ds-11 font-semibold px-1.5 py-0.5 rounded-full" style={{ color: messageStatusChipFor(row.stage).text, background: messageStatusChipFor(row.stage).bg }} data-order-talk-stage={row.stage}>{stage}</span>}
           {!row.open && <span className="mr-1.5 inline-block align-middle text-ds-11 font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground" data-order-talk-ended="">{t("msg.ot.ended")}</span>}
-          {row.side === "buyer" ? t("msg.ot.bought") : t("msg.ot.sold")} · {orderTalkRowLine(row)}
+          {orderTalkRowSecondLine(row)}
         </span>
       </span>
     </ListRow>

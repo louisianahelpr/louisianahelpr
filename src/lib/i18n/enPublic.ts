@@ -15,7 +15,7 @@ export const enPublic = {
   "footer.help": "Help center",
   "footer.fees": "Fees",
   "footer.safety": "Safety",
-  "footer.holidays": "Holiday Hub",
+  "footer.holidays": "Holiday lights & events",
   "footer.contact": "Contact support",
   "footer.legal": "Legal",
   "footer.terms": "Terms",

@@ -11,8 +11,10 @@
  * @mutate src/lib/declutter/api.ts | if (r.item_id && !sales.has(r.item_id)) sales.set | if (r.item_id) sales.set
  * @mutate src/lib/declutter/api.ts | .select("item_id, price_cents, order_id") | .select("item_id, price_cents")
  * @mutate src/lib/declutter/api.ts |       p_not_a_frequent_seller: true,\n      p_keeps_item_until_handover: true,\n    }), (e) => rpcErrorMessage("declutter_attest_item", e)); |       p_not_a_frequent_seller: false,\n      p_keeps_item_until_handover: true,\n    }), (e) => rpcErrorMessage("declutter_attest_item", e));
- * @mutate src/lib/declutter/api.ts |       .limit(500), |       .limit(5000),
- * @mutate src/lib/declutter/api.ts |       .in("status", ["live", "reserved"])\n      .order( |       .in("status", ["live"])\n      .order(
+ * @mutate src/lib/declutter/api.ts | .limit(HANDOVER_LIST_CAP), | .limit(5000),
+ * @mutate src/lib/declutter/api.ts | .in("status", ["live", "reserved"]).order("live_at" | .in("status", ["live"]).order("live_at"
+ * @mutate src/lib/declutter/api.ts | if (seen.has(row.id)) continue; | if (false) continue;
+ * @mutate src/lib/declutter/api.ts | return out.sort((a, b) => at(b) - at(a)); | return out;
  * @mutate src/lib/declutter/api.ts | await bucket.upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL }); | await bucket.upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: "3600" });
  * @mutate src/lib/declutter/api.ts |       const { error: rmErr } = await bucket.remove([path]);\n      if (rmErr) console.warn("[declutter] could not remove a refused photo upload", rmErr.message); |       const rmErr = null as { message: string } \| null;\n      if (rmErr) console.warn("[declutter] could not remove a refused photo upload", rmErr.message);
  * @mutate src/lib/declutter/api.ts |   if (itemIds.length === 0) return []; |   if (false) return [];
@@ -201,8 +203,33 @@ async function rejection(p: Promise<unknown>): Promise<Error & { userMessage?: s
 }
 
 describe("reads", () => {
-  it("fetchLiveItems asks for live and reserved listings, newest first, capped at 500", async () => {
+  // DEC-014: every listing, in pages of 250 from declutter_browse (the server pages; the row policies decide).
+  const BROWSE_ARGS = { p_sort: "newest", p_limit: 250, p_exclude_own: false, p_with_photos: false };
+  const BROWSE_MISSING: Result = { data: null, error: { code: "PGRST202", message: "Could not find the function public.declutter_browse(p_exclude_own, p_limit, p_offset, p_sort, p_with_photos) in the schema cache", hint: null }, status: 404 };
+
+  it("fetchLiveItems reads every page of declutter_browse, newest first, each listing once, without the server's miles", async () => {
+    const at = (d: number) => `2026-12-${String(d).padStart(2, "0")}T00:00:00Z`;
+    h.queue.push(ok({ items: [{ id: "a", live_at: at(1), miles: null }, { id: "b", live_at: at(9), miles: null }], total: 600, more: true }));
+    h.queue.push(ok({ items: [{ id: "c", live_at: at(5), miles: null }, { id: "b", live_at: at(9), miles: null }], total: 600, more: true }));
+    h.queue.push(ok({ items: [{ id: "d", live_at: at(3), miles: null }], total: 600, more: false }));
+    await expect(fetchLiveItems()).resolves.toEqual([{ id: "b", live_at: at(9) }, { id: "c", live_at: at(5) }, { id: "d", live_at: at(3) }, { id: "a", live_at: at(1) }]);
+    expect(h.rpcs).toEqual([
+      ["declutter_browse", { ...BROWSE_ARGS, p_offset: 0 }],
+      ["declutter_browse", { ...BROWSE_ARGS, p_offset: 250 }],
+      ["declutter_browse", { ...BROWSE_ARGS, p_offset: 500 }],
+    ]);
+    expect(h.queries).toEqual([]);
+  });
+
+  it("fetchLiveItems asks once when one page holds them all", async () => {
+    h.queue.push(ok({ items: [{ id: "a", live_at: null }], total: 1, more: false }));
+    await expect(fetchLiveItems()).resolves.toEqual([{ id: "a", live_at: null }]);
+    expect(h.rpcs).toEqual([["declutter_browse", { ...BROWSE_ARGS, p_offset: 0 }]]);
+  });
+
+  it("before declutter_browse is on prod (PGRST202 naming it): the table read as before, live and reserved, newest 500", async () => {
     const rows = [{ id: "a" }, { id: "b" }];
+    h.queue.push(BROWSE_MISSING);
     h.queue.push(ok(rows));
     await expect(fetchLiveItems()).resolves.toEqual(rows);
     expect(h.queries).toEqual([
@@ -217,6 +244,7 @@ describe("reads", () => {
       },
     ]);
   });
+
 
   it("fetchSellerItems reads the seller's other live and reserved listings, newest first, capped at 12", async () => {
     const rows = [{ id: "b" }];
@@ -339,6 +367,7 @@ describe("reads", () => {
     h.queue.push(ok({ id: "i1" }));
     await expect(fetchItem("i1")).resolves.toEqual({ id: "i1", porch_ok: true });
     expect(h.queries.map((q) => q.ops[0])).toEqual([["select", [COLUMNS]], ["select", [COLUMNS.replace(", porch_ok", "")]]]);
+    h.queue.push(BROWSE_MISSING);
     h.queue.push({ data: null, error: { code: "42703", message: "column declutter_items.porch_ok does not exist" }, status: 400 });
     h.queue.push(ok([{ id: "a" }]));
     await expect(fetchLiveItems()).resolves.toEqual([{ id: "a", porch_ok: true }]);
@@ -350,6 +379,7 @@ describe("reads", () => {
     h.queue.push(ok({ id: "i1", porch_ok: false }));
     await expect(fetchItem("i1")).resolves.toEqual({ id: "i1", porch_ok: false, accepts_offers: true });
     expect(h.queries.map((q) => q.ops[0])).toEqual([["select", [COLUMNS]], ["select", [COLUMNS.replace(", accepts_offers", "")]]]);
+    h.queue.push(BROWSE_MISSING);
     h.queue.push({ data: null, error: { code: "42703", message: "column declutter_items.porch_ok does not exist" }, status: 400 });
     h.queue.push({ data: null, error: { code: "42703", message: "column declutter_items.accepts_offers does not exist" }, status: 400 });
     h.queue.push(ok([{ id: "a" }]));
@@ -358,6 +388,7 @@ describe("reads", () => {
   });
 
   it("trades #3 deploy window: a guest refused 42501 (no grant on accepts_trades yet) reads again without it, trades off", async () => {
+    h.queue.push(BROWSE_MISSING);
     h.queue.push({ data: null, error: { code: "42501", message: "permission denied for table declutter_items" }, status: 403 });
     h.queue.push(ok([{ id: "a", accepts_offers: true }]));
     await expect(fetchLiveItems()).resolves.toEqual([{ id: "a", accepts_offers: true, accepts_trades: false }]);

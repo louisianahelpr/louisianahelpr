@@ -6484,7 +6484,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 287,
+      "line": 289,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6494,7 +6494,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 291,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6504,7 +6504,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterBrowseView.tsx",
-      "line": 298,
+      "line": 300,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

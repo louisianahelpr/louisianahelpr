@@ -189,6 +189,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_items_seed_from_seller: "tags",
   declutter_lock_buyable_item: "hides",
   declutter_map_pins: "hides", // Browse map pins (20261028151144): test listings hidden from real members, as Browse's list
+  declutter_browse_pins: "hides", // DEC-014 (20261213073819): declutter_map_pins for the ids Browse holds, the same seed rule
   declutter_money_rows_seed: "tags",
   declutter_notify_strict: "hides", // 20261028162048: the seed rule moved from declutter_notify into the strict writer it wraps
   declutter_order_rows_seed: "tags",

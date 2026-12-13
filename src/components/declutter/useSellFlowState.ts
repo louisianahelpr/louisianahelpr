@@ -39,6 +39,7 @@ import {
   fetchPhotos,
   publishItem,
   removePhoto,
+  setPhotoOrder,
   fetchItemHandovers,
   setHandovers,
   setKeepUp,
@@ -641,6 +642,23 @@ export function useSellFlowState(urlItemId: string | null) {
     }
   }
 
+  /** DEC-330: the uploaded photos in a new order (a drag, or Make cover = move to 0), saved at once. The list shows the
+   *  new order straight away and goes back to the server's if the save fails. */
+  async function reorderUploaded(from: number, to: number) {
+    const key = ["declutter", "item-photos", itemId];
+    const was = photos.data ?? [];
+    const next = moveTo(was, from, to);
+    if (!itemId || next === was) return;
+    qc.setQueryData(key, next);
+    try {
+      await setPhotoOrder(itemId, next.map((p) => p.id));
+    } catch (err) {
+      toast.error(declutterErrorMessage(err));
+    } finally {
+      void qc.invalidateQueries({ queryKey: key });
+    }
+  }
+
   /** A setting that never blocks Post: if it fails it is said, with where to set it, and Post goes on. The words are
    *  written here (not passed in) so the toast check can read that the sentence ends. */
   async function notBlocking(run: () => Promise<unknown>, setting: "keepUp" | "autoFree" | "offers" | "trades" | "ship"): Promise<void> {
@@ -811,7 +829,7 @@ export function useSellFlowState(urlItemId: string | null) {
     tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     shipBox, setShipBox, shipTicked, setShipTicked, newListing: !urlItemId,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
-    floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
+    floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, reorderUploaded, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };
 }
 

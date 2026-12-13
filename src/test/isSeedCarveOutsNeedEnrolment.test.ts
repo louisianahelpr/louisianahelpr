@@ -234,6 +234,9 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_funnel_server_event: "hides", // Declutter buy funnel (20261108203450): a server step on a test order (is_seed) is never recorded
   declutter_record_item_view: "hides", // 20261105163501 (owner request 11-05): a view of a test listing (is_seed) is never recorded
   declutter_seller_moving_sale: "hides",
+  // DEC-065 / DEC-311 (12-13): a test listing is hidden from guests always, from members by the discovery rule.
+  declutter_item_seller_delivery_terms: "hides",
+  declutter_public_moving_sale: "hides",
   declutter_set_watch: "hides",
   declutter_setup_job_fee_debt: "alerts",
   declutter_take_item: "hides",

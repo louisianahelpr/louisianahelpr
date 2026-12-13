@@ -947,6 +947,17 @@ export async function fetchItemHandovers(itemId: string): Promise<SellerHandover
   return row?.handovers ?? null;
 }
 
+/** DEC-065: the seller's own delivery terms for one listing (rate, 0 = free; range; free-over amount), for the item
+ *  page's "Seller delivers" row. null when there are none to show, or the read is not deployed yet. Never an address. */
+export interface SellerDeliveryTerms { rate_cents: number; radius_miles: number; free_over_cents: number | null }
+export async function fetchItemSellerDeliveryTerms(itemId: string): Promise<SellerDeliveryTerms | null> {
+  const r = await supabase.rpc("declutter_item_seller_delivery_terms", { p_item_id: itemId });
+  if (r.error && isMissingRpcNamed(r.error, "declutter_item_seller_delivery_terms")) return null;
+  // Raises nothing of its own (a listing the caller may not see answers zero rows), so a failure is the transport's.
+  const rows = rpcData(r, () => null) as SellerDeliveryTerms[] | null;
+  return rows?.[0] ?? null;
+}
+
 /** Row 101: may buyers pick this draft up from the porch? On by default; the server refuses porch checkout when off. */
 async function setPorchOk(itemId: string, porchOk: boolean): Promise<boolean> {
   return rpcData(
@@ -1112,6 +1123,12 @@ export async function purgeQueuedPhotos(): Promise<void> {
     // Logged, never thrown: the seller's change went through and the cron removes the objects within 15 minutes.
     console.warn("[declutter] queued photo objects not removed yet", e instanceof Error ? e.message : String(e));
   }
+}
+
+/** DEC-330: the seller's own draft or live listing gets its uploaded photos in this order (the first is the cover).
+ *  Every one of the item's photos, each once; the server refuses anything else ('photos_changed'). */
+export async function setPhotoOrder(itemId: string, photoIds: string[]): Promise<void> {
+  rpcData(await supabase.rpc("declutter_set_photo_order", { p_item_id: itemId, p_photo_ids: photoIds }), (e) => rpcErrorMessage("declutter_set_photo_order", e));
 }
 
 export async function removePhoto(photoId: string): Promise<void> {

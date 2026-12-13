@@ -128,6 +128,12 @@ export const enDeclPanels = {
   "pb.waysError": "We couldn't load how you can get it.",
   "pb.deliveryPriced": "Helpr delivery: $5 to your door ($50 for large items)",
   "pb.waysToGet": "Ways to get it",
+  // DEC-065: the seller's own delivery price and range on the item page, as checkout will charge it.
+  "pb.sd.priced": "Seller delivers: {price} within {miles}",
+  "pb.sd.free": "Seller delivers: free within {miles}",
+  "pb.sd.freeOver": "Free on orders of {over} or more from this seller.",
+  "pb.sd.oneMile": "1 mile",
+  "pb.sd.miles": "{n} miles",
   // V-215 (owner 2026-12-11): the delivery price list, every row a whole price.
   "dp.how": "How delivery pricing works",
   "dp.note": "You pay once per checkout, to one door, at any distance. If any item is large or extra large, the whole delivery costs the large price.",

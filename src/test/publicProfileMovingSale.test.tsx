@@ -16,6 +16,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const hire = vi.fn(async (_h: string): Promise<{ id?: string; error?: string }> => ({ id: "seller-2" }));
 vi.mock("@/lib/hireMe", () => ({ hireTargetByHandle: (h: string) => hire(h) }));
+// DEC-311: a guest gets the guest sale (GuestMovingSale, its own read by the handle), never the member banner.
+vi.mock("@/components/declutter/GuestMovingSale", () => ({ GuestMovingSale: ({ handle }: { handle: string }) => <p data-testid="guest-sale">{handle}</p> }));
 vi.mock("@/components/declutter/MovingSaleBanner", () => ({
   MovingSaleBanner: ({ sellerId }: { sellerId: string }) => <p data-testid="banner">{sellerId}</p>,
 }));
@@ -44,9 +46,11 @@ describe("the /u page draws the seller's moving sale (profile leftovers 11-05)",
     expect(hire).not.toHaveBeenCalled();
   });
 
-  it("a guest, or a refused lookup (a block): nothing", async () => {
+  it("a guest gets the guest sale by the handle, never the member banner; a refused lookup (a block): nothing", async () => {
     const guest = show(null, false);
     expect(guest.queryByTestId("banner")).toBeNull();
+    expect(guest.getByTestId("guest-sale")).toHaveTextContent("eli-b");
+    expect(hire).not.toHaveBeenCalled();
     guest.unmount();
     hire.mockResolvedValueOnce({ error: "nope" });
     show("me-1", false);

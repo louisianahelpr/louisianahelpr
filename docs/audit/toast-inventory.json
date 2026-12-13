@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1408,
-    "files": 416,
-    "rendering": 1334,
+    "calls": 1411,
+    "files": 417,
+    "rendering": 1337,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 313,
-      "toast.error": 908,
+      "toast": 314,
+      "toast.error": 910,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 348,
       "template": 77,
-      "dynamic": 1043,
+      "dynamic": 1046,
       "jsx": 0
     }
   },
@@ -12944,7 +12944,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 424,
+      "line": 425,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12954,7 +12954,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 429,
+      "line": 430,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12981,7 +12981,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 456,
+      "line": 457,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13008,7 +13008,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 499,
+      "line": 500,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13018,7 +13018,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 503,
+      "line": 504,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13028,7 +13028,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 519,
+      "line": 520,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13038,7 +13038,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 609,
+      "line": 610,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13065,7 +13065,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 640,
+      "line": 641,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13075,7 +13075,17 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 655,
+      "line": 656,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/useSellFlowState.ts",
+      "line": 673,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13102,7 +13112,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 670,
+      "line": 688,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13129,7 +13139,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 738,
+      "line": 756,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13156,7 +13166,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 748,
+      "line": 766,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13166,7 +13176,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 770,
+      "line": 788,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13193,7 +13203,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 777,
+      "line": 795,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -13220,7 +13230,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 781,
+      "line": 799,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17421,6 +17431,26 @@
             ]
           }
         ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/savedSearches/SaveSearchButton.tsx",
+      "line": 77,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"srch.updated\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/savedSearches/SaveSearchButton.tsx",
+      "line": 80,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "mutationErrorMessage(err, t(\"srch.updateFailed\"))"
       },
       "renders": true
     },
@@ -24142,7 +24172,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 54,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24152,7 +24182,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 80,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24162,7 +24192,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 93,
+      "line": 94,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24172,7 +24202,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 105,
+      "line": 106,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24182,7 +24212,7 @@
     },
     {
       "file": "src/pages/profile/SavedSearchesTab.tsx",
-      "line": 187,
+      "line": 199,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

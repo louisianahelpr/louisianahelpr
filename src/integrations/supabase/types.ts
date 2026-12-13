@@ -19249,6 +19249,10 @@ export type Database = {
         Args: { p_item_id: string }
         Returns: string
       }
+      declutter_admin_stop_sale: {
+        Args: { p_item_id: string; p_note: string; p_report_id?: string }
+        Returns: string
+      }
       declutter_admin_decide_problem: {
         Args: {
           p_decision: string

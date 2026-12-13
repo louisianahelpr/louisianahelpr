@@ -415,6 +415,9 @@ const TS_MONEY_TOUCHES: string[] = [
   'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders") .select("handover, items_cents, bundle_discount_cents, premium_cents, delivery_cents, shipping_cents, pickup_slot_start, pickup_slot_end") .eq("id", orderId).maybeSingle()',
   // Q3-38 (FTU-0572): the "You sold" email reads how the item goes and the booked slot; a read, no money column.
   'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders").select("handover, pickup_slot_start, pickup_slot_end").eq("id", orderId).maybeSingle()',
+  // DEC-126 (12-13): the gift-card-only receipt and "You sold" emails READ the order's seller, handover, amounts and
+  // setup-fee state to word them; a read, it writes nothing and decides no refund or fee.
+  'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders") .select("seller_id, handover, items_cents, delivery_cents, setup_fee_cents, setup_fee_state").eq("id", orderId).maybeSingle()',
   // Q2245 (owner MASTER-LIST 10-21): the card fee a lapsed series Helpr owes for a visit refunded to the poster
   // IN FULL (bill_helpr_card_fee_debt, once per visit payment); a Helpr debt, never a refund amount or fee change.
   'supabase/functions/_shared/helprFaultFee.ts: p_card_fee_cents: cents,',
@@ -836,6 +839,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // declutter_problems row on a flagged sale and sends both sides a notice of type 'declutter_refunds'; it records no
       // refund and moves no money. Any refund comes later from the problem's decision, whose functions are pinned above.
       declutter_admin_flagged_sale_to_problem: "20261207102543_declutter_admin_sales_waiting_on_a_check.sql 4601e6788f38d726",
+      // DEC-572 (20261213071933): admin-only. An unpaid sale: the cart line goes and its awaiting_payment order closes
+      // 'not_payable' (record_ai_check's rule: a late payment is refunded in full, the card fee ours). A paid sale: a
+      // system declutter_problems row opens and both sides get a 'declutter_refunds' notice. It records no refund and
+      // moves no money; any refund comes later from the problem's decision, pinned above.
+      declutter_admin_stop_sale: "20261213071933_dec572_declutter_admin_stop_sale.sql 098daf69ba1646e1",
       declutter_admin_waive_fee_debt: "20261103150842_q2390_returns_withdraw_fee_waiver_visit_lease_not_found_is_404.sql 0db1c3eb1c78c2de",
       // A3-85 (20261102002011) / 20261102034632 (read by Builder 151): the text-message queue and its kind map name
       // 'declutter_refunds' only as a NOTICE KIND (which refund-request reminders count as "needs you"). They write

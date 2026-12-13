@@ -1470,6 +1470,17 @@ export async function takeDownListing(itemId: string, note: string, reportId: st
   return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_take_down_item", e) ?? null) as string;
 }
 
+/**
+ * DEC-572: stop a reported listing's sale once a buyer reserved or paid for it (declutter_admin_stop_sale). Answers
+ * 'removed' (not paid: the listing came down, the buyer was not charged) or 'problem_opened' (paid: the money stays held
+ * and the order is on the Problems card).
+ */
+export async function stopListingSale(itemId: string, note: string, reportId: string | null): Promise<"removed" | "problem_opened"> {
+  const res = await supabase.rpc("declutter_admin_stop_sale", { p_item_id: itemId, p_note: note, p_report_id: reportId ?? undefined });
+  const admin = res.error ? await loadAdminRpcErrorCopy() : null;
+  return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_stop_sale", e) ?? null) as "removed" | "problem_opened";
+}
+
 /** Audit 10-30 #8: the same for a Wanted post (20261030225143). The poster reads the reason. */
 export async function takeDownWanted(wantedId: string, note: string, reportId: string): Promise<string> {
   const res = await supabase.rpc("declutter_admin_take_down_wanted", { p_wanted_id: wantedId, p_note: note, p_report_id: reportId });

@@ -42,11 +42,13 @@ describe("DEC-236: a Helpr- or system-reported problem keeps the buyer's and the
   });
 
   it("the admin queue returns the buyer's side, and the member scrub clears it", () => {
-    expect(body("declutter_admin_open_problems")).toMatch(/buyer_side_note text, buyer_side_photo_paths text\[\]\)/);
+    // DEC-604 (20261213073124) appends case_facts and talk after these two; the buyer's side stays in the list.
+    expect(body("declutter_admin_open_problems")).toMatch(/buyer_side_note text, buyer_side_photo_paths text\[\][,)]/);
+    expect(body("declutter_admin_open_problems")).toContain("p.buyer_side_note, p.buyer_side_photo_paths");
     const scrub = body("declutter_scrub_member");
     expect(scrub).toContain("SET buyer_side_note = NULL, buyer_side_photo_paths = '{}'");
     expect(scrub).toContain("AND (p.reporter_side NOT IN ('helpr', 'system') OR o.seller_id = p_user_id)");
-    for (const n of ["declutter_problem_add_side", "declutter_order_problem", "declutter_admin_open_problems", "declutter_scrub_member"]) {
+    for (const n of ["declutter_problem_add_side", "declutter_order_problem", "declutter_scrub_member"]) {
       expect(NEWEST.get(n)?.file, n).toBe(FILE);
     }
   });

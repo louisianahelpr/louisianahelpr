@@ -8,7 +8,8 @@
  * @mutate supabase/migrations/20261213071729_dec194_handover_codes_not_kept.sql |     NEW.code := NULL; |     NULL;
  * @mutate supabase/migrations/20261213071729_dec194_handover_codes_not_kept.sql | CREATE TRIGGER trg_helpr_tasks_code_not_kept BEFORE INSERT OR UPDATE OF dropoff_code ON public.helpr_tasks | CREATE TRIGGER trg_helpr_tasks_code_not_kept BEFORE UPDATE OF dropoff_code ON public.helpr_tasks
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";

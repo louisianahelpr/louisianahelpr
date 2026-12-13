@@ -88,6 +88,9 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // DEC-604 (20261213073124): the admin problems list calls declutter_admin_problem_case(p.id) for each row it is
+  // already returning, after its own admin check, so that read's problem_not_found has no row to miss.
+  declutter_admin_open_problems: { problem_not_found: { reason: "declutter_admin_problem_case is called only with the id of a problem row the list is returning, after the list's own admin check" } },
   // Job visits (20261209235000): EXECUTE on all four is revoked from anon. get_job_visits' read shows no words at all
   // (a failed read hides the visit panel; JobVisitPanel).
   get_job_visits: { not_authenticated: { reason: ANON_REVOKED } },

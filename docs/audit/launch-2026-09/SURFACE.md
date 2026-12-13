@@ -20,7 +20,7 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 284 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1404 (across 416 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Toast messages | **call site** | 1405 (across 416 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 71 |
 | Multi-step flows — probable | flow | 41 |
 | Back/next navigation only | flow | 76 |
@@ -29,8 +29,8 @@ reports coverage against THIS file, not against the route list.
 | Email templates | **exported template** | 29 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
 | **Navigable surfaces** (places a person can stand) | mixed | **1016** |
-| **Copy surfaces** (strings a person may read) | mixed | **1465** |
-| **Total auditable surface** | mixed | **2481** |
+| **Copy surfaces** (strings a person may read) | mixed | **1466** |
+| **Total auditable surface** | mixed | **2482** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -872,7 +872,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/pages/profile/InstantBookTab.tsx` (form tag)
 - [ ] `src/pages/profile/petProfiles/PetForm.tsx` (dialog/mutation)
 - [ ] `src/pages/profile/petProfiles/petProfilesHelpers.ts` (form tag)
-- [ ] `src/pages/profile/SavedSearchesTab.tsx` (dialog/mutation)
+- [ ] `src/pages/profile/SavedSearchesTab.tsx` (form tag)
 - [ ] `src/pages/profile/strSettings/AddCalendarForm.tsx` (form tag)
 - [ ] `src/pages/quotes/QuoteRequestPage.tsx` (form tag)
 - [ ] `src/pages/quotes/SendQuotePage.tsx` (form tag)

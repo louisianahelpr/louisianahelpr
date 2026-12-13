@@ -98,6 +98,7 @@ import { mapkitKeyFromEnv, signMapkitJwt } from "../_shared/mapkitJwt.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { storedStripeCustomer, StripeCustomerUnavailable, withStoredWalletCustomer, withWalletCustomer } from "../_shared/stripeCustomer.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
+import { emailDeclutterGiftPaid } from "../_shared/declutterSellerEmail.ts";
 import { declutterCheckoutLineName, declutterPurchaseLines } from "../_shared/declutterCheckoutName.ts";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS, TIP_PAYMENT_METHOD_TYPES, tipChargeBreakdown } from "../_shared/tipFees.ts";
 import { checkIdentityHold, checkPayoutHold, PAYOUT_HELD_CODE } from "../_shared/payoutHold.ts";
@@ -719,7 +720,13 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
       return json({ error: TRY_AGAIN }, 503);
     }
     const r = redeemed as { outcome?: string; difference_cents?: number; applied_cents?: number } | null;
-    if (r?.outcome === "settled") return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) });
+    if (r?.outcome === "settled") {
+      // DEC-126: no Stripe page means no checkout.session.completed, so the buyer's receipt and the seller's "You sold"
+      // email are sent here, once (a second redeem of this order is refused). Never throws: the order is paid.
+      await emailDeclutterGiftPaid(admin, order.order_id, user.id, Number(r.applied_cents ?? 0),
+        (step, detail) => console.log(`[declutter-checkout] ${step}`, JSON.stringify(detail ?? {})));
+      return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) });
+    }
     const rest = Number(r?.difference_cents);
     const applied = Number(r?.applied_cents);
     if (r?.outcome !== "needs_payment" || !Number.isInteger(rest) || !Number.isInteger(applied) || rest < 50

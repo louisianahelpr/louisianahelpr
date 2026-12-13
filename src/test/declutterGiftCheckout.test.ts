@@ -5,7 +5,7 @@
  * check is against that remainder, and the redeem's answer must add up to the order's full price. An open page is
  * closed before the gift takes the order (redeem's p_retired_session).
  *
- * @mutate supabase/functions/declutter-checkout/index.ts |     if (r?.outcome === "settled") return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) }); |
+ * @mutate supabase/functions/declutter-checkout/index.ts |       return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) });\n    } | }
  * @mutate supabase/functions/declutter-checkout/index.ts |         \|\| applied <= 0 \|\| rest + applied !== fullChargeCents) { |         \|\| applied <= 0) {
  * @mutate supabase/functions/declutter-checkout/index.ts |       retiredSession = row!.checkout_session_id; |
  * @mutate supabase/functions/declutter-checkout/index.ts |     if (order.tax_cents !== 0 && giftCardId) { |     if (false && giftCardId) {
@@ -22,7 +22,10 @@ describe("declutter-checkout: one gift card pays first (Q2106)", () => {
     const redeem = SRC.indexOf('admin.rpc("redeem_gift_card_for_declutter_order"');
     expect(redeem).toBeGreaterThan(0);
     expect(redeem).toBeLessThan(SRC.indexOf("stripe.checkout.sessions.create("));
-    expect(SRC).toContain('if (r?.outcome === "settled") return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) });');
+    // DEC-126: the settled branch sends the gift-paid emails first, then answers paid with no page.
+    const settled = SRC.indexOf('if (r?.outcome === "settled") {');
+    expect(settled).toBeGreaterThan(redeem);
+    expect(SRC.slice(settled, SRC.indexOf("\n    }\n", settled))).toContain("return json({ paid: true, order_id: order.order_id, gift_cents: Number(r.applied_cents ?? 0) });");
   });
   it("charges only the remainder, checked against the order's full price", () => {
     expect(SRC).toContain("|| applied <= 0 || rest + applied !== fullChargeCents) {");

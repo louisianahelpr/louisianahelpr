@@ -372,3 +372,67 @@ export async function emailSeller(
     log("Declutter seller email threw", { kind, error: String(e) });
   }
 }
+
+/**
+ * DEC-134: the app's own rule for when the seller is paid (dbuy.co.paidPickup / paidSd / paidOnDelivery), never "held
+ * until you have your items". Shared by the card receipt (stripe-webhook) and the gift-card receipt below (DEC-126).
+ */
+export function declutterWhenSellerPaid(handover: string | null | undefined): { en: string; es: string } {
+  return handover === "delivery"
+    ? { en: "It's paid to the seller once the delivery is done.", es: "Se le paga al vendedor cuando se completa la entrega." }
+    : handover === "seller_delivery"
+    ? { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after they mark it delivered.",
+        es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que lo marque como entregado." }
+    : { en: "After you tap I got it, you have 24 hours to report a problem. Then the seller is paid. If you don't tap it, they're paid about 48 hours after the seller says you have it.",
+        es: "Después de tocar Lo recibí, tiene 24 horas para reportar un problema. Luego se le paga al vendedor. Si no lo toca, se le paga unas 48 horas después de que el vendedor diga que usted lo tiene." };
+}
+
+/**
+ * DEC-126 (Declutter deep audit 12-03): an order a gift card paid in full never reaches stripe-webhook (no Stripe page,
+ * no checkout.session.completed), so the buyer got no receipt email and the seller no "You sold" email; only the bell
+ * notices declutter_mark_order_paid writes. declutter-checkout calls this once, right after
+ * redeem_gift_card_for_declutter_order answers 'settled' (a second redeem of the same order is refused: the order is
+ * no longer awaiting_payment). Same words, receipt lines and seller email as the card path. Best-effort, never throws:
+ * the order is already paid and recorded.
+ */
+export async function emailDeclutterGiftPaid(db: Db, orderId: string, buyerId: string, giftCents: number, log: Log): Promise<void> {
+  try {
+    const { data: row, error: rowErr } = await db.from("declutter_orders")
+      .select("seller_id, handover, items_cents, delivery_cents, setup_fee_cents, setup_fee_state").eq("id", orderId).maybeSingle();
+    if (rowErr || !row) {
+      log("Declutter gift-paid emails skipped (order unreadable)", { orderId, error: rowErr?.message ?? "no row" });
+      return;
+    }
+    const o = row as {
+      seller_id?: string | null; handover?: string | null; items_cents?: number | null; delivery_cents?: number | null;
+      setup_fee_cents?: number | null; setup_fee_state?: string | null;
+    };
+    const setupFeeCents = o.setup_fee_state === "claimed" && Number.isInteger(o.setup_fee_cents) ? Number(o.setup_fee_cents) : 0;
+    const lang = await memberEmailLang(db, buyerId, log);
+    const { data: profile, error: profErr } = await db.from("profiles").select("email, full_name").eq("user_id", buyerId).maybeSingle();
+    const to = (profile as { email?: string | null } | null)?.email;
+    if (profErr || !to) {
+      log("Declutter gift receipt skipped (no address)", { orderId, error: profErr?.message ?? null });
+    } else {
+      const receipt = await declutterReceiptFor(db, orderId, giftCents, setupFeeCents, log);
+      const whenPaid = declutterWhenSellerPaid(o.handover);
+      const { data: nextStep, error: nextErr } = await db.rpc("declutter_paid_next_step", { p_order_id: orderId });
+      if (nextErr) log("Declutter gift receipt: next step unreadable, left out", { orderId, error: nextErr.message });
+      const next = !nextErr && typeof nextStep === "string" && nextStep.trim() ? ` ${nextStep.trim()}` : "";
+      const subject = lang === "es" ? "Su recibo de Declutter" : "Your Declutter receipt";
+      const message = lang === "es"
+        ? `Pagó ${dollars(giftCents)} con su tarjeta de regalo por su pedido de Declutter. No se cobró nada a su tarjeta. ${whenPaid.es} El siguiente paso está en Comprando.`
+        : `You paid ${dollars(giftCents)} with your gift card for your Declutter order. Nothing was charged to your card. ${whenPaid.en}${next}`;
+      const { html, text } = await declutterEmailParts({
+        title: subject, message, path: "/declutter?tab=buying",
+        actionLabel: lang === "es" ? "Abrir Comprando" : "Open Buying",
+        fullName: (profile as { full_name?: string | null } | null)?.full_name, receipt, lang,
+      });
+      const result = await queueEmail(db, { to, subject, templateName: "declutter_receipt", html, text });
+      if (!result.ok) log("Declutter gift receipt not queued", { orderId, error: String(result.error) });
+    }
+    await emailSeller(db, o.seller_id, orderId, "sold", o.items_cents, log, o.handover === "seller_delivery" ? o.delivery_cents : 0);
+  } catch (e) {
+    log("Declutter gift-paid emails threw", { orderId, error: String(e) });
+  }
+}

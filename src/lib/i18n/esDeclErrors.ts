@@ -43,6 +43,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.photo_not_uploaded": "Esa foto no terminó de subirse. Intente agregarla de nuevo.",
   "de.photo_not_found": "Esa foto ya se quitó.",
   "de.too_many_photos": "Un anuncio puede tener hasta 12 fotos.",
+  "de.photos_changed": "Las fotos cambiaron. Actualice e intente de nuevo.",
   "de.too_few_photos": "Un anuncio necesita al menos una foto. Agregue la nueva antes de quitar la última.",
   "de.own_item": "Este es su propio artículo.",
   "de.question_rate_limited": "Hoy hizo muchas preguntas. Vuelva a intentarlo mañana.",

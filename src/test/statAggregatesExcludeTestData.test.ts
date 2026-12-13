@@ -126,6 +126,8 @@ const ALLOWED: Record<string, string> = {
   declutter_create_wanted: LIMIT,
   // DC-8 (20261030061927): the last photo of a listing on sale stays (counts the item's own photos).
   declutter_remove_item_photo: VALID,
+  // DEC-330 (20261213071322): counts the item's own photos to check the new order names each once.
+  declutter_set_photo_order: VALID,
   declutter_delivery_slot_used: LIMIT,
   declutter_donation_own_items: VALID,
   declutter_donation_partner_miles: VALID,

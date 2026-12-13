@@ -120,6 +120,8 @@ export const enAccount = {
   "ss.name": "Name",
   "ss.saveName": "Save name",
   "ss.nameFailed": "We couldn't rename that search. Please try again.",
+  "ss.editFilters": "Edit filters",
+  "ss.editFiltersBody": "Change the words, price or distance in Browse, then tap Update saved search.",
   "ss.pauseAll": "Pause all alerts",
   "ss.pauseAllBody": "Keep the searches, stop the alerts",
   // Audit 11-30 High #8: Account and security's cards (SecurityTab, PasswordResetCard, TwoFactorCard, the sessions list).

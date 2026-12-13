@@ -20885,6 +20885,16 @@ export type Database = {
         }[]
       }
       declutter_remove_item_photo: { Args: { p_photo_id: string }; Returns: string }
+      declutter_set_photo_order: { Args: { p_item_id: string; p_photo_ids: string[] }; Returns: undefined }
+      declutter_item_seller_delivery_terms: {
+        Args: { p_item_id: string }
+        Returns: {
+          free_over_cents: number | null
+          radius_miles: number
+          rate_cents: number
+        }[]
+      }
+      declutter_public_moving_sale: { Args: { p_handle: string }; Returns: Json }
       declutter_report_helpr_no_show: { Args: { p_order_id: string }; Returns: Json }
       declutter_helpr_answer_no_show: {
         Args: { p_note: string; p_photo_path?: string; p_task_id: string }

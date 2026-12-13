@@ -29,6 +29,7 @@ import {
   fetchNewCounts,
   fetchPaused,
   fetchSavedSearches,
+  editFiltersPath,
   markSeen,
   resultsPath,
   rowSummary,
@@ -109,6 +110,7 @@ function SearchSheet({ search, userId, onClose }: { search: SavedSearch | null; 
   // Deleting can't be undone, so it asks once, here in the sheet.
   const [asking, setAsking] = useState(false);
   const close = () => { setAsking(false); setDraft(null); onClose(); };
+  const navigate = useNavigate();
   return (
     <Sheet open={!!search} onOpenChange={(o) => !o && close()}>
       <SheetContent side="bottom" floor data-testid="saved-search-sheet" onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -139,6 +141,16 @@ function SearchSheet({ search, userId, onClose }: { search: SavedSearch | null; 
                 <Switch checked={search.notify_email} disabled={busy || !search.notify_enabled} onCheckedChange={(v) => change.mutate({ notify_email: v })} aria-label={t("ss.email")} />
               </label>
             </div>
+            {/* DEC-031: the filters change in place (Browse with ?edit=<id>, "Update saved search"), keeping its alerts and
+                "N new"; before, a new price or distance meant deleting it and saving again. Declutter only (its Browse). */}
+            {search.section === "declutter" && (
+              <div className="mt-3 space-y-1" data-saved-search-edit="">
+                <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => { const to = editFiltersPath(search); close(); navigate(to); }}>
+                  {t("ss.editFilters")}
+                </Button>
+                <p className="font-sans text-ds-13 text-muted-foreground">{t("ss.editFiltersBody")}</p>
+              </div>
+            )}
             <SheetFooter className="mt-4">
               {asking ? (
                 <>

@@ -166,6 +166,7 @@ function SellSteps({ itemId }: { itemId: string }) {
             held={held}
             onFiles={(f) => void s.onFiles(f)}
             onRemoveUploaded={(photoId) => void s.onRemovePhoto(photoId)}
+            onReorderUploaded={(from, to) => void s.reorderUploaded(from, to)}
             onRemoveHeld={(i) => setHeld((h) => h.filter((_, j) => j !== i))}
             uploading={uploading}
             aiPanel={aiAsk || ai.state.status !== "idle" ? <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} /> : null}

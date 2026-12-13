@@ -590,6 +590,7 @@ export const enDeclSell = {
   "sf.forLouisiana": "For sellers in Louisiana.",
   "sf.forLouisianaUsShip": "Pickup and delivery are for sellers in Louisiana. Anywhere else in the US, you can list things you mail.",
   "dad.shipOnly": "This address is outside Louisiana, so buyers can only get it by mail. Pick the box it ships in below.",
+  "dms.guestStarts": "Starts {date} · {items}",
   "dms.through": "Moving sale through {date} (move-out day) · {items}",
   "dms.shareThrough": "{name}: moving sale through {date} on Louisiana Helpr",
   "dms.notDeployed": "Sale names aren't available yet. Try again later.",

@@ -1986,6 +1986,16 @@ export const RPC_ERROR_COPY = {
     too_few_photos: DC.too_few_photos,
     under_18: DC.under_18,
   },
+  // DEC-330 (20261213071322): a draft's or live listing's photos in a new order.
+  declutter_set_photo_order: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+    photos_changed: DC.photos_changed,
+    under_18: DC.under_18,
+  },
   declutter_respond_offer: {
     offers_off: DC.offers_off,
     account_restricted: DC.account_restricted,

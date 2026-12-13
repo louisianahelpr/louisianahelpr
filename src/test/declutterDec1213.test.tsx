@@ -33,6 +33,7 @@
  * @mutate src/components/savedSearches/SaveSearchButton.tsx |   if (editing && !sameSearch(editing, | if (false && !sameSearch(editing,
  * @mutate src/lib/savedSearches.ts |     ...(renamed ? {} : { name: defaultName(d) }), |     ...{},
  * @mutate src/lib/savedSearches.ts |     ...(d.section === "declutter" ? extrasAsColumns(d.extras) : {}), |     ...{},
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | userId={userId} editId={params.get("edit")} | userId={userId} editId={null}
  * @mutate src/pages/profile/SavedSearchesTab.tsx | onClick={() => { const to = editFiltersPath(search); close(); navigate(to); }} | onClick={() => close()}
  *
  * @mutate src/lib/declutter/movingSale.ts |   if (!s \|\| !Array.isArray(s.items) \|\| s.items.length === 0) return null; |   return null;
@@ -267,7 +268,8 @@ describe("DEC-031: a saved search's filters change in place", () => {
     origin: { lat: 30.2241, lng: -92.0198 }, extras: { freeOnly: false, porchOnly: true, dropsOnly: false, conditions: [] } };
   const draw = (at: string, d = draft) => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[at]}><SaveSearchButton userId="u1" draft={d} /></MemoryRouter></QueryClientProvider>);
+    const editId = new URLSearchParams(at.split("?")[1] ?? "").get("edit");
+    return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[at]}><SaveSearchButton userId="u1" draft={d} editId={editId} /></MemoryRouter></QueryClientProvider>);
   };
 
   it("Edit filters opens Declutter Browse with the search's filters and ?edit=<id>", () => {
@@ -278,6 +280,8 @@ describe("DEC-031: a saved search's filters change in place", () => {
     const sheet = read("src/pages/profile/SavedSearchesTab.tsx");
     expect(sheet).toContain('{search.section === "declutter" && (');
     expect(sheet).toContain("onClick={() => { const to = editFiltersPath(search); close(); navigate(to); }}");
+    // Browse hands its ?edit= to the pill.
+    expect(read("src/components/declutter/DeclutterBrowseView.tsx")).toContain('<SaveSearchButton compact={compact} userId={userId} editId={params.get("edit")}');
   });
 
   it("Browse from Edit filters with new filters says Update saved search, and it updates that row in place", async () => {

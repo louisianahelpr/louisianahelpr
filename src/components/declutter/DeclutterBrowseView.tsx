@@ -465,7 +465,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     // FTUD-244: a guest's search gets "Get an alert when one is listed" (through sign-up) where a member gets Alert me.
     const guestAlert = !member && q ? <GuestAlertLink to={`/declutter${window.location.search}`} /> : null;
     const saveSearch = (compact: boolean) => member && (q || filters.category || filters.minDollars !== null || filters.maxDollars !== null || (from && maxMiles !== null) || hasExtras(saveExtras)) && (
-      <SaveSearchButton compact={compact} userId={userId}
+      <SaveSearchButton compact={compact} userId={userId} editId={params.get("edit")}
         draft={{ section: "declutter", query, category: filters.category, minDollars: filters.minDollars, maxDollars: filters.maxDollars, radiusMiles: from ? maxMiles : null, origin: from ?? null, extras: saveExtras }} />
     );
     const list = (

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Bell, Check } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -39,7 +39,8 @@ export function GuestAlertLink({ to }: { to: string }) {
  * section Browse screens. Renders nothing without a signed-in member.
  */
 /** `compact` (DEC-018): the short words ("Save" / "Saved") for a results head row on a phone. */
-export function SaveSearchButton({ draft, sections, userId, compact = false }: { draft: SearchDraft; sections?: SavedSearchSection[]; userId: string | null | undefined; compact?: boolean }) {
+/** `editId` (DEC-031): Browse was opened from that saved search's Edit filters (?edit=<id>). */
+export function SaveSearchButton({ draft, sections, userId, compact = false, editId = null }: { draft: SearchDraft; sections?: SavedSearchSection[]; userId: string | null | undefined; compact?: boolean; editId?: string | null }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   // BUY-54: once this search is saved (or found saved already), the pill says so and opens the list; other filters
@@ -67,7 +68,6 @@ export function SaveSearchButton({ draft, sections, userId, compact = false }: {
   });
   // DEC-031: opened from a saved search's Edit filters (?edit=<id>): while the filters differ from that search, the pill
   // updates it in place (its alerts and "N new" stay) instead of saving a second one.
-  const editId = new URLSearchParams(useLocation().search).get("edit");
   const editing = editId ? (list.data ?? []).find((r) => r.id === editId && (!sections || sections.some((s) => s === r.section))) ?? null : null;
   const qc = useQueryClient();
   const update = useMutation({
@@ -87,7 +87,7 @@ export function SaveSearchButton({ draft, sections, userId, compact = false }: {
         disabled={update.isPending}
         aria-busy={update.isPending}
         data-testid="update-saved-search"
-        className={`self-start inline-flex items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
+        className={`inline-flex self-start items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
         style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
       >
         <Bell className="w-4 h-4" aria-hidden />

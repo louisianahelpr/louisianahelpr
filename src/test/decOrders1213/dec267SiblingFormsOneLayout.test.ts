@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | <Input id={`${id}-amount`} | <input id={`${id}-amount`}
  * @mutate src/components/declutter/DeclutterRefundReturn.tsx | <Input id={addrId} | <input id={addrId}
- * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx | className="w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13" /> | className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx | className="w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15" /> | className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | <Button type="button" variant="link" size="sm" className="px-0" disabled={ask.isPending} | <Button type="button" variant="outline" size="sm" disabled={ask.isPending}
  */
 import { readFileSync } from "node:fs";
@@ -36,10 +36,11 @@ describe("DEC-267: sibling problem, side and refund forms share one layout and o
     expect(checked).toBeGreaterThan(2);
   });
 
-  it("the no-show answer textarea uses the problem form's field class", () => {
+  it("the no-show answer textarea uses the problem form's field look, at 16px so iOS does not zoom on focus", () => {
     expect(read(FORMS.problem)).toContain(`const input = "${PROBLEM_FIELD}"`);
     const noShow = read(FORMS.noShow);
-    expect(noShow).toContain(`className="${PROBLEM_FIELD}"`);
+    // Same border, background and padding; text-ds-15 (16px), never under it: iOS zooms into a field under 16px.
+    expect(noShow).toContain(`className="${PROBLEM_FIELD.replace("text-ds-13", "text-ds-15")}"`);
     expect(noShow).not.toMatch(/glass-field px-3 py-2 text-ds-15/);
   });
 

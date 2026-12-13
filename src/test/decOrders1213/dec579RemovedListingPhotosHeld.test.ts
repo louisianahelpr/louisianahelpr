@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261213074134_dec579_declutter_removed_listing_photos_held.sql |      AND o.bucket_id <> w.to_bucket\n |
  * @mutate supabase/functions/_shared/declutterPhotoHolds.ts | .move(row.storage_path, row.storage_path, { destinationBucket: row.to_bucket }) | .move(row.storage_path, row.storage_path)
  * @mutate supabase/functions/declutter-money/index.ts |     const held = await moveDeclutterPhotoHolds(admin);\n |     const held = { moved: 0, failures: [] as string[] };\n
- * @mutate supabase/functions/declutter-photo-purge/index.ts |       const { error: heldError } = await admin.storage.from(HELD_BUCKET).remove(batch); |       const heldError = null as { message: string } | null;
+ * @mutate supabase/functions/declutter-photo-purge/index.ts |       const { error: heldError } = await admin.storage.from(HELD_BUCKET).remove(batch); |       const heldError = null as { message: string } \| null;
  * @mutate supabase/functions/_shared/purgeBuckets.ts |   { bucket: "declutter-photos-held", folder: "declutter" },\n |
  */
 import { describe, expect, it } from "vitest";

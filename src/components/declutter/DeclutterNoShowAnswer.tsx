@@ -75,7 +75,7 @@ export function NoShowAnswer({ orderId, side, delivery, free, porch = false }: {
       {/* DEC-185 (Q4-95, small call S7): saying nothing is the honest choice for a seller who missed it. */}
       <p className="text-ds-13 text-muted-foreground" data-no-show-missed="">{t(free ? "dns.missedFree" : "dns.missedPaid", { when: when(by) })}</p>
       <label htmlFor={noteId} className="block text-ds-11 font-medium">{t("dns.whatHappened")}</label>
-      <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13" />
+      <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15" />
       <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={answer.isPending} />
       {failed && <p role="alert" className="text-ds-13 text-destructive-ink">{failed}</p>}
       {/* DEC-254: a dark answer button says why. */}

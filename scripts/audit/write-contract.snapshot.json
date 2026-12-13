@@ -1,7 +1,7 @@
 {
  "appliedMigrations": {
-  "count": 2315,
-  "latest": "20261209235001",
+  "count": 2432,
+  "latest": "20261212194402",
   "versions": [
    "20260311000404",
    "20260311001514",
@@ -2289,17 +2289,20 @@
    "20261209141741",
    "20261209141742",
    "20261209143258",
+   "20261209150000",
    "20261209160000",
    "20261209162206",
    "20261209170000",
    "20261209171446",
    "20261209171447",
+   "20261209180500",
    "20261209190000",
    "20261209190100",
    "20261209200500",
    "20261209203135",
    "20261209204414",
    "20261209205500",
+   "20261209210000",
    "20261209210500",
    "20261209211500",
    "20261209211846",
@@ -2317,7 +2320,121 @@
    "20261209233500",
    "20261209234500",
    "20261209235000",
-   "20261209235001"
+   "20261209235001",
+   "20261209235900",
+   "20261210120000",
+   "20261210130000",
+   "20261210150000",
+   "20261210180000",
+   "20261210180100",
+   "20261210200000",
+   "20261210200527",
+   "20261210202012",
+   "20261210211000",
+   "20261210211744",
+   "20261210225145",
+   "20261210230000",
+   "20261210230500",
+   "20261210231000",
+   "20261210231500",
+   "20261210231722",
+   "20261210233000",
+   "20261210233051",
+   "20261211000500",
+   "20261211001000",
+   "20261211002000",
+   "20261211003000",
+   "20261211004000",
+   "20261211004101",
+   "20261211004102",
+   "20261211004103",
+   "20261211005000",
+   "20261211020000",
+   "20261211020100",
+   "20261211030000",
+   "20261211030100",
+   "20261211040000",
+   "20261211050000",
+   "20261211060000",
+   "20261211060050",
+   "20261211060100",
+   "20261211060150",
+   "20261211060200",
+   "20261211120000",
+   "20261211164915",
+   "20261211170000",
+   "20261211171158",
+   "20261211180000",
+   "20261211181128",
+   "20261211181500",
+   "20261211182617",
+   "20261211190000",
+   "20261211190100",
+   "20261211190200",
+   "20261211190300",
+   "20261211190500",
+   "20261211191500",
+   "20261211192358",
+   "20261211200000",
+   "20261211200100",
+   "20261211200200",
+   "20261211200300",
+   "20261211200400",
+   "20261211210000",
+   "20261211210050",
+   "20261211210100",
+   "20261211210200",
+   "20261211210250",
+   "20261211210741",
+   "20261211212901",
+   "20261211213000",
+   "20261211213518",
+   "20261211220000",
+   "20261211220100",
+   "20261211220200",
+   "20261211230000",
+   "20261211230400",
+   "20261211230500",
+   "20261211235100",
+   "20261211235130",
+   "20261211235500",
+   "20261212000000",
+   "20261212000100",
+   "20261212001029",
+   "20261212001030",
+   "20261212001723",
+   "20261212010000",
+   "20261212013600",
+   "20261212015807",
+   "20261212020000",
+   "20261212020404",
+   "20261212020643",
+   "20261212021000",
+   "20261212024256",
+   "20261212030000",
+   "20261212040000",
+   "20261212044505",
+   "20261212044559",
+   "20261212050000",
+   "20261212050957",
+   "20261212054844",
+   "20261212055843",
+   "20261212065642",
+   "20261212072719",
+   "20261212100000",
+   "20261212132303",
+   "20261212140500",
+   "20261212141000",
+   "20261212174946",
+   "20261212175247",
+   "20261212190000",
+   "20261212190030",
+   "20261212190100",
+   "20261212191152",
+   "20261212191645",
+   "20261212192613",
+   "20261212193712",
+   "20261212194402"
   ]
  },
  "functions": {
@@ -4633,6 +4750,17 @@
     "nargs": 2
    }
   ],
+  "declutter_admin_claimable_orders": [
+   {
+    "anon": false,
+    "args": [
+     "p_include_test"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
   "declutter_admin_decide_delivery_damage": [
    {
     "anon": false,
@@ -4673,6 +4801,18 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "declutter_admin_end_manager_grant": [
+   {
+    "anon": false,
+    "args": [
+     "p_grant_id",
+     "p_reason"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "declutter_admin_fee_debts": [
@@ -4719,6 +4859,17 @@
     "nargs": 1
    }
   ],
+  "declutter_admin_item": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_admin_mark_ship_claim_sent": [
    {
     "anon": false,
@@ -4731,6 +4882,17 @@
     "nargs": 2
    }
   ],
+  "declutter_admin_member_managers": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_admin_open_problems": [
    {
     "anon": false,
@@ -4739,6 +4901,17 @@
     ],
     "authenticated": true,
     "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "declutter_admin_order_extras": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
     "nargs": 1
    }
   ],
@@ -4932,6 +5105,17 @@
     "nargs": 0
    }
   ],
+  "declutter_admin_shipping_trouble": [
+   {
+    "anon": false,
+    "args": [
+     "p_include_test"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
   "declutter_admin_take_down_item": [
    {
     "anon": false,
@@ -5075,6 +5259,15 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_answer_reminders": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "declutter_apply_seller_fault": [
@@ -5258,6 +5451,17 @@
     "nargs": 0
    }
   ],
+  "declutter_block_preview": [
+   {
+    "anon": false,
+    "args": [
+     "p_other"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_block_wanted_poster": [
    {
     "anon": false,
@@ -5343,6 +5547,55 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_bump_attach": [
+   {
+    "anon": false,
+    "args": [
+     "p_bump_id",
+     "p_session_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "declutter_bump_paid": [
+   {
+    "anon": false,
+    "args": [
+     "p_bump_id",
+     "p_session_id",
+     "p_amount_cents"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "declutter_bump_price_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_days"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_bump_start": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id",
+     "p_days",
+     "p_attempt_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ],
   "declutter_bundle_applies": [
@@ -5501,6 +5754,18 @@
     "nargs": 1
    }
   ],
+  "declutter_cancel_free_pickup": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_back_up"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 2
+   }
+  ],
   "declutter_cancel_haul_away": [
    {
     "anon": false,
@@ -5510,6 +5775,18 @@
     ],
     "authenticated": true,
     "nargdefaults": 1,
+    "nargs": 2
+   }
+  ],
+  "declutter_cancel_saver_offer": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id",
+     "p_amount_cents"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
     "nargs": 2
    }
   ],
@@ -5768,6 +6045,28 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "declutter_confirm_pickup_spot": [
+   {
+    "anon": false,
+    "args": [
+     "p_address",
+     "p_lat",
+     "p_lng"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "declutter_confirm_spot_reminder_sweep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "declutter_consume_fee_debt": [
@@ -6411,6 +6710,17 @@
     "nargs": 11
    }
   ],
+  "declutter_end_line_across_block": [
+   {
+    "anon": false,
+    "args": [
+     "p_line_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_end_shop_sale": [
    {
     "anon": false,
@@ -6430,6 +6740,15 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_end_waiting_sales_across_block": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "declutter_fee_debt_source": [
@@ -6484,6 +6803,17 @@
    }
   ],
   "declutter_free_no_times_seen": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_free_picked_for_item": [
    {
     "anon": false,
     "args": [
@@ -6914,6 +7244,18 @@
     "nargs": 1
    }
   ],
+  "declutter_helpr_delivery_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_miles",
+     "p_sizes"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "declutter_helpr_job_listings": [
    {
     "anon": false,
@@ -7019,6 +7361,19 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_in_louisiana": [
+   {
+    "anon": false,
+    "args": [
+     "p_lat",
+     "p_lng",
+     "p_address"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ],
   "declutter_is_porch_day": [
@@ -7169,6 +7524,26 @@
     "nargs": 1
    }
   ],
+  "declutter_item_spot_set_by_seller": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_items_close_bundle_asks": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_items_free_no_trades": [
    {
     "anon": false,
@@ -7196,7 +7571,34 @@
     "nargs": 0
    }
   ],
+  "declutter_items_paused_clock": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_items_pickup_or_no_trades": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_items_porch_frozen": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_items_post_in_louisiana": [
    {
     "anon": false,
     "args": [],
@@ -7232,6 +7634,15 @@
     "nargs": 0
    }
   ],
+  "declutter_items_ship_only_keeps_box": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_items_shop_sale_price": [
    {
     "anon": false,
@@ -7257,6 +7668,17 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "declutter_job_origin": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "declutter_keep_up_state": [
@@ -7626,6 +8048,17 @@
     "nargs": 1
    }
   ],
+  "declutter_manager_share_sales": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_map_pins": [
    {
     "anon": false,
@@ -7659,6 +8092,30 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_mark_rough_pickup_point": [
+   {
+    "anon": false,
+    "args": [
+     "p_lat",
+     "p_lng"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "declutter_mark_seller_set_point": [
+   {
+    "anon": false,
+    "args": [
+     "p_lat",
+     "p_lng"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "declutter_mark_sold_elsewhere": [
@@ -7835,6 +8292,15 @@
     "nargs": 0
    }
   ],
+  "declutter_my_bundle_buyer_names": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_my_cart": [
    {
     "anon": false,
@@ -7868,6 +8334,15 @@
    }
   ],
   "declutter_my_ended_put_back": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_my_fee_debts": [
    {
     "anon": false,
     "args": [],
@@ -8112,7 +8587,25 @@
     "nargs": 0
    }
   ],
+  "declutter_my_unconfirmed_spots": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_my_wanted": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_my_watch_gone": [
    {
     "anon": false,
     "args": [],
@@ -8274,6 +8767,41 @@
     "nargs": 6
    }
   ],
+  "declutter_notify_manager": [
+   {
+    "anon": false,
+    "args": [
+     "p_seller",
+     "p_part",
+     "p_title",
+     "p_message",
+     "p_link",
+     "p_other"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 6
+   }
+  ],
+  "declutter_notify_rollup": [
+   {
+    "anon": false,
+    "args": [
+     "p_user",
+     "p_type",
+     "p_title",
+     "p_message",
+     "p_link",
+     "p_many_title",
+     "p_many_message",
+     "p_other",
+     "p_title_like"
+    ],
+    "authenticated": false,
+    "nargdefaults": 2,
+    "nargs": 9
+   }
+  ],
   "declutter_notify_strict": [
    {
     "anon": false,
@@ -8300,6 +8828,24 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_offer_tells_manager": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_offers_close_reason_clear": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "declutter_on_my_way": [
@@ -8329,6 +8875,26 @@
     "anon": true,
     "args": [],
     "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_order_buyer_town": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_order_delivery_needs_spot": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
    }
@@ -8398,6 +8964,15 @@
     "nargs": 1
    }
   ],
+  "declutter_order_paid_tells_manager": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_order_pickup_points": [
    {
     "anon": false,
@@ -8461,6 +9036,17 @@
    }
   ],
   "declutter_order_refunds_recorded_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_order_rough_spots": [
    {
     "anon": false,
     "args": [
@@ -8620,6 +9206,18 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_pair_items_named": [
+   {
+    "anon": false,
+    "args": [
+     "p_buyer",
+     "p_seller"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "declutter_pair_needs_talk": [
@@ -8922,6 +9520,15 @@
     "nargs": 4
    }
   ],
+  "declutter_porch_place_in_louisiana": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_price_drop_alert": [
    {
     "anon": false,
@@ -9105,6 +9712,26 @@
     "nargs": 0
    }
   ],
+  "declutter_question_tells_manager": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_queue_unattached_photo_objects": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
   "declutter_raise_card_fee_kept_reasons": [
    {
     "anon": false,
@@ -9133,6 +9760,20 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "declutter_recent_sold": [
+   {
+    "anon": false,
+    "args": [
+     "p_category",
+     "p_condition_stars",
+     "p_lat",
+     "p_lng"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 4
    }
   ],
   "declutter_record_ai_check": [
@@ -9438,6 +10079,15 @@
     "nargs": 2
    }
   ],
+  "declutter_refund_tells_setup_booked": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_refunds_due": [
    {
     "anon": false,
@@ -9465,6 +10115,19 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "declutter_refuse_rough_delivery": [
+   {
+    "anon": false,
+    "args": [
+     "p_buyer",
+     "p_seller",
+     "p_lines"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ],
   "declutter_release_order_gift": [
@@ -9577,6 +10240,18 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_reply_to_review": [
+   {
+    "anon": false,
+    "args": [
+     "p_review_id",
+     "p_reply"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "declutter_report_helpr_no_show": [
@@ -9775,7 +10450,27 @@
     "nargs": 0
    }
   ],
+  "declutter_review_reminders": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_review_tags_for": [
+   {
+    "anon": false,
+    "args": [
+     "p_side"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_review_tags_offered": [
    {
     "anon": false,
     "args": [
@@ -9896,6 +10591,30 @@
     "nargs": 8
    }
   ],
+  "declutter_saver_floor": [
+   {
+    "anon": false,
+    "args": [
+     "p_floor",
+     "p_current",
+     "p_drop_pct"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "declutter_saver_offer_floors": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_scrub_member": [
    {
     "anon": false,
@@ -9970,6 +10689,17 @@
     "anon": false,
     "args": [
      "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_seller_checks": [
+   {
+    "anon": false,
+    "args": [
+     "p_seller_id"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -10114,6 +10844,17 @@
     "nargs": 1
    }
   ],
+  "declutter_seller_missed_it": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_seller_moving_sale": [
    {
     "anon": false,
@@ -10215,6 +10956,18 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_seller_sold_items": [
+   {
+    "anon": false,
+    "args": [
+     "p_seller_id",
+     "p_limit"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 2
    }
   ],
   "declutter_selling_home": [
@@ -10620,6 +11373,15 @@
     "nargs": 2
    }
   ],
+  "declutter_settle_waiting_submission": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_setup_fee_due_cents": [
    {
     "anon": false,
@@ -10868,6 +11630,17 @@
     "nargs": 1
    }
   ],
+  "declutter_shop_sale_preview": [
+   {
+    "anon": false,
+    "args": [
+     "p_percent_off"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_shop_sale_restore": [
    {
     "anon": false,
@@ -10959,6 +11732,17 @@
     "nargs": 0
    }
   ],
+  "declutter_stop_my_seller_delivery_to": [
+   {
+    "anon": false,
+    "args": [
+     "p_fallback"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_strike_expiry": [
    {
     "anon": false,
@@ -11003,6 +11787,19 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 5
+   }
+  ],
+  "declutter_talk_who": [
+   {
+    "anon": false,
+    "args": [
+     "p_sender",
+     "p_recipient",
+     "p_side"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ],
   "declutter_trade_rows_seed": [
@@ -14024,6 +14821,19 @@
     "nargs": 2
    }
   ],
+  "helpr_task_leave_review": [
+   {
+    "anon": false,
+    "args": [
+     "p_task_id",
+     "p_stars",
+     "p_comment"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
   "helpr_task_live_position_cleanup": [
    {
     "anon": false,
@@ -14226,6 +15036,26 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 4
+   }
+  ],
+  "helpr_task_review_open": [
+   {
+    "anon": false,
+    "args": [
+     "p_task_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "helpr_task_reviews_seed": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "helpr_task_rows_seed": [
@@ -17531,6 +18361,15 @@
     "nargs": 1
    }
   ],
+  "referral_my_friends": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "referral_settle_for": [
    {
     "anon": false,
@@ -19199,6 +20038,15 @@
     "authenticated": true,
     "nargdefaults": 2,
     "nargs": 3
+   }
+  ],
+  "report_declutter_item_copy": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "report_helper_no_show": [
@@ -26649,6 +27497,40 @@
     "before:insert|update|delete"
    ]
   },
+  "bank_transfer_schedules": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "stripe_account_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "user_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "booking_sources": {
    "checks": [
     "CHECK ((user_id <> helpr_id))",
@@ -28457,6 +29339,113 @@
     "before:update"
    ]
   },
+  "declutter_bumps": {
+   "checks": [
+    "CHECK ((days = ANY (ARRAY[1, 7])))",
+    "CHECK ((((days = 1) AND (amount_cents = 100)) OR ((days = 7) AND (amount_cents = 500))))",
+    "CHECK ((status = ANY (ARRAY['pending'::text, 'paid'::text])))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "amount_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "attempt_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "bumped_until": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "days": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "item_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "paid_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "seller_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "status": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text"
+    },
+    "stripe_session_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    }
+   },
+   "grants": {
+    "authenticated": [
+     "SELECT"
+    ]
+   },
+   "kind": "table",
+   "policies": [
+    {
+     "cmd": "SELECT",
+     "name": "declutter_bumps_seller_reads",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    }
+   ],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "declutter_bundle_request_items": {
    "checks": [
     "CHECK ((outcome = ANY (ARRAY['accepted'::text, 'not_picked'::text, 'unavailable'::text])))",
@@ -28569,6 +29558,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "boolean"
+    },
+    "reminded_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "respond_by": {
      "enum": null,
@@ -30919,6 +31915,7 @@
       "area_label",
       "area_lat",
       "area_lng",
+      "bumped_until",
       "category",
       "condition_stars",
       "created_at",
@@ -30935,6 +31932,8 @@
       "price_cents",
       "sale_mode",
       "seller_id",
+      "ship_only",
+      "ship_preset",
       "status",
       "title"
      ]
@@ -30982,6 +31981,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "numeric(6,2)"
+    },
+    "bumped_until": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "category": {
      "enum": null,
@@ -31095,6 +32101,20 @@
      "notNull": false,
      "type": "timestamp with time zone"
     },
+    "paused_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "paused_seconds": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
+    },
     "porch_ok": {
      "enum": null,
      "generated": false,
@@ -31137,6 +32157,13 @@
      "notNull": true,
      "type": "text"
     },
+    "search_tsv": {
+     "enum": null,
+     "generated": true,
+     "hasDefault": true,
+     "notNull": false,
+     "type": "tsvector"
+    },
     "seller_hidden": {
      "enum": null,
      "generated": false,
@@ -31150,6 +32177,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "uuid"
+    },
+    "ship_only": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
     },
     "ship_preset": {
      "enum": null,
@@ -31496,6 +32530,7 @@
    ],
    "rls": true,
    "triggers": [
+    "after:update",
     "before:insert|update|delete"
    ]
   },
@@ -31571,6 +32606,7 @@
     "authenticated": {
      "SELECT": [
       "amount_cents",
+      "attempts",
       "created_at",
       "executed_at",
       "id",
@@ -32130,6 +33166,7 @@
    "checks": [
     "CHECK (((amount_cents >= 100) AND (amount_cents <= 100000)))",
     "CHECK ((awaiting = ANY (ARRAY['seller'::text, 'buyer'::text])))",
+    "CHECK (((close_reason IS NULL) OR (close_reason = ANY (ARRAY['hold'::text, 'sold'::text, 'paused'::text, 'taken_down'::text, 'came_down'::text, 'blocked'::text, 'free'::text]))))",
     "CHECK ((counter_count >= 0))",
     "CHECK ((buyer_id <> seller_id))",
     "CHECK ((status = ANY (ARRAY['open'::text, 'accepted'::text, 'declined'::text, 'expired'::text, 'withdrawn'::text, 'voided'::text])))"
@@ -32163,6 +33200,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "uuid"
+    },
+    "close_reason": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
     },
     "closed_at": {
      "enum": null,
@@ -32205,6 +33249,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "uuid"
+    },
+    "reminded_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "respond_by": {
      "enum": null,
@@ -32274,12 +33325,13 @@
     "after:insert",
     "after:update",
     "before:insert",
+    "before:insert|update",
     "before:insert|update|delete"
    ]
   },
   "declutter_order_deliveries": {
    "checks": [
-    "CHECK ((delivery_cents >= 750))",
+    "CHECK ((delivery_cents >= 500))",
     "CHECK ((road_miles >= 1))",
     "CHECK ((size = ANY (ARRAY['small'::text, 'large'::text, 'xl'::text])))"
    ],
@@ -32841,7 +33893,7 @@
    "checks": [
     "CHECK ((bundle_discount_cents >= 0))",
     "CHECK (((close_reason IS NULL) OR (close_reason = ANY (ARRAY['superseded'::text, 'session_expired'::text, 'missed_checkout'::text, 'seller_cancelled'::text, 'seller_blocked'::text, 'seller_out'::text, 'not_payable'::text, 'refunded'::text, 'handed_over'::text]))))",
-    "CHECK (((delivery_cents >= 0) AND ((handover <> 'delivery'::text) OR (delivery_cents >= 750)) AND ((handover <> 'seller_delivery'::text) OR (((delivery_cents % 100) = 0) AND ((delivery_cents = 0) OR ((delivery_cents >= 500) AND (delivery_cents <= 15000)))))))",
+    "CHECK (((delivery_cents >= 0) AND ((handover <> 'delivery'::text) OR (delivery_cents >= 500)) AND ((handover <> 'seller_delivery'::text) OR (((delivery_cents % 100) = 0) AND ((delivery_cents = 0) OR ((delivery_cents >= 500) AND (delivery_cents <= 15000)))))))",
     "CHECK ((fee_rule = ANY (ARRAY['premium15'::text, 'f1'::text, 'f1_ship'::text, 'f1_seller_delivery'::text, 'free'::text])))",
     "CHECK (((card_fee_cents IS NULL) OR ((card_fee_cents >= 0) AND (card_fee_cents <= total_cents))))",
     "CHECK ((((paid_with = 'free'::text) = (fee_rule = 'free'::text)) AND ((paid_with <> 'free'::text) OR ((items_cents = 0) AND (premium_cents = 0) AND (tax_cents = 0) AND (delivery_cents = 0) AND (shipping_cents = 0) AND (total_cents = 0) AND (setup_fee_cents = 0) AND (COALESCE(card_fee_cents, 0) = 0) AND (stripe_checkout_session_id IS NULL) AND (stripe_payment_intent_id IS NULL) AND (handover = ANY (ARRAY['pickup_home'::text, 'porch'::text]))))))",
@@ -32923,6 +33975,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "uuid"
+    },
+    "buyer_review_asked_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "card_fee_cents": {
      "enum": null,
@@ -33085,6 +34144,13 @@
      "notNull": false,
      "type": "uuid"
     },
+    "seller_review_asked_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "setup_fee_cents": {
      "enum": null,
      "generated": false,
@@ -33185,6 +34251,7 @@
    "rls": true,
    "triggers": [
     "after:delete",
+    "after:insert",
     "after:insert|update",
     "after:update",
     "before:insert",
@@ -33428,7 +34495,7 @@
   "declutter_photo_purge_queue": {
    "checks": [
     "CHECK ((split_part(storage_path, '/'::text, 3) = (item_id)::text))",
-    "CHECK ((storage_path ~ '^[0-9a-f-]{36}/declutter/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,100}$'::text))"
+    "CHECK ((storage_path ~ '^[0-9a-f-]{36}/(declutter|wanted)/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,100}$'::text))"
    ],
    "columnGrants": {},
    "columns": {
@@ -33735,6 +34802,7 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "before:insert|update",
     "before:insert|update|delete"
    ]
   },
@@ -34118,6 +35186,7 @@
    ],
    "rls": true,
    "triggers": [
+    "after:insert",
     "after:insert|update",
     "before:insert|update",
     "before:insert|update|delete"
@@ -34301,6 +35370,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "text"
+    },
+    "return_spot_unchecked": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
     },
     "return_way": {
      "enum": null,
@@ -34680,6 +35756,7 @@
   "declutter_reviews": {
    "checks": [
     "CHECK (((comment IS NULL) OR (char_length(comment) <= 1000)))",
+    "CHECK (((response_text IS NULL) OR ((char_length(response_text) >= 1) AND (char_length(response_text) <= 500))))",
     "CHECK ((reviewer_side = ANY (ARRAY['buyer'::text, 'seller'::text])))",
     "CHECK (((stars >= 1) AND (stars <= 5)))",
     "CHECK (((cardinality(tags) <= 4) AND (tags <@ declutter_review_tags_for(reviewer_side))))"
@@ -34728,6 +35805,20 @@
      "notNull": false,
      "type": "timestamp with time zone"
     },
+    "response_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "response_text": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
     "reviewee_id": {
      "enum": null,
      "generated": false,
@@ -34771,6 +35862,71 @@
    "triggers": [
     "after:insert",
     "before:insert",
+    "before:insert|update|delete"
+   ]
+  },
+  "declutter_rough_pickup_points": {
+   "checks": [
+    "CHECK (((lat >= ('-90'::integer)::numeric) AND (lat <= (90)::numeric)))",
+    "CHECK (((lng >= ('-180'::integer)::numeric) AND (lng <= (180)::numeric)))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "lat": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "numeric(9,6)"
+    },
+    "lng": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "numeric(9,6)"
+    },
+    "reminded_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "reminded_order": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "reminders": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "smallint"
+    },
+    "seller_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
     "before:insert|update|delete"
    ]
   },
@@ -35689,6 +36845,50 @@
     "before:insert|update|delete"
    ]
   },
+  "declutter_seller_set_points": {
+   "checks": [
+    "CHECK (((lat >= ('-90'::integer)::numeric) AND (lat <= (90)::numeric)))",
+    "CHECK (((lng >= ('-180'::integer)::numeric) AND (lng <= (180)::numeric)))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "lat": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "numeric(9,6)"
+    },
+    "lng": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "numeric(9,6)"
+    },
+    "seller_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "declutter_shop_sale_items": {
    "checks": [
     "CHECK (((before_cents >= 100) AND (before_cents <= 100000)))",
@@ -35860,7 +37060,7 @@
     "CHECK (((appeal_note IS NULL) OR (char_length(appeal_note) <= 1000)))",
     "CHECK ((expires_at > given_at))",
     "CHECK ((offender_side = ANY (ARRAY['buyer'::text, 'seller'::text])))",
-    "CHECK ((reason = ANY (ARRAY['missed_checkout'::text, 'not_picked_up'::text, 'seller_no_show'::text, 'item_gone_after_sale'::text, 'cancelled_after_offers'::text, 'not_as_described'::text, 'fake_offer'::text, 'false_report'::text])))"
+    "CHECK ((reason = ANY (ARRAY['missed_checkout'::text, 'not_picked_up'::text, 'seller_no_show'::text, 'item_gone_after_sale'::text, 'cancelled_after_offers'::text, 'not_as_described'::text, 'fake_offer'::text, 'false_report'::text, 'problem_decided'::text])))"
    ],
    "columnGrants": {},
    "columns": {
@@ -36479,6 +37679,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "poster_skip_reason": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
     },
     "seller_notified_at": {
      "enum": null,
@@ -39872,6 +41079,86 @@
     "before:insert|update|delete"
    ]
   },
+  "helpr_task_reviews": {
+   "checks": [
+    "CHECK (((comment IS NULL) OR (char_length(comment) <= 1000)))",
+    "CHECK (((stars >= 1) AND (stars <= 5)))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "comment": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "is_seed": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
+    "removed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "reviewee_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "reviewer_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "stars": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "smallint"
+    },
+    "task_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert",
+    "before:insert|update|delete"
+   ]
+  },
   "helpr_task_talk_messages": {
    "checks": [
     "CHECK (((char_length(btrim(body)) >= 1) AND (char_length(btrim(body)) <= 1000)))",
@@ -41000,6 +42287,7 @@
    "checks": [
     "CHECK (((gross_amount >= (0)::numeric) AND (fee_amount >= (0)::numeric) AND (net_amount >= (0)::numeric)))",
     "CHECK ((fee_state = ANY (ARRAY['none'::text, 'attempting'::text, 'taken'::text, 'not_taken'::text, 'kept'::text, 'returned'::text])))",
+    "CHECK ((kind = ANY (ARRAY['instant'::text, 'bank'::text])))",
     "CHECK ((round(net_amount, 2) = round((gross_amount - fee_amount), 2)))"
    ],
    "columnGrants": {},
@@ -41066,6 +42354,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "uuid"
+    },
+    "kind": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text"
     },
     "net_amount": {
      "enum": null,
@@ -47678,7 +48973,10 @@
    ]
   },
   "notification_preferences": {
-   "checks": [],
+   "checks": [
+    "CHECK (((price_drop_daily_max IS NULL) OR (price_drop_daily_max = ANY (ARRAY[1, 2, 5, 10, 20]))))",
+    "CHECK (((saved_search_daily_max IS NULL) OR (saved_search_daily_max = ANY (ARRAY[1, 2, 5, 10, 20]))))"
+   ],
    "columnGrants": {},
    "columns": {
     "admin_activity": {
@@ -48024,6 +49322,13 @@
      "notNull": true,
      "type": "boolean"
     },
+    "price_drop_daily_max": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "smallint"
+    },
     "promotions": {
      "enum": null,
      "generated": false,
@@ -48114,6 +49419,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "boolean"
+    },
+    "saved_search_daily_max": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "smallint"
     },
     "saved_searches_paused": {
      "enum": null,
@@ -48248,6 +49560,13 @@
    "checks": [],
    "columnGrants": {},
    "columns": {
+    "daily_max_columns": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "jsonb"
+    },
     "description": {
      "enum": null,
      "generated": false,
@@ -48261,6 +49580,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "text"
+    },
+    "title_pref_columns": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "jsonb"
     },
     "type": {
      "enum": null,
@@ -52967,6 +54293,74 @@
     "before:update"
    ]
   },
+  "referral_credit_removals": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "amount": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "numeric"
+    },
+    "friend_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "reason": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "removed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "user_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {
+    "authenticated": [
+     "SELECT"
+    ]
+   },
+   "kind": "table",
+   "policies": [
+    {
+     "cmd": "SELECT",
+     "name": "referral_credit_removals_read_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    }
+   ],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "referral_credits": {
    "checks": [
     "CHECK ((amount >= (0)::numeric))"
@@ -56525,7 +57919,7 @@
     "CHECK (((jsonb_typeof(parcel) = 'object'::text) AND COALESCE(((jsonb_typeof((parcel -> 'weight_oz'::text)) = 'number'::text) AND (((parcel ->> 'weight_oz'::text))::numeric > (0)::numeric) AND (((parcel ->> 'weight_oz'::text))::numeric <= (320)::numeric)), false) AND (GREATEST(COALESCE(((parcel ->> 'length_in'::text))::numeric, (0)::numeric), COALESCE(((parcel ->> 'width_in'::text))::numeric, (0)::numeric), COALESCE(((parcel ->> 'height_in'::text))::numeric, (0)::numeric)) <= (22)::numeric)))",
     "CHECK ((quoted_cents > 0))",
     "CHECK ((service = ANY (ARRAY['usps_ground_advantage'::text, 'usps_priority'::text, 'ups_ground'::text])))",
-    "CHECK (((jsonb_typeof(ship_to) = 'object'::text) AND (COALESCE(((ship_to ->> 'zip'::text) ~ '^(70[013-8]|71[0-4])[0-9]{2}(-[0-9]{4})?$'::text), false) OR COALESCE(((ship_to -> 'redacted'::text) = 'true'::jsonb), false)) AND (pg_column_size(ship_to) <= 2048)))",
+    "CHECK (((jsonb_typeof(ship_to) = 'object'::text) AND (COALESCE(((ship_to -> 'redacted'::text) = 'true'::jsonb), false) OR ((shop_order_id IS NOT NULL) AND COALESCE(((ship_to ->> 'zip'::text) ~ '^(70[013-8]|71[0-4])[0-9]{2}(-[0-9]{4})?$'::text), false)) OR ((shop_order_id IS NULL) AND COALESCE((((ship_to ->> 'zip'::text) ~ '^[0-9]{5}(-[0-9]{4})?$'::text) AND ((ship_to ->> 'zip'::text) !~ '^00000'::text)), false) AND COALESCE(((ship_to ->> 'state'::text) = ANY (ARRAY['AL'::text, 'AK'::text, 'AZ'::text, 'AR'::text, 'CA'::text, 'CO'::text, 'CT'::text, 'DE'::text, 'DC'::text, 'FL'::text, 'GA'::text, 'HI'::text, 'ID'::text, 'IL'::text, 'IN'::text, 'IA'::text, 'KS'::text, 'KY'::text, 'LA'::text, 'ME'::text, 'MD'::text, 'MA'::text, 'MI'::text, 'MN'::text, 'MS'::text, 'MO'::text, 'MT'::text, 'NE'::text, 'NV'::text, 'NH'::text, 'NJ'::text, 'NM'::text, 'NY'::text, 'NC'::text, 'ND'::text, 'OH'::text, 'OK'::text, 'OR'::text, 'PA'::text, 'RI'::text, 'SC'::text, 'SD'::text, 'TN'::text, 'TX'::text, 'UT'::text, 'VT'::text, 'VA'::text, 'WA'::text, 'WV'::text, 'WI'::text, 'WY'::text])), false))) AND (pg_column_size(ship_to) <= 2048)))",
     "CHECK ((tracking_status = ANY (ARRAY['pre_transit'::text, 'in_transit'::text, 'out_for_delivery'::text, 'delivered'::text, 'available_for_pickup'::text, 'return_to_sender'::text, 'failure'::text, 'unknown'::text])))"
    ],
    "columnGrants": {},
@@ -56877,7 +58271,7 @@
     "CHECK ((provider_shipment_id ~ '^shp_[A-Za-z0-9]{1,64}$'::text))",
     "CHECK (((rate_cents > 0) AND (rate_cents <= 100000)))",
     "CHECK ((service = ANY (ARRAY['usps_ground_advantage'::text, 'usps_priority'::text, 'ups_ground'::text])))",
-    "CHECK (((jsonb_typeof(ship_to) = 'object'::text) AND COALESCE(((ship_to ->> 'zip'::text) ~ '^(70[013-8]|71[0-4])[0-9]{2}(-[0-9]{4})?$'::text), false) AND (pg_column_size(ship_to) <= 2048)))",
+    "CHECK (((jsonb_typeof(ship_to) = 'object'::text) AND COALESCE((((ship_to ->> 'zip'::text) ~ '^[0-9]{5}(-[0-9]{4})?$'::text) AND ((ship_to ->> 'zip'::text) !~ '^00000'::text)), false) AND COALESCE(((ship_to ->> 'state'::text) = ANY (ARRAY['AL'::text, 'AK'::text, 'AZ'::text, 'AR'::text, 'CA'::text, 'CO'::text, 'CT'::text, 'DE'::text, 'DC'::text, 'FL'::text, 'GA'::text, 'HI'::text, 'ID'::text, 'IL'::text, 'IN'::text, 'IA'::text, 'KS'::text, 'KY'::text, 'LA'::text, 'ME'::text, 'MD'::text, 'MA'::text, 'MI'::text, 'MN'::text, 'MS'::text, 'MO'::text, 'MT'::text, 'NE'::text, 'NV'::text, 'NH'::text, 'NJ'::text, 'NM'::text, 'NY'::text, 'NC'::text, 'ND'::text, 'OH'::text, 'OK'::text, 'OR'::text, 'PA'::text, 'RI'::text, 'SC'::text, 'SD'::text, 'TN'::text, 'TX'::text, 'UT'::text, 'VT'::text, 'VA'::text, 'WA'::text, 'WV'::text, 'WI'::text, 'WY'::text])), false) AND (pg_column_size(ship_to) <= 2048)))",
     "CHECK (((expires_at > created_at) AND (expires_at <= (created_at + '00:30:00'::interval))))"
    ],
    "columnGrants": {},
@@ -57009,7 +58403,7 @@
     "CHECK (((state <> 'bought'::text) OR ((provider_shipment_id IS NOT NULL) AND (tracking_code IS NOT NULL) AND (label_url IS NOT NULL) AND (label_cost_cents IS NOT NULL))))",
     "CHECK (((attempts >= 0) AND (attempts <= 100)))",
     "CHECK ((label_cost_cents > 0))",
-    "CHECK ((label_mode = 'test'::text))",
+    "CHECK ((label_mode = ANY (ARRAY['test'::text, 'live'::text])))",
     "CHECK (((label_url IS NULL) OR (label_url ~~ 'https://%'::text)))",
     "CHECK (((last_error IS NULL) OR (char_length(last_error) <= 500)))",
     "CHECK (((char_length(note) >= 1) AND (char_length(note) <= 500)))",

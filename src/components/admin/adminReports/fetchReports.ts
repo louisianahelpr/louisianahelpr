@@ -4,7 +4,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import type { ReportQueueFilter } from "@/components/admin/adminQueueKeys";
-import { hydrateReportedListings, listingCanComeDown, listingSubject, LISTING_REPORT } from "@/components/admin/adminReports/reportedListings";
+import { hydrateReportedListings, listingCanComeDown, listingSaleCanStop, listingSubject, LISTING_REPORT } from "@/components/admin/adminReports/reportedListings";
 import { hydrateReportedWanted, wantedSubject, WANTED_REPORT } from "@/components/admin/adminReports/reportedWanted";
 import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionSubject } from "@/components/admin/adminReports/reportedQuestions";
 import { hydrateReportedShops, isShopReport, shopSubject } from "@/components/admin/adminReports/reportedShops";
@@ -181,6 +181,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       // A job subject that still exists is one the admin can open.
       reported_job_exists: r.reported_type === "job" && jobTitles.has(r.reported_id),
       reported_listing_down_ok: r.reported_type === LISTING_REPORT && listingCanComeDown(listings.get(r.reported_id)),
+      reported_listing_sale_stop_ok: r.reported_type === LISTING_REPORT && listingSaleCanStop(listings.get(r.reported_id)),
       assigned_to_name: r.assigned_to ? nameMap.get(r.assigned_to) : undefined,
       is_test: seedIds.has(r.reported_id)
         || (r.reported_type === LISTING_REPORT && listings.get(r.reported_id)?.is_seed === true)

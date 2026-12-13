@@ -26,6 +26,8 @@ const corsHeaders = {
 };
 /** DECLUTTER_PHOTO_BUCKET (src/lib/declutter/api.ts): Declutter photos live in the public job-photos bucket. */
 const BUCKET = "job-photos";
+/** DEC-579 (20261213074134): a taken-down listing's photos sit at the same path in this PRIVATE bucket. */
+const HELD_BUCKET = "declutter-photos-held";
 /** Storage removes up to 1000 paths per call; stay well under. */
 const BATCH = 100;
 
@@ -71,6 +73,13 @@ serve(async (req) => {
       const { error: rmError } = await admin.storage.from(BUCKET).remove(batch);
       if (rmError) {
         defects.record(`storage remove failed: ${rmError.message}`);
+        continue;
+      }
+      // DEC-579: a row deleted while its listing was taken down left its object in the held bucket; remove it there too.
+      // A refusal keeps the entries queued (re-handed out after 15 minutes), as for the public bucket.
+      const { error: heldError } = await admin.storage.from(HELD_BUCKET).remove(batch);
+      if (heldError) {
+        defects.record(`held storage remove failed: ${heldError.message}`);
         continue;
       }
       const { error: doneError } = await admin.rpc("declutter_photo_purge_done", { p_paths: batch });

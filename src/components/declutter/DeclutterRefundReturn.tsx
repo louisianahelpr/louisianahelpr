@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { hapticLight } from "@/lib/haptics";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useExactAddressPoint } from "./useExactAddressPoint";
@@ -33,7 +34,7 @@ const ConfirmPickupSpot = lazy(() => import("./ConfirmPickupSpot").then((m) => (
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-15";
 
 /**
  * "the seller" at the start of a sentence. Audit BUY-32: the panels were handed an already capitalised `who`, so the
@@ -113,7 +114,7 @@ export function DeclutterReturnWayPicker({ id, who, canDropOff, value, onChange 
       ) : (
         <div>
           <label htmlFor={`${id}-at`} className="block text-ds-11 font-medium">{t("drt.whenCome")}</label>
-          <input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} {...collectWindow()} onChange={(e) => onChange({ ...value, local: e.target.value })} />
+          <Input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} {...collectWindow()} onChange={(e) => onChange({ ...value, local: e.target.value })} />
           {collectOutOfRange(value.local) && <p className="text-ds-12 text-destructive-ink" role="alert" data-collect-range="">{t("drt.pickInWeek")}</p>}
         </div>
       )}
@@ -198,7 +199,7 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
       ) : (
         <>
           <label htmlFor={addrId} className="block text-ds-11 font-medium">{t("drt.wherePick")}</label>
-          <input id={addrId} className={input} autoComplete="street-address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
+          <Input id={addrId} className={input} autoComplete="street-address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
           {/* DEC-254: a dark Send the address says why. */}
           {address.trim().length < 5 && <p className="text-ds-12 text-muted-foreground" data-return-addr-why="">{t("drr.fullAddress")}</p>}
           <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={addr.isPending || address.trim().length < 5} onClick={() => addr.mutate()}>

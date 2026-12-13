@@ -447,11 +447,24 @@ export const ADMIN_RPC_ERROR_COPY = {
     seller_not_eligible: DC.seller_not_eligible,
   },
   // Item B (owner 2026-10-29): a reported listing, taken down from the reports queue (DeclutterTakeDown).
+  // DEC-572: a reported listing a buyer reserved or paid for (DeclutterStopSale).
+  declutter_admin_stop_sale: {
+    account_restricted: DC.account_restricted,
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_admin: DC.not_admin,
+    not_authorized: "Another admin has to decide a sale you're part of.",
+    own_listing: "Another admin has to decide on your own listing.",
+    report_not_for_item: "That report is about something else. Refresh the reports list.",
+    review_note_required: "Say why the sale is stopped. The seller reads it if the listing comes down.",
+    review_note_too_long: DC.review_note_too_long,
+    sale_not_stoppable: "This sale is past the point it can be stopped here. Refresh the reports list.",
+  },
   declutter_admin_take_down_item: {
     account_restricted: DC.account_restricted,
     feature_disabled: DC.feature_disabled,
     item_not_found: DC.item_not_found,
-    item_not_removable: "This listing has a buyer now, so it can't be taken down here. Handle it as a problem on the order.",
+    item_not_removable: "This listing has a buyer now, so it can't be taken down here. Use Stop this sale instead.",
     not_admin: DC.not_admin,
     own_listing: "Another admin has to decide on your own listing.",
     report_not_for_item: "That report is about something else. Refresh the reports list.",

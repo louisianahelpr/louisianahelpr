@@ -235,7 +235,8 @@ function useDeclutterQueueCount(enabled: boolean) {
     queryFn: async () => {
       const m = await loadModule(() => import("@/lib/declutter/handover"));
       if (!m) return untilReload();
-      return (await m.fetchOpenProblemsWithDetail(false)).length;
+      // DEC-604 review: a count only, so neither per-problem read runs on the server.
+      return (await m.fetchOpenProblemsWithDetail(false, { withCase: false })).length;
     },
     enabled,
     staleTime: 60_000,

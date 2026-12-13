@@ -5,7 +5,7 @@
  * problems table rows, with no detail; any other error is a real failure.
  *
  * @mutate src/lib/declutter/handover.ts |   if (res.error && isMissingRpcNamed(res.error, "declutter_admin_open_problems")) { |   if (res.error && false) {
- * @mutate src/lib/declutter/handover.ts |   const res = await supabase.rpc("declutter_admin_open_problems", { p_include_test: includeTest }); |   const res = await supabase.rpc("declutter_admin_open_problems");
+ * @mutate src/lib/declutter/handover.ts | : { p_include_test: includeTest }); | : {});
  * @mutate src/lib/declutter/handover.ts |     id: problem_id, order_id, reporter_side, reason, note, photo_paths: problem_photo_paths, created_at: reported_at, |     id: order_id, order_id, reporter_side, reason, note, photo_paths: problem_photo_paths, created_at: reported_at,
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -16,7 +17,7 @@ import {
   DialogHero,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
-import { takeDownListing } from "@/lib/declutter/api";
+import { stopListingSale, takeDownListing } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 
@@ -62,6 +63,61 @@ export function DeclutterTakeDown({ itemId, reportId, title, onDone, label = "Ta
             <DialogSecondaryAction disabled={busy}>Cancel</DialogSecondaryAction>
             <DialogDestructiveAction onClick={submit} disabled={busy || !note.trim()}>
               {busy ? "Taking it down…" : "Take It Down"}
+            </DialogDestructiveAction>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/**
+ * DEC-572: "Stop this sale" on a reported listing a buyer reserved or paid for (Take It Down refuses those).
+ * declutter_admin_stop_sale: not paid yet, the listing comes down and the buyer is told nothing was charged; paid, the
+ * order goes on the Problems card with the money held, and the refund is decided there.
+ */
+export function DeclutterStopSale({ itemId, reportId, title, onDone }: {
+  itemId: string;
+  reportId: string | null;
+  title: string;
+  onDone: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  useCloseOnBack(open, () => { if (!busy) setOpen(false); });
+  const submit = async () => {
+    setBusy(true);
+    try {
+      const done = await stopListingSale(itemId, note.trim(), reportId);
+      // A stopped sale holds or cancels money: the consequential exception to the no-success-toast policy (toastPolicy).
+      confirmConsequential(done === "problem_opened"
+        ? "Sale stopped. The money stays held, and the order is on the Problems card to decide."
+        : "Listing taken down. The buyer was told nothing was charged.");
+      setOpen(false);
+      onDone();
+    } catch (err) {
+      toast.error(declutterErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Button size="sm" variant="outline" className="text-destructive-ink hover:text-destructive-ink" data-stop-sale="" onClick={() => { setNote(""); setOpen(true); }}>
+        Stop this sale
+      </Button>
+      <Dialog open={open} onOpenChange={(o) => { if (!busy) setOpen(o); }}>
+        <DialogContent role="alertdialog">
+          <DialogHero title="Stop this sale?" />
+          <DialogDescription>
+            A buyer has {title} in their cart or has paid for it. If they haven't paid, it comes off Declutter now and they're told nothing was charged. If they paid, the money stays held and the order goes on the Problems card for you to decide.
+          </DialogDescription>
+          <Textarea aria-label="Reason the seller reads" value={note} maxLength={500} rows={3} onChange={(e) => setNote(e.target.value)} />
+          <DialogFooter>
+            <DialogSecondaryAction disabled={busy}>Cancel</DialogSecondaryAction>
+            <DialogDestructiveAction onClick={submit} disabled={busy || !note.trim()}>
+              {busy ? "Stopping it…" : "Stop this sale"}
             </DialogDestructiveAction>
           </DialogFooter>
         </DialogContent>

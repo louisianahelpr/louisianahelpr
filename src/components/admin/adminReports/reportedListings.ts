@@ -38,3 +38,11 @@ export function listingSubject(listing: ReportedListing | undefined, failed: boo
 export function listingCanComeDown(listing: ReportedListing | undefined): boolean {
   return !!listing && ["live", "paused", "pending_review"].includes(listing.status);
 }
+
+/**
+ * DEC-572: a reported listing a buyer has reserved or paid for. Take It Down refuses it (item_not_removable); the admin
+ * stops the sale instead (declutter_admin_stop_sale: unpaid, it comes down; paid, a problem opens and the money stays held).
+ */
+export function listingSaleCanStop(listing: ReportedListing | undefined): boolean {
+  return !!listing && ["reserved", "sold"].includes(listing.status);
+}

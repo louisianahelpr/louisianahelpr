@@ -8,6 +8,7 @@ import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemTalk, type ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
+import { SEEDED_FRESH_MS } from "@/lib/declutter/adminProblemSeed";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { OrderTalkMessagePhoto } from "@/components/declutter/OrderTalkPhotoParts";
 
@@ -15,7 +16,8 @@ const SIDE: Record<ProblemTalkRow["side"], string> = { buyer: "Buyer", seller: "
 const when = (iso: string) => problemWhen(iso) ?? "";
 
 export function ProblemTalk({ problemId }: { problemId: string }) {
-  const talk = useQuery({ queryKey: ["declutter", "admin-problem-talk", problemId], queryFn: () => fetchProblemTalk(problemId) });
+  // DEC-604: seeded from the list read when the server carries it, so no read of its own then.
+  const talk = useQuery({ queryKey: ["declutter", "admin-problem-talk", problemId], queryFn: () => fetchProblemTalk(problemId), staleTime: SEEDED_FRESH_MS });
   if (talk.isError) {
     return <ErrorState variant="inline" title="The chat couldn't load." body={declutterErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />;
   }

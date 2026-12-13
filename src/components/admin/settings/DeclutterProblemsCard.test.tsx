@@ -44,7 +44,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | adminDecideProblem(...args, partCents) : | adminDecideProblem(...args, null) :
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail?.other_side_note ? ( |       {false ? (
  * A3-74 (lead 11-01): each problem shows its decide-by, and an overdue one says so (withDecideBy sorts them first).
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), |     queryFn: async () => safetyFirst(await fetchOpenProblemsWithDetail(includeTest)),
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       return safetyFirst(await withDecideBy(rows)); |       return safetyFirst(rows);
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by | Decide by
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 
 // Audit 1028 part 2, D2-4: with "Show test listings" on, the card asks the server for test accounts' problems too.
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), | withDecideBy(await fetchOpenProblemsWithDetail())),
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | const rows = await fetchOpenProblemsWithDetail(includeTest); | const rows = await fetchOpenProblemsWithDetail();
 describe("DeclutterProblemsCard: test accounts' problems (D2-4)", () => {
   it("off by default; on, the read asks for them and the card says so", async () => {
     const off = show();
@@ -508,5 +508,27 @@ describe("DeclutterProblemsCard: a Helpr already struck for this delivery (B48)"
     show();
     const due = await screen.findByText(/Decide by/);
     expect(due.textContent).toBe("Overdue · Decide by Wed 1/1, 9 PM");
+  });
+});
+
+// DEC-236 (Declutter deep audit 12-03): on a Helpr- or system-reported problem the buyer's and the seller's sides are
+// two slots (20261213072439), each under its own name; the seller's never reads as the buyer's or the other way round.
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |           {row.detail?.buyer_side_note ? ( |           {false ? (
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   return reporterSide === "seller" ? "buyer" : "seller"; |   return reporterSide === "buyer" ? "seller" : "buyer";
+describe("DeclutterProblemsCard: both sides of a Helpr-reported problem (DEC-236)", () => {
+  it("shows the seller's side and the buyer's side, each under its own name", async () => {
+    state.rows = [row("damaged", "helpr", [], detail({ order_status: "paid", helpr_delivery: true,
+      other_side_note: "It left here in one piece.", other_side_photo_paths: [],
+      buyer_side_note: "It came broken.", buyer_side_photo_paths: ["b1/declutter/problem/o1/c.jpg"] }))];
+    show();
+    expect((await screen.findByText(/The seller's side:/)).closest("p")?.textContent).toBe("The seller's side: It left here in one piece.");
+    expect(screen.getByText(/The buyer's side:/).closest("p")?.textContent).toBe("The buyer's side: It came broken.");
+    expect(await screen.findByAltText("The buyer's photo 1")).toHaveAttribute("src", "https://signed.test/b1/declutter/problem/o1/c.jpg");
+  });
+
+  it("a seller's report: the other side is the buyer's", async () => {
+    state.rows = [row("other", "seller", [], detail({ order_status: "handed_over", other_side_note: "I never got it." }))];
+    show();
+    expect((await screen.findByText(/The buyer's side:/)).closest("p")?.textContent).toBe("The buyer's side: I never got it.");
   });
 });

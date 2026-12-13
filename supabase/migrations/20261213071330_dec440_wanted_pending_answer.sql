@@ -29,6 +29,14 @@ CREATE TABLE IF NOT EXISTS public.declutter_wanted_pending_answers (
 ALTER TABLE public.declutter_wanted_pending_answers ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.declutter_wanted_pending_answers FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.declutter_wanted_pending_answers TO service_role;
+-- Q807: every new public table carries the unconfirmed-email write gate.
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$gate$;
 
 CREATE OR REPLACE FUNCTION public.declutter_wanted_queue_answer(p_wanted_id uuid, p_item_id uuid, p_amount_cents integer)
  RETURNS void

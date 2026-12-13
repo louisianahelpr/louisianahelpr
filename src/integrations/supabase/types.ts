@@ -5178,6 +5178,38 @@ export type Database = {
           },
         ]
       }
+      declutter_wanted_pending_answers: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          item_id: string
+          seller_id: string
+          wanted_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          item_id: string
+          seller_id: string
+          wanted_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          item_id?: string
+          seller_id?: string
+          wanted_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "declutter_wanted_pending_answers_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "declutter_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       declutter_free_pauses: {
         Row: {
           created_at: string
@@ -21269,6 +21301,11 @@ export type Database = {
         Returns: number
       }
       declutter_wanted_sweep: { Args: never; Returns: Json }
+      declutter_wanted_send_pending_answers: { Args: never; Returns: Json }
+      declutter_wanted_queue_answer: {
+        Args: { p_amount_cents: number; p_item_id: string; p_wanted_id: string }
+        Returns: undefined
+      }
       declutter_wanted_category_near: { Args: { p_category: string }; Returns: string[] }
       declutter_wanted_text_problem: { Args: { p_what: string }; Returns: string }
       declutter_wanted_tsquery: { Args: { p_what: string }; Returns: unknown }

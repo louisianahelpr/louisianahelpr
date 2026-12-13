@@ -13,7 +13,10 @@ import { useQueries } from "@tanstack/react-query";
 import { fetchMyHandover, type MyPayout } from "@/lib/declutter/handover";
 import type { PaidOrder } from "./paidOrders";
 
-/** OrderCard's rule for reading the handover row (F156: declutter_my_handover answers paid and handed-over orders only). */
+/**
+ * OrderCard's rule for reading the handover row (F156: declutter_my_handover answers paid and handed-over orders only).
+ * F360b: a seller's handed-over card reads it too, for the payout day (24 hours after confirmed_at).
+ */
 export function handoverRowWanted(order: Pick<PaidOrder, "status" | "side">, payout: MyPayout | null): boolean {
   return order.status === "paid" || (order.status === "handed_over" && order.side === "seller" && !!payout);
 }

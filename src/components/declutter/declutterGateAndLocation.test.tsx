@@ -507,7 +507,7 @@ describe("Declutter location ask", () => {
   });
 
   it("phone (owner 11-08, the Vinted header; just the icon, owner 11-21): the Search Declutter icon opens the bar with Filters inside it, the section tabs under it (F153), then the grid (no chip row, owner 11-25); the filter sheet's View switches the list to the map, as Jobs' does", async () => {
-    // @mutate src/components/declutter/DeclutterBrowseView.tsx |   const pins = useQuery({ queryKey: ["declutter", "map-pins"], queryFn: fetchMapPins, enabled: mapShown && others.length > 0 }); |   const pins = useQuery({ queryKey: ["declutter", "map-pins"], queryFn: fetchMapPins, enabled: others.length > 0 });
+    // @mutate src/components/declutter/DeclutterBrowseView.tsx | queryFn: () => fetchMapPins(pinIds), enabled: mapShown && others.length > 0, | queryFn: () => fetchMapPins(pinIds), enabled: others.length > 0,
     // @mutate src/components/declutter/DeclutterBrowseView.tsx |   } else if (!desktop && mapShown) { |   } else if (false) {
     // @mutate src/components/declutter/DeclutterHomeView.tsx |         <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} tabs= |         <SectionTabs label={t("decl.hv.view")} value={view} onChange={goTab} onlySelected tabs=
     twoItems();

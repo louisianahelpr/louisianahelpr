@@ -85,11 +85,12 @@ export function SaveSearchButton({ draft, sections, userId, compact = false, edi
       <Button
         type="button"
         variant="outline"
+        size="sm"
         onClick={() => update.mutate()}
         disabled={update.isPending}
         aria-busy={update.isPending}
         data-testid="update-saved-search"
-        className={`inline-flex self-start min-h-[44px] rounded-full gap-1.5 font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
+        className={`inline-flex self-start rounded-full gap-1.5 font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
       >
         <Bell className="w-4 h-4" aria-hidden />
         {t("srch.update")}

@@ -29,7 +29,9 @@ describe("25 Days sponsor cards: a photo and the sponsor's own link", () => {
     // 2026-12-01: TABASCO is a name tile (its logo is a McIlhenny trademark with no use permission; text badge only).
     expect(CHUNK.picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(
       // 2026-12-14 (lineup-sync-1214): four new sponsors with no logo on file yet (tracker: take it from their page).
-      ["Bake & Brush", "Bellyfire Studios", "Dream Pairs", "Game On Social Hub", "Jarrell Brothers Dairy", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"],
+      // 2026-12-14: Lost Bayou Ramblers too: the only image on file is a band photo (their FB profile picture), and the owner
+      // rejects people photos as logos (Victoria Nicole), so initials.
+      ["Bake & Brush", "Bellyfire Studios", "Dream Pairs", "Game On Social Hub", "Jarrell Brothers Dairy", "Lost Bayou Ramblers", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"],
     );
   });
 

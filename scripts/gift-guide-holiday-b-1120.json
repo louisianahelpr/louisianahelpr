@@ -1445,7 +1445,11 @@
     "Luminous Advanced Aesthetics",
     "Camellia Point Public House",
     "Haunted History Tours",
-    "Blue Bayou Waterpark"
+    "Blue Bayou Waterpark",
+    "Lost Bayou Ramblers",
+    "Izzat",
+    "Game On Social Hub",
+    "Bellyfire Studios"
    ]
   },
   "National Brands": {
@@ -1497,7 +1501,10 @@
     "21 Collective",
     "Gently Radiant Skin",
     "Dansko",
-    "Adagio Teas"
+    "Adagio Teas",
+    "Dream Pairs",
+    "FUFU&GAGA",
+    "Homsee"
    ]
   }
  },
@@ -2058,6 +2065,42 @@
    "gift": "Wholy Matcha digital gift card",
    "href": "https://www.instagram.com/wholymatcha/",
    "image": "https://www.louisianahelpr.com/gift-guides/sponsors/wholy-matcha.webp"
+  },
+  "Lost Bayou Ramblers": {
+   "gift": "2 show tickets",
+   "href": "https://www.facebook.com/LostBayouRamblers/"
+  },
+  "Dream Pairs": {
+   "gift": "A pair of shoes",
+   "href": "https://www.facebook.com/dreampairshoes"
+  },
+  "Izzat": {
+   "gift": "Gift card",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Game On Social Hub": {
+   "gift": "Family fun pack",
+   "href": "https://www.facebook.com/GameOnSocialHub"
+  },
+  "FUFU&GAGA": {
+   "gift": "TV stand",
+   "href": "https://fufugaga.com/"
+  },
+  "Homsee": {
+   "gift": "Upholstered round coffee table",
+   "href": "https://homsee.com/"
+  },
+  "The Blue Rose Catering and Cakes": {
+   "gift": "Gift certificate",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Bellyfire Studios": {
+   "gift": "Paint-your-own mugs for two",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Jarrell Brothers Dairy": {
+   "gift": "Holiday bundle",
+   "href": "https://www.facebook.com/jarrellbrothersdairy"
   }
  },
  "sponsorsPageOnly": [

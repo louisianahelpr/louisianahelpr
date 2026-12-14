@@ -396,7 +396,10 @@ describe("holiday audit 1121 #66 / #63: the 25 Days sponsors page's photos and p
     // being shown at all and is off the page: src/content/sponsorPublicOff.mjs.)
     // 2026-11-23: the six sponsors placed that day had no logo file; 2026-11-24 five got their logo (sponsorCardsPhotoLink1124).
     // 2026-12-01: TABASCO is a name tile like Victoria Nicole (its logo is a McIlhenny trademark with no use permission).
-    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"]);
+    // 2026-12-14 (lineup-sync-1214): four new sponsors with no logo on file yet (tracker: take it from their page).
+    // 2026-12-14: Lost Bayou Ramblers too: the only image on file is a band photo (their FB profile picture), and the owner
+    // rejects people photos as logos (Victoria Nicole), so initials.
+    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Bellyfire Studios", "Dream Pairs", "Game On Social Hub", "Jarrell Brothers Dairy", "Lost Bayou Ramblers", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"]);
     for (const p of picks.filter((x) => !x.image)) expect(p.gift, p.name).toBeTruthy();
     for (const p of picks.filter((x) => x.image)) {
       expect(p.image, p.name).toMatch(p.gift ? /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/(sponsors|sponsor-picks)\/[a-z0-9-]+\.webp$/ : /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/sponsor-picks\/[a-z0-9-]+\.webp$/);

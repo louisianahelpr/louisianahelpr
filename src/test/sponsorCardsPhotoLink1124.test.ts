@@ -28,14 +28,18 @@ describe("25 Days sponsor cards: a photo and the sponsor's own link", () => {
     expect(CHUNK.picks.length).toBeGreaterThan(80);
     // 2026-12-01: TABASCO is a name tile (its logo is a McIlhenny trademark with no use permission; text badge only).
     expect(CHUNK.picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(
-      ["Bake & Brush", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"],
+      // 2026-12-14 (lineup-sync-1214): four new sponsors with no logo on file yet (tracker: take it from their page).
+      // 2026-12-14: Lost Bayou Ramblers too: the only image on file is a band photo (their FB profile picture), and the owner
+      // rejects people photos as logos (Victoria Nicole), so initials.
+      ["Bake & Brush", "Bellyfire Studios", "Dream Pairs", "Game On Social Hub", "Jarrell Brothers Dairy", "Lost Bayou Ramblers", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"],
     );
   });
 
   it("only the sponsors with no page found link to our /25days page", () => {
     expect(CHUNK.picks.filter((p) => p.href === OUR_PAGE).map((p) => p.name).sort()).toEqual(
       // HOTWORX Kenner (2026-11-30): the tracker has no studio page for it yet.
-      ["Bake & Brush", "Bayou Grace Outfitters", "Breads and Sweets by Babs", "HOTWORX Kenner", "Summar T. Photography", "Victoria Nicole Fine Art Portraits"],
+      // 2026-12-14 (lineup-sync-1214): Bellyfire Studios, Izzat and The Blue Rose have no page on the tracker yet.
+      ["Bake & Brush", "Bayou Grace Outfitters", "Bellyfire Studios", "Breads and Sweets by Babs", "HOTWORX Kenner", "Izzat", "Summar T. Photography", "The Blue Rose Catering and Cakes", "Victoria Nicole Fine Art Portraits"],
     );
   });
 

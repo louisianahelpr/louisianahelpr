@@ -1,6 +1,6 @@
 // @mutate src/content/sponsorPage.ts |           { brand: "Le Petit Theatre (New Orleans)", prize: "One pair of tickets to THE SECRET GARDEN (runs Dec 3–27, 2026)" }, |           { brand: "Le Petit Theatre (New Orleans)", prize: "One pair of tickets to THE SECRET GARDEN (runs Dec 3–27, 2026)" },\n          { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
 // @mutate scripts/check-25days-lineup.mjs |   /\.\s*(?:all \d+ )?placed:.*$/gi, |   /\.\s*Placed-never:.*$/gi,
-// @mutate src/content/sponsorPage.ts |           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },\n        ],\n      },\n      {\n        day: 4, |         ],\n      },\n      {\n        day: 4,
+// @mutate src/content/sponsorPage.ts |           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },\n          { brand: "Lost Bayou Ramblers", |           { brand: "Lost Bayou Ramblers",
 // @mutate src/content/giftGuidePicks/25-days-sponsors.json | "line":"An Active Beauty gift.","gift":"An Active Beauty gift" | "line":"Marine collagen + electrolyte drink.","gift":"Marine collagen + electrolyte drink"
 // @mutate src/content/giftGuides.ts | "www.adagepilatescentre.com", "www.tabasco.com"] as const; | "www.adagepilatescentre.com"] as const;
 // @mutate src/content/giftGuideSponsorGiftTypes.ts |   TABASCO: "Product", |   TABASCO: "Gift card",

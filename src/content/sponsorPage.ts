@@ -397,6 +397,17 @@ export const sponsorPage = {
       "Dansko": "https://www.facebook.com/Dansko",
       "Blue Bayou Waterpark (Baton Rouge)": "https://www.facebook.com/bluebayouwaterparkofficial",
       "Haunted History Tours (New Orleans)": "https://www.facebook.com/hauntedhistory",
+      // 2026-12-14 (lineup-sync-1214, owner OK ~1:30 AM for FUFU&GAGA and Homsee): the tracker's socials (fb, else ig);
+      // FUFU&GAGA and Homsee link their own plain website (owner). No socials in the tracker yet, so no link: Sara Cormier
+      // Photography, Izzat, The Blue Rose Catering and Cakes, Bellyfire Studios.
+      "Lost Bayou Ramblers": "https://www.facebook.com/LostBayouRamblers/",
+      "Dream Pairs": "https://www.facebook.com/dreampairshoes",
+      "BonWellness": "https://www.instagram.com/bonwellnessofficial/",
+      "Game On Social Hub": "https://www.facebook.com/GameOnSocialHub",
+      "Xlear / Spry": "https://www.instagram.com/xlear/",
+      "Jarrell Brothers Dairy": "https://www.facebook.com/jarrellbrothersdairy",
+      "FUFU&GAGA": "https://fufugaga.com/",
+      "Homsee": "https://homsee.com/",
       // No Facebook page on its site (tracker socials): its Instagram.
       "21 Collective": "https://www.instagram.com/21.collective.co/",
     } as Record<string, string>,
@@ -442,6 +453,7 @@ export const sponsorPage = {
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "Lost Bayou Ramblers", prize: "2 tickets to the Blue Moon Saloon 25th Anniversary show, Fri Dec 4 (Lafayette)" },
         ],
       },
       {
@@ -495,6 +507,7 @@ export const sponsorPage = {
           { brand: "Mind the Skin Labs", prize: "1 pack Signal + 1 pack Surge" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "Dream Pairs", prize: "A pair of Dream Pairs shoes" },
         ],
       },
       {
@@ -522,6 +535,7 @@ export const sponsorPage = {
           { brand: "Adage Pilates Centre", prize: "4 reformer Pilates classes (downtown Lafayette studio)" },
           { brand: "Botanical Nail and Skin Studio", prize: "$50 gift card toward any service" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
+          { brand: "Sara Cormier Photography", prize: "Free mini session" },
         ],
       },
       {
@@ -536,6 +550,7 @@ export const sponsorPage = {
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Haunted History Tours (New Orleans)", prize: "$30 digital gift card for any Haunted History Tours walking tour in New Orleans" },
           { brand: "Haunted History Tours (New Orleans)", prize: "$30 digital gift card for any Haunted History Tours walking tour in New Orleans" },
+          { brand: "Izzat", prize: "$50 Izzat gift card (New Orleans French restaurant)" },
         ],
       },
       {
@@ -551,6 +566,7 @@ export const sponsorPage = {
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "aosu", prize: "Aosu IndoorCam P1 Pro" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "BonWellness", prize: "\"Three Wise Melts\" set: BonMelt Vitality + Clarity + Sleep + a BonWellness case" },
         ],
       },
       {
@@ -564,6 +580,8 @@ export const sponsorPage = {
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
+          { brand: "Game On Social Hub", prize: "Family Fun Pack: 1 hour of Spark! AR Bowling for up to 4 people + a large one-topping pizza + a pitcher of soft drinks" },
+          { brand: "FUFU&GAGA", prize: "70.9\" modern brown TV stand with cabinets and an open shelf (about $239)" },
         ],
       },
       {
@@ -578,6 +596,7 @@ export const sponsorPage = {
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "Wholy Matcha", prize: "$25 Wholy Matcha gift card (digital, emailed by the sponsor)" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "BonWellness", prize: "\"Three Wise Melts\" set: BonMelt Vitality + Clarity + Sleep + a BonWellness case" },
         ],
       },
       {
@@ -592,6 +611,8 @@ export const sponsorPage = {
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "Dream Pairs", prize: "A pair of Dream Pairs shoes" },
+          { brand: "Xlear / Spry", prize: "Family pack: nasal sprays, xylitol gum, xylitol mints + toothpaste" },
         ],
       },
       {
@@ -618,6 +639,7 @@ export const sponsorPage = {
           { brand: "Fleurish Forever", prize: "$50 gift card: entry for 2 people at a Thursday night dance class (Scott, LA)" },
           { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "The Charmed Page Bookstore", prize: "$25 gift card" },
+          { brand: "Xlear / Spry", prize: "Family pack: nasal sprays, xylitol gum, xylitol mints + toothpaste" },
         ],
       },
       {
@@ -645,6 +667,7 @@ export const sponsorPage = {
           { brand: "Camellia Point Public House", prize: "$25 Camellia Point Public House gift card" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "Homsee", prize: "Upholstered round coffee table with an open shelf base (about $229)" },
         ],
       },
       {
@@ -684,6 +707,8 @@ export const sponsorPage = {
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
+          { brand: "The Blue Rose Catering and Cakes", prize: "Gift certificate, winner's choice: $100 in Home Dining Dollars or free delivery for 1 year (Baton Rouge area only)" },
+          { brand: "Bellyfire Studios", prize: "Gift certificate for two mugs to paint (paint-your-own pottery, Baton Rouge)" },
         ],
       },
       {
@@ -725,6 +750,7 @@ export const sponsorPage = {
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Kart Ranch", prize: "$50 FUN card (go-karts, water wars, mini golf, arcade; Lafayette)" },
           { brand: "Blue Bayou Waterpark (Baton Rouge)", prize: "2 day tickets to Blue Bayou Waterpark (printable PDF, redeemed at the gate, summer 2027 season)" },
+          { brand: "Jarrell Brothers Dairy", prize: "Holiday bundle: 2 gallons of raw cow's milk + 2 lbs farm-raised beef + 2 NY strips + a few extra goodies" },
         ],
       },
       {

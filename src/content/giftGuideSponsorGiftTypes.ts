@@ -118,6 +118,17 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Adagio Teas": "Gift set", // Frosty's Faves Sampler Set: six holiday loose-leaf blends (owner 12-01: sponsors guide only)
   // 25 Days 2026-12-01 (owner: one TABASCO hot sauce in each of 12 bundles; days never shown)
   TABASCO: "Product",
+  // 25 Days 2026-12-14 (lineup-sync-1214): the tracker sponsors added to the lineup (Xlear, BonWellness and Sara Cormier
+  // Photography wait in notConfirmed, scripts/gift-guide-sponsor-order-1121.json)
+  "Lost Bayou Ramblers": "Experience",
+  "Dream Pairs": "Product",
+  "Izzat": "Gift card",
+  "Game On Social Hub": "Experience",
+  "FUFU&GAGA": "Product",
+  "Homsee": "Product",
+  "The Blue Rose Catering and Cakes": "Gift card",
+  "Bellyfire Studios": "Experience",
+  "Jarrell Brothers Dairy": "Gift set",
   // Walk 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30 (a $25 digital gift card)
   "Wholy Matcha": "Gift card",
 };

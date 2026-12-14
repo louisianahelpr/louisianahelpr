@@ -107,9 +107,10 @@ export const SPONSOR_SITES = ["www.luminousadvancedaesthetics.com", "missclaudia
 /**
  * The national 25 Days sponsors' own shops (train 1120b, owner 11-20 ~8:35 AM: each gets one best-fit guide spot with
  * the sponsor badge, 0% allowed). Kept apart from SPONSOR_SITES, which are Louisiana businesses: a Louisiana host's
- * pick stays in the Louisiana section, a national sponsor's does not.
+ * pick stays in the Louisiana section, a national sponsor's does not. FUFU&GAGA and Homsee (2026-12-14, owner OK) link
+ * their own plain site from their sponsors-guide card.
  */
-export const NATIONAL_SPONSOR_SITES = ["chattanoogabeard.co", "sweetbeeorganics.com", "homerunpet.com", "www.drinkryse.com", "www.rockbottomgolf.com", "www.timelessha.com", "gentlestylebrush.com", "srilabs.com", "thesculptsociety.com", "aevabeauty.com", "www.katemcleod.com", "mantasleep.com", "drinklmnt.com", "www.oyubotanica.com", "iokaskinscience.com", "saltycat.com", "mindtheskinlabs.com", "idrawellness.com", "bostonmints.com", "saranoni.com", "skyandsol.co", "criquetshirts.com", "www.aosulife.com", "catlady.com", "www.demingdelights.com", "21collectiveco.com", "www.bimebeauty.com", "www.texasbeardcompany.com", "www.drinkbashi.com", "streamsideparks.com", "www.teleflora.com"] as const;
+export const NATIONAL_SPONSOR_SITES = ["chattanoogabeard.co", "sweetbeeorganics.com", "homerunpet.com", "www.drinkryse.com", "www.rockbottomgolf.com", "www.timelessha.com", "gentlestylebrush.com", "srilabs.com", "thesculptsociety.com", "aevabeauty.com", "www.katemcleod.com", "mantasleep.com", "drinklmnt.com", "www.oyubotanica.com", "iokaskinscience.com", "saltycat.com", "mindtheskinlabs.com", "idrawellness.com", "bostonmints.com", "saranoni.com", "skyandsol.co", "criquetshirts.com", "www.aosulife.com", "catlady.com", "www.demingdelights.com", "21collectiveco.com", "www.bimebeauty.com", "www.texasbeardcompany.com", "www.drinkbashi.com", "streamsideparks.com", "www.teleflora.com", "fufugaga.com", "homsee.com"] as const;
 
 /** The 25 Days of Giveaways sponsors among the picks' brands: their picks get the "25 Days sponsor" badge. */
 export const SPONSOR_BRANDS = ["Crew Dog", "Zydeco Chop Chop", "21 Collective"];

@@ -251,6 +251,7 @@ export const enPublic = {
   "pub.town.free": "Posting is free and you set the price. You see the full total before you pay.",
   "pub.town.trust": "Payments go through Stripe, our payment company, and the Helpr is paid only after you approve the work. A real person answers if something goes wrong.",
   "pub.town.safetyLink": "How we keep it safe",
+  "pub.town.feesLink": "See fees",
   "pub.sms.exampleTag": "Example",
   "pub.sms.exampleBefore": "Example: the box before you tick it",
   "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",

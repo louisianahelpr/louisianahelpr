@@ -230,6 +230,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.tools.label": "Herramientas de dinero",
   "mny.tools.taxPdf": "Descargar para impuestos (PDF)",
   "mny.tools.csv": "Descargar pagos (CSV)",
+  "mny.tools.csvYear": "Descargar pagos de {year} (CSV)",
   "mny.tools.print": "Imprimir o guardar como PDF",
   "mny.tools.payout": "Configuración de pagos",
   "mny.tip.notOpen": "Las propinas para {name} aún no están abiertas",

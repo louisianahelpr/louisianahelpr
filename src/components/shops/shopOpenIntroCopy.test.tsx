@@ -12,6 +12,10 @@
  * @mutate src/components/shops/ShopOpenIntro.tsx | t("sed.introPayoutsFee", { fee: dollars(feeCents) }) | "You need payouts set up first."
  * @mutate src/components/shops/ShopOpenIntro.tsx |       {t("sed.intro")} |       {t("sed.intro")}{" "}Before your first item goes live you verify your ID once (about 2 minutes).
  * @mutate src/components/shops/ShopOpenIntro.tsx | t("sed.introPayoutsFee", { fee: dollars(feeCents) }) | t("sed.introPayouts")
+ *
+ * V-463 (audit 12-3): the intro also says how selling pays (full price kept, buyers pay in the app, money to the bank
+ * after the buyer gets the order) and asks for bank details at the first sale, in a tinted 14px box.
+ * @mutate src/components/shops/ShopOpenIntro.tsx |       {t("sed.introMoney")} |       {""}
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -55,10 +59,13 @@ describe("/shops/mine intro: who may open a shop", () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Open a shop" })).toBeTruthy();
-    const intro = screen.getByText(/Opening a shop is free/);
-    const text = intro.textContent ?? "";
+    expect(screen.getByText(/Opening a shop is free/)).toBeTruthy();
+    const text = document.querySelector("[data-shop-open-intro]")?.textContent ?? "";
     expect(text).toMatch(/18 or older/);
-    expect(text).toMatch(/Payouts come later, when you make your first sale/);
+    // V-463 (audit 12-3): no "Payouts" jargon; says what the shop keeps, how buyers pay and when the bank is asked for.
+    expect(text).toMatch(/You add your bank details when you make your first sale/);
+    expect(text).toMatch(/You keep the full price you set\. Buyers pay in the app, and we send your money to your bank after the buyer gets their order\./);
+    expect(text).not.toMatch(/Payouts come later/);
     // Shops audit 11-08 #9: the setup fee is said before the form; no ID check for Shops (owner 2026-11-20).
     expect(text).not.toMatch(/verify your ID|ID check/i);
     expect(text).toMatch(/a one-time \$2 account setup fee comes out of your first payout\./);

@@ -6,17 +6,17 @@
  *
  * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql | AND NOT (v_reopen AND h.user_id IS NOT DISTINCT FROM NEW.released_helpr_id) | AND true
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankSqlComments } from "./helpers/blankNonCode";
-import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { effectiveDefs, migrationFiles } from "./helpers/effectiveFunctionDefs";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const MIG = join(resolve(__dirname, "..", ".."), "supabase", "migrations");
 const DEFS = effectiveDefs(MIG);
 const body = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
-const all = readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
+const all = migrationFiles(MIG)
   .map((f) => blankSqlComments(readFileSync(join(MIG, f), "utf8"))).join("\n").replace(/\s+/g, " ");
 
 describe("DEC-197: a re-opened delivery is offered again; an unfilled one reaches staff", () => {

@@ -13,8 +13,9 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
- * Start (or finish) Stripe payout setup in one step: Stripe's own ID check and
- * the bank, on one Account Link (stripe-connect `onboard`, which also gives a
+ * Start (or finish) Stripe payout setup in one step: the payee's details and
+ * bank, on one Account Link (never called the ID check: that is Stripe Identity,
+ * a separate step; FTU-0740) (stripe-connect `onboard`, which also gives a
  * hired Helpr a fresh account when Stripe rejected the old one; owner
  * 2026-10-25). Used by the "You're hired" prompt and the job's "Finish payout
  * setup" line (payout_after_hire).

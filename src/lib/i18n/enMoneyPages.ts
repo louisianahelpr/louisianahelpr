@@ -446,7 +446,9 @@ export const enMoneyPages = {
   "mny.ps.cantOpenStripe": "Couldn't open Stripe",
   "mny.ps.cantOpenStripeRetry": "Couldn't open Stripe. Try again in a moment.",
   "mny.hp.title": "You're hired. Set up payouts to get paid.",
-  "mny.hp.body": "The job is yours. Stripe checks your ID and adds your bank in one short step, a few minutes, once. Your pay for this job is held safely until it's done.",
+  "mny.hp.body": "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.",
+  // FTU-0317 / FTU-0509: the ID check is its own step, said only to a Helpr who still needs it.
+  "mny.hp.idStep": "Your ID check is a separate step: before you head out, Stripe checks a photo ID and a selfie. You can't tap I'm on my way until it's done.",
   "mny.hp.pausedTitle": "You're hired.",
   "mny.hp.pausedBody": "The job is yours. Your pay for this job is held safely until your payout account is ready.",
   "mny.hp.ok": "OK",

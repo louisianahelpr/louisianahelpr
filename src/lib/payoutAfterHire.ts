@@ -12,7 +12,7 @@
  */
 export const HIRED_PAYOUT_TITLE = "You're hired. Set up payouts to get paid.";
 export const HIRED_PAYOUT_BODY =
-  "The job is yours. Stripe checks your ID and adds your bank in one short step, a few minutes, once. Your pay for this job is held safely until it's done.";
+  "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.";
 /** While payout setup is paused for everyone (switch payout_setup off). */
 export const HIRED_PAYOUT_PAUSED_TITLE = "You're hired.";
 export const HIRED_PAYOUT_PAUSED_BODY = "The job is yours. Your pay for this job is held safely until your payout account is ready.";

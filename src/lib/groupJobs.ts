@@ -110,3 +110,31 @@
  *      flips this flag, or bundled builds stay refused by the server.
  */
 export const GROUP_JOBS_ENABLED = true;
+
+/**
+ * JOB-045 (audit 12-03): a crew is 2 to 10 Helprs, whatever is typed (the field's min/max only bound its buttons), and
+ * with owner Q18 answer A every Helpr's share is at least the job minimum ($10). Mirrored on the server by
+ * jobs_helpers_needed_range and jobs_crew_share_floor (20261215232357).
+ */
+export const CREW_MIN_HELPRS = 2;
+export const CREW_MAX_HELPRS = 10;
+export const CREW_MIN_SHARE_DOLLARS = 10;
+
+/** The crew size a typed value stands for: digits only, clamped to 2..10 (empty or junk is 2). */
+export function clampCrewSize(raw: string | number | null | undefined): number {
+  const n = typeof raw === "number" ? Math.trunc(raw) : parseInt(String(raw ?? "").replace(/[^0-9]/g, ""), 10);
+  if (!Number.isFinite(n)) return CREW_MIN_HELPRS;
+  return Math.min(CREW_MAX_HELPRS, Math.max(CREW_MIN_HELPRS, n));
+}
+
+/** Why a crew can't post as typed (null when it can). `budget` is the whole job price the crew splits. */
+export function crewSizeProblem(raw: string, budget: number): string | null {
+  const n = parseInt(raw, 10);
+  if (!/^[0-9]+$/.test(raw.trim()) || n < CREW_MIN_HELPRS || n > CREW_MAX_HELPRS) {
+    return `A group job needs ${CREW_MIN_HELPRS} to ${CREW_MAX_HELPRS} Helprs.`;
+  }
+  if (Number.isFinite(budget) && budget > 0 && budget < CREW_MIN_SHARE_DOLLARS * n) {
+    return `Each Helpr needs at least $${CREW_MIN_SHARE_DOLLARS}. For ${n} Helprs, set a price of at least $${CREW_MIN_SHARE_DOLLARS * n}, or pick fewer Helprs.`;
+  }
+  return null;
+}

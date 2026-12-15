@@ -80,6 +80,8 @@ vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof i
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<object>()), fetchMyTrades: async () => [] }));
+// DEC-563: Selling waits for "Listed for you" before it paints (capped at ARRIVAL_CAP_MS); answer it here, never over the network.
+vi.mock("@/lib/declutter/listForSeller", async (orig) => ({ ...(await orig<object>()), fetchListedForMe: async () => [] }));
 vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>(), fetchMyEndedLineStrikes: async () => new Set<string>(), fetchMyListingsHidden: async () => false })); // FTU-1175; FTUD-172: the seller-hidden read
 vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({ ...(await orig<object>()), fetchMyRefundTodos: async () => [] })); // F363 option b: the Needs you group reads it

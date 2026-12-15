@@ -23,7 +23,8 @@
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |           {!setupPaused && (\n            <DialogPrimaryAction |           {(\n            <DialogPrimaryAction
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen, fireEvent, renderHook } from "@testing-library/react";
+import { act, cleanup, render, screen, fireEvent, renderHook, waitFor } from "@testing-library/react";
+import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 let switchOn = true;
 let paused = false;
@@ -40,6 +41,7 @@ let profileAnswer: { data: unknown; error: unknown } = { data: null, error: null
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     functions: { invoke: (...a: unknown[]) => invokeMock(...a) },
+    auth: { getUser: async () => ({ data: { user: { id: "u1" } }, error: null }) },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => profileAnswer }) }) }),
   },
 }));
@@ -83,6 +85,26 @@ describe("You're hired: set up payouts", () => {
     });
     expect(onboardCalls()).toHaveLength(1);
     expect(openExternal).toHaveBeenCalledWith("https://connect.stripe.test/onboard");
+  });
+
+  // FTU-0317 / FTU-0509: the ID check is a separate step; the dialog says so only to a Helpr who still needs it.
+  // @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   if (!needsIdentityCheck(profile)) return null; |
+  it("a Helpr who still needs the ID check reads that it is a separate step; a verified one does not", async () => {
+    setIdentityCheckOn(true);
+    try {
+      profileAnswer = { data: { idv_status: null, is_seed: false }, error: null };
+      render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+      await waitFor(() => expect(document.querySelector("[data-hired-id-step]")?.textContent).toBe(
+        "Your ID check is a separate step: before you head out, Stripe checks a photo ID and a selfie. You can't tap I'm on my way until it's done."));
+      cleanup();
+      profileAnswer = { data: { idv_status: "verified", is_seed: false }, error: null };
+      render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+      expect(document.querySelector("[data-hired-id-step]")).toBeNull();
+    } finally {
+      setIdentityCheckOn(false);
+      profileAnswer = { data: null, error: null };
+    }
   });
 
   it("while setup is not offered: the pay is held, no paused notice, no setup button, nothing started", async () => {

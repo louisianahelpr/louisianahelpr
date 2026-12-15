@@ -14,7 +14,8 @@ import { helpQuestionAnchor, targetedQuestionIndex } from "@/lib/helpSuggestions
 // Help Center and the policy pages cannot drift into two support cards.
 import { PolicyFooter } from "@/pages/info/legal/LegalChrome";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
+import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
+import { setHelpIdOn } from "./helpCenter/helpIdViewer";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useFeature } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -386,8 +387,9 @@ const HelpCenter = () => {
 
   // Same table api/share.ts serves pre-JS (src/lib/publicPageMeta.mjs).
   usePageMeta(PUBLIC_PAGE_META["/help"]);
-  // An answer that names the ID check reads the identity_check switch (helpCenterContent's getter); re-render when it changes.
-  useIdentityCheckOnStore();
+  // An answer that names the ID check reads helpIdOn() (helpCenterContent's getters). FTU-0920: publish THIS viewer's
+  // answer (a guest's included, not only a member's switch) before the sections below read it; re-renders on a change.
+  setHelpIdOn(useIdCheckOnForViewer());
   // Shipping answers show only where Declutter shipping is on (switch declutter_shipping); elsewhere "Shipping isn't
   // offered." stays, and stays true (declutterShippingCopy.ts).
   const shippingOn = useFeature("declutter_shipping");

@@ -21,7 +21,7 @@
  */
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { Button } from "@/components/ui/button";
-import { lazy, Suspense, useState, type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, type ReactNode, useEffect, useRef } from "react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -89,6 +89,7 @@ import type { CardAsk } from "./SellerDeliveryOrder";
 // Seller delivery (20261027153244) loads with its own orders only (Q178).
 import { NoShowAnswer, NoShowButton, noShowKind } from "./DeclutterNoShowAnswer";
 import { BuyerNoShowAnswer } from "./DeclutterBuyerNoShowAnswer";
+import { paidRowsReserve } from "./paidRowsReserve";
 import { NoHelprChoice } from "./DeclutterNoHelpr";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useOrderControlScroll } from "./orderControlScroll";
@@ -97,9 +98,6 @@ import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclBuy";
 import { PAID_GRID } from "./paidGrid";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
-
-/** The F409 reserve: card-height rows for the first cards, half as many rows where they sit two to a row (lg). */
-export const paidRowsReserve = (cards: number) => ({ "--paid-rows": cards, "--paid-rows-lg": Math.ceil(cards / 2) }) as CSSProperties;
 
 /** Every paid order in `cart` (the cart's paid lines). The Buying and Selling tabs pass one side's lines and their own heading (PaidOrders in DeclutterTradeViews). */
 export function PaidOrdersSection({ cart, heading, label, views, show }: {
@@ -201,8 +199,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   // F156 (lab 11-09): only a PAID order is asked. declutter_my_handover answers paid and handed-over orders only, so a
   // refunded order's card (enabled: !done) got item_not_found and logged a QueryCache error on every Buying load.
   const handoverRow = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId), enabled: handoverRowWanted(order, payout) });
-  // DEC-175: the seller's "missed it again" freezes the booking the same way while the buyer's 24 hours run.
-  const noShowWaiting = !!(handoverRow.data?.no_show_reported_at || handoverRow.data?.buyer_no_show_reported_at);
+  const noShowWaiting = !!(handoverRow.data?.no_show_reported_at || handoverRow.data?.buyer_no_show_reported_at); // DEC-175: the seller's "missed it again" freezes it too.
   const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at; // FTU-1146: the porch photo's Report a problem is the buyer's only one
   const porchBuyerCard = order.handover === "porch" && order.side === "buyer"; // FTUD-72: its no-show waits for the porch window's end too.
   const porchSeller = order.handover === "porch" && order.side === "seller"; // Q2627: its no-show and Report a problem wait for the porch window's end (noShowFrom).
@@ -306,7 +303,6 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
-          {/* DEC-262: the seller can report the buyer to Louisiana Helpr in the same window (team only, no money change). */}
           {order.side === "seller" && <SellerReportWindow orderId={order.orderId} buyerId={otherId} />}
           <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free={items === 0} handover={order.handover} />
         </>
@@ -377,7 +373,6 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             const report = !problem && !tookBack ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <><NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} />
-              {/* DEC-175: the seller's "missed it again": the buyer answers within 24 hours; the seller's card says where it stands. */}
               <BuyerNoShowAnswer orderId={order.orderId} side={order.side} free={order.lines.every((l) => l.price_cents === 0)} /></> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>

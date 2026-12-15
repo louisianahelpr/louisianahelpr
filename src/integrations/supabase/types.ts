@@ -4263,8 +4263,33 @@ export type Database = {
           },
         ]
       }
+      declutter_gift_restores: {
+        Row: {
+          created_at: string
+          credit_id: string
+          order_id: string
+          refund_key: string
+          restore_cents: number
+        }
+        Insert: {
+          created_at?: string
+          credit_id: string
+          order_id: string
+          refund_key: string
+          restore_cents: number
+        }
+        Update: {
+          created_at?: string
+          credit_id?: string
+          order_id?: string
+          refund_key?: string
+          restore_cents?: number
+        }
+        Relationships: []
+      }
       declutter_refund_requests: {
         Row: {
+          admin_refund_reason: string | null
           answer_by: string
           created_at: string
           declined_at: string | null
@@ -4301,6 +4326,7 @@ export type Database = {
           declutter_return_backstop_at: string | null
         }
         Insert: {
+          admin_refund_reason?: string | null
           answer_by: string
           created_at?: string
           declined_at?: string | null
@@ -4336,6 +4362,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_refund_reason?: string | null
           answer_by?: string
           created_at?: string
           declined_at?: string | null
@@ -18986,6 +19013,15 @@ export type Database = {
       declutter_photo_object_attached: {
         Args: { p_name: string }
         Returns: boolean
+      }
+      declutter_restore_retained_strikes_by_keys: {
+        Args: {
+          p_bank_sha256: string
+          p_card_sha256: string
+          p_phone_sha256: string
+          p_user_id: string
+        }
+        Returns: number
       }
       declutter_restore_retained_strikes: {
         Args: { p_identity_sha256: string; p_user_id: string }

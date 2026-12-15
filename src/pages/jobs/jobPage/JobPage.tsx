@@ -57,7 +57,7 @@ import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
 import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { JobVisitSlot } from "./JobVisitSlot";
 import { hiredHelprFace } from "./hiredHelprFace";
-import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
+import { ApplyNextLine, HelprIdNeededLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
@@ -470,7 +470,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
           {(isPoster || isHired) && job.status === "accepted" && <CountdownRows variant="bare" clocks={collapsedClocks({ ...job, status: job.status }, isPoster)} />}
-          {repost.inline}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
+          {repost.inline}{isHired && <HelprIdNeededLine job={job} />}{/* FTU-0322 */}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}

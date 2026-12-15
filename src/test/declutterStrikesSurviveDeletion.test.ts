@@ -9,11 +9,12 @@
  * @mutate supabase/functions/stripe-idv-webhook/index.ts |             throw new Error(`declutter_restore_retained_strikes failed: ${strikeErr.message}`); |             console.log(strikeErr.message);
  * @mutate src/pages/info/legal/TermsSection.tsx | a record of those strikes is kept after deletion to stop repeat abuse | your strikes are erased
  * @mutate src/pages/info/legal/PrivacySection.tsx | we keep a record of those strikes | we erase those strikes
- * @mutate supabase/migrations/20261102032514_declutter_strikes_survive_deletion.sql | WHERE s.user_id = OLD.id AND s.removed_at IS NULL AND s.expires_at > now(); | WHERE s.user_id = OLD.id;
+ * @mutate supabase/migrations/20261215213036_dec502_strikes_survive_deletion_by_phone_card_bank.sql | WHERE s.user_id = OLD.id AND s.removed_at IS NULL AND s.expires_at > now(); | WHERE s.user_id = OLD.id;
  * @mutate supabase/migrations/20261102032514_declutter_strikes_survive_deletion.sql |   BEFORE DELETE ON auth.users\n  FOR EACH ROW EXECUTE FUNCTION public.declutter_retain_strikes_on_delete(); |   AFTER DELETE ON auth.users\n  FOR EACH ROW EXECUTE FUNCTION public.declutter_retain_strikes_on_delete();
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -21,7 +22,12 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 const read = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
 const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
 const flat = (s: string) => s.replace(/\s+/g, " ");
-const MIG = flat(blankSqlComments(readFileSync(join(process.cwd(), "supabase/migrations/20261102032514_declutter_strikes_survive_deletion.sql"), "utf8")));
+// DEC-502 (20261215213036) restated declutter_retain_strikes_on_delete and added keys, so the table, trigger and grant
+// statements are read from every migration that touches the kept table, in order (no single file is pinned).
+const MIG_DIR = join(process.cwd(), "supabase/migrations");
+const MIG = flat(readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8")))
+  .filter((sql) => sql.includes("public.declutter_retained_strikes")).join("\n"));
 
 describe("Declutter strikes survive account deletion, keyed only by the identity hash", () => {
   it("deletion keeps only active strikes, before the CASCADE, and never refuses the delete", () => {

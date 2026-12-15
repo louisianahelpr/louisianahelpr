@@ -501,6 +501,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         <div className="flex justify-between font-semibold"><dt>{tr("sho.sheet.total")}</dt><dd data-testid="shop-order-total">{formatCents(itemsCents + feeCents + deliveryCents + (helprCents ?? 0) + setupFeeCents)}</dd></div>
         {/* S010 (Shops audit 11-12): no fee row or formula (10-25 rule); the total says in words a service fee is in it. */}
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${setupFeeKnown ? tr("sho.sheet.taxAdded") : tr("sho.sheet.taxSetupAdded")}`}</p>
+        {/* SHO-506 (owner 12-03 #1 A): Shops opens without gift cards; shop-checkout refuses gift_card_id until SHOP_GIFT_CARDS is on. */}
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-no-gift-cards">{tr("sho.sheet.noGiftCards")}</p>
       </dl>
 
       <Button type="button" className="btn-grad-primary w-full" disabled={!canSend} aria-describedby={missing ? "shop-order-missing" : undefined} onClick={() => void send()}>

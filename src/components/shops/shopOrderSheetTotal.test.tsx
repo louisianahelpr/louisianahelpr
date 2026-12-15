@@ -5,6 +5,9 @@
  *
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const setupFeeCents = itemsCents > 0 ? setupFeeOwed : 0; |   const setupFeeCents = 0;
  * @mutate src/components/shops/ShopOrderSheet.tsx | <dt>{tr("sho.sheet.total")}</dt> | <dt>Total</dt>
+ *
+ * SHO-506 (owner 12-03 #1 A): Shops opens without gift cards, so the sheet says so under the total.
+ * @mutate src/components/shops/ShopOrderSheet.tsx | data-testid="shop-order-no-gift-cards">{tr("sho.sheet.noGiftCards")}</p> | data-testid="shop-order-no-gift-cards"></p>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -80,5 +83,10 @@ describe("the order sheet's total", () => {
     fee.known = false;
     await pick();
     expect(screen.getByTestId("shop-order-fee-words").textContent).toBe("Includes a small Louisiana Helpr service fee. Sales tax and any one-time setup fee are added at checkout.");
+  });
+
+  it("SHO-506: the sheet says gift cards can't be used at Shops yet", async () => {
+    await pick();
+    expect(screen.getByTestId("shop-order-no-gift-cards").textContent).toBe("Gift cards can't be used at Shops yet.");
   });
 });

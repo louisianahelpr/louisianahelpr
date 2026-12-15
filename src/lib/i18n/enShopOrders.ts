@@ -156,6 +156,7 @@ export const enShopOrders = {
   "sho.sheet.total": "Total before tax",
   "sho.sheet.taxAdded": "Sales tax is added at checkout.",
   "sho.sheet.taxSetupAdded": "Sales tax and any one-time setup fee are added at checkout.",
+  "sho.sheet.noGiftCards": "Gift cards can't be used at Shops yet.",
   "sho.sheet.opening": "Opening…",
   "sho.sheet.payPreorder": "Pay now and preorder",
   "sho.sheet.send": "Hold my card and send the order",

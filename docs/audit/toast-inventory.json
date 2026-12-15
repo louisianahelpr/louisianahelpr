@@ -19969,7 +19969,7 @@
     },
     {
       "file": "src/hooks/useStartPayoutSetup.ts",
-      "line": 47,
+      "line": 48,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20000,7 +20000,7 @@
     },
     {
       "file": "src/hooks/useStartPayoutSetup.ts",
-      "line": 71,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

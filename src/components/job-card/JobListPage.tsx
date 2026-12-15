@@ -247,6 +247,13 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // set no bucket: the first-bucket rule below waits while `?job=` is unresolved, then chooses as for a plain open.
     // FTU-0362: on Working, a job never held (tab-less legacy links land here) opens its own page instead.
     if (deepLinkJobId && !onList && tab !== "posted") return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
+    // JOB-095 (audit 12-03): a live job whose card hold failed (declined, or the bank wants a confirm) is on no Posted
+    // list; its own page has the pay button, so the link opens it instead of a toast with nowhere to go. A closed job
+    // keeps the notice.
+    if (deepLinkJobId && !onList && tab === "posted") {
+      const linked = postedJobs.find((j) => j.id === deepLinkJobId);
+      if (linked && linked.payment_status === "failed" && !["cancelled", "completed"].includes(String(linked.status))) return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
+    }
     if (deepLinkJobId && !onList) {
       toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`);
     } else if (tab === "posted" && highlightJobId && !onList) {

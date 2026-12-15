@@ -151,7 +151,8 @@ export async function notifyPosterOnce(db: Db, job: Pick<HoldJob, "id" | "custom
     : null;
   if (!copy) return true;
   const landed = await insertNotifications(db, {
-    user_id: job.customer_id, job_id: job.id, title: copy.t, message: copy.m, type: "financial_alerts", link: `/posts?job=${job.id}`,
+    // JOB-095: the job's own page, which has the pay button; My Posts drops an unpaid ('failed') job.
+    user_id: job.customer_id, job_id: job.id, title: copy.t, message: copy.m, type: "financial_alerts", link: `/jobs/${job.id}`,
   });
   if (!landed) {
     console.error(`[cardHold] poster notice '${state}' for job ${job.id} was not written`);

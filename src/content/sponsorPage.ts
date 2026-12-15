@@ -115,6 +115,11 @@ export const sponsorPage = {
     sponsorsCta: "See the sponsors",
     /** The one line about entering (owner 2026-11-21): the entry method is on the Facebook post only. No rules (12-01). */
     enterOnFacebook: "How to enter is on our Facebook post.",
+    /**
+     * V-569 (audit 12-3): while a day is live, the hero says where that day's prizes are. The page never names which
+     * day a sponsor is on (owner 2026-11-17, sponsorPage.days is internal), so it points at the day's Facebook post.
+     */
+    todayOnFacebook: "Today's prizes and sponsors are in today's post on our Facebook page.",
     /** Owner 2026-12-01: the only line kept from the old rules, word for word. */
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     /**

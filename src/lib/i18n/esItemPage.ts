@@ -20,7 +20,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.ago.days": "hace {n} días",
   "ip.ago.week": "hace 1 semana",
   "ip.ago.weeks": "hace {n} semanas",
-  "ip.badge.listsOften": "Publica seguido",
+  "ip.badge.forSale": "{n} artículos a la venta",
   "ip.badge.onTime": "Entregas a tiempo",
   "ip.badge.active": "Activo hoy",
   "ip.starsFrom": "estrellas de",

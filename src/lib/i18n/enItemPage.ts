@@ -28,7 +28,7 @@ export const enItemPage = {
   "ip.ago.days": "{n} days ago",
   "ip.ago.week": "1 week ago",
   "ip.ago.weeks": "{n} weeks ago",
-  "ip.badge.listsOften": "Lists often",
+  "ip.badge.forSale": "{n} items for sale",
   "ip.badge.onTime": "On-time handovers",
   "ip.badge.active": "Active today",
   // Owner 11-20 (item page polish #6): "Member since Mar 2025" on the seller card (member and guest).

@@ -552,7 +552,7 @@ describe("the photo-first Declutter item page", () => {
     expect(document.querySelector("[data-seller-rating]")?.textContent).toContain("12 reviews");
     expect(screen.getByRole("link", { name: /^See the seller,\s*Dana R\./ })).toHaveAttribute("href", "/user/u2?from=declutter");
     // F359d (owner 11-11): the completed pickup count, words and number only.
-    expect((await vi.waitFor(() => document.querySelector("[data-seller-pickups]")!))?.textContent).toBe("7 pickups");
+    expect((await vi.waitFor(() => document.querySelector("[data-seller-pickups]")!))?.textContent).toBe("7 handovers");
     unmount();
     state.rating = { avg: 0, count: 0 };
     state.pickups = 0;
@@ -561,7 +561,7 @@ describe("the photo-first Declutter item page", () => {
     expect(document.querySelector("[data-seller-rating]")).toBeNull();
     // No pickups yet: no line at all (never "0 pickups").
     expect(document.querySelector("[data-seller-pickups]")).toBeNull();
-    expect(screen.queryByText(/^\d+ pickups?$/)).toBeNull();
+    expect(screen.queryByText(/^\d+ (pickups?|handovers?)$/)).toBeNull();
     expect(screen.queryByText(/No reviews yet/)).toBeNull();
     // Messages open after checkout: the one pre-purchase ask button (named "Ask the seller a question" since DEC-075, Q3-44) (owner pick 1, 11-08) is a button that
     // opens the PUBLIC Questions box, never a link into private messages.
@@ -1029,8 +1029,8 @@ describe("the photo-first Declutter item page", () => {
     const guestCard = seller.closest("[data-guest-seller]") as HTMLElement;
     expect(guestCard).not.toBeNull();
     // F359d: "12 pickups" (declutter_guest_seller_card.pickup_count, 20261112002528), a count and nothing else.
-    expect(guestCard.textContent).toBe("DRSellerDana R.4.5 stars from · 2 reviews12 pickups");
-    expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 pickups");
+    expect(guestCard.textContent).toBe("DRSellerDana R.4.5 stars from · 2 reviews12 handovers");
+    expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 handovers");
     expect(guestCard.querySelector("[data-guest-seller-rating]")?.textContent).toBe("4.5 stars from · 2 reviews");
     expect(guestCard.querySelector("[data-guest-seller-id]")).toBeNull();
     expect(guestCard).not.toHaveTextContent(/ID checked/);

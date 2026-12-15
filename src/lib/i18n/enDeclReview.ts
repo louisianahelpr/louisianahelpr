@@ -51,8 +51,8 @@ export const enDeclReview = {
   "dcr.tag.easy_to_deal": "Easy to deal with",
   "dcr.tag.picked_up_as_planned": "Picked up as planned",
   "dcr.tag.clear_messages": "Clear messages",
-  "dcr.pickups.one": "1 pickup",
-  "dcr.pickups.many": "{n} pickups",
+  "dcr.pickups.one": "1 handover",
+  "dcr.pickups.many": "{n} handovers",
   // FTUD-281: the reviewee's one public reply to a Declutter review.
   "dcr.profile.sellerReplied": "Their reply",
   "dcr.replyOnceNote": "You can reply once, in public. It shows under the review and can't be changed.",

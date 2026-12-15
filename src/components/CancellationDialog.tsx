@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, CheckCircle, ArrowRight, ChevronDown } from "lucide-react";
-import { CancelBackToYou, CancelCardHeldRow, CancelFeeCallout, CancelHelprToldAndPaid, CancelSeriesNotice, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
+import { CARD_PART_NOT_RETURNED, CancelBackToYou, CancelCardHeldRow, CancelFeeCallout, CancelHelprToldAndPaid, CancelSeriesNotice, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
 import { cancelButtonLabel, cancelReasonLabel, cancelReasonPlaceholder } from "@/components/cancellationDialog/cancelDialogCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
@@ -241,6 +241,9 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
   // A legacy job moved to the flat Helpr fee keeps its poster's service fee
   // on a cancel (owner 2026-10-21): cancelRefundIsLessCardFee says which copy.
   const flatModel = cancelRefundIsLessCardFee(feeStamp, posterFee);
+  // FTU-1702: a charged card gets back what was paid less the card network's part; say so beside the amount and in the
+  // policy, so "No charge for your Helpr's time" never sits next to a smaller number with no reason.
+  const cardPartKept = wasFunded && flatModel && quote?.charge_state === "captured" && backToYouCents !== null;
   // JOBS-14 (owner 10-30): the strike is poster_cancel_job's v_late, the fee ladder's own window.
   const strikeApplies = hasHelper && cancellationFeePercent > 0;
 
@@ -449,7 +452,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
 
           {/* Boards 66/172 slice 2: "Back to you" is only ever the SERVER's number (see CancelBackToYou). */}
           {cardHeld && !wasFunded && <CancelCardHeldRow />}
-          {wasFunded && <CancelBackToYou quote={quote} quoteLoading={quoteLoading} backToYouCents={backToYouCents} quoteFailed={quoteFailed} onRetry={() => setQuoteNonce((n) => n + 1)} />}
+          {wasFunded && <CancelBackToYou quote={quote} quoteLoading={quoteLoading} backToYouCents={backToYouCents} quoteFailed={quoteFailed} onRetry={() => setQuoteNonce((n) => n + 1)} cardPartKept={cardPartKept} />}
           {/* Q1674 kept setup fee: ALWAYS visible right under "Back to you", never only inside the closed policy link
               (lh-money-escrow review 11-08: a poster must see it before confirming). nobodyLeft says it in its own card. */}
           {!nobodyLeft && keptFeeSentence && (
@@ -526,7 +529,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
                 <div className="rounded-ds-sm bg-primary/10 border border-primary/20 p-3 ml-7 flex items-center gap-2">
                   <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span className="text-ds-11 text-primary font-medium">
-                    No charge for your Helpr's time. {CANCEL_OVER_24H_NOT_A_STRIKE}
+                    No charge for your Helpr's time.{cardPartKept ? ` ${CARD_PART_NOT_RETURNED}` : ""} {CANCEL_OVER_24H_NOT_A_STRIKE}
                   </span>
                 </div>
               )}

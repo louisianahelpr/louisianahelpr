@@ -5,7 +5,7 @@
  * @mutate src/components/landing/SectionsShowcase.tsx |         {start && !soon && !pending && ( |         {false && (
  * @mutate src/components/landing/SectionsShowcase.tsx |         {start && !soon && !pending && ( |         {start && (
  * @mutate src/components/dashboard/GuestJobPage.tsx |           <li>{wordInLang("pub.job.how1", "Apply free.")}</li> |
- * @mutate src/components/landing/hireSteps.ts |   { title: "Pay safely through Helpr", | { title: "Pay when it’s done",
+ * @mutate src/components/landing/hireSteps.ts |   { title: "Pay safely through Louisiana Helpr", | { title: "Pay when it’s done",
  * @mutate src/components/landing/SectionsShowcase.tsx |             {w("landing.costsLine", COSTS_LINE)}{" "} |             {" "}
  * @mutate index.html |         setTimeout(slowHint, EARLY_MS); |
  * @mutate index.html |             var ink = dark ? "#F1EEE7" : "#2E2F22"; |             var ink = "#2E2F22";
@@ -117,10 +117,10 @@ describe("Q3-04 landing", () => {
   });
 
   it("FTU-0033: the hire steps say when the money is taken, never 'Pay when it's done'", () => {
-    expect(HIRE_STEPS[2]).toEqual({ title: "Pay safely through Helpr", desc: "You pay when you hire (by card) or when you post (by bank). Helpr holds the money until you approve the work." });
+    expect(HIRE_STEPS[2]).toEqual({ title: "Pay safely through Louisiana Helpr", desc: "You pay when you hire (by card) or when you post (by bank). Louisiana Helpr holds the money until you approve the work." });
     expect(enLanding["landing.how.hire3Title"]).toBe(HIRE_STEPS[2].title);
     expect(enLanding["landing.how.hire3Desc"]).toBe(HIRE_STEPS[2].desc);
-    expect(esLanding["landing.how.hire3Title"]).toBe("Pague de forma segura con Helpr");
+    expect(esLanding["landing.how.hire3Title"]).toBe("Pague de forma segura con Louisiana Helpr");
     const all = JSON.stringify([HIRE_STEPS, enLanding]);
     expect(all).not.toMatch(/Pay when it(’|')s done/);
   });

@@ -22,7 +22,7 @@
  *
  * @mutate src/components/landing/heroSearch.ts |   return { signedIn: q ? `/search${qs}` : "/jobs", signedOut: q ? `/search${qs}` : "/browse" }; |   return { signedIn: "/jobs", signedOut: "/signup" };
  * @mutate src/components/landing/HeroSection.tsx |     const t = heroSearchTargets(query); |     const t = heroSearchTargets("");
- * @mutate src/components/landing/SectionsShowcase.tsx | "The full price is shown before anyone pays, and Helpr holds the money." | "The full price is shown before anyone pays, and Stripe holds the money."
+ * @mutate src/components/landing/SectionsShowcase.tsx | "The full price is shown before anyone pays, and Louisiana Helpr holds the money." | "The full price is shown before anyone pays, and Stripe holds the money."
  * @mutate src/components/landing/LandingAppleButton.tsx |   if (!SOCIAL_SIGN_IN_ENABLED) return null; |
  * @mutate src/components/Navbar.tsx |         {!user && ( |         {landing && <Link to="/signup?redirect=%2Fdeclutter">Declutter</Link>}\n        {!user && (
  * @mutate src/components/landing/HeroSection.tsx | className="flex flex-col items-center text-center min-w-0" | className="flex flex-col items-start min-w-0"

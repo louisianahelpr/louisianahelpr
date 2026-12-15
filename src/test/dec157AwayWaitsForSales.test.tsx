@@ -4,7 +4,7 @@
  * refuses with finish_sales_first anyway (declutter_go_away, 20261215205013). Backstop (B): while the seller is away no
  * pickup time before the back day is open, so it can't be booked and the 7-day sweep never strikes the buyer for it
  * (declutter_order_slot_in_windows). Behaviour on a real database: src/test/pglite/dec157AwayWaitsForSales.pglite.mjs
- * (NEW_MIGRATION=skip turns 7 checks red).
+ * (NEW_MIGRATION=skip turned 7 checks red on 2026-12-15).
  *
  * @mutate src/components/declutter/AwayMode.tsx | confirmDisabled={!backOn \|\| handOver > 0} | confirmDisabled={!backOn}
  * @mutate supabase/migrations/20261215205013_dec157_away_waits_for_sales.sql |   IF v_to_hand_over > 0 THEN | IF false THEN

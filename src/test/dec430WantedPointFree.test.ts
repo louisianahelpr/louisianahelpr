@@ -3,7 +3,7 @@
  * A seller giving one away free tells the poster ("Sam G. is giving away "Crib" near you. Ask for it on the listing."),
  * with no offer and no price; the poster's card lists it under "For sale now" as Free with a link to ask for it.
  * Server: declutter_wanted_point_free and declutter_my_wanted (20261215211502); behaviour on a real database in
- * src/test/pglite/dec430WantedPointFree.pglite.mjs (NEW_MIGRATION=skip turns 8 checks red). The sheet's button:
+ * src/test/pglite/dec430WantedPointFree.pglite.mjs (NEW_MIGRATION=skip turned 8 checks red on 2026-12-15). The sheet's button:
  * src/components/declutter/declutterWantedReplies.test.tsx.
  *
  * @mutate supabase/migrations/20261215211502_dec430_wanted_point_free.sql |   IF i.current_price_cents <> 0 THEN | IF false THEN

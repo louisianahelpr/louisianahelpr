@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPriceExact } from "@/lib/format";
 import { crewSmallestShare } from "@/components/postjob/crewSmallestShare";
+import { clampCrewSize } from "@/lib/groupJobs";
 
 /** The Group job card in Post a job's Logistics step: the crew size stepper and the per-Helpr split. Shown only
  *  while GROUP_JOBS_ENABLED and the job is a group job (the gate stays in LogisticsSection). */
@@ -42,12 +43,15 @@ export function GroupJobCard({
           <Minus className="h-5 w-5" aria-hidden />
         </Button>
         <Input
+          id="helpers-needed"
           type="number"
           inputMode="numeric"
           min="2"
           max="10"
           value={helpersNeeded}
-          onChange={(e) => setHelpersNeeded(e.target.value)}
+          // JOB-045: digits only while typing, clamped to 2..10 on leaving the field (min/max bound only the buttons).
+          onChange={(e) => setHelpersNeeded(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
+          onBlur={() => setHelpersNeeded(String(clampCrewSize(helpersNeeded)))}
           className="w-16 text-center"
           aria-label="Number of Helprs needed"
         />

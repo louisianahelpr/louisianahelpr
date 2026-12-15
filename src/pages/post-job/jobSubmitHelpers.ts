@@ -1,6 +1,6 @@
 import type { Database } from "@/integrations/supabase/types";
 
-import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
+import { GROUP_JOBS_ENABLED, clampCrewSize } from "@/lib/groupJobs";
 import { computeJobExpiresAt } from "@/lib/jobExpiry";
 import { DEFAULT_OFFER_RESPONSE_HOURS } from "@/lib/offerResponseWindow";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
@@ -260,7 +260,7 @@ export function buildJobInsertPayload(input: BuildJobInsertPayloadInput): JobIns
     // is the single place the insert payload is built, so it is the one place
     // the withdrawal can actually be enforced client-side.
     is_group_job: GROUP_JOBS_ENABLED && isGroupJob,
-    helpers_needed: GROUP_JOBS_ENABLED && isGroupJob ? parseInt(helpersNeeded) || 2 : 1,
+    helpers_needed: GROUP_JOBS_ENABLED && isGroupJob ? clampCrewSize(helpersNeeded) : 1, // JOB-045: never 1, 50 or -3
     expires_at: expiresAt,
     is_urgent: isUrgent,
     urgent_fee: isUrgent ? parseFloat(urgentFee) || 0 : 0,

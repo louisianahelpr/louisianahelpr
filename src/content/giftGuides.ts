@@ -341,8 +341,14 @@ const giftGuidesEnglish = {
    * CFR Part 255) and Amazon's statement in one short sentence, `disclosureLead` + " " + `amazonStatement` (the footer
    * draws the statement as its own span, word for word).
    */
-  disclosure: "Affiliate links: As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.",
+  disclosure: "Affiliate links: Louisiana Helpr may earn a commission when you buy from Walmart, Target, Amazon or another store linked here, at no extra cost to you. As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.",
   disclosureLead: "Affiliate links:",
+  /**
+   * V-012 (first-time audit 12-03): the line named only Amazon while the guides link Walmart, Target, Kohl's, Macy's and
+   * more. It now says every linked store can pay us, ahead of Amazon's own statement. The place (bottom, small, owner
+   * 11-18 / 11-22) is unchanged.
+   */
+  storesStatement: "Louisiana Helpr may earn a commission when you buy from Walmart, Target, Amazon or another store linked here, at no extra cost to you.",
   /** Amazon Associates Operating Agreement: the exact statement every site with Amazon links must show. */
   amazonStatement: "As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.",
   /**

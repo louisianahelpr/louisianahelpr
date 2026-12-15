@@ -80,7 +80,7 @@ describe("every gift guide page with an affiliate link shows the disclosures (ho
       </MemoryRouter>,
     );
     await findByText(G.amazonStatement);
-    expect(container.querySelector("[data-gift-disclosure]")?.textContent).toBe(`${G.disclosureLead} ${G.amazonStatement}`);
+    expect(container.querySelector("[data-gift-disclosure]")?.textContent).toBe(`${G.disclosureLead} ${G.storesStatement} ${G.amazonStatement}`);
     expect(container.querySelector("[data-gift-amazon-statement]")?.textContent).toBe(G.amazonStatement);
   });
 

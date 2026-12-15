@@ -138,7 +138,7 @@ const expandAll = (root: HTMLElement) => {
   return root;
 };
 // Owner 2026-11-22 ("Make this small on 1 line"): one line holding both the affiliate words and Amazon's statement.
-const DISCLOSURE = "Affiliate links: As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.";
+const DISCLOSURE = "Affiliate links: Louisiana Helpr may earn a commission when you buy from Walmart, Target, Amazon or another store linked here, at no extra cost to you. As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.";
 const AMAZON_STATEMENT = "As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.";
 const ROW_LABELS = ["By person", "For kids", "By budget", "Louisiana", "Hobbies", "By career", "Life moments", "Pets", "Colors", "By store"];
 // @two-way src/test/giftGuidesPage.test.tsx:stale allowed host
@@ -337,7 +337,8 @@ describe("gift guides: the content inventory", () => {
     // Both parts, never only one: the affiliate words (FTC) and Amazon's statement word for word.
     expect(giftGuides.disclosure).toMatch(/\baffiliate\b/i);
     expect(giftGuides.disclosure).toContain(AMAZON_STATEMENT);
-    expect(giftGuides.disclosure).toBe(`${giftGuides.disclosureLead} ${giftGuides.amazonStatement}`);
+    // V-012 (audit 12-03): the line names the other linked stores too, before Amazon's statement.
+    expect(giftGuides.disclosure).toBe(`${giftGuides.disclosureLead} ${giftGuides.storesStatement} ${giftGuides.amazonStatement}`);
     // Small but still clear (FTC: a disclosure must be readable): 12px, muted, never smaller.
     const disc = /(?:^|\n)\.gg-disc\{([^}]*)\}/.exec(GIFT_GUIDES_CSS)?.[1] ?? "";
     expect(disc).toContain("font-size:12px");

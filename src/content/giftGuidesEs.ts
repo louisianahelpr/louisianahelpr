@@ -85,6 +85,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   dealsEntry: { title: "Ofertas", sub: "Rebajas y códigos" },
   // The Amazon statement stays word for word in English (Amazon Associates Operating Agreement); only the lead is Spanish.
   disclosureLead: "Enlaces de afiliado:",
+  storesStatement: "Louisiana Helpr puede ganar una comisión cuando compra en Walmart, Target, Amazon u otra tienda enlazada aquí, sin costo extra para usted.",
   primeTrial: { lead: "Algunos de estos regalos se envían desde Amazon.", label: "Pruebe Prime gratis para recibirlos más rápido en las fiestas", tag: "(enlace de afiliado)" },
   moreKidsGuides: "Más guías para niños",
   needsLine: (what: string) => `Necesita ${what} (se vende por separado)`,

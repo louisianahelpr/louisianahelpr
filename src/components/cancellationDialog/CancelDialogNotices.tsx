@@ -108,7 +108,14 @@ function unquotedBackToYou(reason: string | null): string {
   }
 }
 
-export function CancelBackToYou({ quote, quoteLoading, backToYouCents, quoteFailed = false, onRetry }: { quote: PosterCancelQuote | null; quoteLoading: boolean; backToYouCents: number | null; quoteFailed?: boolean; onRetry?: () => void }) {
+/**
+ * FTU-1702: on a charged card, a refund is what was paid less the part of the card payment the card network keeps
+ * (refundToPayerCents in void-cancelled-payments), so "Back to you" is a little less than the poster paid. Said in
+ * words, never as a fee name or number (owner 2026-10-25: members see only what comes back).
+ */
+export const CARD_PART_NOT_RETURNED = "A small part of a card payment can't be returned to your card.";
+
+export function CancelBackToYou({ quote, quoteLoading, backToYouCents, quoteFailed = false, onRetry, cardPartKept = false }: { quote: PosterCancelQuote | null; quoteLoading: boolean; backToYouCents: number | null; quoteFailed?: boolean; onRetry?: () => void; cardPartKept?: boolean }) {
   // Audit 11-21 (G4): the quote did not load. Say so with a way to try again (Confirm waits for it).
   if (quoteFailed) {
     return (
@@ -141,7 +148,7 @@ export function CancelBackToYou({ quote, quoteLoading, backToYouCents, quoteFail
             ? quote?.charge_state === "hold"
               // void-cancelled-payments runs hourly: it releases the hold / sends the refund.
               ? "Released from the hold on your card within the hour."
-              : "Refunded to your card within the hour. Your bank may take a few days to show it."
+              : `Refunded to your card within the hour. Your bank may take a few days to show it.${cardPartKept ? ` ${CARD_PART_NOT_RETURNED}` : ""}`
             : quote?.unquoted_reason === "gift"
               ? "A gift card paid toward this job, so your refund notice will show what goes back to your card and to your gift balance."
               : unquotedBackToYou(quote?.unquoted_reason ?? null)}

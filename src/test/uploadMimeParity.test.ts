@@ -141,6 +141,7 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   "src/components/declutter/DeclutterBunchPhotos.tsx": { bucket: "job-photos" },
   "src/components/declutter/DeclutterBunchPhotosStep.tsx": { bucket: "job-photos" }, // the bunch picker moved out of DeclutterBunchView (12-12)
   "src/components/declutter/DeclutterHandoverViews.tsx": { bucket: "declutter-handover" },
+  "src/components/declutter/DeclutterStrikeAppeal.tsx": { bucket: "declutter-handover" }, // DEC-492: a strike appeal photo
   // FTU-1146 (fix queue 12-03 Q3-18): the porch buyer's pickup photo in the "I got it" sheet goes up through uploadHandoverPhoto.
   "src/components/declutter/GotItPickupPhoto.tsx": { bucket: "declutter-handover" },
   // Audit 1b D2-7: problem and refund photos go up through uploadProblemPhoto (cleaned to JPEG), the handover bucket's problem folder.

@@ -137,6 +137,11 @@ export function plainPickupDay(ymd: string): string {
   return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** DEC-520: "5:00 PM" for an instant, in Louisiana time. */
+export function plainPickupTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).format(new Date(iso));
+}
+
 /** The job a choice pre-fills. Pure. `todayYmd` is the Louisiana date today. */
 export function buildSetupJobPrefill(info: Pick<SetupHelprInfo, "items" | "pickup_at">, kind: SetupKind, todayYmd: string): SetupJobPrefill {
   const k = SETUP_KIND_INFO[kind];
@@ -147,8 +152,11 @@ export function buildSetupJobPrefill(info: Pick<SetupHelprInfo, "items" | "picku
   const dayWords = dateNeeded ? plainPickupDay(dateNeeded) : "";
   const when = dateNeeded ? ` I pick it up on ${dayWords}, so any time after that works.` : "";
   // Moving: the Helpr collects it at the seller's on the pickup day and brings it home.
+  // DEC-520: the booked time too, and where the address and code come from. The seller's address is never written in
+  // the job: an open job's description is shown to every Helpr browsing Jobs (address-private rule).
+  const timeWords = dateNeeded && info.pickup_at ? plainPickupTime(info.pickup_at) : "";
   const description = kind === "move"
-    ? `I bought ${what} on Declutter and need it ${k.need}.${dateNeeded ? ` Pickup is on ${dayWords}.` : ""} Please bring a truck or van big enough for it.`
+    ? `I bought ${what} on Declutter and need it ${k.need}.${dateNeeded ? ` Pickup is on ${dayWords}${timeWords ? ` at ${timeWords}` : ""}.` : ""} I'll send you the pickup address and my pickup code in our job chat once you're hired. Please bring a truck or van big enough for it.`
     : `I bought ${what} on Declutter and need it ${k.need} at my place.${when} Please bring your own tools.`;
   return {
     title: fitWords(`${k.titleVerb} ${items[0]}`, 32),

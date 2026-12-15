@@ -102,7 +102,7 @@ describe("GROW-5 moving job (Need help moving it?)", () => {
     expect(p.category).toBe("moving");
     expect(p.title).toBe("Move Sectional sofa");
     expect(p.dateNeeded).toBe("2026-10-20");
-    expect(p.description).toBe("I bought Sectional sofa on Declutter and need it moved from the seller's place to mine. Pickup is on Tuesday, Oct 20. Please bring a truck or van big enough for it.");
+    expect(p.description).toBe("I bought Sectional sofa on Declutter and need it moved from the seller's place to mine. Pickup is on Tuesday, Oct 20 at 10:00 AM. I'll send you the pickup address and my pickup code in our job chat once you're hired. Please bring a truck or van big enough for it.");
   });
 
   it("is a choice the Post a job link can name", () => {

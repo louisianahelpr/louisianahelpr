@@ -19,9 +19,16 @@ export default function ShopOpenIntro() {
   const { t } = useLanguage();
   const feeOwed = profile?.onboarding_fee_paid !== true;
   return (
-    <p className="text-ds-13 text-muted-foreground">
+    // V-463 (audit 12-3): the money lines (what the shop keeps, how buyers pay, when the money reaches the bank) sit in
+    // a small tinted box at 14px above the form, instead of one 13px gray line that never said how selling pays.
+    <div className="rounded-ds-md p-card text-ds-14 text-foreground" style={{ background: "hsl(var(--bark) / 0.08)" }} data-shop-open-intro="">
+      <p>
       {t("sed.intro")}
+      </p>
+      <p className="mt-1.5" data-shop-open-money="">
+      {t("sed.introMoney")}
       {" "}{!feeOwed ? t("sed.introPayouts") : feeCents ? t("sed.introPayoutsFee", { fee: dollars(feeCents) }) : t("sed.introPayoutsFeeNoAmount")}
-    </p>
+      </p>
+    </div>
   );
 }

@@ -22,9 +22,16 @@ name: Declutter payout proof
 # The unlink step runs whatever happens (if: always()), so the throwaway
 # seller never keeps the run's Stripe account (seatStripeAccounts.mjs checks
 # every enrolled test account before each journeys run).
-# Manual only: no schedule, no push trigger.
+# DEC-605 (Declutter deep audit 12-03): also scheduled, so a break in the porch photo, "I got it", the payout or the
+# reviews is found by this run before a real seller finds it. Thu 11:17 UTC is the week's free prod-load slot
+# outside the evening (src/test/prodWorkflowSpacing.test.ts freeSlots: Tue/Thu/Fri/Sat 23:17 and Thu 11:17); an
+# evening slot is not used because crons arrive 127-501 min late and the porch photo must be taken on the booked
+# Chicago day (the script refuses before any write when the first slot is tomorrow). Scheduled runs wait in the
+# prod-load queue (prod-load-turn); a red one files nightly-red (notify). No push trigger.
 
 on:
+  schedule:
+    - cron: "17 11 * * 4"
   workflow_dispatch:
     inputs:
       price_cents:
@@ -37,7 +44,7 @@ permissions:
 
 # Its own group, NOT `prod-load`: a dispatch may never take the shared group
 # (src/test/prodWorkflowSpacing.test.ts rule 4: GitHub keeps one pending run
-# per group, so a dispatch there cancels a waiting nightly, or is cancelled).
+# per group, so a dispatch there cancels a waiting scheduled run, or is cancelled).
 # The seat checks that run beside it (seatStripeAccounts.mjs, the sweeper)
 # exempt this run's seller while the run can still be going (proofRunInFlight),
 # so a journeys run neither goes red on it nor unlinks it mid-proof.
@@ -46,7 +53,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Q1161: THE PROD-LOAD QUEUE. A scheduled run waits here until no OLDER scheduled prod-load run is still in flight
+  # (a dispatch goes straight through); every other job runs behind it. scripts/ci/wait-prod-load.mjs.
+  prod-load-turn:
+    name: Wait for the prod-load queue (first in, first served)
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/ci/wait-prod-load.mjs
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until no older scheduled prod-load run is in flight
+        run: node scripts/ci/wait-prod-load.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   proof:
+    needs: prod-load-turn
     name: One Declutter sale to a landed payout (Stripe test mode)
     runs-on: ubuntu-latest
     # 75 = install (~10) + the proof (40) + a fixed budget for the cleanup that
@@ -139,3 +169,24 @@ jobs:
             ${{ runner.temp }}/declutter-payout-proof.json
             ${{ runner.temp }}/stripe-drift.json
           if-no-files-found: warn
+
+  # DEC-605: a red run files (and a green one, scheduled or dispatched, closes) the nightly-red issue.
+  notify:
+    name: Report nightly result
+    needs: [proof]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/nightly-issue-sync
+        with:
+          workflow-name: declutter-payout-proof
+          status: ${{ needs.proof.result == 'success' && 'success' || 'failure' }}
+          run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

@@ -149,6 +149,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.sheet.total": "Total antes de impuestos",
   "sho.sheet.taxAdded": "El impuesto sobre las ventas se suma al pagar.",
   "sho.sheet.taxSetupAdded": "El impuesto sobre las ventas y cualquier cargo único de apertura se suman al pagar.",
+  "sho.sheet.noGiftCards": "Las tarjetas de regalo todavía no se pueden usar en Tiendas.",
   "sho.sheet.opening": "Abriendo…",
   "sho.sheet.payPreorder": "Pagar ahora y reservar",
   "sho.sheet.send": "Retener mi tarjeta y enviar el pedido",

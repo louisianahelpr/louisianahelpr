@@ -70,7 +70,8 @@ describe("Q5-11", () => {
   });
 
   it("DEC-112: declutter_bundle_applies only answers for a seller with a bundle rule", () => {
-    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql"), "utf8")).replace(/\s+/g, " ");
+    // DEC-080 restated it (the saver floor), rule join and grants kept.
+    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql"), "utf8")).replace(/\s+/g, " ");
     expect(sql).toContain("JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id");
     expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.declutter_bundle_applies(uuid[]) TO authenticated, service_role;");
   });

@@ -109,18 +109,22 @@ describe("the ID step's button can actually clear the ID gate", () => {
 });
 
 // Owner, 2026-10-05: Stripe setup collects everything up front (SSN last 4
-// included), on every link the server builds.
-describe("every Stripe setup link collects everything up front", () => {
-  it("stripe-connect's only collection option is eventually_due with future requirements", async () => {
+// included), on every link the server builds for anyone with Helpr work.
+// DEC-296 (owner Q21 pick A, 2026-12-15): a member who only sells on Declutter or Shops gets currently_due
+// (_shared/connectCollection.ts; behaviour in src/test/edge/stripeConnectSellerOnlyCollection.test.ts).
+describe("every Stripe setup link collects everything up front for Helpr work", () => {
+  it("stripe-connect's collection option is chosen by connectCollectionFor; the full set is eventually_due with future requirements", async () => {
     const { readFileSync } = await import("node:fs");
     const { blankComments } = await import("@/test/helpers/blankNonCode");
     const src = blankComments(readFileSync("supabase/functions/stripe-connect/index.ts", "utf8"));
     expect(src.match(/accountLinks\.create\(/g)?.length ?? 0).toBeGreaterThan(2);
     expect(src).not.toMatch(/fields:\s*"currently_due"/);
+    expect(src).toMatch(/const collectionOptions = \(_collect\?: string\) => connectCollectionFor\(supabaseAdmin, user\.id\);/);
     const links = src.split("accountLinks.create(").slice(1).map((b) => b.slice(0, 400));
     expect(links.length).toBeGreaterThan(2);
-    for (const b of links) expect(b).toMatch(/collection_options:\s*collectionOptions\(/);
-    expect(src).toMatch(/fields: "eventually_due" as const, future_requirements: "include" as const/);
+    for (const b of links) expect(b).toMatch(/collection_options:\s*await collectionOptions\(/);
+    const cc = blankComments(readFileSync("supabase/functions/_shared/connectCollection.ts", "utf8"));
+    expect(cc).toMatch(/export const FULL_COLLECTION: ConnectCollectionOptions = \{ fields: "eventually_due", future_requirements: "include" \};/);
   });
   it("every client copy asks for eventually_due", async () => {
     const { awardBlockCopy } = await import("./awardGate");
@@ -129,4 +133,4 @@ describe("every Stripe setup link collects everything up front", () => {
     }
   });
 });
-// @mutate supabase/functions/stripe-connect/index.ts | ({ fields: "eventually_due" as const, future_requirements: "include" as const }) | ({ fields: "currently_due" as const, future_requirements: "omit" as const })
+// @mutate supabase/functions/_shared/connectCollection.ts | export const FULL_COLLECTION: ConnectCollectionOptions = { fields: "eventually_due", future_requirements: "include" }; | export const FULL_COLLECTION: ConnectCollectionOptions = { fields: "currently_due" };

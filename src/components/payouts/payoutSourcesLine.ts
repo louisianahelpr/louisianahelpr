@@ -1,11 +1,12 @@
 import { getLang } from "@/lib/i18n/language";
 import { useFeature } from "@/hooks/useFeature";
 
-/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap. */
+/** Board 87, "Where should we send your money?": what adding a bank involves, said before the tap.
+ * DEC-296: pt1 names what Stripe may ask for (SSN last 4 included), so the question never reads like a scam. */
 // Audit 12-1 #45: each line has its Spanish twin (enMoneyPages/esMoneyPages "mny.ps.pt*"). Lives here, beside the
 // card's other line, to keep PayoutSetupForm.tsx under the 600-line component ratchet.
 export const PAYOUT_START_POINTS = [
-  ["mny.ps.pt1", "Your bank login or routing and account number"],
+  ["mny.ps.pt1", "Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank. Banking rules require it for anyone paid online. About 5 minutes."],
   ["mny.ps.pt2", "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login"],
   ["mny.ps.pt3", "Paid 3 days after the job is approved. Your bank shows it within 2 business days."],
 ] as const;

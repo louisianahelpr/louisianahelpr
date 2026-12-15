@@ -303,7 +303,7 @@ export const enDeclutter = {
   "dsl.qa.toAnswer": "to answer",
   "dsl.qa.answer": "Answer",
   // Audit 12-1 #5: the sales-tax promises on every sell form, in the member's language (declutterUi TaxStatementsCheck).
-  "decl.tax.1": "I bought this item for my own personal or household use.",
+  "decl.tax.1": "I got this item for my own personal or household use (bought, gifted or handed down), not to resell.",
   "decl.tax.2": "I'm not in the business of selling items like this.",
   "decl.tax.3": "I don't sell things often. This is an occasional sale.",
   "decl.tax.4": "I'll keep the item until I hand it over to the buyer.",
@@ -319,6 +319,9 @@ export const enDeclutter = {
   "decl.bundle.pct": "Buy 2+, {p}% off",
   "decl.bundle.applies": "This one is different: it counts for every listing you have, even ones already up",
   "decl.bundle.note": "When a buyer takes 2 or more of your items in one checkout, each one is this much off. Never below the lowest price you set for an item.",
+  // DEC-080: the count the seller's discount really covers (declutter_bundle_coverage).
+  "decl.bundle.appliesCount": "Applies to {n} of your {m} listings",
+  "decl.bundle.appliesNone": "None of your listings can go lower right now: each one is already at the lowest price you set. To use this, set a lower lowest price with Change price on a listing.",
   "decl.bundle.loadFailed": "We couldn't load your bundle discount.",
   "decl.bundle.sellLine": "Your bundle discount is on: buy 2+, {p}% off.",
   "decl.bundle.change": "Change",

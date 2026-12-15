@@ -37,6 +37,7 @@ export const REQUIRED_ACTIVE = [
   "db-backup.yml",
   "db-drift-detect.yml",
   "db-restore-drill.yml",
+  "declutter-payout-proof.yml",
   "dependabot-auto-merge.yml",
   "e2e-abuse-notifications.yml",
   "e2e-journeys.yml",

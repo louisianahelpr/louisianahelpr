@@ -13,12 +13,12 @@
  *
  * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_paid' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_paid'
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RETURN 'order_not_paid' | o.stripe_payment_intent_id IS NULL THEN\n    RETURN 'order_not_paid'
- * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_handed_over' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_handed_over'
- * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql |                  OR (o.stripe_payment_intent_id IS NULL AND r.stripe_payment_intent_id IS NULL AND r.order_id = o.id)) THEN | ) THEN
- * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql |             COALESCE(public.declutter_refund_gift_split(o.id, p_part_cents), 0)) | 0)
- * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql | 'Refund on its way', public.declutter_refund_notice_names_gift(v_refund,\n    CASE WHEN p_reason = 'refund_request_part' | 'Refund on its way', (\n    CASE WHEN p_reason = 'refund_request_part'
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_handed_over' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_handed_over'
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |                  OR (o.stripe_payment_intent_id IS NULL AND r.stripe_payment_intent_id IS NULL AND r.order_id = o.id)) THEN | ) THEN
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |             COALESCE(public.declutter_refund_gift_split(o.id, p_part_cents), 0)) | 0)
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql | 'Refund on its way', public.declutter_refund_notice_names_gift(v_refund,\n    CASE WHEN p_reason = 'refund_request_part' | 'Refund on its way', (\n    CASE WHEN p_reason = 'refund_request_part'
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql | CREATE UNIQUE INDEX IF NOT EXISTS declutter_refunds_gift_only_one_per_order | CREATE INDEX IF NOT EXISTS declutter_refunds_gift_only_one_per_order
- * @mutate supabase/migrations/20261105030604_declutter_gift_cards.sql |   SELECT id, amount INTO v_existing FROM public.gift_cards WHERE restored_declutter_refund_key = p_refund_key; |   SELECT id, amount INTO v_existing FROM public.gift_cards WHERE false;
+ * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |   SELECT id, amount INTO v_existing FROM public.gift_cards WHERE restored_declutter_refund_key = p_refund_key; |   SELECT id, amount INTO v_existing FROM public.gift_cards WHERE false;
  * @mutate supabase/functions/declutter-money/index.ts | p_refund_key: `declutter_refund:${r.refund_id}` | p_refund_key: `declutter_refund:${crypto.randomUUID()}`
  */
 import { describe, expect, it } from "vitest";
@@ -64,7 +64,8 @@ describe("Q?giftclose: a gift-only Declutter order can be cancelled and refunded
   it("the three entry points read the gift (newest definitions are this migration's)", () => {
     for (const name of ["declutter_no_helpr_refusal", "declutter_refund_after_handover"]) {
       if (name === "declutter_no_helpr_refusal") expect(defs.get(name)?.file, name).toMatch(/20261211170000_declutter_no_helpr_becomes_a_meetup\.sql$/); // DEC-195: verbatim plus the meetup fallback
-      else expect(defs.get(name)?.file, name).toMatch(/20261118002340_declutter_gift_only_close_and_refund\.sql$/);
+      // DEC-238 (20261215195408) restated declutter_refund_after_handover verbatim but the admin branch's give-back lines.
+      else expect(defs.get(name)?.file, name).toMatch(/20261215195408_declutter_admin_refund_uses_return_steps\.sql$/);
     }
     // Fix queue 12-03 Q1-06 (DEC-381) restated declutter_close_paid_order verbatim plus the free branch's 30-day pause;
     // the gift guard below is unchanged.

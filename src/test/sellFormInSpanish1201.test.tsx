@@ -92,7 +92,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
     const { container } = show();
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Pedir ayuda para vender"]) {
+    for (const w of ["Conseguí este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Pedir ayuda para vender"]) {
       expect(text, w).toContain(w);
     }
   });

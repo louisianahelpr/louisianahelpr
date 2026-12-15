@@ -38,7 +38,11 @@ CREATE ROLE anon;
 CREATE TABLE public.declutter_refund_requests (
   id uuid PRIMARY KEY, order_id uuid, status text, answer_by timestamptz, offer_answer_by timestamptz, offer_cents int,
   return_by timestamptz, return_way text, return_at timestamptz, return_day date, return_dropped_off_at timestamptz,
-  created_at timestamptz DEFAULT '2026-01-01');
+  created_at timestamptz DEFAULT '2026-01-01',
+  -- DEC-238 (20261215195408): the newest sweep reads it; NULL = the seller's own return, which still goes to an admin.
+  admin_refund_reason text,
+  -- FTU-0850 (20261211171158): the sweep reads it too; this stub lacked it, so this proof was red on main before DEC-238.
+  return_spot_unchecked boolean NOT NULL DEFAULT false);
 CREATE TABLE public.to_admin (id uuid, why text);
 CREATE FUNCTION public.declutter_lock_order(p uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
 CREATE FUNCTION public.declutter_refund_request_to_admin(p uuid, p_why text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.to_admin VALUES (p, p_why) $$;

@@ -714,7 +714,8 @@ describe("prod-hitting workflow schedules", () => {
     // 2026-11-01 (OPS-2, B65): e2e-real-backend took Thu 05:17 (4 runs a week).
     // 2026-11-04 (Q2710, OPS-2 option A): quota-monitor left the prod-load week
     // (EXEMPT), freeing 23:17 every day; nightly-live-smoke took Sun/Mon/Wed.
-    expect(free).toEqual(["Tue 23:17", "Thu 11:17", "Thu 23:17", "Fri 23:17", "Sat 23:17"]);
+    // 2026-12-15 (DEC-605): declutter-payout-proof took Thu 11:17 (its porch photo needs a daytime Chicago run).
+    expect(free).toEqual(["Tue 23:17", "Thu 23:17", "Fri 23:17", "Sat 23:17"]);
   });
 
   it("rule 5 can fail: the Q318 shape (press 03:17 with two waves, drift 05:17, backup 07:17) is red", () => {

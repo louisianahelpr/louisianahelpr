@@ -16,6 +16,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { isRejectedAccount, isRejectedAccountError } from "../_shared/livePayoutGate.ts";
 import { memberHasJobPayWaiting, memberHasMoneyHistory, recordConnectChange, recordConnectFailure } from "../_shared/connectRecord.ts";
 import { connectBusinessFrom, type ConnectBusiness } from "../_shared/connectBusinessType.ts";
+import { connectCollectionFor } from "../_shared/connectCollection.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 /** DEC-285: the bell notice after a clear when sale money is waiting (the Money card says the same: mny.ps.cleared). */
@@ -704,8 +705,10 @@ serve(async (req) => {
     // Owner, 2026-10-05: Stripe setup collects EVERYTHING up front, SSN last 4
     // included, so a Helpr who finishes setup can apply and accept at once.
     // `collect` is kept for old app builds and ignored.
-    const collectionOptions = (_collect?: string) =>
-      ({ fields: "eventually_due" as const, future_requirements: "include" as const });
+    // DEC-296 (owner Q21 pick A, 2026-12-15): that rule is for Helprs. A member who only sells on Declutter or
+    // Shops, with no Helpr work, gets the lighter set Stripe needs now (`currently_due`), matching the 2026-11-20
+    // "no ID in Declutter or Shops" rule; any doubt collects everything (_shared/connectCollection.ts).
+    const collectionOptions = (_collect?: string) => connectCollectionFor(supabaseAdmin, user.id);
 
     // DEC-291 / FTU-0670: Stripe sends the member back to return_url when they
     // finish and to refresh_url when the link expired or Stripe needs more.
@@ -732,7 +735,7 @@ serve(async (req) => {
         account: accountId,
         ...connectLinkUrls(return_url),
         type: "account_onboarding",
-        collection_options: collectionOptions(collect),
+        collection_options: await collectionOptions(collect),
       });
 
       return new Response(JSON.stringify({ success: true, url: accountLink.url, account_id: accountId }), {
@@ -967,7 +970,7 @@ serve(async (req) => {
           account: profile.stripe_account_id,
           ...connectLinkUrls(return_url),
           type: "account_onboarding",
-          collection_options: collectionOptions(),
+          collection_options: await collectionOptions(),
         });
         return new Response(JSON.stringify({ url: accountLink.url }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1016,7 +1019,7 @@ serve(async (req) => {
             account: fresh,
             ...connectLinkUrls(return_url),
             type: "account_onboarding",
-            collection_options: collectionOptions(),
+            collection_options: await collectionOptions(),
           });
           return new Response(JSON.stringify({ success: true, url: freshLink.url, account_id: fresh }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -1140,7 +1143,7 @@ serve(async (req) => {
         account: accountId,
         ...connectLinkUrls(return_url),
         type: "account_onboarding",
-        collection_options: collectionOptions(),
+        collection_options: await collectionOptions(),
       });
 
       return new Response(JSON.stringify({ success: true, url: accountLink.url, account_id: accountId }), {
@@ -1166,7 +1169,7 @@ serve(async (req) => {
         account: linkAccountId,
         ...connectLinkUrls(return_url),
         type: "account_onboarding",
-        collection_options: collectionOptions(collect),
+        collection_options: await collectionOptions(collect),
       });
 
       return new Response(JSON.stringify({ url: accountLink.url }), {

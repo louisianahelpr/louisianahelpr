@@ -173,7 +173,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ph.bankRefused": "Su banco no aceptó este pago.",
   "mny.ph.checkBank": "Revise los datos de su banco",
   "mny.ph.eachLine": "Cada línea abre el trabajo o la venta con su propio desglose.",
-  "mny.ps.pt1": "El acceso a su banco o su número de ruta y de cuenta",
+  "mny.ps.pt1": "Stripe puede pedirle su nombre, fecha de nacimiento, dirección de casa, los últimos 4 dígitos de su número de Seguro Social y su banco. Las normas bancarias lo exigen para cualquier persona que recibe pagos en línea. Unos 5 minutos.",
   "mny.ps.pt2": "Lo maneja Stripe, nuestro socio de pagos. Louisiana Helpr nunca ve el acceso a su banco",
   "mny.ps.pt3": "Se paga 3 días después de que se aprueba el trabajo. Su banco lo muestra en un plazo de 2 días hábiles.",
   "mny.ps.refreshing": "Actualizando…",

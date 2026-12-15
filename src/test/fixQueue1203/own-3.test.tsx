@@ -234,7 +234,8 @@ describe("FTU-0850: confirming before the first pickup", () => {
     wrap(<ConfirmPickupSpot orderId="o1" />);
     expect(await screen.findByText(esPorchPlaces["ppk.spot.head"])).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Confirm your|The map|I'm at/);
-    const sql = readFileSync(`supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql`, "utf8");
+    // The newest definitions of the two senders (DEC-238 restated the sweep in this file's migration; these two not).
+    const sql = `${newestFunction("declutter_confirm_spot_reminder_sweep").body}\n${newestFunction("declutter_return_dropped_off").body}`;
     const body = /format\('(The map couldn''t find your house[^\n]*)',\n/.exec(sql)?.[1].replace(/''/g, "'").replace("%s", '"Oak chair"') ?? "";
     expect(noticeInSpanish(body)).toContain('un comprador viene por "Oak chair"');
     const back = /THEN '(The buyer says they left the item[^\n]*)'\n/.exec(sql)?.[1].replace(/''/g, "'") ?? "";
@@ -293,7 +294,9 @@ describe("FTU-0850: until it is confirmed", () => {
     expect(body("declutter_return_dropped_off")).toContain("return_spot_unchecked = v_max > 200");
     expect(body("declutter_refund_request_sweep")).toContain("CASE WHEN r.return_spot_unchecked THEN '. Where the photo was taken was not checked");
     // Payouts and holds: nothing here touches them.
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql", "utf8"));
-    expect(sql).not.toMatch(/FUNCTION public\.declutter_(complete_handover|delivery_compute|start_checkout|close_paid_order)\(/);
+    // (Read by name, not by file: the rough-spot migration's sweep was restated later, 20261215195408.)
+    for (const fn of ["declutter_complete_handover", "declutter_delivery_compute", "declutter_start_checkout", "declutter_close_paid_order"]) {
+      expect(newestFunction(fn).file, fn).not.toContain("20261211171158");
+    }
   });
 });

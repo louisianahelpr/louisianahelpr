@@ -16,10 +16,27 @@ export function helperCancelCallout(dateNeeded: string | null | undefined, start
   return `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
 }
 
-/** The server's own answer (`action`), never the clock on this device. */
-export function helperCancelToast(action: string | undefined): string {
+/** helper_cancel_booking's answer, as it comes back (JOB-410). */
+export interface HelperCancelResult {
+  action?: string;
+  reason?: string;
+  prior_count?: number;
+}
+
+/**
+ * The server's own answer, never the clock on this device. `action: "none"` means two different things (JOB-410):
+ * with a `reason` ('more_than_24h_before_start', 'spot_never_confirmed') nothing was recorded, but with no reason it
+ * is the ladder's first rung (apply_job_denial_consequence's p_rungs[1] = 'none'): a strike WAS recorded. 'shielded'
+ * is an Elite member's forgiven strike, which does not count.
+ */
+export function helperCancelToast(result: HelperCancelResult | null | undefined): string {
+  const action = result?.action;
+  const reason = result?.reason;
   if (action === "temp_ban") return "Job cancelled — third strike: your account is suspended for 7 days.";
   if (action === "warning") return "Job cancelled — final warning. One more strike is a 7-day suspension.";
-  if (action === "none") return "Job cancelled. No strike: the start was more than 24 hours away.";
+  if (action === "shielded") return "Job cancelled. Your Elite protection covered this strike, so it doesn't count.";
+  if (reason === "more_than_24h_before_start") return "Job cancelled. No strike: the start was more than 24 hours away.";
+  if (reason === "spot_never_confirmed") return "Job cancelled. No strike: you hadn't confirmed your spot yet.";
+  if (action === "none") return "Job cancelled. This is your 1st reliability strike. Nothing happens yet, but a 2nd is a final warning.";
   return "Job cancelled. This counts as a reliability strike.";
 }

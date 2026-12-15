@@ -90,7 +90,8 @@ export function CheckoutStep({
     setConfirmNeeded(true);
     confirmRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   };
-  const holdSave = cardHoldOn && !isRecurring;
+  // JOB-099: a gift-shortfall checkout charges the rest when it posts (no hold), so the hold words never show over a gift.
+  const holdSave = cardHoldOn && !isRecurring && !hasGift;
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();

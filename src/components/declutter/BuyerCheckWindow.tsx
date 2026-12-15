@@ -8,7 +8,8 @@
  * The order card shows it on a handed-over buyer order when the refund panel is not there (that panel's "Ask for a
  * refund" line already names the deadline) and no problem is open. Once the 24 hours are over it renders nothing.
  */
-import { useRef } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { fetchMyHandover } from "@/lib/declutter/handover";
@@ -35,6 +36,35 @@ export function BuyerCheckWindow({ orderId }: { orderId: string }) {
       <p className="text-ds-13 font-semibold">{t("drf.check.until", { when: orderWhen(endsAt) })}</p>
       <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p>
       <ProblemForm orderId={orderId} side="buyer" stage="handover" />
+    </div>
+  );
+}
+
+const ReportDialog = lazy(() => import("@/components/ReportDialog"));
+
+/**
+ * DEC-262 (owner 2026-12-15 Q17 "A": "Let the seller report too, for safety or other problems, during that window.
+ * It goes to the team only, with no money change."). The Terms say either side can report a problem until the sale
+ * is final; the seller's handed-over card had no way to. In the buyer's same 24 hours the seller gets "Report a
+ * problem", which opens the shared member report on the buyer (ReportDialog, type "user": "Unsafe or threatening
+ * behavior" ... "Something else", with the 911 line for danger). It lands in the admin Reports queue only: no order
+ * problem is opened, so the payout, any refund request and the buyer's own report are untouched, and the buyer is
+ * not told. Nothing shows once the 24 hours are over, or without the buyer's id.
+ */
+export function SellerReportWindow({ orderId, buyerId }: { orderId: string; buyerId: string | null }) {
+  useLanguage();
+  const [open, setOpen] = useState(false);
+  const endsAt = useBuyerCheckWindow(orderId, !!buyerId);
+  if (!endsAt || !buyerId) return null;
+  return (
+    <div className="space-y-2 border-t border-border pt-3" data-seller-report-window="">
+      <p className="text-ds-13 text-muted-foreground">{t("drf.sellerCheck.until", { when: orderWhen(endsAt) })}</p>
+      <Button type="button" variant="link" className="h-auto p-0 text-ds-14" onClick={() => setOpen(true)}>{t("drf.sellerCheck.report")}</Button>
+      {open && (
+        <Suspense fallback={null}>
+          <ReportDialog open={open} onClose={() => setOpen(false)} reportedType="user" reportedId={buyerId} />
+        </Suspense>
+      )}
     </div>
   );
 }

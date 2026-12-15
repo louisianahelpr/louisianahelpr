@@ -150,6 +150,8 @@ export function PostedJobActions({
   const navigate = useNavigate();
   const [completionSheetOpen, setSheetOpen] = useState(false);
   const [completionStartMode, setCompletionStartMode] = useState<"choice" | "revision">("choice");
+  const onDisputeRef = useRef(onDispute);
+  onDisputeRef.current = onDispute;
   // Closing puts the next opening back at the choice, so the card's own Approve never lands on the fix form.
   const setCompletionSheetOpen = (o: boolean) => {
     if (!o) setCompletionStartMode("choice");
@@ -159,7 +161,12 @@ export function PostedJobActions({
     if (completionRequest > 0 && !job.poster_completed_at) { setCompletionStartMode("choice"); setSheetOpen(true); }
   }, [completionRequest, job.poster_completed_at]);
   useEffect(() => {
-    if (revisionRequest > 0 && !job.poster_completed_at) { setCompletionStartMode("revision"); setSheetOpen(true); }
+    if (revisionRequest > 0 && !job.poster_completed_at) {
+      // JOB-496 (owner Q7 A): a crew has no one Helpr to fix it (helper_id is null), so "Something's not right" opens
+      // the problem report, which reaches every member and holds their pay (group_crew_disputes).
+      if (job.is_group_job) { onDisputeRef.current(job); return; }
+      setCompletionStartMode("revision"); setSheetOpen(true);
+    }
   }, [revisionRequest, job.poster_completed_at]);
   // Guards the Resolve & Pay / Escalate to Admin buttons while their
   // supabase UPDATE is in-flight — prevents double-tap submission.
@@ -392,7 +399,10 @@ export function PostedJobActions({
     setCompletionSheetOpen,
     completionStartMode,
     // FTU-0401: the open card's More list keeps "Something's not right" (the fix form).
-    openRevisionSheet: () => { setCompletionStartMode("revision"); setSheetOpen(true); },
+    openRevisionSheet: () => {
+      if (job.is_group_job) { onDispute(job); return; } // JOB-496: a crew reports a problem instead (owner Q7 A)
+      setCompletionStartMode("revision"); setSheetOpen(true);
+    },
     disputeActing,
     resolveConfirmOpen,
     setResolveConfirmOpen,

@@ -416,6 +416,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             onConfirm={() => onComplete(job.id)}
             onRevisionSubmitted={onActionComplete}
             startMode={completionStartMode}
+            onReportProblem={() => onDispute(job)}
           />
           ) : null}
         </>

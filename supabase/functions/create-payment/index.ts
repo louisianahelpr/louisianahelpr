@@ -2406,6 +2406,9 @@ serve(async (req) => {
       if (jobError || !job) throw new PublicError("Job not found");
       if (job.customer_id !== user.id) throw new PublicError("Not authorized");
       if (job.status !== "in_progress") throw new PublicError("Job must be in progress to request revision");
+      // JOB-496 (owner Q7 A): a crew has no one Helpr (helper_id is null) to tell or to mark the fix done; its
+      // poster reports a problem instead, which reaches every member (group_crew_disputes).
+      if (job.is_group_job) throw new PublicError("On a crew job, use Report a problem. It reaches everyone on the crew.");
 
       // Conditional on the status just read (race-class audit 2026-09-14).
       // enforce_job_status_transition already refuses completed/disputed/

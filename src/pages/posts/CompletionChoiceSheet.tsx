@@ -88,6 +88,11 @@ interface CompletionChoiceSheetProps {
    * poster never has to tap Approve to complain. Default "choice" (the Approve tap).
    */
   startMode?: "choice" | "revision";
+  /**
+   * JOB-496 (owner Q7 A, audit 12-03): on a crew job "Something's not right" opens the problem report instead of the
+   * fix form. The fix form told jobs.helper_id, which a crew never has, and no member could mark the fix done.
+   */
+  onReportProblem?: () => void;
 }
 
 export function CompletionChoiceSheet({
@@ -105,6 +110,7 @@ export function CompletionChoiceSheet({
   onConfirm,
   onRevisionSubmitted,
   startMode = "choice",
+  onReportProblem,
 }: CompletionChoiceSheetProps) {
   // Who the sheet is about. A crew job has no one `helper_id` (it is null), so naming that slot printed "Former
   // member says it's done" (audit 2026-10-28 A2-B7): the crew is named instead. Guard: src/test/crewCopyNamesTheCrew.test.tsx.
@@ -138,8 +144,8 @@ export function CompletionChoiceSheet({
   const [mode, setMode] = useState<"choice" | "revision">(startMode);
   // Each opening starts where the tap asked: the choice (Approve) or the fix form (Something's not right).
   useEffect(() => {
-    if (open) setMode(startMode);
-  }, [open, startMode]);
+    if (open) setMode(groupJob ? "choice" : startMode);
+  }, [open, startMode, groupJob]);
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -350,7 +356,14 @@ export function CompletionChoiceSheet({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setMode("revision")}
+                onClick={() => {
+                  if (groupJob) {
+                    onClose();
+                    onReportProblem?.();
+                    return;
+                  }
+                  setMode("revision");
+                }}
                 className="w-full font-sans font-semibold"
                 style={{ color: "hsl(var(--bark))" }}
               >

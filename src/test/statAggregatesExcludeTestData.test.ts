@@ -147,6 +147,9 @@ const ALLOWED: Record<string, string> = {
   // Q2338 (20261102032514): counts the strikes it just moved back onto a re-verified identity; stripe-idv-webhook
   // discards the number, and an is_seed filter would change whose strikes come back, not any displayed total.
   declutter_restore_retained_strikes: LADDER,
+  declutter_restore_retained_strikes_by_keys: LADDER, // DEC-502 (20261215213036): counts the strikes it just carried back to one member
+  declutter_deadline_sweep: "DEC-081 (20261215194349): counts one buyer's other missed lines of the same checkout to word that buyer's one strike, not a stat over members",
+  declutter_go_away: "DEC-157 (20261215205013): counts the caller's own paid sales still to hand over (seller_id = auth.uid()) to refuse away mode, never a cross-member stat",
   declutter_seller_delivery_check: MONEY,
   declutter_seller_hidden_sweep: OPS,
   declutter_send_handover_message: LIMIT,

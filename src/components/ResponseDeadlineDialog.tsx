@@ -24,7 +24,7 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
 import { jobDayLabel } from "@/lib/jobDateWindow";
-import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
+import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst, whenPosterVerifiedAfterIdSheet } from "@/lib/posterIdAtOffer";
 
 type Props = {
   open: boolean;
@@ -139,6 +139,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // tapped Send four times against the jobs_award_gate refusal with no visible
   // response at all. The dialog stays open and Send re-enables for a retry.
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // JOB-170: a refusal for the poster's own ID is a step, shown as a plain line, gone once they are verified.
+  const [idStep, setIdStep] = useState<string | null>(null);
+  useEffect(() => (idStep ? whenPosterVerifiedAfterIdSheet(() => setIdStep(null)) : undefined), [idStep]);
   // JOBS3-46: the amount on a held card is the hold's own (job_card_holds.amount_cents, what capture_hold charges,
   // less a setup fee already paid elsewhere). Not on a crew: its total is not this one Helpr's. Unread: no amount.
   const holdJobId = open && postedJob?.payment_status === "held" && !postedJob.is_group_job ? postedJob.id ?? null : null;
@@ -182,6 +185,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
     sendingRef.current = true;
     setSubmitting(true);
     setErrorMessage(null);
+    setIdStep(null);
     try {
       await onConfirm(parseInt(hours), message.trim() || undefined);
       clearOfferDraft(draftKey);
@@ -198,7 +202,8 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
       // dialog stuck open and no explanation.
       const msg = userFacingError(err, "Couldn't send the offer — please try again.");
       // Inline only (role="alert" announces it): a toast said the same words again on top (audit 2026-10-30).
-      setErrorMessage(msg);
+      if (isPosterIdRefusalOrItsWords(err)) setIdStep(msg);
+      else setErrorMessage(msg);
     } finally {
       sendingRef.current = false;
       setSubmitting(false);
@@ -207,6 +212,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
 
   const handleClose = () => {
     setErrorMessage(null);
+    setIdStep(null);
     onClose();
   };
 
@@ -362,6 +368,11 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           {posterIdFirst && (
             <p className="font-sans text-ds-13 font-semibold text-foreground" data-offer-poster-id-first="">
               {posterIdFirstLine()}
+            </p>
+          )}
+          {idStep && (
+            <p role="status" className="font-sans text-ds-13 text-foreground" data-offer-id-step="">
+              {idStep}
             </p>
           )}
           {/* Inline failure block in the destructive tokens (text on --destructive-ink), so a refusal

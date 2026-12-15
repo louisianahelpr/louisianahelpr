@@ -16,7 +16,7 @@ export interface HandoverPurgeClient {
   storage: { from(bucket: string): any };
 }
 
-export const HANDOVER_BUCKET = "declutter-handover";
+const HANDOVER_BUCKET = "declutter-handover";
 const BATCH = 100;
 
 /** Removes the due handover photos; returns how many were due and removed and the failures. Never throws on one failure. */

@@ -404,7 +404,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "dsl.qa.title": "Preguntas por responder",
   "dsl.qa.toAnswer": "por responder",
   "dsl.qa.answer": "Responder",
-  "decl.tax.1": "Compré este artículo para mi uso personal o del hogar.",
+  "decl.tax.1": "Conseguí este artículo para mi uso personal o del hogar (comprado, regalado o heredado), no para revenderlo.",
   "decl.tax.2": "No me dedico al negocio de vender artículos como este.",
   "decl.tax.3": "No vendo cosas con frecuencia. Es una venta ocasional.",
   "decl.tax.4": "Guardaré el artículo hasta entregárselo al comprador.",

@@ -88,9 +88,10 @@ describe("the four statements, one box, on every sell form", () => {
     for (const f of ["ListedForYouCard.tsx", "ManagerWaitingForOk.tsx"]) expect(code(`${dir}/${f}`), f).toMatch(/<ApprovalStatements\b/);
   });
 
+  // DEC-343 (owner Q20 pick A, 12-15): statement 1 covers gifts and hand-me-downs, not only bought items.
   it("all four statements stay, word for word, above one tick", () => {
     expect(TAX_STATEMENTS).toEqual([
-      "I bought this item for my own personal or household use.",
+      "I got this item for my own personal or household use (bought, gifted or handed down), not to resell.",
       "I'm not in the business of selling items like this.",
       "I don't sell things often. This is an occasional sale.",
       "I'll keep the item until I hand it over to the buyer.",

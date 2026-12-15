@@ -48,9 +48,12 @@ export const enShopEdit = {
   "sed.remove": "Remove",
   // ShopOpenIntro
   "sed.intro": "Opening a shop is free, and it is also your business profile. You need to be 18 or older.",
-  "sed.introPayouts": "Payouts come later, when you make your first sale.",
-  "sed.introPayoutsFee": "Payouts come later, when you make your first sale, and a one-time {fee} account setup fee comes out of your first payout.",
-  "sed.introPayoutsFeeNoAmount": "Payouts come later, when you make your first sale, and a one-time account setup fee comes out of your first payout.",
+  // V-463 (audit 12-3): how the money works, said before the form (true to shop_complete_handover and the dashboard
+  // welcome, shb.dash.welcomeKeep / welcomePaid). No fee is named for a sale: the shop keeps its full price.
+  "sed.introMoney": "You keep the full price you set. Buyers pay in the app, and we send your money to your bank after the buyer gets their order.",
+  "sed.introPayouts": "You add your bank details when you make your first sale.",
+  "sed.introPayoutsFee": "You add your bank details when you make your first sale, and a one-time {fee} account setup fee comes out of your first payout.",
+  "sed.introPayoutsFeeNoAmount": "You add your bank details when you make your first sale, and a one-time account setup fee comes out of your first payout.",
   // ShopCategoryQuickPick
   "sed.more": "More",
   "sed.chooseCategory": "Choose another category",

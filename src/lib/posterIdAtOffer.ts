@@ -41,6 +41,16 @@ export async function openPosterIdCheckFor(err: unknown): Promise<boolean> {
 }
 
 /**
+ * FTU-0741: the Hire sheet's own open, for the refusal or the words the hire handler threw for it (it may have opened
+ * the sheet already; opening is idempotent). True when the sheet is open, so the Hire sheet can step aside.
+ */
+export async function openPosterIdCheckForRefusalOrWords(err: unknown): Promise<boolean> {
+  if (!isPosterIdRefusalOrItsWords(err)) return false;
+  const { openIdentityCheck } = await import("@/lib/identityCheck");
+  return openIdentityCheck("post");
+}
+
+/**
  * FTU-1436 / FTU-1701 (audit 12-03): a poster learned about the ID check only by failing: the Hire sheet said nothing,
  * the offer was refused, and their message and answer-by window were gone. At the offer itself (the one moment the
  * owner set, 2026-11-20; nothing here starts the check), an unverified poster reads one line first. Off while the ID

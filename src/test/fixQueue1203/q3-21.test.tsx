@@ -255,6 +255,28 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.r.findJob"]);
   });
 
+  // FTU-0418: "How reviews work" said reviews show "within minutes" and "Everyone who hires you leaves one", while a review
+  // is held until both sides review or 14 days pass, and reviews are optional and come from Declutter too.
+  // @mutate src/lib/i18n/enJobsHelpr.ts | or 14 days pass. Then they show here and on your public profile. | Everything shows up here within minutes.
+  it("FTU-0418: How reviews work says reviews stay hidden until both review or 14 days, and it shows with reviews too", async () => {
+    render(<MemoryRouter><ReviewsTab reviews={[]} loading={false} avgRating={0} reviewCount={0} onBack={() => {}} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /How reviews work/ }));
+    const pop = await screen.findByRole("dialog", { name: "How reviews work" });
+    expect(pop.textContent).toContain("After a job or a Declutter sale, the other person can give you 1 to 5 stars and a few words.");
+    expect(pop.textContent).toContain("Reviews stay hidden until you've both reviewed each other, or 14 days pass. Then they show here and on your public profile.");
+    expect(pop.textContent).not.toMatch(/within minutes|Everyone who hires you/);
+    bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.r.howBody", "jh.r.howHeld"]);
+    expect(esJobsHelpr["jh.r.howHeld" as keyof typeof esJobsHelpr]).toMatch(/14 días/);
+    for (const k of ["jh.r.howTitle", "jh.r.overall", "jh.r.overallHint", "jh.r.written"]) {
+      expect(k in enJobsHelpr, k).toBe(false);
+      expect(k in esJobsHelpr, k).toBe(false);
+    }
+    cleanup();
+    const one = { id: "r1", rating: 5, feedback: "Great", created_at: "2026-12-01T12:00:00Z", reviewerName: "Ann", jobTitle: "Move a couch", side: "helpr" as const };
+    render(<MemoryRouter><ReviewsTab reviews={[one]} loading={false} avgRating={5} reviewCount={1} onBack={() => {}} /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByRole("button", { name: /How reviews work/ })).toBeTruthy());
+  });
+
   it("V-393: saved Helprs empty state makes sense to someone who never hired (FTU-0631 body), and links to how hiring works", () => {
     render(<MemoryRouter><SavedHelpersTab onBack={() => {}} /></MemoryRouter>);
     expect(screen.getByText("Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")).toBeTruthy();

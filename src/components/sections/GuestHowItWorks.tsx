@@ -18,10 +18,15 @@ const STEPS: Record<Side, [MsgKey, MsgKey, MsgKey]> = {
   hire: ["landing.how.hire1Title", "landing.how.hire2Title", "landing.how.hire3Title"],
   sell: ["landing.how.sell1Title", "landing.how.sell2Title", "landing.how.sell3Title"],
 };
+// FTU-0143: in the app look a guest has no footer and no dock, so this row carries the web footer's other doors too
+// (Find a Helpr, Terms, Privacy), the same targets as Footer.tsx.
 const LINKS: { to: string; key: MsgKey }[] = [
+  { to: "/helprs", key: "footer.findHelpr" },
   { to: "/safety", key: "footer.safety" },
   { to: "/fees", key: "footer.fees" },
   { to: "/help", key: "footer.help" },
+  { to: "/terms", key: "footer.terms" },
+  { to: "/privacy", key: "footer.privacy" },
 ];
 
 /** One side's body line: the three step titles joined. */
@@ -32,7 +37,8 @@ function howSideBody(side: Side): string {
 /**
  * First launch 12-03: the text-only "How it works" under a signed-out list (Jobs, Declutter; the app, phone web and
  * desktop). It answers what a newcomer asks before giving an email: how do I get paid, is my money safe, what's a
- * Helpr, what's Declutter, and (links, phone only: the desktop footer has them) where are Safety, Fees and Help.
+ * Helpr, what's Declutter, and (links, phone only: the desktop footer has them) where are Find a Helpr, Safety, Fees,
+ * Help, Terms and Privacy.
  * No icons, number circles, cards, badges or buttons (owner 11-17 "no AI tells"), and no "Sign up" (Join says it).
  * Loaded lazily, after the list is on screen. Guard: src/test/firstLaunchPolish1203.test.tsx.
  *

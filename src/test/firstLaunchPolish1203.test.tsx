@@ -213,7 +213,9 @@ describe('the text "How it works"', () => {
     expect(screen.getByText("A Helpr is the neighbor who does the job.")).toBeTruthy();
     expect(screen.getByText("Payment is held safely until the work is approved.")).toBeTruthy();
     const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-guest-how-link]")];
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/safety", "/fees", "/help"]);
+    // FTU-0143: an app guest has no footer and no dock, so this row is their only way to Find a Helpr, Terms and Privacy.
+    // @mutate src/components/sections/GuestHowItWorks.tsx | { to: "/privacy", key: "footer.privacy" }, | 
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/helprs", "/safety", "/fees", "/help", "/terms", "/privacy"]);
     for (const a of links) expect(a.className).toMatch(/\bmin-h-11\b/);
     cleanup();
     inRouter(<GuestHowItWorks at="jobs" links={false} />);

@@ -33,6 +33,14 @@ ALTER TABLE public.declutter_gift_restores ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.declutter_gift_restores FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.declutter_gift_restores TO service_role;
 CREATE INDEX IF NOT EXISTS declutter_gift_restores_order_idx ON public.declutter_gift_restores (order_id);
+-- Q807: refuse writes from an unconfirmed email on the new table (standard guarded attach).
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$gate$;
 
 CREATE OR REPLACE FUNCTION public.declutter_order_gift_net_cents(p_order_id uuid)
 RETURNS integer

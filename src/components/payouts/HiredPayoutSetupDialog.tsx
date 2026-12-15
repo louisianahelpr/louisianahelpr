@@ -13,11 +13,14 @@ import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetu
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import {
   FINISH_PAYOUT_SETUP_LABEL,
+  HIRED_ID_STEP_LINE,
   HIRED_PAYOUT_BODY,
   HIRED_PAYOUT_PAUSED_BODY,
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
+import { needsIdentityCheck } from "@/lib/identityCheck";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BusinessChoiceBeforeAccount } from "@/components/payouts/PayoutBusinessFields";
@@ -28,7 +31,8 @@ import "@/lib/i18n/enMoneyPages";
  * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
  * switch payout_after_hire). Opens right after an accept goes through for a
  * Helpr whose payout account is not ready: the job is theirs already, their
- * pay waits, and one button runs Stripe's ID check and bank setup in one step.
+ * pay waits, and one button runs Stripe's bank setup (FTU-1435: never the ID check, which is its own step: a Helpr
+ * who still needs it reads HIRED_ID_STEP_LINE under the body).
  * "Later" closes it; the job card keeps saying what is left
  * (PayoutSetupJobNotice) and reminders follow.
  *
@@ -66,12 +70,17 @@ export function HiredPayoutSetupDialog({
   const { start, loading, business } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
   // JOB-340 / FTU-0683: the LLC choice, as on the Money page, while no payout account exists yet (one on file keeps its type).
   const offerBusiness = !setupPaused && !!business;
+  // FTU-1435: the ID check is a separate Stripe step before heading out; say so here, so a newcomer who finishes payout
+  // setup is not surprised by "Verify your ID" on the job card. Jobs only: a delivery Helpr verified to take it.
+  const { profile } = useCurrentUser();
+  const idStillNeeded = !delivery && needsIdentityCheck(profile);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} data-hired-payout-setup="">
         <DialogHero title={title} />
         <DialogBody>
           <p>{body}</p>
+          {idStillNeeded && <p data-hired-id-step="">{wordInLang("mny.hp.idLine", HIRED_ID_STEP_LINE)}</p>}
           {offerBusiness && business && <BusinessChoiceBeforeAccount business={business} />}
         </DialogBody>
         <DialogFooter>

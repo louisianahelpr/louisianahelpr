@@ -13,11 +13,12 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
- * Start (or finish) Stripe payout setup in one step: Stripe's own ID check and
- * the bank, on one Account Link (stripe-connect `onboard`, which also gives a
+ * Start (or finish) Stripe payout setup in one step: Stripe's own account
+ * details and the bank, on one Account Link (stripe-connect `onboard`, which also gives a
  * hired Helpr a fresh account when Stripe rejected the old one; owner
  * 2026-10-25). Used by the "You're hired" prompt and the job's "Finish payout
- * setup" line (payout_after_hire).
+ * setup" line (payout_after_hire). FTU-1435: this is NOT the ID check (Stripe
+ * Identity, src/lib/identityCheck.ts), which stays its own step.
  *
  * Refuses to start while usePayoutSetupPaused() is true (paused, or not hired
  * yet): the caller shows PayoutSetupPausedNotice instead, and stripe-connect

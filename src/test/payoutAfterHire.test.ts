@@ -31,7 +31,8 @@
  * @mutate src/lib/awardGate.ts |   if (opts.payoutAfterHire === true) return []; |
  * @mutate src/hooks/useAwardBlockReason.ts |   const missing = acceptMissingFromProfile(profile, { payoutAfterHire }); |   const missing = acceptMissingFromProfile(profile);
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |   if (!(await deps.promptPayoutAfterHire?.(user.id))) {\n    setPaymentHeldWho | {\n    setPaymentHeldWho
- * @mutate supabase/functions/_shared/payoutSetupReminder.ts | adds your bank in one short step, a few minutes, once. | adds your bank in one short step, about 2 minutes, once.
+ * @mutate supabase/functions/_shared/payoutSetupReminder.ts | Add your bank with Stripe so you can be paid: a few minutes, once. | Add your bank with Stripe so you can be paid: about 2 minutes, once.
+ * @mutate supabase/functions/_shared/payoutSetupReminder.ts | "You have a job on Helpr. Add your bank with Stripe (a few minutes, once) | "You have a job on Helpr. Finish your payout setup (Stripe ID check and bank, a few minutes)
  * @mutate supabase/functions/process-scheduled-payouts/index.ts |         if (toldErr \|\| !toldToday) await insertNotifications | await insertNotifications
  */
 import { describe, expect, it } from "vitest";
@@ -98,6 +99,18 @@ describe("payout setup after the hire", () => {
     expect(all.length).toBeGreaterThan(10);
     for (const s of all) expect(s, s).not.toMatch(PROMISES_A_TIME);
     expect(all.filter((s) => /a few minutes/.test(s)).length).toBeGreaterThan(2);
+  });
+
+  // FTU-1435: payout setup (Stripe Connect, the bank) is not the ID check (Stripe Identity). No payout-setup word may
+  // say it checks an ID; the one line that names the ID check says it is a separate step (HIRED_ID_STEP_LINE).
+  it("(c2) FTU-1435: payout setup never says it is the ID check", () => {
+    const setup: string[] = [
+      appCopy.HIRED_PAYOUT_BODY,
+      ...(["hired", "day1", "day3", "day7", "money"] as const).flatMap((s) => Object.values(payoutSetupReminderCopy(s, "Mow"))),
+    ];
+    expect(setup.length).toBeGreaterThan(8);
+    for (const s of setup) expect(s, s).not.toMatch(/\bID\b/);
+    expect(appCopy.HIRED_ID_STEP_LINE).toMatch(/^Before you head out, Stripe also checks a photo ID/);
   });
 
   it("(u1) both accept-complete paths offer the 'You're hired' prompt", () => {

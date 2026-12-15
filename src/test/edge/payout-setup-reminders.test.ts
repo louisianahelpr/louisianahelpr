@@ -98,7 +98,9 @@ describe("payout-setup-reminders", () => {
     expect(String(day.message)).toMatch(/a few minutes/);
     expect(String(day.message)).not.toMatch(/about 2 minutes|two minutes/);
     expect(String(money.message)).toContain('"Mow the lawn"');
-    expect(String(money.message)).toMatch(/held until your payout account is ready/);
+    expect(String(money.message)).toMatch(/held until your bank is added/);
+    // FTU-1435: payout setup is the bank, never "the ID check" (that is its own Stripe step).
+    for (const n of [day, money]) expect(String(n.message)).not.toMatch(/\bID\b/);
   });
 
   it("a notice the database refuses releases the claim, sends no email, and is a defect", async () => {

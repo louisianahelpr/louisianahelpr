@@ -1,6 +1,3 @@
-import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
-import { AddPhotoTile } from "@/components/ui/AddPhotoTile";
-import { storageExtFor } from "@/lib/storageExt";
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,9 +9,7 @@ import {
   DialogSecondaryAction,
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
-import { ImagePlus, X as XIcon } from "lucide-react";
 import { toast } from "sonner";
-import { REVIEW_PHOTO_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { maybeRequestInAppReview } from "@/lib/inAppReview";
 import { maybeCelebrate } from "@/lib/celebrate";
 import { hapticSuccess, hapticError } from "@/lib/haptics";
@@ -22,13 +17,10 @@ import { trackReviewLeft } from "@/lib/reviewLeftEvent";
 import { TipDialog } from "@/components/TipDialog";
 import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
 import { usePosterTipState } from "@/hooks/usePosterTipState";
-import { isNativePlatform } from "@/lib/nativeInit";
-import { pickImagesNative, pickerFailure } from "@/lib/nativeCamera";
-import { report } from "@/lib/errorLogger";
 import { ReviewQuestionCard } from "./ReviewQuestionCard";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
 import { useAuthReady } from "@/hooks/useAuthReady";
-import { quickTagsFor, safeImageSrc, type ReviewFormProps } from "./types";
+import { quickTagsFor, type ReviewFormProps } from "./types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
 import { userFacingError } from "@/lib/userFacingError";
 import { recordReviewInActivityCache } from "@/lib/reviewActivityCache";
@@ -44,10 +36,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  // Photo attachments — up to 3 photos per review.
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
-  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   // After a 4 or 5 star review (offerTipAfterReview, the same rule as the Job
   // done prompt) the review sheet hides and the tip sheet opens straight away.
   // FTU-0423: an in-between "Send X a tip?" dialog asked the same question the
@@ -61,43 +49,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   // the automatic tip still covers this job, a 5-star review never asks for another tip (tips are final).
   const posterTip = usePosterTipState(jobId, revieweeId, open && canTip);
   const { user: viewer } = useAuthReady();
-
-  const MAX_PHOTOS = 3;
-
-  const addPhotoFiles = (picked: File[]) => {
-    const selected = picked.filter((f) => {
-      if (isAllowedUploadType(f, REVIEW_PHOTO_TYPES)) return true;
-      toast.error(unsupportedUploadCopy(f, "a JPG, PNG, WebP or GIF photo"));
-      return false;
-    });
-    if (selected.length === 0) return;
-    const combined = [...photoFiles, ...selected].slice(0, MAX_PHOTOS);
-    setPhotoFiles(combined);
-    setPhotoPreviews(combined.map((f) => URL.createObjectURL(f)));
-  };
-
-  const removePhoto = (i: number) => {
-    const next = photoFiles.filter((_, idx) => idx !== i);
-    setPhotoFiles(next);
-    setPhotoPreviews(next.map((f) => URL.createObjectURL(f)));
-  };
-
-  const handlePhotoInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    addPhotoFiles(Array.from(e.target.files || []));
-    // Reset the input so the same file can be re-selected after removal.
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleNativePhotoPick = async () => {
-    try {
-      const picked = await pickImagesNative(MAX_PHOTOS - photoFiles.length);
-      addPhotoFiles(picked);
-    } catch (err) {
-      const failure = pickerFailure(err, "photos");
-      if (failure?.isError) report(err, { tags: { source: "ReviewForm.handleNativePhotoPick" } });
-      if (failure) toast.error(failure.copy);
-    }
-  };
 
   // The tags still adapt to WHO is being rated — "On time" and "Quality work"
   // describe someone who came and did a job. See ./types.
@@ -127,63 +78,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { hapticError(); toast.error("Please sign back in to leave your review."); setSubmitting(false); return; }
 
-    // Upload any attached photos to the job-photos bucket under
-    // <userId>/reviews/<timestamp>. We attempt uploads but don't block
-    // the review submission if they fail — photos are a bonus.
-    let uploadedPhotoUrls: string[] | null = null;
-    if (photoFiles.length > 0) {
-      // TWO separate bugs lived on this path, and fixing only the first left
-      // the photos just as invisible.
-      //
-      // 1. PATH SHAPE. The uid-prefixed policies key on
-      //    `(storage.foldername(name))[1]`, so it must be `<uid>/reviews/…`.
-      //    This once built `reviews/<uid>/…`, putting the literal "reviews" in
-      //    segment 1, and RLS rejected EVERY file with a 400 while the
-      //    per-file `continue` swallowed it.
-      //
-      // 2. BUCKET. The fix for (1) kept writing to `proof-photos` and kept
-      //    calling `getPublicUrl` on it — but `proof-photos` was made PRIVATE
-      //    in 20260403194800, and a private bucket's "public" URL is dead for
-      //    everyone (verified against prod: that path answers
-      //    `NoSuchBucket`). So the stored `photo_urls` would have been
-      //    permanently broken images on every profile that rendered them.
-      //
-      // `job-photos` is the right home and is used instead: it is genuinely
-      // public (never flipped false), it carries the same uid-prefixed INSERT
-      // policy (20260403180510), and a review photo shown on a public profile
-      // is public content by definition. That also keeps the URL PERMANENT — a
-      // signed URL would have quietly expired out from under a review that
-      // stays on the profile forever.
-      const urls: string[] = [];
-      let uploadFailed = false;
-      for (const file of photoFiles) {
-        const ext = storageExtFor(file, "jpg");
-        const path = `${user.id}/reviews/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("job-photos").upload(path, file, { cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
-        if (upErr) {
-          uploadFailed = true;
-          report(upErr, { tags: { source: "ReviewForm.uploadPhoto" } });
-          continue;
-        }
-        const { data: urlData } = supabase.storage.from("job-photos").getPublicUrl(path);
-        // A missing URL is the same user-visible outcome as a failed upload —
-        // a photo they believe is attached and isn't — so it counts as one.
-        if (urlData?.publicUrl) urls.push(urlData.publicUrl);
-        else uploadFailed = true;
-      }
-      if (urls.length > 0) uploadedPhotoUrls = urls;
-      // Surface a partial failure rather than silently dropping the photos.
-      // The review itself still posts — photos are a bonus, not a blocker —
-      // but the user is told, instead of believing they attached something.
-      if (uploadFailed) {
-        toast.error(
-          urls.length > 0
-            ? "Some photos couldn't be attached — your review was still posted."
-            : "Your photos couldn't be attached — your review was still posted.",
-        );
-      }
-    }
-
     // `.select("id")`: a review is a trust artifact and the row must be proven
     // to exist before we celebrate, fire analytics and close the form. The
     // validity trigger RAISEs (so most refusals do surface as an error), but
@@ -199,7 +93,6 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
           reviewee_id: revieweeId,
           rating,
           ...fields,
-          photo_urls: uploadedPhotoUrls,
         })
         .select("id"),
     );
@@ -295,62 +188,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
             onFeedback={setFeedback}
             otherName={firstNameOr(revieweeName, "") || undefined}
           >
-          {/* Photo attachments — up to 3 photos */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              {photoPreviews.map((url, i) => (
-                <div key={url} className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0"
-                  style={{ border: "0.5px solid hsl(var(--olivewood) / 0.18)" }}
-                >
-                  <img
-                    src={safeImageSrc(url)}
-                    alt={`Review photo ${i + 1}`}
-                    className="w-full h-full object-cover"
-                    decoding="async"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(i)}
-                    aria-label={`Remove photo ${i + 1}`}
-                    className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full flex items-center justify-center"
-                    style={{ background: "hsla(38, 18%, 12%, 0.72)" }}
-                  >
-                    <XIcon className="w-3 h-3 text-white" />
-                  </button>
-                </div>
-              ))}
-              {photoFiles.length < MAX_PHOTOS && (
-                // Area 11b L7: the shared Add photo tile (80px, icon only; its name is the sr-only line), not a hand-made
-                // 64px one whose 9px "Add photo" ran into its edge.
-                <AddPhotoTile
-                  onClick={() => {
-                    if (isNativePlatform) {
-                      void handleNativePhotoPick();
-                    } else {
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                >
-                  <ImagePlus className="w-6 h-6" aria-hidden="true" style={{ color: "hsl(var(--bark))" }} />
-                  <span className="sr-only">Add review photo</span>
-                </AddPhotoTile>
-              )}
-            </div>
-            {photoFiles.length > 0 && (
-              <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {photoFiles.length}/{MAX_PHOTOS} photo{photoFiles.length !== 1 ? "s" : ""} attached
-              </p>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              aria-hidden="true"
-              onChange={handlePhotoInput}
-            />
-          </div>
+          {/* JOB-364 (owner Q12 A, launch): no review photos. They uploaded to a public bucket and showed nowhere. */}
           </ReviewQuestionCard>
           </JobDoneSummary>
           {revieweeRole === "poster" && (

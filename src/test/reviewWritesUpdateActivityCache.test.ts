@@ -32,7 +32,7 @@
 // @mutate src/components/CompletionPrompts.tsx | recordReviewInActivityCache(jobId);\n      // review_left was emitted | // review_left was emitted
 // @mutate src/lib/reviewActivityCache.ts | if (!old \|\| !meta \|\| meta.reviewed) return old; | return old;
 // @mutate src/components/CompletionPrompts.tsx | rating, ...fields,\n            })\n            .select("id"), | rating, ...fields,\n            }),
-// @mutate src/components/reviewPanel/ReviewForm.tsx | photo_urls: uploadedPhotoUrls,\n        })\n        .select("id"), | photo_urls: uploadedPhotoUrls,\n        }),
+// @mutate src/components/reviewPanel/ReviewForm.tsx | ...fields,\n        })\n        .select("id"), | ...fields,\n        }),
 // @mutate src/components/reviewPanel/ReviewForm.tsx | } else if (!error) {\n        toast.error( | } else if (!error) {\n        recordReviewInActivityCache(jobId);\n        toast.error(
 // @mutate src/components/CompletionPrompts.tsx | else { hapticError(); toast.error("We couldn't submit your review — please try again."); } | else { recordReviewInActivityCache(jobId); hapticError(); toast.error("We couldn't submit your review — please try again."); }
 

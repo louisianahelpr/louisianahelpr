@@ -332,6 +332,35 @@ export function refundedReceiptNote(r: Pick<SpentRow<unknown>, "job" | "refunded
 }
 
 /**
+ * FTU-0666: a job receipt with no refund showed only its total ("Total $57.00") while the Spent row said "includes
+ * $5.00 tip · includes $2.00 one-time setup fee". Its lines: Job (the rest of the charge: the price with any included
+ * service fee folded in, never named, owner 2026-10-25), Tax (sales_tax_amount), Tip (the tips part of the row, as
+ * jobRefundLines labels it) and One-time account setup fee (onboarding_fee_amount). They add up to r.cents, the card
+ * charge, to the cent. Undefined when there is nothing to break down, when a refund has its own lines
+ * (jobRefundLines), or when the parts do not fit the charge (a gift card covered part of it): the total alone then.
+ */
+export function jobReceiptLines(r: {
+  job: { sales_tax_amount?: number | null; onboarding_fee_amount?: number | null } | null;
+  cents: number;
+  tipCents: number;
+  refundedCents: number;
+}): { label: string; cents: number }[] | undefined {
+  if (!r.job || r.refundedCents > 0 || r.cents <= 0) return undefined;
+  const part = (v: number | null | undefined) => Math.max(0, cents(Number(v ?? 0)) || 0);
+  const tax = part(r.job.sales_tax_amount);
+  const fee = part(r.job.onboarding_fee_amount);
+  const tip = Math.max(0, r.tipCents);
+  if (tax === 0 && fee === 0 && tip === 0) return undefined;
+  const jobPart = r.cents - tip - tax - fee;
+  if (jobPart <= 0) return undefined;
+  const lines = [{ label: "Job", cents: jobPart }];
+  if (tax > 0) lines.push({ label: "Tax", cents: tax });
+  if (tip > 0) lines.push({ label: "Tip", cents: tip });
+  if (fee > 0) lines.push({ label: "One-time account setup fee", cents: fee });
+  return lines;
+}
+
+/**
  * F089 (owner UI audit 2026-11-09, data): a part-refunded job showed "Cancelled · $100.00 refunded" and a bare rust
  * "$12.00", which read as a $12 charge with no reason. Measured on prod: job 5d43debf charged $112.00 (price + the
  * pre-F3 service fee), expired with nobody hired, and void-cancelled-payments refunded $100.00, so $12.00 is what the

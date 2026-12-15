@@ -221,10 +221,11 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // paid-for-time / neutral line, lead PASS 11-03).
     // (2026-11-09: 11.) F192 (Builder 6) re-created track_revision_scope_creep from its LIVE body (20261109193417,
     // which already carries 20260925143327's "The person who posted this job" rewrite), so that rewrite is superseded.
-    expect(rewritten.length).toBe(11);
+    // (2026-12-15: 10.) JOB-408 (20261215233411) re-created helper_abort_job from its LIVE body (pg_get_functiondef read
+    // 12-15, which carries 20260925143327's and 20261030220537's rewrites), so both are superseded for it.
+    expect(rewritten.length).toBe(10);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([
-      "helper_abort_job",
       "notify_helper_application_viewed",
     ]);
   });
@@ -243,11 +244,13 @@ describe("function-body drift — in-place rewrites are replayed", () => {
   // helper_abort_job's newest CREATE (20260924220318) still says "Tell the
   // poster why"; only the in-place rewrite changes it. (helper_cancel_booking
   // was the subject here until 20260927012806 re-created it with the new copy; 20260927220819 restates that text.)
-  it("helper_abort_job is expected to carry 20260925143327's copy, not the text its newest CREATE wrote", () => {
+  it("helper_abort_job is expected to carry 20260925143327's copy, not the text its older CREATE wrote", () => {
     const e = expected.get("helper_abort_job(uuid,text)")!;
     expect(e.state).toBe("defined");
-    // 20261030220537 rewrites it again (no "escrow"), keeping 20260925143327's copy.
-    expect(e.version).toBe("20261030220537");
+    // 20261030220537 rewrote it again (no "escrow"), keeping 20260925143327's copy; JOB-408 (20261215233411) re-creates
+    // it from that live body.
+    expect(e.version).toBe("20261215233411");
+    expect(e.body).not.toContain("in escrow");
     expect(e.body).toContain("Tell the person who posted it why you can''t finish.");
     expect(e.body).not.toContain("Tell the poster why you can''t finish.");
   });

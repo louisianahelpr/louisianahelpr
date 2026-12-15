@@ -14,6 +14,10 @@
  * answer again (server: 20261215194728, proof src/test/pglite/dec435WantedAnswerAgain.pglite.mjs).
  * @mutate src/lib/declutter/wanted.ts |   return { outcome: s && s !== "open" && s !== "accepted" ? s : null, canAnswer: true }; |   return { outcome: null, canAnswer: true };
  * @mutate src/lib/declutter/wanted.ts |   if (w.replied) return | if (w.reply_status) return
+ * DEC-430 (owner pick Q25b): a free listing in reach answers with Tell them it's free (pointFreeToWanted).
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     mutationFn: (it: { id: string; title: string }) => pointFreeToWanted(post!.id, it.id), |     mutationFn: async (it: { id: string; title: string }) => void it,
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | !canAnswerWanted(i) && i.refuses !== "too_far" | !canAnswerWanted(i)
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | listings.length === 0 && freeOnes.length > 0 ? null : | false ? null :
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <WantedAnswerOutcome post={w} onAnswer={() => setReplying(w)} /> | <WantedAnswerOutcome post={{ ...w, reply_status: null }} onAnswer={() => setReplying(w)} />
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } }; |   const listNow = () => { if (post) { clearPick(); navigate("/declutter/sell"); } };
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |               <div className="min-w-0 space-y-2"> |               <div className="space-y-2">
@@ -38,6 +42,7 @@ const state = {
   near: [] as unknown[],
   listings: [] as { id: string; title: string; current_price_cents: number; refuses?: string | null }[],
   sent: [] as unknown[][],
+  pointed: [] as unknown[][],
   fromAlert: [] as unknown[],
   blocked: [] as string[],
   blockFails: false,
@@ -56,6 +61,7 @@ vi.mock("@/lib/declutter/wanted", async (orig) => ({
   },
   fetchWantedFromAlert: async (id: string) => state.fromAlert.find((p) => (p as { id: string }).id === id) ?? null,
   replyToWanted: async (...a: unknown[]) => { state.sent.push(a); return "o1"; },
+  pointFreeToWanted: async (...a: unknown[]) => { state.pointed.push(a); },
 }));
 
 import { toast } from "sonner";
@@ -77,6 +83,7 @@ beforeEach(() => {
   state.near = [POST, { ...POST, id: "w2", what: "Crib", replied: true }];
   state.listings = [{ id: "i1", title: "Blue kids bike", current_price_cents: 4000 }, { id: "i2", title: "Trike", current_price_cents: 2000 }];
   state.sent = [];
+  state.pointed = [];
   state.fromAlert = [];
   state.blocked = [];
   state.blockFails = false;
@@ -188,15 +195,20 @@ describe("board 117: Wanted near you and I have this", () => {
     expect(within(next).getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
-  // Audit 10-30 #12: a free listing has no price to offer, so it is not a choice; the sheet says why.
-  it("a free listing is not offered as an answer, and the sheet says why", async () => {
+  // Audit 10-30 #12: a free listing has no price to offer, so it is not an offer choice. DEC-430 (owner pick Q25b): it
+  // answers with its own "Tell them it's free" button, which tells the poster (no offer, no price).
+  it("a free listing is not a price choice; it answers with Tell them it's free", async () => {
     state.listings = [{ id: "i1", title: "Blue kids bike", current_price_cents: 4000 }, { id: "i9", title: "Free moving boxes", current_price_cents: 0 }];
     renderIt();
     fireEvent.click((await screen.findAllByRole("button", { name: "I have this" }))[0]);
     const sheet = await screen.findByRole("dialog");
     await within(sheet).findByRole("radio", { name: /Blue kids bike/ });
     expect(within(sheet).queryByRole("radio", { name: /Free moving boxes/ })).toBeNull();
-    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
+    expect(within(sheet).getByText("Giving one away free? Tell them, and they can ask for it on your listing.")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Tell them it's free" }));
+    await waitFor(() => expect(state.pointed).toEqual([["w1", "i9"]]));
+    expect(state.sent).toEqual([]);
+    await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith('We told Lexi that "Free moving boxes" is free.'));
   });
 
   it("only free listings: no dead $0 choice, and List it now stays", async () => {
@@ -206,7 +218,18 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByRole("button", { name: "List it now" })).toBeInTheDocument();
     expect(within(sheet).queryAllByRole("radio")).toHaveLength(0);
-    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Tell them it's free" })).toBeInTheDocument();
+    // DEC-430: a free one can answer, so the sheet never says none of your listings can.
+    expect(within(sheet).queryByText(/None of your listings can answer|Nothing listed yet/)).toBeNull();
+  });
+
+  it("DEC-430: a free listing too far away is not offered to tell", async () => {
+    state.listings = [{ id: "i9", title: "Free moving boxes", current_price_cents: 0, refuses: "too_far" }];
+    renderIt();
+    fireEvent.click((await screen.findAllByRole("button", { name: "I have this" }))[0]);
+    const sheet = await screen.findByRole("dialog");
+    await within(sheet).findByRole("button", { name: "List it now" });
+    expect(within(sheet).queryByRole("button", { name: "Tell them it's free" })).toBeNull();
   });
 
   // Audit 10-30 #12: what the server would refuse is not a choice, and the sheet says why before Send.

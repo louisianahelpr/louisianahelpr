@@ -24,7 +24,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { PhotoLightbox } from "@/components/dashboard/PhotoLightbox";
-import { blockWantedPoster, canAnswerWanted, dollarsToCents, fetchMyReplyListings, fetchWantedFromAlert, fetchWantedNear, quickListHref, replyToWanted, wantedAnswerState, type WantedNear } from "@/lib/declutter/wanted";
+import { blockWantedPoster, canAnswerWanted, dollarsToCents, fetchMyReplyListings, fetchWantedFromAlert, fetchWantedNear, pointFreeToWanted, quickListHref, replyToWanted, wantedAnswerState, type WantedNear } from "@/lib/declutter/wanted";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { Skeleton } from "@/components/ui/skeleton";
 import { focusSheetItself } from "./focusSheetItself";
@@ -116,7 +116,18 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   const mine = useQuery({ queryKey: ["declutter", "reply-listings", userId, post?.id ?? null], queryFn: () => fetchMyReplyListings(userId, post!.id), enabled: !!post });
   // Audit 10-30 #12: only what Send would take is a choice; the sheet says why the others aren't.
   const listings = (mine.data ?? []).filter((i) => canAnswerWanted(i) && !i.refuses);
-  const freeLeftOut = (mine.data ?? []).some((i) => !canAnswerWanted(i));
+  // DEC-430 (owner pick Q25b): a free listing in reach answers by telling them it's free (no offer, no price).
+  const freeOnes = (mine.data ?? []).filter((i) => !canAnswerWanted(i) && i.refuses !== "too_far");
+  const tellFree = useMutation({
+    mutationFn: (it: { id: string; title: string }) => pointFreeToWanted(post!.id, it.id),
+    onSuccess: (_v, it) => {
+      toast(t("dsl.wr.toldFree", { who: whoWords(who), title: it.title }));
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      clearPick();
+      onClose();
+    },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
   const tooFar = (mine.data ?? []).filter((i) => canAnswerWanted(i) && i.refuses === "too_far");
   const hasOffer = (mine.data ?? []).filter((i) => canAnswerWanted(i) && i.refuses === "open_offer");
   const [bigPhoto, setBigPhoto] = useState<number | null>(null);
@@ -160,6 +171,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
     // onClose is the parent's setter pair; the read failing as gone is the trigger.
   }, [gone]);
   // DEC-427 / FTU-1308: with nothing that can answer (and a read that worked), the footer's main button is "List it now".
+  // DEC-430: a free listing answers with its own button in the body, so the footer still offers List it now.
   const listFirst = !!post && mine.isSuccess && listings.length === 0;
   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } };
   useCloseOnBack(!!post, () => { if (!send.isPending) { clearPick(); onClose(); } }); // FTU-1326: phone Back closes the sheet
@@ -197,8 +209,9 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               <ErrorState variant="inline" title={t("dsl.wr.loadErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
             ) : mine.isLoading ? (
               <p className="text-ds-14 text-muted-foreground" role="status" data-wanted-reply-loading="">{t("dsl.wr.loading")}</p>
-            ) : listings.length === 0 ? (
-              // DEC-419 (folded): listings that can't answer this one are not "nothing listed".
+            ) : listings.length === 0 && freeOnes.length > 0 ? null : listings.length === 0 ? (
+              // DEC-419 (folded): listings that can't answer this one are not "nothing listed". DEC-430: a free one below
+              // can answer, so neither line shows then.
               <p className="text-ds-14" data-wanted-reply-none="">{t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })}</p>
             ) : (
               // Audit W1: the shared radio cards (labels wrap, nothing wider than the sheet), not hand-built rows.
@@ -245,8 +258,19 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
                 <p className="text-ds-13 text-muted-foreground" data-reply-daily-limit="">{t("dsl.wr.dailyLimit")}</p>
               </div>
             )}
-            {mine.isSuccess && freeLeftOut && (
-              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
+            {mine.isSuccess && freeOnes.length > 0 && (
+              <div className="space-y-2" data-wanted-free-ones="">
+                <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
+                <ul className="space-y-2">
+                  {freeOnes.map((it) => (
+                    <li key={it.id} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-2">
+                      <span className="min-w-0 text-ds-14 font-semibold [overflow-wrap:anywhere]">{it.title}</span>
+                      <Button type="button" size="sm" variant="outline" className="shrink-0 rounded-full" disabled={tellFree.isPending}
+                        onClick={() => tellFree.mutate(it)} data-wanted-tell-free={it.id}>{t("dsl.wr.tellFree")}</Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             {tooFar.length > 0 && (
               <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-too-far="">{t("dsl.wr.tooFar", { list: tooFar.map((i) => i.title).join(", ") })}</p>

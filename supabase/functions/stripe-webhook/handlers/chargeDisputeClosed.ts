@@ -7,6 +7,7 @@
 import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { shopDigitalDisputeEvent } from "./_shopDigitalDispute.ts";
+import { shopDisputeClosed } from "./_shopDispute.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { loadAdminIds } from "../../_shared/adminIds.ts";
 import {
@@ -66,6 +67,9 @@ export async function handleChargeDisputeClosed(
   // Shops digital downloads (20261108185110): a lost chargeback keeps the download stopped; a won one gives it back.
   const digitalEvent = ({ lost: "lost", won: "won" } as const)[closedDispute.status as "lost" | "won"];
   if (digitalEvent) await shopDigitalDisputeEvent(supabase, closedPiId, digitalEvent, logStep);
+  // SHO-293: a Shops order's dispute outcome goes to ops with what to do (release a won order's held payout; decide a
+  // lost one's transfer in Stripe).
+  await shopDisputeClosed(supabase, closedPiId, closedDispute.id, outcome, logStep);
 
   // Q1724: a LOST chargeback returned the money with no refund event, so a
   // taxed recurring visit's Stripe Tax transaction is reversed here (the

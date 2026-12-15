@@ -60,7 +60,7 @@ import { useOpenProblemsRead } from "./useOpenProblems";
 import { useOrderProblemRow } from "./useOrderProblemRow";
 import { handoverRowWanted, usePaidHandoverRowsWait } from "./usePaidHandoverRows";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
-import { BuyerCheckWindow } from "./BuyerCheckWindow";
+import { BuyerCheckWindow, SellerReportWindow } from "./BuyerCheckWindow";
 import { CancelledOrderNote } from "./CancelledOrderNote";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
@@ -195,7 +195,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   // Lead 11-08: an order from a trade is worded as a trade ("Trade", "Your trade: <item>", "Message about the trade").
   const trade = isTradeOrder(order);
   // Boards 159/160: the other person by first name in the handover sheets; the problem form opens from "Something's not right".
-  const { who } = useOrderOtherPerson(order.orderId, userId, order.side);
+  const { who, otherId } = useOrderOtherPerson(order.orderId, userId, order.side);
   // The same row and key HandoverPanel, NoShowButton and NoShowAnswer read: a buyer's no-show report and its 24 hours.
   // F156 (lab 11-09): only a PAID order is asked. declutter_my_handover answers paid and handed-over orders only, so a
   // refunded order's card (enabled: !done) got item_not_found and logged a QueryCache error on every Buying load.
@@ -304,6 +304,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
+          {/* DEC-262: the seller can report the buyer to Louisiana Helpr in the same window (team only, no money change). */}
+          {order.side === "seller" && <SellerReportWindow orderId={order.orderId} buyerId={otherId} />}
           <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free={items === 0} handover={order.handover} />
         </>
       ) : cancelled ? (

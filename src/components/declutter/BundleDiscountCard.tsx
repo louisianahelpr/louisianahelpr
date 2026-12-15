@@ -15,7 +15,7 @@ import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeature } from "@/hooks/useFeature";
-import { BUNDLE_PERCENTS, fetchBundleRule } from "@/lib/declutter/bundle";
+import { BUNDLE_PERCENTS, fetchBundleCoverage, fetchBundleRule } from "@/lib/declutter/bundle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { NativeSelect } from "@/components/ui/select";
@@ -39,11 +39,14 @@ export function BundleDiscountCard({ pick, onPick, disabled = false }: { pick: n
   const id = useId();
   const { t } = useLanguage();
   const rule = useBundleRule();
+  // Off is null (NIGHT-SET-Declutterse-2: never 0 left unshown).
+  const current = pick !== undefined ? pick : (rule.data ?? null);
+  // DEC-080: while a discount is on (picked or saved), how many of the seller's live listings it can really lower
+  // (null before the read is deployed: the general line stays).
+  const coverage = useQuery({ queryKey: ["declutter", "bundle-coverage", user?.id ?? ""], queryFn: fetchBundleCoverage, enabled: on && !!user && current != null });
   if (!on || !user) return null;
   // NIGHT-SET-Declutterse-1: a failed read says so, with Try again.
   if (rule.isError) return <ErrorState variant="inline" title={t("decl.bundle.loadFailed")} body={declutterErrorMessage(rule.error)} onRetry={() => void rule.refetch()} />;
-  // Off is null (NIGHT-SET-Declutterse-2: never 0 left unshown).
-  const current = pick !== undefined ? pick : (rule.data ?? null);
   const value = current ? String(current) : "off";
   return (
     <div className="space-y-2" role="group" aria-labelledby={`${id}-label`} data-bundle-card="">
@@ -61,9 +64,16 @@ export function BundleDiscountCard({ pick, onPick, disabled = false }: { pick: n
         </NativeSelect>
       </div>
       <p className="text-ds-13 text-muted-foreground">
-        <span className="font-semibold text-foreground" data-bundle-applies="">{t("decl.bundle.applies")}.</span>{" "}
+        <span className="font-semibold text-foreground" data-bundle-applies="">
+          {current != null && coverage.data && coverage.data.live > 0
+            ? t("decl.bundle.appliesCount", { n: coverage.data.applies, m: coverage.data.live })
+            : t("decl.bundle.applies")}.
+        </span>{" "}
         {t("decl.bundle.note")}
       </p>
+      {current != null && coverage.data && coverage.data.live > 0 && coverage.data.applies === 0 && (
+        <p className="text-ds-13 text-muted-foreground" data-bundle-applies-none="">{t("decl.bundle.appliesNone")}</p>
+      )}
     </div>
   );
 }

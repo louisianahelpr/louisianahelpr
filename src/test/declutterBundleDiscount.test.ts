@@ -11,8 +11,8 @@
  * safe-meetup world, prod's bodies md5-checked; RED with it absent, the floor clamp planted out (1), Buy 2+ planted
  * to 1+ (3+), the new idempotency clause planted out (3+), and the cart's original-price display planted out (1)).
  *
- * @mutate supabase/migrations/20261027211754_declutter_bundle_discount.sql |              THEN LEAST(b.base, GREATEST(100, COALESCE(b.floor, 100),\n                         round(b.base * (100 - (SELECT percent FROM r)) / 100.0)::integer)) |              THEN round(b.base * (100 - (SELECT percent FROM r)) / 100.0)::integer
- * @mutate supabase/migrations/20261027211754_declutter_bundle_discount.sql |         CASE WHEN b.base > 0 AND (SELECT paid FROM n) >= 2 AND EXISTS (SELECT 1 FROM r) |         CASE WHEN b.base > 0 AND (SELECT paid FROM n) >= 1 AND EXISTS (SELECT 1 FROM r)
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |              THEN LEAST(b.base, GREATEST(100, COALESCE(b.floor, 100),\n                         round(b.base * (100 - (SELECT percent FROM r)) / 100.0)::integer)) |              THEN round(b.base * (100 - (SELECT percent FROM r)) / 100.0)::integer
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |         CASE WHEN b.base > 0 AND (SELECT paid FROM n) >= 2 AND EXISTS (SELECT 1 FROM r) |         CASE WHEN b.base > 0 AND (SELECT paid FROM n) >= 1 AND EXISTS (SELECT 1 FROM r)
  * @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |      AND v_existing.items_cents = v_items |
  * @mutate supabase/migrations/20261027211754_declutter_bundle_discount.sql |   IF p_percent NOT BETWEEN 5 AND 50 THEN |   IF p_percent NOT BETWEEN 1 AND 100 THEN
  * @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |    v_delivery := public.declutter_seller_delivery_rate_cents(sd.base_rate_cents, sd.free_over_cents, v_items); |    v_delivery := sd.rate_cents;
@@ -40,7 +40,8 @@ describe("Q2427 bundle discounts: the server", () => {
     // declutter_seller_delivery_check: restated by 20261102030012 (Q2491, the range from the seller's nearest saved place), the bundle total kept.
     const RESTATED: Record<string, string> = { declutter_start_checkout: "20261211060150", // FTU-1761 (20261211060150: free claims left out of the paid checkout; DEC-122 window kept) // DEC-122 (fix queue 1203): a line on the open order with a page passes the window; before it 20261120184430 (no ID gate, no setup fee); the bundle rule verbatim
       declutter_my_cart: "20261212030000", // FTUD-13 added seller_name; Q4-98 DEC-475 restated it after DEC-122 (20261203181503), bundle rule kept; DEC-122 pay_until on F372's photo_path (20261112054500), bundle rule kept
-      declutter_seller_delivery_check: "20261102030012" };
+      declutter_seller_delivery_check: "20261102030012",
+      declutter_bundle_targets: "20261215200747" }; // DEC-080: the saver floor; the rest verbatim
     // declutter_start_checkout: restated again by 20261101191500 (B110: the pickup time, kept and frozen; the bundle rule verbatim), 20261101032626 (BUY-1 follow-up: no new page after the hold + 10 min, two predicates only), 20261030164712 (D-NEW14 porch places, insertion only) and 20261031164337
     // (LEAD-PLACE-TIMES: door pickup at the place, one condition), the bundle rule kept.
     for (const n of names) expect(newestFunction(n).file, n).toContain(RESTATED[n] ?? FILE);
@@ -49,7 +50,8 @@ describe("Q2427 bundle discounts: the server", () => {
 
   it("each paid line N% off its own original, 2+ paid lines, never below the floor or $1, never above the original", () => {
     const t = code("declutter_bundle_targets");
-    expect(t).toContain("COALESCE(c.list_price_cents, c.price_cents) AS base, p.floor_price_cents AS floor");
+    // DEC-080 (owner Q2 pick A): the floor is the saver floor (a lowest nobody chose reads as none).
+    expect(t).toContain("COALESCE(c.list_price_cents, c.price_cents) AS base, public.declutter_saver_floor(p.floor_price_cents, i.current_price_cents, i.drop_pct) AS floor");
     expect(t).toContain("CASE WHEN b.base > 0 AND (SELECT paid FROM n) >= 2 AND EXISTS (SELECT 1 FROM r)");
     expect(t).toContain("THEN LEAST(b.base, GREATEST(100, COALESCE(b.floor, 100), round(b.base * (100 - (SELECT percent FROM r)) / 100.0)::integer))");
     expect(t).toContain("count(*) FILTER (WHERE b.base > 0) AS paid");

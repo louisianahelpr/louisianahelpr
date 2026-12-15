@@ -46,6 +46,16 @@ export async function fetchBundleApplies(itemIds: string[]): Promise<Set<string>
   return new Set(ids ?? []);
 }
 
+/** DEC-080: the caller's live listings and how many the bundle discount can lower (declutter_bundle_coverage, the
+ *  same floor rule as checkout), or null before the read is deployed (then the card keeps its general line). */
+export async function fetchBundleCoverage(): Promise<{ live: number; applies: number } | null> {
+  const res = await supabase.rpc("declutter_bundle_coverage");
+  if (res.error && isMissingRpcNamed(res.error, "declutter_bundle_coverage")) return null;
+  const v = rpcData(res, (e) => rpcErrorMessage("declutter_bundle_coverage", e)) as unknown as { live?: unknown; applies?: unknown } | null;
+  if (!v || typeof v.live !== "number" || typeof v.applies !== "number") return null;
+  return { live: v.live, applies: v.applies };
+}
+
 /** D-NEW12: which of these sellers have a bundle discount on (the Browse card's "Bundle deal" chip). An empty set
  *  before the read is deployed, so no chip shows until it is. */
 export async function fetchBundleSellers(sellerIds: string[]): Promise<Set<string>> {

@@ -59,6 +59,9 @@ const INTENDED_LINK_CHANGES = new Set([
   // JOB-236 (owner Q1 A, 12-15): a Helpr hired or moved inside the last 2.5 hours is asked to confirm every 30 minutes
   // instead of being reposted; the new ask links the same /jobs?job=<id> as the 3-hourly one.
   "20261215232828_confirm_repost_spares_late_hires.sql::sweep_confirm_reminders_and_repost",
+  // JOB-500/JOB-501 (12-15): on a split-days series the other applicants stay pending and are told "First visit
+  // filled", linking their Working list (/jobs); the poster's accept notice keeps its link.
+  "20261215234942_series_date_holders_keep_the_series.sql::complete_job_accept",
   // FTUD-193 (fix lane M12, 12-11): "Referral bonus removed" became versions for the member's own refunded order
   // (buyer / seller) and a friend's ("on hold"); each new insert links the same /profile?tab=referral as the old one.
   "20261211235100_ftud_m12_referral_removed_words_friends_and_paid_out_stands.sql::referral_unsettle_for",

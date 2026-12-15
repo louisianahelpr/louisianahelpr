@@ -1,4 +1,3 @@
-import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -106,9 +105,8 @@ function useSeenAfterLoad(ref: RefObject<HTMLElement>): boolean {
 export function SectionsShowcase() {
   const ref = useRef<HTMLElement>(null);
   const seen = useSeenAfterLoad(ref);
-  // No ID claim while the ID check is off (switch `identity_check`, owner 2026-10-23). L010 (landing audit 11-09): read
-  // for THIS viewer, guests included (useIdCheckOnForViewer; a guest read it as off while it is on for everyone).
-  const idOn = useIdCheckOnForViewer();
+  // FTU-0742: no ID line here at all. "Verify your ID once and it counts everywhere" under "buy and sell" told every
+  // visitor ID is part of Declutter; owner 2026-11-20: ID only at the offer, the hire and a delivery.
   const { open } = useSectionsOpen(seen);
   // F009 (owner UI audit 11-09, High): while the answer is pending, no "Coming soon" at all. It sat over the live
   // Declutter for ~2.7 s on a first visit, then jumped. Until the answer is in, no card is badged or dimmed; the
@@ -178,11 +176,6 @@ export function SectionsShowcase() {
           <h2 id="sections-heading" className={H2_CLASS} style={{ color: "var(--lp-ink)" }}>
             {w("landing.sectionsHeading", "Hire, work, buy and sell. One account.")}
           </h2>
-          {idOn && (
-            <p className="text-ds-15 sm:text-ds-17" style={{ color: "var(--lp-body)" }}>
-              {w("landing.idOnce", "Verify your ID once and it counts everywhere on Helpr.")}
-            </p>
-          )}
         </div>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5" data-testid="landing-sections" aria-label={w("landing.sectionsLabel", "Sections")}>
           {cards}

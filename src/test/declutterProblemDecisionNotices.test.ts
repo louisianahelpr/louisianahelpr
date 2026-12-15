@@ -39,12 +39,21 @@ function notices(fn: string): { to: string; title: string; message: string; link
   return out;
 }
 
-const DECIDERS = [...DEFS.keys()].filter((fn) => fn.startsWith("declutter_admin_decide_")).sort();
+/** Deciders that settle something other than an order's problem: one member, no buyer/seller pair (exact, both ways). */
+const NOT_ORDER_PROBLEMS = ["declutter_admin_decide_strike_appeal"]; // 20261215195441 (DEC-492): an appeal of one member's strike; tells that member only, and its note is written TO them
+const ALL_DECIDERS = [...DEFS.keys()].filter((fn) => fn.startsWith("declutter_admin_decide_")).sort();
+const DECIDERS = ALL_DECIDERS.filter((fn) => !NOT_ORDER_PROBLEMS.includes(fn));
 
 describe("both sides hear the admin's decision on a reported problem", () => {
   it("knows every decision function (exact)", () => {
     expect(DECIDERS).toEqual(["declutter_admin_decide_delivery_damage", "declutter_admin_decide_problem", "declutter_admin_decide_stuck_delivery"]);
   });
+
+  it("every non-order decider still exists (no stale exclusion)", () => {
+    expect(NOT_ORDER_PROBLEMS.filter((fn) => !ALL_DECIDERS.includes(fn))).toEqual([]);
+  });
+
+
 
   it.each(DECIDERS)("%s tells the buyer and the seller, each on their own tab", (fn) => {
     const decided = notices(fn).filter((n) => /We looked at (both sides of )?the problem with/.test(n.message));

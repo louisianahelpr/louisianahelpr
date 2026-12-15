@@ -11,7 +11,7 @@
  * @mutate src/components/jobs/InstantBookPanel.tsx |   const posterIdFirst = usePosterIdComesFirst(!!confirm); |   const posterIdFirst = false;
  * @mutate src/components/ResponseDeadlineDialog.tsx |       saveOfferDraft(draftKey, { message, hours }); |       void draftKey;
  * @mutate src/components/job-card/ActivityDialogs.tsx |           draftKey={props.deadlineDialogApp.id} |           draftKey={null}
- * @mutate src/components/ResponseDeadlineDialog.tsx |       if (draftKey && postedJob?.id && isPosterIdRefusalOrItsWords(err)) noteOfferResume | if (false) noteOfferResume
+ * @mutate src/components/ResponseDeadlineDialog.tsx |       if (draftKey && postedJob?.id && posterIdRefused) noteOfferResume | if (false) noteOfferResume
  * @mutate src/components/job-card/activityActions/useResumeOfferAfterId.ts |     if (app) openHire(app); |     void app;
  * @mutate src/components/job-card/activityActions/useResumeOfferAfterId.ts |         if (live) offs.push(m.whenIdentitySheetClosed(() => { if (live) setResume(note); })); |         if (live) setResume(note);
  * @mutate src/components/job-card/activityActions/useResumeOfferAfterId.ts |         if (!live \|\| !hasIdBadge( |         if (!live \|\| !String(

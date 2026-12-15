@@ -1,4 +1,4 @@
-import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import { helpIdOn } from "./helpIdViewer";
 // The escrow clock is owned by the cron that actually moves the money, not by
 // this file. Same import the legal pages, PaymentSuccess and the activity cards
 // use; `escrowTiming.copyParity.test.ts` fails if this answer ever goes back to
@@ -250,7 +250,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "Is it safe?",
         get a() {
-          return `Your money is held until you approve the work (on Declutter, until the sale is final), so no one is paid for a job that wasn't done.${identityCheckOn() ? " We check each person's ID once: when they send a Helpr an offer, when they're hired, or when they take a delivery." : ""} You can report or block anyone from their profile or your chat, and we review every report. More on our Safety page (louisianahelpr.com/safety).`;
+          return `Your money is held until you approve the work (on Declutter, until the sale is final), so no one is paid for a job that wasn't done.${helpIdOn() ? " We check each person's ID once: when they send a Helpr an offer, when they're hired, or when they take a delivery." : ""} You can report or block anyone from their profile or your chat, and we review every report. More on our Safety page (louisianahelpr.com/safety).`;
         },
       },
       {
@@ -272,7 +272,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // Owner 2026-10-30 (ID check details): once per person, when posting, when hired or at the first payout,
         // and on Declutter at listing, buying, a free claim or taking a delivery (B49, ported 10-31).
         get a() {
-          return identityCheckOn()
+          return helpIdOn()
             ? "No, you can browse without signing up. To post a job or apply for one you'll need an account with a confirmed email. We ask for your ID once: when you send a Helpr an offer, when you're hired, or when you take a delivery. Buying, selling and free items on Declutter never ask for it."
             : "No, you can browse without signing up. To post a job or apply for one you'll need an account with a confirmed email.";
         },
@@ -401,7 +401,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // Q3-23 review: the ID clause only while the identity_check switch is on (needsIdentityCheck gates On my way
         // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
         get a() {
-          return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${identityCheckOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+          return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${helpIdOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
         },
       },
       {
@@ -523,12 +523,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         //       identity verification is required to post or accept
         //       (useJobSubmit.ts gates on it), not the optional "can verify"
         //       the old sentence implied.
-        // 2026-10-23: ID verification is off (switch `identity_check`, owner:
-        //       "just remove the verify id entirely"), so the answer no longer
-        //       says an ID check is required. Licenses and insurance are unchanged.
-        // FTU-0941 (owner 2026-11-20): the ID rule, only while the identity_check switch is on.
+        // FTU-0941 (owner 2026-11-20): the ID rule, only while the identity_check switch is on (owner 10-30: ID checks
+        //       stay, asked once; switch set to everyone since 11-02). FTU-0921 / FTU-1527: the answer opens with it,
+        //       for a guest too (helpIdOn reads the viewer's answer, FTU-0920). Licenses and insurance are unchanged.
         get a() {
-          return `${identityCheckOn() ? "Every Helpr shows a photo ID once, when they're first hired, and a delivery Helpr before their first delivery. " : ""}Helprs can upload trade licenses and insurance, and verified badges show on their profile. On trade jobs (${CREDENTIAL_CATEGORY_PHRASE}) you also choose who may apply: open to anyone, licensed pros only, or licensed and insured. Only Helprs who meet your choice can apply. Other categories are open to any Helpr.`;
+          return `${helpIdOn() ? "Every Helpr verifies a photo ID with Stripe once, when they're first hired and before they can head to your job, and a delivery Helpr before their first delivery. You verify yours once too, the first time you send a Helpr an offer. " : ""}Helprs can upload trade licenses and insurance, and verified badges show on their profile. On trade jobs (${CREDENTIAL_CATEGORY_PHRASE}) you also choose who may apply: open to anyone, licensed pros only, or licensed and insured. Only Helprs who meet your choice can apply. Other categories are open to any Helpr. Before you send an offer, read their reviews and finished jobs on their profile.`;
         },
       },
       {

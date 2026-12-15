@@ -18,7 +18,7 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Ask for a change and the Helpr has ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to fix it | The Helpr gets time to fix it
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "How do I find work?", |         q: "Earning?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "Is it safe?", |         q: "Safety?",
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts | ${identityCheckOn() ? " We check each person's ID once | ${false ? " We check each person's ID once
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | ${helpIdOn() ? " We check each person's ID once | ${false ? " We check each person's ID once
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "I came from a Facebook giveaway post. What is this site?", |         q: "Giveaway?",
  * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">If you do the work:</strong> | <strong className="font-semibold">Helprs:</strong>
  * @mutate src/pages/info/legal/CommunitySection.tsx | paying outside the app, and pretending to be someone else go straight to our team. | off-platform payments, and identity fraud skip the ladder and go straight to an admin.
@@ -35,6 +35,7 @@ import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 import { CommunityContent, fixTimelineText } from "@/pages/info/legal/CommunitySection";
 import { APPROVAL_WINDOW_HOURS, REVISION_AND_DISPUTE_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
 import { identityCheckOn, setIdentityCheckOn } from "@/lib/identityCheckSwitch";
+import { setHelpIdOn } from "@/pages/info/helpCenter/helpIdViewer";
 import FaqRow from "@/components/marketing/FaqRow";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { HAD_SESSION_KEY } from "@/lib/hadSession";
@@ -146,20 +147,20 @@ describe("Q3-10 Help center", () => {
   it("FTU-0919: Getting started answers Is it safe? (ID clause only while the ID check is on) and the giveaway arrival", () => {
     const was = identityCheckOn();
     try {
-      setIdentityCheckOn(false);
+      setIdentityCheckOn(false); setHelpIdOn(false);
       const off = answer("Is it safe?");
       expect(off).toMatch(/^Your money is held until you approve the work/);
       expect(off).toContain("report or block anyone");
       expect(off).toContain("louisianahelpr.com/safety");
       expect(off).not.toMatch(/\bID\b/);
-      setIdentityCheckOn(true);
+      setIdentityCheckOn(true); setHelpIdOn(true);
       expect(answer("Is it safe?")).toContain("We check each person's ID once");
       const esSafe = FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Es seguro?")!.a;
       expect(esSafe).toContain("identificación");
-      setIdentityCheckOn(false);
+      setIdentityCheckOn(false); setHelpIdOn(false);
       expect(FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Es seguro?")!.a).not.toContain("identificación");
     } finally {
-      setIdentityCheckOn(was);
+      setIdentityCheckOn(was); setHelpIdOn(was);
     }
     expect(questions("Getting Started")).toContain("Is it safe?");
     const g = answer("I came from a Facebook giveaway post. What is this site?");

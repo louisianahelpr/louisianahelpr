@@ -274,6 +274,7 @@
     "supabase/functions/_shared/purgeBuckets.ts",
     // DEC-579's photo mover (structural client, no npm: import); src/test/decOrders1213/dec579MoverKeepsOnlyCopy.test.ts.
     "supabase/functions/_shared/declutterPhotoHolds.ts",
+    "supabase/functions/_shared/declutterHandoverPhotoPurge.ts",
     // Declutter's AI answer sanitizer: dependency-free, imported by
     // src/test/declutterAiDraftSanitize.test.ts.
     "supabase/functions/declutter-ai-draft/sanitize.ts",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
@@ -14,6 +15,8 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { formatPrice, formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
+import { GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
+import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
 
 type Mode = "off" | "percent" | "fixed";
 
@@ -219,6 +222,12 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
   const isPercent = mode === "percent";
   const on = mode !== "off";
+  // V-334 (audit 12-3): while the switch is off, it says what turning it on would tip (the mode it turns back on to and
+  // the amount on screen, which toggleOn saves), so nobody agrees to an open-ended charge.
+  const offPreview = !Number.isFinite(numericValue) || numericValue <= 0 ? ""
+    : lastOnMode.current === "percent"
+      ? `Turned on, it tips ${numericValue}% of the job price ($${formatPriceExact(Math.round((150 * numericValue) / 100))} on a $150 job). You can pick another amount. `
+      : `Turned on, it tips $${formatPriceExact(numericValue)} per job. You can pick another amount. `;
   const chosenChip = other ? null : CHIPS.find((c) => c.mode === mode && String(c.value) === value) ?? null;
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
   const typedDiffers =
@@ -362,7 +371,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : ""}
+                {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
                 Charged after the job is finished, never before.
               </p>
             </div>
@@ -512,8 +521,10 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
             </div>
           )}
 
-          <p className={captionClass}>
-            Your Helpr gets 100% of every tip. If you
+          {/* V-334: which card. auto-tip-charge charges only the wallet's DEFAULT card, the card saved most recently
+              (Q2138/Q2139); with none it charges nothing and asks the poster to tip by hand. */}
+          <p className={captionClass} data-auto-tip-card="">
+            Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
             haven't saved a card, we'll ask you to confirm the tip instead of charging it.
           </p>
         </div>
@@ -524,13 +535,19 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
             which runs every 30 minutes. */}
         <section className="liquid-glass rounded-ds-md p-card flex items-center justify-between gap-3">
           <div className="min-w-0">
+            {/* V-333 (audit 12-3): "Instant release" named neither what is released nor that it is the approval, and
+                read against "paid 3 days later". The switch now says what it does, the guarantee is a plain promise
+                with a link to its row in the Terms, and the Helpr's real wait stays (instantReleaseSaysThreeDays). */}
             <h2 id="instant-release-heading" className="font-sans font-semibold text-ds-14 text-foreground">
-              Instant release
+              {AUTO_APPROVE_LABEL}
             </h2>
             <p id="instant-release-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-              Approve automatically when your Helpr marks the job done with photo
-              proof, with no 24-hour approval wait. The 48-hour Helpr Guarantee still applies. They're paid 3 days later.
+              When your Helpr marks the job done with photo proof, we approve it for you right away.
+              {" "}You still have 48 hours to report a problem. They're paid 3 days later.
             </p>
+            <Link to={`/legal?tab=terms#${GUARANTEE_ROW_ANCHOR}`} className="link-standard tap-44 inline-block font-sans text-ds-12 font-semibold" data-auto-approve-guarantee="">
+              What's the Helpr Guarantee?
+            </Link>
           </div>
           <Switch
             checked={autoRelease}

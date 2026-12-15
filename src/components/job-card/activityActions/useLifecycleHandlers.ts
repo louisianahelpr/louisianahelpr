@@ -25,6 +25,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import type { User as SupaUser } from "@supabase/supabase-js";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
 import type { OptimisticJobCache } from "./types";
+import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
 import type { CompletionPromptTarget } from "@/components/job-card/activityConstants";
 
 /**
@@ -327,7 +328,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               safeStorage.setItem(OFFER_KEY, new Date().toISOString());
               toast("Enjoying smooth jobs?", {
                 description:
-                  "Turn on Instant Release to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.",
+                  // V-333: the switch's own name (was "Instant Release").
+                  `Turn on "${AUTO_APPROVE_LABEL}" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.`,
                 duration: 10_000,
                 action: { label: "Turn It On", onClick: () => { window.location.href = "/profile?tab=auto_tip"; } },
               });

@@ -79,7 +79,7 @@ describe("JOB-384: default-tip pills save on tap", () => {
     expect(screen.queryByRole("button", { name: "Save tip amount" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Maximum per job (optional)"), { target: { value: "25" } });
     const save = await screen.findByRole("button", { name: "Save tip amount" });
-    const release = screen.getByRole("switch", { name: "Instant release" });
+    const release = screen.getByRole("switch", { name: "Approve finished jobs for me" });
     expect(save.compareDocumentPosition(release) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

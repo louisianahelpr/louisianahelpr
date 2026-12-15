@@ -27,6 +27,7 @@ import { canAskForRefund } from "@/lib/refundRequests";
 import { useRefundsOn } from "@/components/refund/RefundsSwitch";
 import { RefundAskChip } from "@/components/refund/RefundAskChip";
 import { useRefundWaiting } from "@/components/refund/useRefundWaiting";
+import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
 
 const RefundRequestDialog = lazy(() => import("@/components/refund/RefundRequestDialog").then((m) => ({ default: m.RefundRequestDialog })));
 
@@ -253,7 +254,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span className="font-medium">
-                Instant Release is on, so the work is approved for you within minutes. If something's wrong, tap Something's not right now.
+                {`"${AUTO_APPROVE_LABEL}" is on, so the work is approved for you within minutes.`} If something's wrong, tap Something's not right now.
               </span>
             </div>
           )}

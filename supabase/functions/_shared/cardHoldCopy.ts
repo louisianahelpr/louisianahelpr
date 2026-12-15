@@ -62,13 +62,14 @@ export const CARD_HOLD_COPY = {
   releasedTitle: "Your card was not charged",
   released: (title: string) => `Nobody was hired for "${title}", so the hold on your card was released. Your card was not charged.`,
   failedTitle: "Your card hold didn't go through",
-  failed: (title: string) => `We couldn't hold your card for "${title}", so nobody can be hired yet. Open the job to update your card.`,
+  // JOB-095: each one names the button the job's page really has ("Pay to post"); there is no update-card or confirm control.
+  failed: (title: string) => `We couldn't hold your card for "${title}", so nobody can be hired yet. Open the job and tap Pay to post to use another card.`,
   /** Stripe refused the capture at the hire: the hold is released, so nothing was charged. */
   captureRefusedTitle: "Your payment didn't go through",
   captureRefused: (title: string) =>
-    `We couldn't charge your card for "${title}", so the hire didn't go through. Your card was not charged and the hold is released. Open the job to pay again.`,
+    `We couldn't charge your card for "${title}", so the hire didn't go through. Your card was not charged and the hold is released. Open the job and tap Pay to post to pay again.`,
   confirmTitle: "Confirm your card",
-  confirm: (title: string) => `Confirm your card for "${title}" so you can hire. Open the job to confirm it.`,
+  confirm: (title: string) => `Your bank needs you to confirm your card for "${title}" before you can hire. Open the job and tap Pay to post to pay with your card again.`,
   helprWaitingTitle: "Waiting on payment",
   helprWaiting: (title: string) =>
     `"${title}" is waiting on payment from the person who posted it. We've let them know, and we'll tell you when you can accept.`,

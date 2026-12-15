@@ -11,6 +11,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.seeAll": "Ver los {n}",
   "jp.showLess": "Ver menos",
   "jp.reportNoShow": "Reportar que no vino",
+  "jp.pickNewDate": "Elegir una fecha nueva",
+  "jp.pickNewDateNote": "La fecha ya pasó, así que los Helprs no pueden ver este trabajo. Elija una fecha nueva, o cancélelo para recuperar su dinero.",
   "jp.postAgain": "Publicar de nuevo",
   "jp.postThisAgain": "Publicar este trabajo de nuevo",
   "jp.messageName": "Escribir a {name}",

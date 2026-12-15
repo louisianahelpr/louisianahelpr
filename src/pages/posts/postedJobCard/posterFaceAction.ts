@@ -12,6 +12,7 @@ import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 import { shareNative } from "@/lib/nativeShare";
+import { hasJobStarted } from "@/lib/dateUtils";
 import { deviceOpensShareSheet, jobShareContent } from "@/lib/jobShareContent";
 
 /**
@@ -62,6 +63,10 @@ export interface PosterFaceHandlers {
   share?: () => void;
   /** "Share job" where a share sheet opens, "Share my job" where the device only copies (deviceOpensShareSheet). */
   shareLabel?: string;
+  /** FTU-0382: an open job whose start has passed (a no-show repost keeps the old date): Browse lists it to nobody. */
+  startPassed?: boolean;
+  /** The card's own Edit job (the date is there). Absent: no Pick a new date on the face. */
+  edit?: () => void;
 }
 
 /**
@@ -131,6 +136,8 @@ export function posterFaceAction(
     case "cancelled":
       return { label: t("jp.postAgain"), onClick: h.postAgain, tone: "secondary" };
     case "no_applicants":
+      // FTU-0382: its date has passed, so no Helpr can see it and a shared link leads nowhere: pick a new date first.
+      if (h.startPassed && h.edit) return { label: t("jp.pickNewDate"), onClick: h.edit, tone: "primary", also: { label: POSTER_CONTROLS_LABEL, onClick: h.manage }, note: t("jp.pickNewDateNote") };
       // F265 (audit 11-10): an open job nobody has applied to. The help is getting it seen, so the button shares it;
       // the card's controls stay the small "More options" link beside it (the waiting-card shape, critique item 13).
       return h.share
@@ -183,6 +190,8 @@ export function usePosterFaceAction(a: {
   onNoShow: (jobId: string) => void;
   onCancel: (job: Job) => void;
   onViewDispute: (job: Job) => void;
+  /** FTU-0382: the card's Edit job, for "Pick a new date". */
+  onEdit?: (job: Job) => void;
 }): { faceAction: MineFaceAction; completionRequest: number; revisionRequest: number } {
   const { job, toggle } = a;
   const tipsReady = useHelprTakesTips(job.helper_id, (a.wait === "done_tip_open" || a.wait === "done_tip_open_review_closed") && !job.is_group_job);
@@ -227,6 +236,8 @@ export function usePosterFaceAction(a: {
     // Audit 12-1 #10: the Posted card's share words read the member's language.
     // V-127: "Share my job" where the device only copies too ("Copy job link" said nothing of why); the note says what to do with it.
     shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"),
+    startPassed: a.job.status === "open" && hasJobStarted(a.job.date_needed, a.job.start_time ?? null),
+    edit: a.onEdit ? () => a.onEdit?.(job) : undefined,
   });
   return { faceAction, completionRequest, revisionRequest };
 }

@@ -159,7 +159,7 @@ function PostedJobCardInner({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,
     pendingApplicants: pendingApplicantCounts?.[job.id] ?? 0,
     confirmingArrival: confirmingArrivalJobId === job.id, completing: completingJobId === job.id,
-    onLoadApplications, onConfirmArrival, onReview, onTip, onNoShow, onCancel, onViewDispute,
+    onLoadApplications, onConfirmArrival, onReview, onTip, onNoShow, onCancel, onViewDispute, onEdit, // FTU-0382
   });
   // Owner 11-05: a Helpr's proposed new day is answered ON this card (the face's button collapsed, a block open).
   const continueDayAnswer = useContinueDayOnCard({ job, side: "poster", mine: job.customer_id === userId && !!job.helper_id, otherFirst: helperName.split(" ")[0] || null, otherId: job.helper_id ?? null });

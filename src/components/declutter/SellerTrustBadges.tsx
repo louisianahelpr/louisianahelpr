@@ -10,7 +10,7 @@ import { CalendarClock, Clock, Layers } from "lucide-react";
 import { fetchSellerItems } from "@/lib/declutter/api";
 import { fetchActiveBand, fetchOnTimeHandovers, sellerBadges, type SellerBadge } from "@/lib/declutter/sellerBadges";
 
-const ICON: Record<SellerBadge["key"], typeof Clock> = { lists_often: Layers, on_time: CalendarClock, active: Clock };
+const ICON: Record<SellerBadge["key"], typeof Clock> = { for_sale: Layers, on_time: CalendarClock, active: Clock };
 
 export function SellerTrustBadges({ sellerId, itemId, after }: { sellerId: string; itemId: string; after: boolean }) {
   const more = useQuery({ queryKey: ["declutter", "more-from-seller", sellerId, itemId], queryFn: () => fetchSellerItems(sellerId, itemId), enabled: after });

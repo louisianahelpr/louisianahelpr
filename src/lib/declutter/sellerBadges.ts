@@ -1,7 +1,9 @@
 /**
  * The item page's trust signals (owner 11-07, after reviewing Vinted): "Listed 3 min ago" beside the condition, and
  * the seller's badges, each from real data with an honest threshold and NO badge when the data is thin:
- *   - "Lists often": 5 or more of the seller's listings are for sale now (this one and 4+ in "More from this seller").
+ *   - "5 items for sale": 5 or more of the seller's listings are for sale now (this one and 4+ in "More from this seller").
+ *     DEC-058 (owner pick Q11 A, 12-15): a plain count, never "Lists often", which contradicted the "I don't sell
+ *     things often" occasional-sale statement every seller ticks (R.S. 47:305(A)).
  *   - "On-time handovers": 5+ handovers in the last year and no standing missed-handover strike
  *     (declutter_seller_on_time_handovers, 20261107235110: one boolean, never counts).
  *   - "Active today": the seller signed in today (get_user_last_active answers a coarse band, never a time, and no
@@ -15,8 +17,8 @@ import { unwrap } from "@/lib/supabaseResult";
 import { bandMap, type ActiveBand } from "@/lib/activeBand";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-/** Listings for sale (this one included) from which "Lists often" shows. */
-const LISTS_OFTEN_FROM = 5;
+/** Listings for sale (this one included) from which the "5 items for sale" count shows. */
+const FOR_SALE_FROM = 5;
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -53,12 +55,15 @@ export function activeToday(band: ActiveBand | null | undefined): string | null 
   return band === "today" ? wordInLang("ip.badge.active", "Active today") : null;
 }
 
-export type SellerBadge = { key: "lists_often" | "on_time" | "active"; label: string };
+export type SellerBadge = { key: "for_sale" | "on_time" | "active"; label: string };
 
 /** The badges to show, in order; an empty list when nothing clears its bar. */
 export function sellerBadges(s: { othersForSale: number | null; onTime: boolean | null; activeBand: ActiveBand | null }): SellerBadge[] {
   const out: SellerBadge[] = [];
-  if (s.othersForSale !== null && s.othersForSale + 1 >= LISTS_OFTEN_FROM) out.push({ key: "lists_often", label: wordInLang("ip.badge.listsOften", "Lists often") });
+  if (s.othersForSale !== null && s.othersForSale + 1 >= FOR_SALE_FROM) {
+    const n = s.othersForSale + 1;
+    out.push({ key: "for_sale", label: wordInLang("ip.badge.forSale", `${n} items for sale`, { n }) });
+  }
   if (s.onTime === true) out.push({ key: "on_time", label: wordInLang("ip.badge.onTime", "On-time handovers") });
   const active = activeToday(s.activeBand);
   if (active) out.push({ key: "active", label: active });

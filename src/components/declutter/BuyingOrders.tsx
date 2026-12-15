@@ -159,7 +159,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   taskStatus: string | null = null, times: { chosen: string | null; by: string | null } = { chosen: null, by: null },
   ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null,
   finishes: string | null = null): NextStepValue {
-  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } : by && orderStepAt(f) === 0 ? { body: t("dbuy.nx.byStrike") } : {}) }); // DEC-179, DEC-164
+  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } : by && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.byStrike" : "dbuy.nx.byStrikePaid") } : {}) }); // DEC-179, DEC-164, FTU-0804
   const them = (text: string): NextStepValue => ({ who: "them", text });
   const info = (text: string): NextStepValue => ({ who: "info", text });
   // Audit 11-10 F370: the tracker passes the refund figure and day through cancelledStep; this is the words-only fallback.

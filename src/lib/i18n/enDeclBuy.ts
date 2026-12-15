@@ -563,6 +563,9 @@ export const enDeclBuy = {
   "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
   "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. This counted as a strike.",
   "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
+  // FTU-0804: a paid order says what comes back too (the item price; the handover sweep keeps the rest), the same as
+  // the book-by reminder (declutter_book_by_reminder_sweep). Owner 2026-10-25: the amount only, never a fee name.
+  "dbuy.nx.byStrikePaid": "If no time is booked by then, the order is cancelled, you get the item price back, and it counts as a strike.",
   // Fix queue 12-03 Q4-54. DEC-166: meetup safety tips. FTU-1159: the line under the buyer's I got it. DEC-495: the done card's review button.
   "dbk.meet.daylight": "Meet in daylight, where the spot's cameras or front door can see you.",
   "dbk.meet.check": "Look the item over before you tap I got it.",

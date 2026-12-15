@@ -32,8 +32,9 @@ export function confirmByWhen(deadlineMs: number): string {
  * JOB-616: a job with no start time is due the night before, so "2 hours before it starts" is never said for it.
  * Pass `nowMs` to add the time left; leave it out for the before-window note.
  */
-export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number): string {
-  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null);
+export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number, acceptedAt?: string | null): string {
+  // FTU-1728: a late hire's deadline is an hour after the hire (never past the start), as the sweep reposts.
+  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null, acceptedAt ?? null);
   const when = confirmByWhen(deadlineMs);
   // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
   if (nowMs === undefined) {

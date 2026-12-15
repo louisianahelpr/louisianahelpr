@@ -195,7 +195,7 @@ function noteOrNull(note: string | null | undefined): string | null {
 /** The day-before confirm's clock: "1d 5h left to confirm" (item 6). */
 function confirmDeadline(job: Job): StatusDeadline | null {
   if (!job.date_needed) return null;
-  const ms = confirmDeadlineMs(job.date_needed, job.start_time ?? null);
+  const ms = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null); // FTU-1728
   return Number.isNaN(ms) ? null : { source: "confirm_deadline", at: new Date(ms).toISOString(), consequenceText: "left to confirm", expiredText: "Confirm window passed" };
 }
 
@@ -1227,7 +1227,7 @@ function offerAnswerByMs(job: Job): number | null {
 /** The confirmed line's "Waiting on <name> to confirm" and "by <when>", when the detail shown is exactly that line. */
 function confirmWaitBy(name: string, job: Job, detail: string): { line: string; text: string; by: string } | null {
   if (!job.date_needed) return null;
-  const when = dayTime(confirmDeadlineMs(job.date_needed, job.start_time ?? null));
+  const when = dayTime(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null));
   const text = inLang("cl.pn.waitConfirm", `Waiting on ${firstName(name)} to confirm`, { name: firstName(name) });
   const by = inLang("cl.by", `by ${when}`, { when });
   return detail === `${text} ${by}` ? { line: detail, text, by } : null;
@@ -1267,7 +1267,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
     if (!job.date_needed || Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · you both confirm the day before`, { name: f });
     // A2-C40: past the start the confirm deadline is gone; never "confirm by" a time already passed.
     if (Date.now() >= posterConfirmClosesMs(job.date_needed, job.start_time)) return inLang("cl.pn.startTimeNot", `It's start time. ${f} hasn't confirmed`, { name: f });
-    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null);
+    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null);
     if (Date.now() >= due) return confirmWindowPassedLine(f, job);
     return inLang("cl.pn.waitConfirmBy", `Waiting on ${f} to confirm by ${dayTime(due)}`, { name: f, when: dayTime(due) });
   },

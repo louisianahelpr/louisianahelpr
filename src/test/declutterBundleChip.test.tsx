@@ -6,10 +6,10 @@
  * src/test/pglite/declutterBundleSellers.pglite.mjs (13 PASS applied 3x; NEW_MIGRATION=skip 13 FAIL; a planted
  * "every seller" body 4 FAIL).
  *
- * @mutate supabase/migrations/20261030135334_declutter_bundle_sellers.sql |      WHERE r.seller_id = ANY (p_seller_ids) |      WHERE true
- * @mutate supabase/migrations/20261030135334_declutter_bundle_sellers.sql |   IF cardinality(p_seller_ids) > 200 THEN |   IF cardinality(p_seller_ids) > 2000 THEN
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |      WHERE r.seller_id = ANY (p_seller_ids) |      WHERE true
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |   IF cardinality(p_seller_ids) > 200 THEN |   IF cardinality(p_seller_ids) > 2000 THEN
  * @mutate supabase/migrations/20261030135334_declutter_bundle_sellers.sql | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC;
- * @mutate supabase/migrations/20261030135334_declutter_bundle_sellers.sql |   PERFORM public.require_feature('declutter'); |
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |   PERFORM public.require_feature('declutter');\n  IF p_seller_ids IS NULL | IF p_seller_ids IS NULL
  * @mutate src/components/declutter/DeclutterItemCard.tsx |       {bundle && <Badge | {false && <Badge
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |       bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine= |       bundle={false} mine=
  * @mutate src/lib/declutter/bundle.ts |   if (res.error && isMissingRpcNamed(res.error, "declutter_bundle_sellers")) return new Set(); |

@@ -48,6 +48,7 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
   // Rough pickup spots (20261211171158): a seller's own remembered map points, capped at 200 per seller.
+  declutter_bundle_coverage: "DEC-080: counts the caller's own live listings (seller_id = auth.uid()) and how many the bundle discount can lower, never a cross-member stat",
   declutter_mark_rough_pickup_point: "counts the caller's own remembered rough pickup points (seller_id = auth.uid()) against a 200-point cap, never a cross-member stat",
   declutter_mark_seller_set_point: "counts the caller's own remembered seller-set points (seller_id = auth.uid()) against a 200-point cap, never a cross-member stat",
   // DEC-522 (20261203154627): the seller's "Waiting for your approval" rows count each listing's own photos.

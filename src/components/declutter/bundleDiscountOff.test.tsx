@@ -14,7 +14,12 @@
  * Red on main: the change saved at once, with no Save.
  *
  * @mutate src/components/declutter/BundleDiscountCard.tsx |           onChange={(e) => onPick(e.target.value === "off" ? null : Number(e.target.value))} |           onChange={(e) => onPick(Number(e.target.value))}
- * @mutate src/components/declutter/BundleDiscountCard.tsx | {t("decl.bundle.applies")}. | Applies to your next listing.
+ * @mutate src/components/declutter/BundleDiscountCard.tsx |             : t("decl.bundle.applies")}. |             : "Applies to your next listing"}.
+ *
+ * DEC-080 (owner Q2 pick A, 12-15): the line counts what the discount really covers ("Applies to N of your M
+ * listings", declutter_bundle_coverage), and says why when it covers none.
+ * @mutate src/components/declutter/BundleDiscountCard.tsx |             ? t("decl.bundle.appliesCount", { n: coverage.data.applies, m: coverage.data.live }) |             ? t("decl.bundle.applies")
+ * @mutate src/components/declutter/BundleDiscountCard.tsx |       {current != null && coverage.data && coverage.data.live > 0 && coverage.data.applies === 0 && ( |       {false && (
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |   const unsaved = !same(draft, base) \|\| bundleDirty \|\| deliveryDirty; |   const unsaved = !same(draft, base) \|\| deliveryDirty;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (done && bundleDirty) { |       if (false) {
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       if (bundleError !== undefined) { |       if (false) {
@@ -29,7 +34,7 @@ import { toast } from "sonner";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import type { SellerDefaults } from "@/lib/declutter/sellerDefaults";
 
-const state = vi.hoisted(() => ({ bundle: 10 as number | null, bundleSaves: [] as (number | null)[], bundleFails: false, defaultsSaves: 0 }));
+const state = vi.hoisted(() => ({ coverage: null as { live: number; applies: number } | null, bundle: 10 as number | null, bundleSaves: [] as (number | null)[], bundleFails: false, defaultsSaves: 0 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter", useFeatureStatus: (k: string) => ({ on: k === "declutter", settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
@@ -46,6 +51,7 @@ vi.mock("@/lib/declutter/bundle", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundle")>()),
   BUNDLE_PERCENTS: [5, 10, 15],
   fetchBundleRule: async () => state.bundle,
+  fetchBundleCoverage: async () => state.coverage,
   setBundleDiscount: async (p: number | null) => {
     if (state.bundleFails) throw Object.assign(new Error("boom"), { userMessage: "We couldn't save your bundle discount." });
     state.bundleSaves.push(p);
@@ -69,6 +75,7 @@ function open() {
 const select = () => screen.findByRole("combobox", { name: "Bundle discount" });
 
 beforeEach(() => {
+  state.coverage = null;
   state.bundle = 10;
   state.bundleSaves = [];
   state.bundleFails = false;
@@ -98,6 +105,18 @@ describe("Bundle discount: one dropdown row that saves with Listing defaults' Sa
       expect(screen.queryByText("Not saved yet. Tap Save to keep these.")).toBeNull();
     });
     expect(await select()).toHaveValue("off");
+  });
+
+  it("DEC-080: says how many listings it really covers, and why when none", async () => {
+    state.coverage = { live: 5, applies: 3 };
+    const first = open();
+    expect(await screen.findByText(/^Applies to 3 of your 5 listings/)).toBeInTheDocument();
+    expect(screen.queryByText(/None of your listings can go lower/)).toBeNull();
+    first.unmount();
+    state.coverage = { live: 2, applies: 0 };
+    open();
+    expect(await screen.findByText(/^Applies to 0 of your 2 listings/)).toBeInTheDocument();
+    expect(screen.getByText(/None of your listings can go lower right now/)).toBeInTheDocument();
   });
 
   it("picking back the saved value leaves nothing to save", async () => {

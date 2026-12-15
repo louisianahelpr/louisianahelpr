@@ -19453,6 +19453,7 @@ export type Database = {
         Args: { p_item_ids: string[] }
         Returns: string[]
       }
+      declutter_bundle_coverage: { Args: never; Returns: Json }
       declutter_bundle_preview: {
         Args: { p_seller_id: string }
         Returns: number

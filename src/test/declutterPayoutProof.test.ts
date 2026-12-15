@@ -13,6 +13,11 @@
  * from ever touching a seat, a real member or the live key.
  */
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   if (!/^(sk\|rk)_test_/.test(key)) return | if (false) return
+// DEC-605 (audit 12-03): the porch photo before "I got it", the reviews after the payout, the same-day refusal.
+// @mutate scripts/e2e/declutterPayoutProof.mjs |   return chicagoDay(slot) === chicagoDay(now) ? null : | return true ? null :
+// @mutate scripts/e2e/declutterPayoutProof.mjs |   if (rows.length !== 2) out.push | if (false) out.push
+// @mutate scripts/e2e/declutterPayoutProof.mjs |     if (r.reviewer_id !== want[side][0] \|\| r.reviewee_id !== want[side][1]) out.push | if (false) out.push
+// @mutate scripts/e2e/declutterPayoutProof.mjs |     const porch = await seller.rpc("declutter_porch_photo", | const porch = { result: "set_out" }; void ("declutter_porch_photo",
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   if (!want \|\| row.user_id !== want) return | if (false) return
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   if (m.lh_proof !== PROOF_TAG \|\| m.lh_proof_run !== state.runId) return | if (false) return
 // @mutate scripts/e2e/declutterPayoutProof.mjs |   if (dest !== accountId) out.push | if (false) out.push
@@ -34,7 +39,10 @@ import {
   isCustomAccountsDisabled,
   newRunId,
   pickupSlot,
+  PICKUP,
   profileRefusal,
+  reviewRowProblems,
+  sameDaySlotRefusal,
   proofEmail,
   PROOF_TAG,
   testKeyRefusal,
@@ -259,8 +267,12 @@ describe("declutter-payout-proof.yml", () => {
   const raw = readFileSync(join(ROOT, ".github/workflows/declutter-payout-proof.yml"), "utf8");
   const steps: Array<{ name?: string; run?: string; if?: string }> = wf.jobs.proof.steps;
 
-  it("is manual only", () => {
-    expect(Object.keys(wf.on ?? wf[true as unknown as string])).toEqual(["workflow_dispatch"]);
+  it("is dispatched by hand, plus one weekly schedule in the prod-load queue (DEC-605); never on push", () => {
+    const on = wf.on ?? wf[true as unknown as string];
+    expect(Object.keys(on).sort()).toEqual(["schedule", "workflow_dispatch"]);
+    expect(on.schedule).toEqual([{ cron: "17 11 * * 4" }]);
+    expect(wf.jobs.proof.needs).toBe("prod-load-turn");
+    expect(wf.jobs.notify.steps.some((st: { uses?: string; with?: { "workflow-name"?: string } }) => st.uses === "./.github/actions/nightly-issue-sync" && st.with?.["workflow-name"] === "declutter-payout-proof")).toBe(true);
   });
   it("fails closed before any write: the key must be a test key", () => {
     const gateIdx = steps.findIndex((s) => /sk_test_\*\|rk_test_\*\) ;;\s*\*\)[^\n]*exit 1/.test(s.run ?? ""));
@@ -311,5 +323,55 @@ describe("declutter-payout-proof.yml", () => {
     const src = readFileSync(join(ROOT, "scripts/e2e/declutterPayoutProof.mjs"), "utf8");
     expect(src).toContain('import { RESET_FIELDS } from "./seatStripeAccounts.mjs"');
     expect(src).toMatch(/finally \{[\s\S]*await unlinkRun\(c, state\)/);
+  });
+});
+
+describe("DEC-605: porch photo, I got it, payout, reviews", () => {
+  const code = readFileSync(join(ROOT, "scripts/e2e/declutterPayoutProof.mjs"), "utf8").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+
+  it("runs the steps in the app's order: porch photo, I got it, the payout landed, then both reviews", () => {
+    const at = (needle: string) => {
+      const i = code.indexOf(needle);
+      expect(i, needle).toBeGreaterThan(0);
+      return i;
+    };
+    const order = [
+      at('buyer.rpc("declutter_book_pickup"'),
+      at('"declutter-handover");'),
+      at('seller.rpc("declutter_porch_photo"'),
+      at('buyer.rpc("declutter_confirm_handover"'),
+      at('step("8 PAYOUT LANDED"'),
+      at('buyer.rpc("declutter_leave_review"'),
+      at('seller.rpc("declutter_leave_review"'),
+      at('step("9 REVIEWS LEFT"'),
+    ];
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // The porch photo path is the one declutter_porch_photo accepts: <seller>/declutter/handover/<order>/<file>.
+    expect(code).toContain("const porchPath = `${state.users.seller}/declutter/handover/${order.id}/porch-${state.runId}.jpg`;");
+    expect(code).toContain("p_lat: PICKUP.lat, p_lng: PICKUP.lng");
+    expect(code).toContain("p_pickup_lat: PICKUP.lat, p_pickup_lng: PICKUP.lng");
+    expect(PICKUP.lat).toBe(30.45);
+    // The same-day refusal runs before the first write (the state file).
+    expect(at("const late = sameDaySlotRefusal();")).toBeLessThan(at('writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\\n`, { flag: "wx" });'));
+  });
+
+  it("refuses a run whose first slot is on the next Chicago day, before any write", () => {
+    // 2026-12-17 10:00 CST: the slot is 11:30 the same day.
+    expect(sameDaySlotRefusal(new Date("2026-12-17T16:00:00Z"))).toBeNull();
+    // 23:00 CST: the first slot is 00:30 the next day.
+    expect(sameDaySlotRefusal(new Date("2026-12-18T05:00:00Z"))).toMatch(/another Chicago day/);
+  });
+
+  it("two reviews, one per side, each naming the other: anything else is named", () => {
+    const buyer = "b", seller = "s";
+    const ok = [
+      { id: "r1", reviewer_side: "buyer", reviewer_id: buyer, reviewee_id: seller, stars: 5 },
+      { id: "r2", reviewer_side: "seller", reviewer_id: seller, reviewee_id: buyer, stars: 5 },
+    ];
+    expect(reviewRowProblems(ok, { buyer, seller, ids: ["r1", "r2"] })).toEqual([]);
+    expect(reviewRowProblems([ok[0]], { buyer, seller, ids: ["r1", "r2"] })).toEqual(["1 review rows, not 2", "no seller review"]);
+    expect(reviewRowProblems([ok[0], { ...ok[1], reviewee_id: seller }], { buyer, seller, ids: ["r1", "r2"] })).toEqual(["the seller review is s -> s"]);
+    expect(reviewRowProblems(ok, { buyer, seller, ids: ["r1"] })).toEqual(["the seller review r2 is not one the run left"]);
+    expect(reviewRowProblems(null, { buyer, seller, ids: [] })).toEqual(["no review rows"]);
   });
 });

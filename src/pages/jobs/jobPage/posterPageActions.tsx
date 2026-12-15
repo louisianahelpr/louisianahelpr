@@ -29,6 +29,7 @@ import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { useWithdrawOffer } from "./useWithdrawOffer";
 import type { JobPageRow } from "./useJobPage";
 import type { PosterPageFlows } from "./usePosterPageFlows";
+import { hasJobStarted } from "@/lib/dateUtils";
 
 /** `plain`: the step leads but is drawn outlined, never olive (audit 11-21, G15: "Report no-show" is a negative action). */
 export type PagePrimary = { label: string; go: () => void; disabled?: boolean; plain?: boolean };
@@ -117,6 +118,9 @@ export function usePosterPageActions({
   const canEdit = !draft && status === "open" && !job.is_group_job && job.direct_offer_status !== "pending";
   // JOB-209: the Posted card's Boost (OpenStep) on the page too (flows.canBoost reads the card's own row).
   const canBoost = !draft && status === "open" && flows.canBoost;
+  const startPassed = status === "open" && hasJobStarted(job.date_needed, job.start_time ?? null);
+  // FTU-0382: Pick a new date IS Edit job, so the row does not list Edit job a second time.
+  const pickDateLeads = open && pending === 0 && startPassed && canEdit;
 
   // Q2594 (Jobs audit 1102b row 8): while a dispute is open the money stays held and Louisiana Helpr decides, so the
   // poster's lead is never Approve (its sheet does not know about the case); Message leads and "See the case" sits
@@ -130,6 +134,10 @@ export function usePosterPageActions({
       : posterWait === "approve" && !disputeOpen
       // The card's own CompletionChoiceSheet (the confirm), then create-payment's release (usePosterPageFlows).
       ? { label: tr("jp.approveRelease"), go: flows.approve, disabled: !flows.ready || flows.completing }
+      // FTU-0382: an open job whose start has passed (a no-show repost keeps the old date) is listed to nobody; the
+      // poster's next step is a new date (Edit job), not waiting for applicants or sharing.
+      : pickDateLeads
+      ? { label: tr("jp.pickNewDate"), go: flows.edit, disabled: !flows.ready }
       : open && pending > 0
       // Review opens the applicants themselves (useReviewApplicantsDeepLink), not just the card. Area 03 H2 (design audit
       // 11-18): "See applicants (N)", the page's sticky lead to the list.
@@ -143,7 +151,7 @@ export function usePosterPageActions({
   // ONE ROW (owner 2026-11-01, JobPageActionRow.tsx): the step due now leads on the right; with none, Message leads on
   // the left. Every other action is the one button beside it, or "More options" opening them all in one tap.
   const pageExtras = (): RowAction[] => [
-    canEdit && { key: "edit", label: t("jobPage.editJob"), go: flows.edit, disabled: !flows.ready },
+    canEdit && !pickDateLeads && { key: "edit", label: t("jobPage.editJob"), go: flows.edit, disabled: !flows.ready },
     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready },
     canChange && { key: "change", label: tr("jp.changeDate"), go: () => setChangeOpen(true) },
     withdrawOffer.action,

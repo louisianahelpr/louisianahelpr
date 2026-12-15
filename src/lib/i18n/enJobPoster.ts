@@ -17,6 +17,9 @@ export const enJobPoster = {
   "jp.showLess": "Show less",
   // The card's and the page's buttons.
   "jp.reportNoShow": "Report no-show",
+  // FTU-0382: an open job whose date has passed (a no-show repost keeps the old date) is listed to nobody.
+  "jp.pickNewDate": "Pick a new date",
+  "jp.pickNewDateNote": "The date has passed, so Helprs can't see this job. Pick a new date, or cancel it for your money back.",
   "jp.postAgain": "Post again",
   "jp.postThisAgain": "Post this job again",
   "jp.messageName": "Message {name}",

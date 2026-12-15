@@ -40,7 +40,7 @@ export function GuidesDisclosure({ scope, ...data }: { scope: RefObject<HTMLElem
   if (!linked) return null;
   return (
     <footer className="gg-disc" data-gift-disclosure-footer="" {...data}>
-      <p data-gift-disclosure="">{G.disclosureLead} <span data-gift-amazon-statement="">{G.amazonStatement}</span></p>
+      <p data-gift-disclosure="">{G.disclosureLead} <span data-gift-stores-statement="">{G.storesStatement}</span> <span data-gift-amazon-statement="">{G.amazonStatement}</span></p>
     </footer>
   );
 }

@@ -194,6 +194,7 @@ rpc_exempt(fn, why) AS (
   ('admin_delete_review', 'admin-only (body checks has_role admin)'),
   ('admin_cancel_job', 'admin-only (body checks has_role admin; JOB-562 Remove Job / Manual Override cancel, 20261206133653, restated 20261206143054)'),
   ('admin_declutter_save_meetup_spot', 'admin-only (body checks has_role admin; Q2425 meetup spots, 20261027204500)'),
+  ('declutter_appeal_strike', 'stays open to a banned account like a report: appealing a strike is how a wrong one is undone; it writes only the strike row of the caller and tells admins (DEC-492, 20261215195441)'),
   ('declutter_admin_waive_fee_debt', 'admin-only (body checks has_role admin; Q1928 gap 1 amounts owed, 20261102065446)'),
   ('declutter_admin_record_ship_claim', 'admin-only (body checks has_role admin; shipping carrier claims, 20261103213005)'),
   ('declutter_admin_request_return_label', 'admin-only (body checks has_role admin; shipping return labels, 20261103212046)'),

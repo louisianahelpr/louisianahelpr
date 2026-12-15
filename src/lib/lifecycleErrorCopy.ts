@@ -926,6 +926,20 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     wrong_side: DC.wrong_side,
   },
+  // DEC-175 (20261215210440): the buyer's answer to the seller's "missed it again".
+  declutter_answer_buyer_no_show: {
+    account_restricted: DC.account_restricted,
+    note_required: DC.note_required,
+    photo_not_uploaded: DC.photo_not_uploaded,
+    problem_already_open: DC.problem_already_open,
+    too_many_photos: "Add up to 3 photos.",
+    item_not_found: DC.item_not_found,
+    no_show_answer_late: DC.no_show_answer_late,
+    no_show_not_reported: "The seller hasn't said you missed this pickup.",
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    wrong_side: DC.wrong_side,
+  },
   // FTU-0810 (fix queue 12-03 Q4-95): the seller's "I missed it" (20261210231722), and what declutter_close_paid_order raises.
   declutter_seller_missed_it: {
     account_restricted: DC.account_restricted,
@@ -1023,25 +1037,21 @@ export const RPC_ERROR_COPY = {
     task_not_found: DC.task_not_found,
   },
   declutter_report_no_show: {
-    refund_payment_unknown: DC.refund_payment_unknown,
-    // BUY-36 (20261031231150): reached through the steps it runs (the close, the confirm, the debt take, the lock).
-    invalid_payout: DC.invalid_payout,
+    // DEC-175 (20261215210440): the seller's second report no longer closes the order here (the sweep does, after the
+    // buyer's 24 hours), so the close's own codes are no longer reached from this call.
     account_restricted: DC.account_restricted,
     problem_taken_back: DC.problem_taken_back,
     already_confirmed: DC.already_confirmed,
     no_show_reported: DC.no_show_reported,
+    // DEC-175 (20261215210440): the seller says the buyer missed it again; the buyer answers that on the order.
+    buyer_no_show_reported: "The seller says you didn't come. Answer that on this order.",
     seller_confirmed: DC.seller_confirmed,
-    already_paid_out: DC.already_paid_out,
     already_picked_up: DC.already_picked_up,
-    delivery_not_done: DC.delivery_not_done,
-    invalid_method: DC.invalid_method,
-    invalid_status: DC.invalid_status,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,
     not_booked_yet: DC.not_booked_yet,
     order_not_paid: DC.order_not_paid,
     problem_open: DC.problem_open,
-    refund_amount_unknown: DC.refund_amount_unknown,
     seller_set_out: DC.seller_set_out,
     too_early: DC.too_early,
     porch_photo_first: DC.porch_photo_first,

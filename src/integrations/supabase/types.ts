@@ -2094,6 +2094,8 @@ export type Database = {
           seller_confirmed_at: string | null
           no_show_reported_at: string | null
           no_show_answer_by: string | null
+          buyer_no_show_reported_at: string | null
+          buyer_no_show_answer_by: string | null
           held_nudged_at: string | null
           missed_set_out_photo_path: string | null
           porch_quiet_alerted_at: string | null
@@ -2115,6 +2117,8 @@ export type Database = {
           seller_confirmed_at?: string | null
           no_show_reported_at?: string | null
           no_show_answer_by?: string | null
+          buyer_no_show_reported_at?: string | null
+          buyer_no_show_answer_by?: string | null
           held_nudged_at?: string | null
           missed_set_out_photo_path?: string | null
           porch_quiet_alerted_at?: string | null
@@ -2136,6 +2140,8 @@ export type Database = {
           seller_confirmed_at?: string | null
           no_show_reported_at?: string | null
           no_show_answer_by?: string | null
+          buyer_no_show_reported_at?: string | null
+          buyer_no_show_answer_by?: string | null
           held_nudged_at?: string | null
           missed_set_out_photo_path?: string | null
           porch_quiet_alerted_at?: string | null
@@ -20955,6 +20961,10 @@ export type Database = {
       declutter_held_address_closed: { Args: { p_order_id: string }; Returns: boolean }
       declutter_start_no_show_answer: { Args: { p_order_id: string }; Returns: Json }
       declutter_answer_no_show: {
+        Args: { p_note: string; p_order_id: string; p_photo_paths?: string[] }
+        Returns: string
+      }
+      declutter_answer_buyer_no_show: {
         Args: { p_note: string; p_order_id: string; p_photo_paths?: string[] }
         Returns: string
       }

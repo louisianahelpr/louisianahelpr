@@ -206,6 +206,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
   declutter_answer_reminders: "hides", // Q5-08 (20261211200100): a seed offer or bundle ask gets no "about 12 hours left" reminder; service_role cron only, moves no money and changes no deadline (fails safe)
   declutter_answer_no_show: "alerts", // 20261031004529: a test sale's answer reaches no admin; the answer itself still works
+  declutter_answer_buyer_no_show: "alerts", // 20261215210440 (DEC-175): the same for the buyer's answer to the seller's "missed it again"
   declutter_helpr_answer_no_show: "alerts", // 20261031134217 (soldstates-5): a test sale's or test Helpr's answer reaches no admin; the answer itself still works
   declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert
   declutter_handover_sweep: "alerts", // 20261031004529: a test sale gets no nudge and no 60-day problem; 20261117041858: no step reads a seed order, so it logs no defect about one

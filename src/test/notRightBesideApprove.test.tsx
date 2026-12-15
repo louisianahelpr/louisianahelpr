@@ -10,7 +10,7 @@
  * @mutate src/components/job-card/MineJobFace.tsx |             action.under?.onClick(); |
  * @mutate src/components/job-card/MineJobFace.tsx |   const underNode = action?.under && ( |   const underNode = false && action?.under && (
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx |     if (open) setMode(startMode); |     if (open) setMode("choice");
- * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |     if (revisionRequest > 0 && !job.poster_completed_at) { setCompletionStartMode("revision"); setSheetOpen(true); } |     if (revisionRequest > 0 && !job.poster_completed_at) { setSheetOpen(true); }
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | if (job.is_group_job) { onDisputeRef.current(job); return; }\n      setCompletionStartMode("revision"); setSheetOpen(true); | if (job.is_group_job) { onDisputeRef.current(job); return; }\n      setSheetOpen(true);
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |     if (!o) setCompletionStartMode("choice"); |
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       setRevisionRequest((n) => n + 1); |       setCompletionRequest((n) => n + 1);
  */
@@ -112,7 +112,8 @@ describe("A3-8: Something's not right beside Approve", () => {
 
   it("the card's actions route the two requests to the two openings, and a close resets to the choice", () => {
     const src = readFileSync(resolve(__dirname, "../pages/posts/postedJobCard/PostedJobActions.tsx"), "utf8");
-    expect(src).toMatch(/revisionRequest > 0 && !job\.poster_completed_at\) \{ setCompletionStartMode\("revision"\); setSheetOpen\(true\); \}/);
+    // JOB-496: a crew goes to the problem report first (crewNotRightReportsProblem.test.ts); everyone else opens the fix form.
+    expect(src).toMatch(/revisionRequest > 0 && !job\.poster_completed_at\) \{[\s\S]{0,400}?setCompletionStartMode\("revision"\); setSheetOpen\(true\);/);
     expect(src).toMatch(/completionRequest > 0 && !job\.poster_completed_at\) \{ setCompletionStartMode\("choice"\); setSheetOpen\(true\); \}/);
     expect(src).toMatch(/if \(!o\) setCompletionStartMode\("choice"\);/);
     const flows = readFileSync(resolve(__dirname, "../pages/jobs/jobPage/usePosterPageFlows.tsx"), "utf8");

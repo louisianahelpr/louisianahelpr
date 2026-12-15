@@ -86,6 +86,8 @@ function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => v
   const backOn = days === "pick" ? pickedOk : dateInDays(days);
   // DEC-349: away mode pauses listings, not sales already made. A paid sale still to hand over, or a buyer still paying,
   // is said here before the seller confirms, with a way to the sales (the cart's own read and key: no new request).
+  // DEC-157 (owner pick Q5 A): a sale still to hand over holds away mode until it is handed over (the server refuses
+  // with finish_sales_first), so Pause is not offered then.
   const handOver = useSalesToHandOver() ?? 0;
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   const paying = (cart.data ?? []).filter((l) => l.my_side === "seller" && l.status === "in_cart").length;
@@ -96,7 +98,7 @@ function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => v
   });
   return (
     <ConfirmSheet pair open plain title={t("dt5.away.sheetTitle")} confirmLabel={t("dt5.away.confirm")} pending={go.isPending}
-      confirmDisabled={!backOn} onConfirm={() => { if (backOn) go.mutate(); }} onClose={onClose} testId="declutter-go-away">
+      confirmDisabled={!backOn || handOver > 0} onConfirm={() => { if (backOn && handOver === 0) go.mutate(); }} onClose={onClose} testId="declutter-go-away">
       <span className="block space-y-3">
         <span className="block">{t("dt5.away.sheetBody")}</span>
         {(handOver > 0 || paying > 0) && (

@@ -73,6 +73,7 @@ export const enDeclErrors = {
   "de.sale_already_set": "You already have a sale set. End it first.",
   "de.sale_not_found": "There is no sale to end.",
   "de.invalid_away_date": "Pick a day from tomorrow to 90 days out.",
+  "de.finish_sales_first": "Hand over the sales you already made before you turn on away mode.",
   "de.not_away": "Your listings aren't paused.",
   "de.sale_running": "End your sale to lower prices.",
   "de.invalid_action": "That can't be done to this offer.",

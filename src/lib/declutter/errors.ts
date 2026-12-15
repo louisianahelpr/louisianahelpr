@@ -118,6 +118,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   sale_not_found: "There is no sale to end.",
   // Declutter top 5 #5 (20261120015456): away mode.
   invalid_away_date: "Pick a day from tomorrow to 90 days out.",
+  // DEC-157 (owner pick Q5 A, 20261215205013): away mode waits for the sales already made.
+  finish_sales_first: "Hand over the sales you already made before you turn on away mode.",
   not_away: "Your listings aren't paused.",
   // DEC-348 (fix queue 1203 Q4-80): I'm back refuses, keeping away mode, while the seller can't sell.
   away_seller_out: "You can't sell on Declutter right now, so your listings stay paused.",

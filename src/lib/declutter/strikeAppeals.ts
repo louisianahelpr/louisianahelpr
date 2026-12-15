@@ -15,7 +15,7 @@ import { rpcData } from "@/lib/declutter/api";
 import { uploadStrikeAppealPhoto } from "@/lib/declutter/handover";
 
 /** The note the server takes: 10 to 1,000 characters once trimmed. */
-export const APPEAL_NOTE_MIN = 10;
+const APPEAL_NOTE_MIN = 10;
 export const APPEAL_NOTE_MAX = 1000;
 export const appealNoteOk = (note: string) => note.trim().length >= APPEAL_NOTE_MIN && note.trim().length <= APPEAL_NOTE_MAX;
 

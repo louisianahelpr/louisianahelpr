@@ -18,8 +18,8 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={taskId} side={side} />} | <DeliveryTalkButton taskId={taskId} />}
  * @mutate src/lib/i18n/enDeclSell.ts | The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. | It only marks our map. Only your buyer sees the address you typed.
  * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.noDelivery")}</p> | <p>Buyers can't get Helpr delivery until you confirm the spot.</p>
- * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
- * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
+ * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
+ * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
  * @mutate src/components/TipCostBreakdown.tsx |   return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount }); |   return `Pay ${amount}`;
  * Behaviour of the raise ping in real Postgres: src/test/pglite/deliveryRaisePingsOnline.pglite.mjs (NEW_MIGRATION=skip
  * and five planted defects red). The app's location refusal: src/components/declutter/deliveryRouteMapNative.test.tsx.
@@ -203,13 +203,14 @@ describe("Q4-23 / Q4-53", () => {
     const dir = resolve(REPO, "supabase/migrations");
     const fn = blankSqlComments(effectiveDefs(dir).get("helpr_task_offer_online")?.stmt ?? "").replace(/\s+/g, " ");
     expect(fn.length).toBeGreaterThan(1500);
-    expect(fn).toContain("v_raise boolean := TG_OP = 'UPDATE';");
+    // DEC-197 (20261215090000): a reopen is an UPDATE too, so the raise is told apart by its trigger's name.
+    expect(fn).toContain("v_raise boolean := TG_OP = 'UPDATE' AND TG_NAME = 'trg_helpr_tasks_offer_raise';");
     expect(fn).toContain("IF v_raise AND NEW.raised_cents <= OLD.raised_cents THEN RETURN NEW; END IF;");
     // Same recipients as a new delivery (online now, in radius, could take it), minus anyone offered it in the last hour.
     expect(fn).toContain("WHERE h.online_until > now() AND h.near_lat IS NOT NULL");
     expect(fn).toContain("AND NOT (v_raise AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.user_id = h.user_id AND n.declutter_ref = NEW.id AND n.created_at > now() - interval '1 hour'))");
-    // Each offer names the delivery, and the raise has its own title (not the buyer's 'Delivery pay raised' receipt).
-    expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
+    // Each offer names the delivery, and the raise has its own title (DEC-197 20261215090000: so does a reopen) (not the buyer's 'Delivery pay raised' receipt).
+    expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' WHEN v_reopen THEN 'Delivery near you is open again' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
     // The newest statement about the raise trigger creates it, on raised_cents going up, running that function.
     const stmts = migrationFiles(dir).flatMap((f) => blankSqlComments(readFileSync(resolve(dir, f), "utf8")).replace(/\s+/g, " ")
       .split(";").filter((x) => /\btrg_helpr_tasks_offer_raise\b/.test(x)).map((x) => x.trim()));

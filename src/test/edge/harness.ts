@@ -1234,6 +1234,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/connectRecord.ts";`,
   );
 
+  // DEC-296: `_shared/connectCollection.ts` has ZERO imports and takes the client as a parameter; it picks the
+  // Account Link's requirement set (seller-only members: currently_due), so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/connectCollection\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/connectCollection.ts";`,
+  );
+
   // Connect business type (M14): `_shared/connectBusinessType.ts` has ZERO imports; it decides whether a new
   // payout account is a person or a registered business, so the REAL module serves.
   out = out.replace(

@@ -11,7 +11,7 @@ import { hydrateReportedShops, isShopReport, shopSubject } from "@/components/ad
 import { hydrateReportedHomes, homeSubject, HOME_LISTING_REPORT, HOME_TALK_MESSAGE_REPORT } from "@/components/admin/adminReports/reportedHomes";
 import { hydrateReportedJobWords, isJobWordsReport, jobWordsSubject } from "@/components/admin/adminReports/reportedJobWords";
 import type { Report } from "@/components/admin/adminReports/reportType";
-import { mentionsTestMarker } from "@/components/admin/seedRows";
+import { fetchSeedUserIds, mentionsTestMarker } from "@/components/admin/seedRows";
 
 /** Design audit area 10 #5: the reports a count or a default list shows (no test-marked row). */
 export const countedReports = (rows: Report[]): Report[] => rows.filter((r) => !r.test_marked);
@@ -120,6 +120,13 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
   if (profilesError) report(profilesError, { severity: "warning", tags: { source: "AdminReports.hydrateNames" } });
     const nameMap = new Map((profiles || []).map(p => [p.user_id, formatName(p.full_name, "Unknown")]));
     for (const p of profiles || []) if (p.is_seed) seedIds.add(p.user_id);
+    // DEC-586: also every test account by the admin alerts' rule (a test_accounts row or a fixture email), not only
+    // is_seed. A failed read is reported, never blanks the queue (the is_seed answer above still applies).
+    try {
+      for (const id of await fetchSeedUserIds(userIds)) seedIds.add(id);
+    } catch (e) {
+      report(e, { severity: "warning", tags: { source: "AdminReports.testSubjects" } });
+    }
 
     // "Unknown" used to cover two very different situations, and an admin
     // could not tell them apart on the card:

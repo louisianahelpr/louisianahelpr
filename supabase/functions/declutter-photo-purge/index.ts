@@ -6,6 +6,7 @@ import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts"
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
+import { purgeDeclutterHandoverPhotos } from "../_shared/declutterHandoverPhotoPurge.ts";
 
 // Declutter photo object purge (B63, migration 20261101054258).
 //
@@ -89,7 +90,20 @@ serve(async (req) => {
       }
       removed += batch.length;
     }
-    return cronResult(FN, { due: paths.length, removed }, defects.defects, corsHeaders);
+    // DEC-176 (20261215194308): on the cron's run only, the private declutter-handover bucket's due photos (orphans
+    // after 24 hours, a settled sale's after 90 days) go too, in their own try so a failure never hides the above.
+    const handover = { due: 0, removed: 0 };
+    if (seller === null) {
+      try {
+        const out = await purgeDeclutterHandoverPhotos(admin);
+        handover.due = out.due;
+        handover.removed = out.removed;
+        for (const f of out.failures) defects.record(`handover photos: ${f}`);
+      } catch (e) {
+        defects.record(`handover photos: ${caughtMessage(e)}`);
+      }
+    }
+    return cronResult(FN, { due: paths.length, removed, handover_due: handover.due, handover_removed: handover.removed }, defects.defects, corsHeaders);
   } catch (e) {
     return cronError(FN, caughtMessage(e), corsHeaders);
   }

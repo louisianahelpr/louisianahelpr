@@ -35,7 +35,8 @@ const toastMock = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: (...args: unknown[]) => rpcMock(...args),
+    // DEC-586: the test-account read asks admin_test_user_ids (fetchSeedUserIds); nobody here is a test account.
+    rpc: (...args: unknown[]) => (args[0] === "admin_test_user_ids" ? Promise.resolve({ data: [], error: null }) : rpcMock(...args)),
     from: () => ({
       select: () => ({
         // Thenable for the name read; `.eq("is_seed", true)` for the Q233 seed read.

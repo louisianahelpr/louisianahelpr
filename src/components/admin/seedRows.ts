@@ -1,16 +1,24 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /**
  * Q233: which of these accounts are seed (demo/test) rows. For admin lists fed
  * by an RPC or a table with no `is_seed` column of its own, so they can drop
  * those rows (see withoutTestRows).
+ * DEC-586 (20261215194754): asked through admin_test_user_ids, the same rule as
+ * the admin alerts (public.is_test_subject: profiles.is_seed, a test_accounts
+ * row, or a fixture email such as @mailinator.com / @helpr.test), so a test
+ * account not marked is_seed is dropped too. Until that RPC is deployed
+ * (PGRST202) it falls back to profiles.is_seed.
  * Throws on a failed read, like every other admin fetcher: a list that silently
  * lost its Test tags would read as all-real.
  */
 export async function fetchSeedUserIds(userIds: (string | null | undefined)[]): Promise<Set<string>> {
   const ids = [...new Set(userIds.filter((id): id is string => !!id))];
   if (ids.length === 0) return new Set();
+  const res = await supabase.rpc("admin_test_user_ids", { p_user_ids: ids });
+  if (!isMissingRpcNamed(res.error, "admin_test_user_ids")) return new Set((unwrap(res) ?? []).map(String));
   const rows = unwrap(
     await supabase.from("profiles").select("user_id").in("user_id", ids).eq("is_seed", true),
   );

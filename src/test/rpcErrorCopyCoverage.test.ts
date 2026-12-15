@@ -109,6 +109,11 @@ const UNREACHABLE: Allowlist = {
   // Retry, inside the admin console, so no code's words exist at that site.
   declutter_admin_item: Object.fromEntries(["feature_disabled", "item_not_found", "not_admin"]
     .map((code) => [code, { reason: "no code's words at this site: AdminListingDialog (admin console only) shows one fixed load-error line and a Retry" }])),
+  // DEC-586 (20261215194754): which ids are test accounts, asked only from the admin console (seedRows.ts
+  // fetchSeedUserIds), which throws so the admin list shows its own fixed load-error line, or (Reports) reports it and
+  // keeps the list; fetchSeedUserIds dedupes the ids of one admin list, far under 5000.
+  admin_test_user_ids: Object.fromEntries(["not_admin", "too_many_ids"]
+    .map((code) => [code, { reason: "admin console only: fetchSeedUserIds throws into the admin list's own fixed load-error line (Reports reports it and keeps the list), and sends one list's deduped ids, far under 5000" }])),
   // Q4-34 DEC-501 (20261210200527) and Q4-80 FTU-1763 (20261211005000): both reads are revoked from anon.
   declutter_block_preview: { not_authenticated: { reason: ANON_REVOKED } },
   // VD2 (20261212054844): both reads are signed-in only (EXECUTE revoked from anon) and show no words on a failed read:

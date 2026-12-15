@@ -531,6 +531,10 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pub.join": "Únase gratis a Louisiana Helpr",
   "shb.pub.whatIsBefore": "En",
   "shb.pub.whatIsAfter": "puede contratar ayuda, encontrar trabajo o comprar y vender. Una cuenta, vecinos de verdad.",
+  "shb.guest.metaTitle": "Tiendas — Helpr",
+  "shb.guest.title": "Tiendas locales cerca de usted",
+  "shb.guest.body": "Pida pasteles, manualidades, plantas y servicios locales de tiendas cerca de usted. Regístrese gratis para verlas.",
+  "shb.guest.signUp": "Regístrese para ver las tiendas",
   "shb.edit.services": "Contratarle para un servicio, como limpieza o trabajo de jardín",
   "shb.edit.servicesHint": "Le dicen lo que necesitan y usted manda un precio. Va con la casilla de algo a la medida de arriba, así que las dos se marcan o desmarcan juntas.",
   // Fix queue 12-03 Q3-26 review (V-458, V-461, V-466).

@@ -26,7 +26,7 @@
  * @mutate supabase/migrations/20261120205350_poster_id_at_offer_not_post.sql |     OR ((SELECT auth.uid()) = helper_id AND helper_confirmed_at IS NOT NULL) |     OR ((SELECT auth.uid()) = helper_id)
  * @mutate supabase/migrations/20261120205350_poster_id_at_offer_not_post.sql | DROP POLICY IF EXISTS "Targeted helper can view direct offer" ON public.jobs;\n |
  * @mutate src/pages/jobs/jobPage/useJobPage.ts |   const offered = (offers ?? []).find((r) => r.id === id); |   const offered = undefined as Record<string, unknown> \| undefined;
- * @mutate src/components/jobs/InstantBookPanel.tsx |       if (isPosterIdRefusal(e)) void openPosterIdCheckFor(e);\n |
+ * @mutate src/components/jobs/InstantBookPanel.tsx |         void openPosterIdCheckFor(e).then((opened) => { if (!opened) setError(posterIdAtOfferCopy()); }); |         setError(posterIdAtOfferCopy());
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql |              CASE WHEN j.helper_confirmed_at IS NOT NULL THEN j.location ELSE public.mask_job_location(j.location) END AS location, |              j.location,
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql |              CASE WHEN g.helper_confirmed_at IS NOT NULL THEN j.location ELSE public.mask_job_location(j.location) END, |              j.location,
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | the town for everyone.\n        mask_job_location(location) AS location, | the town for everyone.\n        CASE WHEN offered_to_helper_id = auth.uid() THEN location ELSE mask_job_location(location) END AS location,

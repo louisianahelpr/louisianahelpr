@@ -4,7 +4,7 @@
  * says so; the amount is the job price in rust, shown only when it is the whole charge for this Helpr.
  * @mutate src/components/ResponseDeadlineDialog.tsx | </strong>, was paid when you posted it, so nothing new is charged now. | </strong>, is charged now.
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const series = !!job?.recurrence_days?.length; |   const series = false;
- * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? `Agree and hire ${them}` : `Hire ${them}`} | : suggestedTime ? "Agree and send offer" : "Send offer"}
+ * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? `Agree and hire ${them}` : posterIdFirst ? `Verify ID and hire ${them}` : `Hire ${them}`} | : suggestedTime ? "Agree and send offer" : posterIdFirst ? "Verify ID and send offer" : "Send offer"}
  * @mutate src/components/ResponseDeadlineDialog.tsx |             {job?.is_group_job\n |             {false\n
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const price = job && !job.is_group_job && | const price = job &&
  * @mutate src/components/ResponseDeadlineDialog.tsx | <DialogHero title={`Hire ${them}`} /> | <DialogHero title="Set a response deadline" />

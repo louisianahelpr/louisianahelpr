@@ -27,7 +27,7 @@ describe("DEC-520: a Helpr booked to move it is expected, and never handed the a
 
   it("a new moving-job link tells the seller once, names the item only, and never blocks the link", () => {
     const f = body("declutter_link_setup_job");
-    expect(f).toContain("ON CONFLICT (job_id) DO NOTHING; GET DIAGNOSTICS v_new = ROW_COUNT; SELECT jc.category INTO v_category FROM public.jobs jc WHERE jc.id = p_job_id; IF v_new = 1 AND v_category = 'moving' THEN");
+    expect(f).toContain("ON CONFLICT (job_id) DO NOTHING; GET DIAGNOSTICS v_new = ROW_COUNT; SELECT jc.category INTO v_category FROM public.jobs jc WHERE jc.id = p_job_id FOR SHARE; IF v_new = 1 AND v_category = 'moving' THEN");
     // The category gates no link: it is first read after the link row is written.
     expect(f.indexOf(".category")).toBeGreaterThan(f.indexOf("INSERT INTO public.declutter_order_jobs"));
     expect(f).toContain("'A Helpr may pick up for the buyer'");

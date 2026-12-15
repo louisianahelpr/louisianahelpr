@@ -7,6 +7,8 @@
  * src/pages/admin/preview/declutterPreviewReads.test.ts.
  */
 export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
+  // Train 12-15: the strike appeals queue and a member's strikes (DEC-492), the bundle discount coverage (DEC-080).
+  "declutter_admin_member_strikes", "declutter_admin_strike_appeals", "declutter_bundle_coverage",
   // FTUD batch 12-11: the admin shipping and manager reads, share sales, watch-gone, the sale preview and saver floors.
   "declutter_admin_claimable_orders", "declutter_admin_member_managers", "declutter_admin_order_extras", "declutter_admin_shipping_trouble",
   "declutter_manager_share_sales", "declutter_my_watch_gone", "declutter_shop_sale_preview",

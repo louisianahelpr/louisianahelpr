@@ -59,7 +59,7 @@ export async function connectCollectionFor(db: Db, userId: string): Promise<Conn
     const sells = await anyRow(db, SELLER_SOURCES, userId);
     return sells === true ? SELLER_ONLY_COLLECTION : FULL_COLLECTION;
   } catch (err) {
-    console.error(`[stripe-connect] could not tell whether ${userId} only sells; collecting everything:`, err instanceof Error ? err.message : String(err));
+    console.error(`[stripe-connect] could not tell whether ${userId} only sells; collecting everything:`, err instanceof Error ? err.message : typeof err === "string" ? err : "unknown error");
     return FULL_COLLECTION;
   }
 }

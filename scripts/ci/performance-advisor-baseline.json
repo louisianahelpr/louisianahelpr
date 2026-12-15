@@ -338,6 +338,11 @@
     "public.declutter_items.declutter_items_search_tsv_idx",
     "public.declutter_bumps.declutter_bumps_item_idx",
     "public.declutter_bumps.declutter_bumps_seller_idx",
-    "public.declutter_items.declutter_items_live_newest_idx"
+    "public.declutter_items.declutter_items_live_newest_idx",
+    "public.declutter_gift_restores.declutter_gift_restores_order_idx",
+    "public.declutter_retained_strikes.declutter_retained_strikes_bank_idx",
+    "public.declutter_retained_strikes.declutter_retained_strikes_card_idx",
+    "public.declutter_retained_strikes.declutter_retained_strikes_phone_idx",
+    "public.declutter_wanted_matches.declutter_wanted_matches_pointed_idx"
   ]
 }

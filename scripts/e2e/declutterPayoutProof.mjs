@@ -24,7 +24,7 @@
  *      the tax attestation, publish (pending_review), the review step
  *      (service role on the run's own item, see approveOwnListing), the
  *      buyer's card page (4242), Buy now, the porch checkout page (4242),
- *      book a pickup, the buyer's "I got it";
+ *      book a pickup, the seller's porch photo (DEC-605), the buyer's "I got it";
  *   5. the declutter-money cron (every 10 min) sends the transfer; the run
  *      waits for declutter_payouts.stripe_transfer_id and checks it at Stripe
  *      (destination, exact cents, metadata, source charge, the payment it
@@ -33,7 +33,8 @@
  *      step): the account is unlinked from the throwaway seller, exactly like
  *      seatStripeAccounts.mjs --restore, so no enrolled test account keeps an
  *      unsanctioned Stripe account (e2e-journeys checks every run).
- * The order, payout, transfer and both accounts stay as the proof records.
+ *   9. (DEC-605) each side leaves a review: two declutter_reviews rows, one per side.
+ * The order, payout, transfer, reviews and both accounts stay as the proof records.
  *
  * SAFETY (every one fails closed, before the first write):
  *   - STRIPE_TEST_SECRET_KEY must be sk_test_/rk_test_, Stripe must answer
@@ -140,6 +141,27 @@ export function buyerFeeCents(itemsCents) {
   return Math.round(Math.max(itemsCents, 0) * 0.05) + 70;
 }
 
+/** The listing's pickup point; the porch photo is taken here (DEC-605). */
+export const PICKUP = { address: "100 Audit Way, Baton Rouge, LA 70801", lat: 30.45, lng: -91.15 };
+
+/**
+ * DEC-605: every way the order's reviews differ from one per side, each naming the other side (empty = exact):
+ * the buyer reviews the seller, the seller reviews the buyer, and the ids are the ones declutter_leave_review returned.
+ */
+export function reviewRowProblems(rows, { buyer, seller, ids }) {
+  const out = [];
+  if (!Array.isArray(rows)) return ["no review rows"];
+  if (rows.length !== 2) out.push(`${rows.length} review rows, not 2`);
+  const want = { buyer: [buyer, seller], seller: [seller, buyer] };
+  for (const side of ["buyer", "seller"]) {
+    const r = rows.find((x) => x.reviewer_side === side);
+    if (!r) { out.push(`no ${side} review`); continue; }
+    if (r.reviewer_id !== want[side][0] || r.reviewee_id !== want[side][1]) out.push(`the ${side} review is ${r.reviewer_id} -> ${r.reviewee_id}`);
+    if (!ids.includes(r.id)) out.push(`the ${side} review ${r.id} is not one the run left`);
+  }
+  return out;
+}
+
 /** Every way `transfer` differs from the payout it should be (empty = exact). */
 export function transferProblems(transfer, { accountId, payout, chargeId, priceCents }) {
   const out = [];
@@ -197,6 +219,19 @@ export function stripeForm(obj, prefix = "", out = new URLSearchParams()) {
  * The first 30-minute slot at least 90 minutes out whose start is between
  * 00:00 and 23:29 America/Chicago (the seller's windows are the whole day).
  */
+/** The Chicago calendar day of an instant, YYYY-MM-DD. */
+export const chicagoDay = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(t));
+
+/**
+ * DEC-605: the seller's porch photo is taken only ON the booked day (declutter_porch_photo: porch_day_not_yet before
+ * it, porch_day_over after it), so the run needs a slot today in Chicago. Late in the Chicago evening the first slot is
+ * tomorrow: refuse then, before anything is written, instead of failing half way with a paid order.
+ */
+export function sameDaySlotRefusal(now = new Date()) {
+  const slot = pickupSlot(now);
+  return chicagoDay(slot) === chicagoDay(now) ? null : `the first pickup slot (${slot}) is on another Chicago day than now; the porch photo needs today. Run it earlier in the day.`;
+}
+
 export function pickupSlot(now = new Date()) {
   const t = new Date(Math.ceil((now.getTime() + 90 * 60_000) / (30 * 60_000)) * 30 * 60_000);
   for (let i = 0; i < 96; i++, t.setTime(t.getTime() + 30 * 60_000)) {
@@ -275,8 +310,9 @@ function clients({ key, service, base }) {
     return {
       rpc: (name, args) => call(`${base}/rest/v1/rpc/${name}`, args),
       fn: (name, body) => call(`${base}/functions/v1/${name}`, body),
-      upload: async (path, bytes, contentType) => {
-        const r = await fetch(`${base}/storage/v1/object/job-photos/${path}`, {
+      // DEC-605: the porch photo goes to the private handover bucket (the only one declutter_porch_photo reads).
+      upload: async (path, bytes, contentType, bucket = "job-photos") => {
+        const r = await fetch(`${base}/storage/v1/object/${bucket}/${path}`, {
           method: "POST",
           headers: { apikey: PUBLIC_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": contentType, "x-upsert": "false", "cache-control": "max-age=31536000" },
           body: bytes,
@@ -496,6 +532,9 @@ async function run(stateFile, priceCents) {
   if (!e.service) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required");
   if (!Number.isInteger(priceCents) || priceCents < 100 || priceCents > 100_000) throw new Error(`--price-cents ${priceCents} is not 100..100000`);
   if (!stateFile) throw new Error("--state <file> is required");
+  // DEC-605: before any write, the porch photo must be possible today.
+  const late = sameDaySlotRefusal();
+  if (late) throw new Error(late);
   const c = clients(e);
   const bal = await c.stripe("GET", "/v1/balance");
   if (bal.livemode !== false) throw new Error("Stripe answered livemode=true; refusing");
@@ -635,7 +674,7 @@ async function run(stateFile, priceCents) {
     const itemId = await seller.rpc("declutter_create_item", {
       p_title: `Payout proof lamp ${state.runId}`, p_description: "Test listing for the Declutter payout proof (Stripe test mode).",
       p_category: "home_decor", p_condition_stars: 4, p_delivery_size: "small", p_price_cents: priceCents, p_floor_price_cents: priceCents,
-      p_area_label: "Mid City", p_pickup_address: "100 Audit Way, Baton Rouge, LA 70801", p_pickup_lat: 30.45, p_pickup_lng: -91.15,
+      p_area_label: "Mid City", p_pickup_address: PICKUP.address, p_pickup_lat: PICKUP.lat, p_pickup_lng: PICKUP.lng,
     });
     state.itemId = itemId;
     for (let n = 1; n <= 3; n++) {
@@ -685,8 +724,17 @@ async function run(stateFile, priceCents) {
     state.paymentIntentId = pi.id;
     step("6 paid", { order: order.id, items: order.items_cents, buyer_fee: order.premium_cents, tax: order.tax_cents, total: order.total_cents, card_fee: order.card_fee_cents, fee_rule: order.fee_rule, pi: pi.id, charge: state.chargeId });
 
-    // 7. Book the porch pickup, then the buyer's "I got it".
+    // 7. Book the porch pickup, the seller's porch photo (DEC-605: "I got it" is refused until it is in,
+    // porch_photo_not_in), then the buyer's "I got it".
     const booked = await buyer.rpc("declutter_book_pickup", { p_order_id: order.id, p_slot_start: pickupSlot() });
+    const porchPath = `${state.users.seller}/declutter/handover/${order.id}/porch-${state.runId}.jpg`;
+    await seller.upload(porchPath, await listingPhoto(browser, "porch"), "image/jpeg", "declutter-handover");
+    // At the listing's own pickup address (declutter_porch_photo refuses a photo more than 200 m from it).
+    const porch = await seller.rpc("declutter_porch_photo", { p_order_id: order.id, p_photo_path: porchPath, p_lat: PICKUP.lat, p_lng: PICKUP.lng });
+    if (porch?.result !== "set_out") throw new Error(`porch_photo: ${JSON.stringify(porch)}`);
+    const [ho] = await c.rest("GET", `declutter_handovers?order_id=eq.${order.id}&select=set_out_at,set_out_photo_path`);
+    if (!ho?.set_out_at || ho.set_out_photo_path !== porchPath) throw new Error(`handover row after the porch photo: ${JSON.stringify(ho)}`);
+    step("7a porch photo", { distance_m: porch.distance_m, set_out_at: ho.set_out_at });
     const handed = await buyer.rpc("declutter_confirm_handover", { p_order_id: order.id, p_method: "buyer", p_code: null });
     if (handed?.result !== "handed_over" || !handed.payout_id) throw new Error(`confirm_handover: ${JSON.stringify(handed)}`);
     state.payoutId = handed.payout_id;
@@ -725,6 +773,15 @@ async function run(stateFile, priceCents) {
       landed_payment: landed.id, executed_at: payout.executed_at,
     };
     step("8 PAYOUT LANDED", state.result);
+
+    // 9. DEC-605: each side leaves a review (two declutter_reviews rows, one per side, each naming the other).
+    const buyerReview = await buyer.rpc("declutter_leave_review", { p_order_id: order.id, p_stars: 5, p_comment: `Payout proof ${state.runId}: buyer review` });
+    const sellerReview = await seller.rpc("declutter_leave_review", { p_order_id: order.id, p_stars: 5, p_comment: `Payout proof ${state.runId}: seller review` });
+    const reviews = await c.rest("GET", `declutter_reviews?order_id=eq.${order.id}&select=id,reviewer_id,reviewee_id,reviewer_side,stars&order=reviewer_side`);
+    const reviewProblems = reviewRowProblems(reviews, { buyer: state.users.buyer, seller: state.users.seller, ids: [buyerReview, sellerReview] });
+    if (reviewProblems.length) throw new Error(`reviews: ${reviewProblems.join("; ")}`);
+    state.result.reviews = reviews.map((r) => r.id).join(",");
+    step("9 REVIEWS LEFT", { buyer: buyerReview, seller: sellerReview });
     if (process.env.GITHUB_STEP_SUMMARY) {
       appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Declutter payout proof ${state.runId}: landed\n\n| | |\n|---|---|\n${Object.entries(state.result).map(([k, v]) => `| ${k} | ${v} |`).join("\n")}\n`);
     }

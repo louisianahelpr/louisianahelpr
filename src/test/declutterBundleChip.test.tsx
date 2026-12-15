@@ -8,7 +8,7 @@
  *
  * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |      WHERE r.seller_id = ANY (p_seller_ids) |      WHERE true
  * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |   IF cardinality(p_seller_ids) > 200 THEN |   IF cardinality(p_seller_ids) > 2000 THEN
- * @mutate supabase/migrations/20261030135334_declutter_bundle_sellers.sql | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC;
+ * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_bundle_sellers(uuid[]) FROM PUBLIC;
  * @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |   PERFORM public.require_feature('declutter');\n  IF p_seller_ids IS NULL | IF p_seller_ids IS NULL
  * @mutate src/components/declutter/DeclutterItemCard.tsx |       {bundle && <Badge | {false && <Badge
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |       bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine= |       bundle={false} mine=
@@ -33,7 +33,8 @@ const ITEM = {
 } as unknown as DeclutterItem;
 const card = (bundle?: boolean, tag?: "drop" | "delivery" | null) =>
   render(<MemoryRouter><ItemCard item={ITEM} miles={null} approximate={false} bundle={bundle} tag={tag} /></MemoryRouter>);
-const sql = () => blankSqlComments(readFileSync("supabase/migrations/20261030135334_declutter_bundle_sellers.sql", "utf8")).replace(/\s+/g, " ");
+// DEC-080 restated it (only a seller whose discount can lower a live listing), the rest kept.
+const sql = () => blankSqlComments(readFileSync("supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql", "utf8")).replace(/\s+/g, " ");
 
 describe("D-NEW12: the Bundle deal chip", () => {
   beforeEach(() => rpc.mockReset());
@@ -81,7 +82,7 @@ describe("D-NEW12: the Bundle deal chip", () => {
 
   it("the server: members only, Declutter on, at most 200, only the sellers asked about that have a rule", () => {
     const s = sql();
-    expect(s).toContain("IF (SELECT auth.uid()) IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';");
+    expect(s).toContain("v_uid uuid := (SELECT auth.uid()); BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; PERFORM public.require_feature('declutter'); IF p_seller_ids IS NULL");
     expect(s).toContain("PERFORM public.require_feature('declutter');");
     expect(s).toContain("IF cardinality(p_seller_ids) > 200 THEN RAISE EXCEPTION 'invalid_request'");
     expect(s).toContain("SELECT array_agg(DISTINCT r.seller_id ORDER BY r.seller_id) FROM public.declutter_bundle_rules r WHERE r.seller_id = ANY (p_seller_ids)");

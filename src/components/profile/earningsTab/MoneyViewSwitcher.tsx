@@ -1,3 +1,4 @@
+import { createContext } from "react";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
@@ -16,6 +17,10 @@ import "@/lib/i18n/enMoneyPages";
  * into the URL is deliberately not done (WebKit throttles replaceState; see
  * useSearchParamMirror). */
 export type MoneyView = "earned" | "spent";
+
+/** V-308 (audit 12-3): the Money tab's own view chooser, so a card inside a half (MoneyNewMemberCard) can open the
+ *  other half the way the switch does. Null outside the Money tab: the card then shows no such button. */
+export const MoneyChooseView = createContext<((v: MoneyView) => void) | null>(null);
 
 export const moneyViewFromSearch = (params: URLSearchParams): MoneyView =>
   params.get("view") === "spent" ? "spent" : "earned";

@@ -268,7 +268,9 @@ describe("every pop-up title is sentence case", () => {
     // listing's leave confirm reuses the existing "Leave without saving?" (dset.leaveQ), so it adds no title.
     // 279 (DEC-572, PR #5291, 12-13): +1 "Stop this sale?", the admin's stop-sale confirm on a reported listing a buyer
     // reserved or paid for (DeclutterStopSale in DeclutterTakeDown.tsx).
-    expect(all.length).toBe(279);
+    // 280 (DEC-492, train 12-15): +1 "Appeal this strike", the member's strike appeal sheet (DeclutterStrikeAppeal.tsx,
+    // SheetHero t("dsl.strike.appealTitle")).
+    expect(all.length).toBe(280);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

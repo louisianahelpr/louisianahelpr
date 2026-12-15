@@ -130,8 +130,7 @@ function WantedFormFields({ form, setForm, problems, onSubmit, photos, where }: 
   const fee = feeLine(form.maxPrice);
   return (
     // Board 116 "Post a Wanted", kept to what the server stores (declutter_create_wanted: words, category, highest price,
-    // distance). How you'd get it and details are NOT built, by choice: DEC-439, owner pick Q25c (12-15) "not now",
-    // keep Wanted simple until people use it (1 post on prod at the 12-03 audit). Revisit with real Wanted use.
+    // distance). How you'd get it and details: NOT built by choice (DEC-439, owner Q25c 12-15 "not now", revisit with use).
     <form
       id={FORM_ID}
       className="space-y-4"

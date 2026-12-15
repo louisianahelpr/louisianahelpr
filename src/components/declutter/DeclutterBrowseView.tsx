@@ -32,7 +32,7 @@ import { shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { nearestFirst } from "@/lib/declutter/distance";
 import { fetchBumpedUntil, withBumps } from "@/lib/declutter/bump";
-import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
+import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
 import { closeSearch, searchWords } from "@/lib/declutter/searchMatch";
@@ -77,11 +77,12 @@ import { DeclutterLookedRow, DeclutterSearchSuggest } from "./declutterBrowseExt
 import { becauseYouLooked, readLookedCategories } from "@/lib/declutter/lookedCategories";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
 import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
+import { useBrowseUrlSync } from "./useBrowseUrlSync";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
 
-import { BROWSE_URL_WAIT_MS, GUEST_FULL_LIST_WAIT_MS, MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
+import { GUEST_FULL_LIST_WAIT_MS, MAP_KEY, PHONE_VIEW_KEY, readSaves, widerMiles, type DeclutterBrowseHeader, type DeclutterChrome } from "./declutterBrowseParts";
 export type { DeclutterBrowseHeader, DeclutterChrome } from "./declutterBrowseParts";
 
 /**
@@ -119,16 +120,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // BUY-13: what Save this search keeps beyond words, category, price and distance.
   const saveExtras = useMemo(() => ({ freeOnly: filters.freeOnly, porchOnly: filters.porchOnly, dropsOnly: filters.dropsOnly, conditions: filters.conditions, tradesOnly: filters.tradesOnly, ways: filters.ways }),
     [filters.freeOnly, filters.porchOnly, filters.dropsOnly, filters.conditions, filters.tradesOnly, filters.ways]);
-  // Audit item 4 / BUY-35: the search stays in the URL (no new history entry), so Back from an item finds it. A short
-  // wait, so typing doesn't re-render everything that reads the route on every key.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const next = browseStateInParams(params, { query, filters, maxMiles });
-      if (moved) next.delete("new");
-      if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
-    }, BROWSE_URL_WAIT_MS);
-    return () => clearTimeout(t);
-  }, [query, filters, maxMiles, moved, params, setParams]);
+  useBrowseUrlSync(params, setParams, { query, filters, maxMiles }, moved); // Audit item 4 / BUY-35: the search stays in the URL.
   // Audit 11-30 #36 (search-after-scroll-out-375.png): searching or filtering after scrolling down left the shorter
   // results above the screen, so only the footer showed. When the words or filters change and the results' top is out
   // of view, bring it back under the search bar. Never on the first paint, and never when the top is already in view.

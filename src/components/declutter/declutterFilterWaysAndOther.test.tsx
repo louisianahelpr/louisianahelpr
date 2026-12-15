@@ -103,8 +103,10 @@ describe("A3-109: How you get it offers every way checkout offers", () => {
 describe("A3-110: the Category filter says Other once", () => {
   it("no heading repeats a chip's name, and Other is the last chip", () => {
     renderSections(NO_FILTERS, () => {});
-    const groups = screen.getAllByRole("group");
-    expect(groups.length).toBe(CATEGORY_GROUPS.length);
+    // DEC-017: the headings are one row of chips; "More" opens its own categories (Other among them).
+    expect(document.querySelectorAll("[data-category-heading]").length).toBe(CATEGORY_GROUPS.length);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getAllByRole("group")).toHaveLength(1);
     expect(CATEGORY_GROUPS.length).toBeGreaterThan(3);
     const labels = new Set(Object.values(CATEGORY_LABEL));
     for (const g of CATEGORY_GROUPS) expect(labels.has(g.heading), g.heading).toBe(false);

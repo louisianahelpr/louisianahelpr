@@ -302,6 +302,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.new.findWork": "Buscar trabajo cerca",
   "mny.new.sell": "Vender algo",
   "mny.new.fees": "Ver cargos",
+  "mny.new.spent": "¿Contrata ayuda o compra algo? Paga en la pantalla de pago, y lo que gasta aparece en Gastado.",
+  "mny.new.seeSpent": "Ver Gastado",
   "mny.noTips": "Todavía no hay propinas",
   "mny.payNeedsHire": "Cuando lo contraten para un trabajo o venda algo, le vamos a pedir su cuenta de banco para que le paguen. Stripe, nuestra empresa de pagos, maneja los pagos.",
   "mny.w.howPaid3": "Cómo le pagan: el pago de un trabajo aprobado primero aparece arriba en \"Va a su banco\". {n} días después de la aprobación pasa aquí y luego va a su banco por sí solo, por lo general en {bankDays} días hábiles.",

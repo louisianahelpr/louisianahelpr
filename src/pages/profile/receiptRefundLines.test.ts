@@ -32,3 +32,51 @@ describe("a part-refunded job's receipt adds up (F089)", () => {
     expect(jobRefundLines({ cents: 0, refundedCents: 5000, tipCents: 0 })).toBeUndefined();
   });
 });
+
+/**
+ * FTU-0666: a job receipt with no refund read only "Total $57.00", while the Spent list said "includes $5.00 tip ·
+ * includes $2.00 one-time setup fee". It now opens to Job / Tax / Tip / One-time account setup fee, adding up to the
+ * card charge to the cent, and the row's note says the same as the Spent row. No line names a Jobs fee (owner
+ * 2026-10-25: the Jobs fee stays unnamed; the job line carries the price with any included service fee folded in).
+ *
+ * @mutate src/lib/posterSpend.ts |   const jobPart = r.cents - tip - tax - fee; |   const jobPart = r.cents - tip - tax;
+ * @mutate src/pages/profile/Receipts.tsx |       const refundLines = r.job ? jobRefundLines(r) ?? jobReceiptLines(r) : undefined; |       const refundLines = r.job ? jobRefundLines(r) : undefined;
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { jobReceiptLines } from "@/lib/posterSpend";
+
+describe("a job receipt says what its total is made of (FTU-0666)", () => {
+  const job = (o: { sales_tax_amount?: number; onboarding_fee_amount?: number } = {}) => ({ id: "j1", budget: 50, sales_tax_amount: 0, onboarding_fee_amount: 0, ...o });
+
+  it("the finding's $57: a $50 job, a $5 tip, the $2 setup fee", () => {
+    const lines = jobReceiptLines({ job: job({ onboarding_fee_amount: 2 }), cents: 5700, tipCents: 500, refundedCents: 0 })!;
+    expect(lines).toEqual([
+      { label: "Job", cents: 5000 },
+      { label: "Tip", cents: 500 },
+      { label: "One-time account setup fee", cents: 200 },
+    ]);
+    expect(sum(lines)).toBe(5700);
+  });
+
+  it("sales tax is its own line, and the lines still add up; no line names a Jobs fee", () => {
+    const lines = jobReceiptLines({ job: job({ sales_tax_amount: 4.73 }), cents: 5873, tipCents: 0, refundedCents: 0 })!;
+    expect(lines.map((l) => l.label)).toEqual(["Job", "Tax"]);
+    expect(sum(lines)).toBe(5873);
+    for (const l of lines) expect(l.label).not.toMatch(/service|platform|processing|card|helpr/i); // membersSeeNoFeeWords scans the source too
+  });
+
+  it("nothing to break down, a refund (its own lines), or parts that do not fit the charge: no lines", () => {
+    expect(jobReceiptLines({ job: job(), cents: 5000, tipCents: 0, refundedCents: 0 })).toBeUndefined();
+    expect(jobReceiptLines({ job: job({ onboarding_fee_amount: 2 }), cents: 1200, tipCents: 0, refundedCents: 10000 })).toBeUndefined();
+    expect(jobReceiptLines({ job: job({ onboarding_fee_amount: 2 }), cents: 150, tipCents: 0, refundedCents: 0 })).toBeUndefined();
+    expect(jobReceiptLines({ job: null, cents: 500, tipCents: 500, refundedCents: 0 })).toBeUndefined();
+  });
+
+  it("Receipts uses them, and the row's note matches the Spent row (tip, setup fee)", () => {
+    const page = readFileSync(resolve(__dirname, "Receipts.tsx"), "utf8");
+    expect(page).toContain("const refundLines = r.job ? jobRefundLines(r) ?? jobReceiptLines(r) : undefined;");
+    expect(page).toContain("r.tipGivenCents > 0 ? ` · includes ${formatCents(r.tipGivenCents)} tip` : \"\"");
+    expect(page).toContain("setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded)");
+  });
+});

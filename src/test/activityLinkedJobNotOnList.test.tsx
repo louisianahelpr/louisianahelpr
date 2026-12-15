@@ -154,6 +154,25 @@ describe("Q1668: a ?job= link to a job not on the list", () => {
     expect(toastShown).not.toHaveBeenCalled();
   });
 
+  // JOB-095: a live job whose card hold failed is on no Posted list; the notice links /jobs/<id> now, and an older
+  // /posts?job= link opens the job's page (which has the pay button) instead of a toast.
+  it("JOB-095: a live job whose card hold failed opens its own page, with no notice", async () => {
+    data.postedJobs = [waitingJob, { ...bankJob, id: "j-failed", payment_status: "failed", stripe_payment_intent_id: null }];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/posts?job=j-failed"]}>
+          <Routes>
+            <Route path="/posts" element={<Activity defaultTab="posted" embeddedHeader={<div />} />} />
+            <Route path="/jobs/:id" element={<div data-testid="job-page" />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByTestId("job-page")).toBeInTheDocument();
+    expect(toastShown).not.toHaveBeenCalled();
+  });
+
   it("a job that IS on the list opens its bucket with no notice", async () => {
     renderAt("/posts?job=j-open", "posted");
     expect(await screen.findByTestId("posted-tab")).toHaveTextContent("j-open");

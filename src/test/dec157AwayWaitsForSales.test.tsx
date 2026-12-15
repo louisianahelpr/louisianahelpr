@@ -73,7 +73,7 @@ describe("DEC-157: away mode waits for the sales already made", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
     const go = blankSqlComments(defs.get("declutter_go_away")?.stmt ?? "");
     expect(go).toMatch(/o\.status = 'paid'\s+AND o\.handover <> 'delivery'/);
-    expect(go.indexOf("'finish_sales_first'")).toBeGreaterThan(0);
+    expect(go).toMatch(/IF v_to_hand_over > 0 THEN\s+RAISE EXCEPTION 'finish_sales_first'/);
     expect(go.indexOf("'finish_sales_first'")).toBeLessThan(go.indexOf("declutter_pause_listing"));
     const slot = blankSqlComments(defs.get("declutter_order_slot_in_windows")?.stmt ?? "");
     expect(slot).toMatch(/FROM public\.declutter_seller_away a\s+WHERE a\.seller_id = p_seller\s+AND p_start >= a\.started_at\s+AND v_local::date < a\.back_on\) THEN\s+RETURN false;/);

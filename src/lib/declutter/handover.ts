@@ -226,6 +226,21 @@ export async function uploadProblemPhoto(orderId: string, file: File): Promise<s
 }
 
 /**
+ * DEC-492: the one photo a member may add to a strike appeal, cleaned and shrunk like every Declutter photo, to
+ * `<uid>/declutter/appeal/<strike>/<file>` in the private bucket: only they and an admin (once it is on the appeal) read
+ * it, and only while the strike is theirs, active and not yet appealed may it be uploaded (20261215195441).
+ */
+export async function uploadStrikeAppealPhoto(strikeId: string, file: File): Promise<string> {
+  const { data: auth } = await supabase.auth.getSession();
+  const uid = auth.session?.user.id;
+  if (!uid) {
+    throw new Error("not_authenticated");
+  }
+  const appealPhoto = await cleanHandoverPhoto(file);
+  return putHandoverPhoto(`${uid}/declutter/appeal/${strikeId}/${photoNonce()}.jpg`, appealPhoto);
+}
+
+/**
  * Audit 11-10 F389: one photo on an order-chat message ("is it scratched?"), cleaned and shrunk like every Declutter
  * photo, to `<uid>/declutter/talk/<order>/<file>` in the same private bucket (20261112060000): only the order's two
  * sides read it (never across a block or a ban), and only while the chat is open may it be uploaded. The camera roll

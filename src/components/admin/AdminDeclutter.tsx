@@ -13,6 +13,7 @@ import { DonationPartnersCard } from "./settings/DonationPartnersCard";
 import { DeclutterFunnelCard } from "./settings/DeclutterFunnelCard";
 import { DeclutterPreviewCard } from "./settings/DeclutterPreviewCard";
 import { DeclutterNeedsYou } from "./settings/DeclutterNeedsYou";
+import { DeclutterStrikeAppealsCard } from "./settings/DeclutterStrikeAppealsCard";
 
 /**
  * Design audit area 10 #2 (11-18): the Declutter admin work (problems queue, shipping claims, meetup spots,
@@ -39,6 +40,8 @@ export default function AdminDeclutter() {
       <div id="dcl-flagged"><DeclutterFlaggedSalesCard includeTest={showTest} /></div>
       {/* DEC-160 (12-03): paid pickups past their time with no tap; the quiet-porch staff alert opens here. */}
       <div id="dcl-waiting"><DeclutterWaitingOrdersCard includeTest={showTest} /></div>
+      {/* DEC-492 (12-03): the one appeal each Declutter strike has; remove it or keep it. */}
+      <div id="dcl-appeals"><DeclutterStrikeAppealsCard includeTest={showTest} /></div>
       <div id="dcl-review"><DeclutterReviewCard showTest={showTest} /></div>
       {/* DEC-570 (12-03): look up any order by name, email, item or id; the Problems card's order links here. */}
       <div id="dcl-find"><DeclutterOrderLookupCard includeTest={showTest} /></div>

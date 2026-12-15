@@ -4881,6 +4881,7 @@ export type Database = {
           reason: string
           removed_at: string | null
           removed_by: string | null
+          removed_note: string | null
           user_id: string
         }
         Insert: {
@@ -4899,6 +4900,7 @@ export type Database = {
           reason: string
           removed_at?: string | null
           removed_by?: string | null
+          removed_note?: string | null
           user_id: string
         }
         Update: {
@@ -4917,6 +4919,7 @@ export type Database = {
           reason?: string
           removed_at?: string | null
           removed_by?: string | null
+          removed_note?: string | null
           user_id?: string
         }
         Relationships: [
@@ -19321,6 +19324,52 @@ export type Database = {
           title: string
           total_cents: number
         }[]
+      }
+      declutter_admin_strike_appeals: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          active_strikes: number
+          appeal_note: string
+          appeal_photo_path: string
+          appealed_at: string
+          expires_at: string
+          given_at: string
+          item_title: string
+          member_name: string
+          offender_side: string
+          reason: string
+          strike_id: string
+          user_id: string
+        }[]
+      }
+      declutter_admin_member_strikes: {
+        Args: { p_user: string }
+        Returns: {
+          active: boolean
+          appeal_decision: string
+          appeal_note: string
+          appealed_at: string
+          expires_at: string
+          given_at: string
+          item_title: string
+          offender_side: string
+          reason: string
+          removed_at: string
+          removed_note: string
+          strike_id: string
+        }[]
+      }
+      declutter_admin_decide_strike_appeal: {
+        Args: { p_decision: string; p_note: string; p_strike_id: string }
+        Returns: Json
+      }
+      declutter_admin_remove_strike: {
+        Args: { p_note: string; p_strike_id: string }
+        Returns: Json
+      }
+      declutter_appeal_strike: {
+        Args: { p_note: string; p_photo_path?: string; p_strike_id: string }
+        Returns: Json
       }
       declutter_admin_flagged_sale_looks_fine: {
         Args: { p_item_id: string }

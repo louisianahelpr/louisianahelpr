@@ -83,10 +83,9 @@ export const enJobsHelpr = {
   "jh.r.noneTitle": "No reviews yet",
   "jh.r.noneBody": "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.",
   "jh.r.how": "How reviews work",
-  "jh.r.howTitle": "Everyone who hires you leaves one overall rating.",
-  "jh.r.overall": "Overall",
-  "jh.r.overallHint": "a 1–5 star summary of the whole job",
-  "jh.r.written": "They can leave written feedback too. Everything shows up here within minutes.",
+  // FTU-0418: reviews are held until both sides review or 14 days pass (set_review_visibility, declutter_visible_reviews).
+  "jh.r.howBody": "After a job or a Declutter sale, the other person can give you 1 to 5 stars and a few words.",
+  "jh.r.howHeld": "Reviews stay hidden until you've both reviewed each other, or 14 days pass. Then they show here and on your public profile.",
   "jh.r.sortAria": "Sort reviews",
   "jh.r.loading": "Loading…",
   "jh.r.more": "Load more reviews",

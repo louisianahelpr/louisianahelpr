@@ -117,6 +117,19 @@ export const sponsorPage = {
     enterOnFacebook: "How to enter is on our Facebook post.",
     /** Owner 2026-12-01: the only line kept from the old rules, word for word. */
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
+    /**
+     * FTU-1087 (audit 12-3, High): where real winners are announced, and a scam warning (a giveaway that tags 100+
+     * businesses draws fake "you won, pay shipping" accounts). Line 1 is the owner's approved 12-01 FAQ wording. Winners
+     * are messaged from the Page and by email (owner 12-14: gift cards go by both), never asked for money (owner 12-11:
+     * she mails every prize). No "rules", "random" or "drawing" (twentyFiveDaysRulesOnFacebook).
+     */
+    winners: {
+      title: "How you'll know you won",
+      announced: "We pick each day's winners from that day's entries and announce them on our Facebook page.",
+      contact:
+        "We only contact winners from the Louisiana Helpr Facebook page or an @louisianahelpr.com email. We'll never ask you to pay, or for a card or bank number, to get your prize.",
+      link: "See the winners on our Facebook page",
+    },
     businessAsk: "Are you a Louisiana business?",
     businessLink: "Become a sponsor →",
     /**

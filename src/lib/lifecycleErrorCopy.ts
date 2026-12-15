@@ -1624,6 +1624,22 @@ export const RPC_ERROR_COPY = {
     wanted_busy: DC.wanted_busy,
     wanted_not_found: DC.wanted_not_found,
   },
+  // DEC-430: a free listing tells a Wanted post it's free (no offer).
+  declutter_wanted_point_free: {
+    account_restricted: DC.account_restricted,
+    already_replied: DC.already_replied,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    item_not_available: DC.item_not_available,
+    item_not_found: DC.item_not_found,
+    item_not_free: DC.item_not_free,
+    listing_too_far: DC.listing_too_far,
+    not_authenticated: DC.not_authenticated,
+    reply_rate_limited: DC.reply_rate_limited,
+    under_18: DC.under_18,
+    wanted_busy: DC.wanted_busy,
+    wanted_not_found: DC.wanted_not_found,
+  },
   // DEC-440: the seller's Send for a listing still in review (held, then sent once it is live).
   declutter_wanted_queue_answer: {
     account_restricted: DC.account_restricted,

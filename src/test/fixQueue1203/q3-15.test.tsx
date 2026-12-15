@@ -177,8 +177,9 @@ describe("Q3-15", () => {
     expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toContain('<MoreText title={t("dsl.wh.post")}');
     expect(enDeclSell["dsl.wh.post"]).toBe("Post what you're looking for");
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
-    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't send an offer, but the person who asked is told when a free one matches what they want.");
-    expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/publicación de Se busca/);
+    // DEC-430 (owner pick Q25b, 12-15): a free listing now answers by telling them it's free.
+    expect(enDeclSell["dsl.wr.freeNote"]).toBe("Giving one away free? Tell them, and they can ask for it on your listing.");
+    expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/Avísele/);
     expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
     expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");
     expect(enCreateSheets["cs.postWanted"]).toBe("Post what you're looking for");

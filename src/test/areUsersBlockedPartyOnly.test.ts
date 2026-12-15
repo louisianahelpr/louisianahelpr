@@ -148,6 +148,7 @@ const EXPECTED_CALLERS = [
   "declutter_wanted_browse",
   // 20261206172031 (Q1-26 DEC-414): the alert's post read passes v_uid (declutter_assert_member) and w.user_id, both parties.
   "declutter_wanted_for_answer",
+  "declutter_wanted_point_free",
   "declutter_wanted_reply",
   "direct_accept_block_reason",
   "enforce_application_job_state",

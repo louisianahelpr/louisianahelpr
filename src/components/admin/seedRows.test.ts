@@ -4,17 +4,46 @@
  * Inventory guard: src/components/admin/adminReadsDropTestRows.test.ts.
  *
  * @mutate src/components/admin/seedRows.ts |   return rows.filter((r) => !people(r).some((id) => !!id && seed.has(id))); |   return rows;
+ * DEC-586: the test-account answer comes from admin_test_user_ids (is_test_subject: is_seed, test_accounts, fixture
+ * emails); profiles.is_seed only while that RPC is not deployed (PGRST202).
+ * @mutate src/components/admin/seedRows.ts |   if (!isMissingRpcNamed(res.error, "admin_test_user_ids")) return new Set((unwrap(res) ?? []).map(String)); |   void res;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const seedIds = vi.fn<() => Promise<{ data: { user_id: string }[] | null; error: { message: string } | null }>>();
+const testIds = vi.fn<(fn: string, args: unknown) => Promise<{ data: string[] | null; error: { message: string; code?: string } | null }>>();
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: () => ({ select: () => ({ in: () => ({ eq: () => seedIds() }) }) }) },
+  supabase: {
+    rpc: (fn: string, args: unknown) => testIds(fn, args),
+    from: () => ({ select: () => ({ in: () => ({ eq: () => seedIds() }) }) }),
+  },
 }));
 
-import { withoutTestPeople } from "@/components/admin/seedRows";
+import { fetchSeedUserIds, withoutTestPeople } from "@/components/admin/seedRows";
 
-beforeEach(() => seedIds.mockReset());
+// Until a test says otherwise the RPC is "not deployed", so the profiles.is_seed read answers.
+beforeEach(() => {
+  seedIds.mockReset();
+  testIds.mockReset();
+  testIds.mockResolvedValue({ data: null, error: { message: "not found", code: "PGRST202" } });
+});
+
+describe("fetchSeedUserIds (DEC-586)", () => {
+  it("asks admin_test_user_ids, so a test account NOT marked is_seed is a test account too", async () => {
+    testIds.mockResolvedValue({ data: ["listed-1", "mailinator-1"], error: null });
+    const out = await fetchSeedUserIds(["real-1", "listed-1", "mailinator-1", "listed-1", null]);
+    expect([...out].sort()).toEqual(["listed-1", "mailinator-1"]);
+    expect(testIds).toHaveBeenCalledWith("admin_test_user_ids", { p_user_ids: ["real-1", "listed-1", "mailinator-1"] });
+    expect(seedIds).not.toHaveBeenCalled();
+  });
+  it("a failed RPC throws (never reads as all-real); only PGRST202 falls back to is_seed", async () => {
+    testIds.mockResolvedValue({ data: null, error: { message: "boom", code: "XX000" } });
+    await expect(fetchSeedUserIds(["a"])).rejects.toThrow();
+    testIds.mockResolvedValue({ data: null, error: { message: "not found", code: "PGRST202" } });
+    seedIds.mockResolvedValue({ data: [{ user_id: "a" }], error: null });
+    expect([...(await fetchSeedUserIds(["a", "b"]))]).toEqual(["a"]);
+  });
+});
 
 describe("withoutTestPeople", () => {
   const rows = [

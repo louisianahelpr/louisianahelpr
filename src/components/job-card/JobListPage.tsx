@@ -13,7 +13,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useActivityData } from "@/hooks/useActivityData";
 import { ActivityDialogs } from "@/components/job-card/ActivityDialogs";
 import { ActivityOfferDialogs } from "@/components/job-card/ActivityOfferDialogs";
-import { applicantsLinkJobId, notOnPostedCopy, onPostedList, waitsOnPostsForBank, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
+import { applicantsLinkJobId, failedHoldOpensItsPage, notOnPostedCopy, onPostedList, waitsOnPostsForBank, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
 import { useToastClearance } from "@/hooks/useToastClearance";
 import { RecurringVisitPayments } from "@/pages/posts/postedJobs/RecurringVisitPayments";
 import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayments";
@@ -246,14 +246,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // never-paid job opened My Posts on an empty "Needs You" with nothing said, while Waiting held a job). Say so, and
     // set no bucket: the first-bucket rule below waits while `?job=` is unresolved, then chooses as for a plain open.
     // FTU-0362: on Working, a job never held (tab-less legacy links land here) opens its own page instead.
-    if (deepLinkJobId && !onList && tab !== "posted") return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
-    // JOB-095 (audit 12-03): a live job whose card hold failed (declined, or the bank wants a confirm) is on no Posted
-    // list; its own page has the pay button, so the link opens it instead of a toast with nowhere to go. A closed job
-    // keeps the notice.
-    if (deepLinkJobId && !onList && tab === "posted") {
-      const linked = postedJobs.find((j) => j.id === deepLinkJobId);
-      if (linked && linked.payment_status === "failed" && !["cancelled", "completed"].includes(String(linked.status))) return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
-    }
+    // JOB-095: on Posted, a live job whose card hold failed opens its page too (failedHoldOpensItsPage).
+    if (deepLinkJobId && !onList && (tab !== "posted" || failedHoldOpensItsPage(postedJobs.find((j) => j.id === deepLinkJobId)))) return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
     if (deepLinkJobId && !onList) {
       toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`);
     } else if (tab === "posted" && highlightJobId && !onList) {

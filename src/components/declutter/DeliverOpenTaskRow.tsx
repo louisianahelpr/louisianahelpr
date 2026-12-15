@@ -22,6 +22,8 @@ import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
+import "@/lib/i18n/enDeliverId";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
@@ -242,10 +244,16 @@ function RestoredPickNote() {
 
 /**
  * DEC-222: while a Helpr is picking a pickup time, a member who has not verified their ID yet is told that Accept
- * starts the one-time Stripe ID check (owner rule: a delivery Helpr verifies ID when taking a delivery). Read only on
- * the one card being booked; says nothing until the status is read, and nothing to a verified member.
+ * starts the one-time Stripe ID check (owner rule: a delivery Helpr verifies ID when taking a delivery), while the
+ * identity_check switch is on. Read only on the one card being booked; says nothing until the status is read, and nothing to a verified member.
  */
 function IdOnceNote() {
+  // Only while the identity_check switch is on: with it off, Accept asks for no ID (FTU-0754, deliverIdStep.ts).
+  if (!useIdentityCheckOnStore()) return null;
+  return <IdOnceNoteRead />;
+}
+
+function IdOnceNoteRead() {
   const me = useMyIdentityProfile();
   if (!me || identityView(me.idv_status) === "verified") return null;
   return <p className="text-ds-12 text-muted-foreground" data-id-once-note="">{tl("ddv.idOnceNote")}</p>;

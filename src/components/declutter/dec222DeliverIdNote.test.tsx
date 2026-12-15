@@ -5,9 +5,10 @@
  *
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           <IdOnceNote /> |
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   if (!me \|\| identityView(me.idv_status) === "verified") return null; |   if (!me) return null;
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   if (!useIdentityCheckOnStore()) return null; |   void useIdentityCheckOnStore();
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const state = vi.hoisted(() => ({
@@ -63,7 +64,11 @@ vi.mock("@/lib/declutter/deliveryTip", () => ({ fetchMyPaidDeliveryTips: async (
 
 import { DeliverView } from "./DeclutterDeliveryViews";
 
-const idv = vi.hoisted(() => ({ status: null as string | null }));
+const idv = vi.hoisted(() => ({ status: null as string | null, switchOn: true }));
+vi.mock("@/lib/identityCheckSwitch", async (orig) => ({
+  ...(await orig<typeof import("@/lib/identityCheckSwitch")>()),
+  useIdentityCheckOnStore: () => idv.switchOn,
+}));
 vi.mock("@/lib/identityCheck", async (orig) => ({
   ...(await orig<typeof import("@/lib/identityCheck")>()),
   useMyIdentityProfile: () => ({ idv_status: idv.status, is_seed: false }),
@@ -72,6 +77,7 @@ vi.mock("@/lib/identityCheck", async (orig) => ({
 import { DeliverView } from "./DeclutterDeliveryViews";
 import { t as tl } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeliverId";
 
 const OPEN = {
   task_id: "t1", size: "small", title: "Blue mug", pickup_area: "Downtown", dropoff_area: "Baker", trip_miles: 4,
@@ -90,13 +96,16 @@ beforeEach(() => {
   state.calls = [];
   state.toasts = [];
   idv.status = null;
+  idv.switchOn = true;
 });
 
 const NOTE = "Before your first delivery, you verify your ID once with Stripe (about 2 minutes).";
 
 describe("DEC-222: the one-time ID check is said before Accept", () => {
-  it("the explainer names the ID check and the bank account", () => {
-    expect(tl("ddv.howBody")).toContain("Before your first delivery, you verify your ID once with Stripe (about 2 minutes), and you add the bank account your pay goes to.");
+  it("the explainer names the ID check (switch on) and the bank account (always)", () => {
+    expect(tl("ddv.q4.howBodyId")).toContain("Stripe checks it once, with a selfie, when you take your first delivery (about 2 minutes), and you add the bank account your pay goes to.");
+    expect(tl("ddv.howBody")).toContain("Before your first payout, you add the bank account your pay goes to.");
+    expect(tl("ddv.howBody")).not.toMatch(/\bID\b/);
   });
 
   it("a member not verified yet sees the note while picking a time; nothing before they start picking", async () => {
@@ -106,6 +115,15 @@ describe("DEC-222: the one-time ID check is said before Accept", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
     await screen.findByRole("group", { name: /^Pickup time on / });
     expect(await screen.findByText(NOTE)).toBeInTheDocument();
+  });
+
+  it("with the identity_check switch off, Accept asks for no ID, so nothing is said", async () => {
+    idv.switchOn = false;
+    show();
+    await screen.findByText("Blue mug");
+    fireEvent.click(screen.getByRole("button", { name: "Choose a pickup time" }));
+    await screen.findByRole("group", { name: /^Pickup time on / });
+    expect(screen.queryByText(NOTE)).toBeNull();
   });
 
   it("a verified member is not told again", async () => {

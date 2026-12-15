@@ -104,7 +104,12 @@ describe("Declutter asks for no ID check and no setup fee (owner 2026-11-20)", (
     const files = walkSource([path.join(ROOT, "src/components/declutter"), path.join(ROOT, "src/lib/declutter")])
       .filter((f) => !/\.test\.(ts|tsx)$/.test(f));
     expect(files.length).toBeGreaterThan(150);
-    const bad = files.filter((f) => ASK.test(blankComments(readSource(f) ?? ""))).map(rel);
+    const asks = files.filter((f) => ASK.test(blankComments(readSource(f) ?? ""))).map(rel);
+    // Delivery Helprs keep the ID check (header). Exact both ways: each file here is a delivery Helpr's own screen and still reads the switch.
+    // DEC-222 (train 12-15): the card a Helpr is booking says Accept starts the one-time ID check, only while identity_check is on.
+    const DELIVERY_HELPR_FILES = ["src/components/declutter/DeliverOpenTaskRow.tsx"];
+    expect(DELIVERY_HELPR_FILES.filter((f) => !asks.includes(f))).toEqual([]);
+    const bad = asks.filter((f) => !DELIVERY_HELPR_FILES.includes(f));
     expect(bad).toEqual([]);
     // Home's Declutter to-dos (review of #4820): no "Verify your ID to get paid" item and no Declutter payout ID read.
     // (Home's Jobs money tiles keep the Helpr's first-payout setup fee, so useFirstPayoutFee is allowed there.)

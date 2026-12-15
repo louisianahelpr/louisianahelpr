@@ -62,8 +62,6 @@ vi.mock("@/lib/helprTasks/online", () => ({ fetchOnlineStatus: async () => null,
 vi.mock("@/lib/declutter/deliveryRaise", () => ({ fetchDeliveryRaiseStatus: async () => null, startDeliveryRaise: vi.fn() }));
 vi.mock("@/lib/declutter/deliveryTip", () => ({ fetchMyPaidDeliveryTips: async () => [], fetchTipsOnMyDeliveries: async () => new Map(), startDeliveryTip: vi.fn() }));
 
-import { DeliverView } from "./DeclutterDeliveryViews";
-
 const idv = vi.hoisted(() => ({ status: null as string | null, switchOn: true }));
 vi.mock("@/lib/identityCheckSwitch", async (orig) => ({
   ...(await orig<typeof import("@/lib/identityCheckSwitch")>()),

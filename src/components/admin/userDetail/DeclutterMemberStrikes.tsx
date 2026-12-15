@@ -11,6 +11,7 @@ import { Ban, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { strikeReasonWords } from "@/lib/declutter/strikeReasons";
 import { fetchMemberStrikes, removeStrike } from "@/lib/declutter/strikeAppeals";
@@ -34,7 +35,7 @@ export function DeclutterMemberStrikes({ userId }: { userId: string }) {
     },
     onError: (e) => toast.error(declutterErrorMessage(e)),
   });
-  if (q.isError) return <p className="text-ds-11 text-destructive-ink" role="alert">Couldn't load this member's Declutter strikes. {declutterErrorMessage(q.error)}</p>;
+  if (q.isError) return <ErrorState variant="inline" title="Couldn't load this member's Declutter strikes" body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   const rows = q.data ?? [];
   if (q.isLoading || rows.length === 0) return null;
   const active = rows.filter((r) => r.active).length;

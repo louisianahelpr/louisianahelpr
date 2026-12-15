@@ -22,7 +22,9 @@ describe("F409: Selling and Buying hold card-sized bones until their reads answe
     // Deep audit 11-22 #46: the same reserve, as rows: all of them in one column, half where the cards sit two to a row (lg).
     expect(s).toContain("style={waitingOnReads ? paidRowsReserve(Math.min(4, shown.length)) : undefined}");
     expect(s).toContain("min-h-[calc(var(--paid-rows)*16.75rem+2rem)] lg:min-h-[calc(var(--paid-rows-lg)*16.75rem+2rem)]");
-    expect(s).toContain('({ "--paid-rows": cards, "--paid-rows-lg": Math.ceil(cards / 2) })');
+    // Train 12-15: the reserve moved to its own module (component-size ratchet), imported by the section.
+    expect(s).toContain('import { paidRowsReserve } from "./paidRowsReserve";');
+    expect(read("components/declutter/paidRowsReserve.ts")).toContain('({ "--paid-rows": cards, "--paid-rows-lg": Math.ceil(cards / 2) })');
   });
   it("the lazy fallback holds one h-64 box per card it waits for (up to 4)", () => {
     const s = read("components/declutter/DeclutterTabParts.tsx");

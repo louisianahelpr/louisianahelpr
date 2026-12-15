@@ -194,7 +194,7 @@ describe("Q1-26: Declutter selling and Wanted posts", () => {
     // The server measures it as the match and the reply do: exact declutter_miles, owner of the item, no snap filter.
     const defs = effectiveDefs(join(__dirname, "../../../supabase/migrations"));
     const def = defs.get("declutter_wanted_for_answer");
-    expect(def?.file).toMatch(/^20261206172031_/);
+    expect(def?.file).toMatch(/^(20261206172031|20261215194728)_/); // DEC-435 restated it with reply_status
     const body = blankSqlComments(def!.stmt);
     expect(body).toMatch(/AND\s*\(public\.declutter_miles\(w\.area_lat,\s*w\.area_lng,\s*i\.area_lat,\s*i\.area_lng\)\s*<=\s*w\.radius_miles\)\s*IS TRUE;/);
     expect(body).toContain("JOIN public.declutter_items i ON i.id = p_item_id AND i.seller_id = v_uid");

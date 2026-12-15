@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} | <ProblemForm
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (returnAgreed |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (false
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |         {t(side === "buyer" ? "dpr.takeBackBody.buyer" : "dpr.takeBackBody.seller")} |         {t("dpr.takeBackBody.seller")}
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', |     PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post',
+ * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql |     PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', |     PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post',
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |     WHEN p_fault = 'seller' AND (p.reason = 'no_show' |     WHEN false AND (p.reason = 'no_show'
  */
 import { readFileSync } from "node:fs";
@@ -182,7 +182,7 @@ describe("Q4-96", () => {
   it("DEC-421: a seller's Wanted answer goes under the Offers switch, with no second email and a notice past 5", () => {
     const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
     const reply = defs.get("declutter_wanted_reply");
-    expect(reply?.file).toContain("20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql");
+    expect(reply?.file).toMatch(/(20261211000500_q4_96_wanted_offers_switch_and_strike_reasons|20261215194728_dec435_wanted_answer_again)\.sql$/); // DEC-435 restated it
     const body = blankSqlComments(reply?.stmt ?? "");
     expect(body).toContain("PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', v_message,");
     expect(body).not.toContain("declutter_wanted_email(");

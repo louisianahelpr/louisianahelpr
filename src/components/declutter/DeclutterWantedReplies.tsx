@@ -24,7 +24,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { PhotoLightbox } from "@/components/dashboard/PhotoLightbox";
-import { blockWantedPoster, canAnswerWanted, dollarsToCents, fetchMyReplyListings, fetchWantedFromAlert, fetchWantedNear, quickListHref, replyToWanted, type WantedNear } from "@/lib/declutter/wanted";
+import { blockWantedPoster, canAnswerWanted, dollarsToCents, fetchMyReplyListings, fetchWantedFromAlert, fetchWantedNear, quickListHref, replyToWanted, wantedAnswerState, type WantedNear } from "@/lib/declutter/wanted";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { Skeleton } from "@/components/ui/skeleton";
 import { focusSheetItself } from "./focusSheetItself";
@@ -277,6 +277,24 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   );
 }
 
+/** DEC-435: the card's foot: the outcome of the reader's own answer (if any) and the I have this / Answer again button. */
+function WantedAnswerOutcome({ post, onAnswer }: { post: WantedNear; onAnswer: () => void }) {
+  const { t: tr } = useLanguage();
+  const { outcome, canAnswer } = wantedAnswerState(post);
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+      {outcome && (
+        <span className="text-ds-13 text-muted-foreground" data-wanted-answer-outcome={outcome}>
+          {tr(outcome === "answered" ? "dsl.wr.answered" : (`dsl.wr.ans.${outcome}` as MsgKey))}
+        </span>
+      )}
+      {canAnswer && (
+        <Button type="button" size="sm" onClick={onAnswer}>{tr(outcome ? "dsl.wr.answerAgain" : "dsl.wr.title")}</Button>
+      )}
+    </div>
+  );
+}
+
 /** DEC-425 / V-221 / FTU-0715 / FTU-1305: the Wanted tab says what it is for and how both sides work, above its button. */
 export function WantedIntro() {
   const { t: tr } = useLanguage();
@@ -377,11 +395,9 @@ export function WantedNearSection({ at, userId, where }: { at: { lat: number; ln
             <WantedPostSafety post={w} menu />
             </div>
             <div className="mt-2 flex justify-end">
-              {w.replied ? (
-                <span className="text-ds-13 text-muted-foreground">{tr("dsl.wr.answered")}</span>
-              ) : (
-                <Button type="button" size="sm" onClick={() => setReplying(w)}>{tr("dsl.wr.title")}</Button>
-              )}
+              {/* DEC-435 (owner pick Q25a): the reader's own answer says how it went; after a no or a timeout they
+                  may answer again with another listing. */}
+              <WantedAnswerOutcome post={w} onAnswer={() => setReplying(w)} />
             </div>
           </li>
         ))}

@@ -315,7 +315,7 @@ describe("Q4-23 / Q4-53", () => {
     ] });
     expect(buyerStatusWords(accepted("paid"))).toBe("The seller accepted 1 of 2. Paid. See your order in Buying.");
     expect(buyerStatusWords(accepted("missed"))).toBe("The seller accepted 1 of 2. You didn't pay in time, so they went back up.");
-    expect(buyerStatusWords(accepted("in_cart", "2026-12-04T21:15:00Z"))).toMatch(/^The seller accepted 1 of 2\. They are in your cart: pay by \w{3} \d{1,2}:\d{2} [AP]M\.$/);
+    expect(buyerStatusWords(accepted("in_cart", "2026-12-04T21:15:00Z"))).toMatch(/^The seller accepted 1 of 2\. They are in your cart: pay by \w{3} \d{1,2}:\d{2} [AP]M\. If you don't, it counts as a strike \(one for the whole checkout\)\.$/);
     expect(bundleItemChip(accepted("paid").items[0])).toBe("Paid");
     expect(bundleItemChip(accepted("missed").items[0])).toBe("Went back up");
     expect(bundleItemChip(accepted("in_cart").items[0])).toBe("In your cart");
@@ -353,7 +353,7 @@ describe("Q4-23 / Q4-53", () => {
         { item_id: "i2", price_cents: 1500, outcome: gone ? "unavailable" : "not_picked", title: "Rug" },
       ] });
       expect(buyerStatusWords(inCart("2026-12-04T21:15:00Z"))).toMatch(/^El vendedor aceptó 1 de 2\. Están en su carrito: pague antes de .+\.$/);
-      expect(buyerStatusWords(inCart(null, true))).toBe("El vendedor aceptó 1 de 2 (vendidos mientras tanto: 1). Están en su carrito: pague dentro de 24 horas.");
+      expect(buyerStatusWords(inCart(null, true))).toBe("El vendedor aceptó 1 de 2 (vendidos mientras tanto: 1). Están en su carrito: pague dentro de 24 horas. Si no, cuenta como una falta (una por todo el pago).");
       expect(buyerStatusWords(inCart(null))).not.toMatch(/The seller|They are/);
     } finally {
       __resetLangForTests();

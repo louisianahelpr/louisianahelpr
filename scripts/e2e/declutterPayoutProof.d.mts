@@ -29,6 +29,17 @@ export function transferProblems(
 ): string[];
 export function stripeForm(obj: Record<string, unknown>, prefix?: string, out?: URLSearchParams): URLSearchParams;
 export function pickupSlot(now?: Date): string;
+/** DEC-605: the Chicago calendar day of an instant, YYYY-MM-DD. */
+export function chicagoDay(t: Date | string | number): string;
+/** DEC-605: why a run cannot take the porch photo today (its first slot is on another Chicago day), or null. */
+export function sameDaySlotRefusal(now?: Date): string | null;
+/** DEC-605: the listing's pickup point; the porch photo is taken here. */
+export const PICKUP: { address: string; lat: number; lng: number };
+/** DEC-605: every way the order's reviews differ from one per side, each naming the other (empty = exact). */
+export function reviewRowProblems(
+  rows: Array<{ id: string; reviewer_id: string; reviewee_id: string; reviewer_side: string; stars?: number }> | null,
+  expected: { buyer: string; seller: string; ids: string[] },
+): string[];
 export function restoreVerdict(
   drift: { report?: Record<string, { matched?: number; missing?: Array<{ id: string }> }> } | null | undefined,
   ids: { paymentIntent?: string; transfer?: string },

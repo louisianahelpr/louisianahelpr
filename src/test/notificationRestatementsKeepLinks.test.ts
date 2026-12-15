@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-236 (owner Q1 A, 12-15): a Helpr hired or moved inside the last 2.5 hours is asked to confirm every 30 minutes
+  // instead of being reposted; the new ask links the same /jobs?job=<id> as the 3-hourly one.
+  "20261215232828_confirm_repost_spares_late_hires.sql::sweep_confirm_reminders_and_repost",
   // FTUD-193 (fix lane M12, 12-11): "Referral bonus removed" became versions for the member's own refunded order
   // (buyer / seller) and a friend's ("on hold"); each new insert links the same /profile?tab=referral as the old one.
   "20261211235100_ftud_m12_referral_removed_words_friends_and_paid_out_stands.sql::referral_unsettle_for",

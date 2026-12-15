@@ -995,7 +995,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q?giftclose (20261118002340, Builder giftclose 11-17, lh-money-escrow review): a gift-only order is let through,
       // its refund row found by order, the agreed part's gift share recorded (refund_cents and card_fee_cents 0 unchanged),
       // the notice wrapped. Reasons, amounts and fees unchanged. Was 20261109224952 db947dc71890c32e.
-      declutter_refund_after_handover: "20261118002340_declutter_gift_only_close_and_refund.sql 49a6aa32782e543e",
+      // DEC-238 (20261215195408, owner Q16 pick A 12-15): restated verbatim but the admin branch's notices (no give-back
+      // sentence; "the seller has the item back" when it is). Reasons, amounts, fee policies and the rebook unchanged.
+      // Was 20261118002340 49a6aa32782e543e.
+      declutter_refund_after_handover: "20261215195408_declutter_admin_refund_uses_return_steps.sql 60c9940b14514e81",
       // Board 141 (lh-money-escrow review should-fix 1): the seller payout queue now also waits while an agreed part
       // refund on the order's payment is pending or failed; it reads declutter_refunds' status only, no amount.
       // Q2106 S2 (20261105032500, Builder 3 11-04, WIP: lead money review owed): restated verbatim, plus o.gift_cents in

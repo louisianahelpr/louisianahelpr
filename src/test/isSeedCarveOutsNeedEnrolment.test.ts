@@ -118,6 +118,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_admin_waiting_orders: "hides", // Q1-05 quiet porch (20261203201745): the admin's waiting-orders read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
   declutter_admin_flagged_sales: "hides", // DEC-569 Q1-05 (20261207102543): the admin's "Sales waiting on a check" drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
   declutter_admin_flagged_sale_to_problem: "tags", // DEC-569 Q1-05 (20261207102543): the system problem row copies its order's is_seed; admin-only, opens a problem, records no refund
+  declutter_admin_decide_problem: "tags", // DEC-238 (20261215195408): a refund request the team's return makes copies its order's is_seed; moves no money itself
   declutter_admin_stop_sale: "tags", // DEC-572 (20261213071933): the system problem row copies its order's is_seed; admin-only, opens a problem, records no refund
   declutter_admin_shipping_trouble: "hides", // FTUD H8 (20261212024256): the admin's shipping-trouble read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-gated (has_role first), STABLE read only, gates no money
   declutter_admin_claimable_orders: "hides", // FTUD H8 (20261212024256): the admin's claimable-orders read drops a test order the same way; read only, the claim itself is declutter_admin_record_ship_claim (classified below as tags), gates no money

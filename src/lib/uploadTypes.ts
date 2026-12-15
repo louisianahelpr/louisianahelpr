@@ -12,9 +12,6 @@
 /** proof-photos: jpeg/png/webp/heic (20260921092104_cap_private_storage_buckets.sql). */
 export const PROOF_PHOTO_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 
-/** Review photos go to job-photos, which takes no HEIC (20260915055517_storage_bucket_limits.sql). */
-export const REVIEW_PHOTO_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-
 /** Support screenshots go to user-documents (images only here; the bucket also takes PDF). */
 export const SUPPORT_SCREENSHOT_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp", "image/heic"];
 

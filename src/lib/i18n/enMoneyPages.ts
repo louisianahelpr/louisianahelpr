@@ -187,7 +187,7 @@ export const enMoneyPages = {
   "mny.ph.checkBank": "Check your bank details",
   "mny.ph.eachLine": "Each line opens the job or sale with its own breakdown.",
   // Payout account status read failed (PayoutSetupForm)
-  "mny.ps.pt1": "Your bank login or routing and account number",
+  "mny.ps.pt1": "Stripe may ask for your name, birthday, home address, the last 4 of your Social Security number and your bank. Banking rules require it for anyone paid online. About 5 minutes.",
   "mny.ps.pt2": "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login",
   "mny.ps.pt3": "Paid 3 days after the job is approved. Your bank shows it within 2 business days.",
   "mny.ps.refreshing": "Refreshing…",

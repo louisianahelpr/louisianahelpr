@@ -16,7 +16,7 @@ import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
 import { resetSharedMocks } from "./mocks/shared";
 import { stripeMock, resetStripeMock } from "./mocks/stripe";
-import { HELPR_WORK_SOURCES } from "../../../supabase/functions/_shared/connectCollection";
+import { FULL_COLLECTION, HELPR_WORK_SOURCES, SELLER_ONLY_COLLECTION, SELLER_SOURCES } from "../../../supabase/functions/_shared/connectCollection";
 
 const REAL = { id: "55555555-5555-4555-8555-555555555555", email: "seller@example.test" };
 const ACCT = "acct_seller_only";
@@ -55,6 +55,12 @@ describe("DEC-296 stripe-connect asks a seller-only member for what Stripe needs
 
   it("inventory floor: every Helpr-work source is a real table name", () => {
     expect(HELPR_WORK_SOURCES.length).toBeGreaterThan(3);
+  });
+
+  it("the two answers are the ones Stripe is sent, and selling is a listing or a shop", () => {
+    expect(FULL_COLLECTION).toEqual(FULL);
+    expect(SELLER_ONLY_COLLECTION).toEqual({ fields: "currently_due" });
+    expect(SELLER_SOURCES.map((s) => `${s.table}.${s.member}`)).toEqual(["declutter_items.seller_id", "shops.owner_id"]);
   });
 
   it.each([["a Declutter listing", "declutter_items", { seller_id: REAL.id }], ["a shop", "shops", { owner_id: REAL.id }]])(

@@ -848,6 +848,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // (the same group as "You got a Declutter strike"); they mark a declutter_strikes row and record no refund.
       declutter_admin_decide_strike_appeal: "20261215195441_dec492_declutter_strike_appeals_and_admin_tools.sql be4b754002d31ce5",
       declutter_admin_remove_strike: "20261215195441_dec492_declutter_strike_appeals_and_admin_tools.sql 19a95e77bd62d44b",
+      // DEC-502 (20261215213036): moves kept strikes back and names 'declutter_refunds' only as the notice kind; no refund.
+      declutter_restore_retained_strikes_by_keys: "20261215213036_dec502_strikes_survive_deletion_by_phone_card_bank.sql a54c49d5148b3094",
       declutter_admin_waive_fee_debt: "20261103150842_q2390_returns_withdraw_fee_waiver_visit_lease_not_found_is_404.sql 0db1c3eb1c78c2de",
       // A3-85 (20261102002011) / 20261102034632 (read by Builder 151): the text-message queue and its kind map name
       // 'declutter_refunds' only as a NOTICE KIND (which refund-request reminders count as "needs you"). They write

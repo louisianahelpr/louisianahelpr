@@ -3244,7 +3244,10 @@ export type Database = {
           expires_at: string
           given_at: string
           id: string
-          identity_sha256: string
+          identity_sha256: string | null
+          phone_sha256: string | null
+          card_sha256: string[]
+          bank_sha256: string[]
           offender_side: string
           reason: string
           retained_at: string
@@ -3253,7 +3256,10 @@ export type Database = {
           expires_at: string
           given_at: string
           id?: string
-          identity_sha256: string
+          identity_sha256?: string | null
+          phone_sha256?: string | null
+          card_sha256?: string[]
+          bank_sha256?: string[]
           offender_side: string
           reason: string
           retained_at?: string
@@ -3262,7 +3268,10 @@ export type Database = {
           expires_at?: string
           given_at?: string
           id?: string
-          identity_sha256?: string
+          identity_sha256?: string | null
+          phone_sha256?: string | null
+          card_sha256?: string[]
+          bank_sha256?: string[]
           offender_side?: string
           reason?: string
           retained_at?: string

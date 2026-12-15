@@ -67,6 +67,20 @@ export interface WantedReply {
 }
 
 /** Q2267: a public Wanted post near the reader. Never a user id or coordinates (declutter_wanted_browse). */
+/** declutter_offers.status of a seller's answer to a Wanted post. */
+export type WantedReplyStatus = "open" | "accepted" | "declined" | "expired" | "withdrawn" | "voided";
+
+/**
+ * DEC-435 (owner pick Q25a, 12-15): what the "Wanted near you" card says about the reader's own answer, and whether
+ * they may answer (again). Waiting or accepted: no button. Declined, withdrawn, expired or voided: the outcome and
+ * the button, so the seller can answer with another listing. No answer: the button only.
+ */
+export function wantedAnswerState(w: Pick<WantedNear, "replied" | "reply_status">): { outcome: WantedReplyStatus | "answered" | null; canAnswer: boolean } {
+  if (w.replied) return { outcome: w.reply_status === "accepted" ? "accepted" : w.reply_status === "open" ? "open" : "answered", canAnswer: false };
+  const s = w.reply_status ?? null;
+  return { outcome: s && s !== "open" && s !== "accepted" ? s : null, canAnswer: true };
+}
+
 export interface WantedNear {
   id: string;
   what: string;
@@ -77,8 +91,11 @@ export interface WantedNear {
   /** Whole miles from a point snapped to a few miles. */
   miles: number;
   expires_at: string;
-  /** The reader already answered it. */
+  /** The reader has an answer on it that is still waiting or was accepted (DEC-435: a declined or expired one is not). */
   replied: boolean;
+  /** DEC-435 (20261215194728): the status of the reader's latest answer on it, or null/absent for none (or before
+   * the migration is on prod). */
+  reply_status?: WantedReplyStatus | null;
   /** 20261030064727: the post's first photo (job-photos path), or null; absent before it is on prod. */
   photo_path?: string | null;
   /** Audit 10-30 #19: all of the post's photos; absent before the migration is on prod. */

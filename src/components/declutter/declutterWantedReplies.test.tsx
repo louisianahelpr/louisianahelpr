@@ -9,7 +9,12 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | t("dsl.wr.meanwhile", { has: whoHas(who), price: formatPrice(item.current_price_cents) }) | t("dsl.wr.meanwhile", { has: whoHas(who) })
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     if (post && it) setPrice(String(Math.min(post.max_price_cents, it.current_price_cents) / 100)); |     if (post && it) setPrice(String(it.current_price_cents / 100));
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     mutationFn: () => replyToWanted(post!.id, itemId!, cents!), |     mutationFn: () => replyToWanted(post!.id, itemId!, limit!),
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             {w.replied ? ( |             {false ? (
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       {canAnswer && ( |       {true && (
+ * DEC-435 (owner pick Q25a, 12-15): the card says how the reader's own answer went, and after a no or a timeout they may
+ * answer again (server: 20261215194728, proof src/test/pglite/dec435WantedAnswerAgain.pglite.mjs).
+ * @mutate src/lib/declutter/wanted.ts |   return { outcome: s && s !== "open" && s !== "accepted" ? s : null, canAnswer: true }; |   return { outcome: null, canAnswer: true };
+ * @mutate src/lib/declutter/wanted.ts |   if (w.replied) return | if (w.reply_status) return
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <WantedAnswerOutcome post={w} onAnswer={() => setReplying(w)} /> | <WantedAnswerOutcome post={{ ...w, reply_status: null }} onAnswer={() => setReplying(w)} />
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } }; |   const listNow = () => { if (post) { clearPick(); navigate("/declutter/sell"); } };
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |               <div className="min-w-0 space-y-2"> |               <div className="space-y-2">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       clearPick();\n      void qc.invalidateQueries({ queryKey: ["declutter"] }); |       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -105,6 +110,32 @@ describe("board 117: Wanted near you and I have this", () => {
     expect(within(rows[0]).getByText("$30").className).toContain("--burnt-sienna");
     expect(within(rows[1]).getByText("Answered")).toBeInTheDocument();
     expect(within(rows[1]).queryByRole("button", { name: "I have this" })).toBeNull();
+  });
+
+  it("DEC-435: your answer says how it went; after a no or a timeout you can answer again", async () => {
+    state.near = [
+      { ...POST, id: "w1", what: "Waiting one", replied: true, reply_status: "open" },
+      { ...POST, id: "w2", what: "Accepted one", replied: true, reply_status: "accepted" },
+      { ...POST, id: "w3", what: "Declined one", replied: false, reply_status: "declined" },
+      { ...POST, id: "w4", what: "Expired one", replied: false, reply_status: "expired" },
+      { ...POST, id: "w5", what: "Voided one", replied: false, reply_status: "voided" },
+      { ...POST, id: "w6", what: "Fresh one", replied: false, reply_status: null },
+    ];
+    renderIt();
+    const rows = await screen.findAllByRole("listitem");
+    const row = (what: string) => rows.find((r) => r.textContent?.includes(what))!;
+    expect(within(row("Waiting one")).getByText("You answered · Waiting for them")).toBeInTheDocument();
+    expect(within(row("Waiting one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
+    expect(within(row("Accepted one")).getByText("You answered · They accepted")).toBeInTheDocument();
+    expect(within(row("Accepted one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
+    expect(within(row("Declined one")).getByText("They said no to your answer")).toBeInTheDocument();
+    expect(within(row("Expired one")).getByText("Your answer expired")).toBeInTheDocument();
+    expect(within(row("Voided one")).getByText("Your answer closed: that listing is no longer available")).toBeInTheDocument();
+    for (const w of ["Declined one", "Expired one", "Voided one"]) expect(within(row(w)).getByRole("button", { name: "Answer again" })).toBeInTheDocument();
+    expect(within(row("Fresh one")).getByRole("button", { name: "I have this" })).toBeInTheDocument();
+    expect(row("Fresh one").querySelector("[data-wanted-answer-outcome]")).toBeNull();
+    fireEvent.click(within(row("Declined one")).getByRole("button", { name: "Answer again" }));
+    expect(within(await screen.findByRole("dialog")).getByText("Declined one")).toBeInTheDocument();
   });
 
   it("answers with your listing at the lower of the two prices, never above it, and you keep the whole price", async () => {

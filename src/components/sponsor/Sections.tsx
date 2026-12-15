@@ -168,6 +168,13 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
         </div>
         <Countdown />
         <p className="lh25-fb-note" data-testid="not-facebook">{E.notFacebook}</p>
+        {/* FTU-1087: how real winners are told, and that we never ask a winner for money. */}
+        <section className="lh25-winners-note" data-testid="entrant-winners" aria-labelledby="entrant-winners-title">
+          <h2 id="entrant-winners-title" className="lh25-winners-title">{E.winners.title}</h2>
+          <p>{E.winners.announced}</p>
+          <p>{E.winners.contact}</p>
+          <a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="entrant-winners-link">{E.winners.link}</a>
+        </section>
       </div>
     </header>
   );

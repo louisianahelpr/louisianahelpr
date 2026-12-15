@@ -118,8 +118,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   // First launch 12-03 (GuestIntro, GuestHowItWorks).
   "pub.guest.intro.lead": "El mercado local de Luisiana.",
   "pub.guest.intro.leadJobsOnly": "Contrate ayuda o encuentre trabajo en Luisiana.",
-  "pub.guest.intro.jobs": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Helpr.",
-  "pub.guest.intro.jobsDesk": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Helpr.",
+  "pub.guest.intro.jobs": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Louisiana Helpr.",
+  "pub.guest.intro.jobsDesk": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Louisiana Helpr.",
   "pub.guest.postShort": "Publicar",
   "pub.how.sellSide": "Compre o venda en Declutter",
   "pub.how.helpr": "Un Helpr es el vecino que hace el trabajo.",

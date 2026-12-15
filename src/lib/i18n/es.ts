@@ -841,7 +841,7 @@ export const es: Record<MsgKey, string> = {
   "settings.idFailed": "No se pudo verificar",
   "settings.idVerified": "Verificada",
   "settings.download": "Descargar mis datos",
-  "settings.downloadSub": "Una copia de lo que Helpr guarda sobre usted",
+  "settings.downloadSub": "Una copia de lo que Louisiana Helpr guarda sobre usted",
   "settings.downloadBusy": "Preparando su archivo…",
   "settings.sharePhotos": "Permitir que Helpr comparta las fotos de mis trabajos",
   "settings.sharePhotosSub": "Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las caras y las direcciones se ocultan.",

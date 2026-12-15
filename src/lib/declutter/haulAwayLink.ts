@@ -55,28 +55,44 @@ export interface MovingSaleHaulItem {
   created_at?: string | null;
 }
 
+/** DEC-521: a moving-sale listing can be hauled away from this many days before the move-out date. */
+const HAUL_AWAY_MOVE_DAYS_BEFORE = 2;
+
+/** YYYY-MM-DD minus n days (calendar dates, no time zone). */
+function minusDays(ymd: string, n: number): string {
+  const t = Date.parse(`${ymd}T12:00:00Z`);
+  return Number.isNaN(t) ? "" : new Date(t - n * 86_400_000).toISOString().slice(0, 10);
+}
+
 /**
  * FTUD-20 / FTUD-21: what "Haul away what's left" on the moving sale can really book, by the server's rule
  * (declutter_link_haul_away): only items for sale 14 days or more, or off sale ('ended'); paused ones are refused.
+ * DEC-521 (20261215091000): a moving-sale item also opens 2 days before the move-out date (`moveOutOn`, YYYY-MM-DD,
+ * Louisiana time), whichever comes first.
  * `ids` is the first 10 of those (one trip's cap), `more` how many ready items wait for another trip, and `opensOn`
  * the first day (YYYY-MM-DD, Louisiana time) one can go when none can yet, so the button says when instead of opening
  * a job the server refuses.
  */
-export function movingSaleHaulPlan(items: readonly MovingSaleHaulItem[], now = Date.now()): { ids: string[]; more: number; opensOn: string | null } {
+export function movingSaleHaulPlan(items: readonly MovingSaleHaulItem[], now = Date.now(), moveOutOn: string | null = null): { ids: string[]; more: number; opensOn: string | null } {
   const waitMs = HAUL_AWAY_WAIT_DAYS * 86_400_000;
+  const dayOf = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const moveOpens = moveOutOn ? minusDays(moveOutOn, HAUL_AWAY_MOVE_DAYS_BEFORE) : "";
+  const moveOpen = moveOpens !== "" && dayOf(now) >= moveOpens;
   const ready: string[] = [];
-  let soonest: number | null = null;
+  let soonest: string | null = null;
   for (const i of items) {
     if (i.status === "ended") { ready.push(i.id); continue; }
     if (i.status !== "live") continue;
     const start = Date.parse(i.live_at ?? i.submitted_at ?? i.created_at ?? "");
     if (Number.isNaN(start)) continue;
     const opens = start + waitMs;
-    if (opens <= now) ready.push(i.id);
-    else soonest = soonest === null ? opens : Math.min(soonest, opens);
+    if (opens <= now || moveOpen) { ready.push(i.id); continue; }
+    let day = dayOf(opens);
+    if (moveOpens !== "" && moveOpens < day) day = moveOpens;
+    if (soonest === null || day < soonest) soonest = day;
   }
   const ids = ready.slice(0, HAUL_AWAY_MAX_ITEMS);
-  return { ids, more: ready.length - ids.length, opensOn: ids.length === 0 && soonest !== null ? new Date(soonest).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }) : null };
+  return { ids, more: ready.length - ids.length, opensOn: ids.length === 0 ? soonest : null };
 }
 
 /** Whole days until a too-soon item can be hauled (at least 1). */

@@ -472,7 +472,7 @@ export const enListingParts = {
   "lp.mv.hire": "Hire a Helpr for moving day",
   "lp.mv.haul": "Haul away what's left",
   // FTUD-20 / FTUD-21: when a moving-sale haul-away opens, and the 10-item cap said.
-  "lp.mv.haulOpens": "Haul-away opens on {date}. A listing has to be up for 14 days first.",
+  "lp.mv.haulOpens": "Haul-away opens on {date}: 2 days before your move, or once a listing has been up 14 days.",
   "lp.mv.haulMoreOne": "One haul-away takes up to 10 items. This one takes the first 10. Book another for the one left once it's booked.",
   "lp.mv.haulMore": "One haul-away takes up to 10 items. This one takes the first 10. Book another for the other {n} once it's booked.",
   "lp.mv.end": "End the moving sale",

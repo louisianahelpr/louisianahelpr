@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1411,
-    "files": 417,
-    "rendering": 1337,
+    "calls": 1415,
+    "files": 419,
+    "rendering": 1341,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 314,
-      "toast.error": 910,
+      "toast": 316,
+      "toast.error": 912,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 348,
+      "literal": 349,
       "template": 77,
-      "dynamic": 1046,
+      "dynamic": 1049,
       "jsx": 0
     }
   },
@@ -5409,6 +5409,36 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/settings/DeclutterStrikeAppealsCard.tsx",
+      "line": 67,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "v.decision === \"removed\" ? \"Strike removed. The member was told.\" : \"Strike kept. The member was told.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Strike removed. The member was told."
+          },
+          {
+            "form": "literal",
+            "text": "Strike kept. The member was told."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterStrikeAppealsCard.tsx",
+      "line": 70,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(e)"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/settings/DonationPartnersCard.tsx",
       "line": 38,
       "kind": "toast",
@@ -5824,6 +5854,26 @@
       "title": {
         "form": "literal",
         "text": "Ended. Both of them were told."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/DeclutterMemberStrikes.tsx",
+      "line": 29,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Strike removed. The member was told."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/userDetail/DeclutterMemberStrikes.tsx",
+      "line": 35,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(e)"
       },
       "renders": true
     },
@@ -7381,7 +7431,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 422,
+      "line": 428,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7408,7 +7458,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 426,
+      "line": 432,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7418,7 +7468,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 439,
+      "line": 445,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7428,7 +7478,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 556,
+      "line": 562,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7482,7 +7532,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 559,
+      "line": 565,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7938,7 +7988,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoShowAnswer.tsx",
-      "line": 134,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

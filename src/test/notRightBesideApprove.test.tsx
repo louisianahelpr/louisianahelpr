@@ -9,7 +9,7 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |         ...(h.notRight ? { under: { label: NOT_RIGHT_LABEL, onClick: h.notRight } } : {}), |
  * @mutate src/components/job-card/MineJobFace.tsx |             action.under?.onClick(); |
  * @mutate src/components/job-card/MineJobFace.tsx |   const underNode = action?.under && ( |   const underNode = false && action?.under && (
- * @mutate src/pages/posts/CompletionChoiceSheet.tsx |     if (open) setMode(startMode); |     if (open) setMode("choice");
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx |     if (open) setMode(groupJob ? "choice" : startMode); |     if (open) setMode("choice");
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | if (job.is_group_job) { onDisputeRef.current(job); return; }\n      setCompletionStartMode("revision"); setSheetOpen(true); | if (job.is_group_job) { onDisputeRef.current(job); return; }\n      setSheetOpen(true);
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |     if (!o) setCompletionStartMode("choice"); |
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       setRevisionRequest((n) => n + 1); |       setCompletionRequest((n) => n + 1);

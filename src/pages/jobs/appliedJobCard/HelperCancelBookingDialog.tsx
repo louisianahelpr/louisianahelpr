@@ -5,7 +5,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { hapticError } from "@/lib/haptics";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { helperCancelCallout, helperCancelToast } from "./helperCancelCopy";
+import { helperCancelCallout, helperCancelToast, type HelperCancelResult } from "./helperCancelCopy";
 
 /**
  * The hired Helpr's "Cancel this job?" confirm and its helper_cancel_booking call: one flow for the Working card's
@@ -39,7 +39,8 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
       return;
     }
     hapticError(); // a strike is not a success moment
-    const action = (data as { action?: string } | null)?.action;
+    const result = data as HelperCancelResult | null;
+    const action = result?.action;
     if (action === "pending_ban_review" || action === "permanent_ban") {
       // Fourth strike. As of 20260829010000 this is `pending_ban_review` — a
       // REVERSIBLE 7-day restriction while an admin decides. Mirror the decline
@@ -51,7 +52,7 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
       return;
     }
     toast.warning(
-      helperCancelToast(action),
+      helperCancelToast(result),
     );
     onOpenChange(false);
     onCancelled();

@@ -12,7 +12,7 @@
  * JOBS-20: a restored draft silently lost its photos. JOBS-10: a copied job said nothing. JOBS3-52: the before photo
  * sheet said nothing. JOBS-27: crew lines still said every spot had to be filled.
  *
- * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   if (action === "none") return "Job cancelled. No strike: the start was more than 24 hours away."; |
+ * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   if (reason === "more_than_24h_before_start") return "Job cancelled. No strike: the start was more than 24 hours away."; |
  * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   if (start && start.getTime() - nowMs >= DAY_MS) { |   if (false) {
  * @mutate src/components/tracker/workHasBegun.ts | export const HELPR_NOT_STARTED: ReadonlySet<string> = new Set<string>(["start_working", "before_photo"]); | export const HELPR_NOT_STARTED: ReadonlySet<string> = new Set<string>([]);
  * @mutate src/pages/posts/PostedJobCard.tsx | , pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined }) | })
@@ -22,6 +22,7 @@
  * @mutate src/components/PhotoProof.tsx | Show the job as you found it, before you start. These are your proof if there's ever a question. |
  * @mutate src/pages/jobs/appliedJobCard/crewAcceptCopy.ts | You can head out once the job is booked. At the start time | You can head out once every spot on the crew is filled. At the start time
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantHireRow.tsx |         aria-label={`Hire ${helperName}`} |         aria-label={`Select ${helperName}`}
+ * @mutate src/pages/jobs/appliedJobCard/helperCancelCopy.ts |   if (action === "none") return "Job cancelled. This is your 1st | if (action === "none") return "Job cancelled. No strike. This is your 1st
  * @mutate src/components/ResponseDeadlineDialog.tsx |                   {/^couldn't send/i.test(errorMessage) ? errorMessage : "Couldn't send:"} |                   Couldn't send:
  */
 import { describe, expect, it } from "vitest";
@@ -40,13 +41,35 @@ describe("a Helpr's cancel says what it costs (JOBS-13)", () => {
   it("more than 24 hours ahead: no strike, before and after the tap", () => {
     const text = helperCancelCallout("2026-11-05", "09:00", NOW.getTime());
     expect(text).toMatch(/isn't a strike/);
-    expect(helperCancelToast("none")).toMatch(/No strike/);
+    expect(helperCancelToast({ action: "none", reason: "more_than_24h_before_start" })).toMatch(/No strike/);
   });
   it("inside 24 hours, or with no date to measure from: the strike and the ladder", () => {
     expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime())).toMatch(/counts as a reliability strike/);
     expect(helperCancelCallout(null, null, NOW.getTime())).toMatch(/counts as a reliability strike/);
-    expect(helperCancelToast("warning")).toMatch(/final warning/);
+    expect(helperCancelToast({ action: "warning", prior_count: 1 })).toMatch(/final warning/);
     expect(helperCancelToast(undefined)).toMatch(/reliability strike/);
+  });
+});
+
+// JOB-410: helper_cancel_booking's live return shapes. A FIRST late strike is the ladder's rung 1, which is
+// action 'none' with NO reason (apply_consequence_ladder returns {action, prior_count}); it was told "No strike".
+describe("the cancel toast reads the whole server answer (JOB-410)", () => {
+  it("a first late strike is called a strike, not 'no strike'", () => {
+    const text = helperCancelToast({ action: "none", prior_count: 0 });
+    expect(text).toMatch(/1st reliability strike/);
+    expect(text).not.toMatch(/No strike/);
+  });
+  it("an unconfirmed crew spot says why there is no strike", () => {
+    expect(helperCancelToast({ action: "none", reason: "spot_never_confirmed" })).toMatch(/No strike: you hadn't confirmed your spot/);
+  });
+  it("an Elite-forgiven strike says it doesn't count", () => {
+    const text = helperCancelToast({ action: "shielded", prior_count: 2 });
+    expect(text).toMatch(/Elite protection/);
+    expect(text).not.toMatch(/counts as a reliability strike/);
+  });
+  it("the dialog passes the whole result, not only the action", () => {
+    const src = code("src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx");
+    expect(src).toMatch(/helperCancelToast\(result\)/);
   });
 });
 

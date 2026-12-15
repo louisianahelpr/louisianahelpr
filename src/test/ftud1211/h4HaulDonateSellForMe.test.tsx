@@ -3,7 +3,7 @@
  * haul-away, donate, sell it for me. Each block names its finding. Sell several at once's "Fill them in myself"
  * (FTUD-19) is in ./h4BunchFillMyself.test.tsx (it needs the whole BunchFlow harness).
  *
- * @mutate src/lib/declutter/haulAwayLink.ts |     if (opens <= now) ready.push(i.id); |     ready.push(i.id);
+ * @mutate src/lib/declutter/haulAwayLink.ts |     if (opens <= now \|\| moveOpen) { ready.push(i.id); continue; } |     { ready.push(i.id); continue; }
  * @mutate src/lib/declutter/haulAwayLink.ts |   const ids = ready.slice(0, HAUL_AWAY_MAX_ITEMS); |   const ids = ready;
  * @mutate src/lib/declutter/haulAwayParam.ts |   return Math.max(0, sameAddressGroup(rows).length - HAUL_AWAY_PARSE_MAX); |   return 0;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |           ? (n === 1 ? t("dsl.don.costOne", { n: pay }) : t("dsl.don.costMany", { n: pay })) |           ? (n === 1 ? t("dsl.haul.jobOne", { n: pay }) : t("dsl.haul.jobMany", { n: pay }))

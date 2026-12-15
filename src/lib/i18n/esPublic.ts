@@ -225,6 +225,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.town.free": "Publicar es gratis y usted pone el precio. Usted ve el total antes de pagar.",
   "pub.town.trust": "Los pagos pasan por Stripe, nuestra compañía de pagos, y al Helpr se le paga solo después de que usted apruebe el trabajo. Una persona de verdad le contesta si algo sale mal.",
   "pub.town.safetyLink": "Cómo cuidamos su seguridad",
+  "pub.town.feesLink": "Ver tarifas",
   "pub.sms.exampleTag": "Ejemplo",
   "pub.sms.exampleBefore": "Ejemplo: la casilla antes de marcarla",
   "pub.sms.exampleAfter": "Ejemplo: después de marcar la casilla, ya se puede tocar el botón Activar alertas por texto",

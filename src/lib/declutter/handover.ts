@@ -272,6 +272,9 @@ export interface MyHandover {
   /** The buyer's no-show report, and when the seller's 24 hours to answer end. */
   no_show_reported_at?: string | null;
   no_show_answer_by?: string | null;
+  /** DEC-175 (20261215210440): the seller's "the buyer missed it again", and when the buyer's 24 hours to answer end. */
+  buyer_no_show_reported_at?: string | null;
+  buyer_no_show_answer_by?: string | null;
   /** DEC-173 (Q4-95): the buyer's read only; the seller can't sell right now (declutter_seller_out). Absent before 20261210231722. */
   seller_out?: boolean;
 }
@@ -317,6 +320,14 @@ export async function handoverPhotoUrl(path: string): Promise<string | null> {
 /** DEC-241 (fix queue 12-03 Q4-95): the seller's answer carries up to 3 photos from their problem folder, as the server takes. */
 export async function answerNoShow(orderId: string, note: string, photoPaths: string[] = []): Promise<void> {
   rpcData(await supabase.rpc("declutter_answer_no_show", { p_order_id: orderId, p_note: note, p_photo_paths: photoPaths }), (e) => rpcErrorMessage("declutter_answer_no_show", e));
+}
+
+/**
+ * DEC-175 (owner 2026-12-15 Q14 "A"): the buyer's answer to the seller's "missed it again", with up to 3 photos from
+ * their problem folder: a problem for Louisiana Helpr, with the money held.
+ */
+export async function answerBuyerNoShow(orderId: string, note: string, photoPaths: string[] = []): Promise<void> {
+  rpcData(await supabase.rpc("declutter_answer_buyer_no_show", { p_order_id: orderId, p_note: note, p_photo_paths: photoPaths }), (e) => rpcErrorMessage("declutter_answer_buyer_no_show", e));
 }
 
 /**

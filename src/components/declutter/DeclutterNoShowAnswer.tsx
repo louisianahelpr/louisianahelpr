@@ -101,12 +101,13 @@ export function NoShowAnswer({ orderId, side, delivery, free, porch = false }: {
  * screen for this viewer, the same rules NoShowButton follows. The order card reads it so "Report a problem" leaves out
  * its own no-show reason while this button is there: one claim, one way to make it.
  */
-type NoShowRow = Pick<MyHandover, "no_show_reported_at" | "seller_confirmed_at" | "set_out_at">;
+type NoShowRow = Pick<MyHandover, "no_show_reported_at" | "seller_confirmed_at" | "set_out_at" | "buyer_no_show_reported_at">;
 export function noShowButtonShows(order: Pick<PaidOrder, "side" | "handover">, slotStart: string, row: Partial<NoShowRow> | null | undefined, now: number): boolean {
   // Row 94: from 15 minutes after the booked time. The server checks again.
   if (now < new Date(slotStart).getTime() + 15 * 60_000) return false;
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
-  if (row?.no_show_reported_at || row?.seller_confirmed_at) return false;
+  // DEC-175: nor once the seller said the buyer missed it again (the buyer's 24 hours to answer run).
+  if (row?.no_show_reported_at || row?.buyer_no_show_reported_at || row?.seller_confirmed_at) return false;
   // DEC-156: a porch seller waits for the porch photo. FTU-1146: a porch buyer can't once it is up.
   if (order.handover === "porch" && (order.side === "seller" ? !row?.set_out_at : !!row?.set_out_at)) return false;
   return true;
@@ -142,7 +143,8 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
     return waitLine ? <p className="text-ds-13 text-muted-foreground" data-porch-window-wait="">{t("dns.porchSellerUntil", { when: orderWhen(porchWindowEnd) })}</p> : null;
   }
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
-  if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
+  // DEC-175: nor while the seller's "missed it again" waits for the buyer's answer.
+  if (handover.data?.no_show_reported_at || handover.data?.buyer_no_show_reported_at || handover.data?.seller_confirmed_at) return null;
   // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
   // it until then (porch_photo_first on the server). Nothing is said while the row loads.
   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) {

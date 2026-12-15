@@ -118,7 +118,7 @@ describe("Q5-142 Declutter Low findings", () => {
     }
     expect(src("components/declutter/DeclutterBookingPanel.tsx")).toContain('order.side === "seller" ? (meet ? t("dbk.movedMeetSeller") : t("dbk.movedPickupSeller"))');
     // FTU-1336: no sale words on a giveaway, and the taker's 30-day pause.
-    expect(en["dhs.ns.secondFree"]).toBe("A second miss cancels this pickup, and your item is free to ask for again.");
+    expect(en["dhs.ns.secondFree"]).toBe("A second miss gives them 24 hours to answer. With no answer this pickup is cancelled, and your item is free to ask for again."); // DEC-175
     expect(en["dhs.ns.againstTakerFree"]).toContain("can't ask for free items for 30 days");
     expect(en["dhs.ns.againstTakerFree"]).not.toMatch(/buyer|sale/);
     expect(src("components/declutter/DeclutterHandoverSheets.tsx")).toContain('{free ? t("dhs.ns.againstTakerFree") : t("dhs.ns.againstBuyer")}');

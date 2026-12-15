@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterProblemForm.tsx |       invalidateProblemReads(qc, orderId); |       void 0;
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     invalidateProblemReads(qc, orderId); |     void 0;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | reasons.filter(([r]) => !NO_SHOW_REASONS.includes(r)) | reasons.filter(() => true)
- * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (row?.no_show_reported_at \|\| row?.seller_confirmed_at) return false; |   if (row?.no_show_reported_at) return false;
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (row?.no_show_reported_at \|\| row?.buyer_no_show_reported_at \|\| row?.seller_confirmed_at) return false; |   if (row?.no_show_reported_at \|\| row?.buyer_no_show_reported_at) return false;
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   return order.side === "buyer" && order.handover === "porch" ? "porch" : "show"; |   return "show";
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} | <ProblemForm
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (returnAgreed |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (false

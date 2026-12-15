@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import type { FilterSheetSection } from "@/components/dashboard/FilterSheet";
 import { DISTANCE_CHOICES } from "@/lib/declutter/distance";
-import { CATEGORY_GROUPS, CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
+import { CATEGORY_GROUPS, CATEGORY_LABEL, type CategoryGroupHeading } from "@/lib/declutter/categoryIcons";
 import { OTHER_WAYS, SORT_LABEL, priceRangeSwapped, type DeclutterFilters, type DeclutterSort, type OtherWay } from "@/lib/declutter/browseFilters";
 import { HANDOVER_TITLE } from "./handoverCopy";
 import { ConditionMeanings } from "./ConditionMeanings";
@@ -47,6 +47,51 @@ export function Chip({ on, onClick, children }: { on: boolean; onClick: () => vo
 
 function Row({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap gap-2">{children}</div>;
+}
+
+/**
+ * DEC-017 (Declutter audit 12-03): Category stays first (owner 11-25), but compact. All, Free and the five headings
+ * (Home, Outdoors, Family, Hobbies and fun, More) are one row; a heading opens only its own chips under the row, the
+ * way Jobs' Category opens a group's sub-categories (owner 11-29). The heading of the chosen category starts open, so
+ * "Furniture" shows as picked the moment the sheet opens. Before, all ~32 chips under 5 headings were unfolded,
+ * about 900px, and Sort, Distance and "Use my location" sat far below them. Guard: src/test/declutterFilterFocusDistance.test.tsx.
+ */
+export function DeclutterCategoryChips({ filters, onChange }: { filters: DeclutterFilters; onChange: (f: DeclutterFilters) => void }) {
+  const groupOf = (key: string | null) => (key ? CATEGORY_GROUPS.find((g) => g.values.includes(key))?.heading ?? null : null);
+  const [open, setOpen] = useState<CategoryGroupHeading | null>(() => groupOf(filters.category));
+  const openGroup = CATEGORY_GROUPS.find((g) => g.heading === open) ?? null;
+  return (
+    <div className="space-y-3">
+      <Row>
+        <Chip on={!filters.category} onClick={() => onChange({ ...filters, category: null })}>{t("decl.chip.all")}</Chip>
+        {/* FTU-0706: Free (items given away, $0; 20261027170717) beside All, so a guest finds it without opening Price. */}
+        <Chip on={filters.freeOnly} onClick={() => onChange({ ...filters, freeOnly: !filters.freeOnly })}>{t("decl.chip.free")}</Chip>
+      </Row>
+      <div className="flex flex-wrap gap-2" data-category-headings="">
+        {CATEGORY_GROUPS.map((g) => {
+          const isOpen = open === g.heading;
+          const picked = groupOf(filters.category) === g.heading;
+          return (
+            <ToggleChip key={g.heading} pressed={picked} aria-expanded={isOpen} data-category-heading={g.heading}
+              onClick={() => setOpen(isOpen ? null : g.heading)}>
+              {t(`decl.group.${g.heading}` as MsgKey)}
+            </ToggleChip>
+          );
+        })}
+      </div>
+      {openGroup && (
+        <div role="group" aria-label={t(`decl.group.${openGroup.heading}` as MsgKey)} className="space-y-1.5" data-category-group={openGroup.heading}>
+          <Row>
+            {openGroup.values.map((key) => (
+              <Chip key={key} on={filters.category === key} onClick={() => onChange({ ...filters, category: filters.category === key ? null : key })}>
+                {CATEGORY_LABEL[key] ? t(`decl.cat.${key}` as MsgKey) : key}
+              </Chip>
+            ))}
+          </Row>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function originWords(o: OriginAsk): string | null {
@@ -231,26 +276,9 @@ export function declutterFilterSections({
       title: t("decl.item.category"),
       active: !!filters.category || filters.freeOnly,
       content: (
-        // About 32 categories (owner 2026-10-30), so they sit under the same headings as the Sell picker.
-        <div className="space-y-3">
-          <Row>
-            <Chip on={!filters.category} onClick={() => onChange({ ...filters, category: null })}>{t("decl.chip.all")}</Chip>
-            {/* FTU-0706: Free (items given away, $0; 20261027170717) beside All, so a guest finds it without opening Price. */}
-            <Chip on={filters.freeOnly} onClick={() => onChange({ ...filters, freeOnly: !filters.freeOnly })}>{t("decl.chip.free")}</Chip>
-          </Row>
-          {CATEGORY_GROUPS.map((g) => (
-            <div key={g.heading} role="group" aria-label={t(`decl.group.${g.heading}` as MsgKey)} className="space-y-1.5" data-category-group={g.heading}>
-              <p className="text-ds-13 text-muted-foreground" aria-hidden>{t(`decl.group.${g.heading}` as MsgKey)}</p>
-              <Row>
-                {g.values.map((key) => (
-                  <Chip key={key} on={filters.category === key} onClick={() => onChange({ ...filters, category: filters.category === key ? null : key })}>
-                    {CATEGORY_LABEL[key] ? t(`decl.cat.${key}` as MsgKey) : key}
-                  </Chip>
-                ))}
-              </Row>
-            </div>
-          ))}
-        </div>
+        // About 32 categories (owner 2026-10-30), so they sit under the same headings as the Sell picker. DEC-017: the
+        // headings are one row of chips and only the tapped one opens, so Sort and Distance sit near the top of the sheet.
+        <DeclutterCategoryChips filters={filters} onChange={onChange} />
       ),
     },
   ];

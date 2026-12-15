@@ -140,6 +140,13 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
   }, [query, filters, maxMiles]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // DEC-017: "Change" beside "Near you" / the miles origin opens Filters AT Distance (where "Use my location" and the
+  // ZIP box are), not at the top of the sheet; the results bar's section links use the same scroll. Two frames: the
+  // sheet's body is drawn by then. Guard: src/test/declutterFilterFocusDistance.test.tsx.
+  const openFilters = (section?: string) => {
+    setFiltersOpen(true);
+    if (section) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-filter-section="${section}"]`)?.scrollIntoView({ block: "start" })));
+  };
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   // Phone: the list or the map (the sheet's View). Desktop: the map column shown or hidden.
   const [phoneView, setPhoneViewState] = useState<"list" | "map">(() => (safeStorage.getItem(PHONE_VIEW_KEY) === "map" ? "map" : "list"));
@@ -483,12 +490,12 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
               {saveSearch(true)}
             </div>
             {chips}
-            <DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== ""} onFilters={(section) => { setFiltersOpen(true); if (section) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`[data-filter-section="${section}"]`)?.scrollIntoView({ block: "start" }))); }} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
+            <DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== ""} onFilters={openFilters} {...resultsSort} onSort={(sort) => setFilters((f) => ({ ...f, sort }))} />
           </div>
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /></>}
+        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onPlace={goToPlace} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (

@@ -167,6 +167,9 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-outline" onClick={() => scrollToId("lineup")}>{E.sponsorsCta}</Button>
         </div>
         <Countdown />
+        {/* V-569 (audit 12-3): under "Live now · Day N of 25", where that day's prizes are (the page never names a
+            sponsor's day, owner 2026-11-17). */}
+        {countdown(Date.now()).phase === "live" && <p className="lh25-rules-note" data-testid="today-on-facebook">{E.todayOnFacebook}</p>}
         <p className="lh25-fb-note" data-testid="not-facebook">{E.notFacebook}</p>
       </div>
     </header>

@@ -132,9 +132,14 @@ export function useHaulAwayPrefill(searchParams: URLSearchParams, s: Setters): s
         if (picked && p && p !== plain) s.setDonationPartner?.({ name: picked.name, address: picked.address });
       }
       if (!p) {
+        // DEC-521: when the server says when the first of them opens, the toast gives that day.
+        const opens = rows.filter((r) => r.state === "too_soon" && r.eligible_at).map((r) => Date.parse(r.eligible_at as string))
+          .filter((n) => !Number.isNaN(n)).sort((a, b) => a - b)[0];
         toast(rows.some((r) => r.state === "booked" || r.state === "paying")
           ? t("postJob.haul.alreadyBooked")
-          : t("postJob.haulNotNow"));
+          : opens !== undefined
+            ? t("postJob.haulOpensOn", { date: new Date(opens).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" }) })
+            : t("postJob.haulNotNow"));
         return;
       }
       const left = rows.length - p.itemIds.length;

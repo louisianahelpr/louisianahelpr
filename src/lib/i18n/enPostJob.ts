@@ -284,7 +284,9 @@ export const enPostJob = {
   "postJob.repostLine": "We copied the title, details, address and price from your last job. Pick a new day and time, and add your photos again.",
   // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
   "postJob.haulDonate": "Donating to {name}, {address}. You'll get a receipt when the Helpr marks it done. This line stays at the top of the job so the Helpr knows where to go.",
-  "postJob.haulNotNow": "These items can't be hauled away yet. A listing has to be up for 14 days first, and paused ones need to go back on sale.",
+  "postJob.haulNotNow": "These items can't be hauled away yet. A listing has to be up for 14 days first (a moving sale's, 2 days before the move), and paused ones need to go back on sale.",
+  // DEC-521: the day the first of them opens, when the server gave one.
+  "postJob.haulOpensOn": "These items can be hauled away from {date}. Paused ones need to go back on sale first.",
   // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
   "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
   "postJob.rep.starts": "Starts {date}.",

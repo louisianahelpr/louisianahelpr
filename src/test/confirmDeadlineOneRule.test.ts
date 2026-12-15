@@ -25,7 +25,7 @@
  *      hours into its copy.
  *
  * @mutate supabase/functions/_shared/confirmDeadline.ts | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 2; | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 12;
- * @mutate supabase/migrations/20261205180016_confirm_repost_keeps_no_strike_line.sql |     IF r.starts_at <= now() + interval '2 hours' THEN |     IF r.starts_at <= now() + interval '3 hours' THEN
+ * @mutate supabase/migrations/20261215232828_confirm_repost_spares_late_hires.sql |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN |       IF r.starts_at <= now() + interval '3 hours' AND NOT v_late THEN
  * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
  * @mutate src/components/job-card/confirmationOpensClock.ts | confirmByWhen(confirmDeadlineMs(dateNeeded, startTime)) | confirmByWhen(opensMs + 12 * 3_600_000)
  * @mutate supabase/functions/auto-expire-jobs/index.ts | ${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it started | 2 hours before it started

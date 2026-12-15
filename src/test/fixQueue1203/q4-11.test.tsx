@@ -230,7 +230,7 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
   });
 
   it("FTU-0754: 'How deliveries work' says a delivery Helpr shows a photo ID once, while the ID check is on", () => {
-    expect(enDeliverId["ddv.q4.howBodyId"]).toContain("and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery.");
+    expect(enDeliverId["ddv.q4.howBodyId"]).toContain("and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery (about 2 minutes)");
     expect(esDeliverId["ddv.q4.howBodyId"]).toContain("identificación con foto");
     setIdentityCheckOn(true);
     const on = show(<DeliverExplainer />);

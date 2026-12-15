@@ -319,6 +319,9 @@ export const enDeclutter = {
   "decl.bundle.pct": "Buy 2+, {p}% off",
   "decl.bundle.applies": "This one is different: it counts for every listing you have, even ones already up",
   "decl.bundle.note": "When a buyer takes 2 or more of your items in one checkout, each one is this much off. Never below the lowest price you set for an item.",
+  // DEC-080: the count the seller's discount really covers (declutter_bundle_coverage).
+  "decl.bundle.appliesCount": "Applies to {n} of your {m} listings",
+  "decl.bundle.appliesNone": "None of your listings can go lower right now: each one is already at the lowest price you set. To use this, set a lower lowest price with Change price on a listing.",
   "decl.bundle.loadFailed": "We couldn't load your bundle discount.",
   "decl.bundle.sellLine": "Your bundle discount is on: buy 2+, {p}% off.",
   "decl.bundle.change": "Change",

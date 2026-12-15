@@ -21,7 +21,7 @@ import { blankComments } from "./helpers/blankNonCode";
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" } }) }));
-vi.mock("@/lib/declutter/bundle", () => ({ BUNDLE_PERCENTS: [5, 10], fetchBundleRule: async () => null }));
+vi.mock("@/lib/declutter/bundle", () => ({ BUNDLE_PERCENTS: [5, 10], fetchBundleRule: async () => null, fetchBundleCoverage: async () => null }));
 vi.mock("@/components/declutter/myItemsQuery", () => ({
   myItemsQuery: () => ({ queryKey: ["t-items"], queryFn: async () => [
     { id: "a", status: "live", accepts_offers: true }, { id: "b", status: "live", accepts_offers: false },
@@ -54,7 +54,7 @@ describe("Declutter settings and the Filters sheet follow the member's language 
       ...(Object.keys(enDeclutter) as (keyof typeof enDeclutter)[]).filter((k) => /^decl\.(bundle|ofa)\./.test(k)),
       ...(Object.keys(enDeclBrowse) as (keyof typeof enDeclBrowse)[]).filter((k) => /^decl\.sheet\.(title|showItems|noItems|showOne|showN)$/.test(k)),
     ];
-    expect(keys.length).toBe(27); // +2 VD (12-11): decl.bundle.sellLine and decl.bundle.change, both with Spanish twins
+    expect(keys.length).toBe(29); // +2 VD (12-11): decl.bundle.sellLine and decl.bundle.change, both with Spanish twins; +2 DEC-080: decl.bundle.appliesCount, decl.bundle.appliesNone
     for (const k of keys) {
       expect(es[k], k).toBe(esDeclutter[k]);
       expect(esDeclutter[k], `${k} still English`).not.toBe((enDeclutter as Record<string, string>)[k] ?? (enDeclBrowse as Record<string, string>)[k]);

@@ -54,6 +54,10 @@ export const BUNDLE_RPC_ERROR_COPY = {
     invalid_request: BUNDLE_ERROR_COPY.invalid_request,
     not_authenticated: DC.not_authenticated,
   },
+  declutter_bundle_coverage: {
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+  },
   declutter_bundle_preview: {
     not_authenticated: DC.not_authenticated,
   },

@@ -10,10 +10,10 @@
  * the real declutter_bundle_targets discounts exactly the returned items at 5% and 50%; RED before it and on 7
  * planted defects).
  */
-// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql | AND i.current_price_cents > GREATEST(100, COALESCE(p.floor_price_cents, 100)) | AND i.current_price_cents > 100
-// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |        AND i.status = 'live'\n |
-// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |   PERFORM public.require_feature('declutter');\n |
-// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |       JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id\n |
+// @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql | as declutter_bundle_targets.\n       AND i.current_price_cents > GREATEST(100, COALESCE(public.declutter_saver_floor(p.floor_price_cents, i.current_price_cents, i.drop_pct), 100)) | as declutter_bundle_targets.\n       AND i.current_price_cents > 100
+// @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |        AND i.status = 'live'\n       AND NOT (i.is_seed AND public.seed_hidden_for(v_uid))\n       -- CHANGED (DEC-080): the saver floor | AND NOT (i.is_seed AND public.seed_hidden_for(v_uid))\n       -- CHANGED (DEC-080): the saver floor
+// @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |   PERFORM public.require_feature('declutter');\n  IF p_item_ids IS NULL | IF p_item_ids IS NULL
+// @mutate supabase/migrations/20261215200747_declutter_bundle_discount_follows_saver_floor.sql |       JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id\n |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -35,8 +35,9 @@ describe("the bundle badge shows only where checkout can apply it", () => {
 
   it("uses checkout's own bound: never below GREATEST($1, the item's floor)", () => {
     expect(targets).toContain("GREATEST(100, COALESCE(b.floor, 100),");
-    expect(targets).toContain("p.floor_price_cents AS floor");
-    expect(applies).toContain("AND i.current_price_cents > GREATEST(100, COALESCE(p.floor_price_cents, 100))");
+    // DEC-080 (owner Q2 pick A): both read the saver floor (a lowest nobody chose reads as none).
+    expect(targets).toContain("public.declutter_saver_floor(p.floor_price_cents, i.current_price_cents, i.drop_pct) AS floor");
+    expect(applies).toContain("AND i.current_price_cents > GREATEST(100, COALESCE(public.declutter_saver_floor(p.floor_price_cents, i.current_price_cents, i.drop_pct), 100))");
   });
 
   it("live items only, ids only, signed in with the switch on, anon revoked", () => {

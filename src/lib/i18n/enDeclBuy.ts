@@ -302,8 +302,9 @@ export const enDeclBuy = {
   "dhs.didntPickUp": "{Who} didn't pick up?",
   "dhs.didntShow": "{Who} didn't show?",
   "dhs.ns.firstMiss": "The first missed pickup: {who} can book one new time before the 7-day pickup deadline.",
-  "dhs.ns.secondFree": "A second miss cancels this pickup, and your item is free to ask for again.",
-  "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
+  // DEC-175 (owner 2026-12-15 Q14 "A"): a second miss gives the buyer 24 hours to answer before anything closes.
+  "dhs.ns.secondFree": "A second miss gives them 24 hours to answer. With no answer this pickup is cancelled, and your item is free to ask for again.",
+  "dhs.ns.secondPaid": "{Who} gets 24 hours to answer a second miss. With no answer the sale is cancelled, they get the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
   "dhs.ns.ifNotFree": "If they don't, this pickup is cancelled. Nothing was charged.",
@@ -600,6 +601,14 @@ export const enDeclBuy = {
   "dns.missedConfirmFree": "Cancel the pickup",
   "dns.missedKeep": "Not now",
   "dns.loadErr": "We couldn't load where this pickup stands.",
+  // DEC-175 (DeclutterBuyerNoShowAnswer): the seller's "missed it again" and the buyer's 24 hours to answer it.
+  "dbns.saysPaid": "The seller says you missed your pickup again.",
+  "dbns.saysFree": "The giver says you missed your pickup again.",
+  "dbns.ifNotPaid": "If you don't answer, the sale is cancelled with a strike and the item price is refunded.",
+  "dbns.ifNotFree": "If you don't answer, the pickup is cancelled, you get a strike, and you can't ask for free items for 30 days.",
+  "dbns.ifAnswer": "If you answer, Louisiana Helpr looks at both sides and decides.",
+  "dbns.sellerToldPaid": "You said the buyer missed it again. They have until {when} to answer. If they don't, the sale is cancelled and your item goes back on sale. If they do, Louisiana Helpr decides, and the money stays held until then.",
+  "dbns.sellerToldFree": "You said they missed it again. They have until {when} to answer. If they don't, the pickup is cancelled and your item is free to ask for again. If they do, Louisiana Helpr decides.",
   "dns.sellerOut": "This seller can't sell right now. If the pickup doesn't happen, your money comes back and you get no strike.",
   // DEC-195 (owner 12-11): no Helpr took the delivery and the seller only meets up, so the two set it up in their order chat.
   "dmt.chatPlace": "Pick a public place together in your order chat, like a busy store or a police station lot. We don't share home addresses.",

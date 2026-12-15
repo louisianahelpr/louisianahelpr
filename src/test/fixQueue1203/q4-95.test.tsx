@@ -195,7 +195,7 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
     expect(set.body).toContain("v_window_end := CASE WHEN o.pickup_slot_start = b.slot_start THEN GREATEST(b.slot_end, o.pickup_slot_end) ELSE b.slot_end END;");
     expect(set.body).toContain("p_until < v_window_end");
     const report = newest("declutter_report_no_show");
-    expect(report.file).toBe(MIG);
+    expect(report.file).toBe("20261215210440_dec175_buyer_answers_seller_no_show.sql"); // DEC-175 restated it; the porch window rule is unchanged
     expect(report.body).toMatch(/v_from := GREATEST\(COALESCE\(b\.porch_until,[\s\S]*?CASE WHEN o\.pickup_slot_start = b\.slot_start THEN o\.pickup_slot_end END\);/);
   });
 
@@ -204,7 +204,7 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
     expect(close.file).toBe("20261211212901_declutter_shipping_live_labels.sql"); // OWN-10 live labels restated it (ship_lost); the DEC-173 line is kept
     expect(close.body).toContain("IF p_strike_side IS NOT NULL AND NOT v_struck AND NOT (p_strike_side = 'buyer' AND v_fee_reason = 'seller_out') THEN");
     const mine = newest("declutter_my_handover");
-    expect(mine.file).toBe(MIG);
+    expect(mine.file).toBe("20261215210440_dec175_buyer_answers_seller_no_show.sql"); // DEC-175 restated it (the buyer's no-show answer times); seller_out unchanged
     expect(mine.body).toContain("'seller_out', v_side = 'buyer' AND o.status = 'paid' AND public.declutter_seller_out(o.seller_id)");
 
     const order = { orderId: "o1", side: "buyer", handover: "pickup_home", status: "paid", deliveryTaskId: null,

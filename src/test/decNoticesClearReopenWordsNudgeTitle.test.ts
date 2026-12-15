@@ -93,7 +93,7 @@ describe("DEC-460: Declutter notices clear once the member acts", () => {
 });
 
 describe("DEC-482: an order sweep's row never borrows an earlier row's order", () => {
-  it.each([["declutter_deadline_sweep", 4], ["declutter_handover_sweep", 7]])("%s clears the order at the top of each of its %i row loops", (fn, n) => {
+  it.each([["declutter_deadline_sweep", 4], ["declutter_handover_sweep", 8]])("%s clears the order at the top of each of its %i row loops", (fn, n) => {
     const sql = body(fn as string);
     const loops = sql.match(/\n {2}LOOP\n/g)?.length ?? 0;
     expect(loops).toBe(n);

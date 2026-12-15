@@ -35,6 +35,8 @@ const h = vi.hoisted(() => ({
   candidates: [] as Record<string, unknown>[],
   /** How many times a profile row was read (the resume hook's verified check). */
   profileReads: 0,
+  /** rpc_instant_book's answer (FTU-0741). */
+  bookError: null as { message: string; code?: string } | null,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -54,7 +56,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: (table: string) => chainFor(table),
-      rpc: async (name: string) => ({ data: name === "instant_book_candidates" ? h.candidates : null, error: null }),
+      rpc: async (name: string) => ({ data: name === "instant_book_candidates" ? h.candidates : null, error: name === "rpc_instant_book" ? h.bookError : null }),
       functions: { invoke: (...a: unknown[]) => h.invoke(...a) },
       auth: {
         getSession: async () => ({ data: { session: { user: { id: "poster-1" } } } }),
@@ -212,8 +214,9 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     fireEvent.change(screen.getByLabelText("Message to Helpr (optional)"), { target: { value: "Gate code is 4412, see you Tuesday." } });
     fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
     await waitFor(() => expect(refused).toHaveBeenCalled());
-    await screen.findByText(/Verify your ID with Stripe/);
-    expect(readOfferDraft("app-1")).toEqual({ message: "Gate code is 4412, see you Tuesday.", hours: "24" });
+    // FTU-0741: the ID refusal closes this sheet (the ID sheet is the one thing on screen); the typed words are kept.
+    await waitFor(() => expect(readOfferDraft("app-1")).toEqual({ message: "Gate code is 4412, see you Tuesday.", hours: "24" }));
+    act(() => closeIdentityCheck());
     cleanup();
 
     // Back from Stripe (the page reloaded): the window they picked and their words are there again.
@@ -247,6 +250,65 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     // The job page's Hire sheet passes the application id.
     expect(code("src/components/job-card/ActivityDialogs.tsx")).toContain("draftKey={props.deadlineDialogApp.id}");
   });
+  // FTU-0741 / FTU-0236: the first offer of an unverified poster. The Hire button says the ID comes first, and a refusal
+  // for the poster's ID is not a red "Couldn't send:" under the ID sheet: this sheet closes and the ID sheet is the one
+  // thing on screen (what was typed is kept and the sheet reopens once verified, FTU-1701). If the ID sheet cannot
+  // open, the words stay here so the poster is never left with nothing.
+  // @mutate src/components/ResponseDeadlineDialog.tsx |       if (posterIdRefused && (await openPosterIdCheckForRefusalOrWords(err).catch(() => false))) { |       if (false) {
+  // @mutate src/components/ResponseDeadlineDialog.tsx |  : posterIdFirst ? `Verify ID and hire ${them}` |  : posterIdFirst ? `Hire ${them}`
+  it("FTU-0741: an unverified poster's Hire says Verify ID and hire; an ID refusal closes the sheet with no red block", async () => {
+    h.idRow = { idv_status: null, is_seed: false };
+    const onClose = vi.fn();
+    const refused = vi.fn(async () => { throw new Error("Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again."); });
+    render(<MemoryRouter><IdentityCheckHost /><ResponseDeadlineDialog open helperName="Andre" onConfirm={refused} onClose={onClose} draftKey="app-1" job={{ id: "job-1" }} /></MemoryRouter>);
+    const hire = await screen.findByRole("button", { name: "Verify ID and hire Andre" });
+    fireEvent.click(hire);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(screen.queryByText(/Couldn't send/)).toBeNull();
+    expect(document.querySelector("[role='alert']")).toBeNull();
+    act(() => closeIdentityCheck());
+    cleanup();
+
+    // A verified poster: the plain Hire label.
+    h.idRow = { idv_status: "verified", is_seed: false };
+    render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={vi.fn(async () => {})} onClose={vi.fn()} draftKey="app-2" /></MemoryRouter>);
+    await settle();
+    expect(screen.getByRole("button", { name: "Hire Andre" })).toBeTruthy();
+    cleanup();
+
+    // The ID sheet cannot open (switched off on this page): the words stay in the sheet, which stays open.
+    setIdentityCheckOn(false);
+    const onClose2 = vi.fn();
+    render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={refused} onClose={onClose2} draftKey="app-3" /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    await screen.findByText(/Verify your ID with Stripe/);
+    expect(onClose2).not.toHaveBeenCalled();
+  });
+
+  // @mutate src/components/jobs/InstantBookPanel.tsx |         void openPosterIdCheckFor(e).then((opened) => { if (!opened) setError(posterIdAtOfferCopy()); }); |         void openPosterIdCheckFor(e); setError(posterIdAtOfferCopy());
+  it("FTU-0741: Book now refused for the poster's ID opens the ID sheet with no red line under it", async () => {
+    h.jobRow = { status: "open", helper_id: null, direct_offer_status: null, instant_decline_until: null, payment_status: "held" };
+    h.candidates = [{ helper_id: "00000000-0000-0000-0000-000000000001", display_name: "Andre Broussard", avatar_url: null, jobs_done: 5, rating: 4.8, review_count: 5 }];
+    h.idRow = { idv_status: null, is_seed: false };
+    h.bookError = { message: "identity_required_to_offer", code: "42501" };
+    try {
+      render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter><IdentityCheckHost /><InstantBookPanel jobId="job-1" /></MemoryRouter>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: /^Book .* now$/ }));
+      await screen.findByText(/They have 2 hours to decline/);
+      fireEvent.click(screen.getByRole("button", { name: "Book now" }));
+      await screen.findByTestId("identity-check-sheet");
+      await settle();
+      expect(screen.queryByText(/Verify your ID with Stripe before you send an offer/)).toBeNull();
+    } finally {
+      h.bookError = null;
+      act(() => closeIdentityCheck());
+    }
+  });
+
   it("FTU-1701 (1): the applicants list's ID line says the poster verifies too, at the first offer, while the poster's ID is not verified", async () => {
     const both = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
     expect(enJobPoster["jp.idNoteWithPoster"]).toBe(both);
@@ -274,8 +336,8 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     cleanup();
     sheet(vi.fn(async () => { throw new Error("Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again."); }));
     fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
-    await screen.findByText(/Verify your ID with Stripe/);
-    expect(readOfferResume()).toEqual({ jobId: "job-1", applicationId: "app-1" });
+    await waitFor(() => expect(readOfferResume()).toEqual({ jobId: "job-1", applicationId: "app-1" }));
+    act(() => closeIdentityCheck());
     cleanup();
 
     // The Posted list: opens job-1's applicants, then app-1's Hire sheet, only once verified and the ID sheet closed.

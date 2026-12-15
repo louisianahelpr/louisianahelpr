@@ -24,7 +24,7 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
 import { jobDayLabel } from "@/lib/jobDateWindow";
-import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst, whenPosterVerifiedAfterIdSheet } from "@/lib/posterIdAtOffer";
+import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, openPosterIdCheckForRefusalOrWords, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst, whenPosterVerifiedAfterIdSheet } from "@/lib/posterIdAtOffer";
 
 type Props = {
   open: boolean;
@@ -194,7 +194,17 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
       // FTU-1701: the offer did not go out; keep what was typed for the next try (the ID check may leave this page).
       saveOfferDraft(draftKey, { message, hours });
       // Refused for the poster's ID: once verified, the Posted list reopens this sheet for the same application.
-      if (draftKey && postedJob?.id && isPosterIdRefusalOrItsWords(err)) noteOfferResume({ jobId: postedJob.id, applicationId: draftKey });
+      const posterIdRefused = isPosterIdRefusalOrItsWords(err);
+      if (draftKey && postedJob?.id && posterIdRefused) noteOfferResume({ jobId: postedJob.id, applicationId: draftKey });
+      // FTU-0741 / FTU-0236: not a red "Couldn't send:" under the ID sheet (two modals, two messages). This sheet closes
+      // and the ID sheet is the one thing on screen; what was typed is kept above. Only when the ID sheet really opened:
+      // otherwise the words below say why, so the poster is never left with nothing.
+      // A sheet module that failed to load answers false: the refusal's words then stay in this sheet.
+      if (posterIdRefused && (await openPosterIdCheckForRefusalOrWords(err).catch(() => false))) {
+        setErrorMessage(null);
+        onClose();
+        return;
+      }
       // Surface the thrown reason inline. The confirm callback throws
       // human-readable messages (award-gate refusals via
       // posterAwardBlockMessage, RPC guard copy); anything without one gets
@@ -401,7 +411,8 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           <DialogPrimaryAction onClick={handleConfirm} disabled={submitting}>
             {/* A3-46 (audit 2026-11-01): the poster tapped Hire, so the sheet's button says Hire too, one word for one step;
                 the note above says the Helpr can still say no and the job reopens. */}
-            {submitting ? "Hiring…" : suggestedTime ? `Agree and hire ${them}` : `Hire ${them}`}
+            {/* FTU-0741: an unverified poster's first offer says the ID comes first, on the button they tap. */}
+            {submitting ? "Hiring…" : suggestedTime ? `Agree and hire ${them}` : posterIdFirst ? `Verify ID and hire ${them}` : `Hire ${them}`}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

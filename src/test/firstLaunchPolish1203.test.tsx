@@ -15,7 +15,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
  * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />} |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | {!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
- * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", |   jobs: "Each price is what the job pays. Sign up to apply.",
+ * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.", |   jobs: "Each price is what the job pays. Sign up to apply.",
  * @mutate src/components/sections/GuestHowItWorks.tsx |   const sides: Side[] = at === "jobs" ? (declutterClosed ? ["work", "hire"] : ["work", "hire", "sell"]) | const sides: Side[] = at === "jobs" ? ["work", "hire", "sell"]
  * @mutate src/components/sections/GuestHowItWorks.tsx |       {links && ( |       {true && (
  * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return listed > 0;
@@ -127,8 +127,8 @@ describe("the two intro lines", () => {
     expect(GUEST_INTRO_EN).toEqual({
       lead: "Louisiana’s local marketplace.",
       leadJobsOnly: "Hire help or find work in Louisiana.",
-      jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-      jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+      jobs: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
+      jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -206,7 +206,7 @@ describe('the text "How it works"', () => {
     const dds = [...document.querySelectorAll("[data-guest-how] dd")].map((d) => d.textContent);
     expect(dds).toEqual([
       "Find work nearby. Get picked. Get paid when it’s done.",
-      "Post what you need. Pick your Helpr. Pay safely through Helpr.",
+      "Post what you need. Pick your Helpr. Pay safely through Louisiana Helpr.",
       "Find it or list it. Buy now or make an offer. Hand it over.",
     ]);
     expect(screen.getByText("Buy or sell on Declutter")).toBeTruthy();

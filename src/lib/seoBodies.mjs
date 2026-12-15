@@ -410,7 +410,7 @@ export function giftGuidesLandingLd(groups) {
 export const HIRE_STEP_WORDS = [
   ["Post what you need", "Describe the job and set your price."],
   ["Pick your Helpr", "Helprs are local neighbors who take jobs. See who applied and chat before you hire."],
-  ["Pay safely through Helpr", "You pay when you hire (by card) or when you post (by bank). Helpr holds the money until you approve the work."],
+  ["Pay safely through Louisiana Helpr", "You pay when you hire (by card) or when you post (by bank). Louisiana Helpr holds the money until you approve the work."],
 ];
 
 export function hireBody(service, town) {

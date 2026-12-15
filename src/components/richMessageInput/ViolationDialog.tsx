@@ -44,11 +44,11 @@ const EXPLANATION: Record<DetectedViolation["type"], string> = {
   phone_number:
     "Phone numbers can't be sent in Helpr chat. Keep talking here: this chat stays open through the job day, and the other person is alerted to new messages.",
   email:
-    "Email addresses can't be sent through Helpr chat. Keep the conversation in the thread so the whole job stays on one record.",
+    "Email addresses can't be sent through Louisiana Helpr chat. Keep the conversation in the thread so the whole job stays on one record.",
   payment_app:
-    "Payment apps can't be arranged through Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem. A payment sent outside it has none of that.",
+    "Payment apps can't be arranged through Louisiana Helpr. Paying through Louisiana Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem. A payment sent outside it has none of that.",
   direct_pay:
-    "This reads as moving the job off Helpr. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
+    "This reads as moving the job off Louisiana Helpr. Paying through Louisiana Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.",
 };
 
 /**
@@ -168,8 +168,8 @@ export const ViolationDialog = ({
               {dec
                 ? wordInLang("jp.decline.vd.manyWhy", "Contact details and payment outside Helpr can't go in a decline note.")
                 : app
-                ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")
-                : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")}
+                ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Paying through Louisiana Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")
+                : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Louisiana Helpr chat. Paying through Louisiana Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")}
             </p>
           )}
         </DialogBody>

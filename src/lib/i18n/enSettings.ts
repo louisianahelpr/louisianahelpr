@@ -54,7 +54,7 @@ export const enSettings = {
   "settings.idFailed": "Couldn't verify",
   "settings.idVerified": "Verified",
   "settings.download": "Download my data",
-  "settings.downloadSub": "A copy of what Helpr holds about you",
+  "settings.downloadSub": "A copy of what Louisiana Helpr holds about you",
   "settings.downloadBusy": "Preparing your file…",
   "settings.sharePhotos": "Let Helpr share my job photos",
   "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",

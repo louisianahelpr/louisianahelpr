@@ -299,7 +299,7 @@ export function SettingsTab({
         <Row
           testId="download-data"
           label="Download my data"
-          sub={dataExport.exporting ? "Preparing your file…" : "A copy of what Helpr holds about you"}
+          sub={dataExport.exporting ? "Preparing your file…" : "A copy of what Louisiana Helpr holds about you"}
           busy={dataExport.exporting}
           onClick={() => void dataExport.startExport()}
           right={dataExport.exporting

@@ -8,7 +8,7 @@
  *
  * @mutate src/lib/i18n/enLanding.ts | "landing.how.work3Title": "Get paid when it’s done", | "landing.how.work3Title": "Get paid when it's done",
  * @mutate src/components/landing/SectionsShowcase.tsx | if the buyer doesn’t answer | if the buyer doesn't answer
- * @mutate src/components/landing/hireSteps.ts | "Pay safely through Helpr" | "Pay safely through Helpr's app"
+ * @mutate src/components/landing/hireSteps.ts | "Pay safely through Louisiana Helpr" | "Pay safely through Louisiana Helpr's app"
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

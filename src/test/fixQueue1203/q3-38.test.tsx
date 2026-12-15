@@ -41,7 +41,7 @@
  * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null \|\| delivery.data.windows.length === 0 | false
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
  * @mutate src/components/sections/GuestIntroLines.tsx |   const second = at === "jobs"; |   const second = true;
- * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
+ * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.", | jobsDesk: "Each price is what the job pays.",
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}
  * @mutate src/lib/declutter/sellerSetupSave.ts | drops: drops ?? SELLER_DEFAULTS.drops, | drops: SELLER_DEFAULTS.drops,
@@ -479,7 +479,7 @@ describe("Q3-38 guests are told who posts and how pay works in the intro they al
       unmount();
     }
     expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
-    expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
+    expect(GUEST_INTRO_EN.jobs).toMatch(/through Louisiana Helpr/);
     for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.lead]) expect(l).not.toMatch(/sign up|—/i);
     expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
     expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);

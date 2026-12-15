@@ -1,29 +1,41 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { toast } from "sonner";
 import { saveOrShareFile } from "@/lib/fileExport";
 import { buildPayoutsCsv } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { fetchPayoutsForYear, pageCoversYear } from "@/components/profile/earningsTab/payoutsForYear";
+import { report } from "@/lib/errorLogger";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
 
-/** CSV export (1099 / tax prep) of the Stripe payouts, one calendar year at a time. */
-export function usePayoutsCsvExport(payouts: StripePayout[] | undefined) {
+/**
+ * CSV export (1099 / tax prep) of the Stripe payouts, one calendar year at a time.
+ *
+ * FTU-1339: the CSV is built from EVERY payout of that year (stripe-payouts `{ payouts_year }`), not the first page of
+ * 20, so its "Total Net Payouts" is the year's. A year Stripe could not answer in full is refused with a toast, never
+ * exported short. The years offered are this year and last year (a January export of last year's payouts), plus any
+ * year on the first page.
+ */
+export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore?: boolean) {
   const payoutYears = useMemo(() => {
-    const years = new Set<number>();
+    const now = new Date().getFullYear();
+    const years = new Set<number>([now, now - 1]);
     (payouts ?? []).forEach((p) => years.add(new Date(p.arrival_date * 1000).getFullYear()));
-    years.add(new Date().getFullYear());
     return Array.from(years).sort((a, b) => b - a);
   }, [payouts]);
 
-  const [exportYear, setExportYear] = useState<string>(String(new Date().getFullYear()));
-
-  useEffect(() => {
-    if (payoutYears.length && !payoutYears.includes(Number(exportYear))) {
-      setExportYear(String(payoutYears[0]));
+  const handleExportCSV = async (year: number = new Date().getFullYear()) => {
+    let yearPayouts: StripePayout[] = payouts ?? [];
+    if (!pageCoversYear(payouts, hasMore, year)) {
+      try {
+        const all = await fetchPayoutsForYear(year);
+        if (!all.complete) throw new Error(`payouts for ${year} not complete`);
+        yearPayouts = all.payouts;
+      } catch (e) {
+        report(e, { severity: "warning", tags: { area: "earnings", op: "payoutsCsvYear" }, context: { year } });
+        toast.error("Couldn't load all your payouts", { description: `Your ${year} payouts CSV wasn't made. Try again in a moment.` });
+        return;
+      }
     }
-  }, [payoutYears, exportYear]);
-
-  const handleExportCSV = async () => {
-    const year = Number(exportYear);
-    const { rows, csv } = buildPayoutsCsv(payouts ?? [], year);
+    const { rows, csv } = buildPayoutsCsv(yearPayouts, year);
 
     if (!rows.length) {
       toast("No payouts to export", { description: `No payouts found for ${year}.` });
@@ -45,5 +57,5 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined) {
     });
   };
 
-  return { payoutYears, exportYear, setExportYear, handleExportCSV };
+  return { payoutYears, handleExportCSV };
 }

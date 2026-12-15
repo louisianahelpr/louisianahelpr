@@ -56,6 +56,7 @@ import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt"
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import {
   FINISH_PAYOUT_SETUP_LABEL,
+  HIRED_ID_STEP_LINE,
   HIRED_PAYOUT_BODY,
   HIRED_PAYOUT_PAUSED_TITLE,
   HIRED_PAYOUT_TITLE,
@@ -83,6 +84,27 @@ describe("You're hired: set up payouts", () => {
     });
     expect(onboardCalls()).toHaveLength(1);
     expect(openExternal).toHaveBeenCalledWith("https://connect.stripe.test/onboard");
+  });
+
+  // FTU-1435: payout setup is the bank; a Helpr who still needs the ID check is told it is a separate step.
+  it("FTU-1435: names the separate ID step only for a Helpr who still needs it, and never on a delivery", async () => {
+    const { setIdentityCheckOn } = await import("@/lib/identityCheckSwitch");
+    setIdentityCheckOn(true);
+    try {
+      profile = { stripe_account_id: null, stripe_payouts_enabled: false, is_seed: false, idv_status: "not_started" };
+      const a = render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+      expect(screen.getByText(HIRED_ID_STEP_LINE)).toBeTruthy();
+      expect(HIRED_PAYOUT_BODY).not.toMatch(/\bID\b/);
+      a.unmount();
+      const d = render(<HiredPayoutSetupDialog open onOpenChange={() => {}} kind="delivery" />);
+      expect(screen.queryByText(HIRED_ID_STEP_LINE)).toBeNull();
+      d.unmount();
+      profile = { stripe_account_id: null, stripe_payouts_enabled: false, is_seed: false, idv_status: "verified" };
+      render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+      expect(screen.queryByText(HIRED_ID_STEP_LINE)).toBeNull();
+    } finally {
+      setIdentityCheckOn(false);
+    }
   });
 
   it("while setup is not offered: the pay is held, no paused notice, no setup button, nothing started", async () => {

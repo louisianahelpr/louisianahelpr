@@ -26,7 +26,8 @@ BEGIN;
 --    it is a seed order.
 DELETE FROM public.declutter_porch_places pp
  WHERE pp.id = '484c0066-496f-47c5-a507-649208075613'
-   AND pp.seller_id = '83e390e0-da42-4324-bae3-fb947ba2b439'
+   -- Test account A (poster in scripts/test-signin-link.mjs ACCOUNTS), resolved by its email (Q1650).
+   AND pp.seller_id = (SELECT u.id FROM auth.users u WHERE u.email = 'helpr-audit-web-0824@mailinator.com')
    AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id = pp.seller_id AND p.is_seed)
    AND EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = pp.seller_id)
    AND NOT EXISTS (SELECT 1 FROM public.declutter_order_porch_places x JOIN public.declutter_orders o ON o.id = x.order_id

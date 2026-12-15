@@ -100,7 +100,11 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
             ? tr("postJob.m.checkQuotes")
             // A post a gift card covers in full charges $0: no "pay" line then.
             : form.totalCharge > 0
-            ? cardHoldOn
+            // JOB-099: a gift that covers part of the job charges the rest when it posts (no card hold), so the
+            // "only charged when you hire" promise is never said over a gift.
+            ? form.hasGift
+              ? tr("postJob.m.checkJob", { rest: CARD_HOLD_COPY.giftRest })
+              : cardHoldOn
               // FTU-0286 / JOB-114: when you're charged only; the hold is said once, by the pay card or the button's line.
               ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) })
               : tr("postJob.m.checkChargedAtPostReview")

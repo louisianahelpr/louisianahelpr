@@ -43,6 +43,11 @@ export const CARD_HOLD_COPY = {
   // Review shows `postPromiseCharge` alone, since its card or pay button says the hold once.
   postPromise: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
   postPromiseCharge: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post.",
+  /**
+   * JOB-099 (audit 12-03): a gift card that covers part of the job. create-payment's gift-shortfall session charges the
+   * rest at once (no hold), so the hire-only promise above is not said then.
+   */
+  giftRest: "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
   checkout: (amountCents: number, feeCents = 0) => {
     const note = setupFeeNote(amountCents, feeCents);
     return `Pay by card and it's held for ${holdDollars(amountCents)}${note.including}, not charged: you're only charged when you hire someone${note.once}. Pay by bank and it's charged now. Either way the money is held until you approve the work.`;

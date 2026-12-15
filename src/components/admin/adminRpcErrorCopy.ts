@@ -359,6 +359,25 @@ export const ADMIN_RPC_ERROR_COPY = {
     admin_is_party: "You're part of this job, so another admin has to cancel it. Nothing was changed.",
     decide_in_disputes: "This job is in a dispute. Decide it in Disputes.",
   },
+  // DEC-492 (20261215195441): strike appeals and removing a Declutter strike.
+  declutter_admin_strike_appeals: { not_admin: DC.not_admin },
+  declutter_admin_member_strikes: { not_admin: DC.not_admin },
+  declutter_admin_decide_strike_appeal: {
+    not_admin: DC.not_admin,
+    account_restricted: DC.account_restricted,
+    invalid_decision: "Choose keep or remove.",
+    note_required: "Say why, in under 1,000 characters. The member reads it.",
+    strike_not_found: "That appeal no longer exists. Refresh the list.",
+    not_authorized: "This is your own strike, so another admin has to decide it. Nothing was changed.",
+    appeal_already_decided: "Another admin already decided this appeal. Refresh the list.",
+  },
+  declutter_admin_remove_strike: {
+    not_admin: DC.not_admin,
+    account_restricted: DC.account_restricted,
+    note_required: "Say why, in under 1,000 characters. The member reads it.",
+    strike_not_found: "That strike no longer exists. Refresh the list.",
+    not_authorized: "This is your own strike, so another admin has to remove it. Nothing was changed.",
+  },
   // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): Admin > Declutter "Sales waiting on a check".
   declutter_admin_flagged_sales: { not_admin: DC.not_admin },
   declutter_admin_flagged_sale_looks_fine: {

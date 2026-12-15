@@ -34,22 +34,28 @@ export async function fetchMyActiveStrikes(userId: string): Promise<number> {
 }
 
 /** Deep audit 11-22 #40: why each active strike was given and when it goes away (read only when "Why?" is tapped). */
-export type StrikeReasonRow = { reason: string; expires_at: string; item_title: string | null };
+export type StrikeReasonRow = {
+  reason: string; expires_at: string; item_title: string | null;
+  /** DEC-492: the strike's id (for its one appeal), when it was appealed, and what an admin decided ('kept' here). */
+  id?: string; appealed_at?: string | null; appeal_decision?: "kept" | "removed" | null;
+};
 /** FTUD-168: each reason also names its item (declutter_strikes.item_id -> declutter_items.title); null when unreadable. */
 export async function fetchMyActiveStrikeReasons(userId: string): Promise<StrikeReasonRow[]> {
   const rows = unwrap(
     await supabase
       .from("declutter_strikes")
-      .select("reason, expires_at, item:declutter_items(title)")
+      .select("id, reason, expires_at, appealed_at, appeal_decision, item:declutter_items(title)")
       .eq("user_id", userId)
       .is("removed_at", null)
       .gt("expires_at", new Date().toISOString())
       .order("given_at", { ascending: true }),
   );
-  type Row = { reason: string; expires_at: string; item?: { title: string | null } | { title: string | null }[] | null };
+  type Row = { id: string; reason: string; expires_at: string; appealed_at: string | null; appeal_decision: "kept" | "removed" | null;
+    item?: { title: string | null } | { title: string | null }[] | null };
   return ((rows ?? []) as Row[]).map((r) => {
     const item = Array.isArray(r.item) ? r.item[0] : r.item;
-    return { reason: r.reason, expires_at: r.expires_at, item_title: item?.title?.trim() || null };
+    return { id: r.id, reason: r.reason, expires_at: r.expires_at, item_title: item?.title?.trim() || null,
+      appealed_at: r.appealed_at ?? null, appeal_decision: r.appeal_decision ?? null };
   });
 }
 

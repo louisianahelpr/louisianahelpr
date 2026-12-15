@@ -91,7 +91,7 @@ describe("FTUD-168: strike reasons name the item", () => {
     expect(container.textContent).not.toMatch(/Item:/);
   });
   it("the read embeds the item title", () => {
-    expect(src("src/lib/declutter/strikes.ts")).toContain('.select("reason, expires_at, item:declutter_items(title)")');
+    expect(src("src/lib/declutter/strikes.ts")).toContain('.select("id, reason, expires_at, appealed_at, appeal_decision, item:declutter_items(title)")' /* + DEC-492's appeal state */);
   });
 });
 

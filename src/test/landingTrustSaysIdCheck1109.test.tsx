@@ -43,9 +43,15 @@ describe("L010: the landing tells a guest about the ID check while it is on for 
     expect(screen.queryByText("Real accounts")).toBeNull();
   });
 
-  it("a guest: the sections block says one ID check counts everywhere", () => {
+  // FTU-1682: the line under "Hire, work, buy and sell" says WHEN the one ID check happens (a poster's first offer, a
+  // Helpr's first hire) and that browsing, posting and Declutter need none (owner 11-20), never "counts everywhere".
+  // @mutate src/components/landing/SectionsShowcase.tsx | "Browsing, posting a job and Declutter need no ID. For jobs, you verify your ID once: when you first send an offer or get hired." | "Verify your ID once and it counts everywhere on Helpr."
+  it("a guest: the sections block says when the one ID check happens, and that Declutter needs none", () => {
     state.open = new Set(["identity_check", "declutter"]);
     render(<MemoryRouter><SectionsShowcase /></MemoryRouter>);
-    expect(screen.getByText("Verify your ID once and it counts everywhere on Helpr.")).toBeTruthy();
+    expect(
+      screen.getByText("Browsing, posting a job and Declutter need no ID. For jobs, you verify your ID once: when you first send an offer or get hired."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/counts everywhere/)).toBeNull();
   });
 });

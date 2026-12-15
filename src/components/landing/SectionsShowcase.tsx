@@ -178,9 +178,11 @@ export function SectionsShowcase() {
           <h2 id="sections-heading" className={H2_CLASS} style={{ color: "var(--lp-ink)" }}>
             {w("landing.sectionsHeading", "Hire, work, buy and sell. One account.")}
           </h2>
+          {/* FTU-1682: never "Verify your ID once ... everywhere" under "buy and sell": Declutter never asks for an ID
+              (owner 11-20) and jobs ask only at a poster's first offer or a Helpr's first hire. */}
           {idOn && (
             <p className="text-ds-15 sm:text-ds-17" style={{ color: "var(--lp-body)" }}>
-              {w("landing.idOnce", "Verify your ID once and it counts everywhere on Helpr.")}
+              {w("landing.idOnce", "Browsing, posting a job and Declutter need no ID. For jobs, you verify your ID once: when you first send an offer or get hired.")}
             </p>
           )}
         </div>

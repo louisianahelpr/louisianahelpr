@@ -3,7 +3,7 @@ import type { enLanding } from "./enLanding";
 
 export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.sectionsHeading": "Contrate, trabaje, compre y venda. Una sola cuenta.",
-  "landing.idOnce": "Verifique su identidad una vez y vale en todo Helpr.",
+  "landing.idOnce": "Explorar, publicar un trabajo y Declutter no piden identificación. Para trabajos, verifica su identidad una sola vez: cuando envía su primera oferta o lo contratan.",
   "landing.sectionsLabel": "Secciones",
   "landing.name.jobs": "Trabajos",
   "landing.blurb.jobs": "Contrate a un Helpr, un vecino de la zona que hace trabajos del día a día como el patio, mudanzas y mandados, o hágase uno y gane dinero cerca. Su pago se guarda hasta que el trabajo esté hecho.",

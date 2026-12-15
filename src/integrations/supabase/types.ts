@@ -21309,6 +21309,7 @@ export type Database = {
           photo_paths: string[]
           poster_name: string
           replied: boolean
+          reply_status: string | null
           what: string
         }[]
       }
@@ -21328,6 +21329,7 @@ export type Database = {
           photo_paths: string[]
           poster_name: string
           replied: boolean
+          reply_status: string | null
           what: string
         }[]
       }

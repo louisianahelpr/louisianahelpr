@@ -7,7 +7,7 @@
  * DEC-562  End access and Take back ask first
  * DEC-565  the manager overview loads with skeletons and shows deadlines in Louisiana time
  */
-// @mutate src/lib/declutter/setupHelpr.ts | Pickup is on ${dayWords}. | Pickup is on ${dateNeeded}.
+// @mutate src/lib/declutter/setupHelpr.ts | Pickup is on ${dayWords}${ | Pickup is on ${dateNeeded}${
 // @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => setEnding(true)} data-manager-end="" | onClick={() => end.mutate()} data-manager-end=""
 // @mutate src/components/declutter/ManagerPanel.tsx | <Skeleton className="h-4 w-3/5" /> | <p className="h-4 w-3/5" />
 // @mutate src/lib/declutter/managerMode.ts | minute: "2-digit", timeZone: "America/Chicago" }) | minute: "2-digit" })
@@ -64,7 +64,8 @@ describe("Q5-41", () => {
     const setup = buildSetupJobPrefill(info, "setup", "2026-10-01");
     const move = buildSetupJobPrefill(info, "move", "2026-10-01");
     expect(setup.description).toContain("I pick it up on Tuesday, Oct 20, so");
-    expect(move.description).toContain("Pickup is on Tuesday, Oct 20.");
+    // DEC-520: the booked time follows the day.
+    expect(move.description).toContain("Pickup is on Tuesday, Oct 20 at 3:00 PM.");
     expect(setup.description + move.description).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(setup.dateNeeded).toBe("2026-10-20"); // the date field keeps the machine day
   });

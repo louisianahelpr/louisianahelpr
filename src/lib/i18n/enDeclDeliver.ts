@@ -357,6 +357,8 @@ export const enDeclDeliver = {
   "ddw.q462.endClosedSeller": "This delivery was closed before it got to the buyer.",
   // Fix queue 12-03 Q4-54 DEC-526: a refunded order still shows the Helpr job already booked.
   "ddw.add.stillBooked": "Still booked. Cancel it in your jobs if you no longer need it.",
+  // DEC-520: a Helpr booked to move it collects it at the seller's for the buyer, so the buyer hands on the code.
+  "ddw.add.shareCode": "Your Helpr picks it up for you. Once they're hired, send them the pickup address and your pickup code in your job chat.",
   // DEC-207 (fix queue 1203, Q4-11, small call S9): the buyer rates the delivery Helpr after "I got it".
   "ddw.hr.q": "How was {who}'s delivery?",
   "ddw.hr.open": "Rate {who}'s delivery",

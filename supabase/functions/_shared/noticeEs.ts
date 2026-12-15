@@ -941,6 +941,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // staff hear about a real delivery nobody took in 12 hours.
   ["Delivery near you is open again", "Una entrega cerca de usted está disponible otra vez"],
   ["Delivery with no Helpr yet", "Entrega todavía sin Helpr"],
+  // DEC-520 (20261215092000): the seller is told when the buyer books a Helpr to collect the item ("Move it to my place").
+  ["A Helpr may pick up for the buyer", "Un Helpr podría recoger por el comprador"],
+  ["The buyer posted a job for a Helpr to pick up \"{q}\" and \"{q2}\" and move it for them. If a Helpr comes, hand it over as usual: they'll have the buyer's pickup code.", "El comprador publicó un trabajo para que un Helpr recoja \"{q}\" y \"{q2}\" y se lo lleve. Si llega un Helpr, entréguelo como siempre: tendrá el código de recogida del comprador."],
+  ["The buyer posted a job for a Helpr to pick up \"{q}\" and {n} more items and move it for them. If a Helpr comes, hand it over as usual: they'll have the buyer's pickup code.", "El comprador publicó un trabajo para que un Helpr recoja \"{q}\" y {n} artículos más y se lo lleve. Si llega un Helpr, entréguelo como siempre: tendrá el código de recogida del comprador."],
+  ["The buyer posted a job for a Helpr to pick up \"{q}\" and move it for them. If a Helpr comes, hand it over as usual: they'll have the buyer's pickup code.", "El comprador publicó un trabajo para que un Helpr recoja \"{q}\" y se lo lleve. Si llega un Helpr, entréguelo como siempre: tendrá el código de recogida del comprador."],
   ['The delivery of "{q}" (order {any}, pickup in {place}) has been open 12 hours and no Helpr has taken it. See Waiting orders in Admin, Declutter.', 'La entrega de "{q}" (pedido {any}, recogida en {place}) lleva 12 horas abierta y ningún Helpr la ha tomado. Vea Pedidos en espera en Admin, Declutter.'],
   // Q4-49 review (DEC-533): what a manager is told about the seller's Declutter (20261209235900, 20261211060000).
   ["New offer for {name}", "Nueva oferta para {name}"],

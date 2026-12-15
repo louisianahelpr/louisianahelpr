@@ -796,10 +796,11 @@ export async function fetchSellerPickupCount(sellerId: string): Promise<number> 
   return pickupCount(unwrap(res));
 }
 
-/** "1 pickup" / "12 pickups". */
+/** "1 handover" / "12 handovers". DEC-058 (owner pick Q11 A, 12-15): the count includes shipped and delivered orders,
+ * so it never says "pickups". */
 export function pickupsLabel(n: number): string {
   // DEC-503 (Q4-34): in the reader's language; the English is written here so this module loads no word table.
-  return n === 1 ? wordInLang("dcr.pickups.one", "1 pickup") : wordInLang("dcr.pickups.many", `${n} pickups`, { n });
+  return n === 1 ? wordInLang("dcr.pickups.one", "1 handover") : wordInLang("dcr.pickups.many", `${n} handovers`, { n });
 }
 
 /**

@@ -350,7 +350,7 @@ export function DeclutterGuestBrowseJoin() {
 
 /**
  * A guest's seller card (BUY-16; F227/F319, owner 11-11: "first name + last initial, rating (no photo)"). From
- * declutter_guest_seller_card: "Ann S.", stars only when the seller has reviews, and (F359d) "12 pickups" when they
+ * declutter_guest_seller_card: "Ann S.", stars only when the seller has reviews, and (F359d) "12 handovers" (DEC-058) when they
  * have any. A monogram, never the photo. No ID badge: Declutter has no ID check (owner 11-20; polish audit 11-27 #128).
  * Owner 11-20 (item page polish #6, reverses 11-11's "no profile page"): when the seller has a public profile page the
  * whole card opens it (/u/<handle>, open to anyone, signed out too) and says "Member since Mar 2025"; both come from

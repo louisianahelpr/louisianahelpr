@@ -1,15 +1,17 @@
 /*
  * GUARD (owner 11-07, after reviewing Vinted): the Declutter item page shows
  *   - "Listed 3 min ago" beside the condition;
- *   - the seller's trust badges from real data with honest bars and NO badge when the data is thin ("Lists often" at
- *     5+ for sale, "On-time handovers" only on the server's yes, "Active today" only for the server's "today" band);
+ *   - the seller's trust badges from real data with honest bars and NO badge when the data is thin ("5 items for sale"
+ *     at 5+ for sale, DEC-058: a count, never "Lists often", which contradicted the occasional-sale statement; "On-time handovers" only on the server's yes, "Active today" only for the server's "today" band);
  *   - a "Bundle and save" box only when the seller's bundle discount can apply here, pointing at the bundle flow;
  *   - "Free porch pickup" first on the where-line where porch pickup applies;
  *   - SPEED: the badges and the "More from this seller" / "Similar items" rows are read only after the item has
  *     painted, and guests see the rows too.
  * Server rule for "On-time handovers": src/test/pglite/declutterSellerOnTimeHandovers.pglite.mjs.
  */
-// @mutate src/lib/declutter/sellerBadges.ts | if (s.othersForSale !== null && s.othersForSale + 1 >= LISTS_OFTEN_FROM) | if (s.othersForSale !== null)
+// @mutate src/lib/declutter/sellerBadges.ts | if (s.othersForSale !== null && s.othersForSale + 1 >= FOR_SALE_FROM) | if (s.othersForSale !== null)
+// @mutate src/lib/declutter/sellerBadges.ts |     const n = s.othersForSale + 1; |     const n = s.othersForSale;
+// @mutate src/lib/i18n/enItemPage.ts | "ip.badge.forSale": "{n} items for sale", | "ip.badge.forSale": "Lists often",
 // @mutate src/lib/declutter/sellerBadges.ts | if (s.onTime === true) | if (s.onTime !== false)
 // @mutate src/lib/declutter/sellerBadges.ts |   return band === "today" ? wordInLang("ip.badge.active", "Active today") : null; |   return band ? wordInLang("ip.badge.active", "Active today") : null;
 // @mutate src/lib/declutter/sellerBadges.ts |   if (ms < HOUR) { const n = Math.floor(ms / MIN); |   if (ms < HOUR) { const n = Math.floor(ms / HOUR);
@@ -66,8 +68,12 @@ describe("listed and active words", () => {
 });
 
 describe("seller badges: honest bars, none when thin", () => {
-  it("Lists often at 5 for sale (this one and 4 more), not at 4", () => {
-    expect(sellerBadges({ othersForSale: 4, onTime: null, activeBand: null }).map((b) => b.key)).toEqual(["lists_often"]);
+  it("'5 items for sale' at 5 for sale (this one and 4 more), not at 4; never 'Lists often' (DEC-058)", () => {
+    expect(sellerBadges({ othersForSale: 4, onTime: null, activeBand: null }).map((b) => b.label)).toEqual(["5 items for sale"]);
+    expect(sellerBadges({ othersForSale: 11, onTime: null, activeBand: null }).map((b) => b.label)).toEqual(["12 items for sale"]);
+    for (const f of ["src/lib/i18n/enItemPage.ts", "src/lib/i18n/esItemPage.ts", "src/lib/declutter/sellerBadges.ts"]) {
+      expect(blankComments(readFileSync(f, "utf8"))).not.toMatch(/Lists often|Publica seguido/);
+    }
     expect(sellerBadges({ othersForSale: 3, onTime: null, activeBand: null })).toEqual([]);
     expect(sellerBadges({ othersForSale: null, onTime: null, activeBand: null })).toEqual([]);
   });
@@ -89,7 +95,7 @@ describe("seller badges: honest bars, none when thin", () => {
     expect(container.querySelector("[data-seller-badges]")).toBeNull();
     rerender(<QueryClientProvider client={new QueryClient()}><SellerTrustBadges sellerId="s1" itemId="i1" after /></QueryClientProvider>);
     await waitFor(() => expect(container.querySelectorAll("[data-seller-badge]").length).toBe(3));
-    expect([...container.querySelectorAll("[data-seller-badge]")].map((b) => b.textContent)).toEqual(["Lists often", "On-time handovers", "Active today"]);
+    expect([...container.querySelectorAll("[data-seller-badge]")].map((b) => b.textContent)).toEqual(["5 items for sale", "On-time handovers", "Active today"]);
   });
 
   it("thin data: no badges at all", async () => {

@@ -2,7 +2,7 @@
  * The seller card on a Declutter item (owner, 2026-10-19, as on Marketplace /
  * OfferUp / Mercari): photo, name ("First L."), stars ONLY when the seller has
  * reviews, and "Member since <Mon YYYY>" (owner 11-20; was "Joined <month year>"). No response time: we hold no reply-time
- * figure for another member, and an invented one would be a lie. F359d (owner 11-11): "12 pickups", the seller's
+ * figure for another member, and an invented one would be a lie. F359d (owner 11-11): "12 handovers" (DEC-058, was "12 pickups"), the seller's
  * completed handovers, a count only (no dates, items or buyers). The whole
  * card opens the seller's profile. Messages open after checkout, so there is
  * no "Message seller" here; questions go in the public Questions below.
@@ -41,7 +41,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
     queryFn: () => fetchSellerReviewTags(sellerId),
     enabled: noun === "seller",
   });
-  // F359d (owner 11-11): "12 pickups", the seller's completed handovers; a count only. Declutter only (not the job
+  // F359d (owner 11-11): "12 handovers" (DEC-058, was "12 pickups"), the seller's completed handovers; a count only. Declutter only (not the job
   // page's poster card); none at 0, while loading, or on a failed read.
   const pickups = useQuery({
     queryKey: ["declutter", "seller-pickups", sellerId],

@@ -60,7 +60,7 @@ import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { cleanListingPhoto, keptCopyFresh, unusablePhotosNote } from "@/lib/declutter/photos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { answerAfterListing, queueWantedAnswer, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
+import { answerAfterListing, pointFreeToWanted, queueWantedAnswer, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
 import { formatPrice } from "@/lib/declutter/distance";
 import { startsFree } from "@/lib/declutter/sellChooser";
 import { useKeepUp } from "./KeepUpRow";
@@ -753,7 +753,19 @@ export function useSellFlowState(urlItemId: string | null) {
           setAnswerOffer({ itemId: id, status: out.kind === "ask" ? "live" : "pending_review", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null, flagged: flaggedAtPost });
           return;
         }
-        toast(tr("sf.t.freeNoWanted"));
+        // DEC-430 (owner pick Q25b): a free listing made from the post tells the poster once it is live; in review,
+        // the seller tells them from Wanted near you once it is up.
+        let told = false;
+        if (status === "live") {
+          try {
+            await pointFreeToWanted(answer.wantedId, id);
+            told = true;
+          } catch (err) {
+            // The listing is up either way; the toast below says to tell them from Wanted near you instead.
+            console.warn("[sell] free Wanted answer not sent", err);
+          }
+        }
+        toast(tr(told ? "sf.t.freeTold" : "sf.t.freeNoWanted"));
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
       if (flaggedAtPost) {

@@ -434,7 +434,9 @@ export const enDeclSell = {
   // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the seller's card says so.
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
   // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
-  "dsl.wr.freeNote": "Free listings can't send an offer, but the person who asked is told when a free one matches what they want.",
+  "dsl.wr.freeNote": "Giving one away free? Tell them, and they can ask for it on your listing.",
+  "dsl.wr.tellFree": "Tell them it's free",
+  "dsl.wr.toldFree": "We told {who} that \"{title}\" is free.",
   // Fix queue 1203 Q3-19 (FTU-0983): the buyer and the seller are told whether they need to be home.
   "ddv.q319.buyerAccepted": "{who} picks it up from the seller {when}, then brings it to your door.",
   "ddv.q319.buyerHome": "It's left at your door with a photo, so you don't need to be home unless it can't be left outside.",
@@ -787,6 +789,13 @@ export const enDeclSell = {
   "dsl.wr.theBuyer": "the buyer",
   "dsl.wr.alertGone": "That post has closed, or your listing is no longer close enough to answer it.",
   "dsl.wr.answered": "Answered",
+  "dsl.wr.ans.open": "You answered · Waiting for them",
+  "dsl.wr.ans.accepted": "You answered · They accepted",
+  "dsl.wr.ans.declined": "They said no to your answer",
+  "dsl.wr.ans.withdrawn": "They said no to your answer",
+  "dsl.wr.ans.expired": "Your answer expired",
+  "dsl.wr.ans.voided": "Your answer closed: that listing is no longer available",
+  "dsl.wr.answerAgain": "Answer again",
   "dsl.wv.answerBy": "Answer by {time}",
   "dsl.wv.waitingYou": "Waiting for you",
   "dsl.wv.waitingSeller": "Waiting for the seller",

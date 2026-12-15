@@ -39,7 +39,7 @@ describe("F359d: each asker's completed pickups on the giver's list", () => {
     await screen.findByText("Ann G.");
     const rows = [...document.querySelectorAll("[data-free-requests] li")];
     expect(rows.length).toBe(4);
-    expect(rows.map((r) => r.querySelector("[data-free-ask-pickups]")?.textContent ?? null)).toEqual(["3 pickups", "1 pickup", null, null]);
+    expect(rows.map((r) => r.querySelector("[data-free-ask-pickups]")?.textContent ?? null)).toEqual(["3 handovers", "1 handover", null, null]);
   });
 
   it("the server counts handed-over pickups as the buyer, hidden across a block or ban and for a test asker", () => {

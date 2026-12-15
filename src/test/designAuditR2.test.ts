@@ -316,7 +316,7 @@ describe("design audit r2 #35/#36: Declutter item words in Spanish, one section 
       await ensureLangLoaded();
       expect(listedAgo(weekAgo, now)).toBe("Publicado hace 1 semana");
       expect(milesLabel(1.2, true)).toBe("A unos 1 mi");
-      expect(sellerBadges({ othersForSale: 9, onTime: true, activeBand: "today" }).map((b) => b.label)).toEqual(["Publica seguido", "Entregas a tiempo", "Activo hoy"]);
+      expect(sellerBadges({ othersForSale: 9, onTime: true, activeBand: "today" }).map((b) => b.label)).toEqual(["10 artículos a la venta", "Entregas a tiempo", "Activo hoy"]);
       expect(es["decl.card.porch"]).toBe("En el porche");
     } finally {
       setLang("en");

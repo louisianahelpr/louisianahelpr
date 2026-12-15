@@ -296,8 +296,8 @@ describe("Q4-34 review sheet", () => {
       expect(screen.getByRole("button", { name: "Enviar reseña" })).toBeTruthy();
       expect(reviewTagLabel("paid_fast")).toBe("Pagó rápido");
       expect(topReviewTags([["friendly"], ["friendly", "on_time"]]).map((x) => x.label)).toEqual(["Amable", "Llegó a tiempo"]);
-      expect(pickupsLabel(12)).toBe("12 recogidas");
-      expect(pickupsLabel(1)).toBe("1 recogida");
+      expect(pickupsLabel(12)).toBe("12 entregas");
+      expect(pickupsLabel(1)).toBe("1 entrega");
       // DEC-506: the strike day is in the app's language, not the device's.
       state.strikes = 3;
       state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z"];
@@ -306,7 +306,7 @@ describe("Q4-34 review sheet", () => {
     } finally {
       __resetLangForTests();
     }
-    expect(pickupsLabel(12)).toBe("12 pickups");
+    expect(pickupsLabel(12)).toBe("12 handovers");
     expect(reviewTagLabel("paid_fast")).toBe("Paid fast");
   });
 });

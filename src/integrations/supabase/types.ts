@@ -5144,6 +5144,7 @@ export type Database = {
           poster_notified_at: string | null
           poster_skip_reason: string | null
           seller_notified_at: string | null
+          seller_pointed_at: string | null
           wanted_id: string
         }
         Insert: {
@@ -5152,6 +5153,7 @@ export type Database = {
           poster_notified_at?: string | null
           poster_skip_reason?: string | null
           seller_notified_at?: string | null
+          seller_pointed_at?: string | null
           wanted_id: string
         }
         Update: {
@@ -5160,6 +5162,7 @@ export type Database = {
           poster_notified_at?: string | null
           poster_skip_reason?: string | null
           seller_notified_at?: string | null
+          seller_pointed_at?: string | null
           wanted_id?: string
         }
         Relationships: [
@@ -21392,6 +21395,7 @@ export type Database = {
           photo_paths: string[]
           poster_name: string
           replied: boolean
+          reply_status: string | null
           what: string
         }[]
       }
@@ -21411,6 +21415,7 @@ export type Database = {
           photo_paths: string[]
           poster_name: string
           replied: boolean
+          reply_status: string | null
           what: string
         }[]
       }
@@ -21451,6 +21456,10 @@ export type Database = {
       declutter_wanted_send_pending_answers: { Args: never; Returns: Json }
       declutter_wanted_queue_answer: {
         Args: { p_amount_cents: number; p_item_id: string; p_wanted_id: string }
+        Returns: undefined
+      }
+      declutter_wanted_point_free: {
+        Args: { p_item_id: string; p_wanted_id: string }
         Returns: undefined
       }
       declutter_wanted_category_near: { Args: { p_category: string }; Returns: string[] }

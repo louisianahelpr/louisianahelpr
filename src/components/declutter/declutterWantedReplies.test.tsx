@@ -9,7 +9,16 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | t("dsl.wr.meanwhile", { has: whoHas(who), price: formatPrice(item.current_price_cents) }) | t("dsl.wr.meanwhile", { has: whoHas(who) })
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     if (post && it) setPrice(String(Math.min(post.max_price_cents, it.current_price_cents) / 100)); |     if (post && it) setPrice(String(it.current_price_cents / 100));
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     mutationFn: () => replyToWanted(post!.id, itemId!, cents!), |     mutationFn: () => replyToWanted(post!.id, itemId!, limit!),
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             {w.replied ? ( |             {false ? (
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       {canAnswer && ( |       {true && (
+ * DEC-435 (owner pick Q25a, 12-15): the card says how the reader's own answer went, and after a no or a timeout they may
+ * answer again (server: 20261215194728, proof src/test/pglite/dec435WantedAnswerAgain.pglite.mjs).
+ * @mutate src/lib/declutter/wanted.ts |   return { outcome: s && s !== "open" && s !== "accepted" ? s : null, canAnswer: true }; |   return { outcome: null, canAnswer: true };
+ * @mutate src/lib/declutter/wanted.ts |   if (w.replied) return | if (w.reply_status) return
+ * DEC-430 (owner pick Q25b): a free listing in reach answers with Tell them it's free (pointFreeToWanted).
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     mutationFn: (it: { id: string; title: string }) => pointFreeToWanted(post!.id, it.id), |     mutationFn: async (it: { id: string; title: string }) => void it,
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | !canAnswerWanted(i) && i.refuses !== "too_far" | !canAnswerWanted(i)
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | listings.length === 0 && freeOnes.length > 0 ? null : | false ? null :
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <WantedAnswerOutcome post={w} onAnswer={() => setReplying(w)} /> | <WantedAnswerOutcome post={{ ...w, reply_status: null }} onAnswer={() => setReplying(w)} />
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } }; |   const listNow = () => { if (post) { clearPick(); navigate("/declutter/sell"); } };
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |               <div className="min-w-0 space-y-2"> |               <div className="space-y-2">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       clearPick();\n      void qc.invalidateQueries({ queryKey: ["declutter"] }); |       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -33,6 +42,7 @@ const state = {
   near: [] as unknown[],
   listings: [] as { id: string; title: string; current_price_cents: number; refuses?: string | null }[],
   sent: [] as unknown[][],
+  pointed: [] as unknown[][],
   fromAlert: [] as unknown[],
   blocked: [] as string[],
   blockFails: false,
@@ -51,6 +61,7 @@ vi.mock("@/lib/declutter/wanted", async (orig) => ({
   },
   fetchWantedFromAlert: async (id: string) => state.fromAlert.find((p) => (p as { id: string }).id === id) ?? null,
   replyToWanted: async (...a: unknown[]) => { state.sent.push(a); return "o1"; },
+  pointFreeToWanted: async (...a: unknown[]) => { state.pointed.push(a); },
 }));
 
 import { toast } from "sonner";
@@ -72,6 +83,7 @@ beforeEach(() => {
   state.near = [POST, { ...POST, id: "w2", what: "Crib", replied: true }];
   state.listings = [{ id: "i1", title: "Blue kids bike", current_price_cents: 4000 }, { id: "i2", title: "Trike", current_price_cents: 2000 }];
   state.sent = [];
+  state.pointed = [];
   state.fromAlert = [];
   state.blocked = [];
   state.blockFails = false;
@@ -105,6 +117,32 @@ describe("board 117: Wanted near you and I have this", () => {
     expect(within(rows[0]).getByText("$30").className).toContain("--burnt-sienna");
     expect(within(rows[1]).getByText("Answered")).toBeInTheDocument();
     expect(within(rows[1]).queryByRole("button", { name: "I have this" })).toBeNull();
+  });
+
+  it("DEC-435: your answer says how it went; after a no or a timeout you can answer again", async () => {
+    state.near = [
+      { ...POST, id: "w1", what: "Waiting one", replied: true, reply_status: "open" },
+      { ...POST, id: "w2", what: "Accepted one", replied: true, reply_status: "accepted" },
+      { ...POST, id: "w3", what: "Declined one", replied: false, reply_status: "declined" },
+      { ...POST, id: "w4", what: "Expired one", replied: false, reply_status: "expired" },
+      { ...POST, id: "w5", what: "Voided one", replied: false, reply_status: "voided" },
+      { ...POST, id: "w6", what: "Fresh one", replied: false, reply_status: null },
+    ];
+    renderIt();
+    const rows = await screen.findAllByRole("listitem");
+    const row = (what: string) => rows.find((r) => r.textContent?.includes(what))!;
+    expect(within(row("Waiting one")).getByText("You answered · Waiting for them")).toBeInTheDocument();
+    expect(within(row("Waiting one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
+    expect(within(row("Accepted one")).getByText("You answered · They accepted")).toBeInTheDocument();
+    expect(within(row("Accepted one")).queryByRole("button", { name: /I have this|Answer again/ })).toBeNull();
+    expect(within(row("Declined one")).getByText("They said no to your answer")).toBeInTheDocument();
+    expect(within(row("Expired one")).getByText("Your answer expired")).toBeInTheDocument();
+    expect(within(row("Voided one")).getByText("Your answer closed: that listing is no longer available")).toBeInTheDocument();
+    for (const w of ["Declined one", "Expired one", "Voided one"]) expect(within(row(w)).getByRole("button", { name: "Answer again" })).toBeInTheDocument();
+    expect(within(row("Fresh one")).getByRole("button", { name: "I have this" })).toBeInTheDocument();
+    expect(row("Fresh one").querySelector("[data-wanted-answer-outcome]")).toBeNull();
+    fireEvent.click(within(row("Declined one")).getByRole("button", { name: "Answer again" }));
+    expect(within(await screen.findByRole("dialog")).getByText("Declined one")).toBeInTheDocument();
   });
 
   it("answers with your listing at the lower of the two prices, never above it, and you keep the whole price", async () => {
@@ -157,15 +195,20 @@ describe("board 117: Wanted near you and I have this", () => {
     expect(within(next).getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
-  // Audit 10-30 #12: a free listing has no price to offer, so it is not a choice; the sheet says why.
-  it("a free listing is not offered as an answer, and the sheet says why", async () => {
+  // Audit 10-30 #12: a free listing has no price to offer, so it is not an offer choice. DEC-430 (owner pick Q25b): it
+  // answers with its own "Tell them it's free" button, which tells the poster (no offer, no price).
+  it("a free listing is not a price choice; it answers with Tell them it's free", async () => {
     state.listings = [{ id: "i1", title: "Blue kids bike", current_price_cents: 4000 }, { id: "i9", title: "Free moving boxes", current_price_cents: 0 }];
     renderIt();
     fireEvent.click((await screen.findAllByRole("button", { name: "I have this" }))[0]);
     const sheet = await screen.findByRole("dialog");
     await within(sheet).findByRole("radio", { name: /Blue kids bike/ });
     expect(within(sheet).queryByRole("radio", { name: /Free moving boxes/ })).toBeNull();
-    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
+    expect(within(sheet).getByText("Giving one away free? Tell them, and they can ask for it on your listing.")).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Tell them it's free" }));
+    await waitFor(() => expect(state.pointed).toEqual([["w1", "i9"]]));
+    expect(state.sent).toEqual([]);
+    await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith('We told Lexi that "Free moving boxes" is free.'));
   });
 
   it("only free listings: no dead $0 choice, and List it now stays", async () => {
@@ -175,7 +218,18 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByRole("button", { name: "List it now" })).toBeInTheDocument();
     expect(within(sheet).queryAllByRole("radio")).toHaveLength(0);
-    expect(within(sheet).getByText(/Free listings can't send an offer/)).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Tell them it's free" })).toBeInTheDocument();
+    // DEC-430: a free one can answer, so the sheet never says none of your listings can.
+    expect(within(sheet).queryByText(/None of your listings can answer|Nothing listed yet/)).toBeNull();
+  });
+
+  it("DEC-430: a free listing too far away is not offered to tell", async () => {
+    state.listings = [{ id: "i9", title: "Free moving boxes", current_price_cents: 0, refuses: "too_far" }];
+    renderIt();
+    fireEvent.click((await screen.findAllByRole("button", { name: "I have this" }))[0]);
+    const sheet = await screen.findByRole("dialog");
+    await within(sheet).findByRole("button", { name: "List it now" });
+    expect(within(sheet).queryByRole("button", { name: "Tell them it's free" })).toBeNull();
   });
 
   // Audit 10-30 #12: what the server would refuse is not a choice, and the sheet says why before Send.

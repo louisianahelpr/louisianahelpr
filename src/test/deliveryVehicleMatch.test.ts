@@ -24,7 +24,7 @@
  * @mutate supabase/migrations/20261028012406_helpr_vehicle_needs_a_car.sql |   PERFORM 1 FROM public.helpr_vehicles v WHERE v.user_id = v_uid FOR UPDATE;\n |
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   PERFORM 1 FROM public.helpr_vehicles v WHERE v.user_id = v_uid FOR SHARE;\n |
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | AND v_uid IS DISTINCT FROM x.customer_id AND v_uid IS DISTINCT FROM x.pickup_contact_id\n       AND public.helpr_task_vehicle_fits(v_uid, x.size) | AND v_uid IS DISTINCT FROM x.customer_id AND v_uid IS DISTINCT FROM x.pickup_contact_id\n       AND true
- * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql |        AND public.helpr_task_vehicle_fits(h.user_id, NEW.size)\n |        AND true\n
+ * @mutate supabase/migrations/20261215090000_dec197_delivery_reopen_offers_and_unfilled_alert.sql |        AND public.helpr_task_vehicle_fits(h.user_id, NEW.size)\n |        AND true\n
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const noCar = vehicle.isSuccess && !vehicle.data?.has_car; |   const noCar = false;
  * @mutate src/components/declutter/DeliverVehicleForm.tsx | <Checkbox id={`helpr-truck-${userId}`} checked={hasTruck} | <input type="checkbox" id={`helpr-truck-${userId}`} checked={hasTruck}
  * @mutate src/lib/helprTasks/api.ts | { p_has_car: hasCar, p_has_truck: hasTruck, | { p_has_truck: hasTruck,
@@ -60,6 +60,8 @@ const OPEN_READERS = [...DEFS.keys()].filter((name) => {
 // @two-way src/test/deliveryVehicleMatch.test.ts:EXEMPT names a function that no longer tests
 /** Functions that test 'open' where NO Helpr is listed, offered, suggested or handed the task. */
 const EXEMPT: Record<string, string> = {
+  helpr_task_unfilled_alert_sweep: "DEC-197: it tells ADMINS about an open delivery nobody took in 12 hours; no Helpr is shown a delivery",
+  helpr_task_unfilled_alert_reset: "DEC-197: it only resets the 12-hour clock when a delivery goes back to 'open'; no Helpr is shown a delivery",
   declutter_complete_handover: "its 'open' is a PROBLEM's status at a buyer and seller's handover; no Helpr is shown a delivery",
   declutter_admin_decide_problem: "its 'open' is a PROBLEM's status; an admin decides it, no Helpr is shown a delivery",
   declutter_admin_decide_delivery_damage: "its 'open' is a PROBLEM's status; an admin decides it, no Helpr is shown a delivery",

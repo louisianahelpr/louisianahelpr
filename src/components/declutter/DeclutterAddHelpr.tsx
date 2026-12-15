@@ -70,6 +70,11 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
       {/* DEC-526 (fix queue 12-03 Q4-54): a refunded order still lists the job booked for it (declutter_setup_helpr
           answers with the jobs and nothing to offer), and says the job is not called off with the sale. */}
       {booked.length > 0 && info.data.status === "refunded" && <p className="text-ds-13 text-muted-foreground" data-helpr-still-booked="">{t("ddw.add.stillBooked")}</p>}
+      {/* DEC-520: a booked "Move it to my place" job sends a Helpr to the seller's for the buyer; the job itself never
+          carries the seller's address (open jobs are shown to every Helpr), so the buyer passes it and the code on. */}
+      {!handedOver && info.data.status !== "refunded" && booked.some((j) => j.category === "moving") && (
+        <p className="text-ds-13 text-muted-foreground" data-move-share-code="">{t("ddw.add.shareCode")}</p>
+      )}
       {kinds.length > 0 && !bookedOnly && (
         <>
         <p className="text-ds-13 text-muted-foreground">

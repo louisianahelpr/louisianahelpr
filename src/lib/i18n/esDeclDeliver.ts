@@ -338,6 +338,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q462.endClosedSeller": "Esta entrega se cerró antes de llegar al comprador.",
   // Fix queue 12-03 Q4-54 DEC-526.
   "ddw.add.stillBooked": "Sigue reservado. Cancélelo en sus trabajos si ya no lo necesita.",
+  "ddw.add.shareCode": "Su Helpr lo recoge por usted. Cuando lo contrate, envíele la dirección de recogida y su código de recogida en el chat del trabajo.",
   // DEC-207 (fix queue 1203, Q4-11).
   "ddw.hr.q": "¿Qué tal la entrega de {who}?",
   "ddw.hr.open": "Califique la entrega de {who}",

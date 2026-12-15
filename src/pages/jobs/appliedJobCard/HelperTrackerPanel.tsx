@@ -156,6 +156,7 @@ export function HelperTrackerPanel({
       helperDayofConfirmedAt={job.helper_dayof_confirmed_at}
       dateNeeded={job.date_needed}
       startTime={job.start_time}
+      acceptedAt={job.accepted_at ?? null}
       jobStatus={job.status}
       helperOnTheWayAt={job.helper_on_the_way_at}
       onCantMakeIt={onCantMakeIt}

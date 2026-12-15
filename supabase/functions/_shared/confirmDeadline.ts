@@ -60,10 +60,26 @@ export function confirmOpensMs(dateNeeded: string): number {
 }
 
 /**
+ * FTU-1728: a Helpr hired close to the start (posters can hire up to 15 minutes before it) always gets this long to
+ * tap Confirm after the hire, never past the start. Without it, a Helpr hired 2h09m before a job had 9 minutes, and
+ * one hired inside 2 hours was reposted by the next 5-minute sweep and told they "didn't confirm". The SQL sweep
+ * (sweep_confirm_reminders_and_repost) uses the same 1 hour.
+ */
+export const CONFIRM_GRACE_AFTER_HIRE_MINUTES = 60;
+
+/**
  * Epoch ms by which the Helpr must have confirmed: CONFIRM_DEADLINE_HOURS_BEFORE_START
  * before the job's start. A null `startTime` is midnight of the job day, as in
  * the SQL sweep's `COALESCE(start_time, '00:00')`.
+ *
+ * FTU-1728: pass the job's `accepted_at` and a late hire's deadline moves to CONFIRM_GRACE_AFTER_HIRE_MINUTES after
+ * the hire, capped at the start (the SQL: LEAST(start, GREATEST(start - 2 hours, accepted_at + 1 hour))). A job
+ * whose deadline is its start is never reposted (the sweep only looks at jobs that have not started).
  */
-export function confirmDeadlineMs(dateNeeded: string, startTime: string | null): number {
-  return jobLocalStartMs(dateNeeded, startTime) - CONFIRM_DEADLINE_HOURS_BEFORE_START * HOUR_MS;
+export function confirmDeadlineMs(dateNeeded: string, startTime: string | null, acceptedAt?: string | null): number {
+  const startMs = jobLocalStartMs(dateNeeded, startTime);
+  const ruleMs = startMs - CONFIRM_DEADLINE_HOURS_BEFORE_START * HOUR_MS;
+  const hiredMs = acceptedAt ? Date.parse(acceptedAt) : NaN;
+  if (!Number.isFinite(hiredMs)) return ruleMs;
+  return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000));
 }

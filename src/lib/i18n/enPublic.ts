@@ -151,6 +151,8 @@ export const enPublic = {
   "pub.postJob": "Post a job",
   // Walk 12-1 #163: /helprs (FindHelprs) in Spanish.
   "pub.helprs.intro": "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.",
+  "pub.helprs.cost": "Looking is free. You set the price, see the full total before you pay, and your payment is held safely until the work is done.",
+  "pub.helprs.feesLink": "See fees",
   "pub.helprs.notReady": "Find a Helpr is still being switched on. Try again in a few minutes.",
   "pub.helprs.offline": "Helprs near you show up here once you’re back online.",
   "pub.helprs.byTown": "Find a Helpr by town",

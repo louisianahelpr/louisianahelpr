@@ -62,7 +62,7 @@ export { CONDITION_LABEL };
 
 /** The four sales-tax confirmations (row 54), asked before every listing. */
 export const TAX_STATEMENTS = [
-  "I bought this item for my own personal or household use.",
+  "I got this item for my own personal or household use (bought, gifted or handed down), not to resell.",
   "I'm not in the business of selling items like this.",
   "I don't sell things often. This is an occasional sale.",
   "I'll keep the item until I hand it over to the buyer.",

@@ -45,6 +45,11 @@ vi.mock("./settings/DeclutterOrderLookupCard", () => ({
   DeclutterOrderLookupCard: ({ includeTest }: { includeTest?: boolean }) => <p>Order lookup include test: {String(includeTest)}</p>,
 }));
 
+// DEC-492: strike appeals.
+vi.mock("./settings/DeclutterStrikeAppealsCard", () => ({
+  DeclutterStrikeAppealsCard: ({ includeTest }: { includeTest?: boolean }) => <p>Strike appeals include test: {String(includeTest)}</p>,
+}));
+
 import AdminDeclutter from "./AdminDeclutter";
 
 let client = new QueryClient();
@@ -55,7 +60,7 @@ afterEach(() => { cleanup(); client = new QueryClient(); });
 describe("AdminDeclutter", () => {
   it("renders every Declutter card", () => {
     render(<AdminDeclutter />);
-    for (const t of ["Meetup spots (probe)", "Claims (probe) include test: false", "Shipping trouble include test: false", "Partners (probe)", "Funnel (probe)", "Preview (probe)", "Waiting orders include test: false", "Flagged sales include test: false", "Order lookup include test: false"]) {
+    for (const t of ["Meetup spots (probe)", "Claims (probe) include test: false", "Shipping trouble include test: false", "Partners (probe)", "Funnel (probe)", "Preview (probe)", "Waiting orders include test: false", "Flagged sales include test: false", "Order lookup include test: false", "Strike appeals include test: false"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
   });

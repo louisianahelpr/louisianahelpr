@@ -905,6 +905,14 @@ export const RPC_ERROR_COPY = {
     problem_open: DC.problem_open,
     wrong_side: DC.wrong_side,
   },
+  // DEC-492 (20261215195441): a member's one appeal of a Declutter strike.
+  declutter_appeal_strike: {
+    not_authenticated: DC.not_authenticated,
+    strike_not_found: "This strike is no longer on your account, so there's nothing to appeal.",
+    strike_already_appealed: "You already appealed this strike. We'll tell you what we decide.",
+    note_required: "Tell us what happened, in 10 to 1,000 characters.",
+    photo_not_uploaded: DC.photo_not_uploaded,
+  },
   declutter_answer_no_show: {
     account_restricted: DC.account_restricted,
     note_required: DC.note_required,

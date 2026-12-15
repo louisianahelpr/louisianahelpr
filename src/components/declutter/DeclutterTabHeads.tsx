@@ -5,7 +5,7 @@
  * DeclutterTabParts and DeclutterTradeViews re-export these, so every older import still works.
  * Guard: src/test/declutterTabsLoadOnDemand.test.ts.
  */
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchMyActiveStrikeReasons, fetchMyActiveStrikes, fetchMyCart, fetchMyOffers } from "@/lib/declutter/api";
@@ -17,6 +17,9 @@ import { declutterTodo, type DeclutterTodo } from "@/lib/declutter/tabs";
 import { DeclutterNotice } from "./declutterUi";
 import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSellTabs";
+
+// DEC-492: the appeal sheet loads only when a strike's reasons are on screen (this file is on the tabs' first screen).
+const StrikeAppealControl = lazy(() => import("./DeclutterStrikeAppeal").then((m) => ({ default: m.StrikeAppealControl })));
 
 /** DEC-506: a strike day in the reader's app language and Louisiana time, never the device's locale or zone. */
 const strikeDay = (iso: string) =>
@@ -133,8 +136,10 @@ export function StrikeReasons({ userId }: { userId: string }) {
   return (
     <ul className="my-1 list-disc space-y-0.5 pl-5" data-strike-reasons="">
       {rows.data.map((r, i) => (
-        <li key={`${r.reason}-${i}`}>
+        <li key={r.id ?? `${r.reason}-${i}`}>
           {strikeReasonWords(r.reason)}{r.item_title ? <> {t("dsl.strike.item", { title: r.item_title })}</> : null} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
+          {/* DEC-492: each strike's one appeal (the Terms promise it). */}
+          {r.id ? <> <Suspense fallback={null}><StrikeAppealControl row={r} reasonWords={strikeReasonWords(r.reason)} /></Suspense></> : null}
         </li>
       ))}
       {/* FTUD-51: a strike can be a mistake; the way to say so sits under the reasons (notice and paused Sell screen). */}

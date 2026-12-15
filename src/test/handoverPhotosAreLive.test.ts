@@ -34,7 +34,8 @@ const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"))
 // The same reasoned exclusions as the at-the-address guard: not a handover photo.
 // F389 (20261112060000): declutter_send_order_message's photo is an order-chat picture of the item, from the camera
 // roll too (an old photo of the dent is the point), not proof of a handover; it is not live-only.
-const NOT_A_HANDOVER = new Set(["declutter_report_problem", "declutter_handover_photo_access", "helpr_task_photo_ok", "declutter_send_order_message"]);
+// DEC-492 (20261215195441): declutter_appeal_strike's optional photo is evidence for a strike appeal, from the camera roll too.
+const NOT_A_HANDOVER = new Set(["declutter_report_problem", "declutter_handover_photo_access", "helpr_task_photo_ok", "declutter_send_order_message", "declutter_appeal_strike"]);
 const TOO_OLD = "RAISE EXCEPTION 'photo_too_old'";
 
 function inventory(): string[] {

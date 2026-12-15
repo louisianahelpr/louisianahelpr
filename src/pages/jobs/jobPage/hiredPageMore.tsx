@@ -11,9 +11,17 @@
  * outlined Set up payouts (PayoutSetupJobNotice), while the job's money is held (escrow) and the Helpr's payout
  * account is not ready (the notice itself draws nothing once it is). After approval HelprMoneyNotes says it
  * (JOB-286), so it is not said twice.
+ *
+ * HelprIdNeededLine (FTU-0322): the Working card's "Verify your ID with Stripe" line (HelperTrackerPanel's showIdLine),
+ * on the page where the offer notices land, before I'm on my way, which the server refuses without it
+ * (enforce_identity_before_start). Drawn above the payout line: the ID blocks heading out, the payout only the pay.
  */
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { PayoutSetupJobNotice } from "@/components/payouts/PayoutSetupJobNotice";
+import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { needsIdentityCheck } from "@/lib/identityCheck";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { formatPriceFloor } from "@/lib/format";
 import { openMapsLink } from "@/lib/mapsLink";
 import { isJobDayInLouisiana } from "@/lib/runningLateDay";
@@ -83,5 +91,19 @@ export function ApplyNextLine({ posterFirst }: { posterFirst: string | null }) {
     <p data-apply-next="" className="text-ds-13 text-muted-foreground">
       {name ? t("jw.page.applyNextName", { name }) : t("jw.page.applyNext")}
     </p>
+  );
+}
+
+/** FTU-0322: the hired Helpr still needs the ID check before heading out: the Working card's line, on the job page. */
+export function HelprIdNeededLine({ job }: { job: JobPageRow }) {
+  useIdentityCheckOnStore(); // redraw when the switch's answer lands
+  const { profile } = useCurrentUser();
+  const me = profile as { idv_status?: string | null; is_seed?: boolean | null } | null;
+  const show = LIVE.has(job.status ?? "") && !job.helper_on_the_way_at && !job.helper_arrived_at && needsIdentityCheck(me);
+  if (!show) return null;
+  return (
+    <div data-job-id-needed="">
+      <IdentityPromptCard compact reason="start" idvStatus={me?.idv_status} />
+    </div>
   );
 }

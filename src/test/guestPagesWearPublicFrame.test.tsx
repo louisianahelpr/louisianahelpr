@@ -20,8 +20,9 @@
  * @mutate src/components/sections/SectionScreen.tsx |   const guestFrame = useGuestPublicFrame(); |   const guestFrame = false;
  * @mutate src/components/sections/SectionScreen.tsx |             className="sticky z-30 -mx-5 | className="z-30 -mx-5
  * @mutate src/hooks/useAppShellViewport.ts | \|\| (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname))) { | ) {
- * @mutate src/lib/guestPublicFrame.ts | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const; | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const;
- * @mutate src/lib/guestPublicFrame.ts | "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const; | "/jobs/", "/post-job", "/rentals"] as const;
+ * @mutate src/lib/guestPublicFrame.ts | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops", "/shops/", "/book/", "/post-job", "/rentals"] as const; | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/helprs", "/search", "/jobs/", "/shops", "/shops/", "/book/", "/post-job", "/rentals"] as const;
+ * @mutate src/lib/guestPublicFrame.ts | "/jobs/", "/shops", "/shops/", "/book/", "/post-job", "/rentals"] as const; | "/jobs/", "/shops", "/post-job", "/rentals"] as const;
+ * @mutate src/lib/guestPublicFrame.ts | "/jobs/", "/shops", "/shops/", | "/jobs/", "/shops/",
  * @mutate src/lib/guestPublicFrame.ts | "/book/", "/post-job", "/rentals"] as const; | "/book/", "/post-job"] as const;
  * @mutate src/lib/guestPublicFrame.ts | const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"]; | const NOT_GUEST_PAGES = ["/jobs/settings"];
  * @mutate src/lib/guestPublicFrame.ts |   !NOT_GUEST_PAGES.includes(pathname) && |
@@ -90,7 +91,7 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     const app = blankComments(readFileSync(resolve(__dirname, "../App.tsx"), "utf8"));
     const routes = [...app.matchAll(/<Route path="([^"]+)" element=\{([\s\S]*?)\} \/>/g)].map((m) => ({ path: m[1], el: m[2] }));
     expect(routes.length).toBeGreaterThan(60);
-    const guestReachable = routes.filter(({ el }) => !/<ProtectedRoute\b/.test(el) || /allowGuest|DeclutterGuestOrMember/.test(el));
+    const guestReachable = routes.filter(({ el }) => !/<ProtectedRoute\b/.test(el) || /allowGuest|DeclutterGuestOrMember|ShopsGuestOrMember/.test(el));
     expect(guestReachable.length).toBeGreaterThan(30);
     const unframed = guestReachable
       .filter(({ path, el }) => {
@@ -101,7 +102,7 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
       })
       .map(({ path }) => path);
     expect([...new Set(unframed)].sort()).toEqual([...NOT_YET_FRAMED].sort());
-    for (const p of ["/declutter", "/declutter/item/:id", "/hire/:service/:town", "/helprs", "/search", "/jobs/:id", "/shops/:id", "/book/:userId", "/rentals"]) {
+    for (const p of ["/declutter", "/declutter/item/:id", "/hire/:service/:town", "/helprs", "/search", "/jobs/:id", "/shops", "/shops/:id", "/book/:userId", "/rentals"]) {
       expect(isGuestPublicFrameRoute(sample(p)), p).toBe(true);
     }
     // /declutter/sell is listed in NOT_YET_FRAMED above, so it stays off the frame until it is framed on purpose.
@@ -109,9 +110,9 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
     expect(isGuestPublicFrameRoute("/declutter/item/")).toBe(false);
     expect(isGuestPublicFrameRoute("/jobs/settings")).toBe(false);
     expect(isGuestPublicFrameRoute("/jobs")).toBe(false);
-    for (const p of ["/shops", "/shops/mine", "/shops/orders", "/shops/dashboard", "/book/"]) expect(isGuestPublicFrameRoute(p), p).toBe(false);
+    for (const p of ["/shops/mine", "/shops/orders", "/shops/dashboard", "/book/"]) expect(isGuestPublicFrameRoute(p), p).toBe(false);
     expect(isGuestPublicFrameRoute("/rentals/listings/x1")).toBe(false);
-    expect(GUEST_PUBLIC_FRAME_ROUTES.length).toBe(10); // owner 11-20: /post-job (a guest starts a post); FTU-0903: /rentals (Coming soon)
+    expect(GUEST_PUBLIC_FRAME_ROUTES.length).toBe(11); // owner 11-20: /post-job (a guest starts a post); FTU-0903: /rentals (Coming soon); SHO-001: /shops
     } finally {
       window.matchMedia = realMatchMedia;
     }

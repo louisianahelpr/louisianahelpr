@@ -63,9 +63,11 @@ describe("SH2b: the shop route is open to anyone with the link", () => {
     expect(shop, "the /shops/:id route").toBeTruthy();
     expect(shop![2]).not.toMatch(/ProtectedRoute/);
     // The owner's own screens stay signed-in only.
-    for (const p of ["/shops", "/shops/mine", "/shops/orders", "/shops/dashboard"]) {
+    for (const p of ["/shops/mine", "/shops/orders", "/shops/dashboard"]) {
       expect(routes.find((m) => m[1] === p)?.[2], p).toMatch(/ProtectedRoute/);
     }
+    // SHO-001 (owner 12-03 #2 C): /shops is a member page for members and a friendly sign-up page for a guest.
+    expect(routes.find((m) => m[1] === "/shops")?.[2], "/shops").toMatch(/ShopsGuestOrMember/);
   });
 });
 

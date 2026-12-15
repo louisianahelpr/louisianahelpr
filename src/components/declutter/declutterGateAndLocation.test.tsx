@@ -427,18 +427,22 @@ describe("Declutter location ask", () => {
     expect(screen.queryByRole("group", { name: "Categories" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     const sheet = await screen.findByRole("dialog");
-    // Category is the sheet's first section, open (not behind "More filters").
+    // Category is the sheet's first section, open (not behind "More filters"). DEC-017: its five headings are one row of
+    // chips and a heading opens its own categories.
+    expect(within(sheet).queryByRole("button", { name: "Kitchen" })).toBeNull();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Home" }));
     const kitchen = within(sheet).getByRole("button", { name: "Kitchen" });
     // One category-name map (lead 2026-10-28): the sheet says what Sell and Wanted say.
     expect(within(sheet).getByRole("button", { name: "Home decor" })).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: "Decor" })).toBeNull();
-    expect(Object.keys(CATEGORY_LABEL).filter((k) => within(sheet).queryByRole("button", { name: CATEGORY_LABEL[k] })).length).toBeGreaterThan(10);
+    expect(Object.keys(CATEGORY_LABEL).filter((k) => within(sheet).queryByRole("button", { name: CATEGORY_LABEL[k] })).length).toBeGreaterThan(5);
     fireEvent.click(kitchen);
     expect(kitchen).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByText("Oak Rocking Chair")).toBeNull();
     expect(screen.getByText("Stand Mixer")).toBeInTheDocument();
     // The chosen category stays visible over the cards as one removable chip.
     expect(document.querySelector('[data-active-filter="category"]')?.textContent).toBe("Kitchen");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Family" }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Toys and games" }));
     expect(screen.getByText("Nothing in Toys and games right now.")).toBeInTheDocument();
     const toys = within(sheet).getByRole("button", { name: "Toys and games" });
@@ -491,6 +495,7 @@ describe("Declutter location ask", () => {
       fireEvent.click(within(strip).getByRole("button", { name: "Filters" }));
       const sheet = await screen.findByRole("dialog");
       fireEvent.click(within(sheet).getByRole("button", { name: "More filters" }));
+      fireEvent.click(within(sheet).getByRole("button", { name: "Home" }));
       expect(within(sheet).getByRole("button", { name: "Kitchen" })).toBeInTheDocument();
       expect(within(sheet).queryByRole("radiogroup", { name: "Feed view" })).toBeNull();
       fireEvent.keyDown(sheet, { key: "Escape" });

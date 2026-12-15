@@ -47,7 +47,11 @@ let seedProfiles: Array<{ user_id: string }> = [];
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: (...args: unknown[]) => rpcMock(...args),
+    // DEC-586: the test-account read (fetchSeedUserIds) asks admin_test_user_ids; it answers the same seed rows.
+    rpc: (...args: unknown[]) =>
+      args[0] === "admin_test_user_ids"
+        ? Promise.resolve({ data: seedProfiles.map((p) => p.user_id), error: null })
+        : rpcMock(...args),
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
     from: (table: string) => {
       if (table === "payout_transfers") {

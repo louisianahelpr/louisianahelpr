@@ -26,6 +26,7 @@ import { isScheduleTooSoon } from "@/lib/jobExpiry";
 import { SCHEDULE_TOO_SOON_COPY } from "@/lib/jobScheduleCopy";
 import type { Step } from "./postJobFormTypes";
 import { materialsNoteForPost, scrollToField } from "./postJobFormHelpers";
+import { GROUP_JOBS_ENABLED, crewSizeProblem } from "@/lib/groupJobs";
 import { saveJobAccessNote } from "@/lib/jobAccessNotes";
 import {
   MIN_JOB_BUDGET_DOLLARS,
@@ -553,6 +554,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     if (opts.quotes) { setStep("checkout"); return; }
     if (!budget || parseFloat(budget) < MIN_JOB_BUDGET_DOLLARS) { toast.error(`Minimum budget is ${formatDollarsWhole(MIN_JOB_BUDGET_DOLLARS)}.`); scrollToField("budget"); return; }
     if (parseFloat(budget) > MAX_JOB_BUDGET_DOLLARS) { toast.error(`Maximum budget is ${formatDollarsWhole(MAX_JOB_BUDGET_DOLLARS)}.`); scrollToField("budget"); return; }
+    // JOB-045: a crew is 2 to 10 Helprs, each paid at least $10 (owner Q18 A); typing got past the field's min/max.
+    if (GROUP_JOBS_ENABLED && isGroupJob) {
+      const crewIssue = crewSizeProblem(helpersNeeded, parseFloat(budget));
+      if (crewIssue) { toast.error(crewIssue); scrollToField("helpers-needed"); return; }
+    }
     if (isUrgent && (parseFloat(urgentFee) < URGENT_FEE_FLOOR_DOLLARS || isNaN(parseFloat(urgentFee)))) { toast.error(`Urgent bonus must be at least ${formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)}.`); scrollToField("custom-urgent-fee"); return; }
     // The bonus had a floor but no CEILING, while the budget it rides on is
     // capped at $5,000. $99,999 in this field on a $100 job reached a live

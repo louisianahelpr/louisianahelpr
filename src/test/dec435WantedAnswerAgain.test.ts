@@ -3,7 +3,7 @@
  * went, and after a no, a withdrawal, a timeout or a void the seller may answer the same post again with another
  * listing. One OPEN or ACCEPTED answer per seller per post stays the rule (the partial unique index and the reply's
  * already_replied check agree). Behaviour on a real database: src/test/pglite/dec435WantedAnswerAgain.pglite.mjs
- * (NEW_MIGRATION=skip turns 8 checks red). The card: src/components/declutter/declutterWantedReplies.test.tsx.
+ * (NEW_MIGRATION=skip turned 8 checks red on 2026-12-15). The card: src/components/declutter/declutterWantedReplies.test.tsx.
  *
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql | WHERE o.wanted_id = w.id AND o.seller_id = v_uid AND o.status IN ('open', 'accepted')) THEN | WHERE o.wanted_id = w.id AND o.seller_id = v_uid) THEN
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql |   WHERE wanted_id IS NOT NULL AND status IN ('open', 'accepted'); |   WHERE wanted_id IS NOT NULL;

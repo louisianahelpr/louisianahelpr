@@ -213,6 +213,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert
   declutter_handover_sweep: "alerts", // 20261031004529: a test sale gets no nudge and no 60-day problem; 20261117041858: no step reads a seed order, so it logs no defect about one
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
+  helpr_task_unfilled_alert_sweep: "alerts", // DEC-197 (20261215090000): a seed task or a test member's task never raises the 12-hour no-Helpr staff alert
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
   helpr_task_seller_return_answer: "alerts", // 20261031231150 (BUY-36): a test seller's "it didn't come back" reaches no admin; the problem still opens
   helpr_task_view: "hides", // DEC-207 (20261209170000): the Helpr's "deliveries done" count on the task card leaves out seed tasks and test customers; display only, no money

@@ -11,14 +11,14 @@
  * It refuses to run (exit 2) when supabase/migrations holds a file on neither
  * origin/main nor the Declutter stack (shown with a planted file, 2026-10-17).
  *
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   PERFORM public.require_feature('declutter_haul_away');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |      WHERE i.id = v_id AND i.seller_id = v_uid FOR UPDATE; |      WHERE i.id = v_id AND i.seller_id = v_uid;
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql |   PERFORM public.require_feature('declutter_haul_away');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql |      WHERE i.id = v_id AND i.seller_id = v_uid FOR UPDATE; |      WHERE i.id = v_id AND i.seller_id = v_uid;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   RETURN 'booked';\nEND; |   RETURN 'none';\nEND;
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |                  THEN CASE WHEN j.stripe_session_id IS NOT NULL AND COALESCE(j.payment_status, 'unpaid') <> 'abandoned' THEN 'paying' |                  THEN CASE WHEN false THEN 'paying'
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     RETURN cardinality(v_ids);\n  END IF;\n\n  -- The caller's own OPEN |     NULL;\n  END IF;\n\n  -- The caller's own OPEN
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |            WHERE h.item_id = ANY (v_ids) AND h.job_id = p_job_id) = cardinality(v_ids) |            WHERE h.item_id = ANY (v_ids)) = cardinality(v_ids)
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql |                  THEN CASE WHEN j.stripe_session_id IS NOT NULL AND COALESCE(j.payment_status, 'unpaid') <> 'abandoned' THEN 'paying' |                  THEN CASE WHEN false THEN 'paying'
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql |     RETURN cardinality(v_ids);\n  END IF;\n\n  -- The caller's own OPEN |     NULL;\n  END IF;\n\n  -- The caller's own OPEN
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql |            WHERE h.item_id = ANY (v_ids) AND h.job_id = p_job_id) = cardinality(v_ids) |            WHERE h.item_id = ANY (v_ids)) = cardinality(v_ids)
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |                 WHEN v_pay = 'failed' THEN 'job_stuck'\n |
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | WHEN j.payment_status = 'failed' THEN 'job_stuck' |
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql | WHEN j.payment_status = 'failed' THEN 'job_stuck' |
  * @mutate src/test/pglite/declutterHaulAway.pglite.mjs | if (foreign.length > 0) { | if (false) {
  * @mutate src/test/pglite/declutterHaulAway.pglite.mjs | const onMain = migrationsAt("origin/main"); | const onMain = readdirSync(MIG_DIR);
  * @mutate scripts/ci/definer-exec-allowlist.json | when every one is already linked to p_job_id and that job is the caller's | when the items are the caller's
@@ -28,7 +28,7 @@
  * @mutate src/lib/declutter/errors.ts |   // Haul-away (20261017070827): its words |   haul_away_too_many: "One haul-away can take up to 10 items.",\n  // Haul-away (20261017070827): its words
  * @mutate docs/archive/OPEN-done-2026-10.md |  CONDITION FOR GOING LIVE: the declutter_haul_away switch stays testers-only until the put-back-on-sale sweep below is live on prod |
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC;
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
+ * @mutate supabase/migrations/20261215091000_dec521_moving_day_haul_away.sql | FROM public.declutter_item_private ip WHERE ip.item_id = v_item.id) END) > now() THEN | FROM public.declutter_item_private ip WHERE ip.item_id = v_item.id) END) > now() AND false THEN
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | VALUES ('declutter_haul_away', 'testers', | VALUES ('declutter_haul_away', 'everyone',
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND NEW.status::text IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status::text IN ('chargeback') AND NEW.status::text IN ('completed', 'disputed', 'cancelled')
  * @mutate supabase/migrations/20261211230000_q5_31_free_ask_times_and_haul_away_words.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
@@ -85,7 +85,9 @@ describe("Declutter haul-away (20261017070827)", () => {
     expect(b).toContain("WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open' AND COALESCE(j.payment_status, 'unpaid') IN ('unpaid', 'abandoned', 'failed') FOR UPDATE");
     expect(b).toContain("WHERE i.id = v_id AND i.seller_id = v_uid FOR UPDATE;");
     expect(b).toContain("WHERE c.item_id = v_item.id AND c.status IN ('in_cart', 'paid'))");
-    expect(b).toContain("+ interval '14 days' > now() THEN RAISE EXCEPTION 'haul_away_too_soon'");
+    // DEC-521 (20261215091000): the 14 days, or 2 days before the move for a moving-sale item, whichever is first.
+    expect(b).toContain("+ interval '14 days', CASE WHEN v_item.in_moving_sale THEN");
+    expect(b).toContain("WHERE ip.item_id = v_item.id) END) > now() THEN RAISE EXCEPTION 'haul_away_too_soon'");
     expect(b).toContain("RAISE EXCEPTION 'haul_away_addresses_differ'");
     expect(b).toContain("UPDATE public.declutter_items SET status = 'ended'");
     // 20261209210000 (Q4-53 DEC-085): the closed offers say why.

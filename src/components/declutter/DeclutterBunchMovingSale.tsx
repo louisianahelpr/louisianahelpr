@@ -120,9 +120,11 @@ export function BunchMovingDayHelp({ userId, date }: { userId: string; date: str
   const items = useQuery({ queryKey: ["declutter", "move-items", userId], queryFn: () => fetchMyMoveItems(userId) });
   const current = myDate.data ?? null;
   // D4-6 / FTUD-20 / FTUD-21: the unsold sale items "Haul away what's left" pre-fills, by the server's rule (14 days on
-  // sale, or off sale; paused ones refused), at most one trip's 10. None ready yet: the button waits and says the day.
+  // sale or 2 days before the move (DEC-521), or off sale; paused ones refused), at most one trip's 10. None ready yet: the button waits and says the day.
   const listed = useMemo(() => (items.data ?? []).filter((i) => i.status === "live" || i.status === "paused" || i.status === "ended"), [items.data]);
-  const plan = useMemo(() => movingSaleHaulPlan(listed), [listed]);
+  // DEC-521: the sale's move-out date opens a haul-away 2 days before the move (the server's rule, 20261215091000).
+  const moveOutOn = current;
+  const plan = useMemo(() => movingSaleHaulPlan(listed, Date.now(), moveOutOn), [listed, moveOutOn]);
   return (
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4" aria-label={t("lp.mv.hire")} data-bunch-moving-day="">
       <p className="text-ds-13 text-muted-foreground">{t("lp.mv.help")}</p>

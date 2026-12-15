@@ -25,13 +25,13 @@
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   return { declutterOrderId, noDraft: !!(declutterOrderId \|\| searchParams.get("haulAway")) }; |   return { declutterOrderId, noDraft: !!searchParams.get("haulAway") };
  * @mutate src/pages/post-job/useJobSubmit.ts |           if ((!haulAwayItemIds \|\| haulAwayItemIds.length === 0) && !declutterOrderId) {\n            flushDraft(); |           if (!haulAwayItemIds \|\| haulAwayItemIds.length === 0) {\n            flushDraft();
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |    WHERE id = p_order_id AND buyer_id = v_uid; |    WHERE id = p_order_id;
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |    WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open' |    WHERE j.id = p_job_id AND j.status = 'open'
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n | \n
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   IF COALESCE(v_payment, 'unpaid') NOT IN ('unpaid', 'abandoned', 'failed')\n     AND NOT |   IF v_payment IN ('payout_pending', 'released')\n     AND NOT
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |               WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN\n    RETURN true; |               WHERE false) THEN\n    RETURN true;
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |                     AND NOT public.declutter_seller_out(o.seller_id) |                     AND true
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |    WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open' |    WHERE j.id = p_job_id AND j.status = 'open'
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |   IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n | \n
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |   IF COALESCE(v_payment, 'unpaid') NOT IN ('unpaid', 'abandoned', 'failed')\n     AND NOT |   IF v_payment IN ('payout_pending', 'released')\n     AND NOT
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |               WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN\n    RETURN true; |               WHERE false) THEN\n    RETURN true;
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |                     AND NOT public.declutter_seller_out(o.seller_id) |                     AND true
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |      OR public.declutter_seller_out(o.seller_id) THEN |      OR false THEN
- * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   v_created timestamptz;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   v_created timestamptz;\nBEGIN\n
+ * @mutate supabase/migrations/20261215092000_dec520_move_job_tells_seller.sql |   v_seller uuid;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   v_seller uuid;\nBEGIN\n
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   o public.declutter_orders;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   o public.declutter_orders;\nBEGIN\n
  * @mutate scripts/ci/null-arg-validators.sql |   ('declutter_link_setup_job',      'action', |   ('declutter_link_setup_job',      'allow',
  * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) | links the caller''s own open assembly/handyman job

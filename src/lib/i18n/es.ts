@@ -920,7 +920,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
   // FTUD-25 / FTUD-20: the haul-away and donation lines on Post a Job, in the reader's language.
   "postJob.haulDonate": "Se dona a {name}, {address}. Recibirá un recibo cuando el Helpr lo marque como hecho. Esta línea se queda arriba en el trabajo para que el Helpr sepa adónde ir.",
-  "postJob.haulNotNow": "Todavía no se pueden llevar estos artículos. Un anuncio tiene que estar 14 días primero, y las pausadas tienen que volver a la venta.",
+  "postJob.haulNotNow": "Todavía no se pueden llevar estos artículos. Un anuncio tiene que estar 14 días primero (en una venta de mudanza, 2 días antes de la mudanza), y las pausadas tienen que volver a la venta.",
+  "postJob.haulOpensOn": "Estos artículos se pueden llevar a partir del {date}. Las pausadas tienen que volver a la venta primero.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
   "postJob.photos.reorderHint": "Arrastre para cambiar el orden. La primera foto es la portada.",

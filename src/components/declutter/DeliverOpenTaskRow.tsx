@@ -22,6 +22,8 @@ import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
+import "@/lib/i18n/enDeliverId";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
@@ -164,6 +166,8 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
       ) : picking ? (
         <div className="space-y-2">
           <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
+          {/* DEC-222: Accept opens the one-time ID sheet for a member not verified yet; say so before they tap it. */}
+          <IdOnceNote />
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
           <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
             <Button type="button" variant="primary" size="md" className="w-full sm:w-auto" disabled={blocked || take.isPending || !chosen}
@@ -236,4 +240,21 @@ function RestoredPickNote() {
     toast(tl("ddv.q4.verifiedTap"));
   }, [verified]);
   return null;
+}
+
+/**
+ * DEC-222: while a Helpr is picking a pickup time, a member who has not verified their ID yet is told that Accept
+ * starts the one-time Stripe ID check (owner rule: a delivery Helpr verifies ID when taking a delivery), while the
+ * identity_check switch is on. Read only on the one card being booked; says nothing until the status is read, and nothing to a verified member.
+ */
+function IdOnceNote() {
+  // Only while the identity_check switch is on: with it off, Accept asks for no ID (FTU-0754, deliverIdStep.ts).
+  if (!useIdentityCheckOnStore()) return null;
+  return <IdOnceNoteRead />;
+}
+
+function IdOnceNoteRead() {
+  const me = useMyIdentityProfile();
+  if (!me || identityView(me.idv_status) === "verified") return null;
+  return <p className="text-ds-12 text-muted-foreground" data-id-once-note="">{tl("ddv.idOnceNote")}</p>;
 }

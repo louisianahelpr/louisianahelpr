@@ -83,8 +83,10 @@ describe("Declutter haul-away daily sweep (20261027165903, Q1962)", () => {
   it("A: the notice uses My listings' own 14-day rule, both switches and the member gate, and marks each listing before telling", () => {
     // The same rule as declutter_haul_away_state (My listings) and declutter_link_haul_away.
     const RULE = "COALESCE(i.live_at, i.submitted_at, i.created_at) + interval '14 days'";
-    expect(flat(body("declutter_haul_away_state"))).toContain(`${RULE} AS due`);
-    expect(flat(body("declutter_link_haul_away"))).toContain("COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now()");
+    // DEC-521 (20261215091000): My listings and the link also open a moving-sale item 2 days before the move; the
+    // sweep's opt-in notice keeps the plain 14 days (a moving sale's button is the seller's own tap).
+    expect(flat(body("declutter_haul_away_state"))).toContain(`LEAST(${RULE}, CASE WHEN i.in_moving_sale THEN`);
+    expect(flat(body("declutter_link_haul_away"))).toContain("LEAST(COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days', CASE WHEN v_item.in_moving_sale THEN");
     expect(SWEEP).toContain(`WHERE i.status = 'live' AND ${RULE} <= now()`);
     expect(SWEEP).toContain("AND NOT EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = i.id)");
     expect(SWEEP).toContain("WHERE c.item_id = i.id AND c.status IN ('in_cart', 'paid'))");

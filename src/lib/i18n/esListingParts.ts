@@ -461,7 +461,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.mv.hire": "Contratar a un Helpr para el día de la mudanza",
   "lp.mv.haul": "Llevarse lo que quede",
   // FTUD-20 / FTUD-21: when a moving-sale haul-away opens, and the 10-item cap said.
-  "lp.mv.haulOpens": "Llevarse las cosas se abre el {date}. Un anuncio tiene que estar 14 días primero.",
+  "lp.mv.haulOpens": "Llevarse las cosas se abre el {date}: 2 días antes de su mudanza, o cuando un anuncio lleve 14 días publicado.",
   "lp.mv.haulMoreOne": "Un retiro lleva hasta 10 artículos. Este lleva los primeros 10. Reserve otro para el que queda cuando este esté reservado.",
   "lp.mv.haulMore": "Un retiro lleva hasta 10 artículos. Este lleva los primeros 10. Reserve otro para los otros {n} cuando este esté reservado.",
   "lp.mv.end": "Terminar la venta por mudanza",

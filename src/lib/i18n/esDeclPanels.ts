@@ -734,6 +734,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.end.saleCancelledByBack": "El vendedor canceló esta venta. {amount} le vuelve por donde pagó.",
   "dbuy.end.saleCancelledBackStruck": "No llegó a recoger, así que esta venta se canceló. {amount} le vuelve por donde pagó. Esto contó como una falta.",
   "dbuy.nx.byStrike": "Si no reserva una hora para entonces, el pedido se cancela y cuenta como una falta.",
+  "dbuy.nx.byStrikePaid": "Si no reserva una hora para entonces, el pedido se cancela, recibe de vuelta el precio del artículo y cuenta como una falta.",
   // Fix queue 12-03 Q4-54 (DEC-166, FTU-1159, DEC-495).
   "dbk.meet.daylight": "Encuéntrense de día, donde las cámaras o la puerta del lugar los puedan ver.",
   "dbk.meet.check": "Revise el artículo antes de tocar Lo recibí.",

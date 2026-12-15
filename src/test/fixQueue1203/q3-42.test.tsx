@@ -11,7 +11,7 @@
  *
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   const town = away ? null : item.area_label?.trim() \|\| null; |   const town = null as string \| null;
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "ready" \|\| origin.source === "device" \|\| ask.fromSavedSearch === true) return null; |   return null;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /> |
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /> |
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")} | {section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New job alerts in your notification settings"}
  * @mutate src/components/declutter/DeclutterRefundSellerSide.tsx | className="block text-ds-11 font-medium">{t("drf.side.why")}</label> | className="block text-ds-11 font-medium">Why? (optional)</label>
  * @mutate src/components/declutter/BuyerCheckWindow.tsx | <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p> | <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
@@ -127,7 +127,7 @@ describe("DEC-003 / FTU-0704 / FTU-1063: a card says where the item is with no m
     parish.unmount();
     expect(render(<DeclutterMilesOrigin ask={ask({ origin: at("device") })} onChange={change} />).container.innerHTML).toBe("");
     expect(render(<DeclutterMilesOrigin ask={ask({})} onChange={change} />).container.innerHTML).toBe("");
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain("<DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} />");
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain(`<DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} />`);
   });
 });
 

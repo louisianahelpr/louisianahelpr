@@ -45,6 +45,7 @@ import { OLD_DECLUTTER_VIEWS, oldDeclutterView, tabFromOldTabLink, type Declutte
 import { OldOffersLinkHint } from "./OldOffersLinkHint";
 // Types only: the predicates (oneTripGroup, haulJobToDelete) come with the lazily loaded haul-away code (Q178).
 import { useArrivalGate } from "@/hooks/useArrivalGate";
+import { fetchListedForMe, LISTED_FOR_ME_KEY } from "@/lib/declutter/listForSeller";
 import { DeclutterHomeSkeleton, DeclutterTabBones, TabSkeleton } from "./DeclutterSkeletons";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { DECLUTTER_SETTINGS, ListedForYouCard, ManagerPanelGate, SellingSettingsEntry } from "./declutterSellingParts";
@@ -72,6 +73,14 @@ export { MyListingsView };
 // Board 80: opens once after a publish (router state from DeclutterSellView).
 function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch, forSale }: { userId: string; haulOn: boolean; movingOutOn: boolean; todo: DeclutterTodo | null; search: string; onClearSearch: () => void; forSale?: number }) {
   const searching = search.trim().length > 0;
+  // DEC-563 (deep audit 12-03): "Listed for you" rendered nothing until its own read landed, so it popped in above
+  // "Your listings" after the list painted and pushed it down. The tab now waits for that read (started with the tab's
+  // other reads by DeclutterMemberHome, so usually nothing to wait for; capped at ARRIVAL_CAP_MS) and paints the card
+  // and the list together. The manager cards' switch comes in the one batched switch read the tab row waits for.
+  // Guard: src/test/declutterSellingOnePaint.test.ts.
+  const listedForMe = useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe });
+  const topReady = useArrivalGate(true, !listedForMe.isPending);
+  if (!topReady) return <DeclutterTabBones />;
   return (
     // Q2562: a flex gap, not space-y-6 (space-y gave the child after the display:none Sell row a 24px margin).
     <div className="flex flex-col gap-6">
@@ -198,6 +207,8 @@ function DeclutterMemberHome() {
     }, { replace: true, state: location.state });
   }, [fromView, tabsReady, setParams, location.state]);
   useWarmMineViews(view === "buying" || view === "selling" ? view : null);
+  // DEC-563: Selling's "Listed for you" read starts here, with the tab row's reads, not after the tab mounts.
+  useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe, enabled: !!user?.id && view === "selling" });
   const { t: tr } = useLanguage();
   // Owner 11-13: on Selling the bar searches the seller's own listings in place (it used to open Browse and search
   // everyone's). The words belong to the tab they were typed on, so switching tabs clears them (OWNER-DECISIONS 11-13).

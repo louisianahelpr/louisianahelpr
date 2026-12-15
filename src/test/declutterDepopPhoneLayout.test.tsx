@@ -14,7 +14,7 @@
 // @mutate src/components/declutter/DeclutterItemCard.tsx | className="mt-0.5 flex min-w-0 flex-wrap items-baseline | className="mt-0.5 flex min-w-0 flex-col items-baseline
 // @mutate src/components/declutter/DeclutterSkeletons.tsx | "grid grid-cols-2 gap-x-2 gap-y-4 | "grid grid-cols-2 gap-x-3 gap-y-5
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |   const phoneResults = !desktop && q !== "" | const phoneResults = false && q !== ""
-// @mutate src/components/declutter/DeclutterBrowseView.tsx | onFilters={(section) => { setFiltersOpen(true); | onFilters={(section) => { void section;
+// @mutate src/components/declutter/DeclutterBrowseView.tsx | onFilters={openFilters} | onFilters={() => {}}
 // @mutate src/components/declutter/DeclutterResultsBar.tsx | {`“${query.trim()}”`} | {null}
 // @mutate src/components/declutter/DeclutterResultsBar.tsx | const loadSortMenu = () => loadModule(() => import("./DeclutterSortMenu")); | import "@/components/ui/dropdown-menu"; const loadSortMenu = () => loadModule(() => import("./DeclutterSortMenu"));
 // @mutate src/components/declutter/DeclutterItemView.tsx |       phoneBleed\n | \n
@@ -161,7 +161,7 @@ describe("B. The phone search results page (Depop/Vinted item 7)", () => {
     const block = src.indexOf("{phoneResults ? (");
     expect(block).toBeGreaterThan(0);
     expect(src.indexOf("<DeclutterResultsHead query={query}", block)).toBeGreaterThan(block);
-    const bar = src.indexOf("<DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== \"\"} onFilters={(section) => { setFiltersOpen(true);", block);
+    const bar = src.indexOf("<DeclutterResultsBar filterCount={filterCount} searching={query.trim() !== \"\"} onFilters={openFilters}", block);
     expect(bar).toBeGreaterThan(0);
     expect(src.indexOf('{itemsPhase === "offline-empty" ? (', bar)).toBeGreaterThan(bar);
     expect(src).toContain("onSort={(sort) => setFilters((f) => ({ ...f, sort }))}");

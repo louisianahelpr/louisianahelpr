@@ -100,7 +100,7 @@ const sellerNotes = async () => (await db.query(`select title, message, link, ty
 check(await link(ORDER, ASSEMBLE) === true && (await sellerNotes()).length === 0, "[other] a Put it together job links and tells the seller nothing");
 check(await link(ORDER, MOVE) === true, "[move] the moving job links");
 let n = await sellerNotes();
-check(n.length === 1 && n[0].title === "A Helpr may pick up for the buyer" && n[0].type === "declutter_pickups" && n[0].link === "/declutter?view=selling" && n[0].ref === ORDER,
+check(n.length === 1 && n[0].title === "A Helpr may pick up for the buyer" && n[0].type === "declutter_pickups" && n[0].link === "/declutter?tab=selling" && n[0].ref === ORDER,
   `[move] the seller is told once, about this order (${n.length}: ${n[0]?.title})`);
 check(n[0]?.message === `The buyer posted a job for a Helpr to pick up "Oak dresser" and move it for them. If a Helpr comes, hand it over as usual: they'll have the buyer's pickup code.`,
   `[move] the notice names the item (${n[0]?.message})`);

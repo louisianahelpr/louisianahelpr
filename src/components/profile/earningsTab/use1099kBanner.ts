@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { safeStorage } from "@/lib/safeStorage";
+import { fetchPayoutsForYear, pageCoversYear } from "@/components/profile/earningsTab/payoutsForYear";
 import { FORM_1099K_GROSS_THRESHOLD_DOLLARS } from "@/lib/moneyLimits";
 
 /** The Money tab's 1099-K banner state (moved out of EarningsTab.tsx unchanged, 11-15: componentSizeRatchet). */
-export function use1099kBanner(helperId: string, payouts: { arrival_date: number; amount: number }[] | undefined) {
+export function use1099kBanner(helperId: string, payouts: { arrival_date: number; amount: number }[] | undefined, hasMore?: boolean) {
   // ─── 1099-K threshold awareness ───────────────────────────────
   // Once YTD payouts cross the FEDERAL gross threshold we surface a quiet,
   // dismissible banner pointing at the tax-export tool. Dismissal is
@@ -17,7 +19,19 @@ export function use1099kBanner(helperId: string, payouts: { arrival_date: number
   // gross alone is deliberate: it is the half of the AND we can measure from
   // payouts, and the banner only ever says a 1099-K "may" be coming.
   const ytdYear = new Date().getFullYear();
-  const ytdPayoutsCents = (payouts ?? [])
+  // FTU-1339: the first page is the last 20 payouts (about a month on a daily schedule), so the year-to-date sum was
+  // a month's and the banner effectively never showed. When that page does not reach back past Jan 1, the whole year
+  // is read (stripe-payouts `{ payouts_year }`, cached an hour); until it answers, or if it fails, the page is used.
+  const needYear = payouts !== undefined && !pageCoversYear(payouts, hasMore, ytdYear);
+  const yearRead = useQuery({
+    queryKey: ["stripe-payouts", helperId, "year", ytdYear],
+    queryFn: () => fetchPayoutsForYear(ytdYear),
+    enabled: needYear && !!helperId,
+    staleTime: 60 * 60_000,
+    retry: 1,
+  });
+  const yearPayouts = needYear && yearRead.data?.complete ? yearRead.data.payouts : payouts;
+  const ytdPayoutsCents = (yearPayouts ?? [])
     .filter((p) => new Date(p.arrival_date * 1000).getFullYear() === ytdYear)
     .reduce((sum, p) => sum + p.amount, 0);
   const ytdPayoutsDollars = ytdPayoutsCents / 100;

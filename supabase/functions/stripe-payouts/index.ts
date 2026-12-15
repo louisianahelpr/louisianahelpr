@@ -32,6 +32,18 @@ interface PayoutRow {
 /** One page of payouts (Stripe's page size); FTUD-273's "Show older payouts" asks for the next one. */
 const PAYOUT_PAGE = 20;
 
+/**
+ * FTU-1339: the tax CSV and the 1099-K year-to-date total were built from the last 20 payouts (about a month on a
+ * daily schedule), so "Total Net Payouts" for a tax year left out everything older. `{ payouts_year: 2026 }` reads
+ * every payout of the caller's own account that arrives in that year, Stripe's largest page at a time. The range
+ * reaches a day past each end (Stripe stamps arrival_date at midnight UTC; the client files each payout under its
+ * local year, as before) and the client keeps only that year. YEAR_PAGE_CAP pages of 100 is far past a year of daily
+ * payouts; a year that does not end inside it answers complete: false, and the client refuses to call it a total.
+ */
+const YEAR_PAGE = 100;
+const YEAR_PAGE_CAP = 20;
+const FIRST_PAYOUT_YEAR = 2024;
+
 const payoutRow = (p: Stripe.Payout): PayoutRow => ({
   id: p.id,
   amount: p.amount,
@@ -91,6 +103,14 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
       });
     }
+    // FTU-1339: `{ payouts_year: <year> }` asks for every payout of the caller's own account in that year.
+    const wantsYear = !wantsDetail && !wantsOlder && body && typeof body === "object" && "payouts_year" in body;
+    const payoutsYear = wantsYear ? Number((body as { payouts_year?: unknown }).payouts_year) : NaN;
+    if (wantsYear && !(Number.isInteger(payoutsYear) && payoutsYear >= FIRST_PAYOUT_YEAR && payoutsYear <= new Date().getUTCFullYear() + 1)) {
+      return new Response(JSON.stringify({ error: "Pick a year to export." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+      });
+    }
     const payoutId = wantsDetail ? body.payout_id : null;
     if (wantsDetail) {
       if (!isPayoutId(payoutId)) {
@@ -136,6 +156,11 @@ serve(async (req) => {
       }
       if (wantsOlder) {
         return new Response(JSON.stringify({ payouts: [], has_more: false }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (wantsYear) {
+        return new Response(JSON.stringify({ year: payoutsYear, payouts: [], complete: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
@@ -189,6 +214,38 @@ serve(async (req) => {
         }
         throw olderErr;
       }
+    }
+
+    if (wantsYear) {
+      const gte = Date.UTC(payoutsYear, 0, 1) / 1000 - 86_400;
+      const lt = Date.UTC(payoutsYear + 1, 0, 1) / 1000 + 86_400;
+      const rows: PayoutRow[] = [];
+      let after: string | undefined;
+      let complete = false;
+      try {
+        for (let i = 0; i < YEAR_PAGE_CAP; i++) {
+          const page = await stripe.payouts.list(
+            { limit: YEAR_PAGE, arrival_date: { gte, lt }, ...(after ? { starting_after: after } : {}) },
+            { stripeAccount: accountId },
+          );
+          rows.push(...page.data.map(payoutRow));
+          if (!page.has_more || page.data.length === 0) {
+            complete = true;
+            break;
+          }
+          after = page.data[page.data.length - 1].id;
+        }
+      } catch (yearErr) {
+        // An account Stripe will not serve has no payouts to export: the true answer, not an outage.
+        if (!isUnusableConnectAccountError(yearErr)) throw yearErr;
+        console.warn(`[stripe-payouts] ${user.id}'s payouts for ${payoutsYear} not readable:`, yearErr instanceof Error ? yearErr.message : yearErr);
+        return new Response(JSON.stringify({ year: payoutsYear, payouts: [], complete: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+        });
+      }
+      return new Response(JSON.stringify({ year: payoutsYear, payouts: rows, complete }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+      });
     }
 
     // Fetch account status, balance and recent payouts in parallel.

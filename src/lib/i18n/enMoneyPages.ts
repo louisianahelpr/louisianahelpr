@@ -252,6 +252,7 @@ export const enMoneyPages = {
   "mny.tools.label": "Money tools",
   "mny.tools.taxPdf": "Download for taxes (PDF)",
   "mny.tools.csv": "Download payouts (CSV)",
+  "mny.tools.csvYear": "Download {year} payouts (CSV)",
   "mny.tools.print": "Print or save as PDF",
   "mny.tools.payout": "Payout settings",
   "mny.tip.notOpen": "Tips aren't open for {name} yet",

@@ -273,10 +273,22 @@ const tookIt = (status: string | null | undefined) => status !== "failed" && sta
 async function wholeCharge(stripe: Stripe, paymentIntentId: string | null, refundsRecordedCents: number | null | undefined): Promise<string> {
   return (await wholeChargeObj(stripe, paymentIntentId, refundsRecordedCents)).id;
 }
+/**
+ * SHO-293: Stripe leaves `charge.disputed` true after a dispute closes, so a WON dispute kept its order unpayable for
+ * good (12 failed tries, then "gave up"). A charge whose disputes are ALL won or warning_closed (an inquiry that never
+ * became a chargeback) is whole again. Fails closed: no dispute listed, more than one page, or any other status reads
+ * as still disputed.
+ */
+async function disputesAllSettledForUs(stripe: Stripe, chargeId: string): Promise<boolean> {
+  const listed = await stripe.disputes.list({ charge: chargeId, limit: 100 });
+  if (listed.has_more || listed.data.length === 0) return false;
+  return listed.data.every((d) => d.status === "won" || d.status === "warning_closed");
+}
 async function wholeChargeObj(stripe: Stripe, paymentIntentId: string | null, refundsRecordedCents: number | null | undefined): Promise<Stripe.Charge> {
   if (!paymentIntentId) throw new Error("the order has no payment to pay from");
   const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] });
-  const ch = typeof pi.latest_charge === "object" ? pi.latest_charge : null;
+  const chRaw = typeof pi.latest_charge === "object" ? pi.latest_charge : null;
+  const ch = chRaw && chRaw.disputed && (await disputesAllSettledForUs(stripe, chRaw.id)) ? { ...chRaw, disputed: false } : chRaw;
   const known = Math.max(0, Number(refundsRecordedCents ?? 0));
   // DEC-282: a card dispute alone is its own error, so the seller and manager loops hold the row for review at once
   // (no try used) instead of counting a failed try every run. Still "not whole", so every other caller is unchanged.
@@ -1229,6 +1241,13 @@ serve(async (req) => {
         if (e instanceof GiftNotCovered) {
           defects.record(`shop payout ${p.payout_id}: ${e.message}`.slice(0, 200));
           await skipRow("shop", p.payout_id, p.seller_id, p.amount_cents, 1440, "data_defect", e.message);
+          continue;
+        }
+        if (e instanceof ChargeDisputed) {
+          // SHO-293 (DEC-282's rule for Shops): held for review at once, no try used, nothing sent; a won dispute is
+          // released from Admin > Payouts held for review and then pays (disputesAllSettledForUs).
+          defects.record(`shop payout ${p.payout_id}: ${DISPUTE_HOLD_REASON}`);
+          await skipRow("shop", p.payout_id, p.seller_id, p.amount_cents, 1440, "data_defect", DISPUTE_HOLD_REASON);
           continue;
         }
         if (isPartyRefusal(e)) {

@@ -164,6 +164,8 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
       ) : picking ? (
         <div className="space-y-2">
           <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
+          {/* DEC-222: Accept opens the one-time ID sheet for a member not verified yet; say so before they tap it. */}
+          <IdOnceNote />
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
           <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
             <Button type="button" variant="primary" size="md" className="w-full sm:w-auto" disabled={blocked || take.isPending || !chosen}
@@ -236,4 +238,15 @@ function RestoredPickNote() {
     toast(tl("ddv.q4.verifiedTap"));
   }, [verified]);
   return null;
+}
+
+/**
+ * DEC-222: while a Helpr is picking a pickup time, a member who has not verified their ID yet is told that Accept
+ * starts the one-time Stripe ID check (owner rule: a delivery Helpr verifies ID when taking a delivery). Read only on
+ * the one card being booked; says nothing until the status is read, and nothing to a verified member.
+ */
+function IdOnceNote() {
+  const me = useMyIdentityProfile();
+  if (!me || identityView(me.idv_status) === "verified") return null;
+  return <p className="text-ds-12 text-muted-foreground" data-id-once-note="">{tl("ddv.idOnceNote")}</p>;
 }

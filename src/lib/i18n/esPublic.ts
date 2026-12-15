@@ -129,6 +129,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.helprs.noneBody": "Pruebe otra habilidad o un pueblo cercano. También puede publicar el trabajo para todos.",
   "pub.postJob": "Publicar un trabajo",
   "pub.helprs.intro": "Encuentre a alguien cerca de usted y ofrézcale su trabajo a su precio. Si no lo acepta, se abre para todos.",
+  "pub.helprs.cost": "Mirar es gratis. Usted pone el precio, ve el total antes de pagar y su pago se guarda de forma segura hasta que el trabajo esté hecho.",
+  "pub.helprs.feesLink": "Ver tarifas",
   "pub.helprs.notReady": "Buscar un Helpr todavía se está activando. Inténtelo de nuevo en unos minutos.",
   "pub.helprs.offline": "Los Helprs cerca de usted aparecen aquí cuando vuelva a tener conexión.",
   "pub.helprs.byTown": "Buscar un Helpr por pueblo",

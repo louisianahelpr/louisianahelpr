@@ -71,6 +71,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.sale_already_set": "Ya tiene una oferta programada. Termínela primero.",
   "de.sale_not_found": "No hay ninguna oferta para terminar.",
   "de.invalid_away_date": "Elija un día entre mañana y 90 días.",
+  "de.finish_sales_first": "Entregue las ventas que ya hizo antes de activar el modo ausente.",
   "de.not_away": "Sus anuncios no están en pausa.",
   "de.sale_running": "Termine su oferta para bajar precios.",
   "de.invalid_action": "Eso no se puede hacer con esta oferta.",

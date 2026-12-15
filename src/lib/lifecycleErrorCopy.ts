@@ -2218,6 +2218,7 @@ export const RPC_ERROR_COPY = {
   declutter_go_away: {
     account_restricted: DC.account_restricted,
     feature_disabled: DC.feature_disabled,
+    finish_sales_first: DC.finish_sales_first,
     invalid_away_date: DC.invalid_away_date,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,

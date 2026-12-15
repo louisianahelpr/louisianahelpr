@@ -273,7 +273,8 @@ export async function fetchWantedFromAlert(wantedId: string, itemId: string): Pr
   return near.find((w) => w.id === wantedId) ?? null;
 }
 
-/** Audit 10-30 #12: a free listing has no price to offer (the server takes at least $1), so it can't answer a post. */
+/** Audit 10-30 #12: a free listing has no price to offer (the server takes at least $1), so it can't send an offer;
+ * DEC-430: it answers with pointFreeToWanted instead. */
 export function canAnswerWanted(item: { current_price_cents: number }): boolean {
   return item.current_price_cents >= 100;
 }
@@ -334,6 +335,17 @@ export function answerAfterListing(
   // (declutter_wanted_queue_answer, sent by the declutter_wanted_send_pending_answers cron, which tells the seller).
   if (status !== "live") return { kind: "askLater", cents };
   return { kind: "ask", cents };
+}
+
+/**
+ * DEC-430 (owner pick Q25b, 12-15): a free listing answers a Wanted post by telling the poster it's free
+ * (declutter_wanted_point_free, 20261215211502). No offer is made: they ask for it on the listing, as for any free item.
+ */
+export async function pointFreeToWanted(wantedId: string, itemId: string): Promise<void> {
+  rpcData(
+    await supabase.rpc("declutter_wanted_point_free", { p_wanted_id: wantedId, p_item_id: itemId }),
+    (e) => rpcErrorMessage("declutter_wanted_point_free", e),
+  );
 }
 
 /** DEC-440: the seller's Send for a listing still in review. The server sends it once the listing is live. */

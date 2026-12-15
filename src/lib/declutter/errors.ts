@@ -120,6 +120,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_away_date: "Pick a day from tomorrow to 90 days out.",
   // DEC-157 (owner pick Q5 A, 20261215205013): away mode waits for the sales already made.
   finish_sales_first: "Hand over the sales you already made before you turn on away mode.",
+  // DEC-430 (owner pick Q25b, 20261215211502): only a free listing is told to a Wanted post this way.
+  item_not_free: "Only a free listing can be told about this way. Send an offer with a priced one.",
   not_away: "Your listings aren't paused.",
   // DEC-348 (fix queue 1203 Q4-80): I'm back refuses, keeping away mode, while the seller can't sell.
   away_seller_out: "You can't sell on Declutter right now, so your listings stay paused.",

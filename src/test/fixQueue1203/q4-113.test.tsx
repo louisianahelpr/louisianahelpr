@@ -15,6 +15,7 @@ import { resolve } from "node:path";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { WantedPost, WantedReply } from "@/lib/declutter/wanted";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const mine = { rows: [] as WantedPost[] };
 const origin = { value: { status: "ready", lat: 30, lng: -92, source: "device", approximate: false } as Record<string, unknown> };
@@ -51,6 +52,8 @@ const open = (url = "/declutter?tab=wanted") => render(
   </QueryClientProvider>,
 );
 const read = (p: string) => readFileSync(resolve(__dirname, "../../../", p), "utf8");
+// DEC-430 (20261215211502) restated declutter_my_wanted: read the NEWEST definition the database runs.
+const myWanted = () => effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("declutter_my_wanted")?.stmt ?? "";
 
 beforeEach(() => {
   mine.rows = [];
@@ -103,7 +106,7 @@ describe("DEC-416: a deal that fell through is not Accepted", () => {
   });
 
   it("DEC-416 the migration returns the newest cart line's status as deal", () => {
-    const sql = read("supabase/migrations/20261211200000_q4_113_my_wanted_deal_and_photo_state.sql");
+    const sql = myWanted();
     expect(sql).toMatch(/'deal', \(SELECT c\.status FROM public\.declutter_cart_items c\s+WHERE c\.offer_id = o\.id AND c\.buyer_id = v_uid\s+ORDER BY c\.created_at DESC LIMIT 1\)/);
   });
 });
@@ -125,7 +128,7 @@ describe("DEC-423: the poster sees which photos sellers cannot see", () => {
   });
 
   it("DEC-423 the migration returns photos_held and photos_cleared, and the types declare them", () => {
-    expect(read("supabase/migrations/20261211200000_q4_113_my_wanted_deal_and_photo_state.sql")).toContain("w.photos_held,\n           w.photos_cleared");
+    expect(myWanted()).toContain("w.photos_held,\n           w.photos_cleared");
     expect(read("src/integrations/supabase/types.ts")).toMatch(/declutter_my_wanted: \{[\s\S]*?photos_cleared: string\[\]\s+photos_held: string\[\]/);
   });
 });

@@ -189,3 +189,41 @@ export function clearOfferResume(): void {
     // Storage blocked: there was nothing saved to clear.
   }
 }
+
+/**
+ * JOB-170 (audit 12-03): a Hire refused for the poster's own ID is a step, not a failure, so the Hire sheet shows it as
+ * a plain line, and takes it away once the poster is verified (on native the sheet stays open under the ID sheet).
+ * `cb` runs at each close of the ID sheet that leaves the poster verified; the returned function stops listening.
+ */
+export function whenPosterVerifiedAfterIdSheet(cb: () => void): () => void {
+  let live = true;
+  let off: (() => void) | null = null;
+  void (async () => {
+    try {
+      const m = await import("@/lib/identityCheck");
+      if (!live) return;
+      off = m.onIdentitySheetClosed(() => {
+        void (async () => {
+          try {
+            const { supabase } = await import("@/integrations/supabase/client");
+            const { data: auth } = await supabase.auth.getSession();
+            const uid = auth.session?.user?.id;
+            if (!uid) return;
+            const { data, error } = await supabase.from("profiles").select("idv_status").eq("user_id", uid).maybeSingle();
+            if (error) throw error;
+            if (live && hasIdBadge((data as { idv_status?: string | null } | null)?.idv_status ?? null)) cb();
+          } catch (e) {
+            // Quiet: the line stays, and the next Hire goes to the server, which decides.
+            report(e, { severity: "warning", tags: { area: "identity", op: "whenPosterVerifiedAfterIdSheet" } });
+          }
+        })();
+      });
+    } catch (e) {
+      report(e, { severity: "warning", tags: { area: "identity", op: "whenPosterVerifiedAfterIdSheet" } });
+    }
+  })();
+  return () => {
+    live = false;
+    off?.();
+  };
+}

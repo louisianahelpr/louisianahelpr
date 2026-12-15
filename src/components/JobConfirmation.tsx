@@ -48,6 +48,7 @@ export function JobConfirmation({
   helperDayofConfirmedAt = null,
   dateNeeded,
   startTime = null,
+  acceptedAt = null,
   jobStatus,
   helperOnTheWayAt,
   helperArrivedAt = null,
@@ -73,6 +74,8 @@ export function JobConfirmation({
   dateNeeded: string;
   /** The job's start time, for the day-before window (helperDayOfConfirmation). */
   startTime?: string | null;
+  /** FTU-1728: jobs.accepted_at; a late hire's confirm deadline is an hour after it (confirmDeadlineMs). */
+  acceptedAt?: string | null;
   jobStatus?: string;
   helperOnTheWayAt?: string | null;
   /** The Helpr's "I've arrived" stamp (hands the poster's row to the arrival confirm). */
@@ -146,7 +149,7 @@ export function JobConfirmation({
   // ONE window, ONE deadline (Q1647, _shared/confirmDeadline.ts): on at midnight the day before, owed until T-2h.
   const opensMs = confirmOpensMs(dateNeeded);
   const confirmOpen = now.getTime() >= opensMs;
-  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime);
+  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, acceptedAt);
 
   /* THE HELPER'S card hides once they are on the way or beyond: they have
      answered "still on?" with their feet, and the tracker below takes over.
@@ -254,7 +257,7 @@ export function JobConfirmation({
             {!isOwner && (
               <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
                 {/* JOB-616: no start time means due the night before, never "2 hours before it starts". */}
-                {confirmDeadlineSentence(dateNeeded, startTime)}
+                {confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt)}
               </p>
             )}
           </div>
@@ -415,7 +418,7 @@ export function JobConfirmation({
     >
       {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
-        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime())
+        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt)
         : "Confirmation is past due — this job is being reposted to other Helprs."}
     </p>
   );

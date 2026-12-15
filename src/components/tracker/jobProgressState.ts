@@ -562,7 +562,7 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
   // opens at midnight the day before, owed until 2 hours before the start).
   if (job.date_needed) {
     const opens = confirmOpensMs(job.date_needed);
-    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null);
+    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null); // FTU-1728
     // Moved by an accepted change (owner, 2026-10-21): the line names the NEW slot.
     const slot = o.rescheduled ? slotLabel(job.date_needed, job.start_time) : "";
     if (!Number.isNaN(opens) && now < opens) {

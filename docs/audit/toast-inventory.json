@@ -17,8 +17,8 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 348,
-      "template": 77,
+      "literal": 347,
+      "template": 78,
       "dynamic": 1046,
       "jsx": 0
     }
@@ -13681,7 +13681,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 108,
+      "line": 109,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13691,7 +13691,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 129,
+      "line": 130,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13701,7 +13701,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 135,
+      "line": 136,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13711,7 +13711,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 187,
+      "line": 188,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13786,7 +13786,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13796,21 +13796,21 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 328,
+      "line": 329,
       "kind": "toast",
       "title": {
         "form": "literal",
         "text": "Enjoying smooth jobs?"
       },
       "description": {
-        "form": "literal",
-        "text": "Turn on Instant Release to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later."
+        "form": "template",
+        "text": "Turn on \"${AUTO_APPROVE_LABEL}\" to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later."
       },
       "renders": true
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 346,
+      "line": 348,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13820,7 +13820,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 367,
+      "line": 369,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13830,7 +13830,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 369,
+      "line": 371,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -13840,7 +13840,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 387,
+      "line": 389,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13850,7 +13850,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 391,
+      "line": 393,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13860,7 +13860,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 418,
+      "line": 420,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13870,7 +13870,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 427,
+      "line": 429,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -13880,7 +13880,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 462,
+      "line": 464,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13890,7 +13890,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 490,
+      "line": 492,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -13900,7 +13900,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useLifecycleHandlers.ts",
-      "line": 496,
+      "line": 498,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23936,7 +23936,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 144,
+      "line": 147,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23946,7 +23946,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 148,
+      "line": 151,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23956,7 +23956,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 173,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23966,7 +23966,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 182,
+      "line": 185,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23980,7 +23980,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 283,
+      "line": 292,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -23990,7 +23990,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 293,
+      "line": 302,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -24000,7 +24000,7 @@
     },
     {
       "file": "src/pages/profile/AutoTip.tsx",
-      "line": 319,
+      "line": 328,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

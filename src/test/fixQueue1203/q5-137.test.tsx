@@ -4,7 +4,7 @@
  *
  * @mutate src/pages/jobs/appliedJobCard/steps/SubmittedStep.tsx |       primaryChipKey="message" |       primaryChipKey={undefined}
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     noShowReportOpen(job.date_needed, job.start_time); |     true;
- * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |     openRevisionSheet: () => { setCompletionStartMode("revision"); setSheetOpen(true); }, |     openRevisionSheet: undefined,
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       setCompletionStartMode("revision"); setSheetOpen(true);\n    }, |     },
  * @mutate src/lib/cancelRefundCopy.ts |   if (typeof args.backToYouCents === "number" && args.backToYouCents > 0) { |   if (false) {
  * @mutate src/pages/home/Dashboard.tsx |     && isLockedOut(banStatus, |     && true \|\| isLockedOut(banStatus,
  * @mutate src/pages/post-job/EntryChoice.tsx |                   .then((clean) => form.addPrefillImages([clean])) |                   .then(() => undefined)
@@ -67,7 +67,8 @@ describe("Q5-137", () => {
     expect(step).toMatch(/showApprove && !job\.poster_completed_at && openRevisionSheet \?/);
     expect(step).toMatch(/label=\{wordInLang\("jp\.notRight", "Something's not right"\)\}/);
     const actions = code("src/pages/posts/postedJobCard/PostedJobActions.tsx");
-    expect(actions).toMatch(/openRevisionSheet: \(\) => \{ setCompletionStartMode\("revision"\); setSheetOpen\(true\); \}/);
+    // JOB-496: a crew goes to the problem report first; everyone else opens the fix form.
+    expect(actions).toMatch(/openRevisionSheet: \(\) => \{[\s\S]{0,200}?setCompletionStartMode\("revision"\); setSheetOpen\(true\);\s*\},/);
   });
 
   it("FTU-0402: the no-show chip opens on the same clock as the report (start + 30 min)", () => {

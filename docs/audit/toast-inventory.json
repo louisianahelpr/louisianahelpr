@@ -10298,7 +10298,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 71,
+      "line": 73,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -10325,7 +10325,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 92,
+      "line": 94,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10335,7 +10335,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 236,
+      "line": 240,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -22932,11 +22932,11 @@
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 135,
+      "line": 138,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "rows.some((r) => r.state === \"booked\" || r.state === \"paying\") ? t(\"postJob.haul.alreadyBooked\") : t(\"postJob.haulNotNow\")",
+        "text": "rows.some((r) => r.state === \"booked\" || r.state === \"paying\") ? t(\"postJob.haul.alreadyBooked\") : opens !== undefined ? t(\"postJob.haulOpensOn\", { date: new Date(opens).toLocaleDateString(lang === \"es\" ? \"es-US\" : \"en-US\", { timeZone: \"America/Chicago\", month: \"short\", day: \"numeric\" }) }) : t(\"postJob.haulNotNow\")",
         "branches": [
           {
             "form": "dynamic",
@@ -22961,20 +22961,47 @@
           },
           {
             "form": "dynamic",
-            "text": "t(\"postJob.haulNotNow\")",
-            "from": "src/lib/i18n/language.ts",
+            "text": "opens !== undefined ? t(\"postJob.haulOpensOn\", { date: new Date(opens).toLocaleDateString(lang === \"es\" ? \"es-US\" : \"en-US\", { timeZone: \"America/Chicago\", month: \"short\", day: \"numeric\" }) }) : t(\"postJob.haulNotNow\")",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "text": "t(\"postJob.haulOpensOn\", { date: new Date(opens).toLocaleDateString(lang === \"es\" ? \"es-US\" : \"en-US\", { timeZone: \"America/Chicago\", month: \"short\", day: \"numeric\" }) })",
+                "from": "src/lib/i18n/language.ts",
                 "branches": [
                   {
                     "form": "dynamic",
-                    "text": "s"
-                  },
+                    "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "t(\"postJob.haulNotNow\")",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
                   {
                     "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                    "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                      }
+                    ]
                   }
                 ]
               }
@@ -22986,7 +23013,7 @@
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 141,
+      "line": 146,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -23040,7 +23067,7 @@
     },
     {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
-      "line": 150,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

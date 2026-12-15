@@ -6944,6 +6944,7 @@ export type Database = {
           return_distance_m: number | null
           is_seed: boolean
           latest_pickup_at: string
+          open_since: string
           open_until: string
           pay_cents: number
           picked_up_at: string | null
@@ -6969,6 +6970,7 @@ export type Database = {
           status: string
           title: string
           trip_miles: number
+          unfilled_alerted_at: string | null
           updated_at: string
           wrong_codes: number
         }
@@ -7013,6 +7015,7 @@ export type Database = {
           return_distance_m?: number | null
           is_seed?: boolean
           latest_pickup_at: string
+          open_since?: string
           open_until: string
           pay_cents: number
           picked_up_at?: string | null
@@ -7038,6 +7041,7 @@ export type Database = {
           status?: string
           title: string
           trip_miles: number
+          unfilled_alerted_at?: string | null
           updated_at?: string
           wrong_codes?: number
         }
@@ -7082,6 +7086,7 @@ export type Database = {
           return_distance_m?: number | null
           is_seed?: boolean
           latest_pickup_at?: string
+          open_since?: string
           open_until?: string
           pay_cents?: number
           picked_up_at?: string | null
@@ -7107,6 +7112,7 @@ export type Database = {
           status?: string
           title?: string
           trip_miles?: number
+          unfilled_alerted_at?: string | null
           updated_at?: string
           wrong_codes?: number
         }
@@ -22875,6 +22881,7 @@ export type Database = {
       helpr_task_source_require_feature: { Args: { p_kind: string }; Returns: undefined }
       helpr_task_source_slot_ok: { Args: { p_kind: string; p_source: string; p_start: string }; Returns: boolean }
       helpr_task_sweep: { Args: never; Returns: Json }
+      helpr_task_unfilled_alert_sweep: { Args: never; Returns: number }
       helpr_task_tip_attach: { Args: { p_session_id: string; p_tip_id: string }; Returns: boolean }
       helpr_task_tip_paid: {
         Args: { p_charged_cents: number; p_payment_intent_id: string; p_session_id: string; p_tip_id: string }

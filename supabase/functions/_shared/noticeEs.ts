@@ -937,6 +937,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // Fix queue 12-03 Q4-23 (FTU-1279, 20261210202012): a paid raise pings online Helprs. The message is the same
   // "{amount} for a {any}-mile trip · pickup in {place}" line as the first offer (Q5-154 above).
   ["Delivery near you pays more", "Una entrega cerca de usted paga más"],
+  // DEC-197 (20261215090000): a delivery put back up is offered to online Helprs again (same pay/miles/area line), and
+  // staff hear about a real delivery nobody took in 12 hours.
+  ["Delivery near you is open again", "Una entrega cerca de usted está disponible otra vez"],
+  ["Delivery with no Helpr yet", "Entrega todavía sin Helpr"],
+  ['The delivery of "{q}" (order {any}, pickup in {place}) has been open 12 hours and no Helpr has taken it. See Waiting orders in Admin, Declutter.', 'La entrega de "{q}" (pedido {any}, recogida en {place}) lleva 12 horas abierta y ningún Helpr la ha tomado. Vea Pedidos en espera en Admin, Declutter.'],
   // Q4-49 review (DEC-533): what a manager is told about the seller's Declutter (20261209235900, 20261211060000).
   ["New offer for {name}", "Nueva oferta para {name}"],
   ["New question for {name}", "Nueva pregunta para {name}"],

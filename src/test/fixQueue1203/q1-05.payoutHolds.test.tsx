@@ -36,7 +36,11 @@ const names: Record<string, string> = { [SELLER]: "Marie Thibodeaux", [JOB_HELPR
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: (...args: unknown[]) => rpcMock(...args),
+    // DEC-586: the test-account read asks admin_test_user_ids (fetchSeedUserIds); it answers the same seed ids.
+    rpc: (...args: unknown[]) =>
+      args[0] === "admin_test_user_ids"
+        ? Promise.resolve({ data: ((args[1] as { p_user_ids: string[] }).p_user_ids).filter((id) => seedIds.includes(id)), error: null })
+        : rpcMock(...args),
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
     from: (table: string) => {
       if (table === "payout_transfers") {

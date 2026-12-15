@@ -18169,6 +18169,7 @@ export type Database = {
           title: string
         }[]
       }
+      admin_test_user_ids: { Args: { p_user_ids: string[] }; Returns: string[] }
       admin_declutter_save_donation_partner: {
         Args: {
           p_active: boolean
@@ -19015,6 +19016,13 @@ export type Database = {
         Returns: boolean
       }
       declutter_photo_purge_done: { Args: { p_paths: string[] }; Returns: number }
+      declutter_handover_photos_due: {
+        Args: { p_limit?: number; p_paths?: string[] }
+        Returns: {
+          reason: string
+          storage_path: string
+        }[]
+      }
       declutter_item_photos_to_move: {
         Args: { p_limit?: number }
         Returns: {

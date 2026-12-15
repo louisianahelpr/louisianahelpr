@@ -35,7 +35,9 @@ vi.mock("@/integrations/supabase/client", () => {
       }).then(resolve);
     return b;
   };
-  return { supabase: { from: (t: string) => builder(t) } };
+  // DEC-586: the test-account read asks admin_test_user_ids (fetchSeedUserIds); it answers the same test admin.
+  const rpc = async (fn: string) => (fn === "admin_test_user_ids" ? { data: [TESTER], error: null } : { data: null, error: { message: `unexpected ${fn}` } });
+  return { supabase: { from: (t: string) => builder(t), rpc } };
 });
 
 import AdminAuditLog from "./AdminAuditLog";

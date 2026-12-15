@@ -26,6 +26,15 @@ export const waitsOnPostsForBank = (job: Parameters<typeof jobAwaitsBankPayment>
   !!job && jobAwaitsBankPayment(job);
 
 /** What a job-page link to a job not on Posted says, instead of landing silently. */
+/**
+ * JOB-095 (audit 12-03): a live job whose card hold failed (declined, or the bank wants a confirm) is on no Posted
+ * list; its own page has the pay button, so a Posted `?job=` link opens it instead of a toast with nowhere to go.
+ * A closed job keeps the notice.
+ */
+export function failedHoldOpensItsPage(job: { payment_status?: string | null; status?: string | null } | undefined): boolean {
+  return !!job && job.payment_status === "failed" && job.status !== "cancelled" && job.status !== "completed";
+}
+
 export function notOnPostedCopy(job: { payment_status?: string | null } | undefined): string {
   return job && jobIsUnfundedDraft(job)
     ? wordInLang("dl.notPaid", "That job isn't paid yet, so it isn't on Posted. Open it to pay for it.")

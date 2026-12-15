@@ -6,13 +6,14 @@
  *
  * @mutate supabase/functions/_shared/cardHold.ts | link: `/jobs/${job.id}`, | link: `/posts?job=${job.id}`,
  * @mutate supabase/functions/_shared/cardHoldCopy.ts | Open the job and tap Pay to post to use another card. | Open the job to update your card.
- * @mutate src/components/job-card/JobListPage.tsx |       if (linked && linked.payment_status === "failed" && | if (false && linked &&
+ * @mutate src/components/job-card/useManageDeepLink.ts |   return !!job && job.payment_status === "failed" && | return false && job.payment_status === "failed" &&
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { CARD_HOLD_COPY } from "../../supabase/functions/_shared/cardHoldCopy";
+import { failedHoldOpensItsPage } from "@/components/job-card/useManageDeepLink";
 
 const code = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 
@@ -33,9 +34,11 @@ describe("a card-hold problem notice leads to a button that exists (JOB-095)", (
       expect(w).not.toMatch(/update your card|to confirm it\.|Open the job to pay again/);
     }
   });
-  it("a Posted deep link to an unpaid job opens its page, not a toast", () => {
-    expect(code("src/components/job-card/JobListPage.tsx")).toMatch(
-      /if \(deepLinkJobId && !onList && tab === "posted"\) \{\s*const linked = postedJobs\.find\(\(j\) => j\.id === deepLinkJobId\);\s*if \(linked && linked\.payment_status === "failed" && !\["cancelled", "completed"\]\.includes\(String\(linked\.status\)\)\) return void navigate\(`\/jobs\/\$\{encodeURIComponent\(deepLinkJobId\)\}`/,
-    );
+  it("a Posted deep link to a live job whose hold failed opens its page, not a toast", () => {
+    expect(failedHoldOpensItsPage({ payment_status: "failed", status: "open" })).toBe(true);
+    expect(failedHoldOpensItsPage({ payment_status: "failed", status: "cancelled" })).toBe(false);
+    expect(failedHoldOpensItsPage({ payment_status: "unpaid", status: "cancelled" })).toBe(false);
+    expect(failedHoldOpensItsPage(undefined)).toBe(false);
+    expect(code("src/components/job-card/JobListPage.tsx")).toContain('(tab !== "posted" || failedHoldOpensItsPage(postedJobs.find((j) => j.id === deepLinkJobId)))');
   });
 });

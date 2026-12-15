@@ -17,7 +17,8 @@
  * @mutate src/components/declutter/CancelledOrderNote.tsx | {owed > 0 ? ` ${t("drf.cx.feeDebt", { amount: formatPrice(owed) })}` : ""} |
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | {owed(l) > 0 ? ` ${t("dsl.end.feeDebt", { amount: formatPrice(owed(l)) })}` : ""} |
  * @mutate src/components/declutter/BuyingOrders.tsx |   return back != null && back > 0 ? t( |   return false ? t(
- * @mutate src/components/declutter/BuyingOrders.tsx |  : by && orderStepAt(f) === 0 ? { body: t("dbuy.nx.byStrike") } : {}) }); |  : {}) });
+ * @mutate src/components/declutter/BuyingOrders.tsx |  : by && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.byStrike" : "dbuy.nx.byStrikePaid") } : {}) }); |  : {}) });
+ * @mutate src/components/declutter/BuyingOrders.tsx | t(f.free ? "dbuy.nx.byStrike" : "dbuy.nx.byStrikePaid") | t("dbuy.nx.byStrike")
  */
 import { resolve } from "node:path";
 import type { ReactNode } from "react";
@@ -106,7 +107,10 @@ describe("Q4-18 second pass: reminders", () => {
     expect(book).not.toMatch(/or the order is cancelled and the item price refunded/);
     const next = buyerNextStep({ handover: "pickup_home" } as OrderFacts, null, null, null, null, { chosen: null, by: "Fri 12/11, 5:00 PM" });
     expect(next.by).toBe("Fri 12/11, 5:00 PM");
-    expect(next.body).toBe(enDeclBuy["dbuy.nx.byStrike"]);
+    // FTU-0804: a paid order's card says what comes back, like the reminder; a free claim says only the strike.
+    expect(next.body).toBe(enDeclBuy["dbuy.nx.byStrikePaid"]);
+    expect(next.body).toContain("you get the item price back");
+    expect(buyerNextStep({ handover: "pickup_home", free: true } as OrderFacts, null, null, null, null, { chosen: null, by: "Fri 12/11, 5:00 PM" }).body).toBe(enDeclBuy["dbuy.nx.byStrike"]);
     // Once a time is booked there is no deadline line.
     expect(buyerNextStep({ handover: "pickup_home", booked: true } as OrderFacts, null).body ?? null).toBeNull();
   });
@@ -174,7 +178,7 @@ describe("Q4-18 second pass: the card and the admin case", () => {
 
   it("DEC-164 / DEC-174: every new string has its Spanish twin and reads plain", () => {
     const pairs: [Record<string, string>, Record<string, string>, string[]][] = [
-      [enDeclBuy, esDeclPanels, ["dbuy.end.saleCancelledBack", "dbuy.end.saleCancelledByBack", "dbuy.end.saleCancelledBackStruck", "dbuy.nx.byStrike"]],
+      [enDeclBuy, esDeclPanels, ["dbuy.end.saleCancelledBack", "dbuy.end.saleCancelledByBack", "dbuy.end.saleCancelledBackStruck", "dbuy.nx.byStrike", "dbuy.nx.byStrikePaid"]],
       [enDeclRefund, esDeclRefund, ["drf.cx.feeDebt"]],
       [enDeclutter, esDeclutter, ["dsl.end.feeDebt"]],
     ];

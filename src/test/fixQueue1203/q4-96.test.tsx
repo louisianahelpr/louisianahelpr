@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (returnAgreed |       {mine && (p.reporter_side === "buyer" \|\| p.reporter_side === "seller") && (false
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |         {t(side === "buyer" ? "dpr.takeBackBody.buyer" : "dpr.takeBackBody.seller")} |         {t("dpr.takeBackBody.seller")}
  * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', |     PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post',
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     WHEN p_fault = 'seller' AND (p.reason = 'no_show' |     WHEN false AND (p.reason = 'no_show'
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |     WHEN p_fault = 'seller' AND (p.reason = 'no_show' |     WHEN false AND (p.reason = 'no_show'
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -167,7 +167,8 @@ describe("Q4-96", () => {
   it("DEC-237: admin-decided strikes take the problem's reason; problem_decided is allowed and worded", () => {
     const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
     const decide = defs.get("declutter_admin_decide_problem");
-    expect(decide?.file).toContain("20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql");
+    // DEC-238 (20261215195408) restated it verbatim but the after-handover full refund's return steps.
+    expect(decide?.file).toContain("20261215195408_declutter_admin_refund_uses_return_steps.sql");
     const body = blankSqlComments(decide?.stmt ?? "");
     expect(body).not.toContain("CASE WHEN p_fault = 'seller' THEN 'not_as_described' ELSE 'not_picked_up' END");
     expect(body.match(/v_strike_reason,/g)?.length).toBe(3);

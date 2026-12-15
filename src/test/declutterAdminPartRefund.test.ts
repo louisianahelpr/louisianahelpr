@@ -8,10 +8,10 @@
  *   - declutter_admin_open_problems gives the card the seller's last offer to pre-fill it.
  * Backend proof: src/test/pglite/declutterAdminPartRefund.pglite.mjs (3x; RED without the migration).
  *
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |      OR (p_decision = 'refund_part') <> (p_part_cents IS NOT NULL) |      OR false
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   IF p_decision = 'refund_part' AND o.status <> 'handed_over' THEN | IF false THEN
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   IF p_decision = 'refund_part' AND (p_part_cents <= 0 OR p_part_cents >= o.items_cents) THEN |   IF p_decision = 'refund_part' AND p_part_cents <= 0 THEN
- * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |       v_out := public.declutter_refund_after_handover(o.id, 'refund_request_part', p_part_cents); |       v_out := public.declutter_refund_after_handover(o.id, 'admin_no_fault', NULL);
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |      OR (p_decision = 'refund_part') <> (p_part_cents IS NOT NULL) |      OR false
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |   IF p_decision = 'refund_part' AND o.status <> 'handed_over' THEN | IF false THEN
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |   IF p_decision = 'refund_part' AND (p_part_cents <= 0 OR p_part_cents >= o.items_cents) THEN |   IF p_decision = 'refund_part' AND p_part_cents <= 0 THEN
+ * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |       v_out := public.declutter_refund_after_handover(o.id, 'refund_request_part', p_part_cents); |       v_out := public.declutter_refund_after_handover(o.id, 'admin_no_fault', NULL);
  * @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |            p.other_side_note, p.other_side_photo_paths, rr.offer_cents |            p.other_side_note, p.other_side_photo_paths, NULL::integer
  */
 import { describe, expect, it } from "vitest";

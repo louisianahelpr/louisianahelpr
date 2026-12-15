@@ -86,7 +86,9 @@ const NOT_GATED: Readonly<Record<string, string>> = {
 // trust-safety review found two that the first version of this list missed (2026-10-23).
 const COPY = /\bverify (?:your|my|their) (?:id|identity)\b|\bverif(?:y|ies) their id\b|\bphoto id\b|\bid[- ]verified (?:people|helprs?|louisiana|neighbors|members)\b|\bstripe identity\b|\bid check(?:ed)?\b|\bfinish your id check\b|\bverified (?:helprs?|neighbors|members)\b|\bidentity verification\b[^.\n]{0,40}\brequired\b|\bquick identity check\b|\bidentity check through stripe\b|\byour id is checked\b|\bsu identificaci[oó]n ya est[eé] verificada\b/i;
 // L003 (11-09): useIdCheckOnForViewer (src/lib/useIdCheckOnForViewer.ts) reads useIdentityCheckOnStore, plus the open-to-everyone answer for a guest.
-const GATED = /\buseIdentityCheck(?:On|OnStore|Status)\s*\(\s*\)|\buseIdCheckOnForViewer\s*\(|\bidentityCheckOn\s*\(\s*\)|\bneedsIdentityCheck\s*\(/;
+// FTU-0920: helpIdOn() (src/pages/info/helpCenter/helpIdViewer.ts) is the Help Center's copy of useIdCheckOnForViewer(),
+// published by HelpCenter.tsx on every render.
+const GATED = /\buseIdentityCheck(?:On|OnStore|Status)\s*\(\s*\)|\buseIdCheckOnForViewer\s*\(|\bidentityCheckOn\s*\(\s*\)|\bhelpIdOn\s*\(\s*\)|\bneedsIdentityCheck\s*\(/;
 
 export function clientCopyInventory(files: Iterable<[string, string]>): { entry: string[]; bad: string[] } {
   const entry: string[] = [];

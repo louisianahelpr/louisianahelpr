@@ -43,7 +43,7 @@ describe("DEC-430: a free listing answers a Wanted post", () => {
 
   it("the poster's card lists a free listing a seller told it about, while it is still free and nobody is blocked", () => {
     const mine = body("declutter_my_wanted");
-    expect(mine).toMatch(/UNION\s+SELECT fm\.item_id FROM public\.declutter_wanted_matches fm/);
+    expect(mine).toMatch(/UNION\s+SELECT fm\.item_id FROM public\.declutter_wanted_matches fm\s+JOIN public\.declutter_items fi ON fi\.id = fm\.item_id\s+WHERE fm\.wanted_id = w\.id AND fm\.seller_pointed_at IS NOT NULL/);
     expect(mine).toMatch(/fi\.status = 'live' AND fi\.current_price_cents = 0\s+AND NOT public\.are_users_blocked\(v_uid, fi\.seller_id\)/);
   });
 

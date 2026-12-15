@@ -16,7 +16,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |     { key: "start", label: wordInLang("jw.hired.start", "Add a before photo, then tap Start working"), state: "later" as const }, |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       label: wordInLang("jw.hired.paid", "You get paid"), |       label: "You get paid",
- * @mutate src/pages/info/helpCenter/helpCenterContentEs.ts | horas antes del inicio${identityCheckOn() ? ", cuando su identificación ya esté verificada" : ""}. | horas antes del inicio, cuando su identificación ya esté verificada.
+ * @mutate src/pages/info/helpCenter/helpCenterContentEs.ts | horas antes del inicio${helpIdOn() ? ", cuando su identificación ya esté verificada" : ""}. | horas antes del inicio, cuando su identificación ya esté verificada.
  * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), | secondary={{ label: "Notify me when one lands",
  * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
  * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
@@ -71,6 +71,7 @@ const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
 const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
 const { setIdentityCheckOn } = await import("@/lib/identityCheckSwitch");
+const { setHelpIdOn } = await import("@/pages/info/helpCenter/helpIdViewer");
 const { EmptyFeedActions } = await import("@/components/dashboard/EmptyFeedActions");
 const { FIRST_JOB_DAY_HELP_HREF } = await import("@/lib/helpSuggestions");
 const { noticeInSpanish } = await import("../../../supabase/functions/_shared/noticeEs");
@@ -133,12 +134,12 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
   it("FTU-0510 (review): Help's answer names the ID step only while the switch is on, in both languages", () => {
     const en = () => FAQ_SECTIONS.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Your first job:"))!.a;
     const es = () => FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Su primer trabajo:"))!.a;
-    setIdentityCheckOn(false);
+    setIdentityCheckOn(false); setHelpIdOn(false);
     expect(en()).toContain("turns on 2 hours before the job starts. When you get there");
     expect(en()).not.toMatch(/\bID\b/);
     expect(es()).toContain("se activa 2 horas antes del inicio. Al llegar");
     expect(es()).not.toMatch(/identificación/);
-    setIdentityCheckOn(true);
+    setIdentityCheckOn(true); setHelpIdOn(true);
     expect(en()).toContain("turns on 2 hours before the job starts, once your ID is checked.");
     expect(es()).toContain("se activa 2 horas antes del inicio, cuando su identificación ya esté verificada.");
   });

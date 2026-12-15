@@ -12,7 +12,7 @@
  * A section's `topic` stays the ENGLISH topic: it is the anchor slug (faq-<topic>) and the key the shipping and
  * fee helpers match on. `topicEs` is the heading shown in Spanish.
  */
-import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import { helpIdOn } from "./helpIdViewer";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import {
   APPROVAL_WINDOW_HOURS,
@@ -210,7 +210,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Es seguro?",
         get a() {
-          return `Su dinero queda retenido hasta que usted aprueba el trabajo (en Declutter, hasta que la venta es final), así que nadie cobra por un trabajo que no se hizo.${identityCheckOn() ? " Verificamos la identificación de cada persona una sola vez: cuando le envía una oferta a un Helpr, cuando la contratan o cuando toma una entrega." : ""} Puede reportar o bloquear a cualquiera desde su perfil o desde el chat, y revisamos cada reporte. Más en nuestra página de Seguridad (louisianahelpr.com/safety).`;
+          return `Su dinero queda retenido hasta que usted aprueba el trabajo (en Declutter, hasta que la venta es final), así que nadie cobra por un trabajo que no se hizo.${helpIdOn() ? " Verificamos la identificación de cada persona una sola vez: cuando le envía una oferta a un Helpr, cuando la contratan o cuando toma una entrega." : ""} Puede reportar o bloquear a cualquiera desde su perfil o desde el chat, y revisamos cada reporte. Más en nuestra página de Seguridad (louisianahelpr.com/safety).`;
         },
       },
       {
@@ -220,7 +220,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Necesito una cuenta para ver los trabajos?",
         get a() {
-          return identityCheckOn()
+          return helpIdOn()
             ? "No, puede ver los trabajos sin registrarse. Para publicar un trabajo o postularse a uno necesita una cuenta con el correo confirmado. Le pedimos su identificación una sola vez: cuando le envía una oferta a un Helpr, cuando lo contratan o cuando toma una entrega. Comprar, vender y los artículos gratis en Declutter nunca la piden."
             : "No, puede ver los trabajos sin registrarse. Para publicar un trabajo o postularse a uno necesita una cuenta con el correo confirmado.";
         },
@@ -319,7 +319,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "Su primer trabajo: cómo es el día",
         // Q3-23 review: the hours come from ON_MY_WAY_LEAD_MS, and the ID clause shows only while the switch is on.
         get a() {
-          return `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa ${ON_MY_WAY_LEAD_MS / 3_600_000} horas antes del inicio${identityCheckOn() ? ", cuando su identificación ya esté verificada" : ""}. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`;
+          return `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa ${ON_MY_WAY_LEAD_MS / 3_600_000} horas antes del inicio${helpIdOn() ? ", cuando su identificación ya esté verificada" : ""}. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`;
         },
       },
       {
@@ -361,7 +361,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Cómo se verifica a los Helprs?",
         get a() {
-          return `${identityCheckOn() ? "Cada Helpr muestra una identificación con foto una sola vez, la primera vez que lo contratan, y un Helpr de entregas antes de su primera entrega. " : ""}Los Helprs pueden subir sus licencias de oficio y su seguro, y las insignias de verificación aparecen en su perfil. En los trabajos de oficio (${credentialCategoryPhraseEs()}) usted también escoge quién puede postularse: cualquier persona, solo profesionales con licencia, o con licencia y seguro. Solo los Helprs que cumplen con lo que usted escogió pueden postularse. Las demás categorías están abiertas a cualquier Helpr.`;
+          return `${helpIdOn() ? "Cada Helpr verifica una identificación con foto con Stripe una sola vez, la primera vez que lo contratan y antes de poder ir a su trabajo, y un Helpr de entregas antes de su primera entrega. Usted verifica la suya una vez también, la primera vez que le envía una oferta a un Helpr. " : ""}Los Helprs pueden subir sus licencias de oficio y su seguro, y las insignias de verificación aparecen en su perfil. En los trabajos de oficio (${credentialCategoryPhraseEs()}) usted también escoge quién puede postularse: cualquier persona, solo profesionales con licencia, o con licencia y seguro. Solo los Helprs que cumplen con lo que usted escogió pueden postularse. Las demás categorías están abiertas a cualquier Helpr. Antes de enviar una oferta, lea sus reseñas y trabajos terminados en su perfil.`;
         },
       },
       {

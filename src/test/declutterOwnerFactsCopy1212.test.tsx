@@ -28,7 +28,7 @@
  * @mutate src/components/declutter/ListedWhatNext.tsx | detail: free ? t("decl.lwn.today") : t("decl.lwn.todayBuyersPay", | detail: t("decl.lwn.today") ?? t("decl.lwn.todayBuyersPay",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | a: "Yes, if you aren't banned, | a: "Yes, if you're 18 or older, not banned,
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "Do I need an ID to buy or sell on Declutter?", | q: "Do I need anything to buy or sell on Declutter?",
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts | "Every Helpr shows a photo ID once, when they're first hired, and a delivery Helpr before their first delivery. " | ""
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | "Every Helpr verifies a photo ID with Stripe once, when they're first hired and before they can head to your job, and a delivery Helpr before their first delivery. You verify yours once too, the first time you send a Helpr an offer. " | ""
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
@@ -44,6 +44,7 @@ import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
+import { setHelpIdOn } from "@/pages/info/helpCenter/helpIdViewer";
 import { infoPageBody } from "@/lib/seoBodies.mjs";
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 import { BuyerPreviewCard } from "@/components/declutter/BuyerPreviewCard";
@@ -83,7 +84,7 @@ describe("12-12 owner facts: ID check wording", () => {
   });
 
   it("FTU-0941 FTU-0950: Help answers the ID question and no answer implies under-18 members", () => {
-    setIdentityCheckOn(true);
+    setIdentityCheckOn(true); setHelpIdOn(true);
     for (const sections of [FAQ_SECTIONS, FAQ_SECTIONS_ES]) {
       const items = sections.flatMap((s) => s.items);
       expect(items.length).toBeGreaterThan(40);
@@ -92,7 +93,7 @@ describe("12-12 owner facts: ID check wording", () => {
       const noId = items.find((i) => /Do I need an ID to buy or sell on Declutter|Necesito identificación para comprar o vender en Declutter/.test(i.q));
       expect(noId?.a).toMatch(/^No\. /);
       const verified = items.find((i) => /How are Helprs verified|Cómo se verifica a los Helprs/.test(i.q));
-      expect(verified?.a).toMatch(/^(Every Helpr shows a photo ID once|Cada Helpr muestra una identificación)/);
+      expect(verified?.a).toMatch(/^(Every Helpr verifies a photo ID with Stripe once|Cada Helpr verifica una identificación con foto)/);
     }
   });
 });

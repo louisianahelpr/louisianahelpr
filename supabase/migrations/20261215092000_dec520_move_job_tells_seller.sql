@@ -87,7 +87,7 @@ BEGIN
   -- notice never stops the link.
   -- The category is read only here, after the link: it gates no link (a re-picked category still links).
   GET DIAGNOSTICS v_new = ROW_COUNT;
-  SELECT jc.category INTO v_category FROM public.jobs jc WHERE jc.id = p_job_id;
+  SELECT jc.category INTO v_category FROM public.jobs jc WHERE jc.id = p_job_id FOR SHARE;
   IF v_new = 1 AND v_category = 'moving' THEN
     BEGIN
       SELECT o.seller_id INTO v_seller FROM public.declutter_orders o WHERE o.id = p_order_id;
@@ -95,7 +95,7 @@ BEGIN
       PERFORM public.declutter_notify(v_seller, 'declutter_pickups', 'A Helpr may pick up for the buyer',
         format('The buyer posted a job for a Helpr to pick up %s and move it for them. If a Helpr comes, hand it over as usual: they''ll have the buyer''s pickup code.',
                public.declutter_order_items_named(p_order_id)),
-        '/declutter?view=selling', v_uid);
+        '/declutter?tab=selling', v_uid);
     EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'declutter_link_setup_job: seller notice for order % not sent: %', p_order_id, SQLERRM;
     END;

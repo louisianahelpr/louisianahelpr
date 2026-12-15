@@ -5,7 +5,7 @@ import {
   DollarSign, Clock, ShieldCheck, Siren, Handshake, Users, Camera, Sofa, Truck, Star, Ban, MessageSquareText,
 } from "lucide-react";
 import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
-import { jobFeeModelFor, serviceFeeCentsFor } from "@/lib/jobCheckout";
+import { POSTER_FEE_ON_DEFAULT_CENTS, POSTER_PAYS_SENTENCE, POSTER_PAYS_SHORT } from "./termsPosterPays";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { URGENT_FEE_FLOOR_DOLLARS, FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel, formatDollarsWhole } from "@/lib/moneyLimits";
 import { GUARANTEE_RULES, GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
@@ -26,26 +26,6 @@ import { TERMS_SHIPPING_GET_ITEM, TERMS_SHIPPING_PARAGRAPHS } from "../declutter
 // 2026-10-23: nothing is paid without the poster's approval.
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../../supabase/functions/_shared/escrowTiming";
 
-/**
- * THE POSTER PAYS NOTHING ON TOP (owner 2026-10-20: the Terms describe the
- * current flat model). It said "Posting a job has no fee" and then named the
- * setup fee charged at a first post (platform_settings.onboarding_fee_cents =
- * 200, prod 2026-10-25): a "no fee" claim beside a fee that is charged is a
- * misleading representation (FTC Act s.5, 15 U.S.C. 45(a); Louisiana Unfair
- * Trade Practices Act, La. R.S. 51:1405), so it now says "no per-job posting
- * fee" and when the setup fee applies. Read from the checkout's own fee functions at the
- * DEFAULT switch state (jobs_poster_fee off): if that ever charges a poster
- * fee, this sentence stops claiming none (termsPosterPaysNothing guards it).
- * If jobs_poster_fee is switched on for everyone, the Terms must change first
- * (Q2264): the fallback below is a guard, not a complete Terms text (the Helpr
- * fee lines would also be wrong on the poster-fee model).
- */
-const POSTER_FEE_ON_DEFAULT_CENTS = serviceFeeCentsFor(jobFeeModelFor({ switchOn: false }), 10_000, false);
-const POSTER_PAYS_SENTENCE =
-  POSTER_FEE_ON_DEFAULT_CENTS === 0
-    ? "There is no per-job posting fee: the poster pays the job price (and any urgent bonus they add) and nothing on top, apart from sales tax where it applies and, once per account, the one-time account setup fee below."
-    : "The poster pays the job price plus the service fee shown at checkout, before they pay.";
-
 /* ─────────────────────────────  TERMS  ───────────────────────────── */
 export const TermsContent = () => {
   // ID verification is off (switch `identity_check`, owner 2026-10-23): the
@@ -64,7 +44,8 @@ export const TermsContent = () => {
       items={[
         `You must be 18+. Every account verifies its email address before it can post or take jobs.${idOn ? ` You also verify ${ID_ONCE_PER_ACCOUNT}.` : ""}`,
         "Helpr is a marketplace. We don’t perform jobs ourselves and aren’t liable for the work delivered.",
-        `${POSTER_PAYS_SENTENCE} Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.`,
+        `${POSTER_PAYS_SHORT}`,
+        "Doing jobs: Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.",
         // F236 (audit 11-10): the short version names the amounts (setup fee read live; buyer's fee from checkout's numbers).
         `One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account. On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
         "Cancellations, disputes, and behavior rules live in the Community Rules tab. They’re part of this agreement.",

@@ -12,9 +12,9 @@ import { userFacingError } from "@/lib/userFacingError";
  * expanded, until Got It; the card stays in Needs You until then.
  */
 export function BackoutBanner({ job }: { job: object | null | undefined }) {
-  const j = job as { backout_notice?: BackoutNotice; payment_status?: string | null } | null;
+  const j = job as { backout_notice?: BackoutNotice; payment_status?: string | null; no_show_reported_at?: string | null } | null;
   const notice = j?.backout_notice;
-  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} /> : null;
+  return notice ? <BackoutBannerBody notice={notice} moneyHeld={j?.payment_status === "escrow"} fullRefund={!!j?.no_show_reported_at} /> : null;
 }
 
 /**
@@ -26,12 +26,17 @@ export function BackoutBanner({ job }: { job: object | null | undefined }) {
  * (lh-money-escrow review, 2026-10-21). Shown only while the job's payment
  * really is held (`escrow`), read live from the job.
  */
-export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld: boolean): string | null {
-  return kind === "helper_cancelled" && moneyHeld ? "Your payment stays held for whoever you hire next." : null;
+export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld: boolean, fullRefund = false): string | null {
+  if (kind !== "helper_cancelled" || !moneyHeld) return null;
+  // JOB-408 (owner Q6 A): a Helpr who walked away after the start leaves the no-show marker (helper_abort_job), and
+  // a job cancelled with nobody new hired is then refunded in full (void-cancelled-payments).
+  return fullRefund
+    ? "If you don't hire someone else, the job is cancelled and you get every cent back, fees included."
+    : "Your payment stays held for whoever you hire next.";
 }
 
-function BackoutBannerBody({ notice, moneyHeld }: { notice: BackoutNotice; moneyHeld: boolean }) {
-  const moneyLine = backoutMoneyLine(notice.backout_kind, moneyHeld);
+function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean }) {
+  const moneyLine = backoutMoneyLine(notice.backout_kind, moneyHeld, fullRefund);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   return (

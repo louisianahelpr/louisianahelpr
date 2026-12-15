@@ -3,7 +3,8 @@
  * still held, and only while it really is (payment_status 'escrow'), because
  * helper_cancel_booking reopens the job without touching the payment.
  *
- * @mutate src/components/job-card/BackoutBanner.tsx | kind === "helper_cancelled" && moneyHeld ? | kind === "helper_cancelled" ?
+ * @mutate src/components/job-card/BackoutBanner.tsx | if (kind !== "helper_cancelled" \|\| !moneyHeld) return null; | if (kind !== "helper_cancelled") return null;
+ * @mutate src/components/job-card/BackoutBanner.tsx |   return fullRefund\n | return false\n
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
@@ -17,6 +18,13 @@ describe("board 144: the backout banner's money line", () => {
     expect(backoutMoneyLine("helper_cancelled", false)).toBeNull();
     expect(backoutMoneyLine("poster_cancelled", true)).toBeNull();
     expect(backoutMoneyLine("offer_declined", true)).toBeNull();
+  });
+
+  // JOB-408 (owner Q6 A): after a Helpr walks away past the start, the job carries the no-show marker and a cancel
+  // with nobody new hired refunds every cent; the banner no longer says the payment waits for "whoever you hire next".
+  it("a walk-away after the start says the full refund", () => {
+    expect(backoutMoneyLine("helper_cancelled", true, true)).toMatch(/every cent back, fees included/);
+    expect(backoutMoneyLine("helper_cancelled", true, true)).not.toMatch(/stays held/);
   });
 
   it("the premise holds: helper_cancel_booking's reopen leaves payment_status alone", () => {

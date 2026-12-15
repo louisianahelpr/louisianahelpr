@@ -206,7 +206,7 @@ export function ActiveJobSection({
           ? "We told the person who posted this job — final warning. One more strike is a 7-day suspension."
           : outcome === "disputed"
             ? "We told the person who posted this job. Our team will review what you’re owed."
-            : "We told the person who posted this job, and the job is open again. This counts as a reliability strike.",
+            : "We told the person who posted this job, and they'll get every cent back if they don't hire someone else. This counts as a reliability strike.",
     );
   };
 
@@ -394,7 +394,9 @@ export function ActiveJobSection({
           <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood))" }}>
             {abortWorkStarted
               ? "You’ve already started, so we won’t decide who’s owed what on our own. Their payment is held safely and our team reviews it — you may still be paid for the part you did."
-              : "You never started, so the person who posted it is charged nothing. The job reopens for other Helprs right away and their payment stays protected."}
+              // JOB-408 (owner Q6 A): this exit shows only once the job is under way, past its start, so nobody new can be
+              // hired in time; helper_abort_job stamps the no-show marker and the poster gets every cent back.
+              : "You never started, so the person who posted it gets every cent back, fees included, if they don't hire someone else."}
           </p>
           <label htmlFor={`abort-reason-${app.job_id}`} className="block text-ds-11 font-medium text-foreground">
             What happened? The person who posted this job sees this.

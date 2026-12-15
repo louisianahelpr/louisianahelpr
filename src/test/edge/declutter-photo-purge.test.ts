@@ -13,6 +13,7 @@
  * (SQL side proven in src/test/pglite/declutterPhotoPurgeReattach.pglite.mjs).
  * @mutate supabase/functions/declutter-photo-purge/index.ts |       const batch = ((still ?? []) as { storage_path: string }[]).map((r) => r.storage_path); |       const batch = claimed; void still;
  * @mutate supabase/functions/declutter-photo-purge/index.ts |       if (recheckError) { |       if (recheckError && false) {
+ * @mutate supabase/functions/declutter-photo-purge/index.ts |     if (seller === null) { |     if (true) {
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
@@ -76,6 +77,31 @@ describe("declutter-photo-purge", () => {
     const res = await run(fn, "Bearer user-jwt", { p_seller: "99999999-9999-9999-9999-999999999999" });
     expect(res.status).toBe(200);
     expect(dueCalls()).toEqual([{ p_limit: 500, p_seller: SELLER }]);
+  });
+
+  // DEC-176 (20261215194308): the cron's run also removes the due declutter-handover photos, re-checked per batch.
+  it("the cron's run removes the due handover photos (re-checked), a member's own call never does", async () => {
+    const H = "22222222-2222-2222-2222-222222222222/declutter/handover/33333333-3333-3333-3333-333333333333/p.jpg";
+    const KEPT = "22222222-2222-2222-2222-222222222222/declutter/talk/33333333-3333-3333-3333-333333333333/t.jpg";
+    scenario.rpc.declutter_photo_purge_due = [];
+    scenario.rpc.declutter_handover_photos_due = (a?: unknown) =>
+      (a as { p_paths?: string[] }).p_paths ? [{ storage_path: H }] : [{ storage_path: H }, { storage_path: KEPT }];
+    const fn = await load();
+    const res = await run(fn);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, handover_due: 2, handover_removed: 1 });
+    expect(scenario.storage.removeCalls).toEqual([[H]]);
+    const handoverCalls = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "declutter_handover_photos_due");
+    expect(handoverCalls().map((c) => c.args)).toEqual([{ p_limit: 500 }, { p_limit: 2, p_paths: [H, KEPT] }]);
+
+    resetSupabaseMock();
+    recheckAll();
+    scenario.authUser = { id: SELLER };
+    declutterOn();
+    scenario.rpc.declutter_photo_purge_due = [];
+    const own = await run(await load(), "Bearer user-jwt");
+    expect(own.status).toBe(200);
+    expect(handoverCalls()).toHaveLength(0);
   });
 
   it("a member the declutter switch is off for is refused before any claim", async () => {

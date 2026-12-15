@@ -9,7 +9,7 @@
 // @mutate src/components/declutter/BulkActions.tsx | className="sticky bottom-safe-nav z-10 | className="sticky bottom-2 z-10
 // @mutate src/components/declutter/hauledAway.ts | i.status === "ended" && hauled.has(i.id) | i.status === "ended" && false
 // @mutate src/components/declutter/ManagerWaitingForOk.tsx | ?.result === "pending_review" ? "lfs.ap.approvedCheck" | ?.result === "never" ? "lfs.ap.approvedCheck"
-// @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
+// @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";

@@ -39,7 +39,7 @@ export const enDeclOffers = {
   "dof.br.confirmYes": "Accept",
   "dof.br.paid": "The seller accepted {a} of {n}. Paid. See your order in Buying.",
   "dof.br.missed": "The seller accepted {a} of {n}. You didn't pay in time, so they went back up.",
-  "dof.br.payBy": "They are in your cart: pay by {when}.",
+  "dof.br.payBy": "They are in your cart: pay by {when}. If you don't, it counts as a strike (one for the whole checkout).",
   "dof.br.chipPaid": "Paid",
   "dof.br.chipBack": "Went back up",
   "dof.br.chipRemoved": "Taken out of your cart",
@@ -49,7 +49,7 @@ export const enDeclOffers = {
   "dof.br.sellerCanceled": "The seller accepted {a} of {n}, then canceled. Nothing was charged.",
   "dof.br.acceptedHead": "The seller accepted {a} of {n}.",
   "dof.br.acceptedHeadGone": "The seller accepted {a} of {n} ({g} sold meanwhile).",
-  "dof.br.payWithin": "They are in your cart: pay within 24 hours.",
+  "dof.br.payWithin": "They are in your cart: pay within 24 hours. If you don't, it counts as a strike (one for the whole checkout).",
   // DEC-090: the offer suggestion, the item page's "your offer" and "reserved" boxes, bundle asks and the bundle row.
   "dof.sug.finding": "Finding a fair offer…",
   "dof.sug.offer": "Suggested offer: {amount}",

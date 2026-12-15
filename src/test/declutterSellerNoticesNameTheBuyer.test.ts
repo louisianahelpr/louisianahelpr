@@ -6,7 +6,7 @@
  * Reads the EFFECTIVE definitions. Backend proof: src/test/pglite/declutterSellerNoticesNameTheBuyer.pglite.mjs (3x;
  * 6 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
+// @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
 // @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
 // @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
 import { describe, expect, it } from "vitest";
@@ -33,7 +33,7 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     // Restated with the block/ban rule (20261112010100).
     // Then Q4-34 DEC-501 / DEC-496 (20261209150000), restated with the buyer-blocked branch and the review asks.
     // Then Q4-94 DEC-086 / DEC-500 (20261210233000): the saver-offer expiry and the buyer-out branch.
-    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261213071506_dec_notices_clear_reopen_words_nudge_title\.sql$/); // Q4-99 DEC-472 restated it after Q4-94; DEC-482 (20261213071506) after that
+    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261215194349_dec081_one_strike_per_missed_checkout\.sql$/); // Q4-99 DEC-472 restated it after Q4-94; DEC-482 (20261213071506) after that; DEC-081 (20261215194349) after that
   });
 
   it("bundle request", () => {

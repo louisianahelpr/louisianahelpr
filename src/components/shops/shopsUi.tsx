@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -169,7 +169,26 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
     queryFn: () => fetchHasOpenShopOrder(uid!),
     enabled: allowOpenOrders && settled && !!uid,
   });
-  if (enabled) return <>{children}</>;
+  // SHO-067: a screen that already opened stays mounted when the switch turns off (typed edits and an owner's shop are
+  // not swapped for "Coming soon"); a note says Shops is closed for a short time and saving is off.
+  const wasOpen = useRef(false);
+  if (enabled) wasOpen.current = true;
+  if (enabled || wasOpen.current) {
+    // One tree shape whether on or kept open, so React keeps the screen's own state when the switch turns off.
+    const kept = !enabled;
+    return (
+      <ShopsPausedContext.Provider value={kept}>
+        <ShopsKeptOpenContext.Provider value={kept}>
+          {kept ? (
+            <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4" data-testid="shops-closed-kept-open">
+              <ShopsNotice title={tr("shb.paused.closedTitle")}>{tr("shb.paused.closedBody")}</ShopsNotice>
+            </div>
+          ) : null}
+          {children}
+        </ShopsKeptOpenContext.Provider>
+      </ShopsPausedContext.Provider>
+    );
+  }
   if (settled && allowOpenOrders && uid && openOrder.data === true) {
     return <ShopsPausedContext.Provider value>{children}</ShopsPausedContext.Provider>;
   }
@@ -189,6 +208,8 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
 
 /** SHO-004: true under a ShopsGate that let an open order through while the switch is off. */
 const ShopsPausedContext = createContext(false);
+/** SHO-067: true when ShopsGate kept an open screen after the switch turned off (it shows its own note). */
+const ShopsKeptOpenContext = createContext(false);
 
 /** SHO-004: true when ShopsGate let an open order through with Shops switched off (the screen shows orders only). */
 export function useShopsPaused(): boolean {
@@ -198,8 +219,9 @@ export function useShopsPaused(): boolean {
 /** SHO-004: "Shops is paused for now", shown on an order list only while ShopsGate let it through switched off. */
 export function ShopsPausedNotice() {
   const paused = useShopsPaused();
+  const keptOpen = useContext(ShopsKeptOpenContext);
   const { t: tt } = useLanguage();
-  if (!paused) return null;
+  if (!paused || keptOpen) return null;
   return <ShopsNotice title={tt("shb.paused.title")}>{tt("shb.paused.body")}</ShopsNotice>;
 }
 

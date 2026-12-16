@@ -210,6 +210,8 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.err.serviceNoStock": "Un servicio se reserva, no se guarda en inventario, así que no tiene cantidad que guardar.",
   // SHO-004
   "shb.paused.title": "Tiendas está en pausa por ahora",
+  "shb.paused.closedTitle": "Tiendas está cerrado por un momento",
+  "shb.paused.closedBody": "Su tienda y sus pedidos están seguros. Guardar está apagado hasta que vuelva a abrir.",
   "shb.paused.body": "Sus pedidos abiertos se terminan aquí. Los pedidos nuevos están apagados hasta que Tiendas vuelva a abrir.",
   // SHO-441
   "shb.payout.byHand": "Se le deben {amount}. Louisiana Helpr se lo está enviando a mano.",

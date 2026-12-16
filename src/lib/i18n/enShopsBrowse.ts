@@ -217,6 +217,9 @@ export const enShopsBrowse = {
   "shb.err.serviceNoStock": "A service is booked, not kept in stock, so it has no count to save.",
   // SHO-004: Shops switched off while the member has an open order (ShopsGate allowOpenOrders).
   "shb.paused.title": "Shops is paused for now",
+  // SHO-067: an open screen kept on screen after Shops is switched off.
+  "shb.paused.closedTitle": "Shops is closed for a short time",
+  "shb.paused.closedBody": "Your shop and your orders are safe. Saving is off until it opens again.",
   "shb.paused.body": "Your open orders still finish here. New orders are off until Shops opens again.",
   // SHO-441: a shop payout the money job stopped trying (12 tries), and one an admin sent by hand.
   "shb.payout.byHand": "{amount} is owed to you. Louisiana Helpr is sending this by hand.",

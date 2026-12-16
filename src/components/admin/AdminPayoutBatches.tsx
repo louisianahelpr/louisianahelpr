@@ -422,7 +422,7 @@ const AdminPayoutBatches = () => {
               onHold={(b) => setHoldReasonDraft({ helperId: b.helper_id, reason: "" })}
               onPay={(b) => setConfirmBatch(b)}
               onRelease={releaseHold}
-              onDeny={(b) => setDenyDraft({ helperId: b.helper_id, reason: "Compliance review failed" })}
+              onDeny={(b) => setDenyDraft({ helperId: b.helper_id, reason: "" })}
             />
           ))}
         </div>
@@ -431,7 +431,7 @@ const AdminPayoutBatches = () => {
       {/* DEC-569: a hold with no job batch (a Declutter seller's sale check) shows and is lifted here. */}
       {!isInitialLoading && !isError && holdsKnown && (
       <HoldsWithNoJobPay holdRows={holdRows} batchHelperIds={new Set(batches.map((b) => b.helper_id))}
-        onRelease={releaseHold} onDeny={(id) => setDenyDraft({ helperId: id, reason: "Compliance review failed" })} />
+        onRelease={releaseHold} onDeny={(id) => setDenyDraft({ helperId: id, reason: "" })} />
       )}
 
       {/* Sticky bulk action bar while a selection is active. It reads the
@@ -518,6 +518,8 @@ const AdminPayoutBatches = () => {
                 Records the denial decision to admin_audit_log and tags the
                 hold as denied. No Stripe transfer is fired or reversed.
               </p>
+              {/* FTU-1634: the deny sends this reason to the Helpr (bell + push, 20261215235305). No pre-filled reason. */}
+              <p data-deny-member-reads="">The Helpr gets a notice with this reason, word for word. Write it for them.</p>
             </DialogBody>
             <Textarea
               aria-label="Denial reason"

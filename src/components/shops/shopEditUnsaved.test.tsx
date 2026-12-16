@@ -6,6 +6,8 @@
  *
  * @mutate src/components/shops/ShopEditView.tsx |       if (myId.data && dirtySections.length > 0) { |       if (false) {
  * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), | void (
+ * @mutate src/components/shops/ShopEditView.tsx | { parts: dirtySections.join(", ") } | { parts: (stillUnsaved ?? []).join(", ") }
+ * @mutate src/components/shops/ShopEditView.tsx | const loadingTitle = myId.isLoading ? t("sed.title.mine") : myId.data ? t("sed.title.edit") : t("sed.title.open"); | const loadingTitle = t("sed.title.mine");
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -39,7 +41,17 @@ vi.mock("./ShopFaqsEditor", async () => {
   return { default: FaqsStub };
 });
 vi.mock("./ShopPickupAddressSection", () => ({ default: () => null }));
-vi.mock("./ShopPermitSection", () => ({ default: () => null }));
+const permitDirty = vi.hoisted(() => ({ on: false }));
+vi.mock("./ShopPermitSection", async () => {
+  const { useState } = await import("react");
+  const { useReportUnsaved } = await import("./unsavedSections");
+  function PermitStub() {
+    const [dirty, setDirty] = useState(permitDirty.on);
+    useReportUnsaved("Permit", dirty);
+    return <button type="button" onClick={() => setDirty(false)}>Save permit</button>;
+  }
+  return { default: PermitStub };
+});
 vi.mock("./ShopItemsSection", () => ({ default: () => null }));
 
 const api = vi.hoisted(() => ({ fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1"), saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
@@ -84,6 +96,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.fetchShop.mockResolvedValue(page());
   faqDirty.on = false;
+  permitDirty.on = false;
   orders.mode = "off";
 });
 
@@ -154,5 +167,27 @@ describe("S2-034: the Custom orders box is the one switch", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[2]).toBe("full_hold");
+  });
+});
+
+describe("SHO-066: the title and the still-unsaved note", () => {
+  it("names only the parts still unsaved after one of them is saved", async () => {
+    faqDirty.on = true;
+    permitDirty.on = true;
+    renderEdit();
+    await screen.findByText("FAQs");
+    fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes Two" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
+    const note = await screen.findByTestId("shop-still-unsaved");
+    expect(note.textContent).toContain("Permit");
+    fireEvent.click(screen.getByRole("button", { name: "Save permit" }));
+    await waitFor(() => expect(screen.getByTestId("shop-still-unsaved").textContent).not.toContain("Permit"));
+    expect(screen.getByTestId("shop-still-unsaved").textContent).toContain("Questions buyers ask");
+  });
+
+  it("an owner whose shop is still loading already sees Edit my shop", async () => {
+    api.fetchShop.mockReturnValue(new Promise(() => undefined));
+    renderEdit();
+    expect(await screen.findByRole("heading", { name: "Edit my shop" })).toBeTruthy();
   });
 });

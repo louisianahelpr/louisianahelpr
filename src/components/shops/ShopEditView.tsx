@@ -417,7 +417,8 @@ export default function ShopEditView() {
     {formError && <p className="text-ds-13 text-destructive-ink" role="alert">{formError}</p>}
     {stillUnsaved && dirtySections.length > 0 && (
       <p className="rounded-xl bg-muted/70 px-3 py-2 text-ds-13" role="status" data-testid="shop-still-unsaved">
-        {t("sed.stillUnsaved", { parts: stillUnsaved.join(", ") })}
+        {/* SHO-066: the parts still unsaved now (a part saved since drops off), not the list from the save tap. */}
+        {t("sed.stillUnsaved", { parts: dirtySections.join(", ") })}
       </p>
     )}
   </form>
@@ -477,8 +478,10 @@ export default function ShopEditView() {
 
   if (myId.isLoading || categories.isLoading || (myId.data && (shop.isLoading || customMode.isLoading))) {
     // The page shell is returned here (not inside the skeleton) so the shell guard can see it.
+    // SHO-066: the shop id loads first, so once it is known the title is already the one the page keeps.
+    const loadingTitle = myId.isLoading ? t("sed.title.mine") : myId.data ? t("sed.title.edit") : t("sed.title.open");
     return (
-      <AppPage title={t("sed.title.mine")} backTo="/shops">
+      <AppPage title={loadingTitle} backTo="/shops">
         <ShopEditSkeleton>{formEl}</ShopEditSkeleton>
       </AppPage>
     );

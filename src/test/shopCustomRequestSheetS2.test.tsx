@@ -2,6 +2,10 @@
  * S2-021 (Shops audit 2, the rest): the request form sends an optional "Need it by" date (the server took one; the form
  * always sent null, so "Wanted by" never showed), and the confirmation links to My orders, where the price shows up.
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx | sendCustomRequest(shopId, text, needBy \|\| null) | sendCustomRequest(shopId, text, null)
+ * SHO-190 (deep audit 12-03): the date is the shared DatePickerField (as the order form), opening on the first day it can
+ * be, and the optional date can be cleared.
+ * @mutate src/components/shops/ShopCustomRequestSheet.tsx | max={bounds.max} openAt={bounds.min} | max={bounds.max}
+ * @mutate src/components/shops/ShopCustomRequestSheet.tsx | onClick={() => setNeedBy("")} | onClick={() => undefined}
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -16,6 +20,12 @@ vi.mock("@/lib/shops/customRequests", async (io) => ({
   sendCustomRequest: async (...a: unknown[]) => { sent.calls.push(a); return "r1"; },
 }));
 
+vi.mock("@/components/DatePickerField", () => ({
+  DatePickerField: ({ id, onChange, min, openAt, value }: { id: string; onChange: (v: string) => void; min: string; openAt?: string; value: string }) => (
+    <button type="button" id={id} data-testid="need-by" data-open-at={openAt ?? ""} data-value={value} onClick={() => onChange(min)}>pick</button>
+  ),
+}));
+
 import ShopCustomRequestSheet, { wantedDateBounds } from "@/components/shops/ShopCustomRequestSheet";
 
 describe("S2-021 the request form", () => {
@@ -26,10 +36,23 @@ describe("S2-021 the request form", () => {
     render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
     fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A birthday cake" } });
     const { min } = wantedDateBounds();
-    fireEvent.change(screen.getByLabelText("Need it by (optional)"), { target: { value: min } });
+    const picker = screen.getByTestId("need-by");
+    expect(picker.getAttribute("data-open-at")).toBe(min);
+    fireEvent.click(picker);
     fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
     await waitFor(() => expect(sent.calls).toHaveLength(1));
     expect(sent.calls[0]).toEqual(["s1", "A birthday cake", min]);
     expect((await screen.findByRole("link", { name: "My orders" })).getAttribute("href")).toBe("/shops/orders");
+  });
+  it("SHO-190: a picked Need-by date can be cleared", async () => {
+    sent.calls.length = 0;
+    render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopCustomRequestSheet shopId="s1" /></QueryClientProvider></MemoryRouter>);
+    fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });
+    fireEvent.click(screen.getByTestId("need-by"));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear the date" }));
+    expect(screen.getByTestId("need-by").getAttribute("data-value")).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
+    await waitFor(() => expect(sent.calls).toHaveLength(1));
+    expect(sent.calls[0]).toEqual(["s1", "A cake", null]);
   });
 });

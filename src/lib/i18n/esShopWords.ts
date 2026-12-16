@@ -158,7 +158,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.under_18_to_order": "Debe tener 18 años o más para pedir en Shops.",
   "she.too_many_order_requests": "Ha empezado muchos pedidos en la última hora. Espere un rato e inténtelo otra vez.",
   "she.pickup_address_missing": "Esta tienda todavía no recibe pedidos. Le falta agregar su dirección de recogida.",
-  "she.pickup_address_unusable": "Esta tienda tiene que corregir su dirección de recogida antes de recibir pedidos. Inténtelo más tarde.",
+  "she.pickup_address_unusable": "Esta tienda no puede recibir pedidos ahora. Ya le avisamos a la tienda. No se cobró nada.",
   "she.service_address_needed": "Agregue la dirección donde se hará el trabajo.",
   "she.invalid_service_address": "Revise la dirección: calle y número, ciudad y un código postal de Louisiana.",
   "she.service_address_unusable": "No pudimos usar esa dirección para el impuesto sobre las ventas. Revísela e inténtelo otra vez.",

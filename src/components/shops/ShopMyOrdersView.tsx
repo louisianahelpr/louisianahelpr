@@ -28,6 +28,7 @@ import ShopMyStrikes from "./ShopMyStrikes";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
+import { clearSentShopCart } from "./shopCart";
 
 /** The buyer's order groups under Shops > Orders (owner, 2026-10-19). */
 const BUYER_GROUPS = ["waiting", "accepted", "done"] as const;
@@ -112,6 +113,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   useEffect(() => {
     const said = checkoutReturnToast(params);
     if (!said) return;
+    // SHO-212: the order just sent is not waiting on the shop's page next time.
+    if (said.param === "sent") clearSentShopCart();
     // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
     // and falls back to English if they can't load), so the toast never fires in English ahead of them.
     void ensureLangLoaded().then(() => toast.success(t(said.words)));

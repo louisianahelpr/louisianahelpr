@@ -587,6 +587,8 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.cr.count": "{n}/{max}. Sin teléfonos, correos ni enlaces.",
   "shb.sp.cr.needBy": "Lo necesito para (opcional)",
   "shb.sp.cr.needByHint": "Si la tienda no ha contestado para ese día, la solicitud se termina.",
+  "shb.sp.cr.pickDay": "Elija un día (opcional)",
+  "shb.sp.cr.clearDate": "Borrar la fecha",
   "shb.sp.cr.sending": "Enviando…",
   "shb.sp.cr.send": "Enviar a la tienda",
   "shb.sp.dl.title": "Descargas",

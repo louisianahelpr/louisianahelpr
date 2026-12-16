@@ -4,7 +4,7 @@
  * page in it); a component rendered without the provider keeps its own quantities, as the order sheet always did.
  * Nothing here is the protection: shops_request_order re-checks every line.
  */
-import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import type { ShopItem } from "@/lib/shops/items";
 import type { ShopItemOptions } from "@/lib/shops/variants";
 import type { ItemPreorder } from "@/lib/shops/preorders";
@@ -54,8 +54,66 @@ export function isItemKey(key: string, itemId: string): boolean {
 
 const ShopCartContext = createContext<ShopCart | null>(null);
 
-export function ShopCartProvider({ children }: { children: ReactNode }) {
-  const [qty, setQty] = useState<ShopQty>({});
+/**
+ * SHO-212 (deep audit 12-03): the page's order survives leaving it (backing out of Stripe's page is a full page load;
+ * Message and Back unmount it too). Kept per shop in sessionStorage (this tab only, gone when it closes). Every read and
+ * write is guarded: storage can be off (private mode) or full, and then the order simply lives in memory as before.
+ * The shop whose order went to Stripe is remembered; My orders' "order sent" return clears that shop's order.
+ */
+const CART_KEY = (shopId: string) => `shop-cart:${shopId}`;
+const SENT_KEY = "shop-cart-sent";
+
+export function readStoredCart(shopId: string): ShopQty {
+  try {
+    const raw = window.sessionStorage.getItem(CART_KEY(shopId));
+    const v: unknown = raw ? JSON.parse(raw) : null;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    const out: ShopQty = {};
+    for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+      if (typeof n === "number" && Number.isInteger(n) && n > 0 && n <= MAX_PER_LINE) out[k] = n;
+    }
+    return out;
+  } catch (err) {
+    console.warn("[shops] could not read the saved order", err);
+    return {};
+  }
+}
+
+function writeStoredCart(shopId: string, qty: ShopQty) {
+  try {
+    const kept = Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0));
+    if (Object.keys(kept).length === 0) window.sessionStorage.removeItem(CART_KEY(shopId));
+    else window.sessionStorage.setItem(CART_KEY(shopId), JSON.stringify(kept));
+  } catch (err) {
+    console.warn("[shops] could not save the order", err);
+  }
+}
+
+/** Called as the order goes to the payment page: My orders' "order sent" return clears this shop's saved order. */
+export function markShopCartSent(shopId: string) {
+  try {
+    window.sessionStorage.setItem(SENT_KEY, shopId);
+  } catch (err) {
+    console.warn("[shops] could not note the sent order", err);
+  }
+}
+
+/** My orders, back from a paid payment page: the order that was sent is not offered again. */
+export function clearSentShopCart() {
+  try {
+    const shopId = window.sessionStorage.getItem(SENT_KEY);
+    if (shopId) window.sessionStorage.removeItem(CART_KEY(shopId));
+    window.sessionStorage.removeItem(SENT_KEY);
+  } catch (err) {
+    console.warn("[shops] could not clear the sent order", err);
+  }
+}
+
+export function ShopCartProvider({ children, shopId }: { children: ReactNode; /** SHO-212: keeps this shop's order across leaving the page. */ shopId?: string }) {
+  const [qty, setQty] = useState<ShopQty>(() => (shopId ? readStoredCart(shopId) : {}));
+  useEffect(() => {
+    if (shopId) writeStoredCart(shopId, qty);
+  }, [shopId, qty]);
   return <ShopCartContext.Provider value={{ qty, setQty }}>{children}</ShopCartContext.Provider>;
 }
 

@@ -626,6 +626,8 @@ export const enShopsBrowse = {
   "shb.sp.cr.count": "{n}/{max}. No phone numbers, emails or links.",
   "shb.sp.cr.needBy": "Need it by (optional)",
   "shb.sp.cr.needByHint": "If the shop hasn't answered by then, the request ends.",
+  "shb.sp.cr.pickDay": "Pick a day (optional)",
+  "shb.sp.cr.clearDate": "Clear the date",
   "shb.sp.cr.sending": "Sending…",
   "shb.sp.cr.send": "Send to the shop",
   "shb.sp.dl.title": "Downloads",

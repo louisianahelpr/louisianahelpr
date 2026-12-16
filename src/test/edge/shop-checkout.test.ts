@@ -44,8 +44,14 @@
  * @mutate supabase/functions/shop-checkout/index.ts |      await closeOrder("a gift that covers it all"); |      void 0;
  * @mutate supabase/functions/shop-checkout/index.ts |      await closeOrder("its gift was refused"); |      void 0;
  * @mutate supabase/functions/shop-checkout/index.ts |    meta.gift_cents = String(applied); |    void 0;
- * @mutate supabase/functions/shop-checkout/index.ts |    if (giftCents > 0) await closeOrder("its page did not match"); |    void 0;
- * @mutate supabase/functions/shop-checkout/index.ts |    if (giftCents > 0) await closeOrder("its page was not attached"); |    void 0;
+ * @mutate supabase/functions/shop-checkout/index.ts |    await closeFrozen("its page did not match"); |    void 0;
+ * @mutate supabase/functions/shop-checkout/index.ts |    await closeFrozen("its page was not attached"); |    void 0;
+ * SHO-207 (S038 complete): a payment page Stripe could not make, a page that does not match or one not attached closes
+ * the order at once, gift or not.
+ * @mutate supabase/functions/shop-checkout/index.ts |    await closeFrozen("the payment page failed"); |    void 0;
+ * @mutate supabase/functions/shop-checkout/index.ts |  } catch (pageErr) { |  } catch (pageErr) { if (pageErr) throw pageErr;
+ * SHO-214: the shop's own delivery fee the buyer saw must be the fee that froze.
+ * @mutate supabase/functions/shop-checkout/index.ts |    if (!byHelpr && shownShopCents !== null && frozenHelprCents !== shownShopCents) { |    if (false) {
  * Launch rule (gift cards refused on Shops while SHOP_GIFT_CARDS is not "on"):
  * @mutate supabase/functions/shop-checkout/index.ts |  if (giftCardId && Deno.env.get("SHOP_GIFT_CARDS") !== "on") { |  if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |  if (giftCardId && Deno.env.get("SHOP_GIFT_CARDS") !== "on") { |  if (giftCardId && Deno.env.get("SHOP_GIFT_CARDS") === "off") {
@@ -692,6 +698,28 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
     expect(res.status).toBe(500);
     expect(stripeMock.checkout.sessions.expire).toHaveBeenCalledWith("cs_live_bad");
     expect(rpcs("shop_attach_checkout_session")).toHaveLength(0);
+    // SHO-207: closed at once with no gift too, not left awaiting_hold for the 2-hour sweep.
+    expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+  });
+
+  it("SHO-207: a page that is not attached closes the order at once, gift or not", async () => {
+    const fn = await load();
+    frozen();
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6100 + 375 + 150 });
+    scenario.rpcErrors = { ...(scenario.rpcErrors ?? {}), shop_attach_checkout_session: { message: "order_closed", code: "55000" } };
+    expect((await fn.fetch(ask(fn))).status).toBe(409);
+    expect(stripeMock.checkout.sessions.expire).toHaveBeenCalledWith("cs_live_shop");
+    expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+  });
+
+  it("SHO-207: a payment page Stripe could not make closes the frozen order and is a try-again", async () => {
+    const fn = await load();
+    frozen();
+    stripeMock.checkout.sessions.create.mockRejectedValue(Object.assign(new Error("api down"), { type: "StripeAPIError", statusCode: 500 }));
+    const res = await fn.fetch(ask(fn));
+    expect(res.status).toBe(503);
+    expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+    expect(rpcs("shop_attach_checkout_session")).toHaveLength(0);
   });
 
   it("a refusal from the SQL is passed through in its own words, and no page is opened", async () => {
@@ -776,6 +804,11 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       body: { action: "order", shop_id: SHOP, lines: [{ item_id: ITEM, quantity: 2 }], ready_date: "2026-10-30", note: "",
         terms: { cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before" }, delivery },
     });
+    const askDeliveredAt = (fn: Awaited<ReturnType<typeof load>>, cents: number) => fn.request({
+      headers: { Authorization: "Bearer buyer-jwt" },
+      body: { action: "order", shop_id: SHOP, lines: [{ item_id: ITEM, quantity: 2 }], ready_date: "2026-10-30", note: "",
+        terms: { cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before" }, delivery: DROP, delivery_cents: cents },
+    });
     function delivered() {
       frozen();
       scenario.rpc.shop_set_order_delivery = { order_id: ORDER, delivery_cents: 800, delivery_miles: 4, total_cents: 7275 };
@@ -812,6 +845,32 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       const res = await fn.fetch(askDelivered(fn));
       expect(res.status).toBe(409);
       expect(rpcs("shops_mark_pickup_address_refused")).toHaveLength(0);
+    });
+
+    it("SHO-214: the shop's fee the buyer saw is the fee that froze: a changed fee closes the order and says the new one", async () => {
+      const fn = await load();
+      delivered();
+      const res = await fn.fetch(askDeliveredAt(fn, 500));
+      expect(res.status).toBe(409);
+      expect(await json(res)).toEqual({ error: "delivery_rate_changed", delivery_cents: 800 });
+      expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+      expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    });
+
+    it("SHO-214: the same fee goes through; an older app that sends no fee is not checked", async () => {
+      const fn = await load();
+      delivered();
+      stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://x", amount_subtotal: 6100 + 375 + 800 + 150 });
+      expect((await fn.fetch(askDeliveredAt(fn, 800))).status).toBe(200);
+      expect((await fn.fetch(askDelivered(fn))).status).toBe(200);
+      expect(rpcs("shops_cancel_order_request")).toHaveLength(0);
+    });
+
+    it("SHO-214: a shown shop fee that is not a whole number of cents is a bad request", async () => {
+      const fn = await load();
+      delivered();
+      expect((await fn.fetch(askDeliveredAt(fn, 8.5))).status).toBe(400);
+      expect(rpcs("shop_set_order_delivery")).toHaveLength(0);
     });
 
     it("a drop-off the SQL refuses (too far) closes the just-frozen order and opens no page", async () => {

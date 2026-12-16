@@ -28,7 +28,8 @@ interface DatePickerFieldProps {
    * calendar one month at a time) and the popover opens at this month.
    */
   max?: string;
-  /** `YYYY-MM-DD`: where the wheel starts when no date is chosen (wheel only). */
+  /** `YYYY-MM-DD`: where the wheel starts, or the month the calendar opens on, when no date is chosen
+   *  (SHO-210: a shop whose first open day is next month opens there, not on a month of greyed days). */
   openAt?: string;
   placeholder?: string;
   id?: string;
@@ -208,7 +209,7 @@ export function DatePickerField({
               setOpen(false);
             }}
             disabled={(d) => d < minDate || (maxDate ? d > maxDate : false) || (isDateDisabled ? isDateDisabled(toLocalIso(d)) : false)}
-            defaultMonth={selected ?? maxDate}
+            defaultMonth={selected ?? (openAt ? parseLocalDate(openAt) : maxDate)}
             startMonth={maxDate ? minDate : undefined}
             endMonth={maxDate}
             captionLayout={maxDate ? "dropdown" : undefined}

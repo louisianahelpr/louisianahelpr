@@ -8,7 +8,7 @@
  *
  * @mutate src/components/shops/ShopView.tsx | onClick={() => (s.paused ? pause.mutate(false) : setConfirmPause(true))} | onClick={() => pause.mutate(!s.paused)}
  * @mutate src/components/shops/ShopView.tsx |     if (shopName) document.title = `${shopName} — Helpr`; |     void shopName;
- * @mutate src/components/shops/ShopView.tsx |         {(s.follower_count > 0 \|\| offersLine) && ( |         {true && (
+ * @mutate src/components/shops/ShopView.tsx | [s.follower_count > 0 ? (s.follower_count === 1 | [true ? (s.follower_count === 1
  * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name })); |       void next;
  * @mutate src/components/shops/ShopView.tsx |             <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p> |             {s.mine && <p>{t("shv.pausedBody")}</p>}
  * @mutate src/components/shops/ShopProfile.tsx | alt={t("shb.profile.galleryAlt", { n: i + 1, name })} | alt=""

@@ -270,6 +270,8 @@ describe("every pop-up title is sentence case", () => {
     // reserved or paid for (DeclutterStopSale in DeclutterTakeDown.tsx).
     // 280 (DEC-492, train 12-15): +1 "Appeal this strike", the member's strike appeal sheet (DeclutterStrikeAppeal.tsx,
     // SheetHero t("dsl.strike.appealTitle")).
+    // 281 (fix/audit-ml-1215-sho-05, 12-15): +1 "Pause your shop?", the shop owner's pause confirm (SHO-177, ShopView's
+    // BrandConfirmDialog, t("shv.pauseConfirmTitle")).
     expect(all.length).toBe(280);
   });
 

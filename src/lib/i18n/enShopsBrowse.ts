@@ -136,7 +136,7 @@ export const enShopsBrowse = {
   "shb.dash.acceptBodyDelivery": "The buyer's card is charged now, and you're paid {amount} for it, delivery included. Only accept if you can have it ready on the date.",
   "shb.dash.accepting": "Accepting…",
   // SHO-091 / SHO-084 / SHO-090: the accept dialog's money lines, and a held order while Shops is paused for strikes.
-  "shb.dash.acceptDebt": "If you owe a card processing cost from an earlier cancel, it comes out first.",
+  "shb.dash.acceptDebt": "If you owe a card cost from an earlier cancel, it comes out first.",
   "shb.dash.acceptPayoutSetup": "To get this money, add your payout account afterward. It's at the top of your Shop tab.",
   "shb.dash.strikesHeldOrder": "Shops is paused for you, so you can't accept new orders. Decline so the buyer's hold drops.",
   "shb.dash.acceptCharge": "Accept and charge",

@@ -97,7 +97,7 @@ describe("the Shop tab, lane 02", () => {
     const text = dialog.textContent ?? "";
     expect(text).toContain("you're paid $20.00 for it");
     expect(text).toContain("A one-time $2 setup fee comes out of your first payout.");
-    expect(text).toContain("If you owe a card processing cost from an earlier cancel, it comes out first.");
+    expect(text).toContain("If you owe a card cost from an earlier cancel, it comes out first.");
     expect(text).toContain("To get this money, add your payout account afterward.");
   });
 

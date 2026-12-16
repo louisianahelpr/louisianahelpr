@@ -213,7 +213,7 @@ export const enShopWords = {
   "shw.hand_it_over_in_person_default": "Hand it over in person (default)",
   "shw.you_hand_the_order_to_the_buyer_they_tap_i_got_it_or_you_tap_handed_ov": "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
   "shw.leave_it_out_with_a_photo": "Leave it out with a photo",
-  "shw.you_leave_the_order_out_at_your_pickup_spot_and_take_a_photo_youre_pai": "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.",
+  "shw.you_leave_the_order_out_at_your_pickup_spot_and_take_a_photo_youre_pai": "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card cost comes out of your next payout, and it counts as a Shops strike.",
 } as const;
 
 addEnglish(enShopWords);

@@ -45,7 +45,7 @@ export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: s
   porch: {
     shop: {
       label: "Leave it out with a photo",
-      detail: "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.",
+      detail: "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card cost comes out of your next payout, and it counts as a Shops strike.",
     },
     label: "Left out for pickup",
     detail: "You leave the order out and take a photo of it. The buyer taps \"I got it\". With your photo, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.",

@@ -71,7 +71,7 @@ describe("SHO-081 / SHO-083 / SHO-073: handover and delivery words", () => {
     wrap(<HandoverModePicker shopId="s1" />);
     expect(await screen.findByRole("radio", { name: /Hand it over in person \(default\)/ })).toBeTruthy();
     const porch = screen.getByRole("radio", { name: /Leave it out with a photo/ });
-    expect(porch.textContent).toContain("No ready photo by 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.");
+    expect(porch.textContent).toContain("No ready photo by 3 days after the ready date: the buyer is refunded in full, the card cost comes out of your next payout, and it counts as a Shops strike.");
     expect(screen.getByRole("heading", { name: "How you hand orders over" })).toBeTruthy();
     expect(document.body.textContent).toContain("Deliveries, rentals and services are always in person.");
     expect(enShopsBrowse["shb.set.pickupOnly"]).toBe("I don't deliver");

@@ -15,7 +15,8 @@
  * @mutate supabase/migrations/20261215232119_crew_jobs_never_revision_requested.sql |      AND COALESCE(NEW.is_group_job, false) |      AND false
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 

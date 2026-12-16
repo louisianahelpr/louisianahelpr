@@ -127,7 +127,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   // look through and step back out of, not a layout preference.
   const {
     savedJobIds, setSavedJobIds, dismissedJobIds, setDismissedJobIds, savedRead,
-  } = useDashboardSideQueries({ userId: user?.id, allJobs });
+  } = useDashboardSideQueries({ userId: user?.id, allJobs, hasNextPage });
   const [savedOnly, setSavedOnly] = useState(false);
   const toggleSavedOnly = useCallback(() => setSavedOnly((v) => !v), []);
   const clearSavedOnly = useCallback(() => setSavedOnly(false), []);

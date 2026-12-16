@@ -1,5 +1,4 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
-import type { PostedActivity, AppliedActivity } from "@/hooks/useActivityData";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
 
 /**

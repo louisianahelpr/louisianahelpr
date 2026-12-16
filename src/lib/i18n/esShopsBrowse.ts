@@ -249,7 +249,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.leak.payApp": "menciona una app de pago como Venmo o Cash App",
   "shb.leak.payOutside": "pide a los compradores pagar o contactarte fuera de la app (como \"solo efectivo\" o \"mándame un texto\")",
   "shb.leak.takeOut": "Quítalo: los compradores te escriben y pagan en la app.",
-  "shb.leak.socialPages": "Agrega tus redes en Redes sociales.",
+  "shb.leak.socialPages": "Agrega tus redes en Redes sociales",
   "shb.err.shopTextSocialPages": "Deja los teléfonos, correos, sitios web y redes sociales fuera del texto de tu tienda. Agrega tus redes en Redes sociales.",
   "shb.err.faqSocialPages": "Deja los teléfonos, correos, sitios web y redes sociales fuera de tus preguntas y respuestas. Agrega tus redes en Redes sociales.",
   "shb.social.title": "Redes sociales",

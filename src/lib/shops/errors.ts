@@ -460,8 +460,8 @@ export function shopContactLeakWords(message: string): string | null {
   const reason = m ? LEAK_REASON[m[1]] : undefined;
   if (!field || !reason) return null;
   const takeOut = wordInLang("shb.leak.takeOut", "Take it out: buyers message you and pay in the app.");
-  const social = wordInLang("shb.leak.socialPages", "Add your social pages under Social pages instead.");
-  return `${wordInLang(field[0], field[1])} ${wordInLang(reason[0], reason[1])}. ${takeOut} ${social}`;
+  const social = wordInLang("shb.leak.socialPages", "Add your social pages under Social pages instead");
+  return `${wordInLang(field[0], field[1])} ${wordInLang(reason[0], reason[1])}. ${takeOut} ${social}.`;
 }
 
 function socialPagesRefusal(message: string): string {

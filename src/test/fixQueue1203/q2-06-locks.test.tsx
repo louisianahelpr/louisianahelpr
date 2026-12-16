@@ -8,7 +8,7 @@
  * @mutate src/components/shops/ShopEditView.tsx | <ShopPickupAddressSection lockedNote={pausedNote} /> | <ShopPickupAddressSection />
  * @mutate src/components/shops/ShopEditView.tsx | <ShopPermitSection userId={user.id} lockedNote={pausedNote} /> | <ShopPermitSection userId={user.id} />
  * @mutate src/components/shops/ShopEditView.tsx | ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote} | ownerId={user.id}
- * @mutate src/components/shops/ShopEditView.tsx | lockedNote={lockedNote} removeLocked={hidden} onAdd={ | lockedNote={lockedNote} removeLocked={!!lockedNote} onAdd={
+ * @mutate src/components/shops/ShopEditView.tsx | lockedNote={lockedNote} removeLocked={hidden} held= | lockedNote={lockedNote} removeLocked={!!lockedNote} held=
  * @mutate src/components/shops/ShopEditView.tsx |           {!lockedNote ? (\n |           {true ? (\n
  * @mutate src/components/shops/ShopEditView.tsx | onAdd={() => (dirtySections.length > 0 ? | onAdd={() => (false ?
  */
@@ -102,9 +102,12 @@ describe("SHO-041: every save the server refuses is off before anything is typed
     expect((await button("Edit")).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/Most orders you take a day/), { target: { value: "7" } });
     expect((await button("Save")).disabled).toBe(true);
-    // Taking an item down and a picture off needs no good standing on the server.
+    // Taking an item down needs no good standing on the server.
     expect((await button("Take down")).disabled).toBe(false);
-    expect((await button("Remove")).disabled).toBe(false);
+    // SHO-050: at 3 strikes the owner is not in good standing (shop_owner_in_good_standing, newest 20261018164444), so
+    // shop_photos_held (20261112100000) moves the photos to the private bucket: a Remove would delete from job-photos
+    // and orphan the held object. Remove is off, and the photo is a tile.
+    expect((await button("Remove")).disabled).toBe(true);
     expect(screen.getByTestId("shop-photos-locked").textContent).toBe(PAUSED);
   });
 

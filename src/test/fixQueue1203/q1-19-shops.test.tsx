@@ -6,7 +6,7 @@
  * 2026-10-19); renaming them is V-442, which is the owner's call. Shops' loading frame on a phone holds the tabs row's
  * place too, so the list doesn't jump down when Shops finishes loading.
  *
- * @mutate src/components/shops/ShopsHomeView.tsx |   const tabs = <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} /> : undefined;
+ * @mutate src/components/shops/ShopsHomeView.tsx |   const tabs = <SectionTabs label={t("shb.title")} tabs={tabsCounted} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label={t("shb.title")} tabs={tabsCounted} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/shops/ShopsHomeView.tsx |   { value: "orders", labelKey: "shb.tab.orders" }, |   { value: "orders", labelKey: "shb.tab.myOrders" },
  * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes" \|\| section === "shops"; | const tabsBone = desktop \|\| section === "homes";
  */

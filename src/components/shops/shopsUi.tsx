@@ -118,11 +118,11 @@ export function ShopBadgeMark({ badges, className = "" }: { badges: ShopBadges |
   const { t: tr } = useLanguage();
   const earned = BADGES.filter((b) => badges?.[b.key]);
   if (earned.length === 0) return null;
-  const { label, icon: Icon } = earned[0];
+  const { label: firstLabel, icon: Icon } = earned[0];
   return (
     <span data-card-badge-mark="" className={`inline-flex shrink-0 items-center gap-0.5 text-foreground ${className}`}>
       <Icon className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
-      <span>{tr(label)}</span>
+      <span>{tr(firstLabel)}</span>
       {earned.length > 1 && <span className="text-muted-foreground">+{earned.length - 1}</span>}
     </span>
   );

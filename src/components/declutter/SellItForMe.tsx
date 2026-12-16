@@ -23,7 +23,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
-import { browseShops } from "@/lib/shops/api";
+import { browseShops, fetchMyShopId } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { openShopTalk } from "@/lib/shops/talk";
 import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
@@ -172,7 +172,10 @@ function LocalBusinesses() {
     queryFn: () => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, category: SELL_FOR_ME_SHOP_CATEGORY }),
     enabled: origin.status !== "pending",
   });
-  const all = shops.data ?? [];
+  // SHO-024: the member's own shop is never offered back to them (shop_visible_to always shows an owner their shop, and
+  // its "Request a quote" could only answer "This is your own shop."). Same cached read as /shops.
+  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
+  const all = (shops.data ?? []).filter((s) => !myShop.data || s.id !== myShop.data);
   const list = all.slice(0, MAX_SHOPS);
   const moreGroup = all.length > MAX_SHOPS ? (all[0]?.group_slug ?? null) : null;
   // SHO-011: the card's cover, hours, category name and group come with the row.

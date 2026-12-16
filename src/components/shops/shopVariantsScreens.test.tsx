@@ -97,7 +97,8 @@ describe("the order sheet with option lists", () => {
     fireEvent.click(screen.getByRole("button", { name: "One more Soy candle (Small / Fig)" }));
     // Large / Fig is sold out: no stepper.
     fireEvent.change(size, { target: { value: "Large" } });
-    expect(screen.getByText("Sold out.")).toBeTruthy();
+    // SHO-371: the sold-out line names the combination.
+    expect(screen.getByText("Sold out in Large / Fig. Pick another choice.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "One more Soy candle (Large / Fig)" })).toBeNull();
     expect(screen.getByText("Also in this order: Small / Fig × 2")).toBeTruthy();
     // One Large / Vanilla at its own price.

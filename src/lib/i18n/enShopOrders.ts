@@ -195,6 +195,9 @@ export const enShopOrders = {
   "sho.opt.more": "One more {item}",
   "sho.opt.for": "{name} for {item}",
   "sho.opt.notOffered": "That combination isn't offered.",
+  // SHO-371 (fix queue 12-15): sold-out choices are marked and the sold-out line names the combination.
+  "sho.opt.choiceSoldOut": "{value} (sold out)",
+  "sho.opt.soldOutIn": "Sold out in {combo}. Pick another choice.",
   "sho.opt.also": "Also in this order: {list}",
   "sho.bar.review": "Review order ({n})",
   "sho.strike.pausedTitle": "Shops is paused for you until {date}",

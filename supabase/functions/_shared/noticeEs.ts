@@ -1027,6 +1027,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["One-time setup fee taken", "Cargo único de inicio cobrado"],
   ["Open orders closed", "Pedidos abiertos cerrados"],
   ["Order already closed", "El pedido ya estaba cerrado"],
+  // SHO-075 (12-15): the shop moved its pickup address with the buyer's order open (20261215194900).
+  ["Pickup address changed", "Cambió la dirección para recoger"],
+  ["The shop changed its pickup address for your order for {day}. Open the order to see the new address before you go.", "La tienda cambió la dirección para recoger su pedido del {day}. Abra el pedido para ver la nueva dirección antes de ir."],
   ["Order cancelled", "Pedido cancelado"],
   ["Order cancelled by the shop", "La tienda canceló el pedido"],
   ["Order cancelled late", "Pedido cancelado tarde"],

@@ -92,6 +92,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.pk.state": "Estado: Luisiana",
   "sed.pk.save": "Guardar la dirección para recoger",
   "sed.pk.add": "Agregar la dirección para recoger",
+  "sed.pk.buyersTold": "Si la cambia, los compradores con un pedido para recoger aceptado reciben un aviso para revisar la nueva dirección.",
   "sed.pm.title": "Permiso en archivo (opcional)",
   "sed.pm.help": "¿Tiene un permiso de comida o un registro de inflables (brincolines)? Mande una copia. Cuando lo revisemos, su tienda dice \"Permiso en archivo\" hasta que venza. Solo nuestro equipo ve la copia.",
   "sed.pm.expired": "Venció el {date}. Mande el nuevo para seguir con la insignia.",

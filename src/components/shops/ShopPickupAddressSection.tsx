@@ -151,6 +151,8 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
             </div>
           </div>
           <p className="text-ds-11 text-muted-foreground">{t("sed.pk.state")}</p>
+          {/* SHO-075: changing a saved address tells the buyers who can see it (20261215194900). */}
+          {current.data && <p className="text-ds-11 text-muted-foreground" data-testid="shop-pickup-buyers-told">{t("sed.pk.buyersTold")}</p>}
           {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
             {save.isPending ? t("sed.saving") : current.data ? t("sed.pk.save") : t("sed.pk.add")}

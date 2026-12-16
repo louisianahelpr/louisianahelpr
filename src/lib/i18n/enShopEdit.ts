@@ -107,6 +107,8 @@ export const enShopEdit = {
   "sed.pk.state": "State: Louisiana",
   "sed.pk.save": "Save pickup address",
   "sed.pk.add": "Add pickup address",
+  // SHO-075 (12-15): a changed address tells the buyers who can see it (20261215194900).
+  "sed.pk.buyersTold": "If you change it, buyers with an accepted pickup order get a notice to check the new address.",
   // ShopPermitSection
   "sed.pm.title": "Permit on file (optional)",
   "sed.pm.help": "Have a food permit or an inflatable (bounce house) registration? Send a copy. Once we check it, your shop shows \"Permit on file\" until it expires. Only our team sees the copy.",

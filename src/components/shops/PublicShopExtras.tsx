@@ -15,10 +15,12 @@ import { ShopRating } from "./shopsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+// SHO-162: the review month in the reader's language ("Dec 2026" / "dic 2026").
+const monthYear = (iso: string, lang: string) =>
+  new Date(iso).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
 
 export function PublicShopReviews({ shop, signedIn, back }: { shop: PublicShop; signedIn: boolean; back: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const reviews = shop.reviews ?? [];
   if (reviews.length === 0) return null;
   return (
@@ -30,7 +32,7 @@ export function PublicShopReviews({ shop, signedIn, back }: { shop: PublicShop; 
             <li key={`${r.created_at}-${i}`} className="py-2 text-ds-14" data-shop-review-row="">
               <div className="flex min-w-0 items-center gap-2">
                 <ReviewStars rating={r.stars} />
-                <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at)}</span>
+                <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at, lang)}</span>
               </div>
               {r.comment && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{r.comment}</p>}
             </li>

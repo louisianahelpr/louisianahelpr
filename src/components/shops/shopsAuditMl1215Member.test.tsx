@@ -8,11 +8,13 @@
  *          is "Store hours". The hero says where pickup is and when the address comes (no storefront).
  * SHO-168: from lg up the page has two columns; the facts (hours, policies, questions) sit in the side column.
  * SHO-174: a paused shop's hero pill says Paused, never "Open now".
+ * SHO-162: review months follow the reader's language (es: "nov 2026").
  * SHO-163: no shop page image loads the original object (/object/public/): each asks the render endpoint for its size.
  *
  * @mutate src/components/shops/ShopView.tsx |   if (shop.isError && !isShopNotFound(shop.error)) { |   if (false) {
  * @mutate src/lib/shops/errors.ts |   if (e?.code === "PT404" \|\| e?.code === "22P02") return true; |   if (e?.code === "22P02") return true;
  * @mutate src/components/shops/ShopReviews.tsx | {r.reviewer_name ?? t("shb.rev.neighbor")} | {null}
+ * @mutate src/components/shops/ShopReviews.tsx | {monthYear(r.created_at, lang)} | {monthYear(r.created_at, "en")}
  * @mutate src/components/shops/ShopProfile.tsx |   const title = storefront === undefined ? t("shb.profile.hours") : storefront ? t("shb.profile.storeHours") : t("shb.profile.orderDays"); |   const title = t("shb.profile.hours");
  * @mutate src/components/shops/ShopProfile.tsx |         {props.pickupLine && !props.storefront && props.areaLabel ? ( |         {false ? (
  * @mutate src/components/shops/ShopProfile.tsx |   if (paused) { |   if (false) {
@@ -69,6 +71,7 @@ vi.mock("@/lib/shops/reviews", async (orig) => ({
 }));
 
 import ShopPage from "@/pages/shops/ShopPage";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import "@/components/shops/ShopView";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({
@@ -136,6 +139,21 @@ describe("member shop page (SHO-163, SHO-165, SHO-166, SHO-168, SHO-174)", () =>
     await vi.waitFor(() => expect(document.querySelectorAll("[data-shop-review-row]").length).toBe(2));
     const names = [...document.querySelectorAll("[data-shop-reviewer]")].map((n) => n.textContent);
     expect(names).toEqual(["Rita T.", "A neighbor"]);
+  });
+
+  it("SHO-162: in Spanish the review month is Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      api.fetchShop.mockResolvedValue(page());
+      renderAt("/shops/s1");
+      await vi.waitFor(() => expect(document.querySelectorAll("[data-shop-review-row]").length).toBe(2));
+      const row = document.querySelector("[data-shop-review-row]") as HTMLElement;
+      expect(row.textContent).toMatch(/nov 2026/);
+      expect(row.textContent).not.toMatch(/Nov 2026/);
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("SHO-166: a home maker's days card and the hero's pickup line; a storefront's Store hours", async () => {

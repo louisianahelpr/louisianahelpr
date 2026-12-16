@@ -27,7 +27,9 @@ import "@/lib/i18n/enShopsBrowse";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+// SHO-162: the review month in the reader's language ("Dec 2026" / "dic 2026").
+const monthYear = (iso: string, lang: string) =>
+  new Date(iso).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
 /** A Chicago calendar day ("2026-12-18") read as that day, never shifted by the viewer's clock. */
 const dayLong = (isoDate: string) => {
   const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
@@ -122,7 +124,7 @@ export function ShopOrderReview({ orderId, handedOver }: { orderId: string; hand
 
 /** The shop page's reviews: its buyers' public reviews and the shop's own rating (shown at 3 or more). */
 export function ShopReviewsCard({ shopId }: { shopId: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const reviews = useQuery({ queryKey: shopReviewsKey(shopId), queryFn: () => fetchShopReviews(shopId) });
   const [reporting, setReporting] = useState<string | null>(null);
   const d = reviews.data;
@@ -148,7 +150,7 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate text-ds-13 font-semibold" data-shop-reviewer="">{r.reviewer_name ?? t("shb.rev.neighbor")}</span>
                     <ReviewStars rating={r.stars} />
-                    <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at)}</span>
+                    <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at, lang)}</span>
                   </div>
                   {/* SHO-430 (fix queue 12-03): the member's own review says so and has no Report (the server refuses it). */}
                   {r.mine ? (

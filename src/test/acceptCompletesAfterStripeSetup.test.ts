@@ -144,7 +144,15 @@ describe("the database: Hire is an offer, Accept completes after setup (Q1180)",
     // applications itself.
     expect(defs.has("reject_other_applications_on_accept")).toBe(false);
     // JOB-501 (20261215234942): a Helpr holding a future date or a date offer of the series is kept (two NOT EXISTS).
-    expect(body("complete_job_accept")).toMatch(/UPDATE public\.applications\s+SET status = 'rejected', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending'(?:\s*--[^\n]*)?(?:\s+AND NOT EXISTS \(SELECT 1 FROM public\.series_(?:visit_holds|date_offers) [^;]*?\))*;/);
+    // Linear match (CodeQL js/redos flagged the nested repeat): the WHERE up to 'pending', then the rest of the
+    // statement may hold only those NOT EXISTS clauses (and comment lines), nothing that widens the reject.
+    const rejectOthers = body("complete_job_accept").match(/UPDATE public\.applications\s+SET status = 'rejected', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending'([^;]*);/);
+    expect(rejectOthers).not.toBeNull();
+    const extraClauses = (rejectOthers?.[1] ?? "").replace(/--[^\n]*/g, "").split(/\bAND NOT EXISTS\b/);
+    expect(extraClauses[0].trim()).toBe("");
+    for (const clause of extraClauses.slice(1)) {
+      expect(clause.trim()).toMatch(/^\(SELECT 1 FROM public\.series_(?:visit_holds|date_offers) /);
+    }
   });
 
   it("a direct offer's Accept works like a regular offer's (Q1185, owner 2026-10-03)", () => {

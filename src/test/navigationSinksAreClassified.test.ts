@@ -155,6 +155,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/sponsor/Sections.tsx::group": "filledUrl(C.links.facebookGroup): our content file value, only when it matches ^https?:// with no placeholder",
   "components/sponsor/Sections.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/EntrantAbout.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
+  "components/sponsor/EntrantWinnersNote.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts (the FTU-1087 winners note, split out of Sections.tsx)",
   "pages/sponsor/SponsorPage.tsx::C.links.facebookPage": "FTU-1143 ended state: a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/Sections.tsx::C.links.website": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/Sections.tsx::site": "filledUrl(sponsor website): a sponsor-entered value shown only after an admin confirms the sponsor, and only when it matches ^https?:// (no javascript:/data:); rel noopener noreferrer nofollow",

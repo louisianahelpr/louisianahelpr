@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { Link } from "react-router-dom";
 import {
@@ -322,9 +323,9 @@ function HowReviewsWork({ inline = false }: { inline?: boolean }) {
     <Popover>
       <PopoverTrigger asChild>
         {inline ? (
-          <button type="button" className="font-sans font-semibold text-ds-14 link-standard align-baseline" style={{ color: "hsl(var(--bark))" }}>
+          <InlineTextButton className="font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--bark))" }}>
             {wordInLang("jh.r.how", "How reviews work")}
-          </button>
+          </InlineTextButton>
         ) : (
           <Button
             type="button"

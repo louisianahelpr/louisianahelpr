@@ -64,8 +64,9 @@ describe("file inputs stay keyboard-reachable", () => {
     // both the corpus AND the construct — the file count alone would still
     // pass if `fileInputs` matched nothing at all.
     expect(scanned, "the src/ walk found no .tsx files").toBeGreaterThan(200);
+    // 7 on 2026-12-16 (JOB-364): the review sheet's photo picker (ReviewForm) is gone, so 8 -> 7.
     expect(pickers, "no <input type=\"file\"> matched anywhere — the tag regex has rotted")
-      .toBeGreaterThanOrEqual(8);
+      .toBeGreaterThanOrEqual(7);
     expect(hits, "use className=\"sr-only\" (or a ref + a real button)").toEqual([]);
   });
 });

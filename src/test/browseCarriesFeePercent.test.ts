@@ -14,6 +14,7 @@
  * Red on ready/lead-helpr-fee-1025 @ 1d2c319e2d (the view, both RPCs and 8 selects lacked the percent).
  *
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     helper_fee_flat_cents,\n    helper_fee_percent,\n |     helper_fee_flat_cents,\n
+ * @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql |     helper_fee_flat_cents,\n    helper_fee_percent,\n |     helper_fee_flat_cents,\n
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     j.helper_fee_flat_cents,\n    -- Q2400: and the percent stamped with it (a 5% job is never priced at 10%).\n    j.helper_fee_percent,\n |     j.helper_fee_flat_cents,\n
  * @mutate src/lib/guestJobsQuery.ts | parish, helper_fee_flat_cents, helper_fee_percent"; | parish, helper_fee_flat_cents";
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, recurrence_days | is_group_job, photos, helper_fee_flat_cents, recurrence_days

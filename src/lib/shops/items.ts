@@ -516,8 +516,15 @@ export function formatItemPrice(cents: number): string {
   return `$${dollars.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
-/** "Ready now (6 left)", "Sold out", "Ready in 2 days", "Ready the same day". */
-export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days">): string {
+/** "Ready now (6 left)", "Sold out", "Ready in 2 days", "Ready the same day"; "Instant download"; "Book 2 days ahead". */
+export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days"> & { kind?: ShopItemKind }): string {
+  // SHO-367 (fix queue 12-15): a download is never "ready the same day", and a service is booked ahead, not "ready in".
+  if (item.kind === "digital") return wordInLang("shw.ready.download", "Instant download");
+  if (item.kind === "service") {
+    const d = item.lead_time_days;
+    if (d === 0) return wordInLang("shw.ready.bookAny", "Book for any open day");
+    return wordInLang(d === 1 ? "shw.ready.bookDay" : "shw.ready.bookDays", `Book ${d} ${d === 1 ? "day" : "days"} ahead`, { n: d });
+  }
   const left = item.stock_count;
   if (left != null) return left > 0 ? wordInLang("shw.ready.now", `Ready now (${left} left)`, { n: left }) : shopWords("Sold out for now");
   const n = item.lead_time_days;

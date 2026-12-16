@@ -9,6 +9,7 @@
  *  4. The shop's ready tap waits until 14 days before ready-by: "You can mark it ready from <date>".
  *
  * @mutate src/components/shops/ShopItemPreorderEditor.tsx |       goal: f.withGoal ? whole(f.goal, "preorder_goal") : null, |       goal: null,
+ * @mutate src/components/shops/ShopItemPreorderEditor.tsx |           {!ended && (\n            <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-preorder-buyer-cancel"> |           {false && (\n            <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-preorder-buyer-cancel">
  * @mutate src/components/shops/ShopProfile.tsx |                {preorders?.get(item.id) ? ( |                {false ? (
  * @mutate src/lib/shops/preorders.ts |   const data = await invokeShopCheckoutAction({ action: "preorder_cancel", order_id: orderId }); |   const data = await invokeShopCheckoutAction({ action: "buyer_cancel", order_id: orderId });
  * @mutate src/components/shops/ShopMyOrdersView.tsx | (o.preorder_item_id ? <BuyerCancelPreorder order={o} /> : <BuyerCancelOrder order={o} />) | <BuyerCancelOrder order={o} />
@@ -83,6 +84,8 @@ describe("the shop's preorder settings", () => {
     wrap(<ShopItemPreorderEditor shopId="sh1" item={ITEM} hasOptions={false} />);
     fireEvent.click(await screen.findByRole("button", { name: "Sell as a preorder" }));
     expect(screen.getByTestId("shop-item-preorder-rules").textContent).toContain("Buyers are charged in full when they order.");
+    // SHO-360 (fix queue 12-15): the buyer's own cancel before ready is a full refund; the seller is told up front.
+    expect(screen.getByTestId("shop-item-preorder-rules").textContent).toContain("Buyers can cancel until you mark their order ready and get everything back.");
     fireEvent.change(screen.getAllByLabelText(/^date /)[0], { target: { value: "2026-12-15" } });
     fireEvent.click(screen.getByLabelText("Only make it if enough people order (a goal)"));
     fireEvent.change(screen.getByLabelText("How many need to be ordered"), { target: { value: "20" } });
@@ -98,6 +101,8 @@ describe("the shop's preorder settings", () => {
     wrap(<ShopItemPreorderEditor shopId="sh1" item={ITEM} hasOptions={false} />);
     expect(await screen.findByText("Preorder · ready by Dec 15")).toBeTruthy();
     expect(screen.getByText("12 of 20 ordered · ends Dec 1")).toBeTruthy();
+    // SHO-360: the running preorder says the buyer's cancel rule and who carries its card cost.
+    expect(screen.getByTestId("shop-item-preorder-buyer-cancel").textContent).toBe("Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.");
     fireEvent.change(screen.getByLabelText(/^date .*-push$/), { target: { value: "2026-12-20" } });
     fireEvent.click(screen.getByRole("button", { name: "Move the date" }));
     fireEvent.click(screen.getByRole("button", { name: "confirm Save the new date" }));

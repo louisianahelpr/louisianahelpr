@@ -260,6 +260,13 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
     expect(readinessLabel({ stock_count: 0, lead_time_days: 2 })).toBe("Sold out for now");
     expect(readinessLabel({ stock_count: null, lead_time_days: 0 })).toBe("Ready the same day");
     expect(readinessLabel({ stock_count: null, lead_time_days: 1 })).toBe("Ready in 1 day");
+    // SHO-367 (fix queue 12-15): a download and a service say what they are, never "Ready the same day" / "Ready in".
+    // @mutate src/lib/shops/items.ts |   if (item.kind === "digital") return wordInLang("shw.ready.download", "Instant download"); |
+    expect(readinessLabel({ kind: "digital", stock_count: null, lead_time_days: 0 })).toBe("Instant download");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 0 })).toBe("Book for any open day");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 1 })).toBe("Book 1 day ahead");
+    expect(readinessLabel({ kind: "service", stock_count: null, lead_time_days: 3 })).toBe("Book 3 days ahead");
+    expect(readinessLabel({ kind: "made", stock_count: null, lead_time_days: 2 })).toBe("Ready in 2 days");
     expect(formatItemPrice(1800)).toBe("$18");
     expect(formatItemPrice(1850)).toBe("$18.50");
     // S027 (Shops audit 11-12): thousands get a comma, as everywhere else in the app.

@@ -353,7 +353,7 @@ export const enShopEdit = {
   "she.too_many_option_values": "Each option list can have up to 10 choices.",
   "she.too_many_variants": "An item can have up to 100 combinations.",
   "she.invalid_variants": "Check each combination: a price from $1, a whole-number stock (or empty), and at least one offered.",
-  "she.invalid_custom_orders": "Pick one of the three choices for custom orders.",
+  "she.invalid_custom_orders": "Pick one of the choices for custom orders.",
   "she.deposit_orders_closed": "Half up front isn't open yet. Pick custom orders paid in full for now.",
   "she.invalid_paused": "Choose whether the shop is open or paused.",
   "sed.stmt.made_by_me": "I made this myself.",
@@ -407,6 +407,9 @@ export const enShopEdit = {
   "sed.po.capOn": "Limit how many I take",
   "sed.po.capMost": "Most I'll take",
   "sed.po.ruleCharged": "Buyers are charged in full when they order.",
+  // SHO-360 (fix queue 12-15): the buyer's own cancel before ready (S2-019, 20261112220952) is a full refund, card cost on the shop.
+  "sed.po.ruleBuyerCancel": "Buyers can cancel until you mark their order ready and get everything back.",
+  "sed.po.buyerCancelNow": "Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.",
   "sed.po.ruleGoal": "If the goal isn't reached by its date, every buyer gets a full refund automatically, and you don't make it.",
   "sed.po.ruleLate": "Mark each order ready by {n} days after ready-by, or that buyer gets a full refund automatically.",
   "sed.po.ruleFees": "On those refunds, what the card company keeps comes out of your next payout.",

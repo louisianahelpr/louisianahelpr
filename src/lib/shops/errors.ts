@@ -117,7 +117,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   // S2-009: the server says this for a price out of range, a stock that is not a whole number, or none offered.
   invalid_variants: "Check each combination: a price from $1, a whole-number stock (or empty), and at least one offered.",
   invalid_note: "Keep the note under 500 characters.",
-  ready_date_too_soon: "That date is too soon for these items. Pick a later day.",
+  ready_date_too_soon: "That date is too soon. Pick a later day.",
   ready_date_too_far: "Pick a date in the next 90 days.",
   shop_closed_that_day: "The shop doesn't fill orders on that day. Pick another day.",
   day_full: "That day is full. Pick another day.",
@@ -137,7 +137,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   applicant_blocked: "This order can't be accepted any more. Decline it so the buyer's card hold is released.",
   invalid_cancel_policy: "Pick one of the three cancel policies.",
   invalid_ready_tap_cancel: "Pick one of the three choices for marking an order ready early.",
-  invalid_custom_orders: "Pick one of the three choices for custom orders.",
+  invalid_custom_orders: "Pick one of the choices for custom orders.",
   // Custom orders (20261106202917): a buyer's ask.
   custom_orders_off: "This shop isn't taking custom orders right now.",
   // The same code met by the shop owner sending a price (shops_quote_custom_request).

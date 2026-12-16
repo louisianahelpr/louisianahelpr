@@ -644,7 +644,7 @@ function orderStatusWords(
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
   if (o.is_digital && o.status === "accepted") {
     if (!o.captured_at) return side === "buyer" ? "Paid (finishing your payment)" : "Sold (the payment is going through)";
-    return side === "buyer" ? "Paid. Ready to download" : "Sold. Paid out 72 hours after the sale";
+    return side === "buyer" ? "Paid. Ready to download" : "Sold. Pays out 72 hours after the sale";
   }
   if (o.is_digital && o.status === "handed_over") return side === "buyer" ? "Paid. Yours to keep" : "Sold and paid out";
   if (closed && o.status === "partially_refunded") {

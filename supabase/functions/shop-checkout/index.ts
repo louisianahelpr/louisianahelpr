@@ -1004,7 +1004,8 @@ async function buyDigital(body: Record<string, unknown>, user: { id: string; ema
       payment_method_options: threeDSecureOptions(chargedCents),
       expires_at: Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S,
       success_url: buildRedirectUrl("/shops/orders?bought=1", false),
-      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?item=${itemId}`, false),
+      // SHO-369 (fix queue 12-15): ?buy= (which ShopDigitalBuy reads) reopens the same address step; ?item= was read by nothing.
+      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?buy=${itemId}`, false),
     },
     { idempotencyKey: digitalPageKey(o.id, isRetry) },
   ));

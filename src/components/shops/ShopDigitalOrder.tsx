@@ -2,7 +2,7 @@
  * A digital download on an order card (owner 11-08; migrations 20261108182917 + 20261108185110).
  * Buyer: one Download button per file (a fresh 10-minute link per tap, from shop-digital), for as long as the account
  * exists; and, in the 72 hours after buying, "Report a problem with the file" (broken or not as described only).
- * Shop: what it gets and when (72 hours after the sale unless the buyer reports a problem).
+ * Shop: what it gets and on which day (72 hours after the sale unless the buyer reports a problem).
  * SHO-255 review: once the buyer reported a problem with the file, the shop can tell its side (ShopProblemSide) and the
  * buyer can take the report back (BuyerProblemNotice), as on every other Shops order. One notice per side.
  */
@@ -64,6 +64,14 @@ function useRefreshDigital(order: ShopOrder, side: "buyer" | "shop") {
   };
 }
 
+/** SHO-368: 72 hours after the sale (captured_at), in the member's own clock: "Sat, Dec 6 at 3:10 PM". */
+export function digitalPayoutWhen(capturedAt: string): string {
+  const at = new Date(new Date(capturedAt).getTime() + 72 * 60 * 60 * 1000);
+  const day = at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${day} at ${time}`;
+}
+
 function ShopSide({ order }: { order: ShopOrder }) {
   const handover = useDigitalHandover(order);
   const refresh = useRefreshDigital(order, "shop");
@@ -71,9 +79,11 @@ function ShopSide({ order }: { order: ShopOrder }) {
   const reported = order.status === "accepted" && !!h?.problem_at;
   return (
     <div className="space-y-2">
+      {/* SHO-368 (fix queue 12-15): the sentence says what happens at 72 hours, and on which day. */}
       <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
-        Digital download. Your price: {formatCents(order.items_cents)}
-        {reported ? "." : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
+        {!reported && order.status === "accepted" && order.captured_at
+          ? `Digital download. You get ${formatCents(order.items_cents)} on ${digitalPayoutWhen(order.captured_at)}, unless the buyer reports a problem with the file.`
+          : `Digital download. Your price: ${formatCents(order.items_cents)}.`}
       </p>
       {/* The shop viewing its own order is its seller, so the side's photo goes under the seller's own folder. */}
       {reported && order.seller_id && <ShopProblemSide order={order} h={h} userId={order.seller_id} canAnswer onChanged={refresh} />}

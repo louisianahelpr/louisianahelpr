@@ -156,6 +156,12 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
             </Button>
           </div>
           <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.po.onlyWhileNone", "You can change or turn off a preorder only while nobody has an open order for it.")}</p>
+          {/* SHO-360: a live preorder says the buyer's cancel rule and who carries its card cost. */}
+          {!ended && (
+            <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-preorder-buyer-cancel">
+              {wordInLang("sed.po.buyerCancelNow", "Buyers can cancel until you mark their order ready and get everything back. What the card company keeps on that refund comes out of your next payout.")}
+            </p>
+          )}
           {!current.moved && !current.goal_missed && current.ordered > 0 && (
             <div className="space-y-1.5 border-t border-border pt-3">
               <Label htmlFor={`${headId}-push`}>{wordInLang("sed.po.pushLabel", "Need more time? Move ready-by once")}</Label>
@@ -233,6 +239,8 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
           )}
           <div className="space-y-1 rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-item-preorder-rules">
             <p>{wordInLang("sed.po.ruleCharged", "Buyers are charged in full when they order.")}</p>
+            {/* SHO-360 (fix queue 12-15): the buyer's own cancel before ready is a full refund (S2-019); "those refunds" below covers it. */}
+            <p>{wordInLang("sed.po.ruleBuyerCancel", "Buyers can cancel until you mark their order ready and get everything back.")}</p>
             {f.withGoal && <p>{wordInLang("sed.po.ruleGoal", "If the goal isn't reached by its date, every buyer gets a full refund automatically, and you don't make it.")}</p>}
             <p>{wordInLang("sed.po.ruleLate", `Mark each order ready by ${PREORDER_LATE_DAYS} days after ready-by, or that buyer gets a full refund automatically.`, { n: PREORDER_LATE_DAYS })}</p>
             <p>{wordInLang("sed.po.ruleFees", "On those refunds, what the card company keeps comes out of your next payout.")}</p>

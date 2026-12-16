@@ -82,6 +82,8 @@ const SHOP_FORM_MEASURE = "max-w-[40rem]";
 
 /** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
 const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
+/** SHO-063: the item screen opened from Edit my shop's own list comes back to it. */
+const FROM_EDIT = { from: "/shops/mine" } as const;
 
 /**
  * Q2558: the placeholder IS the "Open a shop" form (the shorter of the two shapes), rendered invisible under one
@@ -106,6 +108,10 @@ export default function ShopEditView() {
   // The shop page's "Add an item" (an owner's empty shop) opens the item editor here.
   const location = useLocation();
   const startAdding = location.hash === "#add-item";
+  // SHO-063: a finished (or cancelled) item screen goes back where it was opened from: Edit my shop's own list passes
+  // { from: "/shops/mine" }; every other way in (the shop page's "Add your first item", the Shops "+", the Create
+  // sheet, the dashboard) lands on the shop page, where the owner sees the new item live.
+  const cameFrom = (location.state as { from?: unknown } | null)?.from;
   // SHO-127 (fix queue 12-03 Q4-75): a row's Edit is its own screen too, /shops/mine#edit-item=<id>.
   const editHash = /^#edit-item=(.+)$/.exec(location.hash);
   const startEditing = editHash ? decodeURIComponent(editHash[1]) : null;
@@ -114,6 +120,7 @@ export default function ShopEditView() {
   const { user, profile } = useCurrentUser();
   const categories = useShopCategories();
   const myId = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
+  const itemBackTo = typeof cameFrom === "string" && cameFrom.startsWith("/shops/") ? cameFrom : myId.data ? `/shops/${myId.data}` : "/shops/mine";
   const shop = useQuery({
     queryKey: ["shops", "page", myId.data],
     queryFn: () => fetchShop(myId.data as string),
@@ -460,7 +467,7 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
@@ -520,8 +527,8 @@ export default function ShopEditView() {
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
         // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
-        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))}
-        onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to); }} />}
+        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item", { state: FROM_EDIT }))}
+        onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to, { state: FROM_EDIT }); }} />}
       {myId.data && <ShopNotificationsRow className={`pb-6 ${SHOP_FORM_MEASURE}`} /> /* SHO-498 */}
       {myId.data && <ShopCloseCard shopId={myId.data} hidden={hidden} className={`mb-8 ${SHOP_FORM_MEASURE}`} /> /* SHO-059: last */}
       </UnsavedSectionsProvider>

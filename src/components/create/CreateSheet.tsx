@@ -1,6 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { SECTIONS, type SectionKey } from "@/components/sections/sectionsConfig";
@@ -30,6 +31,8 @@ interface CreateAction {
   path: string;
   /** Post a job keeps the under-18 gate its own entry point has. */
   gated?: boolean;
+  /** SHO-021: the words depend on a read still out; a fixed-width bone holds the button's place instead. */
+  pending?: boolean;
 }
 
 /**
@@ -40,7 +43,7 @@ interface CreateAction {
  *   a Wanted as outline buttons (owner UI audit 11-09, F135: "Add 'Give away free' and 'Post a Wanted' under
  *   Declutter"; it supersedes the 10-31 LEAD-CREATE-SHEET-TRIM one-button rule for Declutter's row). Moving out sale
  *   is one of the chooser's choices, so it still has no button of its own here.
- * - Shops: Open a shop, or, once the member has one, Add a product or service
+ * - Shops: Open a shop, or, once the member has one, Add an item (the item editor)
  *   (both /shops/mine, whose items section adds them).
  * - Homes: List for rent (Owning's add property, the first step of a rent listing). "List for
  *   sale" needs a property id (/rentals/listings/new?sell=<id>), so not here yet.
@@ -69,7 +72,9 @@ function useCreateRows(open: boolean) {
       { label: t("cs.giveFree"), path: SELL_FREE_PATH },
       ...(wantedOn ? [{ label: t("cs.postWanted"), path: WANTED_POST_PATH }] : []),
     ],
-    shops: [{ label: hasShop ? t("cs.addProduct") : t("cs.openShop"), path: "/shops/mine" }],
+    // SHO-021: with a shop, "Add an item" opens the item editor (/shops/mine#add-item), as every other add-item entry
+    // does; while the read is out the row draws a bone, so the words never flip under the member's thumb.
+    shops: [{ label: hasShop ? t("cs.addProduct") : t("cs.openShop"), path: hasShop ? "/shops/mine#add-item" : "/shops/mine", pending: shopsOn && open && myShop.isPending }],
     homes: [{ label: t("cs.listRent"), path: "/rentals?tab=own&add=1" }],
   };
   return { isOn, isPreview, actions };
@@ -173,7 +178,9 @@ export function CreateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
                   <div className="flex flex-col items-start gap-1">
                   <div className="flex flex-wrap gap-2">
                     {actions[s.key].map((a, j) => (
-                      soon ? (
+                      a.pending && !soon ? (
+                        <Skeleton key={a.label} className="h-11 w-36 rounded-full" aria-hidden data-create-action-pending={`${s.key}:${j}`} />
+                      ) : soon ? (
                         <Button
                           key={a.label}
                           type="button"

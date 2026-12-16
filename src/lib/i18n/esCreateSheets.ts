@@ -14,7 +14,7 @@ export const esCreateSheets: Record<keyof typeof enCreateSheets, string> = {
   "cs.sellItem": "Vender un artículo",
   "cs.giveFree": "Regalar",
   "cs.postWanted": "Publicar lo que busca",
-  "cs.addProduct": "Agregar un producto o servicio",
+  "cs.addProduct": "Agregar un artículo",
   "cs.openShop": "Abrir una tienda",
   "cs.listRent": "Poner en alquiler",
   "cz.title": "Personalizar secciones",

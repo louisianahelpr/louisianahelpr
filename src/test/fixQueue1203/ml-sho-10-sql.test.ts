@@ -6,12 +6,15 @@
  * - SHO-402: first messages to shops that have not answered are capped at 20 a day.
  * - SHO-419 / SHO-423 (20261216043142; proof src/test/pglite/shopsReviewNoticePermitBell.pglite.mjs): a review tells
  *   the reviewee; a sent permit or SoS number rings the admin bell.
+ * - SHO-421 (20261216043552; proof src/test/pglite/shopsAdminOwnCase.pglite.mjs): no admin decides their own order or
+ *   strike.
  *
  * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql |      AND n.link ~ ('[?&]talk=' \|\| p_talk_id::text \|\| '($\|&)'); |      AND false;
  * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql |       format('%s sent you a message.', s.name), |       format('%s answered you.', s.name),
  * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
  * @mutate supabase/migrations/20261216043142_shops_review_notice_and_permit_admin_bell.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
  * @mutate supabase/migrations/20261216043142_shops_review_notice_and_permit_admin_bell.sql |     PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', | PERFORM public.admin_activity_notice(NULL, NULL, 'shop_permit',
+ * @mutate supabase/migrations/20261216043552_shops_admin_own_case.sql |   IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN | IF false THEN
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -58,5 +61,11 @@ describe("ml-sho-10 shop chat server fixes", () => {
     expect(file).toContain("CREATE TRIGGER shop_review_tell_reviewee AFTER INSERT ON public.shop_reviews");
     expect(file).toContain("CREATE TRIGGER shop_permit_ring_admins AFTER INSERT OR UPDATE OF status, document_path ON public.shop_permits");
     expect(file).toContain("CREATE TRIGGER shop_sos_ring_admins AFTER INSERT OR UPDATE OF sos_number ON public.shops");
+  });
+
+  it("SHO-421 the four Shops admin decisions refuse the admin's own case", () => {
+    const order = "IF EXISTS (SELECT 1 FROM public.shop_orders x WHERE x.id = p_order_id AND v_uid IN (x.buyer_id, x.seller_id)) THEN RAISE EXCEPTION 'own_case'";
+    for (const fn of ["shops_admin_give_strike", "shops_admin_pay_shop", "shops_admin_refund_order"]) expect(flat(fn), fn).toContain(order);
+    expect(flat("shops_admin_remove_strike")).toContain("IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN RAISE EXCEPTION 'own_case'");
   });
 });

@@ -1318,7 +1318,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shops_admin_refund_preview: "20261206202338_shops_admin_refund_preview.sql e84cb3b2c6c75829",
       shops_admin_record_hand_refund: "20261208005306_shops_admin_queue_links_refunds_files.sql 2604c567caa2a28e", // SHO-448 (fix queue Q4-20): the cap is the whole charge (total + the setup fee it carried); records a Stripe refund, sets no amount
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      shops_admin_refund_order: "20261109224952_notices_card_fee_and_our_team.sql 879b8d45f720051c",
+      // SHO-421 (12-15): only the own_case refusal was added; every refund amount path is byte-identical.
+      shops_admin_refund_order: "20261216043552_shops_admin_own_case.sql a926efc481433365",
       shops_admin_settle_held_refund: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql ac7a044a9705fc4f", // SHO-441: also a gave-up refund (failed, attempts >= 12); still at least the whole refund_cents
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_buyer_cancel_order: "20261118055756_shops_cancel_notices_refund_words.sql e60d9bad27c396b9", // 11-18 pass 2: four notice strings say refund time (wording only). Before: Q2390 11-04: ERRCODE P0002 -> PT404 only

@@ -1,9 +1,9 @@
 /**
  * F255 (audit 11-10, owner 2026-11-11 morning pop-up): there was no Fees or Safety page (both 404), so a first-timer
  * could not find what Louisiana Helpr charges or how members are kept safe. Now /fees says, in words only (owner rule
- * #20: no rate, no number), "Posting a job is free. A small one-time setup fee applies to your first paid job. Any
- * service fee is shown before you pay. Helprs see their pay before they apply." (wording made exact by the owner
- * 2026-11-11 afternoon, OWNER-DECISIONS.md) and /safety says members are ID checked (only while the identity_check switch is on),
+ * #20: no rate, no number), "Posting a job is free. Any service fee is shown before you pay. Helprs see their pay
+ * before they apply." (wording made exact by the owner 2026-11-11 afternoon, OWNER-DECISIONS.md; the setup-fee sentence
+ * went 2026-12-15 with the fee, audit V-006) and /safety says members are ID checked (only while the identity_check switch is on),
  * money is held until you approve the work, and a problem can be reported from any job. Both are lazy routes, served
  * by vercel.json (else the catch-all serves Not found) and linked from the footer.
  *
@@ -54,16 +54,17 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     bodyEl.querySelector("[data-fees-declutter]")?.remove();
     bodyEl.querySelector("[data-fees-terms]")?.remove();
     const body = bodyEl.textContent!;
-    expect(body).toBe("Posting a job is free.A small one-time setup fee applies to your first paid job.Any service fee is shown before you pay.Helprs see their pay before they apply.");
+    // Owner 2026-12-15 (audit V-006, "It's gone, fix the words"): the setup-fee sentence is gone with the fee.
+    expect(body).toBe("Posting a job is free.Any service fee is shown before you pay.Helprs see their pay before they apply.");
     expect(body).not.toMatch(/\d|%|¢|\$/);
     // Design audit 11-17 #15: the lines are rows of Help's white rounded list card, in a 672px column.
     const list = container.querySelector("[data-fees-body]")!;
     expect(list.tagName).toBe("UL");
     expect(list.className).toMatch(/\bmax-w-2xl\b/);
     expect(list.className).toMatch(/\brounded-\[20px\] border border-border bg-card\b/);
-    // Four Jobs rows and the Terms line (owner 12-7); Declutter's fee row (design audit areas 11-18 #9) is its own group.
-    expect(list.querySelectorAll("li").length).toBe(5);
-    expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms])").length).toBe(4);
+    // Three Jobs rows and the Terms line (owner 12-7; the setup-fee row went 12-15); Declutter's fee row is its own group.
+    expect(list.querySelectorAll("li").length).toBe(4);
+    expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms])").length).toBe(3);
   });
 
   // FTUD-236: Jobs and Declutter are split under their own headings; from Declutter (?for=declutter) Declutter is first.
@@ -90,7 +91,7 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
   it("/fees (owner 12-7, H1): \"Full details in our Terms.\" right after the job-fee sentences, Terms linked, EN and ES", () => {
     const { container } = render(<MemoryRouter><Fees /></MemoryRouter>);
     const rows = [...container.querySelectorAll<HTMLElement>("[data-fees-body] li")];
-    expect(rows.length).toBeGreaterThan(4);
+    expect(rows.length).toBeGreaterThan(3);
     const terms = container.querySelector<HTMLElement>("[data-fees-terms]")!;
     expect(terms.textContent).toBe("Full details in our Terms.");
     // Right after the last job-fee sentence, before Declutter's line.

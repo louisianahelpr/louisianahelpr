@@ -34,7 +34,6 @@ export const enPublic = {
   "fees.jobsHead": "Jobs",
   "fees.declutterHead": "Declutter",
   "fees.postFree": "Posting a job is free.",
-  "fees.setupFee": "A small one-time setup fee applies to your first paid job.",
   "fees.shownFirst": "Any service fee is shown before you pay.",
   "fees.helprsSeePay": "Helprs see their pay before they apply.",
   // Owner 12-7 (exec review H1): one line after the job-fee sentences, "Full details in our Terms.", with "Terms"

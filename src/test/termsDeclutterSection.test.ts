@@ -9,7 +9,7 @@
  * Owner 2026-10-25, re-confirmed for Declutter 2026-10-27 (issue #3672): members never see a fee number, fee
  * name or fee maths; the Terms keep at most one general sentence, no numbers. So the buyer's fee (derived from
  * src/lib/declutter/money.ts) is pinned ABSENT: no fee sentence in the section carries an amount or a percent,
- * and the one-time account setup fee sentence stays.
+ * and (owner 2026-12-15, audit V-006) the one-time account setup fee is retired, so no Declutter sentence names it.
  *
  * @mutate src/pages/info/legal/TermsSection.tsx | the item price plus a service fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout | the item price plus a service fee of 5% of the item total + $0.70, once per checkout
  * @mutate src/pages/info/legal/TermsSection.tsx | everything back, delivery included. | everything back, the $24 delivery fee too.
@@ -72,9 +72,10 @@ describe("Q2308: the Terms' Declutter section states the numbers the code enforc
     const sentences = text.split(/(?<=[.;:])\s+/).filter((s) => /\bfees?\b|card cost|charge/i.test(s));
     expect(sentences.length).toBeGreaterThan(2);
     expect(sentences.filter((s) => /\$\d|\d\s*%|\d\s*¢|\d+ cents/.test(s))).toEqual([]);
-    // Owner 2026-11-20: Declutter never charges the one-time setup fee, and says so.
-    expect(section).toContain("Buying, selling and free items on Declutter never ask for an ID check or the one-time account setup fee.");
-    expect(section).not.toContain("The one-time account setup fee is charged once per account");
+    // Owner 2026-11-20: no ID check on Declutter, and says so. The setup fee is retired everywhere (owner 2026-12-15,
+    // audit V-006), so the section no longer names it at all.
+    expect(section).toContain("Buying, selling and free items on Declutter never ask for an ID check.");
+    expect(section).not.toMatch(/setup fee/i);
   });
 
   it("the photo limits are the sell flow's", () => {

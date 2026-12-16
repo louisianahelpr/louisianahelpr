@@ -26,7 +26,6 @@ export default function Fees() {
       <h2 className={`${INFO_COLUMN} text-ds-16 font-semibold`}>{t("fees.jobsHead")}</h2>
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-fees-body="">
         <li className={INFO_CARD_ROW}>{t("fees.postFree")}</li>
-        <li className={INFO_CARD_ROW}>{t("fees.setupFee")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.shownFirst")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.helprsSeePay")}</li>
         {/* Owner 12-7 (exec review H1): "Full details in our Terms.", Terms linked, after the job-fee sentences. */}

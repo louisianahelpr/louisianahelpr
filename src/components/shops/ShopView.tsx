@@ -121,7 +121,7 @@ export default function ShopView() {
     return (
       // Q3-47 (V-445): a link to no shop is titled so.
       <AppPage title={t("shb.un.pageTitle")} backTo="/shops">
-        <ShopUnavailable />
+        <ShopUnavailable body={shop.isError ? shopsErrorMessage(shop.error) : undefined} />
       </AppPage>
     );
   }

@@ -4,7 +4,8 @@
  * reads the trigger the migrations LEAVE and the newest body of its function; behaviour is proven by
  * src/test/pglite/jobsAddressInLouisiana.pglite.mjs. The poster's copy maps through lifecycleErrorMessage.
  */
-// @mutate supabase/migrations/20261021110531_jobs_address_in_louisiana.sql |   IF v_zip IS NOT NULL AND (v_zip < '70000' OR v_zip > '71499') THEN |   IF false THEN
+// @mutate supabase/migrations/20261216232823_job_address_allows_junction_city_zip.sql |   IF v_zip IS NOT NULL AND (v_zip < '70000' OR v_zip > '71499') AND v_zip <> '71749' THEN |   IF false THEN
+// @mutate supabase/migrations/20261216232823_job_address_allows_junction_city_zip.sql | AND v_zip <> '71749' THEN | THEN
 // @mutate supabase/migrations/20261021110531_jobs_address_in_louisiana.sql | CREATE TRIGGER zz_jobs_address_in_louisiana | CREATE TRIGGER aa_jobs_address_in_louisiana
 // @mutate supabase/migrations/20261021110531_jobs_address_in_louisiana.sql |   BEFORE INSERT OR UPDATE OF location, latitude, longitude ON public.jobs |   BEFORE UPDATE OF title ON public.jobs
 // @mutate src/lib/lifecycleErrorCopy.ts |   job_address_not_louisiana: "Helpr is in Louisiana only for now. Use a Louisiana address.", |
@@ -36,6 +37,17 @@ describe("a job's address is in Louisiana (Q2291)", () => {
     expect(body).toContain("(v_zip < '70000' OR v_zip > '71499')");
     expect(body).toContain("NOT BETWEEN 28.8 AND 33.1");
     expect((body.match(/RAISE EXCEPTION 'job_address_not_louisiana'/g) ?? []).length).toBe(3);
+  });
+  it("every ZIP in louisiana_zip_parishes passes both address rules (JOB-051: 71749 Junction City)", () => {
+    const seed = migrationFiles(MIG).find((n) => n.startsWith("20260907051306"))!;
+    const zips = [...new Set([...readFileSync(join(MIG, seed), "utf8").matchAll(/\('(\d{5})','/g)].map((m) => m[1]))];
+    expect(zips.length).toBeGreaterThan(700);
+    for (const fn of ["jobs_address_in_louisiana", "detail_change_address_in_louisiana"]) {
+      const body = bodyOf(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
+      const allowed = new Set([...body.matchAll(/AND v_zip <> '(\d{5})'/g)].map((m) => m[1]));
+      const refused = zips.filter((z) => (z < "70000" || z > "71499") && !allowed.has(z));
+      expect(refused, `${fn} refuses a Louisiana ZIP`).toEqual([]);
+    }
   });
   it("the poster reads plain words, not the code", () => {
     expect(lifecycleErrorMessage({ message: 'job_address_not_louisiana' })).toBe("Helpr is in Louisiana only for now. Use a Louisiana address.");

@@ -12,6 +12,8 @@
  * @mutate src/lib/i18n/enShopsBrowse.ts | "shb.search": "Search shops or items" | "shb.search": "Search shops"
  * @mutate src/components/shops/ShopsHomeView.tsx | <div data-shop-row-bone="" className="flex items-center gap-3 sm:hidden"> | <div className="hidden">
  * @mutate src/components/sections/SectionSearchRow.tsx | const [opened, setOpened] = useState(openOnArrive); | const [opened, setOpened] = useState(false);
+ * - SHO-031: the phone's loading frame draws the icon row (magnifier + Filters), not a full-width search field.
+ * @mutate src/components/sections/SectionGateFrame.tsx | search={desktop ? undefined : <SearchIconsBone />} | search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -44,6 +46,7 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 vi.mock("@/lib/shops/bootPrefetch", () => ({ takeShopsFirstPage: () => Promise.resolve(null) }));
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";
+import { SectionGateFrame } from "@/components/sections/SectionGateFrame";
 import { registerDesktopTitleSlot } from "@/components/header/PageTitleBar";
 
 const slot = document.createElement("div");
@@ -121,5 +124,16 @@ describe("SHO-023: the Orders tab's search icon opens Browse with the field open
     fireEvent.click(screen.getByRole("button", { name: /Search shops/ }));
     await waitFor(() => expect(document.activeElement?.tagName).toBe("INPUT"));
     expect((document.activeElement as HTMLInputElement).placeholder).toBe("Search shops or items");
+  });
+});
+
+describe("SHO-031: the phone's loading frame draws the settled bar's icons", () => {
+  it.each(["shops", "homes"] as const)("%s: a magnifier bone and a Filters bone, no full-width field bone", (section) => {
+    state.desktop = false;
+    const { container } = render(<MemoryRouter><SectionGateFrame section={section} label="Loading" /></MemoryRouter>);
+    const icons = container.querySelector("[data-search-icons-bone]");
+    expect(icons).not.toBeNull();
+    expect(icons?.children.length).toBe(2);
+    expect(container.querySelector(".h-11.w-full.rounded-full")).toBeNull();
   });
 });

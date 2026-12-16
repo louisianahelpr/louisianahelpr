@@ -19,6 +19,20 @@ import { useLanguage } from "@/lib/i18n/language";
  * phone too, so the phone gets the tabs bone for Homes. V-438: so does Shops (Browse · Orders · Shop under the bar), so
  * Shops' phone gets the bone as well and the list doesn't jump down when the switch's answer lands.
  */
+/**
+ * SHO-031: the settled phone bar's search is an icon (owner 11-21: "just the icon"): the 40px magnifier and the 32px
+ * Filters button at the bar's right (SectionSearchRow closed). The loading bar draws those two, so the bar keeps its
+ * shape when the switch's answer lands (it drew the 11-08 full-width field).
+ */
+function SearchIconsBone() {
+  return (
+    <div className="flex items-center justify-end gap-1" aria-hidden data-search-icons-bone="">
+      <Skeleton className="h-10 w-10 rounded-ds-md" />
+      <Skeleton className="h-8 w-8 rounded-full" />
+    </div>
+  );
+}
+
 export function SectionGateFrame({ section, label }: { section: SectionKey; label: string }) {
   const { label: sectionLabel } = sectionByKey(section);
   // SHO-014: Shops' loading title reads "Tiendas" in Español, as its settled screen does.
@@ -30,7 +44,7 @@ export function SectionGateFrame({ section, label }: { section: SectionKey; labe
   const tabsBone = desktop || section === "homes" || section === "shops";
   return (
     <SectionScreen section={section} title={title} globalSearch={false} showAdd={false}
-      search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
+      search={desktop ? undefined : <SearchIconsBone />}
       tabs={tabsBone ? <Skeleton className="h-11 w-full rounded-ds-md" aria-hidden /> : undefined}>
       <p role="status" className="sr-only">
         {label}

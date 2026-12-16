@@ -226,6 +226,17 @@ describe("F25: 'Pick up your draft' opens at Details, not the category screen", 
     expect(setFormPage, "the picked-up draft re-asked the category").toHaveBeenCalledWith(2);
   });
 
+  it("JOB-083: the kept draft can be discarded, with Undo words", () => {
+    const discardDraft = vi.fn();
+    const form = {
+      draftLoaded: true, hasDraft: true, draft: { title: "", budget: "" }, openJobCount: 0, entryPanel: null,
+      loadDraftAndContinue: vi.fn(), setFormPage: vi.fn(), startFresh: vi.fn(), setEntryPanel: vi.fn(), discardDraft,
+    } as unknown as Form;
+    render(<MemoryRouter initialEntries={["/post-job"]}><EntryChoice form={form} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Discard this draft" }));
+    expect(discardDraft).toHaveBeenCalledWith({ done: "Draft discarded", undo: "Undo" });
+  });
+
   it("a draft saved before a category was picked starts at the category screen", () => {
     const { setFormPage } = renderEntry("");
     expect(setFormPage).not.toHaveBeenCalled();

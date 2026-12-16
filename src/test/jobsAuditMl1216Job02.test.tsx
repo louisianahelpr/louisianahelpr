@@ -40,3 +40,27 @@ describe("JOB-088 / JOB-091: When and kind-screen wording, the description hint"
     expect(readFileSync("src/components/postjob/detailsSection/DescriptionField.tsx", "utf8")).toContain('placeholder={tr("postJob.f.descriptionPh")}');
   });
 });
+
+describe("JOB-085: the ways-to-start panels keep the entry screen's 768px column", () => {
+  it("the panel wrapper carries lg:max-w-3xl", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/pages/post-job/EntryChoice.tsx", "utf8");
+    expect(src).toMatch(/<div className="space-y-section lg:max-w-3xl">\s*<PostJobStepHeader screen="groups" question=\{head\.q\}/);
+  });
+});
+
+describe("JOB-086: the open-job cap notice is calm, readable and says what frees a slot", () => {
+  it("13px body, no alarm red, no 'complete', a route to My Posts", async () => {
+    const { render, screen } = await import("@testing-library/react");
+    const { MemoryRouter } = await import("react-router-dom");
+    const { OpenJobLimitNotice } = await import("@/pages/post-job/OpenJobLimitNotice");
+    const { container } = render(<MemoryRouter><OpenJobLimitNotice count={5} /></MemoryRouter>);
+    expect(screen.getByText("You have 5 jobs waiting for a Helpr")).toBeTruthy();
+    const body = screen.getByText("Hire someone for one, or close one you don't need, and you can post another.");
+    expect(body.className).toContain("text-ds-13");
+    expect(container.innerHTML).not.toMatch(/destructive/);
+    expect(container.textContent).not.toMatch(/complete/i);
+    expect(screen.getByRole("link", { name: "See my posts" }).getAttribute("href")).toBe("/posts");
+    expect(container.querySelector("[data-open-job-limit]")?.getAttribute("tabindex")).toBe("-1");
+  });
+});

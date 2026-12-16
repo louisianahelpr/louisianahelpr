@@ -3,6 +3,7 @@ import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
 import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { taxKindFor } from "@/lib/salesTax";
@@ -49,7 +50,15 @@ export function usePostJobForm() {
   const { profile, user, isLoading: authLoading } = useCurrentUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
-  const { draft, hasDraft, draftLoaded, saveDraft: saveAnyDraft, flushDraft: flushAnyDraft } = useDraftJob();
+  const { draft, hasDraft, draftLoaded, saveDraft: saveAnyDraft, flushDraft: flushAnyDraft, clearDraft: clearAnyDraft } = useDraftJob();
+  /** JOB-083: throw away the kept draft (device and account, so no 'Finish your job post?' reminder), with Undo. */
+  const discardDraft = useCallback((undo: { done: string; undo: string }) => {
+    const kept = draft;
+    clearAnyDraft();
+    toast(undo.done, {
+      action: { label: undo.undo, onClick: () => { saveAnyDraft(kept); flushAnyDraft(); } },
+    });
+  }, [draft, clearAnyDraft, saveAnyDraft, flushAnyDraft]);
   // A Declutter haul-away or "Add a Helpr" job is never saved as a draft: a
   // draft cannot carry its items or its order, so a job posted again from it
   // would be paid with no link to them (lh-money-escrow review 2026-10-16;
@@ -821,6 +830,7 @@ export function usePostJobForm() {
     draftLoaded,
     draftConsumed,
     loadDraft,
+    discardDraft,
     // entry landing
     startFresh,
     loadDraftAndContinue,

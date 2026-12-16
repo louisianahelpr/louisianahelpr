@@ -114,6 +114,9 @@ describe("cold visits draw the zero state, warm visits the list", () => {
     expect(entryCardCount({ draftCard: false, repostCard: false })).toBe(3);
     expect(entryCardCount({ draftCard: true, repostCard: false })).toBe(4);
     expect(entryCardCount({ draftCard: true, repostCard: true })).toBe(5);
+    // JOB-082: a guest gets only the template link.
+    expect(entryCardCount({ draftCard: false, repostCard: false, isGuest: true })).toBe(1);
+    expect(entryCardCount({ draftCard: true, repostCard: false, isGuest: true })).toBe(2);
   });
 
   it("wrapped reserves its ZERO state, one block", () => {

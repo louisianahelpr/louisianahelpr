@@ -198,6 +198,14 @@ export const enPostJob = {
   "postJob.noRecent": "No recent jobs to repost yet.",
   "postJob.draftTitle": "Pick up your draft",
   "postJob.draftBody": "Continue the request you saved earlier. A draft keeps your words, so add your photos and video again.",
+  // JOB-086: the 5-open-job cap, in calm words (an open job has no Helpr, so hiring or closing frees a slot).
+  "postJob.limit.title": "You have {n} jobs waiting for a Helpr",
+  "postJob.limit.body": "Hire someone for one, or close one you don't need, and you can post another.",
+  "postJob.limit.link": "See my posts",
+  // JOB-083: throw away a kept draft, with Undo.
+  "postJob.draftDiscard": "Discard this draft",
+  "postJob.draftDiscarded": "Draft discarded",
+  "postJob.draftUndo": "Undo",
   "postJob.draftBodyGuest": "Continue the request you saved earlier. A draft keeps your words, so add your photos again.",
 
   // The Continue button

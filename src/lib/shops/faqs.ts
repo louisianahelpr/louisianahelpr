@@ -71,6 +71,10 @@ export async function saveMyShopFaqs(faqs: ShopFaq[]): Promise<number> {
 export interface ShopPolicies {
   cancel_policy: CancelPolicy;
   ready_tap_cancel: ReadyTapCancel;
+  /** SHO-160 (20261216020516): which kinds of order the shop's live items make. Absent from an older server. */
+  has_dated_items?: boolean;
+  has_preorders?: boolean;
+  has_downloads?: boolean;
 }
 
 /** null when the shop isn't visible, or the function isn't deployed yet (PGRST202): no card. */
@@ -83,9 +87,21 @@ export async function fetchShopPolicies(shopId: string): Promise<ShopPolicies | 
 
 /** One short line each, in the order sheet's own words (cancelPolicyText, ORDER_HOLD_TEXT): never a second copy.
  * SHO-511: in the member's language, as the order sheet shows them. */
-export function shopPolicyLines(p: ShopPolicies): { key: "cancel" | "payment"; label: string; text: string }[] {
-  return [
-    { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label },
-    { key: "payment", label: wordInLang("shb.sp.paying", "Paying"), text: shopWords(ORDER_HOLD_TEXT) },
-  ];
+export function shopPolicyLines(p: ShopPolicies): { key: "cancel" | "payment" | "preorder" | "download"; label: string; text: string }[] {
+  // SHO-160: the held-card and cancel lines describe a dated order only. A preorder is paid in full at once, a download
+  // at checkout; each gets its own line. An older server (no flags) keeps the two lines it always showed.
+  const flags = p.has_dated_items !== undefined || p.has_preorders !== undefined || p.has_downloads !== undefined;
+  const dated = !flags || p.has_dated_items === true;
+  const lines: { key: "cancel" | "payment" | "preorder" | "download"; label: string; text: string }[] = [];
+  if (dated) {
+    lines.push({ key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label });
+    lines.push({ key: "payment", label: wordInLang("shb.sp.paying", "Paying"), text: shopWords(ORDER_HOLD_TEXT) });
+  }
+  if (p.has_preorders === true) {
+    lines.push({ key: "preorder", label: wordInLang("shb.sp.preorders", "Preorders"), text: wordInLang("shb.sp.preorderLine", "You're charged in full when you order. If it misses its goal or isn't ready in time, you get a full refund automatically.") });
+  }
+  if (p.has_downloads === true) {
+    lines.push({ key: "download", label: wordInLang("shb.sp.downloads", "Downloads"), text: wordInLang("shb.sp.downloadLine", "You pay when you buy. Your download is in Shops > Orders as soon as you pay.") });
+  }
+  return lines;
 }

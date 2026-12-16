@@ -616,6 +616,11 @@ export const enShopsBrowse = {
   "shb.sp.policiesFailed": "We couldn't load this shop's policies.",
   "shb.sp.cancelling": "Cancelling",
   "shb.sp.paying": "Paying",
+  // SHO-160
+  "shb.sp.preorders": "Preorders",
+  "shb.sp.preorderLine": "You're charged in full when you order. If it misses its goal or isn't ready in time, you get a full refund automatically.",
+  "shb.sp.downloads": "Downloads",
+  "shb.sp.downloadLine": "You pay when you buy. Your download is in Shops > Orders as soon as you pay.",
   "shb.sp.reportAsk": "Something wrong with this shop?",
   "shb.sp.reportSignIn": "Sign in to report it",
   "shb.sp.reportShop": "Report this shop",

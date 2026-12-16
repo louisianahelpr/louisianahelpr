@@ -7,7 +7,7 @@
  */
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarX2, CreditCard } from "lucide-react";
+import { CalendarX2, CreditCard, FileDown, Hourglass } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchShopPolicies, shopPolicyLines } from "@/lib/shops/faqs";
 import { shopsErrorMessage } from "@/lib/shops/errors";
@@ -34,7 +34,10 @@ export default function ShopPolicies({ shopId }: { shopId: string }) {
       <ul className="space-y-2">
         {shopPolicyLines(policies.data).map((l) => (
           <li key={l.key} className="flex gap-2.5 text-ds-13" data-testid={`shop-policy-${l.key}`}>
-            {l.key === "cancel" ? <CalendarX2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+            {l.key === "cancel" ? <CalendarX2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              : l.key === "preorder" ? <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              : l.key === "download" ? <FileDown className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              : <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
             <p className="min-w-0"><span className="font-semibold">{l.label}:</span> <span className="text-muted-foreground">{l.text}</span></p>
           </li>
         ))}

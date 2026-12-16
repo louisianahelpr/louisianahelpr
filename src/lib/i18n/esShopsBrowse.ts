@@ -577,6 +577,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.policiesFailed": "No pudimos cargar las reglas de esta tienda.",
   "shb.sp.cancelling": "Cancelar",
   "shb.sp.paying": "Pagar",
+  // SHO-160
+  "shb.sp.preorders": "Preventas",
+  "shb.sp.preorderLine": "Se le cobra todo al pedir. Si no llega a su meta o no está lista a tiempo, recibe un reembolso completo automáticamente.",
+  "shb.sp.downloads": "Descargas",
+  "shb.sp.downloadLine": "Paga al comprar. Su descarga aparece en Tiendas > Mis pedidos en cuanto pague.",
   "shb.sp.reportAsk": "¿Algo anda mal con esta tienda?",
   "shb.sp.reportSignIn": "Inicie sesión para reportarlo",
   "shb.sp.reportShop": "Reportar esta tienda",

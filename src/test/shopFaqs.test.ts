@@ -125,8 +125,9 @@ describe("SH12 FAQs: the server", () => {
     expect(r).toMatch(/RETURN COALESCE\(public\.shop_link_visible\(p_shop_id\), false\);/);
     for (const d of [get, pol]) expect(blankSqlComments(d!.stmt)).toMatch(/IF NOT public\.shop_extras_readable\(p_shop_id\) THEN\s+RETURN NULL;/);
     expect(blankSqlComments(get!.stmt)).toMatch(/jsonb_build_object\('question', f\.question, 'answer', f\.answer\)/);
-    const keys = [...blankSqlComments(pol!.stmt).matchAll(/jsonb_build_object\(([^)]*)\)/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((k) => k[1]));
-    expect(keys).toEqual(["cancel_policy", "ready_tap_cancel"]);
+    // SHO-160 (20261216020516): the two settings plus three yes/no flags of what the live items are; nothing private.
+    const keys = [...blankSqlComments(pol!.stmt).matchAll(/^\s*'(\w+)',/gm)].map((k) => k[1]);
+    expect(keys).toEqual(["cancel_policy", "ready_tap_cancel", "has_dated_items", "has_preorders", "has_downloads"]);
   });
 
   it("grants: write authenticated only, reads anon + authenticated, helpers internal, no client table access", () => {

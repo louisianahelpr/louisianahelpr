@@ -13,7 +13,7 @@ import { openStatus } from "@/lib/shops/hours";
 import { shopGroupIcon } from "@/lib/shops/categoryIcons";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { ShopInitials, shopInitials } from "./ShopInitials";
-import { ShopBadgeList, ShopRating } from "./shopsUi";
+import { earnedBadgeWords, ShopBadgeList, ShopBadgeMark, ShopRating } from "./shopsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -71,6 +71,8 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
   const placeholder = <PhotoPlaceholder icon={shopGroupIcon(group)} seed={group} className="h-full w-full" />;
   const logo = shop.logo_ref ?? null;
   const rowPhoto = logo ?? cover;
+  // SHO-026: the phone row shows one trust mark (the link's name stays short, S2-040).
+  const hasBadge = earnedBadgeWords(shop.badges, t).length > 0;
   // S2-040 (Shops audit 2): a short link name (name, rating, category, open or not, place) instead of every line and
   // badge run together with the logo's letter; the card's text still reads as it shows.
   const label = [
@@ -120,6 +122,13 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
             </>
           )}
           <span className="min-w-0 truncate" title={category}>{category}</span>
+          {/* SHO-026: the phone row's one trust mark (the full badge list is sm and up, below). */}
+          {hasBadge && (
+            <>
+              <span aria-hidden className="sm:hidden">·</span>
+              <ShopBadgeMark badges={shop.badges} className="sm:hidden" />
+            </>
+          )}
         </span>
         {status && (
           <span

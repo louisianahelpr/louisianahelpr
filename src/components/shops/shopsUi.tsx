@@ -104,6 +104,29 @@ export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges 
   );
 }
 
+/** The words of each badge a shop has earned, in BADGES order (the member's language). */
+export function earnedBadgeWords(badges: ShopBadges | null | undefined, tr: (k: MsgKey) => string): string[] {
+  return BADGES.filter((b) => badges?.[b.key]).map((b) => tr(b.label));
+}
+
+/**
+ * SHO-026: the phone's Browse row has no room for the badge list, so it shows ONE compact trust mark: the first earned
+ * badge's icon and word, and "+n" for the rest. Nothing when none is earned. sm and up keep the full ShopBadgeList.
+ */
+export function ShopBadgeMark({ badges, className = "" }: { badges: ShopBadges | null | undefined; className?: string }) {
+  const { t: tr } = useLanguage();
+  const earned = BADGES.filter((b) => badges?.[b.key]);
+  if (earned.length === 0) return null;
+  const { label, icon: Icon } = earned[0];
+  return (
+    <span data-card-badge-mark="" className={`inline-flex shrink-0 items-center gap-0.5 text-foreground ${className}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--bark))]" aria-hidden />
+      <span>{tr(label)}</span>
+      {earned.length > 1 && <span className="text-muted-foreground">+{earned.length - 1}</span>}
+    </span>
+  );
+}
+
 /** The owner's one star rating (G11), or "No reviews yet". */
 export function ShopRating({ rating, count }: { rating: number | null; count: number }) {
   // SHO-014: the rating words read the dictionary (they were English in Español).

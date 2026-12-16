@@ -54,7 +54,7 @@ function admitsHeld(code: string): boolean {
 /** Posted and payable: must admit a held card. */
 const LISTED = [
   "open_jobs_browse", "get_ranked_open_jobs", "get_open_jobs_for_map", "get_public_open_jobs", "job_announceable_to",
-  "apply_to_job", "job_is_funded", "deliver_saved_search_alert", "notify_helpers_on_job_post", "notify_saved_searches_on_new_job",
+  "apply_to_job", "job_is_funded", /* deliver_saved_search_alert: JOB-027 (20261216235044) reads the set through job_announceable_to */ "notify_helpers_on_job_post", "notify_saved_searches_on_new_job",
   "notify_helper_on_direct_offer", "restart_direct_offer_clock_on_funding", "expire_pending_direct_offers",
   "get_my_pending_direct_offers", "jobs_offer_target_gone_retires_offer", "record_backout_notice", "direct_accept_block_reason",
   "enforce_group_roster_award_gate", "link_str_turnover_job", "rentals_request_job_state",

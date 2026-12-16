@@ -237,8 +237,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // Job visits (20261209235000): reads the offeree only to refuse a visit behind another Helpr's pending direct
     // offer (the apply gate's C4 rule); returns {visit_id, status}, never the column.
     "function:request_job_visit": "no-return",
-    // V-008: re-checks the job is not under a live direct offer; returns boolean.
-    "function:deliver_saved_search_alert": "no-return",
+    // V-008: deliver_saved_search_alert re-checks a live direct offer through job_announceable_to since JOB-027
+    // (20261216235044), so it no longer reads the column itself.
     "function:enforce_application_job_state": "no-return",
     // Q946: refuses a direct offer on a test fixture job; a trigger, returns NEW.
     "function:enforce_test_fixture_job_never_hired": "no-return",

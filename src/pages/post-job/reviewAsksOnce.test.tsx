@@ -4,7 +4,7 @@
 // and the button keeps its own words ("Continue to payment"). Q4-68 (FTU-0280): it stays tappable; a tap with the box
 // unticked says so under the box.
 //
-// @mutate src/components/postjob/CheckoutStep.tsx |           {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">{tr("postJob.co.yourCharges")}</p>} |           <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>
+// JOB-123 (audit 12-03): the "Your charges" eyebrow repeated the "Payment breakdown" heading right above it; dropped.
 // @mutate src/components/postjob/CheckoutStep.tsx |                   // A3-96: the checkbox above is the one ask; | : !confirmed ? "Confirm details to continue" // A3-96: the checkbox above is the one ask;
 //
 // F304 (audit 11-10, owner 2026-11-11 morning pop-up): a plain job's card was "Payment breakdown", an empty divider
@@ -62,8 +62,17 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
 
   it("a job with a line to break down keeps the header", () => {
     render(<CheckoutStepView form={makeForm({ isUrgent: true, urgentFeeNum: 10, totalCharge: 50 })} />);
-    expect(screen.getByText("Your charges")).toBeTruthy();
+    expect(screen.getByText("Payment breakdown")).toBeTruthy();
+    expect(screen.queryByText("Your charges")).toBeNull();
     expect(screen.getByText("Job budget")).toBeTruthy();
+  });
+
+  // JOB-122 (audit 12-03): "One-time account setup (first job only)" never said what the $2 is.
+  // @mutate src/lib/i18n/enPostJob.ts | "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.", | "postJob.co.firstJobOnly": "(first job only)",
+  it("a first post's $2 row says what it is: once per account, for the ID check", () => {
+    render(<CheckoutStepView form={makeForm({ onboardingFeeAmount: 2, totalCharge: 42 })} />);
+    expect(screen.getByText("One-time setup fee")).toBeTruthy();
+    expect(screen.getByText("Once per account. It covers your ID check when you hire.")).toBeTruthy();
   });
 
   it("unticked: the button keeps its own words and stays tappable (FTU-0280, Q4-68); it never repeats the checkbox", () => {

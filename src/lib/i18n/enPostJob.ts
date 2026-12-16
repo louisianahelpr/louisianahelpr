@@ -359,13 +359,13 @@ export const enPostJob = {
   "postJob.f.urgentSameDay": "Same-day jobs fill faster with a bonus.",
   // Fix queue 12-03 Q4-68 (JOB-107): the Review money card's words, so a Spanish reader gets them in Spanish.
   "postJob.co.breakdown": "Payment breakdown",
-  "postJob.co.yourCharges": "Your charges",
   "postJob.co.jobBudget": "Job budget",
   "postJob.co.serviceFee": "Service fee",
   "postJob.co.urgentBonus": "Urgent bonus",
   "postJob.co.urgentCardFee": "Urgent bonus card fee",
-  "postJob.co.setupFee": "One-time account setup",
-  "postJob.co.firstJobOnly": "(first job only)",
+  // JOB-122 (audit 12-03): named like the Stripe line, and says what it is for.
+  "postJob.co.setupFee": "One-time setup fee",
+  "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.",
   "postJob.co.giftApplied": "Gift applied",
   "postJob.co.total": "Total",
   "postJob.co.totalBeforeTax": "Total before tax",

@@ -170,7 +170,7 @@ export function CheckoutStep({
         )}
         <div className="p-5 space-y-3">
           {/* What the customer pays. A3-96: only over lines to break down; a plain job's Total stands alone. */}
-          {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">{tr("postJob.co.yourCharges")}</p>}
+          {/* JOB-123 (audit 12-03): the "Your charges" eyebrow sat right under the "Payment breakdown" heading. */}
           <CheckoutGiftNotices unavailable={giftUnavailable} loading={giftLoading} />
           {budgetRowShown && (
             <CheckoutSummaryRow label={tr("postJob.co.jobBudget")} amount={formatPriceExact(budgetNum)} />
@@ -191,7 +191,7 @@ export function CheckoutStep({
             <CheckoutSummaryRow label={tr("postJob.co.urgentCardFee")} amount={formatPriceExact(urgentCardFeeAmount)} />
           )}
           {onboardingFeeAmount > 0 && (
-            <CheckoutSummaryRow label={<>{tr("postJob.co.setupFee")} <span className="text-ds-12">{tr("postJob.co.firstJobOnly")}</span></>} amount={formatPriceExact(onboardingFeeAmount)} />
+            <CheckoutSummaryRow label={<span className="flex flex-col">{tr("postJob.co.setupFee")} <span className="text-ds-11 text-muted-foreground font-normal">{tr("postJob.co.firstJobOnly")}</span></span>} amount={formatPriceExact(onboardingFeeAmount)} />
           )}
           {/* ── Gift applied ────────────────────────────────────────────────
               The line this screen was missing. `redeem_gift_card` applies the

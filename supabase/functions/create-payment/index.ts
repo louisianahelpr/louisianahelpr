@@ -1461,8 +1461,9 @@ serve(async (req) => {
             currency: "usd",
             tax_behavior: TAX_BEHAVIOR,
             product_data: {
-              name: "One-time account setup",
-              description: "One-time identity verification & account setup fee. Charged once per account.",
+              // JOB-122 (audit 12-03): the same name as the app's Review row, and what it is for.
+              name: "One-time setup fee",
+              description: "Once per account. Covers your ID check when you hire.",
               tax_code: NONTAXABLE_TAX_CODE,
             },
             unit_amount: onboardingFeeCents,

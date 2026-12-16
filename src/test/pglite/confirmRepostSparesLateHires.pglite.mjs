@@ -12,6 +12,7 @@ import { PGlite, readMigration, newestFunctionSql, checker, USERS } from "./seri
 
 const THIS = "20261215232828_confirm_repost_spares_late_hires.sql";
 const FIX = readMigration(THIS);
+const COMBINED = readMigration("20261216002531_confirm_repost_late_hires_combined.sql");
 const PRIOR = ["20261203192005_confirm_reminders_say_the_deadline.sql", "20261205180016_confirm_repost_keeps_no_strike_line.sql",
   "20261205202617_dayof_confirm_skips_a_fresh_ask.sql"].map(readMigration).join("\n\n");
 const NOTICES = readMigration("20261008205118_backout_notices.sql");
@@ -129,5 +130,20 @@ check("late hire: asked to confirm, with no repost threat", after.lateAsk.length
 check("late hire: one ask per 30 minutes", after.lateAskAgain.length === 1, String(after.lateAskAgain.length));
 check("a Helpr who ignored the window is still reposted", after.ignored.status === "open", JSON.stringify(after.ignored));
 check("a move accepted inside 2.5 h: not reposted", after.moved.status === "accepted", JSON.stringify(after.moved));
+// Train audit-highs-1215: FTU-1728 (20261215233146) restated the same function; COMBINED restates it once with both
+// changes. Every JOB-236 case above holds on the combined body too (applied 3x on top).
+await db.exec(`alter table public.jobs add column if not exists accepted_at timestamptz`);
+await db.exec(readMigration("20261215233146_confirm_repost_late_hire_grace.sql"));
+// RED for the train: replayed in timestamp order, FTU-1728's later file drops JOB-236's change (a move accepted inside
+// 2.5 h is reposted again). COMBINED is what puts it back.
+const lost = await measure(db);
+check("RED (train order, before COMBINED): FTU-1728's restatement reposts the accepted move again", lost.moved.status === "open", JSON.stringify(lost.moved));
+for (let i = 1; i <= 3; i++) await db.exec(COMBINED);
+const comb = await measure(db);
+check("COMBINED: late hire still booked", comb.late.status === "accepted" && comb.late.helper_id === A, JSON.stringify(comb.late));
+check("COMBINED: late hire asked to confirm, with no repost threat", comb.lateAsk.length === 1 && !/reposted/.test(comb.lateAsk[0].message), JSON.stringify(comb.lateAsk));
+check("COMBINED: late hire one ask per 30 minutes", comb.lateAskAgain.length === 1, String(comb.lateAskAgain.length));
+check("COMBINED: a Helpr who ignored the window is still reposted", comb.ignored.status === "open", JSON.stringify(comb.ignored));
+check("COMBINED: a move accepted inside 2.5 h: not reposted", comb.moved.status === "accepted", JSON.stringify(comb.moved));
 if (failures()) process.exit(1);
 console.log("confirmRepostSparesLateHires: all checks passed");

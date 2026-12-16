@@ -515,13 +515,15 @@ export default function ShopEditView() {
         </div>
       )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection lockedNote={pausedNote} /></div>}
+      {/* SHO-090 (12-15): the pickup address and the daily limit stay open at 3 Shops strikes (20261215194800: the
+          server takes them; they start nothing new), so an owner can still fix the address of an accepted order. */}
+      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
       {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
       {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
-      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
+      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote}
         // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
         onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))}
         onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to); }} />}

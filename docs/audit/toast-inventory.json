@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1417,
+    "calls": 1420,
     "files": 419,
-    "rendering": 1343,
-    "suppressedByPolicy": 74,
+    "rendering": 1349,
+    "suppressedByPolicy": 71,
     "byKind": {
-      "confirmConsequential": 50,
+      "confirmConsequential": 56,
       "errorToast": 15,
       "successToast": 9,
       "toast": 317,
       "toast.error": 913,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 81,
+      "toast.success": 78,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
       "literal": 349,
       "template": 77,
-      "dynamic": 1051,
+      "dynamic": 1054,
       "jsx": 0
     }
   },
@@ -17762,7 +17762,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 62,
+      "line": 84,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17782,7 +17782,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 63,
+      "line": 85,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17822,7 +17822,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 150,
+      "line": 152,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17842,7 +17842,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 155,
+      "line": 157,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17852,7 +17852,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 163,
+      "line": 165,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17862,7 +17862,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 169,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18943,17 +18943,17 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 117,
-      "kind": "toast.success",
+      "line": 125,
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "t(said.words)"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 131,
+      "line": 139,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18963,7 +18963,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 136,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18973,61 +18973,115 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 117,
-      "kind": "toast.success",
+      "line": 141,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "refundCents > 0 ? tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.doneNone\")",
+        "text": "tr(\"sho.cx.donePending\", { amount: formatCents(refundCents) })",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
             "form": "dynamic",
-            "text": "tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) })",
-            "from": "src/lib/i18n/language.ts",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "form": "dynamic",
-            "text": "tr(\"sho.cx.doneNone\")",
-            "from": "src/lib/i18n/language.ts",
-            "branches": [
+                "text": "s"
+              },
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-                  }
-                ]
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
               }
             ]
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 127,
+      "line": 142,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopOrderCancel.tsx",
+      "line": 143,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"sho.cx.doneDeliveryBack\", { amount: formatCents(deliveryBack) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopOrderCancel.tsx",
+      "line": 144,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"sho.cx.doneNone\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopOrderCancel.tsx",
+      "line": 154,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19037,8 +19091,8 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 179,
-      "kind": "toast",
+      "line": 227,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "refundCents != null ? tr(\"sho.cx.preDoneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.preDone\")",
@@ -19091,7 +19145,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 184,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19101,8 +19155,8 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 233,
-      "kind": "toast.success",
+      "line": 282,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "what === \"cancel\" ? t(\"sho.cx.shopDone\") : t(\"sho.cx.noShowDone\")",
@@ -19117,11 +19171,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 244,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19141,7 +19195,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 437,
+      "line": 440,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19151,7 +19205,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 439,
+      "line": 442,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

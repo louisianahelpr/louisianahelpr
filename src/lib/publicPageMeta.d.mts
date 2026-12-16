@@ -29,7 +29,8 @@ export type NoindexPath =
   | "/unsubscribe"
   | "/sponsor"
   | "/gift-guides/printables"
-  | "/rentals";
+  | "/rentals"
+  | "/shops";
 export interface NoindexPageMeta extends PublicPageMeta {
   robots: string;
 }

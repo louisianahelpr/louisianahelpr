@@ -180,6 +180,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
       ) : editing ? (
         <>
           <ShopItemEditor
+            shopId={shopId}
             key={editing}
             ownerId={ownerId}
             item={open}

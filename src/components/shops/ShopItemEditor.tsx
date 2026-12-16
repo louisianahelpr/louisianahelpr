@@ -78,10 +78,12 @@ export { publishBlockers };
  * null for a new item; the parent remounts this form (key) when it changes
  * which item is open, and `onCreated` hands it the new item's id.
  */
-export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [] }: {
+export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [] }: {
   /** The item has option lists: its stock is set per combination in the Options section (20261106165310). */
   hasOptions?: boolean;
   ownerId: string;
+  /** SHO-149: the shop's id, for the publish toast's "See it" link. */
+  shopId?: string;
   item: ShopItem | null;
   onCreated: (itemId: string) => void;
   onDone: () => void;
@@ -301,7 +303,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     },
     onSuccess: (next) => {
       // SHO-149: "See it" opens the item on the shop page, as a follower's notice does (?item=).
-      if (next === "live") toast.success(wordInLang("sed.ie.listed", "Listed on your shop."), item?.shop_id ? { action: { label: wordInLang("sed.ie.seeIt", "See it"), onClick: () => navigate(`/shops/${item.shop_id}?item=${id}`) } } : undefined);
+      if (next === "live") toast.success(wordInLang("sed.ie.listed", "Listed on your shop."), shopId ? { action: { label: wordInLang("sed.ie.seeIt", "See it"), onClick: () => navigate(`/shops/${shopId}?item=${id}`) } } : undefined);
       else void toastWhyHeld(id as string, tr); // SHO-112: why it waits
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });

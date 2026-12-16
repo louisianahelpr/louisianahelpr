@@ -5,7 +5,8 @@
  * The owner's "Listed on your shop." toast has "See it", to the same link.
  *
  * @mutate src/components/shops/ShopItemsList.tsx |     if (live.some((i) => i.id === itemParam)) setOpenId(itemParam); |     void 0;
- * @mutate src/components/shops/ShopItemEditor.tsx | onClick: () => navigate(`/shops/${item.shop_id}?item=${id}`) | onClick: () => navigate(`/shops/${item.shop_id}`)
+ * @mutate src/components/shops/ShopItemsSection.tsx |             shopId={shopId}\n |
+ * @mutate src/components/shops/ShopItemEditor.tsx | onClick: () => navigate(`/shops/${shopId}?item=${id}`) | onClick: () => navigate(`/shops/${shopId}`)
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -72,8 +73,9 @@ describe("SHO-149: ?item= opens the new item", () => {
     expect(screen.queryByTestId("shop-item-sheet")).toBeNull();
   });
 
-  it("the owner's publish toast has See it, to the item's link", () => {
+  it("the owner's publish toast has See it, to the item's link (the section passes its shop id)", () => {
+    expect(blankComments(readFileSync(resolve(__dirname, "ShopItemsSection.tsx"), "utf8"))).toMatch(/<ShopItemEditor\s+shopId=\{shopId\}/);
     const src = blankComments(readFileSync(resolve(__dirname, "ShopItemEditor.tsx"), "utf8"));
-    expect(src).toMatch(/toast\.success\(wordInLang\("sed\.ie\.listed", "Listed on your shop\."\), item\?\.shop_id \? \{ action: \{ label: wordInLang\("sed\.ie\.seeIt", "See it"\), onClick: \(\) => navigate\(`\/shops\/\$\{item\.shop_id\}\?item=\$\{id\}`\) \} \} : undefined\);/);
+    expect(src).toMatch(/toast\.success\(wordInLang\("sed\.ie\.listed", "Listed on your shop\."\), shopId \? \{ action: \{ label: wordInLang\("sed\.ie\.seeIt", "See it"\), onClick: \(\) => navigate\(`\/shops\/\$\{shopId\}\?item=\$\{id\}`\) \} \} : undefined\);/);
   });
 });

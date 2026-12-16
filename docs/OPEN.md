@@ -6,11 +6,11 @@ Items for areas that have not launched (Homes / Rentals, Quotes, Shops) live in 
 **Open work — start here** (Q58). docs/OPEN.md is the ONE open-work list.
 Numbers for everything we test: **[docs/SCOREBOARD.md](SCOREBOARD.md)**.
 
-- **Open: 109** (39 to do, 70 fixed with protection pending; 2254 done). Feeds mirrored in: 78 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 20 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
+- **Open: 110** (40 to do, 70 fixed with protection pending; 2254 done). Feeds mirrored in: 78 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 20 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
 - **Launch list: 0 left of 34** (0 to do, 0 fixed awaiting proof; owner-approved 2026-10-05). Only these hold TestFlight and launch; see LAUNCH LIST below.
 <!-- live: carried forward verbatim offline; refreshed by node scripts/scoreboard.mjs --write -->
-- **Workflows on main:** 18 red, 11 stale, 5 unknown, 47 green of 81 — [SCOREBOARD](SCOREBOARD.md). _(2026-12-15T14:41Z)_
-- **Remote branches:** 2179 carry patches not on main, 5 fully merged, of 2810 (Q79). _(2026-12-15T14:41Z)_
+- **Workflows on main:** 19 red, 11 stale, 5 unknown, 46 green of 81 — [SCOREBOARD](SCOREBOARD.md). _(2026-12-16T08:56Z)_
+- **Remote branches:** 2196 carry patches not on main, 5 fully merged, of 2833 (Q79). _(2026-12-16T08:56Z)_
 <!-- /live -->
 <!-- /generated: everything-open -->
 
@@ -116,7 +116,7 @@ is the source of truth for its state; this sentence only orders them.
 ## QUEUE — owner-approved 2026-09-23 ("add all 10"): gaps found tonight
 
 <!-- generated: queue-count (node scripts/queue-count.mjs --write) -->
-**Queue: 2363 items — 2254 done, 70 partly done (fixed, protection pending), 39 open.**
+**Queue: 2364 items — 2254 done, 70 partly done (fixed, protection pending), 40 open.**
 <!-- /generated: queue-count -->
 
 RULE (owner, 2026-09-23): an item is [x] DONE only when it names the GUARD that stops it recurring (a test, check script, workflow or migration that exists), or states NO-GUARD: <reason>. Fixed but unprotected = [~]. Enforced by src/test/queueItemsNameTheirGuard.test.ts.
@@ -578,21 +578,21 @@ Each item mirrors one open problem; its `feed:` tags are sticky (never edit them
   - press-every-control: issue #2353, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49368633946. notes: Q1374. feed: issue #2353 · feed: ledger 7e141f206640
   - branch-prune: issue #2366, newest red run: see the issue's latest comment. notes: Q1376. feed: issue #2366 · feed: ledger 7f88b9cc45df
   - a11y-webkit-prod: issue #2375, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49480238737. notes: Q593. feed: issue #2375 · feed: ledger 6205197429d4
-  - e2e-journeys: issue #2436, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/48883949516. notes: Q1429, Q2150. feed: issue #2436 · feed: ledger 43d77e26f272
+  - e2e-journeys: issue #2436, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49689657342. notes: Q1429, Q2150. feed: issue #2436 · feed: ledger 43d77e26f272
   - vacuity: issue #2894, newest red run: see the issue's latest comment. notes: Q1426. feed: issue #2894 · feed: ledger 88ecf6e765df
-  - slow-network: issue #3454, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/48824913365. feed: issue #3454 · feed: ledger a8ceee56bbd5
-  - staleness-watch: issue #3784, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49500722755. feed: issue #3784 · feed: ledger db0fb15c4ec3
-  - e2e-real-backend: issue #3813, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49058893142. feed: issue #3813 · feed: ledger 3a3460b71be7
-  - loading-states-refresh: issue #4253, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49549286273. feed: issue #4253 · feed: ledger 6389f98a9f66
+  - slow-network: issue #3454, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49638408672. feed: issue #3454 · feed: ledger a8ceee56bbd5
+  - staleness-watch: issue #3784, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49723455969. feed: issue #3784 · feed: ledger db0fb15c4ec3
+  - e2e-real-backend: issue #3813, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49671343172. feed: issue #3813 · feed: ledger 3a3460b71be7
+  - loading-states-refresh: issue #4253, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49749577108. feed: issue #4253 · feed: ledger 6389f98a9f66
   - ui-sweep: issue #4733, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/48880011508. feed: issue #4733 · feed: ledger 2e4f3e726722
   - privacy-journey: issue #5131, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/46988347527. feed: issue #5131 · feed: ledger e9576de5dfb0
   - main: Sensitive review record: issue #5134, newest red run: see the issue's latest comment. feed: issue #5134 · feed: ledger e41c806b9175
-  - race-runner: issue #5167, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49471947082. feed: issue #5167 · feed: ledger 4c89303184fb
+  - race-runner: issue #5167, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49713696119. feed: issue #5167 · feed: ledger 4c89303184fb
   - security-audit: issue #5185, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49463335238. feed: issue #5185 · feed: ledger 09cc91c48116
-  - schedule-heartbeat: issue #5191, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49500262586. feed: issue #5191 · feed: ledger 4aa239aefeb6
-  - e2e-abuse-notifications: issue #5206, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/48164490786. feed: issue #5206 · feed: ledger 5be6011a46f6
-  - db-drift-detect: issue #5235, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49522287807. feed: issue #5235 · feed: ledger 8018e82cb167
-  - code-scanning-alerts: issue #5281, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49448322443. feed: issue #5281 · feed: ledger c2e77e40435e
+  - schedule-heartbeat: issue #5191, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49723285212. feed: issue #5191 · feed: ledger 4aa239aefeb6
+  - e2e-abuse-notifications: issue #5206, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49717341174. feed: issue #5206 · feed: ledger 5be6011a46f6
+  - db-drift-detect: issue #5235, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49735671754. feed: issue #5235 · feed: ledger 8018e82cb167
+  - code-scanning-alerts: issue #5281, newest red run https://github.com/louisianahelpr/louisianahelpr/actions/runs/49703182755. feed: issue #5281 · feed: ledger c2e77e40435e
 - [~] **Q2347 MEDIUM error: held a signed-in request while the sign-in refreshed.** Mirrored 2026-10-22 from alert-ledger row 15cc2d7f63f3 (sentry: sentry:assets/app-shared; `node scripts/ops-alert-ledger.mjs list`) by `scripts/open-sync-trackers.mjs`: find the root cause, fix it, re-run the source's own detector. feed: ledger 15cc2d7f63f3. done-when: sql `SELECT status FROM public.ops_alert_ledger WHERE fingerprint = '15cc2d7f63f3c53e80755673bf18e8c0'` => closed **TRIAGE 2026-10-30: still applies.** **LEAD DECISION 2026-11-02 (Option A): the hold is the guard working as designed, so this warning is counted in error_logs only and never sent to Sentry (report() localOnly; src/integrations/supabase/client.ts). prod-errors-check classes its source as 'other', so nothing pages. Guard: src/lib/heldSignedInRequestStaysLocal.test.ts. Builder 5, wip/b4-1102.**
 - [~] **Q2350 MEDIUM error: no error message.** Mirrored 2026-10-22 from alert-ledger row 3c528ace98fd (sentry: sentry:assets/app-shared; `node scripts/ops-alert-ledger.mjs list`) by `scripts/open-sync-trackers.mjs`: find the root cause, fix it, re-run the source's own detector. feed: ledger 3c528ace98fd. done-when: sql `SELECT status FROM public.ops_alert_ledger WHERE fingerprint = '3c528ace98fd0d19c1fcdd1e9fe424e2'` => closed **TRIAGE 2026-10-30: still applies.** **ROOT CAUSE 2026-11-02 (Builder 5, measured): Sentry JAVASCRIPT-41 is Browse's dashboardJobsCount (a HEAD count, source QueryCache, signed out, /browse). Read-only prod counts of open_jobs_browse: the old backslash-escaped search value answers HTTP 400 for a search holding "," or ")" (PostgREST splits the .or() list first), and a HEAD 400 has no body, so the error message was empty. Fix: src/lib/postgrestIlike.ts ilikeContains double-quotes the value (every form tried answered 200), used by useDashboardJobsCount and the admin user search (the only other bare .or() ilike). Guard: src/lib/postgrestIlike.test.ts. Same rows, measured: signed-out HEAD counts of louisiana_zip_parishes (720 rows, parish/city ilike) are equal, old form vs ilikeContains, for e 650/650, ville 66/66, Orleans 61/61, New Orleans 61/61, new 69/69, st 203/203, La 124/124 and 4 zero-row terms; "Orleans," was 400 old, 200 new (~/.lh-shots/q2350/q2350-proof.txt). wip/b4-1102.**
 - [~] **Q2351 MEDIUM /declutter · error screen shown: we couldn't load deliveries.** Mirrored 2026-10-22 from alert-ledger row cae29df0662b (user-error-screen: user-error-screen; `node scripts/ops-alert-ledger.mjs list`) by `scripts/open-sync-trackers.mjs`: find the root cause, fix it, re-run the source's own detector. feed: ledger cae29df0662b. ROOT CAUSE (declutter-launch lane, 2026-10-27, prod read-only): "Deliver for pay" opens DeliverView, whose helpr_tasks_open_near runs helpr_task_assert_helpr; that raises 'payout_setup_incomplete' for anyone helper_award_block_reason blocks (233 of 234 non-seed members on prod), and the page showed ErrorState "We couldn't load deliveries." with the SELLING sentence "...when your item sells", filing an error_logs row each view. FIX (ready/declutter-delivery-geocoder-1027): the four who-may-deliver answers (payout_setup_incomplete, under_18, declutter_strikes_blocked, account_restricted) render a plain DeclutterNotice ("Set up payouts to deliver." with a Set up payouts link, or the paused/needs-hire notice), never ErrorState; any other failure keeps ErrorState. GUARD: src/components/declutter/declutterDeliveryViews.test.tsx "who may not deliver yet (Q2351)" (red on main 3 of 4; the 4th pins that a real failure still shows ErrorState). done-when: sql `SELECT status FROM public.ops_alert_ledger WHERE fingerprint = 'cae29df0662b839817a9ea111d74efb5'` => closed **TRIAGE 2026-10-30: partly done.** Left: Close ledger row cae29df0662b (no recurrence since 2026-10-22).

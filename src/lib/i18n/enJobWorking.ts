@@ -26,7 +26,10 @@ export const enJobWorking = {
   "jw.dayPassedNobody": "the person who posted this job",
   "jw.confirmBelow": "Tap Confirm below. I'm on my way turns on after that.",
   "jw.jobDesc": "Job description",
-  "jw.page.apply": "Apply",
+  // JOB-167: the same words as the Browse sheet and the apply sheet ("Apply now", jh.s.applyNow).
+  // JOB-164: the line under the Date tile, which opens the calendar.
+  "jw.addToCalendar": "Add to calendar",
+  "jw.page.apply": "Apply now",
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",

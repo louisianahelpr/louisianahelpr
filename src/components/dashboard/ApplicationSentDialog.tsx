@@ -46,7 +46,8 @@ export function ApplicationSentDialog({
 }: {
   sent: ApplicationSent | null;
   onClose: () => void;
-  onView: (jobId: string) => void;
+  /** JOB-168: left out on the job page itself, where "See the job" would only take the Helpr away from it. */
+  onView?: (jobId: string) => void;
   /** Kept for callers; the take-home now reads the viewer's tier itself (useHelprTakeHome). */
   platformFee?: number;
 }) {
@@ -72,7 +73,7 @@ export function ApplicationSentDialog({
         },
       ]}
       primary={{ label: "Got it", acknowledge: true }}
-      secondary={{ label: "See the job", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
+      secondary={onView ? { label: "See the job", onClick: () => { if (sent) onView(sent.jobId); onClose(); } } : undefined}
     >
       {sent?.noteWithheld ? (
         <p className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground">

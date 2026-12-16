@@ -1,0 +1,92 @@
+/**
+ * Jobs deep audit (12-03), lane job-04 (12-16): small fixes on the apply and job-sheet surfaces.
+ *
+ * JOB-164: the Date tile says "Add to calendar", and a job with a start time exports a timed event at that start.
+ * JOB-165: the Browse sheet's Report offers "Also block <name>", like the job page's.
+ * JOB-166: the withdraw sheet's reason is optional and says the poster is told and that applying again works.
+ * JOB-167: the job page's Apply is "Apply now", the Browse sheet's words.
+ * JOB-168: the "Application sent" pop-up on the job page has no "See the job" (it took the Helpr off the job).
+ *
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx | secondary={onView ? { label: "See the job" | secondary={true ? { label: "See the job"
+ * @mutate src/lib/calendarLink.ts |   const dateStartIso = timed ? toUtcStamp(startIso) : startIso | const dateStartIso = false ? toUtcStamp(startIso) : startIso
+ * @mutate src/lib/i18n/enJobWorking.ts |   "jw.page.apply": "Apply now", |   "jw.page.apply": "Apply",
+ */
+import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { render, screen } from "@testing-library/react";
+import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDialog";
+import { calendarEventUrl } from "@/lib/calendarLink";
+import { enJobWorking } from "@/lib/i18n/enJobWorking";
+import { esJobWorking } from "@/lib/i18n/esJobWorking";
+
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, loading: false }) }));
+
+const SRC = (p: string) => readFileSync(resolve(__dirname, "..", "..", p), "utf8");
+
+describe("JOB-168: no 'See the job' on the job page's pop-up", () => {
+  const sent = { jobId: "j1", title: "Fence repair", noteWithheld: false, posterName: "Travis Boudreaux" };
+  it("without onView the pop-up offers only Got it", () => {
+    render(<ApplicationSentDialog sent={sent} onClose={() => {}} />);
+    expect(screen.queryByRole("button", { name: "See the job" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Got it" })).toBeTruthy();
+  });
+  it("Browse still has it", () => {
+    render(<ApplicationSentDialog sent={sent} onClose={() => {}} onView={() => {}} />);
+    expect(screen.getByRole("button", { name: "See the job" })).toBeTruthy();
+  });
+  it("the job page's sheet does not pass onView", () => {
+    const src = SRC("src/pages/jobs/jobPage/PageApplySheet.tsx");
+    expect(src).toMatch(/<ApplicationSentDialog [^>]*\/>/);
+    expect(src.match(/<ApplicationSentDialog [^>]*\/>/)![0]).not.toMatch(/onView=/);
+  });
+});
+
+describe("JOB-164: the calendar link", () => {
+  it("a timed event carries the exact start, not an all-day date", () => {
+    const url = calendarEventUrl("Mow", "2037-10-31T14:00:00.000Z", "2037-10-31T15:00:00.000Z", "", "", true);
+    expect(url).toContain("dates=20371031T140000Z/20371031T150000Z");
+  });
+  it("an untimed job stays all-day", () => {
+    const url = calendarEventUrl("Mow", "2037-10-31T05:00:00.000Z", "2037-11-01T05:00:00.000Z", "", "");
+    expect(url).toContain("dates=20371031/20371101");
+  });
+  it("the Date tile says Add to calendar, in both languages", () => {
+    expect(enJobWorking["jw.addToCalendar"]).toBe("Add to calendar");
+    expect(esJobWorking["jw.addToCalendar"]).toBe("Agregar al calendario");
+    const src = SRC("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx");
+    expect(src).toMatch(/sub: calendarUrl \? wordInLang\("jw\.addToCalendar", "Add to calendar"\) : null/);
+    expect(src).toMatch(/jobStartDateTime\(job\.date_needed, job\.start_time\)/);
+  });
+});
+
+describe("JOB-167: one name for Apply", () => {
+  it("the job page's bar says what the Browse sheet says", async () => {
+    const { enJobsHelpr } = await import("@/lib/i18n/enJobsHelpr");
+    const { esJobsHelpr } = await import("@/lib/i18n/esJobsHelpr");
+    expect(enJobWorking["jw.page.apply"]).toBe(enJobsHelpr["jh.s.applyNow"]);
+    expect(esJobWorking["jw.page.apply"]).toBe(esJobsHelpr["jh.s.applyNow"]);
+  });
+});
+
+describe("JOB-166: the withdraw sheet", () => {
+  const src = SRC("src/pages/jobs/AppliedJobsTab.tsx");
+  it("the reason is optional", () => {
+    expect(src).not.toContain("Pick a reason to continue.");
+    expect(src).toContain("Choose a reason (optional)");
+    expect(src).toMatch(/if \(withdrawReason\) logWithdrawReason\(/);
+  });
+  it("says the poster is told and that applying again works", () => {
+    expect(src).toContain("The poster gets a notice that you withdrew. You can apply again while the job is open.");
+  });
+});
+
+describe("JOB-165: Browse's Report offers Also block", () => {
+  it("passes alsoBlock and mounts the Block sheet", () => {
+    const src = SRC("src/pages/home/DashboardDialogs.tsx");
+    expect(src).toMatch(/reportedType="job"[\s\S]{0,120}alsoBlock=\{reportedPosterId \?/);
+    expect(src).toMatch(/<BlockUserDialog open onClose=\{\(\) => setBlockTarget\(null\)\} blockedUserId=\{blockTarget\.id\}/);
+  });
+});

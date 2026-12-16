@@ -119,7 +119,7 @@ export const AppliedJobsTab = ({
 
   const confirmWithdraw = useCallback(async () => {
     if (!withdrawTarget) return;
-    if (!withdrawReason) { hapticError(); toast.error("Pick a reason to continue."); return; }
+    // JOB-166: the reason is optional, like the decline sheet's.
     if (withdrawReason === "other" && withdrawDetail.trim().length < 3) {
       hapticError();
       toast.error("Add a bit more detail.");
@@ -153,7 +153,7 @@ export const AppliedJobsTab = ({
       return;
     }
     // Best-effort log — fire-and-forget, never blocks the toast.
-    logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
+    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);
@@ -385,6 +385,11 @@ export const AppliedJobsTab = ({
             same padding ramp DialogContent uses. */}
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
           <SheetHero title="Withdraw application?" />
+          {/* JOB-166: what happens next. notify_poster_on_application_withdrawn tells the poster while the job is
+              open, and the withdraw deletes the row, so applying again works while the job is open. */}
+          <p className="mt-2 text-ds-14 text-muted-foreground" data-testid="withdraw-what-happens">
+            The poster gets a notice that you withdrew. You can apply again while the job is open.
+          </p>
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>
             {/* Quiet olivewood serif prompt, exactly like
@@ -398,8 +403,7 @@ export const AppliedJobsTab = ({
               className="font-sans block mb-2 text-ds-12"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Choose a reason <span aria-hidden>*</span>
-              <span className="sr-only">(required)</span>
+              Choose a reason (optional)
             </legend>
             {/* ONE COLUMN OF FULL-WIDTH ROWS, not a 2-column chip grid.
                 Same reasoning the report dialog's picker was rebuilt on: a
@@ -460,10 +464,9 @@ export const AppliedJobsTab = ({
               ghost caption, so the eye landed on the irreversible action and
               the escape hatch read as fine print. Side by side, safe action
               filled and leading — the same pair DeclineApplicantSheet uses.
-              Withdraw stays enabled and validates on press, which is also what
-              makes the two guard toasts in confirmWithdraw reachable; they were
-              dead code behind a disabled button, so a helper who hadn't picked
-              a reason got no explanation at all. */}
+              Withdraw stays enabled and validates on press, which keeps the
+              "Other" detail toast in confirmWithdraw reachable. The reason
+              itself is optional (JOB-166). */}
           {/* THE SHARED POPUP FOOTER. This was a hand-rolled
               `flex gap-2` row of two `flex-1` buttons — a third footer
               arrangement, alongside the stacked one every dialog uses and the

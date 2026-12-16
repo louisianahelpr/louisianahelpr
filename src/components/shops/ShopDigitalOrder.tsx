@@ -26,6 +26,7 @@ import {
   reportDigitalProblem,
 } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
 import { fetchHandovers } from "@/lib/shops/handover";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
 import "@/lib/i18n/enShopOrders";
@@ -41,7 +42,10 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
         {setupFeeChargedCents(order) > 0 ? ` + one-time account setup fee ${formatCents(setupFeeChargedCents(order))}` : ""}.
         {` ${SHOP_SERVICE_FEE_INCLUDED}`}
       </p>
-      {paid ? <BuyerFiles order={order} /> : null}
+      {paid ? <BuyerFiles order={order} /> : order.status === "accepted" ? (
+        // SHO-361 (fix queue 12-15): paid on Stripe's page but not captured yet; My orders keeps re-reading until it is.
+        <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-finishing">{shopWords("Getting your download ready…")}</p>
+      ) : null}
     </div>
   );
 }

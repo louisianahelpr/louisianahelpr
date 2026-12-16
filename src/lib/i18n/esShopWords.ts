@@ -133,6 +133,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.ready.bookAny": "Reserve para cualquier día abierto",
   "shw.ready.bookDay": "Reserve con {n} día de anticipación",
   "shw.ready.bookDays": "Reserve con {n} días de anticipación",
+  "shw.getting_your_download_ready": "Preparando su descarga…",
   "shw.pre.label": "Preventa · lista para el {date}",
   "shw.pre.missed": "No llegó a {n} para el {date}. Se le devolvió el dinero a todos.",
   "shw.pre.met": "Meta alcanzada: {n} pedidos",

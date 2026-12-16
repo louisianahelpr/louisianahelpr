@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { checkoutReturnRefetch } from "@/lib/shops/checkoutReturn";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
@@ -58,11 +59,6 @@ function checkoutReturnToast(params: URLSearchParams): { param: "sent" | "bought
   return null;
 }
 
-/** SHO-198: an order made in the last 10 minutes is in the list (the one the buyer just paid for has arrived). */
-function hasRecentOrder(rows: ShopOrder[] | undefined, now: number = Date.now()): boolean {
-  return (rows ?? []).some((o) => now - Date.parse(o.created_at) < 10 * 60_000);
-}
-
 /**
  * The buyer's empty Orders (shops audit 11-10 F16: "Browse shops" is a button, as on Jobs and Declutter, not a
  * plain underlined link). The loading placeholder is this same card, hidden (Q2558).
@@ -98,11 +94,13 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   // Q2-02 review: only an order sent for the shop to accept (?sent=1) puts a hold on the card. A preorder or a
   // download is charged in full, so its wait never says "card hold" or "only charged if the shop accepts".
   const [waitIsHold, setWaitIsHold] = useState(true);
+  // SHO-361: the end of the checkout-return re-reads (0 = none). Set when a checkout-return param is read.
+  const [pollUntil, setPollUntil] = useState(0);
   const orders = useQuery({
     queryKey: ["shops", "my-orders", user?.id ?? null],
     queryFn: () => fetchMyOrders(user!.id),
     enabled: !!user?.id,
-    refetchInterval: (q) => (stripeWait === "waiting" && !hasRecentOrder(q.state.data) ? 2000 : false),
+    refetchInterval: (q) => (checkoutReturnRefetch(q.state.data, pollUntil) ? 2000 : false),
   });
   useEffect(() => {
     if (stripeWait !== "waiting") return;
@@ -122,6 +120,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     if (said.param !== "paid") {
       setWaitIsHold(said.words === "shb.ord.sentToast");
       setStripeWait("waiting");
+      setPollUntil(Date.now() + 60_000);
     }
     const next = new URLSearchParams(params);
     next.delete(said.param);

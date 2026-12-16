@@ -332,7 +332,7 @@ export function LogisticsSection({
         )}
         {isFlexibleSchedule && !weekWindow && (
           <p className="text-ds-12 text-muted-foreground leading-snug">
-            Any time that day works. Add a start time if you like; the Helpr can shift it either way.
+            {tr("postJob.w.flexibleNote")}
           </p>
         )}
         {/* Q2438: same-day jobs. Not for a repeating job (a series starts on a day the cron bills ahead). */}

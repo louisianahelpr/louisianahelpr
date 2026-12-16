@@ -25,3 +25,18 @@ describe("JOB-055 / JOB-056: post-partial problems", () => {
     expect(takePostPartial("j-9")).toEqual([]);
   });
 });
+
+describe("JOB-088 / JOB-091: When and kind-screen wording, the description hint", () => {
+  it("plain words in en and es, read through t()", async () => {
+    const { enPostJob } = await import("@/lib/i18n/enPostJob");
+    const { es: esAll } = await import("@/lib/i18n/es");
+    const { readFileSync } = await import("node:fs");
+    expect(enPostJob["postJob.w.flexibleNote"]).toBe("Any time that day. The Helpr picks the time, or add a start time if you'd like one.");
+    expect(esAll["postJob.w.flexibleNote"]).toBeTruthy();
+    expect(readFileSync("src/components/postjob/LogisticsSection.tsx", "utf8")).not.toMatch(/shift it either way/);
+    expect(enPostJob["postJob.kindQ.pets"]).toBe("What kind of pet care?");
+    expect(enPostJob["postJob.f.descriptionPh"]).toMatch(/What needs doing/);
+    expect(esAll["postJob.f.descriptionPh"]).toBeTruthy();
+    expect(readFileSync("src/components/postjob/detailsSection/DescriptionField.tsx", "utf8")).toContain('placeholder={tr("postJob.f.descriptionPh")}');
+  });
+});

@@ -51,6 +51,7 @@ export function DescriptionField({
         required
         rows={4}
         maxLength={DESCRIPTION_MAX}
+        placeholder={tr("postJob.f.descriptionPh")}
         autoCapitalize="sentences"
         aria-invalid={!!leak || placeholderError || undefined}
         aria-describedby={[leak && "description-contact-leak", placeholders && PLACEHOLDERS_ID].filter(Boolean).join(" ") || undefined}

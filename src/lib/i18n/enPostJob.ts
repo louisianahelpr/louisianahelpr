@@ -54,13 +54,13 @@ export const enPostJob = {
   "postJob.groupsQ": "What do you need done?",
   "postJob.groupsH": "Search, or pick a category.",
   "postJob.kindH": "Tap one to keep going.",
-  "postJob.kindQ.moving_errands": "What kind of moving or errand?",
+  "postJob.kindQ.moving_errands": "Which kind of move or errand?",
   "postJob.kindQ.events": "What kind of event help?",
   "postJob.kindQ.trades": "What kind of trade job?",
   "postJob.kindQ.home": "What kind of home job?",
   "postJob.kindQ.yard": "What kind of yard job?",
   "postJob.kindQ.auto": "What kind of auto job?",
-  "postJob.kindQ.pets": "What kind of pets job?",
+  "postJob.kindQ.pets": "What kind of pet care?",
   "postJob.kindQ.other": "What kind of something else job?",
   "postJob.detailsQ": "Tell us about it",
   // FTUD-153: haul-away's banner and toasts on Post a job.
@@ -84,6 +84,8 @@ export const enPostJob = {
   // Steps 3-6 field words (design audit r2 #32)
   "postJob.f.jobTitle": "Job title",
   "postJob.f.description": "Description",
+  // JOB-091: a hint in the empty box for a category with no checklist.
+  "postJob.f.descriptionPh": "What needs doing, how big it is, and anything the Helpr should bring or know.",
   "postJob.f.tip": "Tip: {tips}",
   "postJob.f.whoCanApply": "Who can apply?",
   "postJob.f.whoCanApplyH": "Require credentials for licensed trade work.",
@@ -211,6 +213,8 @@ export const enPostJob = {
   "postJob.review": "Review",
   "postJob.w.when": "When",
   "postJob.w.flexible": "Flexible",
+  // JOB-088: the line under the Flexible chip (the chip label is board 45's).
+  "postJob.w.flexibleNote": "Any time that day. The Helpr picks the time, or add a start time if you'd like one.",
   "postJob.w.weekNote": "Any day from {from} through {to}. Helprs say which day suits them, and hiring one books that day.",
   "postJob.w.today": "Today. Free: Helprs nearby who are free now see it first. It closes when it starts.",
   "postJob.w.todayAt": "Today, starting {time}. Free: Helprs nearby who are free now see it first. It closes when it starts.",

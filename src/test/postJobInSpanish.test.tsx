@@ -89,7 +89,8 @@ describe("Post a job in Spanish", () => {
       expect(screen.getByText(`1 of ${POST_JOB_SCREEN_COUNT}`)).toBeTruthy();
       expect(enPostJob["postJob.groupsQ"]).toBe("What do you need done?");
       expect(enPostJob["postJob.kindQ.yard"]).toBe("What kind of yard job?");
-      expect(enPostJob["postJob.kindQ.pets"]).toBe("What kind of pets job?");
+      expect(enPostJob["postJob.kindQ.pets"]).toBe("What kind of pet care?"); // JOB-091
+      expect(enPostJob["postJob.kindQ.moving_errands"]).toBe("Which kind of move or errand?");
     });
   });
 

@@ -18,7 +18,7 @@ import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrde
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
-import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
+import { fetchHeldOrderWhere, fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
 import { fetchHandovers } from "@/lib/shops/handover";
 import { toast } from "sonner";
@@ -104,6 +104,25 @@ function ServiceAddress({ orderId }: { orderId: string }) {
         {a.city}, {a.state} {a.postal_code}
       </p>
     </div>
+  );
+}
+
+/**
+ * SHO-246: on a held order the shop sees the town (and, for its own delivery, the miles) before it says yes; the street
+ * stays hidden until accept. Quiet while loading or when it can't be read (the card still works without it).
+ */
+function HeldOrderWhereLine({ orderId }: { orderId: string }) {
+  const q = useQuery({ queryKey: ["shops", "held-order-where", orderId], queryFn: () => fetchHeldOrderWhere(orderId), staleTime: 5 * 60_000 });
+  const { t } = useLanguage();
+  const w = q.data;
+  if (!w) return null;
+  return (
+    <p className="flex items-start gap-2 text-ds-13" data-testid="shop-order-held-where">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {w.kind === "service" ? t("sho.heldWorkIn", { city: w.city }) : w.miles !== null ? t("sho.heldDeliverToMiles", { city: w.city, miles: w.miles }) : t("sho.heldDeliverTo", { city: w.city })}
+      </span>
+    </p>
   );
 }
 
@@ -317,6 +336,7 @@ export function ShopOrderCard({
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
       )}
+      {side === "shop" && order.status === "held" && (delivered || atBuyer) && <HeldOrderWhereLine orderId={order.id} />}
       {delivered && (side === "buyer" || order.status === "accepted") && <DeliveryAddress orderId={order.id} side={side} />}
       {byHelpr && side === "buyer" && <DeliveryAddress orderId={order.id} side={side} />}
       {side === "buyer" ? (

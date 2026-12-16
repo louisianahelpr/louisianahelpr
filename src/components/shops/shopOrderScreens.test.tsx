@@ -155,6 +155,9 @@ const handover = vi.hoisted(() => ({
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
 const where = vi.hoisted(() => ({ fetchOrderServiceAddress: vi.fn() }));
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), ...where }));
+// SHO-246: the held order's town for the shop (answered here; null = not shown).
+const heldWhere = vi.hoisted(() => ({ fetchHeldOrderWhere: vi.fn(async (_id: string) => null as null | { kind: "delivery" | "service"; city: string; miles: number | null }) }));
+vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), ...heldWhere }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin: () => ({ origin: { status: "none" } }) }));
 
 import ShopPage from "@/pages/shops/ShopPage";
@@ -723,7 +726,8 @@ describe("Shops deep audit 12-03 lane 06: the shop's dashboard", () => {
     expect(first.className).toContain("text-ds-13");
     expect(within(cards[0]).getByTestId("shop-order-status").nextElementSibling).toBe(first);
     const second = within(cards[1]).getByTestId("shop-order-time-left");
-    expect(second.textContent).toMatch(/^Answer by .+ · 1[89]h \d+m left$/);
+    // 20 hours out reads "19h 59m" or, when the render lands inside the same minute, "20h 0m".
+    expect(second.textContent).toMatch(/^Answer by .+ · (19h \d+m|20h 0m) left$/);
     expect(second.hasAttribute("data-urgent")).toBe(false);
     // Decline / Accept sit before the price line's follow-ups (Message), right after the price line.
     const accept = within(cards[0]).getByRole("button", { name: "Accept" });
@@ -863,5 +867,28 @@ describe("Shops deep audit 12-03 lane 06: the buyer's held order", () => {
     orders.fetchMyOrders.mockResolvedValue([order({ id: "o1" })]);
     renderAt("/shops/orders", "/shops/orders", <ShopOrdersPage />);
     expect((await screen.findByTestId("shop-order-answer-by")).textContent).toMatch(/^The shop has until \S+ \d{1,2}:\d{2}\s?[AP]M to answer\.$/);
+  });
+});
+
+describe("Shops deep audit 12-03 lane 06: where a held order goes (SHO-246)", () => {
+  // @mutate src/components/shops/ShopOrderCard.tsx |       {side === "shop" && order.status === "held" && (delivered \|\| atBuyer) && <HeldOrderWhereLine orderId={order.id} />} |
+  it("the shop sees the town and miles of a held delivery, and the work town of a held at-home service; never the street", async () => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+    heldWhere.fetchHeldOrderWhere.mockImplementation(async (id: string) =>
+      id === "d1" ? { kind: "delivery", city: "Lafayette", miles: 7 } : id === "sv1" ? { kind: "service", city: "Scott", miles: null } : null);
+    const svc = { id: "l9", item_id: "h", title: "Couch cleaning", kind: "service", unit_cents: 12000, quantity: 1, line_cents: 12000, at_buyer: true };
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "d1", fulfillment: "shop_delivers", delivery_cents: 500 } as Partial<ShopOrder>),
+      order({ id: "sv1", shop_order_lines: [svc] }),
+      order({ id: "p1" }),
+    ]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    await waitFor(() => expect(screen.getAllByTestId("shop-order-held-where")).toHaveLength(2));
+    const lines = screen.getAllByTestId("shop-order-held-where").map((e) => e.textContent);
+    expect(lines).toContain("Delivers to Lafayette, about 7 mi away. You see the street after you accept.");
+    expect(lines).toContain("The work is in Scott. You see the street after you accept.");
+    // A pickup never asks.
+    expect(heldWhere.fetchHeldOrderWhere.mock.calls.map((c) => c[0]).sort()).toEqual(["d1", "sv1"]);
   });
 });

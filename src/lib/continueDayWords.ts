@@ -6,6 +6,8 @@
  */
 import { nextStepWords, type NextStepValue } from "@/lib/nextStepWords";
 import { formatJobDate } from "@/lib/dateUtils";
+import { getLang } from "@/lib/i18n/language";
+import { wordInLang as w } from "@/lib/i18n/inLang";
 
 export type ContinueDay = {
   id: string;
@@ -46,6 +48,22 @@ export function continueDayLabel(date: string, time: string): string {
 }
 
 /**
+ * JOB-224: the day as the READER sees it. English is continueDayLabel (the server's own words, unchanged); a Spanish
+ * reader gets "jue, 5 nov a las 9:00 a. m." from the same date and time (the day is a calendar day, read in UTC so no
+ * zone can move it). Notices and the parity test keep continueDayLabel.
+ */
+export function continueDayWhen(date: string, time: string): string {
+  if (getLang() !== "es") return continueDayLabel(date, time);
+  const [y, m, d] = date.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  if (!y || !m || !d || Number.isNaN(hh)) return "";
+  const at = new Date(Date.UTC(y, m - 1, d, hh, mm || 0));
+  const day = at.toLocaleDateString("es-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  const clock = at.toLocaleTimeString("es-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+  return `${day} a las ${clock}`;
+}
+
+/**
  * The job's next-step line while it continues on another day, for the job's two people. Null when there is no
  * active continue day (the tracker's own line stands). Once the Helpr confirms a set day, BOTH sides say so (the
  * poster read "waiting on Yusef" after he had confirmed: Auditor 11, 11-01).
@@ -55,42 +73,51 @@ export function continueDayNextStep(
   o: { side: "poster" | "helpr"; otherFirst?: string | null; now?: Date },
 ): NextStepValue | null {
   if (!row) return null;
-  const when = continueDayLabel(row.new_date, row.new_start_time);
+  // JOB-224: every line in the reader's language (wordInLang: English stays these exact words).
+  const when = continueDayWhen(row.new_date, row.new_start_time);
   const other = (o.otherFirst ?? "").trim();
+  const asked = w("cd.youAsked", `You asked to finish ${when}`, { when });
+  const waitingOn = (name: string) => w("cd.waitingOn", `waiting on ${name}`, { name });
   if (row.status === "proposed") {
     // Q2606 (owner): the poster's day goes to the Helpr to accept, as the Helpr's goes to the poster.
     if (row.proposer === "poster") {
       return o.side === "poster"
-        ? { who: "them", text: `You asked to finish ${when}`, by: `waiting on ${other || "your Helpr"}` }
-        : { who: "you", text: `Accept ${other ? `${other}'s` : "the"} new day`, by: when };
+        ? { who: "them", text: asked, by: waitingOn(other || w("cd.yourHelprLow", "your Helpr")) }
+        : { who: "you", text: other ? w("cd.acceptNamed", `Accept ${other}'s new day`, { name: other }) : w("cd.acceptThe", "Accept the new day"), by: when };
     }
     return o.side === "poster"
-      ? { who: "you", text: `Confirm ${other ? `${other}'s` : "your Helpr's"} new day`, by: when }
-      : { who: "them", text: `You asked to finish ${when}`, by: `waiting on ${other || "the person who posted it"}` };
+      ? { who: "you", text: other ? w("cd.confirmNamed", `Confirm ${other}'s new day`, { name: other }) : w("cd.confirmHelpr", "Confirm your Helpr's new day"), by: when }
+      : { who: "them", text: asked, by: waitingOn(other || w("cd.thePoster", "the person who posted it")) };
   }
+  const helpr = other || w("cd.yourHelpr", "Your Helpr");
+  const helprLow = other || w("cd.yourHelprLow", "your Helpr");
   if (o.side === "poster") {
     // Audit 11-21 (G17): a SET day gone by with the Helpr's done still missing read "Your Helpr comes back Wed, Nov 11 ·
     // nothing for you to do" on Home (a past day), so Home's Jobs to-do left it out while Posted's Needs you counted it
     // (15 vs 16 for one account). The poster's moves are finishing it or setting another day, as the Helpr's are.
     if (row.new_date && louisianaToday(o.now ?? new Date()) > row.new_date) {
-      return { who: "you", text: "The new day passed", by: "mark it done or set another day" };
+      return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedPoster", "mark it done or set another day") };
     }
     return row.helper_confirmed_at
-      ? { who: "info", text: `${other || "Your Helpr"} confirmed ${when}` }
+      ? { who: "info", text: w("cd.confirmedWhen", `${helpr} confirmed ${when}`, { name: helpr, when }) }
       : // F289a (audit 11-10): "Continuing … · waiting on Hallie to confirm" over Change day and Message left a
         // first-time poster unsure whether they owed something. It names the visit and says they owe nothing.
-        { who: "them", text: `${other || "Your Helpr"} comes back ${when}`, by: `nothing for you to do; ${other || "your Helpr"} confirms next` };
+        {
+          who: "them",
+          text: w("cd.comesBack", `${helpr} comes back ${when}`, { name: helpr, when }),
+          by: w("cd.nothingToDo", `nothing for you to do; ${helprLow} confirms next`, { name: helprLow }),
+        };
   }
   // Area 04 #18 (11-18): a SET day whose date has gone by (Louisiana's date after it) no longer says "You're set" or
   // "Confirm you'll be there"; the Helpr's two ways forward are finishing or asking for another day.
   if (row.new_date && louisianaToday(o.now ?? new Date()) > row.new_date) {
-    return { who: "you", text: "The new day passed", by: "mark it done or ask for another day" };
+    return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedHelpr", "mark it done or ask for another day") };
   }
   return row.helper_confirmed_at
-    ? { who: "info", text: `You're set for ${when}`, by: "mark it done when you finish" }
+    ? { who: "info", text: w("cd.setFor", `You're set for ${when}`, { when }), by: w("cd.markWhenFinish", "mark it done when you finish") }
     : // Area 08 L7 (design audit 11-18): "continuing Wed, Nov 11" read as half a sentence. The day it is for, plainly.
       // Not "Day 2": a job can continue more than once and the row carries no day number.
-      { who: "you", text: "Confirm you'll be there", by: `for ${when}` };
+      { who: "you", text: w("cd.confirmThere", "Confirm you'll be there"), by: w("cd.forWhen", `for ${when}`, { when }) };
 }
 
 /** The same line as one string, for a list row (Home, a chat's job card). */
@@ -114,13 +141,13 @@ export function continueDayAnswer(
   if (!row || row.status !== "proposed") return null;
   const waitsOnMe = side === "poster" ? row.proposer !== "poster" : row.proposer === "poster";
   if (!waitsOnMe) return null;
-  const when = continueDayLabel(row.new_date, row.new_start_time);
+  const when = continueDayWhen(row.new_date, row.new_start_time);
   return {
-    accept: side === "poster" ? "Confirm new day" : "Accept new day",
-    decline: "Decline new day",
+    accept: side === "poster" ? w("cd.confirmNewDay", "Confirm new day") : w("cd.acceptNewDay", "Accept new day"),
+    decline: w("cd.declineNewDay", "Decline new day"),
     when,
-    accepted: `Set: continuing ${when}.`,
-    declined: "Declined. Message them to agree on what's next.",
+    accepted: w("cd.accepted", `Set: continuing ${when}.`, { when }),
+    declined: w("cd.declined", "Declined. Message them to agree on what's next."),
   };
 }
 

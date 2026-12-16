@@ -294,4 +294,16 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   kidAgeMonths: (min: number, max?: number) => (max === undefined ? `Desde ${min} meses` : `De ${min} a ${max} meses`),
   kidAgeMonthsTo: (minMonths: number, maxYears: number) => `De ${minMonths} meses a ${maxYears} años`,
   toolWords: { search: "Buscar", sort: "Ordenar", filter: "Filtrar", saved: "Guardado", share: "Compartir" },
+  lastMinute: {
+    cardTitle: "Regalos de Navidad de último minuto",
+    cardBody: "Regalos de tiendas que envían rápido, recogida gratis en Walmart y regalos por menos de $25. Pida antes del 18 al 20 de diciembre en la mayoría de las tiendas.",
+    cardCta: "Ver regalos de último minuto",
+    menu: "Regalos de último minuto",
+    groups: {
+      arrives: { title: "Llega para Navidad", line: "Pida antes del 18 al 20 de diciembre en la mayoría de las tiendas. Amazon muestra la fecha de entrega a su dirección en la página de cada artículo; revísela antes de pedir." },
+      pickup: { title: "Recogida gratis hoy en Walmart", line: "Muchas tiendas Walmart tienen recogida gratis, a menudo el mismo día. La página de Walmart muestra si su tienda lo tiene hoy." },
+      "gift-cards": { title: "Tarjetas de regalo y regalos electrónicos (al instante)", line: "¿Se le acabó el tiempo? Amazon y Walmart venden tarjetas de regalo electrónicas que llegan por correo electrónico, así que llegan a tiempo para la mañana de Navidad." },
+      "under-25": { title: "Menos de $25", line: "Los regalos de Walmart se pueden recoger gratis en muchas tiendas, y los de Amazon se envían rápido. Revise la fecha límite de la tienda antes de pedir." },
+    },
+  },
 };

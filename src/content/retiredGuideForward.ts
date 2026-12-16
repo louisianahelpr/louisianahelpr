@@ -53,4 +53,7 @@ export const RETIRED_TO_SEARCH_PAGE: Readonly<Record<string, string>> = {
   hunters: "hunting-gifts-for-men",
   fishermen: "fishing-gifts-for-men",
   "grill-master": "grilling-gifts-for-dad",
+  // Owner 12-15 (via the lead): the old last-minute guides open the last-minute Christmas gifts page.
+  "last-minute-gifts": "last-minute-christmas-gifts",
+  "easy-and-last-minute": "last-minute-christmas-gifts",
 };

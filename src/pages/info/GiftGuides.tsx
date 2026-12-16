@@ -340,7 +340,8 @@ export default function GiftGuides() {
   // The themed kids guides (owner 11-24 ~7 PM: "add a filter like the main 3 guides. They should also be sorted like the
   // main 3 guides") are set up as Kids: the price sort, and Kids' Filter (its tags from the theme's own picks).
   const themePage = tagsKey !== "kids";
-  const sort = guide && (isOwnerList(guide.slug) || themePage || isDealTheme(guide.slug)) && priced ? { order: sortOrder, onChange: (o: GuideOrder) => setOrder({ slug: guide.slug, order: o }) } : undefined;
+  // The last-minute page (owner 12-15) keeps its own groups, so it has no price sort (guide.view.groups).
+  const sort = guide && !guide.view?.groups && (isOwnerList(guide.slug) || themePage || isDealTheme(guide.slug)) && priced ? { order: sortOrder, onChange: (o: GuideOrder) => setOrder({ slug: guide.slug, order: o }) } : undefined;
   // Owner 2026-11-21, the 25 Days sponsors page: "move search, heart and share under the line for shop our sponsors,
   // and move those things into the filter for that section": its section links and price limits live in a Filter among
   // its icons (budget kept here). Owner 11-22: its pill and icons sit where Her's do (countRow below).

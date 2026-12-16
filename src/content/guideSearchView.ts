@@ -2,7 +2,8 @@ import { shownDollars } from "@/lib/pickPriceShown.mjs";
 import { LOUISIANA_MADE_BRANDS } from "@/content/giftGuides";
 import { guideBySlug, type CatalogGuide, type CatalogPick } from "@/content/giftGuideCatalog";
 import { ageBands, tagKey, type KidTags } from "@/content/giftGuideKidsFilter";
-import { SEARCH_GUIDE_NAMES, searchPageBySlug, type SearchPage } from "@/content/guideSearchPages.mjs";
+import { AMAZON_STORES, LAST_MINUTE_GROUPS, SEARCH_GUIDE_NAMES, lastMinuteGroupOf, searchPageBySlug, type SearchPage } from "@/content/guideSearchPages.mjs";
+import { giftGuides as G } from "@/content/giftGuides";
 
 /**
  * The search pages' matcher and page view (owner 2026-11-23, "add a lot of different searches"): which of the live
@@ -43,6 +44,8 @@ function matchesSearch(page: SearchPage, pick: CatalogPick, tags: KidTags | null
   // V-496 / V-521: the office pages leave out what nobody hands a coworker (guideSearchPages.mjs NOT_FOR_THE_OFFICE).
   if (m.notTypes && pick.type && m.notTypes.includes(pick.type)) return false;
   if (m.notWords && m.notWords.test(pick.name)) return false;
+  // The last-minute page (owner 12-15): only the stores that ship fast or have free pickup.
+  if (m.stores && !m.stores.includes(pick.store)) return false;
   return true;
 }
 
@@ -57,14 +60,40 @@ export const SEARCH_KIDS_PAJAMA_CAP = 3;
 export function searchPagePicks(page: SearchPage, picksOf: (guide: string) => CatalogPick[], tags: KidTags | null): CatalogPick[] {
   const seen = new Set<string>();
   let kidsPajamas = 0;
-  return page.guides.flatMap((g) => picksOf(g).map((p) => [g, p] as const)).filter(([g, p]) => {
+  const matched = page.guides.flatMap((g) => picksOf(g).map((p) => [g, p] as const)).filter(([g, p]) => {
     const key = `${p.href} ${p.name}`;
     if (!p.name || !p.href || seen.has(key)) return false;
     seen.add(key);
     if (!matchesSearch(page, p, tags)) return false;
     if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false;
     return true;
-  }).map(([, p]) => p);
+  });
+  return page.groups ? inGroups(page, matched) : matched.map(([, p]) => p);
+}
+
+/** A Walmart pick's name in the form two stores' listings of the same item share (letters and digits only). */
+const sameItem = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * The last-minute page's layout (owner 12-15): each pick in its group (guideSearchPages.mjs lastMinuteGroupOf), the
+ * groups in LAST_MINUTE_GROUPS order, each its guides' picks taking turns (her, him, kids) up to the group's `max`, so
+ * one guide never fills a group. Inside a guide's turn Walmart comes before Amazon, and an Amazon pick whose item a
+ * Walmart pick on the page also is leaves (memory walmart-over-amazon-1129). Each pick carries its group as its section.
+ */
+function inGroups(page: SearchPage, rows: (readonly [string, CatalogPick])[]): CatalogPick[] {
+  const walmart = new Set(rows.filter(([, p]) => p.store === "store-walmart").map(([, p]) => sameItem(p.name)));
+  const kept = rows.filter(([, p]) => !AMAZON_STORES.includes(p.store) || !walmart.has(sameItem(p.name)));
+  return LAST_MINUTE_GROUPS.flatMap((grp) => {
+    const inGroup = kept.filter(([, p]) => lastMinuteGroupOf(p) === grp.id);
+    const queues = page.guides.map((g) => {
+      const own = inGroup.filter(([from]) => from === g).map(([, p]) => p);
+      return [...own.filter((p) => p.store === "store-walmart"), ...own.filter((p) => p.store !== "store-walmart")];
+    });
+    const out: CatalogPick[] = [];
+    for (let i = 0; out.length < grp.max && queues.some((q) => i < q.length); i++) for (const q of queues) if (i < q.length && out.length < grp.max) out.push(q[i]);
+    const title = G.lastMinute.groups[grp.id].title;
+    return out.map((p) => ({ ...p, section: title, sectionId: grp.id }));
+  });
 }
 
 /**
@@ -76,7 +105,7 @@ export function searchGuide(slug: string | undefined, tags: KidTags | null): Cat
   const page = slug ? searchPageBySlug(slug) : null;
   const parent = page ? guideBySlug(page.guides[0]) : undefined;
   if (!page || !parent) return null;
-  const g: CatalogGuide = { ...parent, slug: page.slug, lead: page.lead, title: page.name, age: undefined, line: page.intro, links: [], picks: [], view: { of: parent.slug, rel: "search", ...(page.match.under !== undefined ? { under: page.match.under } : {}) } };
+  const g: CatalogGuide = { ...parent, slug: page.slug, lead: page.lead, title: page.name, age: undefined, line: page.intro, links: [], picks: [], view: { of: parent.slug, rel: "search", ...(page.match.under !== undefined ? { under: page.match.under } : {}), ...(page.groups ? { groups: true as const } : {}) } };
   delete g.deals;
   Object.defineProperty(g, "picks", { enumerable: true, get: () => searchPagePicks(page, (s) => guideBySlug(s)?.picks ?? [], tags) });
   return g;

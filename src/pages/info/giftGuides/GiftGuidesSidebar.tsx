@@ -11,6 +11,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { MY_LIST_SLUG } from "./giftList";
 import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
+import { LAST_MINUTE_PAGE, lastMinuteOn } from "@/content/giftGuideShipping";
 
 /** The 25 Days sponsors page: an entry of its own in the menu's second block. */
 const SPONSORS_SLUG = "25-days-sponsors";
@@ -107,6 +108,8 @@ const useLiveCounts = () => {
  */
 const openEntry = ({ active, page }: MenuProps) => {
   if (page) return page;
+  // The last-minute page (owner 12-15) has its own menu row, so it marks that row.
+  if (active?.slug === LAST_MINUTE_PAGE) return LAST_MINUTE_PAGE;
   if (active?.view?.rel === "search" && (searchPageGuides(active.slug)?.length ?? 1) > 1) return "";
   return active?.view?.of ?? active?.slug ?? null;
 };
@@ -150,6 +153,8 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
             <details open={onKids}><summary>{row(g)}</summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t)}</li>)}</ul></details>
           ) : row(g)}</li>
         ))}
+        {/* Owner 2026-12-15 (via the lead): the last-minute page, right under the guides, Dec 15-25 in Louisiana. */}
+        {lastMinuteOn(new Date()) && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`} {...current(LAST_MINUTE_PAGE)} data-gift-side-last-minute=""><i className="gg-dot gg-red" aria-hidden="true" />{G.lastMinute.menu}</Link></li>}
         {wishList && <li><Link to={`/gift-guides/${MY_LIST_SLUG}`} {...(mine ? ({ "aria-current": "page" } as const) : {})} data-gift-side-wish-list="">{G.menuTool("wishList", WISH.title)}</Link></li>}
       </ul>
       <p className="gg-side-h" id={`${idPrefix}-deals`}>{G.sideHeads.deals}</p>

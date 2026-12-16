@@ -9,9 +9,9 @@
  *
  * @mutate src/components/tracker/jobProgressState.ts | const helprLate = !helprIn && !Number.isNaN(due) && now >= due; | const helprLate = false;
  * @mutate src/components/job-card/jobStatusLine.ts |     if (Date.now() >= due) return confirmWindowPassedLine(f, job); |     if (false) return confirmWindowPassedLine(f, job);
- * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null; |   const reposted = job.is_group_job !== true;
- * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null; |   const reposted = job.parent_job_id === null;
- * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null; |   const reposted = job.is_group_job !== true && job.parent_job_id == null;
+ * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job); |   const reposted = job.is_group_job !== true && confirmJobReposts(job);
+ * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job); |   const reposted = job.parent_job_id === null && confirmJobReposts(job);
+ * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job); |   const reposted = job.is_group_job !== true && job.parent_job_id == null && confirmJobReposts(job);
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { jobProgress, type ProgressJob } from "@/components/tracker/jobProgressState";

@@ -29,7 +29,7 @@
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | helprCancelled, approveBy, approveLeft, crew: | helprCancelled, approveLeft, crew:
  * @mutate src/components/whatNext/HelperDoneWhatNext.tsx |         ...payoutSetupStep(payoutPending), |
  * @mutate src/pages/jobs/jobPage/usePosterFinish.tsx |     estimated_hours: job.estimated_hours ?? null, |     estimated_hours: null,
- * @mutate src/pages/jobs/jobPage/useJobPage.ts | no_show_reported_at, estimated_hours"; | no_show_reported_at";
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | no_show_reported_at, estimated_hours, accepted_at"; | no_show_reported_at, accepted_at";
  *
  * FTU-0359 (12-09): someone looking at an open job reads the sheet's facts on the page too (Closes / Starts, open crew
  *   spots, who can apply, urgent) and can Save it with the same bookmark and saved list as Browse.

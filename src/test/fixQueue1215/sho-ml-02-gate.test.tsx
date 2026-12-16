@@ -3,7 +3,7 @@
  * the 'shops' switch turned off, so typed edits were lost and an owner was told Shops opens soon.
  * Red before: on origin/main 8f25f17911 the kept-open screen is replaced (measured by the @mutate below).
  *
- * @mutate src/components/shops/shopsUi.tsx |   if (enabled || wasOpen.current) { |   if (enabled) {
+ * @mutate src/components/shops/shopsUi.tsx |   if (enabled \|\| wasOpen.current) { |   if (enabled) {
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

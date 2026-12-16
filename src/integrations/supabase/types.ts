@@ -19730,6 +19730,7 @@ export type Database = {
         Returns: Json
       }
       shops_cancel_preorder: { Args: { p_order_id: string }; Returns: Json }
+      shops_helpr_delivery_ready: { Args: { p_shop_id: string }; Returns: boolean }
       shops_item_preorders: {
         Args: { p_shop_id: string }
         Returns: {

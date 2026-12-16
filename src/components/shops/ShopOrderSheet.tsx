@@ -191,7 +191,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // SHO-355: neither does a haircut, a lesson or lawn care (any service that hands nothing back).
   const noDelivery = chosen.some((l) => hasNothingToDeliver(l.item));
   const delivers = offer.data?.delivers === true && !noDelivery && !preorderChosen;
-  const helprOffered = offer.data?.helpr_delivery === true && !noDelivery && !preorderChosen;
+  // SHO-093: only while the shop's pickup address is on the map too (shop_set_order_helpr_delivery refuses it otherwise).
+  const helprOffered = offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !noDelivery && !preorderChosen;
   const delivering = delivers && wantsDelivery;
   const helpring = helprOffered && wantsHelpr;
   const deliveryCents = delivering ? offer.data?.fee_cents ?? 0 : 0;

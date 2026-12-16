@@ -6,7 +6,7 @@
  *
  * @mutate src/components/shops/ShopEditView.tsx |       if (myId.data && dirtySections.length > 0) { |       if (false) {
  * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), | void (
- * @mutate src/components/shops/ShopEditView.tsx | { parts: dirtySections.join(", ") } | { parts: (stillUnsaved ?? []).join(", ") }
+ * @mutate src/components/shops/ShopEditView.tsx | {t("sed.stillUnsaved", { parts: dirtySections.join(", ") })} | {t("sed.stillUnsaved", { parts: (stillUnsaved ?? []).join(", ") })}
  * @mutate src/components/shops/ShopEditView.tsx | const loadingTitle = myId.isLoading ? t("sed.title.mine") : myId.data ? t("sed.title.edit") : t("sed.title.open"); | const loadingTitle = t("sed.title.mine");
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

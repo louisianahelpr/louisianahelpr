@@ -84,6 +84,9 @@ export const READY_TAP_CANCEL_TEXT: Record<ReadyTapCancel, { label: string; hint
   },
 };
 export const READY_TAP_CANCELS = Object.keys(READY_TAP_CANCEL_TEXT) as ReadyTapCancel[];
+/** SHO-080: the two a shop can pick. ends_at_tap stays a stored value (old shops and orders) but ends the refund at
+ * the same moment as from_day_before, because Mark ready is offered only from the day before the ready date. */
+export const PICKABLE_READY_TAP_CANCELS: readonly ReadyTapCancel[] = ["from_day_before", "never_shortens"];
 
 /** How paying works, in the words the order sheet and the shop's policies card both show (one source). */
 /** S010 (Shops audit 11-12, lead 11-12 by the 10-25 rule and #20 "Words only"): a buyer total says in words that a

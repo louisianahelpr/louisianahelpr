@@ -4,8 +4,48 @@
  * Every choice is a radio card that saves on tap; each section says "Saved. New orders use it." under itself once
  * its save lands. Only typed values (the delivery price and miles) keep a button, since a tap can't finish them.
  */
+import { useState, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+
+/**
+ * SHO-087 (Q1816's pattern, ShopCancelPolicyPicker): a setting's loading placeholder IS its list, invisible under one
+ * bone, so it holds the list's height at every width and the sections below never move when the answer lands.
+ */
+export function SettingListBone({ children, testId }: { children: ReactNode; testId?: string }) {
+  return (
+    <div className="relative" data-setting-loading="" data-testid={testId}>
+      <div className="invisible" aria-hidden>{children}</div>
+      <Skeleton className="absolute inset-0 rounded-2xl" />
+    </div>
+  );
+}
+
+/**
+ * SHO-089: a radio-card setting shows the card the owner tapped at once (not the old one until the refetch lands),
+ * stays busy while it saves, goes back to the server's value on an error, and says "Saved" only once the server's
+ * value is the one picked.
+ */
+export function useSettingPick<T extends string>(server: T | undefined | null) {
+  const [picked, setPicked] = useState<T | null>(null);
+  const shown: T | "" = picked ?? server ?? "";
+  return {
+    shown,
+    pick: (v: T) => setPicked(v),
+    reset: () => setPicked(null),
+    landed: picked !== null && server === picked,
+  };
+}
+
+/** SHO-089: the list wrapper while a save is in flight: busy for assistive tech, taps held off. */
+export function SettingBusy({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <div aria-busy={busy || undefined} className={busy ? "pointer-events-none opacity-70" : undefined}>
+      {children}
+    </div>
+  );
+}
 
 /** The one "saved" line every shop setting shows after its save lands (replaces the mixed toasts / silence). */
 export function ShopSettingSaved({ show, words }: { show: boolean; words?: string }) {

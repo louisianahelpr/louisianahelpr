@@ -11,7 +11,7 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |     && (!atHome \|\| (svcOk && !atHomeMixed)) && (!helpring \|\| helprCents !== null); |     && (!atHome \|\| (svcOk && !atHomeMixed));
  * @mutate src/components/shops/ShopOrderSheet.tsx |         ...(helpring && helprCents !== null ? { delivery: dropoff, helprCents } : {}), |         ...(helpring && helprCents !== null ? { delivery: dropoff } : {}),
  * @mutate src/components/shops/ShopOrderSheet.tsx |       if ((err as { message?: unknown } \| null)?.message === "delivery_rate_changed") setQuote(null); |
- * @mutate src/components/shops/ShopOrderSheet.tsx |  const helprOffered = offer.data?.helpr_delivery === true && !noDelivery && !preorderChosen; |  const helprOffered = offer.data?.helpr_delivery === true && !preorderChosen;
+ * @mutate src/components/shops/ShopOrderSheet.tsx |  const helprOffered = offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !noDelivery && !preorderChosen; |  const helprOffered = offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !preorderChosen;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |        await savePickupPoint(); |        void 0;
  * @mutate src/lib/shops/shopGets.ts | (o.fulfillment === "shop_delivers" ? o.delivery_cents ?? 0 : 0) | (o.delivery_cents ?? 0)
  * @mutate src/components/shops/ShopOrderCard.tsx |   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at; |   const byHelpr = false;
@@ -193,6 +193,8 @@ describe("the dashboard Helpr delivery switch", () => {
   it("turns Helpr delivery on", async () => {
     delivery.fetchDeliveryOffer.mockResolvedValue({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false });
     delivery.setHelprDelivery.mockResolvedValue(true);
+    // SHO-082: Offer it needs a saved pickup address.
+    pickup.fetchMyPickupAddress.mockResolvedValue({ line1: "705 W University Ave", line2: null, city: "Lafayette", state: "LA", postal_code: "70506" });
     renderIt(<ShopDeliveryPicker shopId="s1" />);
     // Area 07 M5: a radio card, as every shop setting.
     fireEvent.click(await screen.findByRole("radio", { name: /Offer it/ }));

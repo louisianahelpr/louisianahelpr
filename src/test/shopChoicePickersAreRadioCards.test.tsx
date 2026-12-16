@@ -10,7 +10,7 @@
  *      every option's FULL label and sentence in its text, and no truncate / line-clamp / ellipsis / nowrap class
  *      inside an option (jsdom has no layout; the 375 measurement is in the 11-10 handoff).
  *
- * @mutate src/components/shops/ShopCancelPolicyPicker.tsx |         <RadioCardList\n          label={t("shb.set.cancelLabel")} |         <RadioCardListX\n          label={t("shb.set.cancelLabel")}
+ * @mutate src/components/shops/ShopCancelPolicyPicker.tsx |           <RadioCardList\n            label={t("shb.set.cancelLabel")} |           <RadioCardListX\n            label={t("shb.set.cancelLabel")}
  * @mutate src/components/ui/RadioCardList.tsx |             aria-checked={on} |             aria-pressed={on}
  * @mutate src/components/ui/RadioCardList.tsx | <span className="flex-1 min-w-0 whitespace-normal break-words"> | <span className="flex-1 min-w-0 truncate">
  */
@@ -32,7 +32,7 @@ import CancelPolicyPicker from "@/components/shops/ShopCancelPolicyPicker";
 import ReadyTapCancelPicker from "@/components/shops/ShopReadyTapCancelPicker";
 import HandoverModePicker from "@/components/shops/ShopHandoverModePicker";
 import CustomOrdersPicker from "@/components/shops/ShopCustomOrdersPicker";
-import { CANCEL_POLICY_TEXT, READY_TAP_CANCEL_TEXT, PICKABLE_CUSTOM_ORDER_MODES, CUSTOM_ORDER_TEXT } from "@/lib/shops/orders";
+import { CANCEL_POLICY_TEXT, READY_TAP_CANCEL_TEXT, PICKABLE_CUSTOM_ORDER_MODES, PICKABLE_READY_TAP_CANCELS, CUSTOM_ORDER_TEXT } from "@/lib/shops/orders";
 import { HANDOVER_MODE_TEXT } from "@/lib/shops/handover";
 
 describe("source: no multi-line pill choice in Shops", () => {
@@ -56,9 +56,11 @@ describe("source: no multi-line pill choice in Shops", () => {
 
 const PICKERS: Array<{ name: string; C: ComponentType<{ shopId: string }>; checked: string; options: Array<{ label: string; sub: string }> }> = [
   { name: "Cancel rule", C: CancelPolicyPicker, checked: CANCEL_POLICY_TEXT.until_accept.shop.label, options: Object.values(CANCEL_POLICY_TEXT).map((t) => ({ label: t.shop.label, sub: t.shop.hint })) },
-  { name: "How buyers get their orders", C: HandoverModePicker, checked: HANDOVER_MODE_TEXT.porch.label, options: Object.values(HANDOVER_MODE_TEXT).map((t) => ({ label: t.label, sub: t.detail })) },
+  // SHO-083: the shop picks in its own words (HANDOVER_MODE_TEXT[m].shop); the buyer's words stay on the order sheet.
+  { name: "How you hand orders over", C: HandoverModePicker, checked: HANDOVER_MODE_TEXT.porch.shop.label, options: Object.values(HANDOVER_MODE_TEXT).map((t) => ({ label: t.shop.label, sub: t.shop.detail })) },
   { name: "Custom orders", C: CustomOrdersPicker, checked: CUSTOM_ORDER_TEXT.off.label, options: PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint })) },
-  { name: "If you mark an order ready early", C: ReadyTapCancelPicker, checked: READY_TAP_CANCEL_TEXT.from_day_before.label, options: Object.values(READY_TAP_CANCEL_TEXT).map((t) => ({ label: t.label, sub: t.hint })) },
+  // SHO-080: only the two choices that differ are offered (ends_at_tap = from_day_before in the app).
+  { name: "If you mark an order ready early", C: ReadyTapCancelPicker, checked: READY_TAP_CANCEL_TEXT.from_day_before.label, options: PICKABLE_READY_TAP_CANCELS.map((c) => ({ label: READY_TAP_CANCEL_TEXT[c].label, sub: READY_TAP_CANCEL_TEXT[c].hint })) },
 ];
 
 describe("mounted: each Shops picker is a radio group with every word shown", () => {

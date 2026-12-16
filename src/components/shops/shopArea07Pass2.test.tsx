@@ -10,7 +10,7 @@
  *
  * @mutate src/components/shops/ShopDeliveryPicker.tsx |     if (!on && offer.data?.delivers && !save.isPending) { |     if (false) {
  * @mutate src/components/shops/ShopDeliveryPicker.tsx |           {unsaved ? ( |           {true ? (
- * @mutate src/components/shops/ShopHandoverModePicker.tsx |       <ShopSettingSaved show={save.isSuccess} /> |
+ * @mutate src/components/shops/ShopHandoverModePicker.tsx |       <ShopSettingSaved show={save.isSuccess && pick.landed} /> |
  * @mutate src/components/shops/ShopDashboardProducts.tsx |   const rows = (items.data ?? []).filter((i) => i.status !== "withdrawn"); |   const rows = items.data ?? [];
  * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopDashboardProducts shopId={myId.data} /> |
  * @mutate src/components/shops/ShopDashboardView.tsx |             // Area 07 M4: a chip cut at a phone's edge reads as "more to scroll" (the Jobs/Declutter fade).\n            fade |
@@ -81,6 +81,10 @@ describe("M5: one radio-card look and one save for the shop settings", () => {
   });
 
   it("the handover choice says Saved inline, not in a toast", async () => {
+    // SHO-089: "Saved" waits for the server's value to be the one picked, so the read answers what was saved.
+    let saved = "in_person";
+    handover.fetchHandoverMode.mockImplementation(async () => saved);
+    handover.setHandoverMode.mockImplementation(async (m: string) => { saved = m; });
     wrap(<HandoverModePicker shopId="s1" />);
     const radios = await screen.findAllByRole("radio");
     const other = radios.find((r) => r.getAttribute("aria-checked") !== "true")!;

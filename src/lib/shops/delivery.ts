@@ -19,6 +19,11 @@ export interface DeliveryOffer {
   radius_miles: number;
   /** Helpr delivery (20261106194913): a Helpr delivers at Declutter's price for the road miles. Read-only here. */
   helpr_delivery?: boolean;
+  /**
+   * SHO-093: Helpr delivery can really be picked (on, and the pickup address found on the map; shops_helpr_delivery_ready,
+   * the test shop_set_order_helpr_delivery applies). Undefined when Helpr delivery is off or the server has no answer yet.
+   */
+  helpr_ready?: boolean;
 }
 
 export interface DeliveryAddress {
@@ -57,10 +62,22 @@ export async function fetchDeliveryOffer(shopId: string): Promise<DeliveryOffer>
   const row = unwrap(await supabase.from("shops")
     .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()) as
     { delivers?: boolean; delivery_fee_cents?: number; delivery_radius_miles?: number; helpr_delivery?: boolean } | null;
+  const helprOn = row?.helpr_delivery === true;
   return {
     delivers: row?.delivers === true, fee_cents: row?.delivery_fee_cents ?? 0, radius_miles: row?.delivery_radius_miles ?? 10,
-    helpr_delivery: row?.helpr_delivery === true,
+    helpr_delivery: helprOn,
+    ...(helprOn ? { helpr_ready: await fetchHelprDeliveryReady(shopId) } : {}),
   };
+}
+
+/** SHO-093: shops_helpr_delivery_ready; undefined on a server without it yet (PGRST202), any other error throws. */
+async function fetchHelprDeliveryReady(shopId: string): Promise<boolean | undefined> {
+  const { data, error } = await supabase.rpc("shops_helpr_delivery_ready", { p_shop_id: shopId });
+  if (error) {
+    if (isMissingRpcNamed(error, "shops_helpr_delivery_ready")) return undefined;
+    rpcFail(error, rpcErrorMessage("shops_helpr_delivery_ready", error));
+  }
+  return data === true;
 }
 
 export async function setDeliveryOffer(offer: DeliveryOffer): Promise<DeliveryOffer> {

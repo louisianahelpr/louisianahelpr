@@ -35,8 +35,8 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const policy = cancelPolicyText(t.cancel_policy, t.ready_tap_cancel); |   const policy = cancelPolicyText(t.cancel_policy, undefined);
  * @mutate src/components/shops/ShopCancelPolicyPicker.tsx |       {policy.data === "until_handover" && <ReadyTapCancelPicker shopId={shopId} />} |       {false && <ReadyTapCancelPicker shopId={shopId} />}
  * @mutate src/components/shops/ShopCancelPolicyPicker.tsx |       {policy.data === "until_handover" && <ReadyTapCancelPicker shopId={shopId} />} |       <ReadyTapCancelPicker shopId={shopId} />
- * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |           onChange={(c) => { if (c !== choice.data && !save.isPending) save.mutate(c as ReadyTapCancel); }} |           onChange={() => undefined}
- * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |           value={choice.data ?? ""} |           value="from_day_before"
+ * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |             onChange={(c) => { if (c !== pick.shown && !save.isPending) { pick.pick(c as ReadyTapCancel); save.mutate(c as ReadyTapCancel); } }} |           onChange={() => undefined}
+ * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |             value={pick.shown} |           value="from_day_before"
  * @mutate src/components/shops/ShopOrderSheet.tsx |       await openExternalUrl(url, () => { |       await (async (..._a: unknown[]) => undefined)(url, () => {
  * @mutate src/lib/shops/orders.ts |   if (!terms.open_weekdays.includes(new Date(isoToUtc(iso)).getUTCDay())) return "closed"; |   if (false) return "closed";
  * @mutate src/lib/shops/orders.ts |   if (terms.full_days.includes(iso)) return "full"; |   if (false) return "full";
@@ -476,15 +476,16 @@ describe("/shops/dashboard", () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     const group = await screen.findByRole("radiogroup", { name: "If you mark an order ready early" });
     const choices = within(group).getAllByRole("radio");
+    // SHO-080: "ends at the tap" ends the refund at the same moment as "from the day before" (Mark ready is offered
+    // only from the day before), so only the two that differ are offered.
     expect(choices.map((b) => b.textContent?.split("Buyers")[0].split("If you")[0])).toEqual([
-      "Marking it ready ends the refund time",
       "Marking it ready counts from the day before (default)",
       "Marking it ready never ends the refund time early",
     ]);
-    expect(choices.map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "false", "true"]);
+    expect(choices.map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     expect(group.textContent).toContain("Buyers can cancel for a refund until the ready date begins, however early you mark the order ready.");
     fireEvent.click(choices[0]);
-    await waitFor(() => expect(orders.setReadyTapCancel).toHaveBeenCalledWith("ends_at_tap"));
+    await waitFor(() => expect(orders.setReadyTapCancel).toHaveBeenCalledWith("from_day_before"));
     expect(orders.setReadyTapCancel).toHaveBeenCalledTimes(1);
   });
 

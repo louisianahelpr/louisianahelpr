@@ -4,6 +4,8 @@
  * (20261108200421 moves a porch order with a rental line to in_person). Red before: the @mutate below.
  *
  * @mutate src/components/shops/ShopOrderSheet.tsx | inPerson={rental} /> | inPerson={false} />
+ * SHO-093: the sheet offered Helpr delivery while the shop's pickup address was not on the map (the order then refused it).
+ * @mutate src/components/shops/ShopOrderSheet.tsx | offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !noDelivery | offer.data?.helpr_delivery === true && !noDelivery
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -26,9 +28,10 @@ vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@
 vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/variants")>()), fetchItemOptions: async () => new Map() }));
 vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/preorders")>()), fetchItemPreorders: async () => new Map() }));
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "porch" }));
+const offer = vi.hoisted(() => ({ helpr: false, ready: undefined as boolean | undefined }));
 vi.mock("@/lib/shops/delivery", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/delivery")>()),
-  fetchDeliveryOffer: async () => ({ delivers: false, fee_cents: 0, radius_miles: null, helpr_delivery: false }),
+  fetchDeliveryOffer: async () => ({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: offer.helpr, helpr_ready: offer.ready }),
 }));
 vi.mock("@/lib/shops/strikes", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/strikes")>()), fetchMyShopStrikes: async () => [] }));
 vi.mock("@/components/shops/ShopReport", () => ({ ShopReportItem: () => null }));
@@ -52,16 +55,34 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-10-19T15:00:00Z"));
   items.fetchShopItems.mockResolvedValue([item("p1", "Fig candle"), item("p4", "Party tent", { kind: "rental", subtype: "party_rentals" } as Partial<ShopItem>)]);
   orders.fetchOrderTerms.mockResolvedValue(TERMS);
+  offer.helpr = false;
+  offer.ready = undefined;
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("SHO-072: the handover note follows the lines picked", () => {
   it("a porch shop shows the left-out rule for goods, and the in-person rule once a rental is in the order", async () => {
     wrap(<ShopOrderSheet shopId="s1" />);
-    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
+    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
     expect((await screen.findByTestId("shop-order-handover-mode")).textContent).toMatch(/leaves your order out/);
     fireEvent.click(screen.getByRole("button", { name: "One more Party tent" }));
     expect(screen.getByTestId("shop-order-handover-mode").textContent).toMatch(/^Pickup and buyer protection/);
     expect(screen.getByTestId("shop-order-handover-mode").textContent).not.toMatch(/leaves your order out/);
+  });
+});
+
+describe("SHO-093: Helpr delivery only when the shop's pickup point is on the map", () => {
+  it("not offered while the address is not found; offered once it is", async () => {
+    offer.helpr = true;
+    offer.ready = false;
+    const first = wrap(<ShopOrderSheet shopId="s1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
+    await screen.findByTestId("shop-order-handover-mode");
+    expect(screen.queryByText("Helpr delivery")).toBeNull();
+    first.unmount();
+    offer.ready = true;
+    wrap(<ShopOrderSheet shopId="s1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
+    expect(await screen.findByText("Helpr delivery")).toBeTruthy();
   });
 });

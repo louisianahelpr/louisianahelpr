@@ -8,6 +8,7 @@ import { JOBS_SHELL, LandingBrowseShell, NO_JOBS_DECLUTTER_SHELL } from "./Landi
 import { FreshDeclutterSection } from "./FreshDeclutterSection";
 import { useGuestSpanish } from "./useGuestSpanish";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
+import { getCity } from "@/lib/locationUtils";
 import { loadModule, untilReload } from "@/lib/loadModule";
 
 /**
@@ -34,13 +35,15 @@ const LIVE_JOBS_ROW_H_MIN = "lg:min-h-[176px]";
 const LIVE_JOBS_RETRY_MS = 1500;
 
 const LIVE_JOBS_SELECT =
-  "id, title, budget, date_needed, parish, category, pricing_mode, urgent_fee, helpers_needed, is_group_job, helper_fee_flat_cents, helper_fee_percent";
+  "id, title, budget, date_needed, location, parish, category, pricing_mode, urgent_fee, helpers_needed, is_group_job, helper_fee_flat_cents, helper_fee_percent";
 
 type LiveJob = {
   id: string;
   title: string;
   budget: number | string | null;
   date_needed: string | null;
+  /** The view's masked place for a visitor (town, no street). JOB-043: the town leads, as Browse names it. */
+  location?: string | null;
   parish: string | null;
   category: string | null;
   pricing_mode: string | null;
@@ -85,6 +88,14 @@ export function liveJobPrice(j: Pick<LiveJob, "budget" | "pricing_mode" | "take_
 
 
 /** "Sat, Oct 24", read as a calendar date (no timezone shift). */
+/**
+ * JOB-043: the place a landing job card names: the town (getCity of the visitor's masked location), as /browse and
+ * /search do (audit 11-21 P15), else "<parish> Parish", else nothing.
+ */
+export function liveJobPlace(j: Pick<LiveJob, "location" | "parish">, parishPattern = "{parish} Parish"): string | null {
+  return getCity(j.location ?? "") || (j.parish ? parishPattern.replace("{parish}", j.parish) : null);
+}
+
 export function liveJobDate(d: string | null, locale = "en-US"): string | null {
   const m = d?.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return null;
@@ -252,7 +263,9 @@ export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
         {state.kind === "ok" &&
           state.jobs.slice(0, LIVE_JOBS_LIMIT).map((j) => {
             const date = liveJobDate(j.date_needed, es ? "es-US" : "en-US");
-            const parish = j.parish ? w("landing.live.parish", "{parish} Parish").replace("{parish}", j.parish) : null;
+            // JOB-043: the town first (getCity), as /browse and /search name it (audit 11-21 P15); the parish only when
+            // the job has no town.
+            const parish = liveJobPlace(j, w("landing.live.parish", "{parish} Parish"));
             const where = parish || date;
             // Design audit areas 11-18 #7: the date never breaks inside itself ("Sat, Dec" over a lone "5"). Polish audit
             // 11-27 #3: the shared details line (pin, calendar), so a line can no longer end on a "·"

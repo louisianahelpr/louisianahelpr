@@ -131,6 +131,11 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
               value={streetAddress}
               onChange={setStreetAddress}
               onPick={({ street, city: pickedCity, state: pickedState, zipCode: pickedZip }) => {
+                // JOB-073: the same Louisiana rule as the one box. State is read-only here, so a TX pick could
+                // never be fixed on the form and was refused only at Pay.
+                const st = pickedState ? normalizeStateCode(pickedState) : "";
+                setOutOfState(!!st && st !== "LA");
+                if (st && st !== "LA") return;
                 setStreetAddress(street);
                 // Only overwrite the city/zip when MapKit actually gave
                 // us a value — otherwise we'd blank a user-typed field.
@@ -142,6 +147,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
           ) : (
             <Input id="streetAddress" value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} required maxLength={200} autoComplete="street-address" autoCapitalize="words" aria-label="Street address" />
           )}
+          {outOfState && <FieldError>Helpr works in Louisiana only. Pick a Louisiana address.</FieldError>}
           {/* Weighted, not thirds. Three equal columns gave City the same 81px
               the two-letter State got, and "Baton Rouge" — the city most posts
               are in — rendered as "Baton R" at 375 (measured 2026-09-07). City

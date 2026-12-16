@@ -65,6 +65,16 @@ describe("one address box (friction 4)", () => {
     expect(screen.queryByRole("button", { name: "Enter it yourself" })).toBeNull();
   });
 
+  it("JOB-073: an out-of-state pick under Enter it yourself is refused too (State is read-only there)", () => {
+    render(<Host />);
+    fireEvent.click(screen.getByRole("button", { name: "Enter it yourself" }));
+    mk.pick = { street: "1 Main St", city: "Houston", state: "TX", zipCode: "77002" };
+    fireEvent.click(screen.getByRole("button", { name: "pick in Street address" }));
+    expect(state.st).not.toBe("TX");
+    expect(state.s).toBe("");
+    expect(screen.getByText("Helpr works in Louisiana only. Pick a Louisiana address.")).toBeInTheDocument();
+  });
+
   it("Enter it yourself shows the four fields", () => {
     render(<Host />);
     fireEvent.click(screen.getByRole("button", { name: "Enter it yourself" }));

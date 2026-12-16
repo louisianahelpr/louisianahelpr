@@ -15,10 +15,10 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { CustomRequest } from "@/lib/shops/customRequests";
 
-const db = vi.hoisted(() => ({ invoke: vi.fn(), terms: null as Record<string, unknown> | null }));
+const db = vi.hoisted(() => ({ invoke: vi.fn(), terms: null as Record<string, unknown> | null, hang: false }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: async (name: string) => (name === "shops_order_terms" ? { data: db.terms, error: null } : { data: null, error: null }),
+    rpc: async (name: string) => (db.hang ? new Promise(() => {}) : name === "shops_order_terms" ? { data: db.terms, error: null } : { data: null, error: null }),
     functions: { invoke: db.invoke },
   },
 }));
@@ -60,6 +60,7 @@ beforeEach(() => {
   opened.urls = [];
   toast.error.mockClear();
   setup.cents = 0; setup.known = true;
+  db.hang = false;
 });
 
 // Launch pass 1: a custom order can be a service, so its date prompt never assumes a pickup.
@@ -134,5 +135,24 @@ describe("ordering a shop's price", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(opened.urls).toEqual([]);
     expect(go().disabled).toBe(false);
+  });
+});
+
+// SHO-343 (fix queue 12-15): the custom price's hold line says what the shop still confirms (the ready date), the form
+// has a heading, and while the shop's days load a date-field-sized placeholder holds the place.
+// @mutate src/components/shops/ShopCustomOrderForm.tsx |   full_hold: "Your card is held, not charged. The shop confirms your ready date within 24 hours, and your card is charged only then.", |   full_hold: "Your card is held, not charged. The shop has 24 hours to accept; your card is charged only if it does.",
+// @mutate src/components/shops/ShopCustomOrderForm.tsx |       {heading}\n      <div className="space-y-1"> |       <div className="space-y-1">
+describe("SHO-343: the custom order form's words", () => {
+  it("says the shop confirms the ready date, under a heading naming the shop's price", async () => {
+    show();
+    await screen.findByLabelText("Ready date");
+    expect(screen.getByText("Your card is held, not charged. The shop confirms your ready date within 24 hours, and your card is charged only then.")).toBeTruthy();
+    expect(screen.getByText("Order Bayou Cakes's price")).toBeTruthy();
+  });
+  it("shows a date-field placeholder, not a text line, while the shop's days load", () => {
+    db.hang = true;
+    show();
+    expect(screen.getByTestId("shop-custom-order-form-loading")).toBeTruthy();
+    expect(screen.queryByText(/Loading the shop's days/)).toBeNull();
   });
 });

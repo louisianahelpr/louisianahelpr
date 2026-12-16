@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DatePickerField } from "@/components/DatePickerField";
+import { Skeleton } from "@/components/ui/skeleton";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -23,7 +24,6 @@ import {
   fetchOrderTerms,
   firstOpenReadyDate,
   formatCents,
-  ORDER_HOLD_TEXT,
   readyDateProblem,
   type OrderTerms,
   requestCustomOrder,
@@ -34,7 +34,8 @@ import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirst
 
 /** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date. */
 export const CUSTOM_ORDER_PAY_TEXT: Record<CustomRequest["payment_plan"], string> = {
-  full_hold: ORDER_HOLD_TEXT,
+  // SHO-343 (fix queue 12-15): the shop already set the price, so what it confirms is the ready date.
+  full_hold: "Your card is held, not charged. The shop confirms your ready date within 24 hours, and your card is charged only then.",
   deposit_50: "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
 };
 
@@ -62,7 +63,16 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const setupFeeKnown = useFirstPayoutFeeKnown();
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
-  if (terms.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">Loading the shop's days…</p>;
+  // SHO-343: the form has a heading, and its loading state holds the date field's place.
+  const heading = <p className="text-ds-13 font-semibold">{`Order ${request.shop_name ?? "the shop"}'s price`}</p>;
+  if (terms.isLoading) {
+    return (
+      <div className="space-y-3 border-t border-border pt-3" role="status" aria-label="Loading the shop's days" data-testid="shop-custom-order-form-loading">
+        {heading}
+        <Skeleton className="h-11 w-full rounded-2xl" />
+      </div>
+    );
+  }
   if (terms.isError || !t) {
     return (
       <div className="space-y-2" role="alert">
@@ -99,6 +109,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
 
   return (
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-order-form">
+      {heading}
       <div className="space-y-1">
         <Label htmlFor={id("date")}>Ready date</Label>
         <DatePickerField

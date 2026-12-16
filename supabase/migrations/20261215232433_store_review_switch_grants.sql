@@ -20,7 +20,7 @@
 
 CREATE TABLE IF NOT EXISTS public.store_review_switch_grants (
   key text PRIMARY KEY REFERENCES public.feature_switches(key) ON DELETE CASCADE,
-  granted_by uuid,
+  granted_by uuid REFERENCES auth.users (id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

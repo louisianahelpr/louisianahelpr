@@ -91,7 +91,7 @@ describe("group jobs — withdrawal gate", () => {
     expect(logistics).toContain("{GROUP_JOBS_ENABLED && isGroupJob && (");
     expect(submit).toContain("is_group_job: GROUP_JOBS_ENABLED && isGroupJob,");
     expect(submit).toContain(
-      "helpers_needed: GROUP_JOBS_ENABLED && isGroupJob ? parseInt(helpersNeeded) || 2 : 1,",
+      "helpers_needed: GROUP_JOBS_ENABLED && isGroupJob ? clampCrewSize(helpersNeeded) : 1,", // JOB-045: 2 to 10
     );
   });
 

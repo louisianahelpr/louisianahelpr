@@ -43,7 +43,8 @@ describe("native picker outcomes are told apart (NB-007)", () => {
     (f) => f !== join("src", "lib", "nativeCamera.ts") && /\b(pickImagesNative|takePhotoNative)\(/.test(readFileSync(f, "utf8")),
   );
   it("the caller inventory is real", () => {
-    expect(callers.length).toBeGreaterThanOrEqual(3);
+    // 2 on 2026-12-15 (JOB-364: the review sheet's photo picker is gone).
+    expect(callers.length).toBeGreaterThanOrEqual(2);
   });
   it("every picker call site maps its failure through pickerFailure", () => {
     for (const f of callers) {

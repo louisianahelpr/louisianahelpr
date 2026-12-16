@@ -73,7 +73,7 @@ export interface PostedJobsTabProps {
   /** True when the full-screen applicants fetch failed. */
   applicationsError?: boolean;
   onAcceptApplication: (app: EnrichedApplication) => void;
-  onDeclineApplication: (app: EnrichedApplication, note: string, jobTitle: string) => void;
+  onDeclineApplication: (app: EnrichedApplication, note: string, jobTitle: string) => Promise<boolean | void> | boolean | void;
   onLoadInlineApplicants: (jobId: string) => void;
   inlineApplicants: Record<string, EnrichedApplication[]>;
   loadingApplicants: Record<string, boolean>;

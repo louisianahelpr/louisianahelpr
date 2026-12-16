@@ -115,7 +115,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // poster with the applicant list open in two tabs could accept in one and
     // decline in the other, leaving the job `accepted` with helper_id set while
     // that same application read `rejected` — two views of one deal disagreeing.
-    // A zero-row result now means "already resolved elsewhere", not a failure.
+    // JOB-132 (audit 12-03): a null error is not a write. `.select("id")` reads back the rows that changed; zero
+    // rows means "already hired or withdrawn elsewhere", said so and re-read, never toasted as a decline.
     // The reason rides ALONG WITH the status flip, not in a second
     // notification afterwards. notify_on_application() reads
     // NEW.decline_reason in the same statement and folds it into the ONE
@@ -132,9 +133,10 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
             : { status: "rejected" }) as never,
         )
         .eq("id", app.id)
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .select("id");
 
-    let { error } = await declineUpdate(true);
+    let { data: changed, error } = await declineUpdate(true);
     // applications.decline_reason ships in migration 20260831203052. Between
     // merge and `supabase db push` the column isn't there yet, so retry
     // without it and keep the legacy client-side notification for that window
@@ -147,12 +149,18 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         /decline_reason/i.test(String(error.message ?? "")))
     ) {
       columnMissing = true;
-      ({ error } = await declineUpdate(false));
+      ({ data: changed, error } = await declineUpdate(false));
     }
     if (error) {
       hapticError();
-      toast.error("Couldn't decline that applicant — please try again.");
-      return;
+      toast.error("Couldn't decline that applicant. Please try again.");
+      return false;
+    }
+    if (!changed || changed.length === 0) {
+      hapticError();
+      toast("This applicant was already hired or withdrew.");
+      await refresh();
+      return false;
     }
     hapticSuccess();
     toast("Applicant declined");
@@ -179,6 +187,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // poster's first name itself.
       await notifyJobParty({ user_id: app.helper_id, job_id: app.job_id, template: "application_declined" });
     }
+    return true;
   };
 
   /**

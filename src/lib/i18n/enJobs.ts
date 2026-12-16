@@ -42,6 +42,8 @@ export const enJobs = {
   // Design audit r3 #9: the job page's fact rows, the no-applicants card and the poster's Edit / Cancel buttons.
   "jobPage.whenRow": "When",
   "jobPage.whereRow": "Where",
+  "jobPage.addressRow": "Address",
+  "jobPage.visitsRow": "Visits",
   "jobPage.noApplicants": "No applicants yet",
   "jobPage.sentToOne": "Sent to 1 Helpr so far.",
   "jobPage.sentToN": "Sent to {n} Helprs so far.",

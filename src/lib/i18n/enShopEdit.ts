@@ -189,6 +189,7 @@ export const enShopEdit = {
   "sed.closeOpenOrders1": "You have 1 open order. Finish it before closing your shop.",
   "sed.closeOpenOrders": "You have {n} open orders. Finish them before closing your shop.",
   "sed.closeSeeOrders": "See your orders",
+  "sed.photosHeld": "Your photos are put away while your shop can't be seen. They come back when it can.",
   "sed.categoryHint": "Buyers browse shops by this. Pick what you mostly sell; you can change it later.",
   "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
   "sed.sosHelp": "Your charter or organization ID from the Louisiana Secretary of State, not your federal EIN. Once we check it, your shop shows \"Registered business\". You don't need one to open.",

@@ -172,6 +172,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.closeOpenOrders1": "Tiene 1 pedido abierto. Termínelo antes de cerrar su tienda.",
   "sed.closeOpenOrders": "Tiene {n} pedidos abiertos. Termínelos antes de cerrar su tienda.",
   "sed.closeSeeOrders": "Ver sus pedidos",
+  "sed.photosHeld": "Sus fotos están guardadas mientras su tienda no se puede ver. Vuelven cuando se pueda ver.",
   "sed.categoryHint": "Los compradores buscan tiendas por esto. Escoja lo que más vende; puede cambiarlo después.",
   "sed.aboutPlaceholder": "p. ej. King cakes y galletas frescas hechas en la cocina de mi casa en Broussard. Haga su pedido con 2 días de anticipación.",
   "sed.sosHelp": "Su número de constitución u organización de la Secretaría de Estado de Luisiana, no su EIN federal. Cuando lo revisemos, su tienda muestra \"Negocio registrado\". No lo necesita para abrir.",

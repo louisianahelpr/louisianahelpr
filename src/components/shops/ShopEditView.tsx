@@ -523,7 +523,7 @@ export default function ShopEditView() {
       {formEl}
       {myId.data && (
         <div className={`pb-6 ${SHOP_FORM_MEASURE}`}>
-          <ShopEditPhotos photos={photos} busy={busy} adding={photo.isPending} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
+          <ShopEditPhotos photos={photos} busy={busy} adding={photo.isPending} lockedNote={lockedNote} removeLocked={hidden} held={hidden || !!paused} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
         </div>
       )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}

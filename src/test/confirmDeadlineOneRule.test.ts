@@ -25,11 +25,10 @@
  *      hours into its copy.
  *
  * @mutate supabase/functions/_shared/confirmDeadline.ts | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 2; | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 12;
- * @mutate supabase/migrations/20261215232828_confirm_repost_spares_late_hires.sql |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN |       IF r.starts_at <= now() + interval '3 hours' AND NOT v_late THEN
- * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
- * @mutate supabase/migrations/20261215233146_confirm_repost_late_hire_grace.sql | GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour' | GREATEST(r.starts_at - interval '3 hours', COALESCE(r.accepted_at + interval '1 hour'
- * @mutate supabase/migrations/20261215233146_confirm_repost_late_hire_grace.sql | COALESCE(r.accepted_at + interval '1 hour', | COALESCE(r.accepted_at + interval '0 hours',
- * @mutate supabase/migrations/20261215233146_confirm_repost_late_hire_grace.sql |       IF now() >= v_due AND v_due < r.starts_at THEN |       IF r.starts_at <= now() + interval '2 hours' THEN
+ * @mutate supabase/migrations/20261216002531_confirm_repost_late_hires_combined.sql | AND v_due < r.starts_at AND NOT v_late THEN | AND v_due < r.starts_at THEN
+ * @mutate supabase/migrations/20261216002531_confirm_repost_late_hires_combined.sql | GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour' | GREATEST(r.starts_at - interval '3 hours', COALESCE(r.accepted_at + interval '1 hour'
+ * @mutate supabase/migrations/20261216002531_confirm_repost_late_hires_combined.sql | COALESCE(r.accepted_at + interval '1 hour', | COALESCE(r.accepted_at + interval '0 hours',
+ * @mutate supabase/migrations/20261216002531_confirm_repost_late_hires_combined.sql |       IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN
  * @mutate supabase/functions/_shared/confirmDeadline.ts |   return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000)); |   return ruleMs;
  * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, acceptedAt); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
  * @mutate src/components/job-card/confirmationOpensClock.ts | confirmByWhen(confirmDeadlineMs(dateNeeded, startTime)) | confirmByWhen(opensMs + 12 * 3_600_000)
@@ -115,7 +114,8 @@ describe("the day-before confirm: one window, one deadline (Q1647)", () => {
     expect(due, "exactly one deadline in sweep_confirm_reminders_and_repost").toHaveLength(1);
     expect(Number(due[0][1])).toBe(CONFIRM_DEADLINE_HOURS_BEFORE_START);
     expect(Number(due[0][2]) * 60).toBe(CONFIRM_GRACE_AFTER_HIRE_MINUTES);
-    expect(body).toMatch(/IF\s+now\(\)\s*>=\s*v_due\s+AND\s+v_due\s*<\s*r\.starts_at\s+THEN/i);
+    // Train audit-highs-1215 (JOB-236, owner Q1 answer A): a Helpr hired or moved inside the last 2.5 hours is never reposted.
+    expect(body).toMatch(/IF\s+now\(\)\s*>=\s*v_due\s+AND\s+v_due\s*<\s*r\.starts_at\s+AND\s+NOT\s+v_late\s+THEN/i);
     expect(body).toMatch(/v_by\s*:=\s*to_char\(\s*v_due\b/i);
   });
 

@@ -59,6 +59,13 @@ const INTENDED_LINK_CHANGES = new Set([
   // JOB-236 (owner Q1 A, 12-15): a Helpr hired or moved inside the last 2.5 hours is asked to confirm every 30 minutes
   // instead of being reposted; the new ask links the same /jobs?job=<id> as the 3-hourly one.
   "20261215232828_confirm_repost_spares_late_hires.sql::sweep_confirm_reminders_and_repost",
+  // Train audit-highs-1215: FTU-1728 (20261215233146, a parallel lane) restated the sweep from the body before JOB-236,
+  // so replayed in order it drops the 30-minute ask and its /jobs?job=<id> link for a moment; the combined restatement
+  // right after puts it back (PGlite: confirmRepostSparesLateHires.pglite.mjs, RED train-order case).
+  "20261215233146_confirm_repost_late_hire_grace.sql::sweep_confirm_reminders_and_repost",
+  // Train audit-highs-1215: FTU-1728 (20261215233146) restated the sweep without that ask; the combined restatement
+  // puts it back with the same /jobs?job=<id> link.
+  "20261216002531_confirm_repost_late_hires_combined.sql::sweep_confirm_reminders_and_repost",
   // JOB-500/JOB-501 (12-15): on a split-days series the other applicants stay pending and are told "First visit
   // filled", linking their Working list (/jobs); the poster's accept notice keeps its link.
   "20261215234942_series_date_holders_keep_the_series.sql::complete_job_accept",

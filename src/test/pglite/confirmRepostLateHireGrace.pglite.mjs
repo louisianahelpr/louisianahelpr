@@ -15,6 +15,7 @@ import { PGlite, readMigration, newestFunctionSql, checker, USERS } from "./seri
 
 const THIS = "20261215233146_confirm_repost_late_hire_grace.sql";
 const FIX = readMigration(THIS);
+const COMBINED = readMigration("20261216002531_confirm_repost_late_hires_combined.sql");
 const Q408 = readMigration("20261203192005_confirm_reminders_say_the_deadline.sql");
 const RECONCILE = readMigration("20261205180016_confirm_repost_keeps_no_strike_line.sql");
 const NOTICES = readMigration("20261008205118_backout_notices.sql");
@@ -127,6 +128,29 @@ check("hired 50 minutes before the start: never reposted by this sweep (deadline
 const grant = (await db.query(`select has_function_privilege('authenticated', 'public.sweep_confirm_reminders_and_repost()', 'execute') as a,
   has_function_privilege('anon', 'public.sweep_confirm_reminders_and_repost()', 'execute') as b`)).rows[0];
 check("still not callable by authenticated or anon", !grant.a && !grant.b, JSON.stringify(grant));
+
+// Train audit-highs-1215: JOB-236 (20261215232828, owner Q1 answer A) restated the same function; COMBINED restates it
+// once with both changes, applied 3x on top. Owner answer A wins where the two differ: a Helpr hired inside the last
+// 2.5 hours is never reposted by this sweep, so "Grace over" (hired 2h05m before the start) now stays booked.
+for (let i = 1; i <= 3; i++) {
+  try { await db.exec(COMBINED); console.log(`combined apply #${i}: OK`); } catch (e) { check(`combined apply #${i}`, false, String(e.message)); }
+}
+console.log("── COMBINED: FTU-1728 + JOB-236 ─────────────────────────────────────");
+const c = await measure(db);
+check("COMBINED: hired 90 minutes before the start: still booked, not told 'Job reposted'", c.hired90.s === "accepted" && c.hired90Told.length === 0, JSON.stringify(c));
+check("COMBINED: hired 90 minutes before the start: reminded to confirm once", c.hired90Reminder.length === 1, JSON.stringify(c.hired90Reminder));
+check("COMBINED: hired 2h09m before the start: still booked", c.hired2h9.s === "accepted", JSON.stringify(c.hired2h9));
+check("COMBINED: booked days ago, 90 minutes out, unconfirmed: reposted as before", c.longAgo.s === "open", JSON.stringify(c.longAgo));
+check("COMBINED: hired 2h05m before the start (inside 2.5 h): never reposted (JOB-236 owner answer A)", c.graceOver.s === "accepted", JSON.stringify(c.graceOver));
+check("COMBINED: hired 50 minutes before the start: never reposted", c.withinHour.s === "accepted", JSON.stringify(c.withinHour));
+const midHire = await (async () => {
+  await db.exec(`delete from public.notifications; delete from public.backout_notices; delete from public.applications; delete from public.jobs;`);
+  // Hired 2h40m before the start (outside JOB-236's 2.5 h), start now 1h50m away: FTU-1728's hour runs to start-1h40m.
+  const id = await job(db, "110 minutes", "50 minutes", "Mid hire");
+  await db.query(`select public.sweep_confirm_reminders_and_repost()`);
+  return status(db, id);
+})();
+check("COMBINED: hired 2h40m out, 50 minutes ago: FTU-1728's hour still running, not reposted", midHire.s === "accepted", JSON.stringify(midHire));
 
 console.log(failures() ? `\n${failures()} FAILED` : "\nALL PASS");
 process.exit(failures() ? 1 : 0);

@@ -23,7 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyPickupAddress, fetchMyPickupAddressProblem, isLouisianaZip5, saveMyPickupAddress, type PickupAddress } from "@/lib/shops/pickupAddress";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { savePickupPoint } from "@/lib/shops/delivery";
+import { checkPickupTax, savePickupPoint } from "@/lib/shops/delivery";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopEdit";
@@ -89,6 +89,16 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
         // The address is saved; only the Helpr pickup point is missing (Helpr delivery stays off until it is found).
         toast.error(t("sed.pk.mapFailed", { reason: shopsErrorMessage(err) }));
       }
+      // SHO-076: Stripe checks the address for sales tax now, not at the next buyer's order. Accepted: the red note
+      // goes and the section says so; refused: the note stays (or shows). A failed check says nothing (the next order
+      // checks it, as before).
+      try {
+        const ok = await checkPickupTax();
+        if (ok) showSaved(t("sed.pk.taxOk"));
+      } catch {
+        /* the order still checks it */
+      }
+      void qc.invalidateQueries({ queryKey: PROBLEM_KEY });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });

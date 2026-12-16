@@ -103,6 +103,11 @@
  * @mutate supabase/functions/shop-checkout/index.ts |  return json({ delivery_cents: cents, delivery_miles: miles }); |  return json({ delivery_cents: cents, delivery_miles: miles, route: (q as { route?: unknown }).route });
  * @mutate supabase/functions/shop-checkout/index.ts |  const off = await requireFeature(admin, "shops", user, corsHeaders);\n  if (off) return off; |
  * @mutate supabase/functions/shop-checkout/index.ts |    p_lat: point.lat, p_lng: point.lng,\n  });\n  if (setErr) return rpcRefusal(setErr); |    p_lat: 30.22, p_lng: -92.02,\n  });\n  if (setErr) return rpcRefusal(setErr);
+ * SHO-076 (Stripe Tax checks the saved pickup address):
+ * @mutate supabase/functions/shop-checkout/index.ts |    if (body.action === "check_pickup_tax") return await checkPickupTax(user, asMember, admin); |    if (body.action === "check_pickup_tax") return json({ accepted: true });
+ * @mutate supabase/functions/shop-checkout/index.ts |    if (!addressRefused(e)) { |    if (false) {
+ * @mutate supabase/functions/shop-checkout/index.ts |  if (addr.version.refused) {\n    const { error: clearErr } | if (false) {\n    const { error: clearErr }
+ * @mutate supabase/functions/shop-checkout/index.ts |    }, { idempotencyKey: `shop-pickup-tax-check-${shopId}-${addr.version.updatedAt}` }); |    });
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -1106,6 +1111,63 @@ describe("shop-checkout: the Helpr delivery quote and the shop's pickup point (s
     const changed = await fn.fetch(pointReq(fn));
     expect(changed.status).toBeGreaterThanOrEqual(400);
     expect((await json(changed)).error).toBe("address_changed");
+  });
+
+  // SHO-076 (12-15): Stripe Tax checks the pickup address right after the owner saves it.
+  const taxCheckReq = (fn: Awaited<ReturnType<typeof load>>) => fn.request({
+    headers: { Authorization: "Bearer buyer-jwt" }, body: { action: "check_pickup_tax" },
+  });
+  const savedAddress = (over: Record<string, unknown> = {}) => {
+    scenario.rpc.feature_enabled_for_user = true;
+    scenario.rpc.shops_my_pickup_address = [{ line1: "705 W University Ave", line2: null, city: "Lafayette", state: "LA", postal_code: "70506" }];
+    scenario.reads.shops = { rows: [{ id: SHOP }] };
+    scenario.reads.shop_pickup_addresses = { rows: [{ line1: "705 W University Ave", line2: null, city: "Lafayette", state_code: "LA",
+      postal_code: "70506", updated_at: "2026-12-15T03:00:00.123456+00:00", tax_refused_at: "2026-12-14T00:00:00Z", ...over }] };
+  };
+
+  it("SHO-076: Stripe taxes the saved address: one $1 calculation at it, keyed on that copy, and an earlier refusal is cleared", async () => {
+    const fn = await load();
+    savedAddress();
+    stripeMock.tax.calculations.create.mockResolvedValue({ id: "taxcalc_check", tax_amount_exclusive: 10 });
+    const res = await fn.fetch(taxCheckReq(fn));
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ accepted: true });
+    const [calc, opts] = stripeMock.tax.calculations.create.mock.calls[0];
+    expect(calc.line_items).toEqual([{ amount: 100, reference: "pickup_check", tax_behavior: "exclusive", tax_code: expect.any(String) }]);
+    expect(calc.customer_details).toEqual({ address: { line1: "705 W University Ave", city: "Lafayette", state: "LA", postal_code: "70506", country: "US" }, address_source: "shipping" });
+    expect(opts).toEqual({ idempotencyKey: `shop-pickup-tax-check-${SHOP}-2026-12-15T03:00:00.123456+00:00` });
+    expect(rpcs("shops_clear_pickup_address_refused")[0]?.args).toEqual({ p_shop_id: SHOP, p_address_updated_at: "2026-12-15T03:00:00.123456+00:00" });
+    expect(rpcs("shops_mark_pickup_address_refused")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("SHO-076: Stripe refuses the address: that copy is stamped and the answer says so (no error to the owner)", async () => {
+    const fn = await load();
+    savedAddress({ tax_refused_at: null });
+    stripeMock.tax.calculations.create.mockRejectedValue(Object.assign(new Error("Unable to determine tax location"), { type: "StripeInvalidRequestError", code: "customer_tax_location_invalid", statusCode: 400 }));
+    const res = await fn.fetch(taxCheckReq(fn));
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ accepted: false });
+    const marked = rpcs("shops_mark_pickup_address_refused")[0];
+    expect(marked?.args).toMatchObject({ p_shop_id: SHOP, p_address_updated_at: "2026-12-15T03:00:00.123456+00:00" });
+    expect(clientOf(marked)?.key).toBe("service-key");
+    expect(rpcs("shops_clear_pickup_address_refused")).toHaveLength(0);
+  });
+
+  it("SHO-076: any other Stripe failure is ours: try again, nothing stamped or cleared; no address: nothing checked", async () => {
+    const fn = await load();
+    savedAddress();
+    stripeMock.tax.calculations.create.mockRejectedValue(Object.assign(new Error("Stripe Tax is not active"), { type: "StripeInvalidRequestError", code: "tax_not_active" }));
+    const res = await fn.fetch(taxCheckReq(fn));
+    expect(res.status).toBe(503);
+    expect(rpcs("shops_mark_pickup_address_refused")).toHaveLength(0);
+    expect(rpcs("shops_clear_pickup_address_refused")).toHaveLength(0);
+    stripeMock.tax.calculations.create.mockClear();
+    scenario.rpc.shops_my_pickup_address = [];
+    const none = await fn.fetch(taxCheckReq(fn));
+    expect(none.status).toBe(409);
+    expect((await json(none)).error).toBe("pickup_address_missing");
+    expect(stripeMock.tax.calculations.create).not.toHaveBeenCalled();
   });
 });
 

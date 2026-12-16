@@ -108,6 +108,8 @@ export const enShopEdit = {
   "sed.pk.save": "Save pickup address",
   "sed.pk.add": "Add pickup address",
   // SHO-075 (12-15): a changed address tells the buyers who can see it (20261215194900).
+  // SHO-076 (12-15): Stripe Tax checked the saved address.
+  "sed.pk.taxOk": "Saved. Stripe can figure sales tax for this address.",
   "sed.pk.buyersTold": "If you change it, buyers with an accepted pickup order get a notice to check the new address.",
   // ShopPermitSection
   "sed.pm.title": "Permit on file (optional)",

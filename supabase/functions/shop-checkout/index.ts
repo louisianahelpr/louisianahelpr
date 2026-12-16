@@ -1065,6 +1065,60 @@ async function pickupPoint(user: { id: string }, asOwner: Db, admin: Db) {
 }
 
 /**
+ * SHO-076 (12-15): after the owner saves the pickup address, one Stripe Tax calculation at it ($1 of goods) says at
+ * once whether Stripe can tax it, instead of the next buyer finding out (409 pickup_address_unusable). A refusal stamps
+ * that copy (shops_mark_pickup_address_refused, as an order's does); a success clears an earlier stamp. Keyed on the
+ * address copy, so one saved address is checked once. No money moves and nothing is charged.
+ */
+async function checkPickupTax(user: { id: string }, asOwner: Db, admin: Db) {
+  const shopsOff = await requireFeature(admin, "shops", user, corsHeaders);
+  if (shopsOff) return shopsOff;
+  // As the owner: the SQL's own gates (signed in, an owner of a shop) before anything is read with the service key.
+  const { data: mine, error: mineErr } = await asOwner.rpc("shops_my_pickup_address");
+  if (mineErr) return rpcRefusal(mineErr);
+  if (!Array.isArray(mine) || mine.length === 0) return json({ error: "pickup_address_missing" }, 409);
+  const { data: shopRow, error: shopErr } = await admin.from("shops").select("id").eq("owner_id", user.id).maybeSingle();
+  if (shopErr) {
+    console.error(`[shop-checkout] pickup tax check shop read failed: ${shopErr.message}`);
+    return json({ error: SERVER_TROUBLE }, 503);
+  }
+  const shopId = (shopRow as { id?: string } | null)?.id;
+  if (!shopId) return json({ error: "shop_not_found" }, 404);
+  let addr: Awaited<ReturnType<typeof pickupTaxAddress>>;
+  try {
+    addr = await pickupTaxAddress(admin, shopId);
+  } catch (e) {
+    console.error(`[shop-checkout] ${caughtMessage(e)}`);
+    return json({ error: SERVER_TROUBLE }, 503);
+  }
+  if (addr === "missing" || !addr.version.updatedAt) return json({ error: "pickup_address_missing" }, 409);
+  const mode = await stripeModeForParties(admin, [user.id], { kind: "read", caller: user.id });
+  try {
+    await stripeFor(mode).tax.calculations.create({
+      currency: "usd",
+      line_items: [{ amount: 100, reference: "pickup_check", tax_behavior: "exclusive", tax_code: SHOP_KIND_TAX_CODE.made }],
+      customer_details: { address: addr.address, address_source: "shipping" },
+    }, { idempotencyKey: `shop-pickup-tax-check-${shopId}-${addr.version.updatedAt}` });
+  } catch (e) {
+    if (!addressRefused(e)) {
+      console.error(JSON.stringify({ event: "shop_pickup_tax_check_failed", shop: shopId, mode, detail: caughtMessage(e).slice(0, 200) }));
+      return json({ error: SERVER_TROUBLE }, 503);
+    }
+    console.error(JSON.stringify({ event: "shop_pickup_address_unusable", shop: shopId, mode, detail: caughtMessage(e).slice(0, 200) }));
+    const { error: markErr } = await admin.rpc("shops_mark_pickup_address_refused", {
+      p_shop_id: shopId, p_address_updated_at: addr.version.updatedAt, p_reason: caughtMessage(e).slice(0, 200),
+    });
+    if (markErr) console.error(`[shop-checkout] shop ${shopId} pickup address refusal not recorded: ${markErr.message}`);
+    return json({ accepted: false });
+  }
+  if (addr.version.refused) {
+    const { error: clearErr } = await admin.rpc("shops_clear_pickup_address_refused", { p_shop_id: shopId, p_address_updated_at: addr.version.updatedAt });
+    if (clearErr) console.error(`[shop-checkout] shop ${shopId} pickup address refusal not cleared: ${clearErr.message}`);
+  }
+  return json({ accepted: true });
+}
+
+/**
  * Slice 2 (20261106223244 shop_helpr_delivery_quote): the Helpr delivery price for a drop-off, BEFORE the order.
  * Declutter's price ($6 + $1.50/mi, declutter_delivery_price_cents) for the road miles from the shop's pickup point.
  * Road miles Declutter's way (Q1930): when the SQL names a pair with no fresh routed row, Apple /v1/etas routes it,
@@ -1562,6 +1616,7 @@ serve(async (req) => {
     if (body.action === "buy_digital") return await buyDigital(body, user, asMember, admin);
     if (body.action === "helpr_quote") return await helprQuote(body, asMember, admin);
     if (body.action === "pickup_point") return await pickupPoint(user, asMember, admin);
+    if (body.action === "check_pickup_tax") return await checkPickupTax(user, asMember, admin);
     if (body.action === "accept") return await accept(body, asMember, admin);
     if (body.action === "decline") return await decline(body, asMember, admin);
     if (body.action === "cancel") return await cancel(body, asMember, admin);

@@ -127,6 +127,17 @@ export async function savePickupPoint(): Promise<void> {
 }
 
 /**
+ * SHO-076 (12-15): after the shop saves its pickup address, one Stripe Tax check at it (shop-checkout
+ * 'check_pickup_tax'): true when Stripe can tax it (an earlier refusal is cleared), false when it cannot (the address is
+ * marked, and My shop's red note shows). Nothing is charged.
+ */
+export async function checkPickupTax(): Promise<boolean> {
+  const data = await invokeShopCheckoutAction({ action: "check_pickup_tax" });
+  if (data.accepted !== true && data.accepted !== false) throw new Error("server_trouble");
+  return data.accepted === true;
+}
+
+/**
  * The shop says the booked Helpr didn't come (shop_report_helpr_no_show, 20261106211136): the Helpr has 24 hours to
  * answer and the money waits. The server checks the timing (15 minutes after the pickup time) and the booking.
  */

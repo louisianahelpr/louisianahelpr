@@ -56,7 +56,9 @@ function DeepLinkPersonNotice({ person, full }: { person: DeepLinkPerson; full: 
  * a section lead already there (the shop chats) still draws under it, never the generic empty state.
  */
 export function deepLinkPersonLead(person: DeepLinkPerson, Base: InboxLeadPanel | null): InboxLeadPanel {
-  function PersonLead({ empty }: { empty: ReactNode }) {
+  function PersonLead({ empty, query }: { empty: ReactNode; query?: string }) {
+    // SHO-395: while searching, only the lead's own matches (the person notice is not a search result).
+    if (query) return Base ? <Base empty={empty} query={query} /> : <>{empty}</>;
     return (
       <>
         <DeepLinkPersonNotice person={person} full={empty != null && !Base} />

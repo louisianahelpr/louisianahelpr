@@ -311,6 +311,10 @@ export const enMessages = {
   "msg.shop.leakEmail": "Take the email address out to send this. Keeping the chat in the app keeps your order protected.",
   "msg.shop.leakPay": "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.",
   "msg.shop.leakContact": "Take the contact details out to send this. Keeping the chat in the app keeps your order protected.",
+  // SHO-392: Messages -> Shops list.
+  "msg.shop.inboxFailed": "We couldn't load your shop chats.",
+  "msg.shop.inboxLoading": "Loading your shop chats",
+  "msg.shop.inboxLabel": "Shop chats",
   // Fix queue Q3-16 FTU-0472: a seller with a live listing goes to Selling from the empty Declutter chip.
   "msg.empty.declutter.goSelling": "Go to Selling",
   "msg.notifWaitingOne": "You have 1 new notification.",

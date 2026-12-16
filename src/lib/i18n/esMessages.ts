@@ -301,6 +301,10 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.leakEmail": "Quite el correo electrónico para enviarlo. Mantener el chat en la app protege su pedido.",
   "msg.shop.leakPay": "Los pedidos de tiendas se pagan con el pago de Helpr, así que el chat no puede acordar otra forma de pago. Quite esa parte para enviarlo.",
   "msg.shop.leakContact": "Quite los datos de contacto para enviarlo. Mantener el chat en la app protege su pedido.",
+  // SHO-392: Messages -> Shops list.
+  "msg.shop.inboxFailed": "No pudimos cargar sus chats con tiendas.",
+  "msg.shop.inboxLoading": "Cargando sus chats con tiendas",
+  "msg.shop.inboxLabel": "Chats con tiendas",
   "msg.empty.declutter.goSelling": "Ir a Vendiendo",
   "msg.notifWaitingOne": "Tiene 1 notificación nueva.",
   "msg.notifWaitingN": "Tiene {n} notificaciones nuevas.",

@@ -38,12 +38,12 @@ const SECTION_CHIP_KEY: Partial<Record<SectionKey, "nav.jobs" | "nav.declutter" 
 };
 
 const ShopTalkRows = lazy(() => import("@/components/messages/ShopTalkInbox").then((m) => ({ default: m.ShopTalkRows })));
-function ShopTalkLead({ empty }: { empty: ReactNode }) {
-  return <Suspense fallback={null}><ShopTalkRows empty={empty} /></Suspense>;
+function ShopTalkLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <Suspense fallback={null}><ShopTalkRows empty={empty} query={query} /></Suspense>;
 }
 // S2-016 (Shops audit 2): under Unread, only the shop chats with an unread message.
-function ShopTalkUnreadLead({ empty }: { empty: ReactNode }) {
-  return <Suspense fallback={null}><ShopTalkRows empty={empty} onlyUnread /></Suspense>;
+function ShopTalkUnreadLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <Suspense fallback={null}><ShopTalkRows empty={empty} onlyUnread query={query} /></Suspense>;
 }
 // Q2209 (audit 11-05 A-H1): Messages -> Homes lists the member's Homes chats (HomeTalkInbox), in its own chunk the
 // same way: only a member with Homes on the Homes chip loads it.

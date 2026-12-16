@@ -32,8 +32,8 @@ import type { ConversationListBodyProps } from "./conversationListBodyProps";
 import type { ReactNode } from "react";
 
 /** S2-016: with no threads, the shop chats (a Lead) take the empty inbox's place, which they show only with none. */
-function InboxLeadOr({ lead: LeadPanel, children }: { lead: InboxLeadPanel | null; children: ReactNode }) {
-  return LeadPanel ? <LeadPanel empty={children} /> : <>{children}</>;
+function InboxLeadOr({ lead: LeadPanel, query, children }: { lead: InboxLeadPanel | null; query?: string; children: ReactNode }) {
+  return LeadPanel ? <LeadPanel empty={children} query={query} /> : <>{children}</>;
 }
 import { THREAD_AGE_OUT_DAYS } from "./threadAgeOut";
 
@@ -104,6 +104,10 @@ export function ConversationListBody({
   const nothingToList = noTabMatches && orderTalkRows.length === 0;
   const nothingFound = noSearchMatches && orderTalkRows.length === 0;
   const items = mixInboxItems(filteredConversations, orderTalkRows, pinnedSetForRender);
+  // SHO-389 / SHO-395: the section's lead (the shop chats) is drawn in the "nothing here" and "no matches" states too,
+  // in their place when it has nothing, so aged-out job threads or a search never hide a shop chat.
+  const query = searchQuery.trim();
+  const emptyLead = !selectMode && !isSpecialFilterView ? (sectionEmpty?.Lead ?? inboxLead) : null;
   // FTU-0466 (audit 12-03): jobs the viewer posted that have more than one thread here (several applicants).
   const sharedJobIds = posterJobsWithManyThreads(filteredConversations);
   return (
@@ -291,6 +295,7 @@ export function ConversationListBody({
               ))}
             </div>
           ) : nothingToList ? (
+            <InboxLeadOr lead={emptyLead} query={query}>
             <div className="flex flex-col items-center text-center py-14 gap-2">
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center"
@@ -365,9 +370,12 @@ export function ConversationListBody({
                 </BarkPillButton>
               )}
             </div>
+            </InboxLeadOr>
           ) : nothingFound ? (
             /* Active search filtered every thread out — a tidy in-place
-               message rather than an empty list. */
+               message rather than an empty list. SHO-395: unless a shop chat matches (the lead, filtered by the
+               same search). */
+            <InboxLeadOr lead={emptyLead} query={query}>
             <div className="flex flex-col items-center text-center py-14 gap-2">
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center"
@@ -397,10 +405,12 @@ export function ConversationListBody({
                   : t("msg.tryOther")}
               </p>
             </div>
+            </InboxLeadOr>
           ) : (
-            <div className="space-y-2">{sectionEmpty?.Lead && !searchQuery.trim() && !selectMode && <sectionEmpty.Lead empty={null} />}
-              {/* S2-016: the member's shop chats above the threads under All / Unread. */}
-              {!sectionEmpty?.Lead && inboxLead && !searchQuery.trim() && !selectMode && !isSpecialFilterView && (() => { const Lead = inboxLead; return <Lead empty={null} />; })()}
+            <div className="space-y-2">{sectionEmpty?.Lead && !selectMode && <sectionEmpty.Lead empty={null} query={query} />}
+              {/* S2-016: the member's shop chats above the threads under All / Unread. SHO-395: while searching, only
+                  the ones whose name matches. */}
+              {!sectionEmpty?.Lead && inboxLead && !selectMode && !isSpecialFilterView && (() => { const Lead = inboxLead; return <Lead empty={null} query={query} />; })()}
               {orderTalks && orderTalks.error != null && !selectMode && !isSpecialFilterView && (
                 <OrderTalkLoadError error={orderTalks.error} retry={orderTalks.reload} />
               )}

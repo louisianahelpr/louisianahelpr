@@ -13,8 +13,9 @@
  * member has Shops (shops_my_talks refuses without the switch): `empty` is the chip's empty state when it has no
  * threads, null above threads.
  */
-import type { ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications } from "@/components/notificationPanel/notificationStore";
 import { useSearchParams } from "react-router-dom";
 import { Store } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -36,8 +37,27 @@ export function shopTalkRowLine(row: Pick<ShopTalkRow, "side" | "last_mine">): s
   return `${t("msg.shop.yourShop")} · ${row.last_mine ? t("msg.shop.youAnswered") : t("msg.shop.waitingOnYou")}`;
 }
 
-export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; onlyUnread?: boolean }) {
+/**
+ * SHO-396: a new shop chat, or a new message in one, writes a bell notice, so while this list is open it reads again
+ * when the bell's count goes UP (the same signal the Messages badge follows), as job threads update live. The whole
+ * MY_SHOP_TALKS_KEY family is refreshed, so Messages' chips and counts follow too. A count going down (a read) never
+ * reads again here: reading a chat already refreshes the list.
+ */
+function useShopTalksFollowBell() {
+  const qc = useQueryClient();
+  const bell = useSyncExternalStore(subscribeNotifications, getNotificationSnapshot, getNotificationServerSnapshot);
+  const total = bell.unreadTotal;
+  const last = useRef<number | null>(total);
+  useEffect(() => {
+    const prev = last.current;
+    last.current = total;
+    if (prev !== null && total !== null && total > prev) void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY });
+  }, [total, qc]);
+}
+
+export function ShopTalkRows({ empty, onlyUnread = false, query = "" }: { empty: ReactNode; onlyUnread?: boolean; query?: string }) {
   const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks, staleTime: 30_000 });
+  useShopTalksFollowBell();
   const [params, setParams] = useSearchParams();
   const openTalk = (talkId: string) => {
     const next = new URLSearchParams(params);
@@ -48,14 +68,14 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
   if (talks.isError) {
     return (
       <div className={empty ? "px-3 py-3" : undefined}>
-        <ErrorState variant="inline" title="We couldn't load your shop chats." body={shopsErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />
+        <ErrorState variant="inline" title={t("msg.shop.inboxFailed")} body={shopsErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />
       </div>
     );
   }
   // SHO-409: two row-shaped placeholders while the list loads, so the pane is never blank and nothing jumps.
   if (talks.isPending) {
     return (
-      <div className={empty ? "px-3 py-3" : undefined} role="status" aria-label="Loading your shop chats" data-shop-talk-loading="">
+      <div className={empty ? "px-3 py-3" : undefined} role="status" aria-label={t("msg.shop.inboxLoading")} data-shop-talk-loading="">
         {[0, 1].map((i) => (
           <div key={i} className={CONVERSATION_ROW_FRAME} aria-hidden="true">
             <Skeleton className={`${CONVERSATION_ROW_AVATAR} shrink-0 rounded-full`} />
@@ -71,11 +91,14 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
   // S2-016: Messages -> Unread lists only the chats with an unread message. SHO-385: the chat open over the list
   // (?talk=) keeps its row after it is read, so the list does not jump under the sheet.
   const openId = params.get("talk");
-  const rows = onlyUnread ? talks.data.filter((r) => r.unread || r.talk_id === openId) : talks.data;
+  const unreadRows = onlyUnread ? talks.data.filter((r) => r.unread || r.talk_id === openId) : talks.data;
+  // SHO-395: Messages' search finds a shop chat by its name (the shop's, or the shopper's first name).
+  const q = query.trim().toLocaleLowerCase();
+  const rows = q ? unreadRows.filter((r) => r.other_label.toLocaleLowerCase().includes(q)) : unreadRows;
   if (rows.length === 0) return <>{empty}</>;
   return (
     // In the empty-threads branch the pane has no padding of its own (ConversationList), so the list brings it.
-    <section className={empty ? "px-3 py-3" : undefined} aria-label="Shop chats" data-shop-talk-list="">
+    <section className={empty ? "px-3 py-3" : undefined} aria-label={t("msg.shop.inboxLabel")} data-shop-talk-list="">
       <ul className="space-y-1">
         {rows.map((row) => {
           const line = shopTalkRowLine(row);

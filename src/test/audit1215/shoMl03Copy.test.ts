@@ -25,3 +25,12 @@ describe("SHO-100: custom-order words match the one choice that exists", () => {
     expect(code("src/components/shops/ShopCustomOrdersPicker.tsx")).toMatch(/<ShopSettingSaved show=\{save\.isSuccess\} text=\{t\("shb\.set\.savedRequests"\)\} \/>/);
   });
 });
+
+// @mutate src/pages/shops/ShopDashboardPage.tsx | <ShopDashboardView embedded header={(id) => <MyShopActions shopId={id} />} footer={<ShopSettings />} /> | <ShopDashboardView embedded />
+describe("SHO-099: /shops/dashboard is the same screen as the Shop tab", () => {
+  it("both pass the same header (See my shop / Share my shop) and footer (Licensed & Insured)", () => {
+    const want = /<ShopDashboardView embedded header=\{\(id\) => <MyShopActions shopId=\{id\} \/>\} footer=\{<ShopSettings \/>\} \/>/;
+    expect(code("src/pages/shops/ShopDashboardPage.tsx")).toMatch(want);
+    expect(code("src/components/shops/ShopsHomeView.tsx")).toMatch(want);
+  });
+});

@@ -1236,7 +1236,6 @@ export const EXPLORE_CREDITED: readonly string[] = [
   "src/components/admin/marketing/MarketingComposerDialog.tsx",
   "src/components/admin/marketing/MarketingSettingsCard.tsx",
   "src/components/dashboard/applyConfirmDialog/ApplyBody.tsx",
-  "src/components/reviewPanel/ReviewForm.tsx",
   "src/components/reviewPanel/ReviewQuestionCard.tsx",
   "src/components/postjob/AddressAutocomplete.tsx",
   // Split out of LogisticsSection (Builder 2f s8, friction 4): the same screen-4 address box, reached by the same explore pass.

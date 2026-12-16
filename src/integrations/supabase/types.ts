@@ -16740,6 +16740,32 @@ export type Database = {
         }
         Relationships: []
       }
+      store_review_switch_grants: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          key: string
+        }
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          key: string
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_review_switch_grants_key_fkey"
+            columns: ["key"]
+            isOneToOne: true
+            referencedRelation: "feature_switches"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       stripe_customers: {
         Row: {
           created_at: string
@@ -18404,6 +18430,10 @@ export type Database = {
       admin_set_feature_switch: {
         Args: { p_audience: string; p_key: string }
         Returns: string
+      }
+      admin_set_store_review_grant: {
+        Args: { p_key: string; p_on: boolean }
+        Returns: boolean
       }
       admin_payout_batch_money_modes: {
         Args: never

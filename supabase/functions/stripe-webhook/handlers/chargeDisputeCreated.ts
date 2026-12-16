@@ -8,6 +8,7 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { shopDigitalDisputeEvent } from "./_shopDigitalDispute.ts";
 import { declutterDisputeOpened } from "./_declutterDispute.ts";
+import { shopDisputeOpened } from "./_shopDispute.ts";
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { loadAdminIds } from "../../_shared/adminIds.ts";
 import {
@@ -90,6 +91,9 @@ async function applyCardDispute(
   // DEC-282: a Declutter order's unpaid seller and manager payouts are held for review at once (an inquiry too: the
   // payout run already refuses a disputed charge), and ops hears whether a transfer already went out.
   if (mode === "created") await declutterDisputeOpened(supabase, disputePiId, dispute.id, logStep);
+  // SHO-293: the same for a Shops order (any kind, downloads included): its unpaid shop payout is held for review and
+  // ops is paged with the shop, the order and whether the shop was already paid.
+  if (mode === "created") await shopDisputeOpened(supabase, disputePiId, dispute.id, logStep);
 
   // A GIFT CARD donation's PaymentIntent never reaches `jobs`, so the lookup
   // below cannot see it and this handler used to no-op on a charged-back gift.

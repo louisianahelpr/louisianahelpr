@@ -120,6 +120,8 @@ const DeclutterPage = lazyWithPreload(() => import("./pages/declutter/DeclutterP
 const DeclutterItemPage = lazyWithPreload(() => import("./pages/declutter/DeclutterItemPage"));
 // BUY-16: guests read a shared listing; members go through ProtectedRoute as before.
 const DeclutterGuestOrMember = lazy(() => import("./components/declutter/DeclutterGuestRoute"));
+// SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops gets a friendly sign-up page, never the login wall.
+const ShopsGuestOrMember = lazy(() => import("./components/shops/ShopsGuestRoute"));
 const DeclutterSellPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSellPage"));
 const DeclutterMovePage = lazyWithPreload(() => import("./pages/declutter/DeclutterMovePage"));
 const DeclutterSettingsPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSettingsPage"));
@@ -273,7 +275,7 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/quotes/request/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><QuoteRequestPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/tips/:tipId" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><TipMoment /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/quotes/send/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile><SendQuotePage /></ProtectedRoute>)}</RouteErrorBoundary>} />
-      <Route path="/shops" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopsPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/shops" element={<RouteErrorBoundary>{routeEl(<ShopsGuestOrMember><ShopsPage /></ShopsGuestOrMember>)}</RouteErrorBoundary>} />
       <Route path="/shops/mine" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopEditPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/shops/orders" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopOrdersPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/shops/dashboard" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopDashboardPage /></ProtectedRoute>)}</RouteErrorBoundary>} />

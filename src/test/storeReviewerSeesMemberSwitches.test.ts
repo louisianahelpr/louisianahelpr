@@ -10,6 +10,10 @@
  * feature_enabled_for_user, so its newest definition must exclude them inside
  * the testers branch, before any of the three tester grounds.
  * PGlite proof: ~/.lh-pglite/release-store-reviewer.mjs (3x, red without the exclusion).
+ *
+ * SHO-508 (20261215232433): a store review account now gets a testers switch only when its key is in
+ * store_review_switch_grants (owner 12-03 #3 A); it still never reaches a tester ground (admin, test_accounts,
+ * feature_switch_members). src/test/storeReviewSwitchGrants.test.ts pins the grant itself.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -17,7 +21,7 @@ import { join } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
-// @mutate supabase/migrations/20261101154236_store_reviewer_sees_member_switches.sql |                NOT EXISTS (SELECT 1 FROM public.store_review_accounts r WHERE r.user_id = p_user_id) |                true
+// @mutate supabase/migrations/20261215232433_store_review_switch_grants.sql |                 WHEN EXISTS (SELECT 1 FROM public.store_review_accounts r WHERE r.user_id = p_user_id) |                 WHEN false
 // @mutate supabase/migrations/20261101154236_store_reviewer_sees_member_switches.sql |  WHERE lower(u.email) = 'apple-reviewer@louisianahelpr.com' |  WHERE lower(u.email) = 'nobody@louisianahelpr.com'
 
 const DIR = join(__dirname, "..", "..", "supabase", "migrations");
@@ -31,10 +35,10 @@ describe("store review accounts get only switches open to everyone", () => {
     }
   });
 
-  it("the testers branch refuses a store_review_accounts member before any tester ground", () => {
+  it("the testers branch decides a store_review_accounts member before any tester ground, from its grants only", () => {
     const body = blankSqlComments(defs.get("feature_enabled_for_user")?.stmt ?? "");
     const testers = body.slice(body.indexOf("WHEN 'testers'"));
-    expect(testers).toMatch(/^WHEN 'testers' THEN\s+NOT EXISTS \(SELECT 1 FROM public\.store_review_accounts r WHERE r\.user_id = p_user_id\)\s+AND \(/);
+    expect(testers).toMatch(/^WHEN 'testers' THEN\s+CASE\s+WHEN EXISTS \(SELECT 1 FROM public\.store_review_accounts r WHERE r\.user_id = p_user_id\)\s+THEN EXISTS \(SELECT 1 FROM public\.store_review_switch_grants g WHERE g\.key = s\.key\)\s+ELSE\s/);
     expect(testers.indexOf("store_review_accounts")).toBeLessThan(testers.indexOf("test_accounts t"));
   });
 

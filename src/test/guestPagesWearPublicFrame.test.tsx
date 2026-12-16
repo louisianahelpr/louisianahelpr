@@ -75,8 +75,11 @@ beforeEach(() => {
  * /declutter/sell: owner 11-21 (src/lib/guestSellDraft.ts) a guest fills the one-item screen before signing up, so it is
  * guest-reachable now (ProtectedRoute allowGuest) but still draws AppShell for that guest; framing it like /post-job is
  * an open follow-up, not done in train 1121c.
+ * /shops: SHO-001 (owner 12-03 #2 C) a guest gets ShopsGuestRoute's members-only sign-up page in AppShell; framing it
+ * (and the guest Browse it waits for) is the open follow-up. Framing /shops by route also framed a signed-out render of
+ * ShopsPage, which the Q2005 Coming-soon tests mount.
  */
-const NOT_YET_FRAMED: string[] = ["/declutter/sell"];
+const NOT_YET_FRAMED: string[] = ["/declutter/sell", "/shops"];
 /** A route pattern with each :param filled, to ask the matchers. */
 const sample = (path: string) => path.replace(/:[A-Za-z]+/g, "x1");
 

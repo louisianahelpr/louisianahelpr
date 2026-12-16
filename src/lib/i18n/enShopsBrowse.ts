@@ -247,6 +247,17 @@ export const enShopsBrowse = {
   "shb.setup.itemLiveNoPickup": "Your item is live. Add your pickup address so buyers can order it.",
   "shb.setup.addPickup": "Add pickup address",
   // Social pages (12-03): the shop text and FAQ refusal tails (errors.ts swaps them after the server's reason).
+  "shb.leak.name": "Your shop name",
+  "shb.leak.about": "Your About",
+  "shb.leak.area": "Your town or neighborhood",
+  "shb.leak.phone": "has a phone number in it",
+  "shb.leak.email": "has an email address in it",
+  "shb.leak.website": "has a website in it",
+  "shb.leak.social": "names a social media account",
+  "shb.leak.payApp": "names a payment app like Venmo or Cash App",
+  "shb.leak.payOutside": "asks buyers to pay or reach you outside the app (like \"cash only\" or \"text me\")",
+  "shb.leak.takeOut": "Take it out: buyers message you and pay in the app.",
+  "shb.leak.socialPages": "Add your social pages under Social pages instead.",
   "shb.err.shopTextSocialPages": "Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.",
   "shb.err.faqSocialPages": "Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.",
   // Social pages (12-03, slice L2): the edit section (ShopSocialPagesFields) and the shop page's row (ShopSocialRow).

@@ -22,6 +22,10 @@
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql | ' across your questions and answers. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' across your questions and answers. Add your website and social pages under Social pages instead.';
  * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message); |
  *
+ *  4b. SHO-052: the shop text refusal (name, About or town) reads in a member's words and names its field; its
+ *     reason list is every reason shop_contact_leak_reason and contact_leak_reason return.
+ * @mutate src/lib/shops/errors.ts |   const plain = shopContactLeakWords(message);\n  if (plain) return plain; |
+ *
  *  5. In Spanish the Social pages tail of each refusal reads in Spanish (shb.err.shopTextSocialPages /
  *     faqSocialPages); the server's reason before it stays as written.
  * @mutate src/lib/shops/errors.ts |     return copy && copy !== key ? `${message.slice(0, -tail.length)} ${copy}` : message; |     return message;
@@ -34,7 +38,7 @@ import { join } from "node:path";
 import { ListingPhotoError } from "@/lib/declutter/errors";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
-import { SHOPS_ERROR_COPY, shopsErrorMessage } from "./errors";
+import { SHOPS_ERROR_COPY, shopContactLeakField, shopsErrorMessage } from "./errors";
 
 const GENERIC = "Couldn't do that just now. Check your connection and try again.";
 const DEFS = effectiveDefs(join(process.cwd(), "supabase/migrations"));
@@ -55,11 +59,15 @@ describe("shopsErrorMessage", () => {
     expect(shopsErrorMessage(new ListingPhotoError(""))).toBe(GENERIC);
   });
 
-  it("shows both contact-leak refusals as the server wrote them, with no Message button", () => {
+  it("shows both contact-leak refusals in member words, with no Message button (SHO-052: the shop's text one plain)", () => {
     for (const [fn, where] of [["reject_contact_leak_in_shop_item", "description"], ["reject_contact_leak_in_shop", "about"]] as const) {
       const sentence = leakSentence(fn, "Phone number detected", where);
       expect(sentence).not.toMatch(/Message button/);
-      expect(shopsErrorMessage({ code: "23514", message: sentence })).toBe(sentence);
+      expect(shopsErrorMessage({ code: "23514", message: sentence })).toBe(
+        fn === "reject_contact_leak_in_shop"
+          ? "Your About has a phone number in it. Take it out: buyers message you and pay in the app. Add your social pages under Social pages instead."
+          : sentence,
+      );
     }
     expect(shopsErrorMessage({ code: "23514", message: "new row violates check constraint" })).toBe(
       "Check the details: each field must be filled in.",
@@ -71,7 +79,7 @@ describe("shopsErrorMessage", () => {
     expect(shop).toBe(
       "Social media handle detected in the about. Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.",
     );
-    expect(shopsErrorMessage({ code: "23514", message: shop })).toBe(shop);
+    expect(shopsErrorMessage({ code: "23514", message: shop })).toBe("Your About names a social media account. Take it out: buyers message you and pay in the app. Add your social pages under Social pages instead.");
     const faqWords = "Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.";
     for (const [fn, lead] of [["shop_faq_clean_and_check", " in a question or answer. "], ["shop_faqs_check_joined", " across your questions and answers. "]] as const) {
       const body = blankSqlComments(DEFS.get(fn)?.stmt ?? "");
@@ -96,13 +104,13 @@ describe("shopsErrorMessage", () => {
     // The English keys are exactly the tails the newest SQL raises, so English reads unchanged.
     expect(shop.endsWith(` ${enShopsBrowse["shb.err.shopTextSocialPages"]}`)).toBe(true);
     expect(faq.endsWith(` ${enShopsBrowse["shb.err.faqSocialPages"]}`)).toBe(true);
-    expect(shopsErrorMessage({ code: "23514", message: shop })).toBe(shop);
+    expect(shopsErrorMessage({ code: "23514", message: shop })).toBe("Your About names a social media account. Take it out: buyers message you and pay in the app. Add your social pages under Social pages instead.");
     expect(shopsErrorMessage({ code: "23514", message: faq })).toBe(faq);
     try {
       setLang("es");
       await ensureLangLoaded();
       expect(shopsErrorMessage({ code: "23514", message: shop })).toBe(
-        `Social media handle detected in the about. ${esShopsBrowse["shb.err.shopTextSocialPages"]}`,
+        "Tu descripción menciona una red social. Quítalo: los compradores te escriben y pagan en la app. Agrega tus redes en Redes sociales.",
       );
       expect(shopsErrorMessage({ code: "23514", message: faq })).toBe(
         `Phone number detected in a question or answer. ${esShopsBrowse["shb.err.faqSocialPages"]}`,
@@ -111,6 +119,32 @@ describe("shopsErrorMessage", () => {
       expect(esShopsBrowse["shb.err.faqSocialPages"]).toMatch(/preguntas y respuestas\. Agrega tus redes en Redes sociales\.$/);
     } finally {
       __resetLangForTests();
+    }
+  });
+
+  it("SHO-052: every reason the filters return has member words, and each field is named", () => {
+    const reasons = new Set<string>();
+    for (const fn of ["shop_contact_leak_reason", "contact_leak_reason"]) {
+      const body = blankSqlComments(DEFS.get(fn)?.stmt ?? "");
+      for (const m of body.matchAll(/RETURN '([^']+)'/g)) reasons.add(m[1]);
+    }
+    expect(reasons.size).toBeGreaterThan(5);
+    for (const r of reasons) {
+      for (const [where, field] of [["name", "Your shop name"], ["about", "Your About"], ["area", "Your town or neighborhood"]] as const) {
+        const sentence = leakSentence("reject_contact_leak_in_shop", r, where);
+        expect(shopContactLeakField(sentence), r).toBe(where);
+        const words = shopsErrorMessage({ code: "23514", message: sentence });
+        expect(words.startsWith(`${field} `), `${r} / ${where}: ${words}`).toBe(true);
+        expect(words).not.toMatch(/detected|mentioned|in the (name|about|area)\./);
+      }
+    }
+  });
+
+  // @mutate src/components/shops/shopEditForm.tsx |     const named = shopContactLeakField(msg);\n    if (named) return named; |
+  it("SHO-052: Edit my shop puts the refusal under the field it names", async () => {
+    const { fieldOfError } = await import("@/components/shops/shopEditForm");
+    for (const where of ["name", "about", "area"] as const) {
+      expect(fieldOfError({ code: "23514", message: leakSentence("reject_contact_leak_in_shop", "Website link detected", where) })).toBe(where);
     }
   });
 

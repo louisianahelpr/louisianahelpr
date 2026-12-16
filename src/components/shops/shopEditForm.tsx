@@ -2,7 +2,7 @@
  * Edit my shop's form model (split out of ShopEditView.tsx for componentSizeRatchet, train 1112-j): the form shape, the
  * default hours, field ids, the server refusal -> field map, client validation and the field error line (audit 11-10 F2).
  */
-import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopContactLeakField, shopsErrorMessage } from "@/lib/shops/errors";
 import { SHOP_LINK_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
 import { normalizeShopLink, SHOP_LINK_KINDS, shopLinkForBox, type ShopLinkKind, type ShopLinks } from "@/lib/shops/links";
 import { setMyShopLinks } from "@/lib/shops/api";
@@ -86,7 +86,13 @@ export function fieldOfError(err: unknown): FieldKey | null {
   const e = err as { message?: unknown; code?: unknown } | null;
   const msg = typeof e?.message === "string" ? e.message : "";
   // The contact-leak filter (check_violation) refuses a phone, email or link typed into the shop's words.
-  if (e?.code === "23514" && /contact details/.test(msg)) return "about";
+  // SHO-052: the sentence names its field ("... in the name." / "about." / "area."), so the red line sits under the
+  // field that holds the words; an older sentence that names none stays under About.
+  if (e?.code === "23514") {
+    const named = shopContactLeakField(msg);
+    if (named) return named;
+    if (/contact details/.test(msg)) return "about";
+  }
   for (const [code, field] of Object.entries(FIELD_OF_CODE)) {
     if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(msg)) return field;
   }

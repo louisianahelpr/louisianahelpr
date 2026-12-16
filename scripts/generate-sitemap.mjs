@@ -101,6 +101,7 @@ const NOINDEX = {
   "/sponsor": "25 Days sponsor page: reached from pitch emails, dark behind the sponsor_25days switch",
   // FTU-0903: /rentals answers a signed-out visitor (an old or shared link) with Coming soon instead of a log-in wall.
   "/rentals": "Homes is closed behind the hidden 'rentals' switch: a signed-out visitor sees only Coming soon (FTU-0903)",
+  "/shops": "a signed-out visitor sees only the members-only Shops sign-up page (SHO-001, owner 12-03 #2 C; noindex in ShopsGuestRoute) until guest browsing is built",
 };
 
 /**

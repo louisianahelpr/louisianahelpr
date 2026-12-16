@@ -118,3 +118,28 @@ describe("JOB-072: contact details in the materials or access notes are caught o
     expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/if \(notesLeak\) \{ toast\.error\(notesLeak\.message\); scrollToField\(notesLeak\.id\); return; \}/);
   });
 });
+
+describe("JOB-079: no direct offer to yourself; a blocked target gets its own words", () => {
+  it("the server drops an offer naming the poster, before the job is stored", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { effectiveDefs, migrationFiles } = await import("./helpers/effectiveFunctionDefs");
+    const { bodyOf, triggerInventory } = await import("./helpers/migrationTriggers");
+    const MIG = join(process.cwd(), "supabase/migrations");
+    const inv = triggerInventory(migrationFiles(MIG).map((name) => ({ name, sql: readFileSync(join(MIG, name), "utf8") })));
+    const trg = inv.get("jobs.trg_jobs_no_self_offer");
+    expect(trg, "trg_jobs_no_self_offer is gone").toBeDefined();
+    expect(trg!.timing).toBe("BEFORE");
+    expect(trg!.events).toMatch(/INSERT/);
+    expect(trg!.name > "trg_jobs_insert_column_lock", "must fire after the insert lock").toBe(true);
+    const body = bodyOf(effectiveDefs(MIG).get("jobs_no_self_offer")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body).toContain("NEW.offered_to_helper_id = NEW.customer_id");
+    expect(body).toContain("NEW.offered_to_helper_id := NULL;");
+    expect(body).toContain("NEW.direct_offer_status := NULL;");
+  });
+  it("the app drops ?offerTo=<own id> and maps a blocked target's refusal", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/pages/post-job/useJobFormEffects.ts", "utf8")).toMatch(/if \(!authUser\?\.id \|\| offerToHelperId !== authUser\.id\) return;\s*setOfferToHelperId\(null\);/);
+    expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/isPolicyRefusal && offerToHelperId\s*\? "You can't send an offer to this member\./);
+  });
+});

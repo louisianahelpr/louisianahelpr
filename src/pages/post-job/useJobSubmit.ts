@@ -938,6 +938,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer).
           : isPosterIdRefusal(error)
             ? posterIdAtOfferCopy()
+          // JOB-079: a direct offer to a member either side has blocked fails the INSERT policy (are_users_blocked).
+          : isPolicyRefusal && offerToHelperId
+            ? "You can't send an offer to this member. Post it without the offer, or pick someone else."
           : isPolicyRefusal
             ? "We couldn't post this job from your account. Refresh the page and try again."
             // Q270: never the raw text. A dropped connection gets connection

@@ -5,10 +5,10 @@
  * salesEarnedIn counts a sent share like a sale payout. The sold card and the payout prompt keep reading the member's
  * own sales only (fetchMySalePayouts is unchanged). The email and the bell notice: q4-32.manager-share.edge.test.ts.
  *
- * @mutate src/lib/declutter/salePayouts.ts |   const [own, shares] = await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId)]); |   const [own, shares] = await Promise.all([fetchMySalePayouts(userId), Promise.resolve([] as SalePayout[])]);
+ * @mutate src/lib/declutter/salePayouts.ts |   const [own, shares, shop] = await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId), fetchMyShopPayouts()]); |   const [own, shares, shop] = await Promise.all([fetchMySalePayouts(userId), Promise.resolve([] as SalePayout[]), fetchMyShopPayouts()]);
  * @mutate src/lib/declutter/salePayouts.ts |     await supabase.from("declutter_manager_payouts").select("order_id, seller_id, amount_cents, status, executed_at").eq("manager_id", userId), |     await supabase.from("declutter_manager_payouts").select("order_id, seller_id, amount_cents, status, executed_at").eq("seller_id", userId),
  * @mutate src/components/profile/earningsTab/useEarningsData.ts | queryFn: () => fetchMyEarnedSalePayouts(helperId) | queryFn: () => fetchMySalePayouts(helperId)
- * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx | r.share_of === undefined ? t("mny.sold", { title: r.title }) | true ? t("mny.sold", { title: r.title })
+ * @mutate src/components/profile/earningsTab/DeclutterSalesEarned.tsx | : r.share_of === undefined ? t("mny.sold", { title: r.title }) | : true ? t("mny.sold", { title: r.title })
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

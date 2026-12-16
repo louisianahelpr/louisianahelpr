@@ -36,12 +36,13 @@ export function DeclutterSalesEarned({ rows, failed, onRetry, onSetUp, payoutChe
   return (
     <section className="rounded-2xl liquid-glass p-card" aria-labelledby="declutter-sales-earned">
       <h2 id="declutter-sales-earned" className="font-display font-bold leading-tight text-ds-17 mb-2" style={{ color: "hsl(var(--ink-deep))" }}>
-        {t("mny.sales")}
+        {/* SHO-262: a shop owner's payouts are listed here too, so the heading names both. */}
+        {rows.some((r) => r.shop) ? t("mny.salesWithShop") : t("mny.sales")}
       </h2>
       <ul className="divide-y divide-border/40">
         {rows.map((r) => (
           // Design audit r3 #31: two lines, the item then the amount and its state (one line cut the title to "Bar sto…").
-          <li key={`${r.share_of === undefined ? "sale" : "share"}-${r.order_id}`} data-sale-payout={r.order_id} className="py-2 flex flex-col gap-0.5">
+          <li key={`${r.shop ? "shop" : r.share_of === undefined ? "sale" : "share"}-${r.order_id}`} data-sale-payout={r.order_id} className="py-2 flex flex-col gap-0.5">
             {/* Area 06b M8 (design audit 11-18, display only): each row opens its sale on Selling, and a payout that did
                 not go out says why, with the one place to fix it. The payout run and its rules are untouched. */}
             {/* Polish audit 11-27 #72: a 15px/600 row title with a chevron, no underline, its text centred in the 44px
@@ -57,7 +58,7 @@ export function DeclutterSalesEarned({ rows, failed, onRetry, onSetUp, payoutChe
             ) : (
               <span data-sale-payout-title="" className="flex min-h-11 min-w-0 items-center text-ds-15 font-semibold [overflow-wrap:anywhere]" style={{ color: "hsl(var(--ink-deep))" }}>
                 {/* DEC-279: a manager's share of a sale they managed (never a link: the sale is the seller's). */}
-                {r.share_of === undefined ? t("mny.sold", { title: r.title }) : r.share_of ? t("mny.shareOf", { name: r.share_of }) : t("mny.shareOfSale")}
+                {r.shop ? t("mny.shopSold", { title: r.title }) : r.share_of === undefined ? t("mny.sold", { title: r.title }) : r.share_of ? t("mny.shareOf", { name: r.share_of }) : t("mny.shareOfSale")}
               </span>
             )}
             <span className="tabular-nums text-ds-13" style={{ color: r.status === "failed" ? "hsl(var(--burnt-sienna))" : "hsl(var(--olivewood) / 0.9)" }}>

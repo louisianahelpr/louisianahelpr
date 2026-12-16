@@ -86,10 +86,10 @@ describe("Declutter sales in Money > Earned (A3-56)", () => {
     expect(src).toContain("<DeclutterSalesEarned rows={salePayouts ?? []}");
     expect(src).toContain("onSetUp={scrollToPayoutAccount}");
     const hook = blankComments(readFileSync("src/components/profile/earningsTab/useEarningsData.ts", "utf8")).replace(/\s+/g, " ");
-    // DEC-279: the member's own sale payouts (fetchMySalePayouts) plus a manager's paid shares.
+    // DEC-279: the member's own sale payouts (fetchMySalePayouts) plus a manager's paid shares; SHO-262: and a shop's payouts.
     expect(hook).toContain("queryFn: () => fetchMyEarnedSalePayouts(helperId)");
     const lib = blankComments(readFileSync("src/lib/declutter/salePayouts.ts", "utf8"));
-    expect(lib).toContain("await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId)])");
+    expect(lib).toContain("await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId), fetchMyShopPayouts()])");
   });
 
   it("polish audit 11-27 #72: a row's title is a 15px link with a chevron, no underline, centred in its 44px target", () => {

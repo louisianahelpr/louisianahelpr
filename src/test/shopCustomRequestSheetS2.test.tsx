@@ -10,6 +10,12 @@ import { MemoryRouter } from "react-router-dom";
 
 const sent = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
+// SHO-342: the field is the app's date picker (a popover); a plain input stands in so the test can type a date.
+vi.mock("@/components/DatePickerField", () => ({
+  DatePickerField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
+    <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
 vi.mock("@/lib/shops/orders", async (io) => ({ ...(await io<typeof import("@/lib/shops/orders")>()), fetchCustomOrders: async () => "full_hold" }));
 vi.mock("@/lib/shops/customRequests", async (io) => ({
   ...(await io<typeof import("@/lib/shops/customRequests")>()),

@@ -14,7 +14,7 @@
  * @mutate src/components/shops/PublicShopItemSheet.tsx | >{t("shb.sp.signUpToOrder")}</SheetPrimaryAction> | >Sign up to order</SheetPrimaryAction>
  * @mutate src/components/shops/PublicShopItemSheet.tsx | t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) | `From ${formatItemPrice(item.price_cents)}`
  * @mutate src/components/shops/ShopCustomRequestSheet.tsx | <ShopCard id="shop-custom-request" title={t("shb.sp.cr.title")}> | <ShopCard id="shop-custom-request" title="Ask for a custom order">
- * @mutate src/components/shops/ShopCustomRequestSheet.tsx |             {t("shb.sp.cr.intro")}\n |             Describe what you&apos;d like. If you order the shop&apos;s price, it&apos;s paid like any other order.\n
+ * @mutate src/components/shops/ShopCustomRequestSheet.tsx |             {t("shb.sp.cr.intro")}\n |             Tell the shop what you&apos;d like made. Asking is free and nothing is charged.\n
  * @mutate src/components/shops/ShopDigitalBuy.tsx | <Label htmlFor="dl-city">{t("shb.sp.dl.city")}</Label> | <Label htmlFor="dl-city">City</Label>
  * @mutate src/components/shops/ShopDigitalBuy.tsx |     return t(setupFeeKnown ? "shb.sp.dl.pay" : "shb.sp.dl.payMaybe", vars); |     return `You pay ${vars.total} plus sales tax where you live`;
  * @mutate src/lib/shops/digitalFiles.ts | return wordInLang("shb.sp.dl.errCity", "Type your city."); | return "Type your city.";
@@ -147,7 +147,7 @@ describe("SHO-511: a shop's page in Spanish", () => {
     expect(screen.getByTestId("shop-policy-cancel").textContent).toBe("Cancelar: Cancele con devolución hasta 24 horas antes de la fecha de entrega");
     expect(screen.getByTestId("shop-policy-payment").textContent).toMatch(/^Pagar: Su tarjeta queda retenida/);
     expect(await screen.findByRole("heading", { name: "Pedir algo a la medida" })).toBeTruthy();
-    expect(screen.getByLabelText("Lo que quiere").getAttribute("placeholder")).toBe("Tamaño, colores, sabores y para cuándo lo necesita");
+    expect(screen.getByLabelText("Lo que quiere").getAttribute("placeholder")).toBe("Tamaño, colores, sabores, cuántos y cualquier nombre o palabra que quiera agregar");
     expect(screen.getByText("0/1000. Sin teléfonos, correos ni enlaces.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reportar esta tienda" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Inicie sesión para reportarlo" })).toBeTruthy();
@@ -223,7 +223,7 @@ describe("SHO-511: English is unchanged, and every new key has its Spanish", () 
     expect(await screen.findByRole("heading", { name: "Shop policies" })).toBeTruthy();
     expect(screen.getByTestId("shop-policy-payment").textContent).toBe(`Paying: ${ORDER_HOLD_TEXT}`);
     expect(await screen.findByRole("heading", { name: "Ask for a custom order" })).toBeTruthy();
-    expect(screen.getByText("Describe what you'd like. If you order the shop's price, it's paid like any other order.")).toBeTruthy();
+    expect(screen.getByText("Tell the shop what you'd like made. Asking is free and nothing is charged. The shop answers within 7 days with a price, and then you choose whether to order it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Report Fig candle" }).textContent).toBe("Report");
     expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Something wrong with this shop? Sign in to report it")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Buy · $5" }));

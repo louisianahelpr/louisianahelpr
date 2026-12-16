@@ -61,7 +61,8 @@ CREATE FUNCTION public.kick_payout_schedule_sync(p text) RETURNS boolean LANGUAG
 CREATE TABLE public.ban_settlement_queue (id uuid PRIMARY KEY, user_id uuid, matched_on text, review_state text,
   created_at timestamptz, alerted_at timestamptz);
 CREATE TABLE public.jobs (id uuid PRIMARY KEY, title text, customer_id uuid, helper_id uuid, status text,
-  date_needed date, start_time time, start_reminder_sent_at timestamptz, is_group_job boolean DEFAULT false);
+  date_needed date, start_time time, start_reminder_sent_at timestamptz, is_group_job boolean DEFAULT false,
+  helper_confirmed_at timestamptz DEFAULT now(), helper_on_the_way_at timestamptz, helper_arrived_at timestamptz);
 CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid);
 ALTER TABLE public.notifications ADD COLUMN job_id uuid;
 CREATE TABLE public.user_roles (user_id uuid, role text);

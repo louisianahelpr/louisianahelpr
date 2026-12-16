@@ -406,6 +406,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.po.save": "Guardar la preventa",
   "sed.po.toastOff": "Preventa apagada.",
   "sed.po.toastSaved": "Preventa guardada. Los compradores ya lo pueden pedir.",
+  "sed.po.toastSavedLater": "Preventa guardada. Los compradores lo pueden pedir cuando el artículo esté publicado.",
   "sed.po.toastMoved1": "Fecha cambiada. Se le avisó a 1 comprador.",
   "sed.po.toastMovedN": "Fecha cambiada. Se les avisó a {n} compradores.",
   "sed.po.toastMoved": "Fecha cambiada.",

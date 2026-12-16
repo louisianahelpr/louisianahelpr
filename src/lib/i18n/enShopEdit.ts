@@ -424,6 +424,7 @@ export const enShopEdit = {
   "sed.po.save": "Save preorder",
   "sed.po.toastOff": "Preorder turned off.",
   "sed.po.toastSaved": "Preorder saved. Buyers can preorder it now.",
+  "sed.po.toastSavedLater": "Preorder saved. Buyers can preorder it once the item is listed.",
   "sed.po.toastMoved1": "Date moved. 1 buyer was told.",
   "sed.po.toastMovedN": "Date moved. {n} buyers were told.",
   "sed.po.toastMoved": "Date moved.",

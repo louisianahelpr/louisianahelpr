@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
-import { priceBoxText } from "@/lib/shops/items";
+import { formatItemPrice, priceBoxText } from "@/lib/shops/items";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopsBrowse";
@@ -35,6 +35,19 @@ export const optionPriceCents = (s: string) => Math.round(Number(s.replace(/[$,\
  * S2-009 (Shops audit 2): stock is a whole number from 0 to 9999, or empty (made to order). The box allowed 2.5,
  * which the server refused with a message about prices.
  */
+/**
+ * SHO-366 (fix queue 12-15): what the item keeps once its options are removed. The rollup (shop_items_variant_rollup)
+ * set its price to the lowest active combination and its stock to their sum (none if any is made to order), and
+ * clearing leaves both as they are, so the confirm says those exact values.
+ */
+export function keptAfterClear(initial: ShopItemOptions | undefined): { priceCents: number; stock: number | null } | null {
+  const active = (initial?.variants ?? []).filter((v) => v.active);
+  if (active.length === 0) return null;
+  const priceCents = Math.min(...active.map((v) => v.price_cents));
+  const stock = active.some((v) => v.stock_count == null) ? null : Math.min(9999, active.reduce((n, v) => n + (v.stock_count ?? 0), 0));
+  return { priceCents, stock };
+}
+
 export function optionStockProblem(s: string): string | null {
   const t = s.trim();
   if (t === "") return null;
@@ -131,6 +144,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
 }) {
   const { t: tr } = useLanguage();
   const start = useMemo(() => draftsFrom(initial), [initial]);
+  const clearKeeps = keptAfterClear(initial);
   const [lists, setLists] = useState<ListDraft[]>(start.lists);
   const [rows, setRows] = useState<Record<string, RowDraft>>(start.rows);
   // SHO-111: each combination's count as this form loaded it; the server keeps a count an order moved since.
@@ -284,7 +298,11 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
         title={wordInLang("sed.io.confirmTitle", "Remove all options?")}
-        description={wordInLang("sed.io.confirmBody", "Every combination and its price and stock is deleted. The item goes back to one price.")}
+        description={clearKeeps
+          ? clearKeeps.stock == null
+            ? wordInLang("sed.io.confirmKeepsMade", `Every combination is deleted. The item keeps one price, ${formatItemPrice(clearKeeps.priceCents)} (its lowest combination's), made to order. Change it on this item after.`, { price: formatItemPrice(clearKeeps.priceCents) })
+            : wordInLang("sed.io.confirmKeeps", `Every combination is deleted. The item keeps one price, ${formatItemPrice(clearKeeps.priceCents)} (its lowest combination's), and ${clearKeeps.stock} in stock (all of them together). Change them on this item after.`, { price: formatItemPrice(clearKeeps.priceCents), n: clearKeeps.stock })
+          : wordInLang("sed.io.confirmBody", "Every combination and its price and stock is deleted. The item goes back to one price.")}
         primaryLabel={wordInLang("sed.io.removeAll", "Remove all options")}
         onPrimary={() => { setConfirmRemove(false); save.mutate(true); }}
         secondaryLabel={wordInLang("sed.io.keep", "Keep them")}

@@ -340,6 +340,9 @@ export const enShopEdit = {
   "sed.io.stockBlank": "Leave stock blank if you make each one to order.",
   "sed.io.confirmTitle": "Remove all options?",
   "sed.io.confirmBody": "Every combination and its price and stock is deleted. The item goes back to one price.",
+  // SHO-366 (fix queue 12-15): the remove-all confirm says the price and stock the item keeps.
+  "sed.io.confirmKeeps": "Every combination is deleted. The item keeps one price, {price} (its lowest combination's), and {n} in stock (all of them together). Change them on this item after.",
+  "sed.io.confirmKeepsMade": "Every combination is deleted. The item keeps one price, {price} (its lowest combination's), made to order. Change it on this item after.",
   "sed.io.keep": "Keep them",
   "sed.io.saved": "Options saved.",
   "sed.io.savedHeld": "Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it.",

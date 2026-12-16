@@ -69,6 +69,12 @@ export const enShopsBrowse = {
   "shb.items.title": "Items",
   "shb.items.loadFailed": "We couldn't load this shop's items.",
   "shb.profile.hours": "Hours",
+  // SHO-166, SHO-174 (Shops audit 12-03)
+  "shb.profile.storeHours": "Store hours",
+  "shb.profile.orderDays": "Order and pickup days",
+  "shb.profile.orderDaysLine": "Orders are ready on these days.",
+  "shb.profile.pickupIn": "Pickup in {area}. You get the exact address after the shop accepts your order.",
+  "shb.profile.pausedPill": "Paused",
   "shb.profile.photos": "Photos",
   "shb.profile.noItems": "No items listed yet.",
   "shb.rev.shows": "Reviews show once you both leave one, or after 14 days.",
@@ -105,6 +111,9 @@ export const enShopsBrowse = {
   "shb.pub.loading": "Loading the shop",
   "shb.pub.loadFailed": "We couldn't load this shop.",
   "shb.pub.retry": "Try again",
+  "shb.rev.neighbor": "A neighbor",
+  // SHO-167
+  "shb.pub.how": "Order ahead from a local shop. On most orders your card is only held until the shop says yes; preorders and downloads are paid when you order.",
   "shb.pub.paused": "{name} is paused for now",
   "shb.pub.pausedBody": "The shop isn't taking orders right now. Check back later, or find another local shop.",
   "shb.un.title": "This shop link isn't working.",

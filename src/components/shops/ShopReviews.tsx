@@ -141,10 +141,12 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
             {d.reviews.map((r) => (
               // S052 (Shops audit 11-12): the profile review row's star icons (ReviewStars, "N of 5 stars" for screen
               // readers) and date on top, the words under them; it was the gray text "5 stars · Nov 2026" under them.
-              // The buyer's first name needs shops_shop_reviews to return it (a server change, not made here).
+              // SHO-165: the buyer's "First L." (shops_shop_reviews' reviewer_name, "A neighbor" for a blocked, banned,
+              // deleted or test reviewer) leads the row, so a review reads as a person's.
               <li key={r.id} className="py-2 text-ds-14" data-shop-review-row="">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
+                    <span className="min-w-0 truncate text-ds-13 font-semibold" data-shop-reviewer="">{r.reviewer_name ?? t("shb.rev.neighbor")}</span>
                     <ReviewStars rating={r.stars} />
                     <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at)}</span>
                   </div>

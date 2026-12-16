@@ -9,7 +9,7 @@
  * in both; a paused or missing shop, and any failed read, stay noindex.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Share2 } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,10 @@ function ShopMeta({ shop, id }: { shop: PublicShop | PausedPublicShop | null | u
 
 function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolean }) {
   const { t } = useLanguage();
-  const back = encodeURIComponent(`/shops/${shop.id}`);
+  // SHO-161: the way back keeps the query (?buy=<item> from the app's Buy, ?talk= from a notice), so after signing in the
+  // member lands on the same step, not the top of the shop.
+  const { search } = useLocation();
+  const back = encodeURIComponent(`/shops/${shop.id}${search}`);
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
   // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
@@ -73,6 +76,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
         rating={shop.rating ?? null}
         reviewCount={shop.review_count ?? 0}
         hours={shop.hours}
+        pickupLine={shop.offers_selling}
         coverAction={
           // A plain 44px round button (the tap-target minimum), not <Button size="icon"> (56px swamps a 160px cover).
           <button
@@ -104,6 +108,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
                   {t("shb.pub.signIn")}
                 </Link>
               </p>
+              {/* SHO-167: what ordering here is, before the sign-up ask (kept in step with the policy lines, SHO-160). */}
+              <p className="text-center text-ds-13 text-muted-foreground" data-testid="public-shop-how">{t("shb.pub.how")}</p>
             </div>
           )
         }
@@ -118,7 +124,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
           lead 11-06: quotes ARE the custom-order request sheet). This page can't tell whether the shop takes custom
           orders (shops_public_shop doesn't return custom_orders), so, like S030's "otherwise drop the line", the card
           is gone; the hero's "Sign up to order or message" is the way in. */}
-      <ShopHoursCard hours={shop.hours} />
+      <ShopHoursCard hours={shop.hours} storefront={shop.storefront} />
       {shop.parishes_served.length > 0 && (
         <ShopCard id="shop-parishes" title={t("shb.pub.parishes")}>
           <ul className="flex flex-wrap gap-1.5">

@@ -66,7 +66,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
           <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1" aria-label={t("sho.item.photos")}>
             {photos.map((p) => (
               <li key={p.id} className="aspect-square w-[78%] shrink-0 snap-center overflow-hidden rounded-xl bg-muted sm:w-64">
-                <img src={shopItemSrc(p)} alt="" className="h-full w-full object-cover" />
+                <img src={shopItemSrc(p, 640)} alt="" className="h-full w-full object-cover" />
               </li>
             ))}
           </ul>

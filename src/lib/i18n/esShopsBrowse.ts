@@ -63,6 +63,12 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.items.title": "Artículos",
   "shb.items.loadFailed": "No pudimos cargar los artículos de esta tienda.",
   "shb.profile.hours": "Horario",
+  // SHO-166, SHO-174 (Shops audit 12-03)
+  "shb.profile.storeHours": "Horario de la tienda",
+  "shb.profile.orderDays": "Días de pedidos y recogida",
+  "shb.profile.orderDaysLine": "Los pedidos están listos en estos días.",
+  "shb.profile.pickupIn": "Recogida en {area}. Recibe la dirección exacta cuando la tienda acepte su pedido.",
+  "shb.profile.pausedPill": "En pausa",
   "shb.profile.photos": "Fotos",
   "shb.profile.noItems": "Todavía no hay artículos.",
   "shb.rev.shows": "Las reseñas se muestran cuando ambos dejan una, o después de 14 días.",
@@ -99,6 +105,9 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pub.loading": "Cargando la tienda",
   "shb.pub.loadFailed": "No pudimos cargar esta tienda.",
   "shb.pub.retry": "Intentar otra vez",
+  "shb.rev.neighbor": "Un vecino",
+  // SHO-167
+  "shb.pub.how": "Pida con anticipación a una tienda local. En la mayoría de los pedidos su tarjeta solo queda retenida hasta que la tienda acepte; las preventas y las descargas se pagan al pedir.",
   "shb.pub.paused": "{name} está en pausa por ahora",
   "shb.pub.pausedBody": "La tienda no está aceptando pedidos ahora. Vuelva más tarde o busque otra tienda local.",
   "shb.un.title": "Este enlace de tienda no funciona.",

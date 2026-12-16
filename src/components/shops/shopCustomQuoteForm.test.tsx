@@ -135,10 +135,11 @@ describe("the shop's price form", () => {
 });
 
 describe("SHO-344 / SHO-345: the price form's words and where it starts", () => {
-  it("SHO-344: the price help says the buyer pays the service fee and tax on top", async () => {
+  it("SHO-344: the price help names no fee (owner 10-25: members never see a fee name)", async () => {
     show();
     await daysIn();
-    expect(screen.getByText("This is your price. The buyer pays the service fee and any sales tax on top. From $1 to $5,000.")).toBeTruthy();
+    expect(screen.getByText("From $1 to $5,000. The buyer's total adds any sales tax.")).toBeTruthy();
+    expect(form().textContent).not.toMatch(/service fee/i);
   });
 
   it("SHO-344: home food says why Send waits while this year's total loads", async () => {

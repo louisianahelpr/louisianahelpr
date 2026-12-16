@@ -182,8 +182,9 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
         <Input id={id("price")} inputMode="decimal" value={price} placeholder="40" onChange={(e) => setPrice(e.target.value)}
           aria-invalid={price !== "" && !priceOk} aria-describedby={id("price-help")} />
         <p id={id("price-help")} className="text-ds-11 text-muted-foreground">
-          {/* SHO-344 (fix queue 12-15): who pays the service fee (the buyer, on top: buyerFeeCents). */}
-          {`This is your price. The buyer pays the service fee and any sales tax on top. From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`}
+          {/* SHO-344 (fix queue 12-15): the finding asked to name the service fee here; members never see a fee name (owner
+              10-25, membersSeeNoFeeWords), so the line keeps to the price and the tax. */}
+          {`From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}. The buyer's total adds any sales tax.`}
         </p>
       </div>
       <div className="space-y-1.5">

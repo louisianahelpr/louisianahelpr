@@ -1,3 +1,4 @@
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
 import { JobProgress } from "@/components/tracker/JobProgress";
 // The visibility delay is DERIVED, never retyped — `public.early_access_cutoff()`
 // is the enforcement point and `earlyAccess.ts` is the client mirror the parity
@@ -17,7 +18,8 @@ const STEP_CAPTIONS = [
   "",
   "You review applicants and pick one.",
   "Your Helpr arrives and gets to work.",
-  "You both confirm, and the payment goes out.",
+  // JOB-124: money moves only after the poster approves, and the payout goes out days later (escrowTiming.ts).
+  `You approve the work, and your Helpr is paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days later.`,
 ] as const;
 
 /**
@@ -71,13 +73,16 @@ export function lifecycleStepFor(rawStatus: string | null | undefined, released 
  * The confirmed-payment screen's tracker: THE one tracker (owner, 2026-10-21), the same four segments as chat,
  * the job page and the cards, with what the current step means under it.
  */
-export function PaymentLifecycleSteps({ current = 0 }: { current?: number | null }) {
+/** JOB-102: a direct offer is sent to one Helpr; nobody browsing can see it, so it is never "Live now". */
+export const DIRECT_OFFER_CAPTION = "Sent to your Helpr. We'll tell you when they answer.";
+
+export function PaymentLifecycleSteps({ current = 0, directOffer = false }: { current?: number | null; directOffer?: boolean }) {
   const delayMinutes = earlyAccessDelayMs(null, useMembershipsOn()) / 60_000;
   if (current === null) return null;
   const at = Math.min(3, Math.max(0, current));
   return (
     <div className="mt-3">
-      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? liveNowCaption(delayMinutes) : STEP_CAPTIONS[at], held: false }} />
+      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? (directOffer ? DIRECT_OFFER_CAPTION : liveNowCaption(delayMinutes)) : STEP_CAPTIONS[at], held: false }} />
     </div>
   );
 }

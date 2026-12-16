@@ -1213,8 +1213,8 @@ serve(async (req) => {
             product_data: {
               name: `Helpr Job: ${job.title}`,
               description: isPosterFee
-                ? `Remaining balance after applying your gift card, including the service fee (${POSTER_JOB_FEE_DESCRIPTION}). Funds release once both parties confirm completion.`
-                : "Remaining balance after applying your gift card. Funds release once both parties confirm completion.",
+                ? `Remaining balance after applying your gift card, including the service fee (${POSTER_JOB_FEE_DESCRIPTION}). Held until you approve the work.`
+                : "What's left after your gift card. Held until you approve the work.",
               tax_code: NONTAXABLE_TAX_CODE,
             },
             unit_amount: differenceCents,
@@ -1397,7 +1397,7 @@ serve(async (req) => {
               name: `Helpr Job: ${job.title}`,
               // Payer-facing words only (audit 2026-10-29 A2-C28): no category slug, no tax terms;
               // the tax treatment rides on tax_code below.
-              description: "Held safely and paid to your Helpr once you both confirm the job is done.",
+              description: "Held by Louisiana Helpr until you approve the work.",
               // Assembly/installation of tangible personal property: LA repair/install code.
               // All other categories: pass-through (no LA state tax on the labor).
               tax_code: laborTaxCode(job.category, job.tax_kind),

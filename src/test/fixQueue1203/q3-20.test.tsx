@@ -134,7 +134,7 @@ describe("Q3-20", () => {
     await waitFor(() => expect(result.current).toBe(0));
     const page = src("src/pages/post-job/PaymentSuccess.tsx");
     expect(page).toContain('applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants"');
-    expect(page).toContain("{lifecycleStep === 0 && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}");
+    expect(page).toContain("{lifecycleStep === 0 && !directOffer && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}");
   });
 
   it("FTU-0282: reach unknown or 0 says nothing about reach", async () => {

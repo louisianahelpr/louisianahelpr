@@ -24,11 +24,10 @@ export interface UseActivityActionsArgs {
  * Optimistic cache helpers shared by every money-path handler. Kept as a
  * discrete shape so the handler builders can be typed without re-deriving it.
  */
+/** JOB-225: the patched job's own fields as they were, per core (absent: that core did not hold the job). */
 export interface ActivitySnapshot {
-  posted: PostedActivity | undefined;
-  /** Q2812: Home's lean posted core (queryKeys.activity.postedLean), patched and restored with the whole one. */
-  postedLean?: PostedActivity | undefined;
-  applied: AppliedActivity | undefined;
+  jobId: string;
+  before: { posted?: Partial<Job>; postedLean?: Partial<Job>; applied?: Partial<Job> };
 }
 
 export interface OptimisticJobCache {

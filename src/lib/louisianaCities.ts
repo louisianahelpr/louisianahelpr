@@ -157,3 +157,25 @@ export const LOUISIANA_CITIES: string[] = [
   "Youngsville",
   "Zachary",
 ];
+
+/** The longest names first, so "New Iberia" wins over a shorter name inside it. */
+const BY_LENGTH = [...LOUISIANA_CITIES].sort((a, b) => b.length - a.length);
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * JOB-092: the Louisiana town a job's own words place it in ("...this Saturday morning in Broussard"), or null.
+ * Only "in / at / near / around <Town>" with the town capitalised as a name, so an everyday word that is also a town
+ * ("many", "independence") never reads as a place.
+ */
+export function townNamedIn(text: string | null | undefined): string | null {
+  if (!text) return null;
+  for (const town of BY_LENGTH) {
+    if (new RegExp(`\\b(?:in|at|near|around)\\s+${escapeRe(town)}\\b`).test(text)) return town;
+  }
+  return null;
+}
+
+/** Same town, ignoring case and spacing. */
+export function sameTown(a: string | null | undefined, b: string | null | undefined): boolean {
+  return (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+}

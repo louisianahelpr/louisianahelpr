@@ -341,6 +341,8 @@ export function usePostJobForm() {
   // Direct Offer state — set when arriving via /post-job?offerTo=<helperId>
   const [offerToHelperId, setOfferToHelperId] = useState<string | null>(null);
   const [offerToHelperName, setOfferToHelperName] = useState<string>("");
+  /** JOB-092: the town an AI-built job names, or null. */
+  const [aiTown, setAiTown] = useState<string | null>(null);
   // How long the targeted helpr gets first refusal. Poster-chosen in
   // DirectOfferBanner; 24h is the historic (and still default) window.
   const [offerResponseHours, setOfferResponseHours] = useState<number>(
@@ -463,6 +465,7 @@ export function usePostJobForm() {
     applyTemplateFields,
     clearOffer,
   } = useJobEntry({
+    setAiTown,
     draft,
     hasDraft,
     setStep,
@@ -949,6 +952,7 @@ export function usePostJobForm() {
      *  Shown as a "Send to [name] first?" card at checkout. */
     // ai builder
     applyAiJob,
+    aiTown,
     // derived values
     budgetNum,
     urgentFeeNum,

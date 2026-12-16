@@ -420,6 +420,7 @@ export function FormStep({ form }: FormStepProps) {
             materialsNote={form.materialsNote}
             setMaterialsNote={form.setMaterialsNote}
             savedAddress={form.savedAddress}
+            aiTown={form.aiTown}
             otherSavedAddresses={form.otherSavedAddresses}
           />
         </div>

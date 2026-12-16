@@ -21,6 +21,7 @@ import { GroupJobCard } from "@/components/postjob/GroupJobCard";
 
 import { FieldError } from "@/components/ui/FieldError";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
+import { sameTown } from "@/lib/louisianaCities";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
 import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
@@ -127,6 +128,8 @@ interface LogisticsSectionProps {
   setMaterialsNote?: (v: string) => void;
   /** Board 45's saved address (the poster's last full job address) or null; the WHERE radio shows only with one. */
   savedAddress?: SavedAddress | null;
+  /** JOB-092: the town an AI-built job's words name; it wins over a saved address in another town. */
+  aiTown?: string | null;
   /** GROW-4: the poster's other places (earlier jobs), newest first; each is one more WHERE card. */
   otherSavedAddresses?: SavedAddress[];
 }
@@ -184,6 +187,7 @@ export function LogisticsSection({
   setMaterialsNote,
   savedAddress = null,
   otherSavedAddresses = NO_OTHER_PLACES,
+  aiTown = null,
 }: LogisticsSectionProps) {
   const { t: tr, lang } = useLanguage();
   const materialsToggleRelevant =
@@ -273,11 +277,27 @@ export function LogisticsSection({
   useEffect(() => {
     if (!savedAddress || savedOffered) return;
     setSavedOffered(true);
-    if (!streetAddress.trim() && !zipCode.trim()) {
+    if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {
       applySaved(savedAddress);
     }
     // Once, when the saved address first arrives; never again over the poster's own typing.
   }, [savedAddress]);
+  // JOB-092: the AI-built job says "...in Broussard" while the last job's address is in Lafayette: start on
+  // "Somewhere else" with Broussard in the town, never the other town's street (the poster's job page shows only the
+  // town, so a wrong address was easy to miss).
+  useEffect(() => {
+    if (!aiTown || sameTown(aiTown, city)) return;
+    // The saved place IS in that town: use it.
+    if (savedAddress && sameTown(aiTown, savedAddress.city)) {
+      setWhereElse(false);
+      applySaved(savedAddress);
+      return;
+    }
+    setWhereElse(true);
+    setStreetAddress("");
+    setZipCode("");
+    setCity(aiTown);
+  }, [aiTown]);
   // GROW-4: the newest place first, then the poster's other places (a rebook for another property is one tap).
   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES;
   const placeIndex = whereElse ? -1 : places.findIndex((p) => sameAddress({ streetAddress, city, zipCode }, p));

@@ -8,7 +8,7 @@
  * behaviour, not just lines run:
  *
  * @mutate src/lib/shops/handover.ts |   if (orderIds.length === 0) return new Map(); |   if (orderIds.length === -1) return new Map();
- * @mutate src/lib/shops/handover.ts |   return ((row as { handover_mode?: HandoverMode } \| null)?.handover_mode ?? "in_person"); |   return ((row as { handover_mode?: HandoverMode } \| null)?.handover_mode ?? "porch");
+ * @mutate src/lib/shops/handover.ts | ((row as { handover_mode?: HandoverMode } \| null)?.handover_mode ?? "in_person"); | ((row as { handover_mode?: HandoverMode } \| null)?.handover_mode ?? "porch");
  * @mutate src/lib/shops/handover.ts |     ...(cardDebt > 0 ? [ |     ...(cardDebt > 1e9 ? [
  * @mutate src/lib/shops/handover.ts |   if (!isStorageObjectPath(path)) return null; |   void isStorageObjectPath;
  * @mutate src/lib/shops/handover.ts |     p_note: note.trim(), |     p_note: note,

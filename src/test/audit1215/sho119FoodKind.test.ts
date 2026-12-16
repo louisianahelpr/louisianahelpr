@@ -2,7 +2,7 @@
  * SHO-119: the shop-item photo check flags food the model reads as home-kitchen food or farm produce when the owner listed
  * it under another kind, in the editor's check and in the sweep alike.
  *
- * @mutate supabase/functions/declutter-ai-draft/index.ts |           p_flag_reason: verdict.flagReason, |           p_flag_reason: shopDraft.flagReason,
+ * @mutate supabase/functions/declutter-ai-draft/index.ts | p_judged_description: it.description,\n          p_flag_reason: verdict.flagReason, | p_judged_description: it.description,\n          p_flag_reason: shopDraft.flagReason,
  * @mutate supabase/functions/declutter-ai-draft/shopItemSanitize.ts |   if (FOOD_KINDS.includes(d.kind) && !FOOD_KINDS.includes(itemKind)) { |   if (false) {
  */
 import { readFileSync } from "node:fs";

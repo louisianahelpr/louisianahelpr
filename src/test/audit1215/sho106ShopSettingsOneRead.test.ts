@@ -11,7 +11,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 const calls: string[] = [];
-const row = { cancel_policy: "until_ready", ready_tap_cancel: "never", custom_orders: "full_hold", handover_mode: "porch",
+const row = { cancel_policy: "until_accept", ready_tap_cancel: "never_shortens", custom_orders: "full_hold", handover_mode: "porch",
   delivers: true, delivery_fee_cents: 500, delivery_radius_miles: 8, helpr_delivery: true };
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -33,7 +33,7 @@ describe("SHO-106: one settings read seeds every picker", () => {
     await prefetchShopSettings(qc, "s1");
     expect(calls).toEqual([`shops:${SHOP_SETTINGS_COLUMNS}`]);
     expect(qc.getQueryData(["shops", "cancel-policy", "s1"])).toBe("until_24h_before_ready");
-    expect(qc.getQueryData(["shops", "ready-tap-cancel", "s1"])).toBe("never");
+    expect(qc.getQueryData(["shops", "ready-tap-cancel", "s1"])).toBe("never_shortens");
     expect(qc.getQueryData(["shops", "custom-orders", "s1"])).toBe("full_hold");
     expect(qc.getQueryData(["shops", "handover-mode", "s1"])).toBe("porch");
     expect(qc.getQueryData(["shops", "delivery-offer", "s1"])).toEqual({ delivers: true, fee_cents: 500, radius_miles: 8, helpr_delivery: true });

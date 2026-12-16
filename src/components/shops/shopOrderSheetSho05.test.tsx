@@ -20,7 +20,7 @@
  * @mutate src/components/shops/shopCart.tsx |     if (shopId) writeStoredCart(shopId, qty); |     void writeStoredCart;
  * @mutate src/components/shops/shopCart.tsx |     if (shopId) window.sessionStorage.removeItem(CART_KEY(shopId)); |     void shopId;
  * @mutate src/components/shops/ShopOrderSheet.tsx |           ? { delivery: dropoff, shopDeliveryCents: deliveryCents } |           ? { delivery: dropoff }
- * @mutate src/components/shops/ShopOrderSheet.tsx |  || offer.isLoading || handover.isLoading) { |) {
+ * @mutate src/components/shops/ShopOrderSheet.tsx |  \|\| offer.isLoading \|\| handover.isLoading) { |) {
  * @mutate src/components/shops/ShopOrderSheet.tsx | `${tr("sho.sheet.withdrawFree")} ${policy.detail}` | policy.detail
  * @mutate src/components/shops/ShopOrderOptions.tsx |         {locked ? ( |         {false ? (
  * @mutate src/components/shops/ShopReviewOrderBar.tsx | z-20 mx-auto w-full max-w-md" | z-20"

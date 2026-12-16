@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const helprCents = helpring && quote && quote.for === addrKey ? quote.q.delivery_cents : null; |   const helprCents = helpring && quote ? quote.q.delivery_cents : null;
  * @mutate src/components/shops/ShopOrderSheet.tsx |     && (!atHome \|\| (svcOk && !atHomeMixed)) && (!helpring \|\| helprCents !== null); |     && (!atHome \|\| (svcOk && !atHomeMixed));
  * @mutate src/components/shops/ShopOrderSheet.tsx |         ...(helpring && helprCents !== null ? { delivery: dropoff, helprCents } : {}), |         ...(helpring && helprCents !== null ? { delivery: dropoff } : {}),
- * @mutate src/components/shops/ShopOrderSheet.tsx |       if ((err as { message?: unknown } \| null)?.message === "delivery_rate_changed") setQuote(null); |
+ * @mutate src/components/shops/ShopOrderSheet.tsx |         setQuote(null);\n        // SHO-214: a shop that changed its own delivery fee |         // SHO-214: a shop that changed its own delivery fee
  * @mutate src/components/shops/ShopOrderSheet.tsx |  const helprOffered = offer.data?.helpr_delivery === true && !noDelivery && !preorderChosen; |  const helprOffered = offer.data?.helpr_delivery === true && !preorderChosen;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |        await savePickupPoint(); |        void 0;
  * @mutate src/lib/shops/shopGets.ts | (o.fulfillment === "shop_delivers" ? o.delivery_cents ?? 0 : 0) | (o.delivery_cents ?? 0)
@@ -22,7 +22,7 @@
  * @mutate src/components/shops/ShopOrderCard.tsx |   const canReport = opensAt !== null && now >= opensAt && !v.problem_open && !v.handed_over_at; |   const canReport = opensAt !== null && now >= opensAt && !v.handed_over_at;
  * @mutate src/components/shops/ShopOrderCard.tsx |     const timer = window.setTimeout(() => setNow(Date.now()), | const timer = window.setTimeout(() => undefined,
  * @mutate src/components/shops/ShopOrderCard.tsx |   if (v.status === "open") return <p | if (false) return <p
- * @mutate src/lib/shops/orders.ts |    ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } : {}), |
+ * @mutate src/lib/shops/orders.ts |    ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } |    ...(false ? { delivery_by: "helpr", delivery_cents: args.helprCents }
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

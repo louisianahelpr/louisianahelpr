@@ -540,7 +540,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     }
     // SHO-214: the shop's fee as frozen (shop_set_order_delivery answers it) must be the one the buyer saw.
     if (!byHelpr && shownShopCents !== null && frozenHelprCents !== shownShopCents) {
-      await closeFrozen("its shop delivery fee changed");
+      await closeFrozen("the shop changed its delivery price");
       return json({ error: "delivery_rate_changed", delivery_cents: Number.isInteger(frozenHelprCents) ? frozenHelprCents : null }, 409);
     }
     // The tax follows the order to where the buyer takes it: the drop-off (tax memo Q3).

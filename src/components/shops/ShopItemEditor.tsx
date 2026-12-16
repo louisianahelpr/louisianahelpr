@@ -17,6 +17,7 @@ import { cents, dollars, fromItem, itemFieldOfError, useLoadedStock, wholeNumber
 import ShopItemHeldNotice, { toastWhyHeld } from "./ShopItemHeldNotice";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,6 +93,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   publishHolds?: string[];
 }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { t: tr } = useLanguage();
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
@@ -298,7 +300,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       return publishShopItem(itemId);
     },
     onSuccess: (next) => {
-      if (next === "live") toast.success(wordInLang("sed.ie.listed", "Listed on your shop."));
+      // SHO-149: "See it" opens the item on the shop page, as a follower's notice does (?item=).
+      if (next === "live") toast.success(wordInLang("sed.ie.listed", "Listed on your shop."), item?.shop_id ? { action: { label: wordInLang("sed.ie.seeIt", "See it"), onClick: () => navigate(`/shops/${item.shop_id}?item=${id}`) } } : undefined);
       else void toastWhyHeld(id as string, tr); // SHO-112: why it waits
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });

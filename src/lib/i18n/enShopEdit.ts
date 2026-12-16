@@ -221,6 +221,7 @@ export const enShopEdit = {
   "sed.ie.suggested": "Suggested from your photos. Check it, then save.",
   "sed.ie.wordsKept": "Your words are kept. Clear a field to get a suggestion for it.",
   "sed.ie.listed": "Listed on your shop.",
+  "sed.ie.seeIt": "See it",
   "sed.ie.notApproved": "Our team didn't approve this item.",
   "sed.ie.liveNote": "Changes stay on your shop right away. Changing what kind of item it is, or its type, takes it off until you publish it again.",
   "sed.ie.waitingNote": "This item is waiting for review. Saving takes it out of review; publish it again after.",

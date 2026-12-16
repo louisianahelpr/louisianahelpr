@@ -5,7 +5,7 @@
  * Only LIVE items show here; the owner manages every item on /shops/mine.
  * Ordering is ShopOrderSheet, below this list on the shop's page (M1).
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -57,7 +57,20 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
   // app's link-out uses); in the iPhone app it opens the website, as ShopDigitalBuy's own Buy does.
   // SHO-358: the app links out only on the US App Store storefront; anywhere else (or while StoreKit answers) the card
   // has no Buy.
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  // SHO-149: a follower's "New from <shop>" notice links ?item=<id>; that item's sheet opens once, when it is live
+  // and orderable here (otherwise the page shows as it did).
+  const itemParam = params.get("item");
+  const openedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!itemParam || openedFor.current === itemParam || listLoading || !(orderable && sharesOrder)) return;
+    openedFor.current = itemParam;
+    if (live.some((i) => i.id === itemParam)) setOpenId(itemParam);
+  }, [itemParam, listLoading, orderable, sharesOrder, live]);
+  const closeSheet = () => {
+    setOpenId(null);
+    if (itemParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("item"); return next; }, { replace: true });
+  };
   const buyMode = useDownloadBuyMode();
   const buyDigital = (itemId: string) => {
     if (buyMode === "app") {
@@ -88,7 +101,7 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
           onBuyDigital={orderable && sharesOrder && (buyMode === "web" || buyMode === "app") ? buyDigital : undefined} />
       )}
       {orderable && sharesOrder && (
-        <ShopItemSheet item={opened} onClose={() => setOpenId(null)} options={opened ? options.data?.get(opened.id) : undefined}
+        <ShopItemSheet item={opened} onClose={closeSheet} options={opened ? options.data?.get(opened.id) : undefined}
           preorder={opened ? preorders.data?.get(opened.id) : undefined} orderable={canOrder}
           preorders={preorders.data} />
       )}

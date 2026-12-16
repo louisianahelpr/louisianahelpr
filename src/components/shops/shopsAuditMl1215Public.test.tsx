@@ -8,6 +8,7 @@
  * SHO-170: the public buyer reviews show read-only (stars, words, month), with "Sign in to report a review".
  * SHO-171: a preorder item's card and sheet say "Preorder · ready by ...", never "Ready the same day".
  * SHO-172: a guest sees Follow, and "Takes custom orders. Sign up to ask" on a custom-order shop.
+ * SHO-149: a follower notice's ?item=<id> opens that item's sheet.
  * SHO-176: a paused shop's link preview says "<name> is paused for now" with the page's own words, noindex.
  *
  * @mutate src/components/shops/PublicShopView.tsx |   const back = encodeURIComponent(`/shops/${shop.id}${search}`); |   const back = encodeURIComponent(`/shops/${shop.id}`);
@@ -17,6 +18,7 @@
  * @mutate src/components/shops/PublicShopView.tsx | preorders={preorders} onOpen= | onOpen=
  * @mutate src/components/shops/PublicShopItemSheet.tsx | {item.preorder ? preorderLabel(item.preorder) : readinessLabel(item)} | {readinessLabel(item)}
  * @mutate src/components/shops/PublicShopExtras.tsx |       {shop.takes_custom === true && ( |       {false && (
+ * @mutate src/components/shops/PublicShopView.tsx | useState<string \| null>(() => new URLSearchParams(search).get("item")) | useState<string \| null>(null)
  * @mutate api/share.ts |   if ((shop as { paused?: unknown }).paused === true) { |   if (false) {
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,6 +135,14 @@ describe("SHO-170, SHO-171, SHO-172: what the link page now says", () => {
     const back = encodeURIComponent(`/shops/${ID}`);
     expect((await screen.findByRole("link", { name: "Follow" })).getAttribute("href")).toBe(`/signup?redirect=${back}`);
     expect(document.querySelector("[data-public-takes-custom]")?.textContent).toBe("Takes custom orders. Sign up to ask");
+  });
+
+  it("SHO-149: ?item=<id> opens that item's sheet", async () => {
+    fx.items = [{ id: "i7", shop_id: ID, kind: "made", subtype: "candles", status: "live", title: "Fig candle", description: "Hand-poured.",
+      price_cents: 2000, lead_time_days: 1, stock_count: null, home_kitchen: false, photos: [], has_options: false }];
+    mount(`/shops/${ID}?item=i7`);
+    const sheet = await vi.waitFor(() => { const el = document.querySelector("[data-public-item-sheet]"); if (!el) throw new Error("no sheet"); return el; });
+    expect(sheet.textContent).toContain("Hand-poured.");
   });
 
   it("SHO-172: a shop that doesn't take custom orders says nothing about them", async () => {

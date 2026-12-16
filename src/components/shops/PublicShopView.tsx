@@ -61,7 +61,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
   // SHO-171: a preorder card says "Preorder · ready by ...", as members read it, never "Ready the same day".
   const preorders = useMemo(() => new Map(shop.items.flatMap((i) => (i.preorder ? [[i.id, i.preorder] as const] : []))), [shop.items]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // SHO-149: a follower notice's ?item=<id> opens that item's sheet (guests; a member's page is ShopView).
+  const [openId, setOpenId] = useState<string | null>(() => new URLSearchParams(search).get("item"));
   const opened = shop.items.find((i) => i.id === openId) ?? null;
   // FTU-0884 / FTU-1593 / FTU-0889: while Shops isn't open to everyone, a new account still can't order, so a guest is
   // never promised ordering for signing up. Fails closed: no answer yet, or a failed read, reads "not open".

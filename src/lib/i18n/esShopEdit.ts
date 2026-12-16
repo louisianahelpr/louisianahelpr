@@ -203,6 +203,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.ie.suggested": "Ideas sacadas de sus fotos. Revíselas y luego guarde.",
   "sed.ie.wordsKept": "Sus palabras se quedan. Borre un campo para recibir una idea para ese campo.",
   "sed.ie.listed": "Publicado en su tienda.",
+  "sed.ie.seeIt": "Verlo",
   "sed.ie.notApproved": "Nuestro equipo no aprobó este artículo.",
   "sed.ie.liveNote": "Los cambios se ven en su tienda enseguida. Si cambia la clase de artículo o su tipo, sale de la tienda hasta que lo publique otra vez.",
   "sed.ie.waitingNote": "Este artículo espera revisión. Si lo guarda, sale de la revisión; publíquelo otra vez después.",

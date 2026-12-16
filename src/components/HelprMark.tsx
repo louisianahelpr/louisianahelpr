@@ -22,7 +22,9 @@ interface HelprMarkProps {
    *  footer where the emblem would double up with the nav. */
   hideEmblem?: boolean;
   className?: string;
-  /** The link's accessible name; the caller passes it in the reader's language (walk 12-1 #23). Default "Helpr home". */
+  /** The link's accessible name; the caller passes it in the reader's language (walk 12-1 #23). Default "Helpr home",
+   *  or "Louisiana Helpr home" with `lockup`: a link's name must contain the words it shows (WCAG 2.5.3 Label in Name,
+   *  axe label-content-name-mismatch), and the lockup shows "Louisiana Helpr". */
   label?: string;
 }
 
@@ -49,7 +51,8 @@ const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
  * via webp at the right resolution per size. No surrounding frosted-glass
  * tile — the wrought iron is detailed enough to hold its own.
  */
-export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, lockup = false, hideEmblem = false, className = "", label = "Helpr home" }: HelprMarkProps) => {
+export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, lockup = false, hideEmblem = false, className = "", label }: HelprMarkProps) => {
+  const name = label ?? (emblemOnly && lockup ? "Louisiana Helpr home" : "Helpr home");
   const s = sizeMap[size];
   const logoClass = emblemOnly ? (lockup && size === "md" ? "h-9 sm:h-10" : emblemSizeMap[size]) : s.logo;
   /** The width the emblem is asked for, in CSS px (index.html's preload names the same). */
@@ -80,8 +83,8 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
       />
       )}
       {emblemOnly && lockup && (
-        // aria-hidden: the words repeat the brand the link's label (or the
-        // emblem's alt) already names, so the accessible name does not change.
+        // aria-hidden: the link's name already says "Louisiana Helpr" (see `label`), so a reader hears it once. The
+        // {" "} between the words keeps the visible text "Louisiana Helpr", which the name must contain (WCAG 2.5.3).
         <span className={`helpr-lockup-${size} flex min-w-0 flex-col font-sans leading-none ${lockupHideMap[size]}`.trim()} aria-hidden="true" data-helpr-lockup="">
           <span
             className="helpr-lockup-state uppercase"
@@ -95,6 +98,7 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
           >
             Louisiana
           </span>
+          {" "}
           <span
             className="helpr-lockup-name"
             style={{
@@ -183,7 +187,7 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
     // than adding to it, so the wordmark variants stop reading "Helpr Helpr
     // · LA" too. One label covers every consumer: `to` is only ever "/" or
     // "/home", both of which are home.
-    <Link to={to} aria-label={label} className={`${cls} min-h-11`}>
+    <Link to={to} aria-label={name} className={`${cls} min-h-11`}>
       {inner}
     </Link>
   );

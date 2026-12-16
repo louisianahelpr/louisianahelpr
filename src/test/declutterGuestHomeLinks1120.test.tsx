@@ -114,6 +114,7 @@ describe("site polish A1 + owner 11-21: a way home from Declutter Browse, left o
     render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
     // The links that stay are the same, in the same order, wherever Home is hidden.
     expect(screen.queryByTestId("nav-home") !== null).toBe(shown);
-    expect(screen.getByRole("link", { name: "Helpr home" })).toHaveAttribute("href", "/");
+    // The bar's logo is named for the lockup it shows since 12-15 (WCAG 2.5.3): "Louisiana Helpr home".
+    expect(screen.getByRole("link", { name: "Louisiana Helpr home" })).toHaveAttribute("href", "/");
   });
 });

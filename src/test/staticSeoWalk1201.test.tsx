@@ -145,8 +145,8 @@ describe("walk 12-1 static pages in Spanish", () => {
     expect(document.activeElement).toBe(content);
     expect(content.tabIndex).toBe(-1);
     expect(content.contains(screen.getByRole("button", { name: "First in the page" }))).toBe(true);
-    // The header (with "Helpr home") sits before the content, outside it.
-    const home = document.querySelector('a[aria-label="Helpr home"]');
+    // The header (with "Louisiana Helpr home", the logo lockup's name since 12-15) sits before the content, outside it.
+    const home = document.querySelector('a[aria-label="Louisiana Helpr home"]');
     expect(home).toBeTruthy();
     expect(content.contains(home)).toBe(false);
   });

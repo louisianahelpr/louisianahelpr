@@ -279,7 +279,7 @@ export const enFrontDoor = {
   "fd.auth.pwned": "That password has shown up in a data breach. Pick a different one.",
   "fd.auth.stronger": "Pick a stronger password.",
   // Walk 12-1 #23: the public header's logo link
-  "fd.nav.helprHome": "Helpr home",
+  "fd.nav.helprHome": "Louisiana Helpr home",
   // Walk 12-1 #74: one-time dialogs in Spanish (TermsReconsentDialog, BirthdayPopup, SmsPhonePromptDialog).
   "fd.terms.title": "Please take a moment to re-agree",
   "fd.terms.bodyLead": "We’ve made a material update to our",

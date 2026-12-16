@@ -9,6 +9,7 @@
  *
  * @mutate src/components/DesktopSidebarNav.tsx | className={`fixed left-0 top-0 bottom-0 z-40 | className={`fixed right-0 top-0 bottom-0 z-40
  * @mutate src/components/DesktopSidebarNav.tsx | <HelprMark to="/home" size="md" emblemOnly lockup /> | <HelprMark to="/home" size="md" />
+ * @mutate src/components/HelprMark.tsx | const name = label ?? (emblemOnly && lockup ? "Louisiana Helpr home" : "Helpr home"); | const name = label ?? "Helpr home";
  * @mutate src/components/DesktopSidebarNav.tsx |           onClick={() => setCreateOpen(true)} |           onClick={() => navigate("/post-job")}
  * @mutate src/components/DesktopSidebarNav.tsx |     leftItems[0],\n    exploreItem, |     leftItems[0],
  * @mutate src/components/DesktopSidebarNav.tsx |                       // Count badges are --alert, never rust (spec v2 §1.1).\n                      background: "hsl(var(--alert))", |                       // Count badges are --alert, never rust (spec v2 §1.1).\n                      background: "hsl(var(--burnt-sienna))",
@@ -90,7 +91,9 @@ describe("the LEFT sidebar (board 11)", () => {
     mount();
     const nav = document.querySelector('nav[aria-label="Primary"]') as HTMLElement;
     expect(nav.querySelector("img")).not.toBeNull();
-    expect(nav.querySelector("[data-helpr-lockup]")?.textContent).toBe("LouisianaHelpr");
+    expect(nav.querySelector("[data-helpr-lockup]")?.textContent).toBe("Louisiana Helpr");
+    // WCAG 2.5.3 (axe label-content-name-mismatch, CI smoke 12-15): the link's name holds the words it shows.
+    expect(nav.querySelector("[data-helpr-lockup]")!.closest("a")!.getAttribute("aria-label")).toBe("Louisiana Helpr home");
     expect(nav.textContent ?? "").not.toMatch(/· LA/);
   });
 

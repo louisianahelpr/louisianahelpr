@@ -28,7 +28,7 @@
  * @mutate src/lib/authErrors.ts |   return wl("fd.auth.connection", "Connection trouble. Check your signal and try again."); |   return "Connection trouble. Check your signal and try again.";
  * @mutate src/lib/authErrors.ts |   if (msg.includes("rate") && msg.includes("limit")) {\n    return wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE); |   if (msg.includes("rate") && msg.includes("limit")) {\n    return AUTH_RATE_LIMIT_MESSAGE;
  * @mutate src/components/Navbar.tsx |   useLanguage();\n |
- * @mutate src/components/Navbar.tsx |  label={wordInLang("fd.nav.helprHome", "Helpr home")} /> |  />
+ * @mutate src/components/Navbar.tsx |  label={wordInLang("fd.nav.helprHome", "Louisiana Helpr home")} /> |  />
  * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx |       <Button asChild variant="outline" size="authMain" className="w-full rounded-full"> |       <Button asChild variant="outline" className="w-full rounded-full">
  * @mutate src/pages/auth/SignupPending.tsx | encodeURIComponent(wl("fd.pend.supportSubject", "My confirmation email didn’t arrive")) | encodeURIComponent("My confirmation email didn’t arrive")
  */
@@ -133,7 +133,7 @@ describe("walk 12-1 front door", () => {
     });
     expect(screen.getByText(es["g.joinOrLogIn"])).toBeTruthy();
     expect(screen.queryByText("Join / Log in")).toBeNull();
-    expect(document.querySelector('a[aria-label="Helpr home"]')).toBeNull();
+    expect(document.querySelector('a[aria-label="Louisiana Helpr home"]')).toBeNull();
     expect(document.querySelector(`a[aria-label="${es["fd.nav.helprHome"]}"]`)).toBeTruthy();
   });
 

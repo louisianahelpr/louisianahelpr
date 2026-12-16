@@ -198,7 +198,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
             — dropping the words must not drop the name. */}
         {/* The H logo on every bar, the landing's included (owner, 2026-10-20 08:30Z:
             never the "Helpr" wordmark). */}
-        <HelprMark to="/" size="md" emblemOnly lockup className="shrink-0" label={wordInLang("fd.nav.helprHome", "Helpr home")} />
+        <HelprMark to="/" size="md" emblemOnly lockup className="shrink-0" label={wordInLang("fd.nav.helprHome", "Louisiana Helpr home")} />
         {/* Smooth-scroll-to-top behavior on the marketing root used to
             live inline on this Link; HelprMark handles routing but if
             we want the same behavior in the future, replace with a

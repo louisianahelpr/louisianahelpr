@@ -38,10 +38,10 @@ export function useSettingPick<T extends string>(server: T | undefined | null) {
   };
 }
 
-/** SHO-089: the list wrapper while a save is in flight: busy for assistive tech, taps held off. */
+/** SHO-089: the list wrapper while a save is in flight: busy for assistive tech, taps held off (no dimming: a bare opacity drops the text under WCAG AA). */
 export function SettingBusy({ busy, children }: { busy: boolean; children: ReactNode }) {
   return (
-    <div aria-busy={busy || undefined} className={busy ? "pointer-events-none opacity-70" : undefined}>
+    <div aria-busy={busy || undefined} className={busy ? "pointer-events-none cursor-progress" : undefined}>
       {children}
     </div>
   );

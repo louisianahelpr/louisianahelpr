@@ -72,7 +72,7 @@ export function GuestEmptyStateActions({
         onClick={onNotify}
         className="px-5 text-ds-16 font-semibold"
       >
-        {wordInLang("g.notifyWorkLands", "Notify me when work lands")}
+        {wordInLang("g.notifyWorkLands", "Get job alerts")}
       </Button>
       {onDeclutter && (
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>

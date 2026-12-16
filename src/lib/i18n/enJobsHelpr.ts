@@ -109,7 +109,7 @@ export const enJobsHelpr = {
   "jh.end.widen": "Widen your distance to see more.",
   "jh.end.backOrAlerts": "Check back soon, or turn on alerts.",
   "jh.end.back": "Check back soon.",
-  "jh.end.alerts": "Turn on alerts",
+  "jh.end.alerts": "Get job alerts",
   "jh.end.widenBtn": "Widen distance",
   "jh.dl.closes": "Closes",
   "jh.dl.starts": "Starts",
@@ -253,7 +253,7 @@ export const enJobsHelpr = {
   "jh.empty.anyDistance": "Any distance",
   // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
   "jh.empty.postJob": "Post a job",
-  "jh.empty.notifyWhenLands": "Notify me when one lands",
+  "jh.empty.notifyWhenLands": "Get job alerts",
   // FTU-0654 / FTU-1401 (fix queue Q3-34): availability says what the hours do and holds unsaved edits.
   "jh.a.heading": "Your weekly hours",
   "jh.a.purpose": "Used by the “During my hours” filter when you browse jobs.",

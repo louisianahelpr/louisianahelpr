@@ -41,7 +41,7 @@ export function EmptyJobsWaysOut({ userId, onNavigate }: { userId: string; onNav
         style={{ color: "hsl(var(--olivewood) / 0.8)" }}
       >
         <Bell className="w-4 h-4" aria-hidden="true" />
-        Notify me when one lands
+        {wordInLang("jh.empty.notifyWhenLands", "Get job alerts")}
       </Button>
       {onNavigate && (
         <Button

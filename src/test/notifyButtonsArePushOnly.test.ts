@@ -15,13 +15,13 @@
  * guest-only surfaces), never an inline navigate to a bare /signup or to the
  * settings tab.
  *
- * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: onNotify | label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: () => navigate("/signup")
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), onClick: onNotify | label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: () => navigate("/signup")
  * @mutate src/pages/home/DashboardGuest.tsx | onNotify={() => navigate(NOTIFY_SIGNUP_URL)} | onNotify={() => navigate("/signup")}
  * @mutate src/pages/home/DashboardGuest.tsx | onClick: () => navigate(NOTIFY_SIGNUP_URL), | onClick: () => navigate("/signup"),
  * @mutate src/lib/notifyWhenWorkLands.ts | export const NOTIFY_PREF_PATCH = { push_enabled: true, job_matches: true } as const; | export const NOTIFY_PREF_PATCH = { push_enabled: false, job_matches: true } as const;
  * @mutate src/lib/notifyWhenWorkLands.ts | .select("user_id"); | ;
  * @mutate src/pages/auth/Signup.tsx | const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect")) | const subtitle = undefined
- * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast("You're set. We'll ping you when paid work lands."); | toast.success("You're set. We'll ping you when paid work lands.");
+ * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast("Job alerts are on. We'll tell you when new jobs are posted."); | toast.success("You're set. We'll ping you when paid work lands.");
  * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast.warning("Job alerts are on | toast.message("Job alerts are on
  * @mutate src/hooks/useNotifyWhenWorkLands.ts | } else if (outcome === "dismissed") { | } else if (outcome === "never") {
  * @mutate src/lib/jobIntent.ts | return reason === "notify" ? t("signup.notifySubtitle") : undefined; | return undefined;
@@ -41,7 +41,7 @@ const ROOT = process.cwd();
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
 // Case-insensitive: J8 (2026-10-20) put the labels in sentence case ("Notify me when one lands").
-const LABEL = /Notify me when (?:work|one) lands|Get pinged when a job lands/i;
+const LABEL = /Notify me when (?:work|one) lands|Get pinged when a job lands|Get job alerts/i;
 const SHARED_HANDLER = /NOTIFY_SIGNUP_URL|notifyWhenWorkLands/;
 
 function sourceFiles(): string[] {
@@ -62,6 +62,7 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     expect(files).toEqual([
       "src/components/dashboard/EmptyFeedActions.tsx",
       "src/components/dashboard/GuestEmptyStateActions.tsx",
+      "src/components/sections/BrowseEndCard.tsx",
       "src/pages/home/DashboardGuest.tsx",
       "src/pages/jobs/EmptyJobsWaysOut.tsx",
     ]);
@@ -85,10 +86,16 @@ describe("Notify me when work lands is push only (Q1313)", () => {
       const start = Math.max(before.lastIndexOf("<Button"), before.lastIndexOf("<button"));
       if (start === -1 || before.slice(start).includes("emptyStateCta")) continue; // object-literal CTA: checked below
       const opening = code.slice(start, m.index);
-      expect(opening, `${f}: Notify button handler`).toMatch(/onClick=\{(?:notifyWhenWorkLands|onNotify)\}/);
+      // JOB-038: the shared end card's "Get job alerts" calls the onAlerts it is handed; the Jobs feed hands it the
+      // shared hook (checked below).
+      expect(opening, `${f}: Notify button handler`).toMatch(/onClick=\{(?:notifyWhenWorkLands|onNotify|onAlerts)\}/);
       checked++;
     }
     expect(checked).toBeGreaterThanOrEqual(2);
+  });
+
+  it("the Jobs feed hands the end card's Get job alerts the shared hook (JOB-038)", () => {
+    expect(blankComments(read("src/components/dashboard/BrowseTasksFeed.tsx"))).toMatch(/onAlerts=\{notifyWhenWorkLands\}/);
   });
 
   it("every onNotify={...} in the app is NOTIFY_SIGNUP_URL (guest) or the shared hook", () => {
@@ -149,7 +156,7 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     const src = blankComments(readFileSync(join(ROOT, "src/hooks/useNotifyWhenWorkLands.ts"), "utf8"));
     expect(src).not.toMatch(/\btoast\.(success|message|info)\(/);
     expect(src).not.toMatch(/\bsuccessToast\(/);
-    expect(src).toMatch(/\btoast\("You're set/);
+    expect(src).toMatch(/\btoast\("Job alerts are on\. We'll tell you/);
     expect(src).toMatch(/\btoast\.warning\("Job alerts are on/);
     // Q946: Not now in our own rationale ("dismissed") is not a refusal: it never gets the Settings warning.
     expect(src).toMatch(/outcome === "dismissed"\) \{[^}]*\btoast\("Job alerts are on\. You can allow notifications on this device later\."\)/);

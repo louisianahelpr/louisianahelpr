@@ -113,7 +113,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.guest.emptyBody": "Los trabajos aparecen aquí en cuanto los vecinos los publican.",
   "pub.guest.offlineTitle": "No tiene conexión.",
   "pub.guest.offlineBody": "Los trabajos disponibles se cargarán aquí en cuanto vuelva a tener conexión.",
-  "pub.guest.notifyCta": "Reciba un aviso cuando llegue un trabajo",
+  "pub.guest.notifyCta": "Recibir avisos de trabajos",
   // First launch 12-03 (GuestIntro, GuestHowItWorks).
   "pub.guest.intro.lead": "El mercado local de Luisiana.",
   "pub.guest.intro.leadJobsOnly": "Contrate ayuda o encuentre trabajo en Luisiana.",

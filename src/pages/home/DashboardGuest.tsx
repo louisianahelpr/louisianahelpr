@@ -319,7 +319,7 @@ const DashboardGuest = () => {
         // quote one number.
         effectiveFee={TIER_PERKS.free.platformFeePercent}
         emptyStateCta={{
-          label: wordInLang("pub.guest.notifyCta", "Get pinged when a job lands"),
+          label: wordInLang("pub.guest.notifyCta", "Get job alerts"),
           onClick: () => navigate(NOTIFY_SIGNUP_URL),
         }}
       />

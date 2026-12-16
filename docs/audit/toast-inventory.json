@@ -17,9 +17,9 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 349,
+      "literal": 348,
       "template": 77,
-      "dynamic": 1051,
+      "dynamic": 1052,
       "jsx": 0
     }
   },
@@ -6084,7 +6084,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 316,
+      "line": 317,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20012,17 +20012,17 @@
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 63,
+      "line": 64,
       "kind": "toast",
       "title": {
         "form": "literal",
-        "text": "You're set. We'll ping you when paid work lands."
+        "text": "Job alerts are on. We'll tell you when new jobs are posted."
       },
       "renders": true
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 67,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -20032,7 +20032,7 @@
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 69,
+      "line": 70,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -21426,11 +21426,32 @@
     },
     {
       "file": "src/pages/home/useDismissJob.ts",
-      "line": 21,
+      "line": 22,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Job removed from your feed"
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.dismissed\", \"Job removed from your feed\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },

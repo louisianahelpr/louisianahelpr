@@ -65,7 +65,7 @@ describe("UX-4: the empty jobs list points to your page link and to job alerts",
     expect(screen.getAllByRole("button").length).toBeGreaterThan(2);
     expect(screen.getByRole("button", { name: /Browse jobs/ })).toBeTruthy();
     const share = screen.getByRole("button", { name: "Share your page" });
-    const alerts = screen.getByRole("button", { name: "Notify me when one lands" });
+    const alerts = screen.getByRole("button", { name: "Get job alerts" });
     for (const b of [share, alerts]) expect(b.className.split(/\s+/), b.textContent ?? "").toContain("rounded-full");
     // The share button reads as a button (an outline pill), not a bare link.
     expect(share.className).toMatch(/\bborder\b/);
@@ -81,7 +81,7 @@ describe("UX-4: the empty jobs list points to your page link and to job alerts",
 
   it("Notify me runs the one shared job-alert handler", () => {
     renderEmpty();
-    fireEvent.click(screen.getByRole("button", { name: "Notify me when one lands" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get job alerts" }));
     expect(notify).toHaveBeenCalledTimes(1);
   });
 });

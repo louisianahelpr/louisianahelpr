@@ -57,7 +57,7 @@ describe("J8: the empty feed's buttons presume nothing", () => {
   it("'Post a job', sentence case, never 'your first'", () => {
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/dashboard/EmptyFeedActions.tsx"), "utf8"));
     expect(src).toMatch(/label: wordInLang\("jh\.empty\.postJob", "Post a job"\)/); // Q3-23 review: Spanish too
-    expect(src).toMatch(/Notify me when one lands/);
+    expect(src).toMatch(/Get job alerts/);
     expect(src).not.toMatch(/[Yy]our [Ff]irst/);
   });
 });

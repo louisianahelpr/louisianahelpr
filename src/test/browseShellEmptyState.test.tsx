@@ -68,7 +68,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     expect(real, "the guest empty state changed: paste this string into SHELL_EMPTY_HTML").toBe(SHELL_EMPTY_HTML);
     expect(SHELL_EMPTY_HTML.length).toBeGreaterThan(1500);
     expect(SHELL_EMPTY_HTML).toContain(`>${TITLE}<`);
-    expect(SHELL_EMPTY_HTML).toContain("Notify me when work lands");
+    expect(SHELL_EMPTY_HTML).toContain("Get job alerts");
   });
 
   it("DashboardGuest still draws that exact state on the web", () => {

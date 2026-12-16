@@ -97,7 +97,7 @@ describe("JOB-217 / FTU-0319: the real empty Working tab offers the other ways t
     expect(screen.getByRole("button", { name: "Browse jobs" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Share your page" }));
     expect(h.share).toHaveBeenCalledWith("Ann");
-    fireEvent.click(screen.getByRole("button", { name: "Notify me when one lands" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get job alerts" }));
     expect(h.notify).toHaveBeenCalledTimes(1);
   });
 

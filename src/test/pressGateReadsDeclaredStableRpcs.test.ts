@@ -125,6 +125,8 @@ describe("a bell-panel row is gated by its chain, not its own words", () => {
     const { isAdminWrite } = safety as unknown as { isAdminWrite: (a: { persona: string; label: string }) => boolean };
     // /jobs (customer): POST /rest/v1/notification_preferences.
     expect(DESTRUCTIVE_RX.test("Notify me when one lands")).toBe(true);
+    // JOB-038: the same action is now labelled "Get job alerts" everywhere.
+    expect(DESTRUCTIVE_RX.test("Get job alerts")).toBe(true);
     // Admin: POST /functions/v1/sms-provider-check and /functions/v1/health-check.
     expect(isAdminWrite({ persona: "admin", label: "Check Twilio" })).toBe(true);
     expect(isAdminWrite({ persona: "admin", label: "20 Health alerts" })).toBe(true);

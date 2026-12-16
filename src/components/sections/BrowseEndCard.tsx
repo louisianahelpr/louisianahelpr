@@ -58,7 +58,7 @@ export function BrowseEndCard({
           {onAlerts && (
             <Button type="button" size="sm" variant="outline" onClick={onAlerts} className="rounded-full">
               <Bell className="w-4 h-4 mr-1" aria-hidden />
-              {wordInLang("jh.end.alerts", "Turn on alerts")}
+              {wordInLang("jh.end.alerts", "Get job alerts")}
             </Button>
           )}
         </div>

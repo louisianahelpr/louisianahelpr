@@ -132,7 +132,7 @@ export const enPublic = {
   "pub.guest.emptyBody": "Jobs show up here as soon as neighbors post them.",
   "pub.guest.offlineTitle": "You’re offline.",
   "pub.guest.offlineBody": "Open jobs will load here as soon as you’re back online.",
-  "pub.guest.notifyCta": "Notify me when work lands",
+  "pub.guest.notifyCta": "Get job alerts",
   // First launch 12-03: the signed-out app's intro lines (GuestIntro, drawn with these English words inline through
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
   "pub.guest.intro.lead": "Louisiana’s local marketplace.",

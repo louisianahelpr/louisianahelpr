@@ -170,7 +170,7 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
     expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,200}<GuestListEnd filters=\{filters\}/);
     at(<GuestListEnd filters={guestFilters(2)} readCount={2} links />, "/browse");
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
     expect(document.querySelector('[data-guest-how-side="hire"]')).not.toBeNull();
     expect(screen.getByText(/Payment is held safely until the work is approved\./)).toBeTruthy();
   });

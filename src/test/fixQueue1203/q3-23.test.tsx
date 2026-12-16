@@ -17,7 +17,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       label: wordInLang("jw.hired.paid", "You get paid"), |       label: "You get paid",
  * @mutate src/pages/info/helpCenter/helpCenterContentEs.ts | horas antes del inicio${identityCheckOn() ? ", cuando su identificación ya esté verificada" : ""}. | horas antes del inicio, cuando su identificación ya esté verificada.
- * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), | secondary={{ label: "Notify me when one lands",
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), | secondary={{ label: "Notify me when one lands",
  * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
  * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } | { actions.hiredPayout?.close(); }
@@ -214,7 +214,7 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     expect(feed).toContain('"New jobs show up here as people post them.": "jh.empty.newJobsShowUp"');
     expect(feed).toContain('wordInLang("jh.empty.allLocations", "Show all locations")');
     const guest = code("src/components/dashboard/GuestEmptyStateActions.tsx");
-    expect(guest).toContain('wordInLang("g.notifyWorkLands", "Notify me when work lands")');
+    expect(guest).toContain('wordInLang("g.notifyWorkLands", "Get job alerts")');
     expect(guest).toContain('wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")');
   });
 
@@ -222,13 +222,13 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     wrap(<EmptyFeedActions onNotify={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Publicar un trabajo" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Avisarme cuando haya uno/ })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Post a job|Notify me when one lands/);
+    expect(screen.getByRole("button", { name: /Recibir avisos de trabajos/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Post a job|Get job alerts/);
     cleanup();
     __resetLangForTests();
     wrap(<EmptyFeedActions onNotify={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Post a job" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Notify me when one lands/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
   });
 });
 

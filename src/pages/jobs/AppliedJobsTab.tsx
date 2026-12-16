@@ -16,7 +16,6 @@ import {
   SheetPrimaryAction,
   SheetSecondaryAction,
 } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { Briefcase } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
@@ -28,6 +27,10 @@ import { PagedActivityList } from "@/components/job-card/PagedActivityList";
 import { appliedActivityBucket } from "@/components/job-card/activityFilters";
 import type { TrackingData } from "@/components/JobTracking";
 import { logWithdrawReason, type WithdrawReason } from "@/lib/applicationWithdrawAnalytics";
+import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
+import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 export interface AppliedJobsTabProps {
   apps: AppliedApp[];
@@ -78,11 +81,12 @@ export const AppliedJobsTab = ({
   // Coded reason for the withdraw — fed into analytics so product can
   // see when "schedule_conflict" spikes (calendar UX gap), or when
   // "another_job" trends up (a healthy signal of helpers succeeding
-  // on other posts). Required before confirming; defaults to null
-  // each time the sheet opens.
+  // on other posts). JOB-138 (audit 12-03): OPTIONAL, like the decline sheet's; null each time the sheet opens.
+  // The "Other" free-text box went with it: its words were kept only in this tab's sessionStorage and reached
+  // nobody, so asking for them (3+ characters, enforced) was a control that accomplished nothing.
   const [withdrawReason, setWithdrawReason] = useState<WithdrawReason | null>(null);
-  // Optional free-text — only required when reason === "other".
-  const [withdrawDetail, setWithdrawDetail] = useState("");
+  // JOB-136: the same contact/payment check the apply sheet runs, before an edited note is saved.
+  const [noteViolations, setNoteViolations] = useState<DetectedViolation[] | null>(null);
   const [uploadingAttachment, setUploadingAttachment] = useState<string | null>(null);
   const [editingMessageAppId, setEditingMessageAppId] = useState<string | null>(null);
   const [editMessageText, setEditMessageText] = useState("");
@@ -93,6 +97,14 @@ export const AppliedJobsTab = ({
   // a price any more, so there is nothing to edit. The server-side
   // enforce_bid_price_lock trigger it doubled up on is now unreachable too.
   const handleSaveMessage = useCallback(async (appId: string) => {
+    // JOB-136 (audit 12-03): the server withholds a note with contact or payment details (message NULL,
+    // flagged_hidden true) and the card then read "No message yet". Same scanner and dialog as ApplyBody first.
+    const violations = editMessageText.trim() ? scanMessage(editMessageText) : [];
+    if (violations.length > 0) {
+      hapticError();
+      setNoteViolations(violations);
+      return;
+    }
     setSavingMessage(true);
     // `.select("id")` for the same reason as the attachment writes below: a
     // bare `.update().eq(...)` resolves `{data: null, error: null}` whether it
@@ -103,13 +115,20 @@ export const AppliedJobsTab = ({
       .from("applications")
       .update({ message: editMessageText.trim() || null })
       .eq("id", appId)
-      .select("id");
+      .select("id, flagged_hidden");
     setSavingMessage(false);
     if (error || !saved || saved.length === 0) {
       hapticError();
       // Editor stays OPEN with the typed text intact — closing here (as this
       // used to) discarded the note the toast is asking the helper to retry.
       toast.error("Couldn't save your note — try again?");
+      return;
+    }
+    // JOB-136: the server's own scan withheld it anyway. Say so and keep the editor open with the words.
+    if ((saved[0] as { flagged_hidden?: boolean | null }).flagged_hidden) {
+      hapticError();
+      toast.error(wordInLang("jw.noteWithheld", "Your note wasn't included: it looked like contact or payment details."));
+      onRefresh();
       return;
     }
     hapticSuccess();
@@ -119,12 +138,6 @@ export const AppliedJobsTab = ({
 
   const confirmWithdraw = useCallback(async () => {
     if (!withdrawTarget) return;
-    if (!withdrawReason) { hapticError(); toast.error("Pick a reason to continue."); return; }
-    if (withdrawReason === "other" && withdrawDetail.trim().length < 3) {
-      hapticError();
-      toast.error("Add a bit more detail.");
-      return;
-    }
     const { appId, jobId } = withdrawTarget;
     setWithdrawingAppId(appId);
     // Signal the destructive intent with an error haptic at the moment
@@ -152,13 +165,15 @@ export const AppliedJobsTab = ({
       toast.error("Couldn't withdraw that one — give it another try?");
       return;
     }
-    // Best-effort log — fire-and-forget, never blocks the toast.
-    logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
+    // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138).
+    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason }, jobId);
+    // JOB-138: a withdraw that landed says so (the sheet used to just close).
+    hapticSuccess();
+    toast.success(wordInLang("jw.withdrawn", "Application withdrawn"));
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);
-    setWithdrawDetail("");
-  }, [withdrawTarget, userId, withdrawReason, withdrawDetail]);
+  }, [withdrawTarget, userId, withdrawReason, onRefresh]);
 
   const handleAddAttachment = useCallback(async (appId: string, jobId: string, currentUrls: string[], file: File) => {
     if (!isAllowedUploadType(file, APPLICATION_ATTACHMENT_TYPES)) { toast.error(unsupportedUploadCopy(file, "a photo (JPG, PNG, WebP, HEIC) or a PDF")); return; }
@@ -352,6 +367,7 @@ export const AppliedJobsTab = ({
   return (
     <>
       {listView}
+      <ViolationDialog violations={noteViolations} where="application" onOpenChange={(o) => { if (!o) setNoteViolations(null); }} />
 
       {/* Withdraw confirmation — slide-up sheet with dimmed backdrop.
           Asks for a reason BEFORE confirming so the helper has to think
@@ -363,7 +379,6 @@ export const AppliedJobsTab = ({
           if (!open) {
             setWithdrawTarget(null);
             setWithdrawReason(null);
-            setWithdrawDetail("");
           }
         }}
       >
@@ -385,6 +400,11 @@ export const AppliedJobsTab = ({
             same padding ramp DialogContent uses. */}
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
           <SheetHero title="Withdraw application?" />
+          {/* JOB-138 / JOB-166 (audit 12-03): what withdrawing does, before the tap (notify_poster_on_application_withdrawn
+              tells the poster; deleting the row lets you apply again while the job is open). */}
+          <p className="font-sans text-ds-13 leading-relaxed mt-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-withdraw-what="">
+            {wordInLang("jw.withdrawWhat", "The person who posted it gets a notice that you withdrew. You can apply again while the job is open.")}
+          </p>
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>
             {/* Quiet olivewood serif prompt, exactly like
@@ -398,8 +418,7 @@ export const AppliedJobsTab = ({
               className="font-sans block mb-2 text-ds-12"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Choose a reason <span aria-hidden>*</span>
-              <span className="sr-only">(required)</span>
+              {wordInLang("jw.withdrawReasonOptional", "Choose a reason (optional)")}
             </legend>
             {/* ONE COLUMN OF FULL-WIDTH ROWS, not a 2-column chip grid.
                 Same reasoning the report dialog's picker was rebuilt on: a
@@ -429,23 +448,12 @@ export const AppliedJobsTab = ({
                     label={label}
                     onClick={() => {
                       hapticLight();
-                      setWithdrawReason(value);
-                      if (value !== "other") setWithdrawDetail("");
+                      setWithdrawReason(active ? null : value);
                     }}
                   />
                 );
               })}
             </div>
-            {withdrawReason === "other" && (
-              <Textarea
-                value={withdrawDetail}
-                onChange={(e) => setWithdrawDetail(e.target.value.slice(0, 240))}
-                placeholder="Tell us briefly — helps us improve Louisiana Helpr."
-                rows={2}
-                aria-label="Withdraw reason — other"
-                className="mt-2 rounded-ds-md focus-visible:border-primary/40 text-ds-14 leading-relaxed resize-none"
-              />
-            )}
           </fieldset>
 
           {/* Byte-for-byte the action row DeclineApplicantSheet uses — the

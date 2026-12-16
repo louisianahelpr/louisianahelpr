@@ -91,6 +91,11 @@ export const enJobWorking = {
   "jw.crewDeclineNoStrike": "Turning it down isn't a strike.",
   "jw.crewStay": "Stay on crew",
   "jw.noMessageYet": "No message yet. Tap Edit application to add one.",
+  // JOB-136 / JOB-138 (audit 12-03): a withheld edited note, and the withdraw sheet's words.
+  "jw.noteWithheld": "Your note wasn't included: it looked like contact or payment details.",
+  "jw.withdrawn": "Application withdrawn",
+  "jw.withdrawWhat": "The person who posted it gets a notice that you withdrew. You can apply again while the job is open.",
+  "jw.withdrawReasonOptional": "Choose a reason (optional)",
   "jw.addCertOrSample": "Add a certificate or work sample",
   "jw.upToFiveFiles": "Up to 5 files.",
   "jw.photoOfFix": "Add photo of the fix",

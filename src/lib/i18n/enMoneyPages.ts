@@ -336,6 +336,9 @@ export const enMoneyPages = {
   "mny.new.findWork": "Find work near you",
   "mny.new.sell": "Sell something",
   "mny.new.fees": "See fees",
+  // V-308 (audit 12-3): where paying lives, for someone who came to hire or buy.
+  "mny.new.spent": "Hiring help or buying something? You pay at checkout, and what you spend shows under Spent.",
+  "mny.new.seeSpent": "See Spent",
   "mny.noTips": "No tips yet",
   // Q3-24 (V-310): the not-hired-yet payout note (PAYOUT_SETUP_NEEDS_HIRE_COPY), drawn through wordInLang.
   "mny.payNeedsHire": "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.",

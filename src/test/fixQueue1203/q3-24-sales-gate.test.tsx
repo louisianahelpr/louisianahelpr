@@ -193,9 +193,11 @@ describe("Q3-24 review: the new-member card waits on the sales reads (FTU-1345 F
     await act(async () => { rerender(tab()); });
     expect(newCard()).not.toBeNull();
     expect(summary()).toBeNull();
-    // Says nothing about spending (a member who has paid for a job may have no earnings yet).
+    // Never claims nothing was spent (a member who has paid for a job may have no earnings yet); V-308 (audit 12-3) points
+    // at Spent for that money instead.
     expect(newCard()!.textContent).toContain("Money you earn on Louisiana Helpr shows here.");
-    expect(newCard()!.textContent).not.toMatch(/spend/i);
+    expect(newCard()!.textContent).not.toMatch(/(?:no|nothing|haven.t|not) (?:yet )?(?:spent|spend)|\$0(?:\.00)? spent/i);
+    expect(newCard()!.textContent).toContain("what you spend shows under Spent.");
   });
 
   it("a failed sales read is not 'no sales': the summary card (with the sales retry), never the new-member card", async () => {

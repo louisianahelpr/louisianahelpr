@@ -48,7 +48,10 @@ describe("F265a: the auto-tip switch says how much it tips", () => {
     );
   });
 
-  it("off: no amount is claimed", async () => {
-    expect(await description({ auto_tip_mode: "off", auto_tip_value: null })).toBe("Charged after the job is finished, never before.");
+  // V-334 (audit 12-3): off, it says what turning it on would tip (the default 15%), not nothing.
+  it("off: says what turning it on would tip", async () => {
+    expect(await description({ auto_tip_mode: "off", auto_tip_value: null })).toBe(
+      "Turned on, it tips 15% of the job price ($23 on a $150 job). You can pick another amount. Charged after the job is finished, never before.",
+    );
   });
 });

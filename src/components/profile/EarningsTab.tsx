@@ -44,7 +44,7 @@ import { ThresholdBanner } from "@/components/profile/earningsTab/ThresholdBanne
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
-import { MoneyViewSwitcher } from "@/components/profile/earningsTab/MoneyViewSwitcher";
+import { MoneyViewSwitcher, MoneyChooseView } from "@/components/profile/earningsTab/MoneyViewSwitcher";
 import { useMoneyOpenView } from "@/components/profile/earningsTab/useMoneyOpenView";
 import { SpentSection } from "@/components/profile/earningsTab/SpentSection";
 import { MoneyTaxNote } from "@/components/profile/earningsTab/MoneyTaxNote";
@@ -249,7 +249,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const analyticsRow = membershipsOn && profileHasPerk(profile?.subscription_tier, profile?.subscription_expires_at, "advancedAnalytics");
 
   return (
-    <ProfileTabBody>
+    <MoneyChooseView.Provider value={chooseView}><ProfileTabBody>
       <ProfileTabHeader
         title={t("mny.title")}
         onBack={onBack}
@@ -540,6 +540,6 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         </section>
       )}
       </>)}
-    </ProfileTabBody>
+    </ProfileTabBody></MoneyChooseView.Provider>
   );
 }

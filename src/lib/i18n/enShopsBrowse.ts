@@ -561,7 +561,6 @@ export const enShopsBrowse = {
   "shb.pub.whatIsBefore": "On",
   "shb.pub.whatIsAfter": "you can hire help, find work, or buy and sell. One account, real neighbors.",
   // SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops gets a friendly page, not the login wall.
-  "shb.guest.metaTitle": "Shops — Helpr",
   "shb.guest.title": "Local shops near you",
   "shb.guest.body": "Order cakes, crafts, plants and local services from shops near you. Sign up free to see them.",
   "shb.guest.signUp": "Sign up to see shops",

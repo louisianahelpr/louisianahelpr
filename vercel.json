@@ -525,6 +525,10 @@
       "destination": "/api/share?_og=noindex&_id=rentals"
     },
     {
+      "source": "/shops",
+      "destination": "/api/share?_og=noindex&_id=shops"
+    },
+    {
       "source": "/25days",
       "destination": "/api/share?_og=page&_id=25days"
     },

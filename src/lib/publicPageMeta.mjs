@@ -353,6 +353,16 @@ export const NOINDEX_PAGE_META = {
     ogDescription: "Homes on Louisiana Helpr is coming soon.",
     robots: NOINDEX_ROBOTS,
   },
+  // SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops sees the members-only Shops sign-up page (ShopsGuestRoute)
+  // until guest browsing is built, so it stays out of the sitemap and serves noindex with its own head.
+  "/shops": {
+    title: "Shops — Helpr",
+    description: "Order cakes, crafts, plants and local services from shops near you. Sign up free to see them.",
+    canonical: `${SITE_ORIGIN}/shops`,
+    ogTitle: "Shops on Louisiana Helpr",
+    ogDescription: "Local shops near you on Louisiana Helpr.",
+    robots: NOINDEX_ROBOTS,
+  },
 };
 
 /** The noindex head values for a path, or null when it is not one of those pages. */

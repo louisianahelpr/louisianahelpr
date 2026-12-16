@@ -14,6 +14,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import { useLanguage } from "@/lib/i18n/language";
 import { PublicShopGuestSoon } from "./PublicShopGuestSoon";
@@ -27,7 +28,8 @@ export function ShopsGuestLanding() {
   const { t } = useLanguage();
   // Fails closed: no answer yet, or a failed read, reads "not open", so a guest is never promised ordering early.
   const open = !!useOpenToEveryoneAnswer(true)?.has("shops");
-  usePageMeta({ title: t("shb.guest.metaTitle"), description: t("shb.guest.body"), robots: "noindex, follow" });
+  // The same noindex head the server answers /shops with before JavaScript (publicPageMeta.mjs, vercel.json).
+  usePageMeta(NOINDEX_PAGE_META["/shops"]);
   return (
     <AppPage title={t("nav.shops")} backTo="/">
       <section className="mx-auto w-full max-w-xl space-y-4 rounded-2xl border border-border bg-card p-6 text-center" data-shops-guest="">

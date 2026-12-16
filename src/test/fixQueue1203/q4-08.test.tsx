@@ -130,7 +130,8 @@ describe("Q4-08", () => {
   });
 
   it("JOB-616: a job with no start time is due the night before, never '2 hours before it starts'", () => {
-    expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirm by Wed 10:00 PM, the night before, or it's reposted to other Helprs.");
+    // JOB-249: read from today, 2037 is more than 6 days away, so the date is named too.
+    expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirm by Wed, Oct 21, 10:00 PM, the night before, or it's reposted to other Helprs.");
     const note = confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), null)?.note ?? "";
     expect(note).toBe("Confirm by Wed 10:00 PM, the night before, or it's reposted to other Helprs.");
     expect(note).not.toMatch(/hours before it starts/);
@@ -143,9 +144,9 @@ describe("Q4-08", () => {
       setLang("es");
       await ensureLangLoaded();
       // The day and time are in Spanish too (es-US, like jobProgressState's when()): never "antes del Thu 7:00 AM".
-      expect(confirmDeadlineSentence("2037-10-22", "09:00")).toBe("Confirme antes del jue 7:00 a.m., o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", "09:00")).toBe("Confirme antes del jue, 22 de oct, 7:00 a.m., o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmDeadlineSentence("2037-10-22", "09:00", deadline - 6 * 60_000)).toBe("Confirme antes del jue 7:00 a.m. (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
-      expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirme antes del mié 10:00 p.m., la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirme antes del mié, 21 de oct, 10:00 p.m., la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmDeadlineSentence("2037-10-22", null, Date.parse("2037-10-22T03:00:00Z") - 6 * 60_000)).toBe("Confirme antes del mié 10:00 p.m., la noche anterior (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), null)?.note).toBe(esJobWorking["jw.confirmByNight"].replace("{when}", "mié 10:00 p.m."));
       expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), "09:00")?.note).toBe(esJobWorking["jw.confirmBy"].replace("{when}", "jue 7:00 a.m."));

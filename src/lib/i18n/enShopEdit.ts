@@ -256,6 +256,12 @@ export const enShopEdit = {
   "sed.ie.capCloseBody": "Your home-kitchen sales in the app this year: {sales} of {cap}.",
   "sed.ie.capReachedTitle": "You've reached this year's home-kitchen limit.",
   "sed.ie.capReachedBody": "New home-kitchen items can be listed again in January.",
+  // SHO-070 (12-15): the home-kitchen card on the Shop tab.
+  "sed.hk.title": "Home kitchen, {year}",
+  "sed.hk.warnBody": "Once you reach the limit, home-kitchen orders stop until January.",
+  "sed.hk.confirmLead": "Confirm your home-kitchen sales for {year}. Louisiana asks you to stay under the limit each year.",
+  "sed.hk.confirm": "Confirm for this year",
+  "sed.hk.confirmed": "Confirmed for {year}.",
   "sed.ie.capLoadFailed": "We couldn't load this year's home-kitchen limit.",
   "sed.ie.toPublish": "To publish:",
   "sed.ie.publishing": "Publishing…",

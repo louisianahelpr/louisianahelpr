@@ -53,6 +53,7 @@ import ShopMyStrikes from "./ShopMyStrikes";
 import HandoverModePicker from "./ShopHandoverModePicker";
 import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
+import ShopHomeKitchenCard from "./ShopHomeKitchenCard";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
 import { shopPayoutLineShows } from "@/lib/shops/handover";
@@ -370,6 +371,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           )}
           <CancelPolicyPicker shopId={myId.data} />
           <CustomOrdersPicker shopId={myId.data} />
+          {/* SHO-070: the home-kitchen yearly limit and confirmation, for a shop selling home-kitchen food. */}
+          <ShopHomeKitchenCard shopId={myId.data} />
           {/* SHO-069: the daily order limit lived only under the items list on Edit my shop; the hours and pickup
               address are one link away. */}
           <ShopDailyCap shopId={myId.data} />

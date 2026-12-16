@@ -175,7 +175,8 @@ export default function ShopView() {
         )}
         {s.paused && (
           <ShopsNotice title={s.mine ? t("shv.pausedToast") : t("shv.pausedVisitor")}>
-            {s.mine && <p>{t("shv.pausedBody")}</p>}
+            {/* SHO-060: what pausing stops (new orders and custom requests) and what it doesn't (orders already taken). */}
+            <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p>
           </ShopsNotice>
         )}
         {/* SHO-038: the owner's setup steps (pickup address first) sit at the top until each is done. */}

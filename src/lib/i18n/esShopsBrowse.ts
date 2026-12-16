@@ -326,7 +326,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.ord.finishingPaidBody": "Su pago se hizo. Su pedido aparece aquí en unos segundos.",
   "shb.ord.slowPaidBody": "Vuelva a revisar en un minuto o fíjese en sus notificaciones.",
   "shb.dash.pauseRowTitle": "Tomar un descanso",
-  "shb.dash.pauseRowBody": "¿Se va de viaje o necesita descansar? Ponga su tienda en pausa y los compradores no pueden pedir hasta que la abra de nuevo.",
+  "shb.dash.pauseRowBody": "¿Se va de viaje o necesita descansar? Ponga en pausa los pedidos nuevos sin cerrar: su tienda sigue en línea, los compradores no pueden pedir hasta que la abra de nuevo, y los pedidos que ya tiene todavía hay que hacerlos y entregarlos.",
   "shb.dash.pauseRowButton": "Poner mi tienda en pausa",
   "shb.dash.pauseQ": "¿Poner su tienda en pausa?",
   "shb.dash.pauseConfirmBody": "Los compradores todavía pueden ver su tienda, pero no pueden pedir. Los pedidos que ya tiene siguen abiertos.",

@@ -341,7 +341,7 @@ export const enShopsBrowse = {
   "shb.ord.slowPaidBody": "Check back in a minute or watch your notifications.",
   // Q2-02 review (SHO-069): pause the shop from Shop settings.
   "shb.dash.pauseRowTitle": "Take a break",
-  "shb.dash.pauseRowBody": "Going out of town or need a rest? Pause your shop and buyers can't order until you open it again.",
+  "shb.dash.pauseRowBody": "Going out of town or need a rest? Pause new orders without closing: your shop stays up, buyers can't order until you open it again, and orders you already have still need to be made and handed over.",
   "shb.dash.pauseRowButton": "Pause my shop",
   "shb.dash.pauseQ": "Pause your shop?",
   "shb.dash.pauseConfirmBody": "Buyers can still see your shop, but they can't order. Orders you already have stay open.",

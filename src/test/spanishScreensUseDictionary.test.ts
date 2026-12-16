@@ -347,6 +347,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/pages/jobs/JobsSection.tsx": ["Jobs settings", "Posted", "Working"],
   // Keyboard key names; the Browse tab reads tr("tabs.browse") (F260q, 11-11).
   "src/components/sections/SectionTabs.tsx": ["ArrowRight", "ArrowLeft", "Home", "End"],
+  // SHO-054: the category radios' key names (KeyboardEvent.key), never shown.
+  "src/components/shops/ShopCategoryQuickPick.tsx": ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"],
   "src/components/sections/SectionSearchBar.tsx": ["Escape"],
   // itemTimesPlan's plan.usual values, compared as identifiers (never rendered by ItemPickupBlock).
   // The time zone the dates are read in (Intl), not words.

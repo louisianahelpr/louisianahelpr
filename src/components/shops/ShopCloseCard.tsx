@@ -6,11 +6,13 @@
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { closeMyShop } from "@/lib/shops/api";
+import { fetchShopOpenOrderCount } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopEdit";
@@ -22,6 +24,10 @@ export default function ShopCloseCard({ shopId, hidden, className = "" }: { shop
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [confirmClose, setConfirmClose] = useState(false);
+  // SHO-062: with open orders the close was refused only after the confirm. The count comes first: while any order is
+  // open, the card says how many with a way to them instead of offering a close that will be turned down.
+  const openOrders = useQuery({ queryKey: ["shops", "open-order-count", shopId], queryFn: () => fetchShopOpenOrderCount(shopId) });
+  const open = openOrders.data ?? 0;
   const close = useMutation({
     mutationFn: closeMyShop,
     onSuccess: () => {
@@ -37,9 +43,16 @@ export default function ShopCloseCard({ shopId, hidden, className = "" }: { shop
       <h2 id="shop-close-card" className="text-base font-semibold">{t("sed.closeCardTitle")}</h2>
       <ShopPauseRow shopId={shopId} />
       <div className="space-y-1">
-        <Button type="button" variant="ghost" size="sm" className="px-0 text-destructive-ink hover:text-destructive-ink" disabled={close.isPending || hidden} onClick={() => setConfirmClose(true)}>
-          {t("sed.close")}
-        </Button>
+        {open > 0 ? (
+          <p className="text-ds-13 text-foreground" data-close-open-orders={open}>
+            {t(open === 1 ? "sed.closeOpenOrders1" : "sed.closeOpenOrders", { n: open })}{" "}
+            <Link to="/shops?tab=shop" className="link-standard font-semibold">{t("sed.closeSeeOrders")}</Link>
+          </p>
+        ) : (
+          <Button type="button" variant="ghost" size="sm" className="px-0 text-destructive-ink hover:text-destructive-ink" disabled={close.isPending || hidden || openOrders.isPending} onClick={() => setConfirmClose(true)}>
+            {t("sed.close")}
+          </Button>
+        )}
         <p className="text-ds-11 text-muted-foreground">{t("sed.closeCardBody")}</p>
         {hidden && <p className="text-ds-11 text-muted-foreground">{t("shb.edit.lockedHidden")}</p>}
       </div>

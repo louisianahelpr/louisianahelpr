@@ -119,3 +119,20 @@ describe("S030: 'gives quotes' shows only while the shop takes custom orders, an
     expect(screen.getByRole("button", { name: "Ask for a custom order" })).toBeTruthy();
   });
 });
+
+// SHO-060: a paused shop's notice has a body for a visitor too (what stopped, what still works), and the owner's says
+// new orders stop while orders already taken still get made.
+// @mutate src/components/shops/ShopView.tsx |             <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p> |             {s.mine && <p>{t("shv.pausedBody")}</p>}
+describe("SHO-060: the paused notice says what stopped", () => {
+  it("a visitor reads that it isn't taking new orders and can still message", async () => {
+    api.fetchShop.mockResolvedValue(page({ paused: true }));
+    renderAt("/shops/s1");
+    expect(await screen.findByText("This shop is paused for now.")).toBeTruthy();
+    expect(screen.getByText("It isn't taking new orders right now. You can still message the shop.")).toBeTruthy();
+  });
+  it("the owner reads that orders already taken still need to be made", async () => {
+    api.fetchShop.mockResolvedValue(page({ paused: true, mine: true, owner_id: "u1" }));
+    renderAt("/shops/s1");
+    expect(await screen.findByText(/Orders you already have still need to be made and handed over\./)).toBeTruthy();
+  });
+});

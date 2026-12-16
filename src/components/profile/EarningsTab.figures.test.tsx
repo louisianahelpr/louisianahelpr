@@ -30,6 +30,7 @@
 // @mutate src/components/profile/EarningsTab.tsx |           {feeDue > 0 && ( |           {false && (
 // @mutate src/pages/profile/types.ts |   earnings: "Money", |   earnings: "Earnings & Payouts",
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
@@ -134,9 +135,11 @@ import { EarningsTab } from "./EarningsTab";
 
 async function renderTab({ settle = true, earningsJobs = jobs, url = "/profile?tab=earnings" } = {}) {
   render(
-    <MemoryRouter initialEntries={[url]}>
-      <EarningsTab earningsJobs={earningsJobs} tips={tips} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[url]}>
+        <EarningsTab earningsJobs={earningsJobs} tips={tips} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   // The two-view page shows "Tax reporting:" only on its Payouts view, so the
   // settle point is the Earned card, present on both designs.

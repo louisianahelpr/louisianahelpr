@@ -143,7 +143,8 @@ describe("the database: Hire is an offer, Accept completes after setup (Q1180)",
     // dropped (20261004193221); complete_job_accept closes the other
     // applications itself.
     expect(defs.has("reject_other_applications_on_accept")).toBe(false);
-    expect(body("complete_job_accept")).toMatch(/UPDATE public\.applications\s+SET status = 'rejected', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending';/);
+    // JOB-501 (20261215234942): a Helpr holding a future date or a date offer of the series is kept (two NOT EXISTS).
+    expect(body("complete_job_accept")).toMatch(/UPDATE public\.applications\s+SET status = 'rejected', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending'(?:\s*--[^\n]*)?(?:\s+AND NOT EXISTS \(SELECT 1 FROM public\.series_(?:visit_holds|date_offers) [^;]*?\))*;/);
   });
 
   it("a direct offer's Accept works like a regular offer's (Q1185, owner 2026-10-03)", () => {

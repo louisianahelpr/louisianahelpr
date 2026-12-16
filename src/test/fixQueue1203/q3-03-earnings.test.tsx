@@ -9,6 +9,7 @@
  * @mutate src/components/profile/EarningsTab.tsx |   const earnedFailed = !!sectionError; |   const earnedFailed = false;
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
@@ -82,17 +83,19 @@ const ERROR = "Couldn't load your earnings.";
 
 function renderTab(failed: boolean, url = "/profile?tab=earnings") {
   return render(
-    <MemoryRouter initialEntries={[url]}>
-      <EarningsTab
-        earningsJobs={[]}
-        tips={[]}
-        loading={false}
-        onBack={() => {}}
-        helperId="helper-1"
-        helperName="Test Helpr"
-        sectionError={failed ? <p role="alert">{ERROR}</p> : undefined}
-      />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[url]}>
+        <EarningsTab
+          earningsJobs={[]}
+          tips={[]}
+          loading={false}
+          onBack={() => {}}
+          helperId="helper-1"
+          helperName="Test Helpr"
+          sectionError={failed ? <p role="alert">{ERROR}</p> : undefined}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

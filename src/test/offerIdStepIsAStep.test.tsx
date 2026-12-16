@@ -4,6 +4,9 @@
  * a step: the sheet shows it as a plain line (role="status", no alert), and drops it once the ID sheet closes with the
  * poster verified. Any other refusal is still the red block. (Resuming the offer after the check: FTU-1701,
  * fixQueue1203/q1-12.offer.test.tsx.)
+ * Train audit-highs-1215: FTU-0741 (ftu-a lane) closes the Hire sheet when the ID sheet really opens, so the plain
+ * line is the fallback for an ID sheet that did not open (its module failed to load, or open answered false). Both
+ * paths are checked here: never the red block for the poster's ID.
  *
  * @mutate src/components/ResponseDeadlineDialog.tsx |       if (isPosterIdRefusalOrItsWords(err)) setIdStep(msg);\n      else setErrorMessage(msg); |       setErrorMessage(msg);
  * @mutate src/components/ResponseDeadlineDialog.tsx |   useEffect(() => (idStep ? whenPosterVerifiedAfterIdSheet(() => setIdStep(null)) : undefined), [idStep]); |
@@ -30,6 +33,11 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+const idSheet = vi.hoisted(() => ({ opens: false }));
+vi.mock("@/lib/posterIdAtOffer", async (orig) => {
+  const real = await orig<typeof import("@/lib/posterIdAtOffer")>();
+  return { ...real, openPosterIdCheckForRefusalOrWords: async (err: unknown) => (idSheet.opens ? real.openPosterIdCheckForRefusalOrWords(err) : false) };
+});
 
 import { ResponseDeadlineDialog } from "@/components/ResponseDeadlineDialog";
 import { closeIdentityCheck, openIdentityCheck } from "@/lib/identityCheck";
@@ -37,8 +45,8 @@ import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 const ID_WORDS = "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.";
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
-const sheet = (onConfirm: () => Promise<void>) =>
-  render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={onConfirm} onClose={vi.fn()} draftKey="app-1" job={{ id: "job-1" }} /></MemoryRouter>);
+const sheet = (onConfirm: () => Promise<void>, onClose = vi.fn()) =>
+  render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={onConfirm} onClose={onClose} draftKey="app-1" job={{ id: "job-1" }} /></MemoryRouter>);
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -51,6 +59,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   setIdentityCheckOn(false);
   h.idRow = { idv_status: null, is_seed: false };
+  idSheet.opens = false;
   sessionStorage.clear();
 });
 
@@ -59,6 +68,17 @@ describe("the poster's ID check at the offer is a step, not a failure (JOB-170)"
     sheet(vi.fn(async () => { throw new Error(ID_WORDS); }));
     fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
     expect((await screen.findByRole("status")).textContent).toBe(ID_WORDS);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText(/Couldn't send/)).toBeNull();
+  });
+
+  it("FTU-0741: when the ID sheet opens, the Hire sheet steps aside with no red block", async () => {
+    idSheet.opens = true;
+    const onClose = vi.fn();
+    sheet(vi.fn(async () => { throw new Error(ID_WORDS); }), onClose);
+    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    await settle();
+    expect(onClose).toHaveBeenCalled();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByText(/Couldn't send/)).toBeNull();
   });

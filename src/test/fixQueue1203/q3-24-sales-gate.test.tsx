@@ -112,10 +112,13 @@ const notConnected: StripePayoutData = { connected: false, payouts_enabled: fals
 const SOLD = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "succeeded", executed_at: new Date().toISOString(), attempts: 0, title: "Oak chair", items: ["Oak chair"] };
 
 function tab() {
+  // FTU-1339 (train audit-highs-1215): EarningsTab's 1099-K banner reads the whole year with useQuery, so it needs a client.
   return (
-    <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
-      <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
+        <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 

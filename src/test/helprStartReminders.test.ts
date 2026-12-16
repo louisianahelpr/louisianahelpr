@@ -136,9 +136,11 @@ describe("start reminders for hired Helprs (Q2483)", () => {
     for (const p of soloBranch) expect(sweep, `solo branch: ${p}`).toContain(p);
     // Exact both ways: the repost test = owes_dayof + the solo branch.
     expect([...owesPreds].sort()).toEqual(repostPreds.filter((p) => !soloBranch.includes(p)).sort());
-    // And it reposts at the same moment the 2-hour reminder opens.
+    // And it reposts no earlier than the 2-hour reminder opens: at 2 hours before the start, or FTU-1728's hour after
+    // a hire when that is later (20261216002531 combines both lanes).
     // JOB-236 (owner Q1 A): a late hire (or a late move) is never reposted; they are asked to confirm every 30 minutes.
-    expect(repost).toContain("IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN");
+    expect(repost).toContain("v_due := LEAST(r.starts_at, GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour', r.starts_at - interval '2 hours')));");
+    expect(repost).toContain("IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN");
   });
 
   it("claims each reminder once per job and Helpr before sending it", () => {

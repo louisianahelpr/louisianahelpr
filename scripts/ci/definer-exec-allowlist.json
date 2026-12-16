@@ -840,6 +840,7 @@
     "shops_my_permits()": "client",
     "shops_submit_permit(text, text, date)": "client",
     "shops_my_pickup_address_problem()": "client",
+    "shops_helpr_delivery_ready(uuid)": "client",
     "declutter_send_saver_offer(uuid, integer, integer)": "reviewed 2026-11-19 (Q14): Declutter top 5, fresh pricing+authz review (AUTHZ/RLS clean); require_feature + ban + declutter_assert_member; the seller's own live listing only (seller_id = the caller, row locked); offers go to savers with no block, never test data to a real member; once per item per 24 h; moves no money.",
     "declutter_set_auto_liker_offer(uuid, integer)": "reviewed 2026-11-25 (Q14): Declutter auto-offer new savers (20261126002822, #4998); review-only pass, 2 MEDIUM fixed. require_feature + ban + declutter_assert_member; only the caller's own listing (seller_id = the caller, row locked); sets or clears that listing's auto-offer rule (5-50% off, at least half the price, never below the seller's lowest price); moves no money.",
     "declutter_selling_home()": "reviewed 2026-11-19 (Q14): Declutter top 5, fresh pricing+authz review (AUTHZ/RLS clean); reads only the caller's own selling (seller_id = auth.uid()); counts, never names.",

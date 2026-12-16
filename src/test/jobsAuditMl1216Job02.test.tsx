@@ -1,7 +1,7 @@
 /**
  * Jobs deep audit 12-03, lane job-02 (audit-ml-1216): small copy and logic guards. Each block names its finding.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { enJobsHelpr as en } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr as es } from "@/lib/i18n/esJobsHelpr";
 
@@ -62,5 +62,36 @@ describe("JOB-086: the open-job cap notice is calm, readable and says what frees
     expect(container.textContent).not.toMatch(/complete/i);
     expect(screen.getByRole("link", { name: "See my posts" }).getAttribute("href")).toBe("/posts");
     expect(container.querySelector("[data-open-job-limit]")?.getAttribute("tabindex")).toBe("-1");
+  });
+});
+
+describe("JOB-062: a toast's field inside a closed 'More options' fold opens the fold", () => {
+  it("scrollToField opens OptionalExtras, then scrolls to the field", async () => {
+    const { render, screen, act } = await import("@testing-library/react");
+    const { Repeat } = await import("lucide-react");
+    const { OptionalExtras } = await import("@/components/postjob/OptionalExtras");
+    const { scrollToField } = await import("@/pages/post-job/postJobFormHelpers");
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    render(
+      <OptionalExtras icon={Repeat} title="More options" summary="" filled={false} testId="fold">
+        <div id="recurrence-days">days</div>
+      </OptionalExtras>,
+    );
+    expect(screen.getByTestId("fold").hasAttribute("data-open")).toBe(false);
+    vi.useFakeTimers();
+    try {
+      act(() => { scrollToField("recurrence-days"); });
+      await act(async () => { vi.advanceTimersByTime(200); });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(screen.getByTestId("fold").hasAttribute("data-open")).toBe(true);
+    expect(scrolled).toHaveBeenCalled();
+  });
+  it("the repeat-days toast points at the weekday picker", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/Pick at least one day this job repeats on\."\);\s*\/\/[^\n]*\n\s*scrollToField\("recurrence-days"\)/);
+    expect(readFileSync("src/components/postjob/RecurringSchedulePicker.tsx", "utf8")).toContain('id="recurrence-days"');
   });
 });

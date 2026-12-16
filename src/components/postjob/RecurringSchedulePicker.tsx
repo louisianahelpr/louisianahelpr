@@ -113,7 +113,7 @@ export function RecurringSchedulePicker({
             rather than being a second hand-typed list — with the full day name
             moved to `aria-label`, so the accessible name gets better, not
             worse. */}
-        <div role="group" aria-label="Days of the week" className="grid grid-cols-3 min-[330px]:grid-cols-4 min-[480px]:grid-cols-7 gap-1">
+        <div id="recurrence-days" role="group" aria-label="Days of the week" className="grid grid-cols-3 min-[330px]:grid-cols-4 min-[480px]:grid-cols-7 gap-1">
           {WEEKDAY_LABELS.map((label, d) => {
             const active = days.includes(d);
             return (

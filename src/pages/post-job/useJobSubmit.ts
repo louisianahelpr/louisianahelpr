@@ -569,7 +569,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // says why.
     if (isRecurring && recurrenceDays.length === 0) {
       toast.error("Pick at least one day this job repeats on.");
-      scrollToField("date");
+      // JOB-062: the weekday picker itself (in the "More options" fold, which scrollToField opens), not the date strip.
+      scrollToField("recurrence-days");
       return;
     }
     setConfirmed(false);

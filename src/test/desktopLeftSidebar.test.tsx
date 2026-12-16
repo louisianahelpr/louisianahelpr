@@ -8,7 +8,7 @@
  * `.app-shell-frame { left }`, `#root { padding-left }`, `[data-rail-inset] { left }`.
  *
  * @mutate src/components/DesktopSidebarNav.tsx | className={`fixed left-0 top-0 bottom-0 z-40 | className={`fixed right-0 top-0 bottom-0 z-40
- * @mutate src/components/DesktopSidebarNav.tsx | <HelprMark to="/home" size="md" emblemOnly /> | <HelprMark to="/home" size="md" />
+ * @mutate src/components/DesktopSidebarNav.tsx | <HelprMark to="/home" size="md" emblemOnly lockup /> | <HelprMark to="/home" size="md" />
  * @mutate src/components/DesktopSidebarNav.tsx |           onClick={() => setCreateOpen(true)} |           onClick={() => navigate("/post-job")}
  * @mutate src/components/DesktopSidebarNav.tsx |     leftItems[0],\n    exploreItem, |     leftItems[0],
  * @mutate src/components/DesktopSidebarNav.tsx |                       // Count badges are --alert, never rust (spec v2 §1.1).\n                      background: "hsl(var(--alert))", |                       // Count badges are --alert, never rust (spec v2 §1.1).\n                      background: "hsl(var(--burnt-sienna))",
@@ -86,11 +86,12 @@ describe("the LEFT sidebar (board 11)", () => {
     expect(nav.className).not.toMatch(/\bright-0\b/);
   });
 
-  it("H logo, never the wordmark", () => {
+  it("H logo with the LOUISIANA / Helpr lockup (owner 2026-12-15), never the old 'Helpr · LA' wordmark", () => {
     mount();
     const nav = document.querySelector('nav[aria-label="Primary"]') as HTMLElement;
     expect(nav.querySelector("img")).not.toBeNull();
-    expect(nav.textContent ?? "").not.toMatch(/Helpr/);
+    expect(nav.querySelector("[data-helpr-lockup]")?.textContent).toBe("LouisianaHelpr");
+    expect(nav.textContent ?? "").not.toMatch(/· LA/);
   });
 
   it("Create opens the create sheet", () => {

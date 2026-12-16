@@ -22,7 +22,7 @@
  * @mutate src/components/sections/GuestListEnd.tsx |       {!filters.hasFilters && <GuestHowItWorks | {<GuestHowItWorks
  * @mutate src/components/sections/GuestListEnd.tsx |           onAlerts={async () => navigate(NOTIFY_SIGNUP_URL)} |           onAlerts={async () => navigate("/signup")}
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
- * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className= | <HelprMark size="sm" emblemOnly to="/home" className=
+ * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly lockup to={backHome ? "/" : guestHomePath()} className= | <HelprMark size="sm" emblemOnly lockup to="/home" className=
  * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 min-[375px]:text-ds-14 h-11 | text-ds-11 h-11
  * @mutate src/pages/home/GuestAuthActions.tsx |  min-[375px]:text-ds-14 h-11 |  h-11
  * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
@@ -301,10 +301,10 @@ describe("the end of a short guest list", () => {
 describe("the header", () => {
   it("the guest H goes to / with backHome (phone web) and the guest home in the app; the members' H is unchanged", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
-    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : guestHomePath\(\)\} className=/);
+    expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly lockup to=\{backHome \? "\/" : guestHomePath\(\)\} className=/);
     // Fix queue Q1-12: the members' H goes through logoTo, which is still /home for anyone signed in (or holding a
     // stored session); only a signed-out visitor on the member bar goes to /.
-    expect(bar.match(/<HelprMark size="sm" emblemOnly to=\{logoTo\} \/>/g) ?? []).toHaveLength(2);
+    expect(bar.match(/<HelprMark size="sm" emblemOnly lockup to=\{logoTo\} \/>/g) ?? []).toHaveLength(2);
     expect(bar).toContain('const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";');
   });
 
@@ -522,7 +522,7 @@ describe("second review 12-03", () => {
 describe("visual check 12-03", () => {
   it("the guest H keeps its shape: never shrunk in the row, hidden below 360px beside the back arrow (page and shell)", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
-    expect(bar).toContain('<HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />');
+    expect(bar).toContain('<HelprMark size="sm" emblemOnly lockup to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />');
     const row = { id: "j1", title: "Help move furniture", category: "moving", budget: 71, location: "New Orleans, LA", status: "open", created_at: "2026-12-02T00:00:00Z" };
     const html = browseShellHtml([row], Date.parse("2026-12-03T00:00:00Z"), { src: "/h.webp", srcset: "/h.webp 1x" });
     const top = html.slice(html.indexOf("data-shell-phone-top"), html.indexOf('class="app-top-bar') + 2000);

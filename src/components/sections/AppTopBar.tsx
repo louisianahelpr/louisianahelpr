@@ -277,13 +277,13 @@ export function AppTopBar({
                       src/test/firstLaunchPolish1203.test.tsx. */}
                   {/* Visual check 12-03 (problem 2): with the back arrow, a 320 row has no room for the H; it hides below
                       360px (design rule 4: the logo shrinks first, by hiding, never squashed to ~10px wide). */}
-                  <HelprMark size="sm" emblemOnly to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
+                  <HelprMark size="sm" emblemOnly lockup to={backHome ? "/" : guestHomePath()} className={`[&_img]:shrink-0 [&_img]:object-contain${backHome ? " max-[359px]:hidden" : ""}`} />
                 </div>
               </>
             ) : title ? (
               <h1 data-top-bar-title="" className="min-w-0 flex-1 truncate text-page-title text-foreground group-has-[[data-search-open]]/top:!sr-only" title={title}>{title}</h1>
             ) : (
-              <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly to={logoTo} /></div>
+              <div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly lockup to={logoTo} /></div>
             )}
             <div data-testid="app-top-bar-search" className="flex min-w-0 shrink-0 justify-end has-[[data-search-open]]:flex-1">{search}</div>
             <div className="flex items-center shrink-0">
@@ -299,7 +299,7 @@ export function AppTopBar({
                 {titleEl}
               </div>
             ) : titleEl ?? (
-              <HelprMark size="sm" emblemOnly to={logoTo} />
+              <HelprMark size="sm" emblemOnly lockup to={logoTo} />
             )}
             <div className="flex items-center shrink-0 gap-1">
               {personal}

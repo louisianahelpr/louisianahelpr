@@ -82,7 +82,7 @@ describe("1. a signed-out visitor opens on Declutter unless this device picked J
     localStorage.setItem("helpr_explore_last:guest", "jobs");
     expect(guestTabPath("/home")).toBe("/browse");
     expect(code("src/pages/explore/Explore.tsx")).toContain('if (!user) return <Navigate replace to={last === "jobs" ? "/browse" : "/declutter"} />;');
-    expect(code("src/components/sections/AppTopBar.tsx")).toContain('emblemOnly to={backHome ? "/" : guestHomePath()}');
+    expect(code("src/components/sections/AppTopBar.tsx")).toContain('emblemOnly lockup to={backHome ? "/" : guestHomePath()}');
     // Every guest landing reads the one helper (inventory floor: NativeRedirect, the launch route x4, the dock, the H).
     const uses = ["src/components/NativeRedirect.tsx", "src/lib/nativeLaunchRoute.ts", "src/components/mobileNav/mobileNavHelpers.ts", "src/components/sections/AppTopBar.tsx"]
       .reduce((n, f) => n + (code(f).match(/guestHomePath\(\)/g) ?? []).length, 0);

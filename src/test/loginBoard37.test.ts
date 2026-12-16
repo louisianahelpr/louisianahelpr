@@ -6,7 +6,7 @@
  * width (the lg two-panel split is gone). Restyle only: the form still submits
  * through handleLogin, and Log in and Create account stay separate flows.
  *
- * @mutate src/components/auth/AuthCardHead.tsx | <HelprMark to="/" size="lg" emblemOnly /> | <img src="/apple-touch-icon.png" alt="" className="w-16 h-16 rounded-full" />
+ * @mutate src/components/auth/AuthCardHead.tsx | <HelprMark to="/" size="lg" emblemOnly lockup /> | <img src="/apple-touch-icon.png" alt="" className="w-16 h-16 rounded-full" />
  * @mutate src/pages/auth/Login.tsx | <AuthShell hideHeader hideBack centerColumn | <AuthShell hideHeader centerColumn
  * @mutate src/pages/auth/Login.tsx | import { Loader2, Eye, EyeOff, Check, ShieldCheck, X } from "lucide-react"; | import { Loader2, Eye, EyeOff, Check, ShieldCheck, X, Mail } from "lucide-react";
  * @mutate src/components/auth/SocialAuthButtons.tsx | aria-label={loading ? t("auth.connecting") : undefined} | aria-label={loading ? t("auth.connecting") : label}
@@ -18,7 +18,7 @@
       backTo="/"
 
  * @mutate src/components/auth/SocialAuthButtons.tsx | style={provider === "apple" ? { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" } : undefined} | style={undefined}
- * @mutate src/components/auth/AuthCardHead.tsx |       <HelprMark to="/" size="lg" emblemOnly /> |       <HelprMark to="/home" size="lg" emblemOnly />
+ * @mutate src/components/auth/AuthCardHead.tsx |       <HelprMark to="/" size="lg" emblemOnly lockup /> |       <HelprMark to="/home" size="lg" emblemOnly lockup />
  * @mutate src/pages/auth/Login.tsx | <AuthCardMarkRow /> | <span />
  * @mutate src/pages/auth/Login.tsx |         <div className="grid gap-6 w-full [&>*]:min-w-0"> |         <div className={SOCIAL_SIGN_IN_ENABLED ? "grid gap-6 lg:grid-cols-[1fr_auto_1fr] lg:gap-14 lg:items-stretch" : "grid gap-6 w-full"}>
  * @mutate src/lib/i18n/enScreens.ts | "login.title": "Log in", | "login.title": "Log In",
@@ -47,12 +47,12 @@ describe("Log in matches board 37", () => {
     expect(src).toContain("<form onSubmit={handleLogin} noValidate");
   });
 
-  it("the card opens with the ROUND H app icon, 'Log in' and the welcome line; no wordmark", () => {
+  it("the card opens with the H and its LOUISIANA / Helpr lockup (owner 2026-12-15), 'Log in' and the welcome line; never the old wordmark", () => {
     // Owner 2026-10-20: the H mark used everywhere, never the round app icon in a circle. Since owner 11-21 it is drawn
     // by the card's shared top row (AuthCardMarkRow, with the back arrow), which the card opens with.
     expect(src).toContain("<AuthCardMarkRow />");
     const head = blankComments(readFileSync(resolve(__dirname, "../components/auth/AuthCardHead.tsx"), "utf8"));
-    expect(head).toMatch(/<HelprMark to="\/" size="lg" emblemOnly \/>/);
+    expect(head).toMatch(/<HelprMark to="\/" size="lg" emblemOnly lockup \/>/);
     expect(head).not.toMatch(/apple-touch-icon/);
     expect(src).not.toMatch(/apple-touch-icon/);
     // The words come from the dictionary (Spanish option, 2026-10-29); English is en.ts.
@@ -118,7 +118,7 @@ describe("Log in matches board 37", () => {
       expect(f).toContain("<AuthCardMarkRow />");
     }
     const head = blankComments(readFileSync(resolve(__dirname, "../components/auth/AuthCardHead.tsx"), "utf8"));
-    expect(head).toMatch(/<HelprMark to="\/" size="lg" emblemOnly \/>/);
+    expect(head).toMatch(/<HelprMark to="\/" size="lg" emblemOnly lockup \/>/);
     expect(social).toContain('style={provider === "apple" ? { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" } : undefined}');
   });
 });

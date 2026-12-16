@@ -298,4 +298,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.map.unavailable": "El mapa no está disponible ahora.",
   "jh.map.stillOnList": "Todos los trabajos abiertos siguen en la lista.",
   "jh.map.offline": "No tiene conexión. El mapa va a cargar cuando vuelva a estar en línea.",
+  "jh.f.noLocList": "No podemos ver su ubicación, así que esta lista muestra todas las distancias.",
+  "jh.f.tryAgain": "Intentar de nuevo",
 };

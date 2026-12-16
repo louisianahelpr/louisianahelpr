@@ -68,3 +68,19 @@ describe("one outage, one title (JOB-031)", () => {
     expect(screen.queryByText(/of you\b/)).toBeNull();
   });
 });
+
+import { NearbyUnavailableLine } from "@/components/dashboard/NearbyUnavailableLine";
+import { fireEvent } from "@testing-library/react";
+
+describe("a picked radius with no location says so (JOB-019)", () => {
+  it("draws one line with Try again, and none while loading or when the radius ran", () => {
+    const retry = vi.fn();
+    render(<NearbyUnavailableLine unavailable loading={false} onRetry={retry} />);
+    expect(screen.getByText(/We can't see your location, so this list shows every distance\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(retry).toHaveBeenCalledTimes(1);
+    cleanup();
+    const { container } = render(<><NearbyUnavailableLine unavailable loading onRetry={retry} /><NearbyUnavailableLine unavailable={false} loading={false} onRetry={retry} /></>);
+    expect(container.innerHTML).toBe("");
+  });
+});

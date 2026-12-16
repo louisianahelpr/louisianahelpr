@@ -32,6 +32,7 @@ import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { ScrollAwaySpacer } from "@/components/sections/ScrollAwayScope";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { JobsSaveSearchRow } from "@/components/dashboard/JobsSaveSearchRow";
+import { NearbyUnavailableLine } from "@/components/dashboard/NearbyUnavailableLine";
 import type { BrowseTasksFeedProps } from "@/components/dashboard/browseTasksFeedProps";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -343,7 +344,7 @@ export function BrowseTasksFeed({
         // Owner 11-14 (Depop/Vinted audit item 5): room for Jobs' tabs and chips, which overlay the list's top on a phone
         // and slide away while it scrolls down (ScrollAway.tsx). None in the map view, so the rows stay steady there.
         // Deep audit 11-22 #29: Save this search sits right under the spacer while the chips overlay the list (a phone).
-        top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></>}
+        top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /><NearbyUnavailableLine unavailable={filters.nearbyUnavailable} loading={filters.userLoc?.status === "loading" || filters.userLoc?.status === "idle"} onRetry={filters.retryLocation} /></>}
       >
       {/* Job list — rendered directly in the PageScaffold panel (which is
           already a frosted liquid-glass surface), mirroring the Messages /

@@ -315,6 +315,8 @@ export const enJobsHelpr = {
   "jh.map.unavailable": "The map isn't available right now.",
   "jh.map.stillOnList": "Every open job is still on the list.",
   "jh.map.offline": "You're offline. The map will load when you're back online.",
+  "jh.f.noLocList": "We can't see your location, so this list shows every distance.",
+  "jh.f.tryAgain": "Try again",
 } as const;
 
 addEnglish(enJobsHelpr);

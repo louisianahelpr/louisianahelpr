@@ -19,7 +19,7 @@
  *
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |   const shown = parts.filter(([n]) => n > 0) |   const shown = parts.filter(() => true)
  * @mutate src/pages/home/HomeDashboard.tsx |                 const line = summary.tiles[s.key]; |                 const line = summary.tiles[s.key] ?? "0";
- * @mutate src/components/sections/AppTopBar.tsx | ) : titleEl ?? (\n              <HelprMark size="sm" emblemOnly to={logoTo} /> | ) : titleEl ?? (\n              <HelprMark size="sm" to={logoTo} />
+ * @mutate src/components/sections/AppTopBar.tsx | ) : titleEl ?? (\n              <HelprMark size="sm" emblemOnly lockup to={logoTo} /> | ) : titleEl ?? (\n              <HelprMark size="sm" to={logoTo} />
  * @mutate src/components/MobileNav.tsx |                 background: "hsl(var(--alert))", |                 background: "hsl(var(--burnt-sienna))",
  * @mutate src/components/notificationPanel/NotificationTrigger.tsx | style={{ background: "hsl(var(--alert))", color: "#fff" }} | style={{ background: "hsl(var(--burnt-sienna))", color: "#fff" }}
  * @mutate src/components/MobileNav.tsx |           <Icon\n            className="w-[22px] h-[22px] transition-all duration-200" |           {path === "/jobs" && <img alt="" src="avatar.png" />}\n          <Icon\n            className="w-[22px] h-[22px] transition-all duration-200"
@@ -132,7 +132,9 @@ describe("2. phone Home keeps the H logo (owner 2026-10-20 08:30Z), never the wo
     const bar = screen.getByTestId("app-top-bar");
     const logo = bar.firstElementChild as HTMLElement;
     expect(logo.querySelector("img")).not.toBeNull();
-    expect(logo.textContent ?? "").not.toMatch(/Helpr/);
+    // Owner 2026-12-15 (mockup option 3): the H plus the LOUISIANA / Helpr lockup, never the old "Helpr · LA" wordmark.
+    expect(logo.querySelector("[data-helpr-lockup]")?.textContent).toBe("LouisianaHelpr");
+    expect(logo.textContent ?? "").not.toMatch(/· LA/);
     expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Inbox", "You, TP"]); // the Inbox (owner 11-15); the avatar's initials are in its name (WCAG 2.5.3, Q1816)
   });
 

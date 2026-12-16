@@ -10,7 +10,16 @@
  *
  * @mutate src/lib/pdfDocument.ts |   doc.addImage(HELPR_MARK_PNG, "PNG", MARGIN, 52, MARK_W, MARK_H);\n |   doc.addImage(HELPR_MARK_PNG, "PNG", MARGIN, 52, MARK_W, MARK_H);\n  doc.text("Helpr", MARGIN + MARK_W + 10, 78);\n
  * @mutate src/lib/pdfDocument.ts |   doc.addImage(HELPR_MARK_PNG, "PNG", MARGIN, 52, MARK_W, MARK_H);\n |   doc.text("Helpr \u00b7 LA", MARGIN, 78);\n
- * @mutate src/components/PageHeader.tsx | <HelprMark to="/home" size="md" emblemOnly /> | <HelprMark to="/home" size="md" hideEmblem />
+ * @mutate src/components/PageHeader.tsx | <HelprMark to="/home" size="md" emblemOnly lockup /> | <HelprMark to="/home" size="md" hideEmblem />
+ *
+ * Owner 2026-12-15 ~7:45 PM (pop-up, mockup option 3; supersedes Q2042's "H alone everywhere", closes audit V-002):
+ * the HEADER mark is the H with a small letter-spaced "LOUISIANA" over "Helpr" (`emblemOnly lockup`) on the
+ * signed-out bar, the desktop rail, the phone top bar and the Log in / Sign up cards. Still never "Helpr · LA".
+ *
+ * @mutate src/components/Navbar.tsx | <HelprMark to="/" size="md" emblemOnly lockup className="shrink-0" | <HelprMark to="/" size="md" emblemOnly className="shrink-0"
+ * @mutate src/components/DesktopSidebarNav.tsx | <HelprMark to="/home" size="md" emblemOnly lockup /> | <HelprMark to="/home" size="md" emblemOnly />
+ * @mutate src/components/auth/AuthCardHead.tsx | <HelprMark to="/" size="lg" emblemOnly lockup /> | <HelprMark to="/" size="lg" emblemOnly />
+ * @mutate src/components/HelprMark.tsx |             Louisiana\n | \n
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -36,6 +45,23 @@ describe("the brand mark is the H alone", () => {
   it("every HelprMark is emblemOnly (no 'Helpr · LA' wordmark)", () => {
     const wordmarks = uses.filter((u) => !/\bemblemOnly\b/.test(u.tag)).map((u) => `${u.f}: ${u.tag}`);
     expect(wordmarks).toEqual([]);
+  });
+
+  it("the header marks draw the LOUISIANA / Helpr lockup (owner 2026-12-15, audit V-002)", () => {
+    const HEADER_FILES = [
+      "src/components/Navbar.tsx",
+      "src/components/DesktopSidebarNav.tsx",
+      "src/components/sections/AppTopBar.tsx",
+      "src/components/PageHeader.tsx",
+      "src/components/auth/AuthCardHead.tsx",
+    ];
+    const header = uses.filter((u) => HEADER_FILES.includes(u.f));
+    expect(header.length).toBeGreaterThan(7);
+    expect(header.filter((u) => !/\blockup\b/.test(u.tag)).map((u) => `${u.f}: ${u.tag}`)).toEqual([]);
+    for (const f of HEADER_FILES) expect(header.some((u) => u.f === f), f).toBe(true);
+    // The lockup's words: "Louisiana" (shown in capitals) over "Helpr", never the "· LA" tail.
+    const mark = blankComments(fs.readFileSync("src/components/HelprMark.tsx", "utf8"));
+    expect(mark).toMatch(/emblemOnly && lockup && \([\s\S]*?className="helpr-lockup-state uppercase"[\s\S]*?>\s*Louisiana\s*<\/span>[\s\S]*?>\s*Helpr\s*<\/span>/);
   });
 
   it("the PDF letterhead draws the H image and no wordmark text", () => {

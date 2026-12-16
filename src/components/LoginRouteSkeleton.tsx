@@ -59,10 +59,10 @@ const LoginRouteSkeleton = () => (
             stack. Pinned to Login.tsx by src/test/loginSkeletonMatchesLogin.test.ts. */}
         <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6">
           <div className="flex flex-col items-center text-center gap-1.5">
-            {/* HelprMark size="lg" emblemOnly is h-14; a bone, because the
+            {/* HelprMark size="lg" emblemOnly lockup: the H is h-14 with the LOUISIANA/Helpr words beside it; a bone, because the
                 image would put the logo asset on the entry chunk. */}
             <div className="mb-2" aria-hidden>
-              <Skeleton className="h-14 w-14 rounded-xl" />
+              <Skeleton className="h-14 w-36 rounded-xl" />
             </div>
             <h1 className="sr-only">Log in</h1>
             <Skeleton className="h-4 w-44 rounded" aria-hidden />

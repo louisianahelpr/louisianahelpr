@@ -59,8 +59,8 @@ describe("the home page calls itself Louisiana Helpr", () => {
     expect(read("vite.config.ts")).toContain(`name: "${NAME}",`);
   });
 
-  it("the logo is left alone: the emblem still has no wordmark beside it", () => {
+  it("the logo is the H with the LOUISIANA / Helpr lockup (owner 2026-12-15), never the old wordmark", () => {
     // B115 11-04: the emblem keeps its size in the top bar now that Declutter sits in it (shrink-0, nav fits 320).
-    expect(read("src/components/Navbar.tsx")).toContain(`<HelprMark to="/" size="md" emblemOnly className="shrink-0" label={wordInLang("fd.nav.helprHome", "Helpr home")} />`);
+    expect(read("src/components/Navbar.tsx")).toContain(`<HelprMark to="/" size="md" emblemOnly lockup className="shrink-0" label={wordInLang("fd.nav.helprHome", "Helpr home")} />`);
   });
 });

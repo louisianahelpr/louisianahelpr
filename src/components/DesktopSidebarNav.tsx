@@ -233,7 +233,7 @@ const DesktopSidebarRail = () => {
           tabs row's. Guard: src/test/desktopHeadLevelWithRail.test.ts. */}
       {/* Design audit r2 #39: helpr-emblem-disc puts the H on a cream disc in dark mode (index.css). */}
       <div className="helpr-emblem-disc px-5 pt-5 pb-4 shrink-0">
-        <HelprMark to="/home" size="md" emblemOnly />
+        <HelprMark to="/home" size="md" emblemOnly lockup />
       </div>
       <div className="px-3 pb-3 shrink-0">
         <Button

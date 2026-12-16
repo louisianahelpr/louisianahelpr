@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -23,6 +23,7 @@ import { fetchShopCategories, type ShopBadges, type ShopCategory } from "@/lib/s
 import type { MsgKey } from "@/lib/i18n/en";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
+import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -200,6 +201,9 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   const checking = settled && allowOpenOrders && !!uid && openOrder.isPending && openOrder.fetchStatus !== "idle";
   // After the open-order branch (Q2-04 review): a member with an open order keeps it on a failed switch read.
   if (settled && failed && !checking) return <ShopsCheckFailed title={title} backTo={backTo} sectionRoot={!!skeleton} onRetry={tryAgain} />;
+  // SHO-032: the iPhone app lists no closed section and says nothing is "coming soon" (owner 10-31); an old
+  // notification or a shared /shops link opened there goes Home instead.
+  if (settled && !checking && hideUnopenedInApp()) return <Navigate to="/home" replace />;
   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
   // A section's own root (/shops) passes its section frame: a sub-screen's AppPage draws a back arrow there.
   if (skeleton) return <>{skeleton}</>;

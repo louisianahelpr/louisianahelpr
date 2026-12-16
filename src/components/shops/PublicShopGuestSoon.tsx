@@ -8,12 +8,14 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 
 export function PublicShopGuestSoon({ back }: { back: string }) {
   const { t } = useLanguage();
   return (
     <div className="w-full space-y-2" data-public-shop-guest-soon="">
-      <p className="w-full rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground">{t("shb.pub.opensSoon")}</p>
+      {/* SHO-032: never "opens soon" in the iPhone app (owner 10-31, hideUnopenedInApp). */}
+      {!hideUnopenedInApp() && <p className="w-full rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground">{t("shb.pub.opensSoon")}</p>}
       <div className="flex justify-center">
         <Button asChild variant="outline" className="w-full rounded-full sm:w-auto sm:px-8">
           <Link to="/signup">{t("shb.pub.join")}</Link>

@@ -30,6 +30,7 @@ import { ShopReportShop } from "./ShopReport";
 import { useLanguage } from "@/lib/i18n/language";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import "@/lib/i18n/enShopsBrowse";
+import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 
 const SHOP_PAGE_ROBOTS = "noindex, follow";
 /** SHO-008: a found live shop once Shops is open to everyone (api/share.ts SHOP_ROBOTS_OPEN says the same before JS). */
@@ -87,7 +88,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
         actions={
           signedIn ? (
             // A member without Shops yet (testers-only today): they can look and share; ordering opens later.
-            <p className="w-full rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground">
+            // SHO-032: the iPhone app says nothing is "coming soon" (owner 10-31, hideUnopenedInApp).
+            hideUnopenedInApp() ? null : <p className="w-full rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground">
               {t("shb.pub.opensSoon")}
             </p>
           ) : !ordersOpen ? (

@@ -8,10 +8,12 @@
  * @mutate src/components/shops/shopsUi.tsx |       title={tr("soon.full")} |       title="Opens soon"
  * @mutate src/components/shops/shopsUi.tsx |   if (sectionRoot) { |   if (false) {
  * @mutate src/components/shops/shopsUi.tsx |             <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link> |             <Link to="/">{tr("shb.soon.browseJobs")}</Link>
+ * SHO-032: in the iPhone app nothing says "coming soon" (owner 10-31): a closed Shops link goes Home.
+ * @mutate src/components/shops/shopsUi.tsx |   if (settled && !checking && hideUnopenedInApp()) return <Navigate to="/home" replace />; |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -28,6 +30,8 @@ vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus
 vi.mock("@/hooks/useAuthReady", async (orig) => ({ ...(await orig<object>()), useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null, useSectionsOpen: () => ({ open: null, settled: true }) }));
 const reported = vi.hoisted(() => ({ calls: 0 }));
+const native = vi.hoisted(() => ({ on: false }));
+vi.mock("@/lib/hideUnopenedInApp", async (orig) => ({ ...(await orig<object>()), hideUnopenedInApp: () => native.on }));
 vi.mock("@/lib/errorLogger", async (orig) => ({ ...(await orig<object>()), report: () => { reported.calls += 1; } }));
 
 import ShopsPage from "@/pages/shops/ShopsPage";
@@ -80,5 +84,48 @@ describe("Shops switched off shows Coming soon, never the 404 (Q2005; F139: one 
     mount(<ShopOrdersPage />, "/shops/orders");
     expect(document.querySelector("[data-browse-empty]")).not.toBeNull();
     expect(screen.getAllByText("My orders").length).toBeGreaterThan(0);
+  });
+});
+
+describe("SHO-032: in the iPhone app a closed Shops link goes Home, never 'Coming soon'", () => {
+  it.each(PAGES)("%s", (path, page) => {
+    native.on = true;
+    try {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={qc}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/home" element={<p>Home screen</p>} />
+              <Route path="*" element={page()} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      expect(screen.getByText("Home screen")).toBeTruthy();
+      expect(screen.queryByText("Coming soon")).toBeNull();
+      expect(screen.queryByText(SHOPS_OPENS_SOON_BODY)).toBeNull();
+    } finally {
+      native.on = false;
+    }
+  });
+});
+
+// SHO-032: a shared shop link opened in the app drops its "opens soon" line.
+// @mutate src/components/shops/PublicShopGuestSoon.tsx |       {!hideUnopenedInApp() && <p | {true && <p
+describe("SHO-032: the public shop page's 'opens soon' line is web-only", () => {
+  it("web shows it; the app does not", async () => {
+    const { PublicShopGuestSoon } = await import("./PublicShopGuestSoon");
+    const { unmount } = render(<MemoryRouter><PublicShopGuestSoon back="%2Fs%2Fx" /></MemoryRouter>);
+    const soon = document.querySelector("[data-public-shop-guest-soon] > p")?.textContent ?? "";
+    expect(soon.length).toBeGreaterThan(10);
+    unmount();
+    native.on = true;
+    try {
+      render(<MemoryRouter><PublicShopGuestSoon back="%2Fs%2Fx" /></MemoryRouter>);
+      expect(screen.queryByText(soon)).toBeNull();
+    } finally {
+      native.on = false;
+    }
   });
 });

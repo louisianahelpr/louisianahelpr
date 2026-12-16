@@ -354,9 +354,12 @@ export function BrowseTasksFeed({
       // Owner 10-31: a failed or offline read is never "Nothing today" or "0". Jobs already loaded stay on screen.
       <div className="px-3 pt-4 flex-1 min-h-0 flex">
         <ErrorState
-          title="Can't load jobs right now."
+          // JOB-031: the guest board's title and words, so one outage reads the same signed in or out, in both languages.
+          title={wordInLang("pub.jobsLoadFailed", "We couldn't load jobs.")}
           // Audit 11-21 (P16): no "pull" or "tap" (desktop web has neither), the guest board's words.
-          body={offline ? "You're offline. Jobs will load when you're back online." : "Try again. If it sticks, our end is having a hiccup, not yours."}
+          body={offline
+            ? wordInLang("jh.feed.offline", "You're offline. Jobs will load when you're back online.")
+            : wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
           onRetry={refresh}
         />
       </div>

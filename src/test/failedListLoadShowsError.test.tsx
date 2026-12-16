@@ -157,7 +157,7 @@ describe("Browse feed: a failed jobs query shows the error state", () => {
 
   it("loadError with no jobs renders ErrorState, not 'Nothing today'", () => {
     renderFeed({ loadError: true });
-    expect(screen.queryByText("Can't load jobs right now.")).not.toBeNull();
+    expect(screen.queryByText("We couldn't load jobs.")).not.toBeNull();
     expect(retry()).not.toBeNull();
     expect(screen.queryByText(/Nothing today|No jobs near you/)).toBeNull();
   });
@@ -165,7 +165,7 @@ describe("Browse feed: a failed jobs query shows the error state", () => {
   // Owner 10-31 (screenshot of /jobs at 1920): offline, Browse read "Browse 0" and "Nothing today, Admin.".
   it("offline with no jobs in hand says so, with Try again, never the empty state", () => {
     renderFeed({ offline: true });
-    expect(screen.queryByText("Can't load jobs right now.")).not.toBeNull();
+    expect(screen.queryByText("We couldn't load jobs.")).not.toBeNull();
     expect(screen.queryByText("You're offline. Jobs will load when you're back online.")).not.toBeNull();
     expect(retry()).not.toBeNull();
     expect(screen.queryByText(/Nothing today|No jobs near you/)).toBeNull();

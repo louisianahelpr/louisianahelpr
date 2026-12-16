@@ -1,6 +1,7 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
 import { safeStorage } from "@/lib/safeStorage";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Moved out of src/pages/home/Dashboard.tsx unchanged (Q806, the god-component ratchet).
@@ -18,9 +19,9 @@ export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<st
       safeStorage.setItem("helpr_dismissed_jobs", JSON.stringify([...next]));
       return next;
     });
-    toast.success("Job removed from your feed", {
+    toast.success(wordInLang("jh.dismissed", "Job removed from your feed"), {
       action: {
-        label: "Undo",
+        label: wordInLang("jh.undo", "Undo"),
         onClick: () => {
           setDismissedJobIds(prev => {
             const next = new Set(prev);

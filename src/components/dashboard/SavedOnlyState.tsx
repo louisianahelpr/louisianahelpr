@@ -1,6 +1,7 @@
 import { Bookmark } from "lucide-react";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The saved-ids read, as the saved-only feed needs it (Q1701). */
 export interface SavedRead {
@@ -18,15 +19,16 @@ export interface SavedRead {
   total?: number;
 }
 
-const NOTHING_SAVED = {
-  title: "Nothing saved yet",
+// JOB-029: read at render (wordInLang), so a Spanish reader gets Spanish.
+const NOTHING_SAVED = () => ({
+  title: wordInLang("jh.saved.nothingTitle", "Nothing saved yet"),
   // FTU-0356 (fix queue 12-03): cards carry no bookmark (owner), so the words say where it is: at the top of an open job.
-  body: "Open a job and tap the bookmark at the top to keep it here. Saved jobs stay until you unsave them or they're filled.",
-};
-const NONE_OPEN = {
-  title: "None of your saved jobs are open",
-  body: "Each one was filled or closed, or is one you applied to or passed on. Open a job and tap the bookmark at the top to keep it here.",
-};
+  body: wordInLang("jh.saved.nothingBody", "Open a job and tap the bookmark at the top to keep it here. Saved jobs stay until you unsave them or they're filled."),
+});
+const NONE_OPEN = () => ({
+  title: wordInLang("jh.saved.noneOpenTitle", "None of your saved jobs are open"),
+  body: wordInLang("jh.saved.noneOpenBody", "Each one was filled or closed, or is one you applied to or passed on. Open a job and tap the bookmark at the top to keep it here."),
+});
 
 /**
  * What the saved-only browse feed shows when it has no saved job to list.
@@ -44,7 +46,7 @@ export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
        2026-10-13: the wrapper's pt-4 plus no button row). */
     /* Q1739: jobs ARE saved, but every one is closed, filled, applied to or
        passed on, so "Nothing saved yet" would be false. */
-    const copy = (savedRead?.total ?? 0) > 0 ? NONE_OPEN : NOTHING_SAVED;
+    const copy = (savedRead?.total ?? 0) > 0 ? NONE_OPEN() : NOTHING_SAVED();
     return (
       <div className="flex-1 min-h-0 flex">
         <EmptyState icon={Bookmark}
@@ -60,8 +62,8 @@ export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
   return (
     <div className="px-3 pt-4 flex-1 min-h-0 flex">
       <ErrorState
-        title="We couldn't load your saved jobs."
-        body="Tap Try again. If it sticks, our end is having a hiccup — not yours."
+        title={wordInLang("jh.saved.loadFailed", "We couldn't load your saved jobs.")}
+        body={wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
         onRetry={savedRead.onRetry}
         retryDisabled={savedRead.retrying}
       />

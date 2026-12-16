@@ -22,6 +22,7 @@ export const enJobsHelpr = {
   "jh.f.savedOnly": "Saved jobs only",
   "jh.f.savedN": "{n} saved",
   "jh.f.noneOpen": "None open right now",
+  "jh.f.howToSave": "Open a job and tap the bookmark to save it",
   "jh.f.savedAria": "Show saved jobs only",
   "jh.f.boosted": "Boosted jobs",
   "jh.f.boostedHint": "Promoted by the person who posted it",
@@ -43,6 +44,9 @@ export const enJobsHelpr = {
   "jh.f.catSubs": "{group} kinds of work",
   "jh.f.locating": "Getting your location…",
   "jh.f.noLocation": "Couldn't get your location",
+  // JOB-019: the distance line says where the radius is measured from.
+  "jh.f.within": "Showing jobs within {miles} mi of you",
+  "jh.f.approxArea": "Measured from the middle of your parish. Allow location for an exact distance.",
   "jh.f.sort.smart": "Best match",
   "jh.f.sort.newest": "Newest",
   "jh.f.sort.highest_pay": "Highest pay",
@@ -291,6 +295,26 @@ export const enJobsHelpr = {
   "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
   // Fix queue 1203 V-338: what the Available right now switch does before today's hours start.
   "jh.a.startsAtTurnOn": "Turn on to say you can take a job today. It turns off on its own at {time}.",
+  // JOB-029 / JOB-031: Browse's remaining English-only words (error, saved-only, own jobs, hide toast, map).
+  "jh.feed.offline": "You're offline. Jobs will load when you're back online.",
+  "jh.saved.nothingTitle": "Nothing saved yet",
+  "jh.saved.nothingBody": "Open a job and tap the bookmark at the top to keep it here. Saved jobs stay until you unsave them or they're filled.",
+  "jh.saved.noneOpenTitle": "None of your saved jobs are open",
+  "jh.saved.noneOpenBody": "Each one was filled or closed, or is one you applied to or passed on. Open a job and tap the bookmark at the top to keep it here.",
+  "jh.saved.loadFailed": "We couldn't load your saved jobs.",
+  "jh.own.one": "Your own open job doesn't show here.",
+  "jh.own.many": "Your {n} open jobs don't show here.",
+  "jh.own.seeIt": "See it under Posted",
+  "jh.own.seeThem": "See them under Posted",
+  "jh.dismissed": "Job removed from your feed",
+  "jh.undo": "Undo",
+  "jh.map.noMatch": "No jobs match.",
+  "jh.map.nothing": "Nothing posted yet.",
+  "jh.map.noMatchBody": "Nothing on the board fits those filters. Widen them and the jobs come back.",
+  "jh.map.clear": "Clear filters",
+  "jh.map.unavailable": "The map isn't available right now.",
+  "jh.map.stillOnList": "Every open job is still on the list.",
+  "jh.map.offline": "You're offline. The map will load when you're back online.",
 } as const;
 
 addEnglish(enJobsHelpr);

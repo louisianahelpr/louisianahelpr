@@ -96,6 +96,7 @@ export function BrowseTasksToolbar({
   savedOnly = false,
   onToggleSavedOnly,
   savedCount = 0,
+  savedTotal,
   wantsQuotes = false,
   onToggleWantsQuotes,
   resultCount = null,
@@ -277,6 +278,7 @@ export function BrowseTasksToolbar({
                 savedOnly,
                 onToggleSavedOnly,
                 savedCount,
+                savedTotal,
                 wantsQuotes,
                 onToggleWantsQuotes,
                 selectedCategory: filters.selectedCategory, setSelectedCategory: filters.setSelectedCategory,
@@ -296,6 +298,7 @@ export function BrowseTasksToolbar({
                 // on the feed once they have an account.
                 signupHref: user ? undefined : signupUrlFor("/browse"),
                 userLocStatus: filters.userLoc?.status,
+                userLocApproximate: filters.userLoc?.status === "ready" && !!filters.userLoc.approximate,
                 userLocMessage: filters.userLoc?.status === "error" ? filters.userLoc.message : undefined,
                 // Saved Searches OPENS a dialog — it is an action, not a filter,
                 // but it used to sit alone in the sheet footer, disconnected

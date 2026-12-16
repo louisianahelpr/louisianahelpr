@@ -478,6 +478,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     savedOnly={savedOnly}
                     onToggleSavedOnly={toggleSavedOnly}
                     savedCount={filters.savedShownCount ?? 0}
+                    savedTotal={savedRead?.failed ? undefined : savedJobIds.size}
                     wantsQuotes={wantsQuotes}
                     onToggleWantsQuotes={quotesOn ? toggleWantsQuotes : undefined}
                     resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: !hasNextPage, listOnScreen: !wantsQuotes && !feedShowingLoadError && (isWebDesktop || view === "list") })}

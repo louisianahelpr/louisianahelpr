@@ -1,5 +1,6 @@
 import { BellRing, MapPin, MapPinOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /*
  * BrowseMap's overlays, moved out of src/components/BrowseMap.tsx unchanged (Q806, the god-component ratchet):
@@ -57,20 +58,20 @@ export function MapEmptyState({
             className="font-display font-bold leading-tight text-headline-card"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
-            {filtersActive ? "No jobs match." : "Nothing posted yet."}
+            {filtersActive ? wordInLang("jh.map.noMatch", "No jobs match.") : wordInLang("jh.map.nothing", "Nothing posted yet.")}
           </p>
           <p
             className="font-sans text-ds-13"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
             {filtersActive
-              ? "Nothing on the board fits those filters. Widen them and the jobs come back."
-              : "New jobs show up here as people post them."}
+              ? wordInLang("jh.map.noMatchBody", "Nothing on the board fits those filters. Widen them and the jobs come back.")
+              : wordInLang("jh.empty.newJobsShowUp", "New jobs show up here as people post them.")}
           </p>
         </div>
         {filtersActive && onClearFilters && (
           <Button variant="outline" onClick={onClearFilters} className="mt-1">
-            Clear filters
+            {wordInLang("jh.map.clear", "Clear filters")}
           </Button>
         )}
         {/* Optional CTA — passed by the guest dashboard so the empty
@@ -101,10 +102,10 @@ export function MapUnavailable() {
     >
       <MapPinOff className="w-6 h-6" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
       <p className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--bark))" }}>
-        The map isn't available right now.
+        {wordInLang("jh.map.unavailable", "The map isn't available right now.")}
       </p>
       <p className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-        Every open job is still on the list.
+        {wordInLang("jh.map.stillOnList", "Every open job is still on the list.")}
       </p>
     </div>
   );

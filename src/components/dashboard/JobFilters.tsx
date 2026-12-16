@@ -181,11 +181,13 @@ const radiusOptions = [5, 10, 25, 50];
 // Five chips (Any + four radii) on one line at 375 (lead, board 24 r2): the tight FilterChip (px-3, not px-4).
 
 export const NearbyContent = ({
-  locationFilter, setLocationFilter, status, message, onSelect,
+  locationFilter, setLocationFilter, status, approximate = false, message, onSelect,
 }: {
   locationFilter: string;
   setLocationFilter: (v: string) => void;
   status?: "idle" | "loading" | "ready" | "error";
+  /** JOB-019: the radius ran from the parish centre (signup ZIP), not a device fix, so it is never "of you". */
+  approximate?: boolean;
   message?: string;
   onSelect?: () => void;
 }) => {
@@ -226,7 +228,11 @@ export const NearbyContent = ({
         <p className="text-ds-11 text-[hsl(var(--destructive-ink))] mt-2">{message || wordInLang("jh.f.noLocation", "Couldn't get your location")}</p>
       )}
       {current !== null && status === "ready" && (
-        <p className="text-ds-11 text-muted-foreground mt-2">Showing jobs within {current} miles of you</p>
+        <p className="text-ds-11 text-muted-foreground mt-2">
+          {approximate
+            ? wordInLang("jh.f.approxArea", "Measured from the middle of your parish. Allow location for an exact distance.")
+            : wordInLang("jh.f.within", `Showing jobs within ${current} mi of you`, { miles: current })}
+        </p>
       )}
     </div>
   );

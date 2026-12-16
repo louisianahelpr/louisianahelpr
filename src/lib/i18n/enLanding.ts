@@ -8,7 +8,6 @@ import { addEnglish } from "./enRegistry";
 
 export const enLanding = {
   "landing.sectionsHeading": "Hire, work, buy and sell. One account.",
-  "landing.idOnce": "Verify your ID once and it counts everywhere on Helpr.",
   "landing.sectionsLabel": "Sections",
   "landing.name.jobs": "Jobs",
   "landing.blurb.jobs": "Hire a Helpr, a local neighbor who takes on everyday jobs like yard work, moving and errands, or become one and earn nearby. Your payment is held until the work is done.",

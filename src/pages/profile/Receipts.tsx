@@ -26,7 +26,7 @@ function formatLongDate(d: Date): string {
 }
 import { CARD_COST_NOT_REFUNDED } from "@/lib/refundWords";
 import { cancelledStatusWord } from "@/lib/expiredListing";
-import { jobRefundLines, refundedReceiptNote, spentRows } from "@/lib/posterSpend";
+import { jobReceiptLines, jobRefundLines, refundedReceiptNote, setupFeeReceiptNote, spentRows } from "@/lib/posterSpend";
 import { usePosterSpendData, type SpentJobRow } from "@/components/profile/earningsTab/usePosterSpendData";
 import type { PosterGiftRow } from "@/lib/posterSpend";
 import { posterPaidDollars } from "@/lib/posterJobCost";
@@ -315,7 +315,9 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     for (const r of spentRows(jobs, refunds, gifts, tips, blockFees)) {
       // AUD31-55 (lead decision 10-31): a job refunded in full stays, "Refunded in full", at its $0 net.
       if (r.cents <= 0 && !r.refundedInFull) continue;
-      const refundLines = r.job ? jobRefundLines(r) : undefined;
+      // FTU-0666: with no refund, the receipt still opens to what its total is made of (jobReceiptLines).
+      const refundLines = r.job ? jobRefundLines(r) ?? jobReceiptLines(r) : undefined;
+      const refunded = r.job ? jobRefundLines(r) !== undefined : false;
       receipts.push({
         key: r.job ? `job-${r.job.id}` : `tip-${r.tip?.id}`,
         title: r.job ? receiptTitle(r.job.title ?? tr("mny.s.job")) : tr("mny.s.tip"),
@@ -323,14 +325,15 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
         cents: r.cents,
         // F104 (owner UI audit 2026-11-09): a listing that expired with nobody hired is "Expired", never "Cancelled"
         // (owner 10-31: expired jobs are not cancellations), the word the poster's Jobs list and job page use.
-        note: `${r.job && r.job.status === "cancelled" ? ` · ${cancelledStatusWord(r.job)}` : ""}${refundedReceiptNote(r)}`,
+        // FTU-0666: the tip and the setup fee in the note too, as the Spent row says them (SpentSection).
+        note: `${r.job && r.job.status === "cancelled" ? ` · ${cancelledStatusWord(r.job)}` : ""}${refundedReceiptNote(r)}${r.job && r.tipGivenCents > 0 ? ` · includes ${formatCents(r.tipGivenCents)} tip` : ""}${r.job ? setupFeeReceiptNote(r.job, r.refundedCents, r.adminRefunded) : ""}`,
         // F090 (owner UI audit 11-09): every job receipt opens (it could not be opened at all): the lines when there was
         // a refund, the total, the day it was paid and a link to the job. Display only: the same figures as the row.
         lines: r.job ? refundLines ?? [] : undefined,
         detailLink: r.job ? { to: `/jobs/${r.job.id}`, label: "See the job" } : undefined,
-        amountCaption: refundLines ? "You paid" : undefined,
+        amountCaption: refunded ? "You paid" : refundLines ? "Total paid" : undefined,
         // Only when nobody was owed for their time: a late cancel keeps the Helpr's part too, said on the cancel screen.
-        detailNote: refundLines && !(Number(r.job?.cancellation_fee ?? 0) > 0) ? CARD_COST_NOT_REFUNDED : undefined,
+        detailNote: refunded && !(Number(r.job?.cancellation_fee ?? 0) > 0) ? CARD_COST_NOT_REFUNDED : undefined,
         kind: r.job ? "job" : "tip",
       });
     }

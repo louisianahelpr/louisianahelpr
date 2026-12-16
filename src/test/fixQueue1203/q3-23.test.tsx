@@ -309,6 +309,40 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
     const moved = jobNextStep(progress, { side: "poster", noShowRepostedOn: "Sat, Nov 1", noShowStartPassed: false });
     expect(moved?.by).toBe("waiting for Helprs to apply");
   });
+  // FTU-0382 (second half): the open job's date has passed (a no-show repost keeps the old date), so Browse lists it to
+  // nobody and Share sends a job nobody can apply to. The Posted card's face and the job page lead with Pick a new date
+  // (Edit job), never Share.
+  // @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       if (h.startPassed && h.edit) return | if (false) return
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const pickDateLeads = open && pending === 0 && startPassed && canEdit; |   const pickDateLeads = false;
+  it("FTU-0382: an open job whose start passed leads with Pick a new date (Edit job) on the card face and the page", async () => {
+    const { posterFaceAction } = await import("@/pages/posts/postedJobCard/posterFaceAction");
+    const edit = vi.fn();
+    const share = vi.fn();
+    const h = { pendingApplicants: 0, helperName: "", confirmingArrival: false, completing: false, openApplicants: vi.fn(), confirmArrival: vi.fn(), approve: vi.fn(), review: vi.fn(), tip: vi.fn(), postAgain: vi.fn(), message: vi.fn(), manage: vi.fn(), confirm: vi.fn(), noShow: vi.fn(), cancel: vi.fn(), viewDispute: vi.fn(), share, edit };
+    const passed = posterFaceAction("no_applicants", { is_group_job: false, helper_id: null }, { ...h, startPassed: true });
+    expect(passed.label).toBe("Pick a new date");
+    expect(passed.note).toBe("The date has passed, so Helprs can't see this job. Pick a new date, or cancel it for your money back.");
+    passed.onClick();
+    expect(edit).toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
+    // Still ahead: Share, as before.
+    expect(posterFaceAction("no_applicants", { is_group_job: false, helper_id: null }, { ...h, startPassed: false }).label).toBe("Share job");
+    // The card passes the date and its Edit; the page leads with Edit job when the start passed.
+    const card = code("src/pages/posts/postedJobCard/posterFaceAction.ts");
+    expect(card).toMatch(/startPassed: a\.job\.status === "open" && hasJobStarted\(a\.job\.date_needed, a\.job\.start_time \?\? null\)/);
+    expect(card).toMatch(/edit: a\.onEdit \? \(\) => a\.onEdit\?\.\(job\) : undefined/);
+    expect(code("src/pages/posts/PostedJobCard.tsx")).toMatch(/onCancel, onViewDispute, onEdit,/);
+    const page = code("src/pages/jobs/jobPage/posterPageActions.tsx");
+    expect(page).toMatch(/: pickDateLeads\s*\? \{ label: tr\("jp\.pickNewDate"\), go: flows\.edit, disabled: !flows\.ready \}/);
+    expect(page).toMatch(/const pickDateLeads = open && pending === 0 && startPassed && canEdit;/);
+    const { enJobPoster } = await import("@/lib/i18n/enJobPoster");
+    const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
+    for (const k of ["jp.pickNewDate", "jp.pickNewDateNote"] as const) {
+      expect(enJobPoster[k as keyof typeof enJobPoster], k).toBeTruthy();
+      expect(esJobPoster[k as keyof typeof esJobPoster], k).toBeTruthy();
+    }
+  });
+
   it("FTU-0382: the page drops Share on it, and the report sheet says the next step and the automatic refund", () => {
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("!(noShowAt != null && hasJobStarted(job.date_needed, job.start_time ?? null))");
     expect(code("src/pages/jobs/jobPage/JobPageParts.tsx")).toContain("noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null)");

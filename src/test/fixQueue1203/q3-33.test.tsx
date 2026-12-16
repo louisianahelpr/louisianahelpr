@@ -13,7 +13,7 @@
  * @mutate src/pages/jobs/jobPage/usePosterFinish.tsx |   const leads = !notArrived && posterFinishStuck(job, day); |   const leads = !notArrived;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.status === "cancelled" | job.status === "cancelled"
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ...helprExits.actions, ...helprMore.actions, sos.action] | ...helprExits.actions, sos.action]
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {repost.inline}{isHired && <HelprPayoutHeldNotice job={job} hired />} | {repost.inline}
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isHired && <HelprPayoutHeldNotice job={job} hired />}{ | {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />} | {null}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | "line-clamp-[8] lg:line-clamp-none" | "line-clamp-2 lg:line-clamp-none"
  * @mutate src/components/dashboard/GuestJobPage.tsx |         {facts.filter((f) => f !== pay).map((f) => ( |         {facts.map((f) => (
@@ -45,6 +45,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
+import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 const POSTER = "11111111-1111-1111-1111-111111111111";
 const HELPR = "22222222-2222-2222-2222-222222222222";
@@ -228,6 +229,38 @@ describe("Q3-33 hired Helpr", () => {
     renderPage("helpr");
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     expect(document.querySelector("[data-payout-setup-job]")).toBeNull();
+  });
+});
+
+describe("FTU-0322: the hired Helpr's job page asks for the ID check, as the Working card does", () => {
+  // Offer notices land on this page, and the server refuses I'm on my way without the ID check
+  // (enforce_identity_before_start), so a Helpr who stays on the page must see the step here too.
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | {isHired && <HelprIdNeededLine job={job} />} |
+  const hired = { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: jobLocalDateISO() };
+  it("shown before I'm on my way while the ID check is needed; not once verified, not once on the way, never to a stranger", async () => {
+    setIdentityCheckOn(true);
+    try {
+      S.profile = { id: HELPR, idv_status: null, is_seed: false, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
+      renderPage("helpr", hired);
+      const line = await waitFor(() => { const n = document.querySelector("[data-job-id-needed] [data-testid='identity-prompt-line']"); expect(n).toBeTruthy(); return n as HTMLElement; });
+      expect(line.textContent).toMatch(/Verify your ID/);
+      cleanup();
+      S.profile = { id: HELPR, idv_status: "verified", is_seed: false, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
+      renderPage("helpr", hired);
+      await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
+      expect(document.querySelector("[data-job-id-needed]")).toBeNull();
+      cleanup();
+      S.profile = { id: HELPR, idv_status: null, is_seed: false, stripe_account_id: "acct_1", stripe_payouts_enabled: true };
+      renderPage("helpr", { ...hired, helper_on_the_way_at: `${jobLocalDateISO()}T05:00:00Z` });
+      await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
+      expect(document.querySelector("[data-job-id-needed]")).toBeNull();
+      cleanup();
+      renderPage("stranger", { status: "open", helper_id: null, helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: jobLocalDateISO(2), payment_status: null });
+      await screen.findByRole("button", { name: "Apply" });
+      expect(document.querySelector("[data-job-id-needed]")).toBeNull();
+    } finally {
+      setIdentityCheckOn(false);
+    }
   });
 });
 

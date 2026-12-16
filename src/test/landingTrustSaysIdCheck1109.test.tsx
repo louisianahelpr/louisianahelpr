@@ -8,11 +8,18 @@
  * Owner 2026-11-17: the money band's row of trust badges (ID-verified people / No cash changes hands / ...) is gone,
  * so the band makes no ID claim at all; the sections block still reads the switch.
  *
- * @mutate src/lib/useIdCheckOnForViewer.ts |   if (!user) return guestAnswer ?? ID_CHECK_BEFORE_ANSWER; |   if (!user) return false;
+ * FTU-0742 (first-time user audit 12-03, High): the sections block's "Verify your ID once and it counts everywhere on
+ * Helpr." sat under "Hire, work, buy and sell", an ID instruction on the most-visited page outside every allowed moment
+ * (owner 2026-11-20: ID only at the offer, the hire and a delivery; never in Declutter or Shops). The landing makes no
+ * ID claim at all now, in English or Spanish.
+ *
+ * @mutate src/components/landing/SectionsShowcase.tsx | {w("landing.sectionsHeading", "Hire, work, buy and sell. One account.")} | {w("landing.sectionsHeading", "Hire, work, buy and sell. One account.")} Verify your ID once and it counts everywhere on Helpr.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const state = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null }));
 vi.mock("@/components/landing/useSectionsOpen", async (importOriginal) => {
@@ -33,7 +40,7 @@ afterEach(() => {
   state.open = null;
 });
 
-describe("L010: the landing tells a guest about the ID check while it is on for everyone", () => {
+describe("L010 + FTU-0742: the landing makes no ID claim to a guest", () => {
   it("the money band has no trust badges (owner 2026-11-17), so it makes no ID or email claim", () => {
     state.open = new Set(["identity_check", "declutter"]);
     render(<MemoryRouter><TrustAndJoin /></MemoryRouter>);
@@ -43,9 +50,12 @@ describe("L010: the landing tells a guest about the ID check while it is on for 
     expect(screen.queryByText("Real accounts")).toBeNull();
   });
 
-  it("a guest: the sections block says one ID check counts everywhere", () => {
+  it("FTU-0742: the sections block tells nobody to verify an ID, even with the ID check on for everyone", () => {
     state.open = new Set(["identity_check", "declutter"]);
-    render(<MemoryRouter><SectionsShowcase /></MemoryRouter>);
-    expect(screen.getByText("Verify your ID once and it counts everywhere on Helpr.")).toBeTruthy();
+    const { container } = render(<MemoryRouter><SectionsShowcase /></MemoryRouter>);
+    expect(screen.getByText("Hire, work, buy and sell. One account.")).toBeTruthy();
+    expect(container.textContent ?? "").not.toMatch(/\bID\b|identidad/);
+    expect(readFileSync(join(process.cwd(), "src/lib/i18n/enLanding.ts"), "utf8")).not.toContain("landing.idOnce");
+    expect(readFileSync(join(process.cwd(), "src/lib/i18n/esLanding.ts"), "utf8")).not.toContain("landing.idOnce");
   });
 });

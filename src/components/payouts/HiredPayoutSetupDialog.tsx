@@ -19,6 +19,8 @@ import {
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
 import { useLanguage } from "@/lib/i18n/language";
+import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BusinessChoiceBeforeAccount } from "@/components/payouts/PayoutBusinessFields";
 import "@/lib/i18n/enDeclPayout";
@@ -28,7 +30,10 @@ import "@/lib/i18n/enMoneyPages";
  * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
  * switch payout_after_hire). Opens right after an accept goes through for a
  * Helpr whose payout account is not ready: the job is theirs already, their
- * pay waits, and one button runs Stripe's ID check and bank setup in one step.
+ * pay waits, and one button opens Stripe's payout setup (their details and bank).
+ * JOB-176 / FTU-0317 / FTU-0509 / FTU-0740: that is not the ID check. A Helpr
+ * who still needs the ID check (Stripe Identity, photo ID + selfie) reads that it
+ * is a separate step, needed before "I'm on my way" (HiredIdStepLine).
  * "Later" closes it; the job card keeps saying what is left
  * (PayoutSetupJobNotice) and reminders follow.
  *
@@ -72,6 +77,7 @@ export function HiredPayoutSetupDialog({
         <DialogHero title={title} />
         <DialogBody>
           <p>{body}</p>
+          {!delivery && <HiredIdStepLine />}
           {offerBusiness && business && <BusinessChoiceBeforeAccount business={business} />}
         </DialogBody>
         <DialogFooter>
@@ -87,5 +93,21 @@ export function HiredPayoutSetupDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * FTU-0317 / FTU-0509: the ID check is its own step; only for a Helpr who still needs it. Mounted only while the dialog
+ * is open, so the one profile read (useMyIdentityProfile, as the job card's ID line) happens only then; an unreadable
+ * answer shows nothing (the card and the server still hold the step).
+ */
+function HiredIdStepLine() {
+  useIdentityCheckOnStore(); // redraw when the switch's answer lands
+  const profile = useMyIdentityProfile();
+  if (!needsIdentityCheck(profile)) return null;
+  return (
+    <p className="mt-2" data-hired-id-step="">
+      {wordInLang("mny.hp.idStep", "Your ID check is a separate step: before you head out, Stripe checks a photo ID and a selfie. You can't tap I'm on my way until it's done.")}
+    </p>
   );
 }

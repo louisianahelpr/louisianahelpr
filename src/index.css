@@ -2426,23 +2426,23 @@ html.web-desktop.desktop-rail {
 }
 
 /* ── .helpr-lockup — "LOUISIANA" over "Helpr" beside the H (owner 2026-12-15, mockup option 3, audit V-002) ──
-   A logo, not running text, so its sizes are the mockup's own rather than the ds-* type ramp (which has no 9-10px
-   step and no 24px one). A phone bar is tight: measured on the signed-out bar (the logo, three 44px icons and
-   "Join / Log in"), the full md lockup fits from 390px wide, so 360-389 gets a tighter one (tighter still below 375)
-   and below 360 HelprMark hides the words and the H stands alone. lg (the auth cards) has room at every width. */
-.helpr-lockup-state { font-size: 0.5625rem; letter-spacing: 0.16em; }
-.helpr-lockup-name { font-size: 1.125rem; letter-spacing: -0.01em; }
-.helpr-lockup-md .helpr-lockup-state { letter-spacing: 0.1em; }
-.helpr-lockup-md .helpr-lockup-name { font-size: 1.25rem; }
-.helpr-lockup-lg .helpr-lockup-state { font-size: 0.6875rem; letter-spacing: 0.22em; }
-.helpr-lockup-lg .helpr-lockup-name { font-size: 1.75rem; }
+   Sizes stay on the five-size type scale (11/13/16/20/28px, Q2027 ratchet in typeAndIconScaleRatchet.test.ts):
+   "LOUISIANA" is the scale's smallest step, 11px, and only its letter-spacing changes with the room. A phone bar is
+   tight (the logo, three 44px icons and "Join / Log in"), so the letter-spacing and the "Helpr" size step down below
+   390px and again below 375px, and below 360 HelprMark hides the words and the H stands alone. lg (the auth cards)
+   has room at every width. */
+.helpr-lockup-state { font-size: 11px; letter-spacing: 0; }
+.helpr-lockup-name { font-size: 16px; letter-spacing: -0.01em; }
+.helpr-lockup-lg .helpr-lockup-state { letter-spacing: 0.22em; }
+.helpr-lockup-lg .helpr-lockup-name { font-size: 28px; }
 @media (min-width: 375px) {
-  .helpr-lockup-md .helpr-lockup-state { letter-spacing: 0.16em; }
+  .helpr-lockup-md .helpr-lockup-state { letter-spacing: 0.04em; }
+  .helpr-lockup-md .helpr-lockup-name { font-size: 20px; }
 }
 @media (min-width: 390px) {
-  .helpr-lockup-sm .helpr-lockup-name { font-size: 1.25rem; }
-  .helpr-lockup-md .helpr-lockup-state { font-size: 0.625rem; letter-spacing: 0.22em; }
-  .helpr-lockup-md .helpr-lockup-name { font-size: 1.5rem; }
+  .helpr-lockup-sm .helpr-lockup-name { font-size: 20px; }
+  .helpr-lockup-md .helpr-lockup-state { letter-spacing: 0.1em; }
+  .helpr-lockup-md .helpr-lockup-name { font-size: 28px; }
 }
 
 /* ── .squircle — intentionally a NO-OP marker class ────────────────────────

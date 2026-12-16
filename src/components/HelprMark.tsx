@@ -54,7 +54,7 @@ const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
 export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, lockup = false, hideEmblem = false, className = "", label }: HelprMarkProps) => {
   const name = label ?? (emblemOnly && lockup ? "Louisiana Helpr home" : "Helpr home");
   const s = sizeMap[size];
-  const logoClass = emblemOnly ? (lockup && size === "md" ? "h-9 sm:h-10" : emblemSizeMap[size]) : s.logo;
+  const logoClass = emblemOnly ? (lockup && size === "md" ? "h-8 min-[375px]:h-9 sm:h-10" : emblemSizeMap[size]) : s.logo;
   /** The width the emblem is asked for, in CSS px (index.html's preload names the same). */
   const emblemPx = size === "lg" ? 56 : size === "md" ? 40 : 32;
   const inner = (

@@ -177,7 +177,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.preorder_closed": "Esta preventa está cerrada.",
   "she.preorder_use_preorder_checkout": "Este artículo es una preventa. Pídalo por separado como preventa.",
   "she.not_a_preorder": "Este artículo no tiene una preventa abierta.",
-  "she.terms_changed": "La tienda cambió sus reglas para cancelar. Revíselas antes de pagar.",
+  "she.terms_changed": "La tienda cambió las reglas de su pedido. Revíselas antes de pagar.",
   "she.invalid_terms": "Algo cambió. Vuelva a cargar la tienda e inténtelo otra vez.",
   "she.payment_unavailable": "Los pagos no están disponibles ahora. No se cobró nada. Inténtelo otra vez en unos minutos.",
   "she.invalid_address": "Escriba la calle, la ciudad y el código postal de 5 números para la entrega.",

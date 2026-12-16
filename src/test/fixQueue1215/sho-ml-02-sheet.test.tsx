@@ -6,9 +6,14 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx | inPerson={rental} /> | inPerson={false} />
  * SHO-093: the sheet offered Helpr delivery while the shop's pickup address was not on the map (the order then refused it).
  * @mutate src/components/shops/ShopOrderSheet.tsx | offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !noDelivery | offer.data?.helpr_delivery === true && !noDelivery
+ * SHO-074: the handover rule the sheet showed goes with the terms (shop-checkout refuses a switch to "left out").
+ * @mutate src/components/shops/ShopOrderSheet.tsx | ready_tap_cancel: t.ready_tap_cancel, handover_mode: shownHandover.data }, | ready_tap_cancel: t.ready_tap_cancel },
+ * @mutate src/lib/shops/orders.ts |     ...(terms.handover_mode === "porch" \|\| terms.handover_mode === "in_person" ? { handover_mode: terms.handover_mode } : {}), |
+ * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch"; |     const handoverChanged = false;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -35,6 +40,7 @@ vi.mock("@/lib/shops/delivery", async (orig) => ({
 }));
 vi.mock("@/lib/shops/strikes", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/strikes")>()), fetchMyShopStrikes: async () => [] }));
 vi.mock("@/components/shops/ShopReport", () => ({ ShopReportItem: () => null }));
+vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
 
 import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
 
@@ -84,5 +90,31 @@ describe("SHO-093: Helpr delivery only when the shop's pickup point is on the ma
     wrap(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
     expect(await screen.findByText("Helpr delivery")).toBeTruthy();
+  });
+});
+
+describe("SHO-074: a handover switch between reading the sheet and paying is caught", () => {
+  it("the sheet sends the handover rule it showed with the terms", async () => {
+    orders.requestOrder.mockResolvedValue("https://checkout.stripe.com/c/pay/test");
+    wrap(<ShopOrderSheet shopId="s1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
+    await screen.findByTestId("shop-order-handover-mode");
+    fireEvent.click(screen.getByTestId("day"));
+    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    await waitFor(() => expect(orders.requestOrder).toHaveBeenCalledTimes(1));
+    expect(orders.requestOrder.mock.calls[0][0].terms).toEqual({ cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before", handover_mode: "porch" });
+  });
+
+  it("the lib sends it only when it is a real rule (an unread rule sends none, so the server freezes and goes ahead)", () => {
+    const src = readFileSync("src/lib/shops/orders.ts", "utf8");
+    expect(src).toContain('...(terms.handover_mode === "porch" || terms.handover_mode === "in_person" ? { handover_mode: terms.handover_mode } : {}),');
+  });
+
+  it("shop-checkout closes an order read as in person that froze as left out, and lets the server's own in-person move through", () => {
+    const edge = readFileSync("supabase/functions/shop-checkout/index.ts", "utf8");
+    expect(edge).toContain('.select("cancel_policy, ready_tap_cancel, handover_mode").eq("id", frozen.order_id).maybeSingle();');
+    expect(edge).toContain('const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch";');
+    expect(edge).toContain("ft.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {");
+    expect(edge).toContain('(terms.handover_mode !== undefined && terms.handover_mode !== "porch" && terms.handover_mode !== "in_person")');
   });
 });

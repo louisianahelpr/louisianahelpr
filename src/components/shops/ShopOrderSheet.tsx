@@ -62,6 +62,7 @@ import { HandoverModeNote } from "./ShopHandoverModePicker";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
+import { fetchHandoverMode } from "@/lib/shops/handover";
 import { PreorderChargeBox } from "./ShopPreorderBits";
 import { orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
@@ -114,6 +115,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const headId = useId();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId), enabled: !!shopId });
+  // SHO-074 (12-15): the shop's handover rule as HandoverModeNote read it (the same query), sent with the terms so a
+  // switch to "left out" after the buyer read "in person" is refused before any payment page (terms_changed).
+  const shownHandover = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId), enabled: !!shopId });
   // Items with option lists (variants): their combinations, prices and stock.
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId), enabled: !!shopId });
   // Preorders (20261108184654): ordered one item at a time, paid in full now, ready on the shop's ready-by date.
@@ -276,7 +280,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         readyDate,
         note,
         // The cancel terms shown above: shop-checkout refuses (terms_changed) if the shop changed them since.
-        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel, handover_mode: shownHandover.data },
         ...(atHome ? { serviceAddress: { line1: svc.line1.trim(), city: svc.city.trim(), postal_code: svc.postal_code.trim() } } : {}),
         ...(delivering
           ? { delivery: dropoff }
@@ -304,6 +308,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       setOpening(false);
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
+      void qc.invalidateQueries({ queryKey: ["shops", "handover-mode", shopId] });
     }
   };
 

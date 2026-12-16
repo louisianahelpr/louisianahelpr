@@ -267,8 +267,9 @@ describe("the order sheet", () => {
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(orders.requestOrder).toHaveBeenCalledWith({
       shopId: "s1", lines: [{ item_id: "a", quantity: 2 }, { item_id: "b", quantity: 1 }], readyDate: "2026-10-21", note: "",
-      // M3: the cancel terms the buyer read go with the order (shop-checkout refuses terms_changed).
-      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined },
+      // M3: the cancel terms the buyer read go with the order (shop-checkout refuses terms_changed); SHO-074: with the
+      // handover rule the sheet showed.
+      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined, handover_mode: "in_person" },
       // SHO-198 (12-03): the sheet is told the order's id, to read it after the payment page.
       onOrderId: expect.any(Function),
     });

@@ -17,6 +17,7 @@ import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
+import type { HandoverMode } from "./handover";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
 import { t as tr } from "@/lib/i18n/language";
@@ -445,15 +446,23 @@ export const invokeShopCheckoutAction = invokeShopCheckout;
 /** H8 (b): the buyer's service address as the order sheet sends it (Louisiana only; the server checks the same). */
 export interface ServiceAddressInput { line1: string; city: string; postal_code: string }
 
-/** The cancel terms the buyer read, as shop-checkout compares them (one copy for both order kinds). */
-function termsSent(terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">) {
-  return { cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before" };
+/**
+ * The terms the buyer read, as shop-checkout compares them (one copy for both order kinds). SHO-074 (12-15): with the
+ * shop's handover rule the sheet showed (HandoverModeNote's own read), so a shop that switched to "left out" after the
+ * buyer read "in person" is caught (terms_changed) before any payment page opens.
+ */
+type TermsRead = Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel"> & { handover_mode?: HandoverMode | null };
+function termsSent(terms: TermsRead) {
+  return {
+    cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before",
+    ...(terms.handover_mode === "porch" || terms.handover_mode === "in_person" ? { handover_mode: terms.handover_mode } : {}),
+  };
 }
 
 export async function requestOrder(args: {
   shopId: string; lines: { item_id: string; variant_id?: string; quantity: number }[]; readyDate: string; note: string;
   /** The cancel terms the buyer read (shops_order_terms): shop-checkout answers terms_changed if the shop changed them since. */
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  terms: TermsRead;
   /** H8 (b): where an at-home carpet or furniture cleaning is done (taxed there); sent only for such an order. */
   serviceAddress?: ServiceAddressInput | null;
   /** Shop delivers (20261106180902): the drop-off address; none for a pickup. */
@@ -493,7 +502,7 @@ export async function fetchMyOrderStatus(orderId: string): Promise<string | null
 export const CUSTOM_ORDER_LEAD_DAYS = 1;
 export async function requestCustomOrder(args: {
   requestId: string; shopId: string; readyDate: string; note: string;
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  terms: TermsRead;
 }): Promise<string> {
   const data = await invokeShopCheckout({
     action: "order", shop_id: args.shopId, custom_request_id: args.requestId, ready_date: args.readyDate, note: args.note,

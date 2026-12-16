@@ -334,10 +334,15 @@ function refundNoticeCopy(input: RefundNoticeInput, job: JobRow | null, jobOwnsC
         `your bank usually removes the hold within 5-10 business days.${kept}${extra}`,
     };
   }
+  // JOB-116 (audit 12-03): a second payment refunded in full (refundDuplicateFunding stamps source
+  // duplicate_funding) said only "We refunded $X", so the poster who saw two charges never learned why.
+  const why = input.metadata?.source === "duplicate_funding"
+    ? " This was a second payment for a job that was already paid for (or already closed), so it went back in full."
+    : "";
   return {
     title: `Refund issued: ${amount}`,
     message:
-      `We refunded ${amount}${what} to ${to} (refund reference ${ref}). ` +
+      `We refunded ${amount}${what} to ${to} (refund reference ${ref}).${why} ` +
       `It usually shows on your statement within 5-10 business days.${kept}${extra}`,
   };
 }

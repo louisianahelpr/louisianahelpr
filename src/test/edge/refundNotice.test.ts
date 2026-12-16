@@ -238,6 +238,16 @@ describe("Q1714: the charge.refunded webhook tells the poster about EVERY refund
     expect(notificationEmails).toHaveLength(1);
   });
 
+  // JOB-116 (audit 12-03): a second payment refunded in full says why, so two charges then a refund make sense.
+  // @mutate supabase/functions/_shared/refundNotice.ts |   const why = input.metadata?.source === "duplicate_funding" |   const why = false
+  it("a duplicate-funding refund says it was a second payment for a job already paid for", async () => {
+    stripeMock.refunds.list.mockResolvedValue({ data: [{ ...OWNER_REFUND, amount: 11200, metadata: { source: "duplicate_funding" } }] });
+    await deliverChargeRefunded({ amount_refunded: 11200 });
+    const notices = posterNotices();
+    expect(notices).toHaveLength(1);
+    expect(String(notices[0].message)).toContain("This was a second payment for a job that was already paid for (or already closed), so it went back in full.");
+  });
+
   it("a notice that could not be written gives its claim back and pages; the hourly sweep sends it (no redelivery loop)", async () => {
     scenario.writeErrors.notifications = { message: "insert blew up", code: "XX000" };
     const res = await deliverChargeRefunded();

@@ -12,6 +12,7 @@
  *   SHO-140 the start-photos line says 3 to 12; the next-step line counts the photos picked.
  *   SHO-141 / SHO-142 rows: a pill for the status, a thumbnail, Delete for anything not listed.
  *   SHO-136 deleting a download draft removes its files first.
+ *   SHO-123 the add screen says up front what the shop needs; selling off and no open days hold Publish.
  *   SHO-132 a saved item's picker takes several photos and counts them as they upload.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.cottageReached) out.push( |   if (false) out.push(
@@ -19,6 +20,7 @@
  * @mutate src/components/shops/shopItemEditorInputs.ts |   if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error("invalid_price"); |   if (false) throw new Error("invalid_price");
  * @mutate src/components/shops/ShopItemsSection.tsx | export const itemIsDeleted = (status: ShopItemStatus) => status !== "live"; | export const itemIsDeleted = (status: ShopItemStatus) => status === "draft";
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (!id) onCreated(savedId, { kindPicked }); |       if (!id) onCreated(savedId, { kindPicked: false });
+ * @mutate src/components/shops/ShopItemEditor.tsx |   for (const n of needs) if (n.blocks) blockers.push(n.words); |   void needs;
  * @mutate src/components/shops/ShopItemPhotosSection.tsx |             multiple\n            disabled={busy \|\| full} |             disabled={busy \|\| full}
  */
 import { MemoryRouter } from "react-router-dom";
@@ -232,5 +234,29 @@ describe("SHO-132: several photos per pick, counted", () => {
     expect(toast).toHaveBeenCalledWith("An item can have up to 12 photos. 1 of them was left out.");
     rerender(<ShopItemPhotosSection photos={photos} draft busy suggesting={false} onSuggest={() => {}} onAdd={onAdd} onRemove={() => {}} progress={{ done: 2, total: 8 }} />);
     expect(screen.getAllByText("Adding photo 3 of 8").length).toBeGreaterThan(0);
+  });
+});
+
+describe("SHO-123: Before you can sell", () => {
+  it("lists the shop's needs with links; selling off and no open days hold Publish, a missing pickup address only says so", async () => {
+    const photos = [1, 2, 3].map((n) => ({ id: `p${n}`, storage_path: `u/${n}.jpg`, position: n }));
+    renderWith(<ShopItemEditor ownerId="u1" item={item({ photos } as Partial<ShopItem>)} onCreated={() => {}} onDone={() => {}}
+      shopNeeds={{ sellingOff: true, noHours: true, noPickup: true }} />);
+    const list = screen.getByTestId("item-shop-needs");
+    expect(list.textContent).toMatch(/Turn on 'Buy from your price list'/);
+    expect(list.textContent).toMatch(/Add the days your shop fills orders\./);
+    expect(list.textContent).toMatch(/Add your pickup address/);
+    expect([...list.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/shops/mine", "/shops/mine#shop-hours", "/shops/mine#pickup"]);
+    for (const box of screen.getAllByRole("checkbox").filter((b) => b.id.startsWith("stmt-"))) fireEvent.click(box);
+    const blockers = screen.getByTestId("item-publish-blockers").textContent ?? "";
+    expect(blockers).toMatch(/Buy from your price list/);
+    expect(blockers).toMatch(/fills orders/);
+    expect(blockers).not.toMatch(/pickup address/);
+    expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it("a download needs neither open days nor a pickup address", () => {
+    renderWith(<ShopItemEditor ownerId="u1" item={item({ kind: "digital", subtype: "digital_book" })} onCreated={() => {}} onDone={() => {}}
+      shopNeeds={{ sellingOff: false, noHours: true, noPickup: true }} />);
+    expect(screen.queryByTestId("item-shop-needs")).toBeNull();
   });
 });

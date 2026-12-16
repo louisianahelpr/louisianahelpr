@@ -25,7 +25,7 @@ import {
 import { shopWords } from "@/lib/shops/shopWords";
 import { fetchMyDigitalFiles, removeDigitalFile } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import ShopItemEditor from "./ShopItemEditor";
+import ShopItemEditor, { type ShopSellNeeds } from "./ShopItemEditor";
 import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
 import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
@@ -110,11 +110,13 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = fals
  * paints at once; it needs none of the list's reads.
  * SHO-122: unsaved option lists or preorder settings count as unsaved edits for the page too (useReportUnsaved).
  */
-export default function ShopItemsSection({ shopId, ownerId, newKind = "made", startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
+export default function ShopItemsSection({ shopId, ownerId, newKind = "made", shopNeeds, startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
   shopId: string;
   ownerId: string;
   /** SHO-138: a new item's starting kind, from the shop's category group (newItemKind). */
   newKind?: ShopItemKind;
+  /** SHO-123: what the shop still needs before an item can sell (Edit my shop reads it). */
+  shopNeeds?: ShopSellNeeds;
   startAdding?: boolean;
   startEditing?: string | null;
   onEdit?: (itemId: string) => void;
@@ -234,6 +236,7 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", st
             onCreated={(itemId, how) => { setPickedBeforeSave(how.kindPicked); setEditing(itemId); }}
             initialKindPicked={pickedBeforeSave}
             newKind={newKind}
+            shopNeeds={shopNeeds}
             onDone={stopEditing}
             titleHidden={ownScreen}
             publishHolds={publishHolds}

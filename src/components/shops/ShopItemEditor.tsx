@@ -11,6 +11,7 @@
  * check flags, waits for an admin (L52), and the form says so.
  */
 import { useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
 import { cents, dollars, fromItem, itemFieldOfError, useLoadedStock, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
@@ -109,7 +110,12 @@ export function publishBlockers(x: {
  * null for a new item; the parent remounts this form (key) when it changes
  * which item is open, and `onCreated` hands it the new item's id.
  */
-export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [], initialKindPicked = false, newKind = "made" }: {
+/** SHO-123: what the SHOP still needs before any item can sell (read by Edit my shop; unknown parts are false). */
+export interface ShopSellNeeds { sellingOff: boolean; noHours: boolean; noPickup: boolean }
+
+export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [], initialKindPicked = false, newKind = "made", shopNeeds }: {
+  /** SHO-123: the shop-level needs, shown up front as "Before you can sell" (Edit my shop passes them). */
+  shopNeeds?: ShopSellNeeds;
   /** SHO-131: the owner picked the kind or type before the first save; the remount for the saved item keeps that. */
   initialKindPicked?: boolean;
   /** SHO-138: a new item's starting kind, from the shop's category group (newItemKind). */
@@ -391,10 +397,33 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     cottageUnknown,
     cottageReached: d.kind === "home_food" && !!cottage.data?.reached,
   }).concat(publishHolds);
+  // SHO-123: the shop's own needs, said before any typing. Selling switched off is refused at Save and Publish
+  // (shop_not_selling), no open days at Publish (order_days_required, not for a download); both hold Publish. A missing
+  // pickup address is only said: the server lets the item go live and refuses at checkout (SHO-038 nudges after),
+  // and an at-home service needs none (SHO-353).
+  const atHomeService = d.kind === "service" && (id ? item?.at_buyer === true : (newAtBuyer ?? defaultAtBuyer(d.subtype)));
+  const needs = [
+    ...(shopNeeds?.sellingOff ? [{ key: "selling", words: wordInLang("sed.ie.needSelling", "Turn on 'Buy from your price list' (What buyers can do)."), to: "/shops/mine", blocks: true }] : []),
+    ...(shopNeeds?.noHours && !digital ? [{ key: "hours", words: wordInLang("sed.ie.needHours", "Add the days your shop fills orders."), to: "/shops/mine#shop-hours", blocks: true }] : []),
+    ...(shopNeeds?.noPickup && !digital && !atHomeService ? [{ key: "pickup", words: wordInLang("sed.ie.needPickup", "Add your pickup address so buyers can order."), to: "/shops/mine#pickup", blocks: false }] : []),
+  ];
+  for (const n of needs) if (n.blocks) blockers.push(n.words);
 
   return (
     <section className="space-y-4 rounded-2xl border border-border p-4" aria-labelledby="item-editor-title">
       <h3 id="item-editor-title" className={titleHidden ? "sr-only" : "text-base font-semibold"}>{id ? wordInLang("sed.it.editTitle", "Edit item") : wordInLang("sed.it.add", "Add an item")}</h3>
+      {needs.length > 0 && status !== "live" && (
+        <ShopsNotice title={wordInLang("sed.ie.needsTitle", "Before you can sell")} tone="warn">
+          <ul className="list-disc space-y-1 pl-5" data-testid="item-shop-needs">
+            {needs.map((n) => (
+              <li key={n.key}>
+                {n.words}{" "}
+                <Link to={n.to} className="link-standard font-semibold underline underline-offset-2">{wordInLang("sed.ie.needGo", "Go there")}</Link>
+              </li>
+            ))}
+          </ul>
+        </ShopsNotice>
+      )}
       {review.data?.review_note && (
         <ShopsNotice title={wordInLang("sed.ie.notApproved", "An admin didn't approve this item.")} tone="warn">
           <p className="[overflow-wrap:anywhere]">{review.data.review_note}</p>

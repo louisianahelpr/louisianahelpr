@@ -34,6 +34,7 @@ import {
   HOME_KITCHEN_NOTICE,
   publishShopItem,
   removeShopItemPhoto,
+  reorderShopItemPhotos,
   requestShopItemAiCheck,
   requestShopItemAiDraft,
   requestShopItemAiDraftFromPhotos,
@@ -302,6 +303,12 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     // A refusal part way keeps the photos already added: the list refreshes to show them.
     onError: (err) => { refresh(); toast.error(shopsErrorMessage(err)); },
   });
+  // SHO-121: the owner puts the photos in order; the same photos, so no new check.
+  const reorderPhotos = useMutation({
+    mutationFn: (photoIds: string[]) => reorderShopItemPhotos(id as string, photoIds),
+    onSuccess: () => refresh(),
+    onError: (err) => { refresh(); toast.error(shopsErrorMessage(err)); },
+  });
   const removePhoto = useMutation({
     mutationFn: (photoId: string) => removeShopItemPhoto(photoId),
     onSuccess: () => { refresh(); void recheckLive(); },
@@ -373,7 +380,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const draft = status === "draft";
   // S009: photos can change on a draft or a live item (not while it waits for an admin).
   const photosEditable = draft || status === "live";
-  const busy = save.isPending || publish.isPending || addPhoto.isPending || removePhoto.isPending || ai.isPending || aiPhotos.isPending;
+  const busy = save.isPending || publish.isPending || addPhoto.isPending || removePhoto.isPending || reorderPhotos.isPending || ai.isPending || aiPhotos.isPending;
   const shown = item?.photos ?? [];
   const cottageNeedsTick = d.kind === "home_food" && !!cottage.data && !cottage.data.confirmed;
   // Home food cannot publish until the yearly status is known (review should-fix 5).
@@ -608,7 +615,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
       {id && photosEditable && (
         <ShopItemPhotosSection photos={shown} draft={draft} busy={busy} suggesting={ai.isPending} onSuggest={() => ai.mutate()}
-          onAdd={(files) => addPhoto.mutate(files)} onRemove={(photoId) => removePhoto.mutate(photoId)} progress={photoProgress} />
+          onAdd={(files) => addPhoto.mutate(files)} onRemove={(photoId) => removePhoto.mutate(photoId)} progress={photoProgress}
+          onReorder={(ids) => reorderPhotos.mutate(ids)} />
       )}
 
       {id && digital && item?.kind === "digital" && status !== "rejected" && <ShopDigitalFiles itemId={id} />}

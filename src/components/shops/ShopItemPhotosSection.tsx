@@ -3,7 +3,7 @@
  * A live item's photos can change too (S009): new ones get the quick photo check, and it keeps at least 3. Split out
  * of ShopItemEditor.tsx (componentSizeRatchet, train 1112-j); S2-010 stops the picker at 12, S2-012 names each Remove.
  */
-import { Sparkles } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -12,7 +12,9 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopEdit";
 
-export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove, progress = null }: {
+export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove, progress = null, onReorder }: {
+  /** SHO-121: the photos in a new order (all their ids); the first is the cover buyers see. */
+  onReorder?: (photoIds: string[]) => void;
   photos: ShopItem["photos"];
   draft: boolean;
   busy: boolean;
@@ -67,8 +69,25 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
-            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted" data-testid="item-photo-tile">
               <img src={itemPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              {/* SHO-121: the first photo is the cover (every buyer card and the follower notice lead with it). */}
+              {i === 0 ? (
+                <span className="absolute left-1 top-1 rounded-full bg-background/90 px-2 py-0.5 text-ds-11 font-semibold">{wordInLang("sed.ie.cover", "Cover")}</span>
+              ) : onReorder ? (
+                <>
+                  <Button type="button" size="sm" variant="outline" className="absolute left-1 top-1 px-2 text-ds-11" disabled={busy}
+                    aria-label={wordInLang("sed.ie.makeCoverN", `Make photo ${i + 1} the cover`, { n: i + 1 })}
+                    onClick={() => onReorder([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}>
+                    {wordInLang("sed.ie.makeCover", "Make cover")}
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" className="absolute bottom-1 left-1 px-2" disabled={busy}
+                    aria-label={wordInLang("sed.ie.moveEarlierN", `Move photo ${i + 1} earlier`, { n: i + 1 })}
+                    onClick={() => { const ids = photos.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; onReorder(ids); }}>
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  </Button>
+                </>
+              ) : null}
               <Button
                 type="button"
                 size="sm"

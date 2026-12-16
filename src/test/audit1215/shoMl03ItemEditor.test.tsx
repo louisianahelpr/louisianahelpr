@@ -13,6 +13,7 @@
  *   SHO-141 / SHO-142 rows: a pill for the status, a thumbnail, Delete for anything not listed.
  *   SHO-136 deleting a download draft removes its files first.
  *   SHO-123 the add screen says up front what the shop needs; selling off and no open days hold Publish.
+ *   SHO-121 a saved item's photos can be put in order (Make cover, Move earlier).
  *   SHO-132 a saved item's picker takes several photos and counts them as they upload.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.cottageReached) out.push( |   if (false) out.push(
@@ -21,6 +22,7 @@
  * @mutate src/components/shops/ShopItemsSection.tsx | export const itemIsDeleted = (status: ShopItemStatus) => status !== "live"; | export const itemIsDeleted = (status: ShopItemStatus) => status === "draft";
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (!id) onCreated(savedId, { kindPicked }); |       if (!id) onCreated(savedId, { kindPicked: false });
  * @mutate src/components/shops/ShopItemEditor.tsx |   for (const n of needs) if (n.blocks) blockers.push(n.words); |   void needs;
+ * @mutate src/components/shops/ShopItemPhotosSection.tsx | onClick={() => onReorder([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}> | onClick={() => onReorder(photos.map((x) => x.id))}>
  * @mutate src/components/shops/ShopItemPhotosSection.tsx |             multiple\n            disabled={busy \|\| full} |             disabled={busy \|\| full}
  */
 import { MemoryRouter } from "react-router-dom";
@@ -258,5 +260,22 @@ describe("SHO-123: Before you can sell", () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ kind: "digital", subtype: "digital_book" })} onCreated={() => {}} onDone={() => {}}
       shopNeeds={{ sellingOff: false, noHours: true, noPickup: true }} />);
     expect(screen.queryByTestId("item-shop-needs")).toBeNull();
+  });
+});
+
+describe("SHO-121: put the photos in order", () => {
+  it("Make cover moves a photo first; Move earlier swaps it with the one before; the first says Cover", async () => {
+    const { default: ShopItemPhotosSection } = await import("@/components/shops/ShopItemPhotosSection");
+    const onReorder = vi.fn();
+    const photos = ["a", "b", "c"].map((n, i) => ({ id: n, storage_path: `u/${n}.jpg`, position: i }));
+    render(<ShopItemPhotosSection photos={photos} draft={false} busy={false} suggesting={false} onSuggest={() => {}} onAdd={() => {}} onRemove={() => {}} onReorder={onReorder} />);
+    expect(screen.getByText("Cover")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Make photo 3 the cover" }));
+    expect(onReorder).toHaveBeenLastCalledWith(["c", "a", "b"]);
+    fireEvent.click(screen.getByRole("button", { name: "Move photo 3 earlier" }));
+    expect(onReorder).toHaveBeenLastCalledWith(["a", "c", "b"]);
+    expect(screen.queryByRole("button", { name: "Make photo 1 the cover" })).toBeNull();
+    expect(code("src/components/shops/ShopItemEditor.tsx")).toMatch(/onReorder=\{\(ids\) => reorderPhotos\.mutate\(ids\)\}/);
+    expect(code("src/lib/shops/items.ts")).toMatch(/supabase\.rpc\("shops_reorder_item_photos", \{ p_item_id: itemId, p_photo_ids: photoIds \}\)/);
   });
 });

@@ -273,6 +273,16 @@ export const SHOPS_RPC_ERROR_COPY = {
     photos_required: "A live item keeps at least 3 photos. Add another one first, then remove this one.",
     shop_hidden: SC.shop_hidden,
   },
+  // SHO-121 (20261216031130): put an item's photos in order; the first is the cover.
+  shops_reorder_item_photos: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    item_not_editable: SC.item_not_editable,
+    item_not_found: SC.item_not_found,
+    not_authenticated: SC.not_authenticated,
+    photos_changed: SC.photos_changed,
+    shop_hidden: SC.shop_hidden,
+  },
   shops_set_daily_order_cap: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

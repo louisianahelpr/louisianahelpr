@@ -59,6 +59,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   too_many_photos: "A shop can have up to 12 gallery photos.",
   photo_already_attached: "That photo is already on your shop.",
   photo_not_found: "That photo was already removed.",
+  // SHO-121: shops_reorder_item_photos, when another tab added or removed a photo since this one loaded.
+  photos_changed: "The photos changed. Reload and try again.",
   own_shop: "This is your own shop.",
   invalid_follow: "Choose follow or unfollow.",
   not_admin: "Only an admin can do that.",

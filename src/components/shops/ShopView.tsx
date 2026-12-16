@@ -102,7 +102,7 @@ export default function ShopView() {
 
   // isPending, not isLoading: a read paused offline is pending but not loading,
   // and must stay the skeleton rather than claim the shop "isn't available".
-  if (shop.isPending || (needsCategories && categories.isPending)) return <ShopSkeleton />;
+  if (shop.isPending || !categories.data) return <ShopSkeleton />;
   // SHO-157: only a real "no such shop" is a dead link. A timeout, an offline moment or a 5xx keeps "Shop" as the
   // title and offers Try again (the PublicShopView pattern), so a good link is never called broken.
   if (shop.isError && !isShopNotFound(shop.error)) {

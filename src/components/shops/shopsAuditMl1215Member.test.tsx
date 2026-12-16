@@ -124,7 +124,7 @@ describe("SHO-157: a failed read is not a dead link", () => {
     expect(api.fetchShop).toHaveBeenCalledTimes(2);
   });
 
-  it.each([["shop_not_found", "PT404"], ["invalid input syntax for type uuid", "22P02"]])("%s (%s) is the dead-link card", async (message, code) => {
+  it.each([["shop_not_found", "PT404"], ["Not found", "PT404"], ["invalid input syntax for type uuid", "22P02"]])("%s (%s) is the dead-link card", async (message, code) => {
     api.fetchShop.mockRejectedValue(Object.assign(new Error(message), { code }));
     renderAt("/shops/s1");
     expect(await screen.findByRole("heading", { level: 1, name: "Shop not found" })).toBeTruthy();
@@ -201,5 +201,12 @@ describe("member shop page (SHO-163, SHO-165, SHO-166, SHO-168, SHO-174)", () =>
     expect(srcs.some((s) => s.includes("s1/logo.jpg?width=160&height=160"))).toBe(true);
     const cover = [...document.querySelectorAll("img")].find((i) => i.getAttribute("src")?.includes("cover.jpg"));
     expect(cover?.getAttribute("fetchpriority")).toBe("high");
+  });
+
+  it("SHO-163: an item photo asks the render endpoint for the card size (340) and the sheet size (640)", async () => {
+    const { shopItemSrc } = await import("./ShopProfile");
+    const photo = { id: "p1", position: 0, storage_path: "s1/i1/a.jpg" } as Parameters<typeof shopItemSrc>[0];
+    expect(shopItemSrc(photo)).toContain("/render/image/public/shop-item-photos/s1/i1/a.jpg?width=340&height=340");
+    expect(shopItemSrc(photo, 640)).toContain("?width=640&height=640");
   });
 });

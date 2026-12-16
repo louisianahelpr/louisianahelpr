@@ -15,7 +15,7 @@ import NotFound from "@/pages/info/NotFound";
 import { JOB_CATEGORY_VALUES, skillChipLabel, type JobCategory } from "@/lib/jobCategories";
 import { LOUISIANA_CITIES } from "@/lib/louisianaCities";
 // FTU-0050: the free-posting and trust lines, shared with the pre-JS body (seoBodies.hireBody) so both renders say them.
-import { TOWN_FREE_LINE, TOWN_TRUST_LINE } from "@/lib/townPageWords.mjs";
+import { TOWN_FEES_LINK, TOWN_FREE_LINE, TOWN_TRUST_LINE } from "@/lib/townPageWords.mjs";
 import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
 import { HIRE_STEPS } from "@/components/landing/hireSteps";
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, findTownPage, townPageMeta, townPagePath, type TownPageService, type TownPageTown } from "@/lib/townPages.mjs";
@@ -115,7 +115,9 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           </p>
           {/* FTU-0050: the pre-JS page (seoBodies.hireBody) says posting is free; the app's page says it too now. */}
           <p className="text-ds-15 text-muted-foreground" data-town-free="">
-            {wordInLang("pub.town.free", TOWN_FREE_LINE)}
+            {wordInLang("pub.town.free", TOWN_FREE_LINE)}{" "}
+            {/* V-153 (first-time audit 12-03): someone from Google asking what it costs gets the Fees page one tap away. */}
+            <Link to="/fees" className="font-semibold underline underline-offset-2" style={ink} data-town-fees-link="">{wordInLang("pub.town.feesLink", TOWN_FEES_LINK)}</Link>
           </p>
           {/* Design audit 11-17 #13: the two calls were 48 px / 17 px and 40 px / 13 px. One row, one size now. */}
           {/* Audit 11-21 (P30): at 375 the outline filled row 1 and the primary sat alone on row 2. Phones stack both

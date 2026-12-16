@@ -33,7 +33,7 @@ describe("ViolationDialog", () => {
     expect(violations).toHaveLength(1);
     const { unmount } = render(<ViolationDialog where="application" violations={violations} onOpenChange={vi.fn()} />);
     expect(screen.getByText(/Phone numbers can't go in your application\./)).toBeInTheDocument();
-    expect(screen.queryByText(/through Helpr chat/)).toBeNull();
+    expect(screen.queryByText(/through Louisiana Helpr chat/)).toBeNull();
     unmount();
     render(<ViolationDialog violations={violations} onOpenChange={vi.fn()} />);
     expect(screen.getByText(/Phone numbers can't be sent in Helpr chat\./)).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe("ViolationDialog", () => {
     }
     // The chat dialog keeps its own words.
     const { unmount } = render(<ViolationDialog violations={both} onOpenChange={vi.fn()} />);
-    expect(dialogText()).toMatch(/can't be sent through Helpr chat/);
+    expect(dialogText()).toMatch(/can't be sent through Louisiana Helpr chat/);
     expect(dialogText()).toMatch(/Edit message/);
     unmount();
     // Every application line has a Spanish twin, and the Spanish says solicitud, never chat/hilo/mensaje.
@@ -124,7 +124,7 @@ describe("ViolationDialog", () => {
     render(<ViolationDialog violations={violations} onOpenChange={vi.fn()} />);
 
     expect(screen.getByText(/skip the fee/i)).toBeInTheDocument();
-    expect(screen.getByText(/moving the job off Helpr/i)).toBeInTheDocument();
+    expect(screen.getByText(/moving the job off Louisiana Helpr/i)).toBeInTheDocument();
   });
 
   it("lists every distinct rule when a message trips more than one", () => {

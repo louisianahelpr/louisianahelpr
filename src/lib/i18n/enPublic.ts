@@ -138,8 +138,8 @@ export const enPublic = {
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
   "pub.guest.intro.lead": "Louisiana’s local marketplace.",
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
-  "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+  "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
+  "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Louisiana Helpr.",
   "pub.guest.postShort": "Post",
   "pub.how.sellSide": "Buy or sell on Declutter",
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",
@@ -151,6 +151,8 @@ export const enPublic = {
   "pub.postJob": "Post a job",
   // Walk 12-1 #163: /helprs (FindHelprs) in Spanish.
   "pub.helprs.intro": "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.",
+  "pub.helprs.cost": "Looking is free. You set the price, see the full total before you pay, and your payment is held safely until the work is done.",
+  "pub.helprs.feesLink": "See fees",
   "pub.helprs.notReady": "Find a Helpr is still being switched on. Try again in a few minutes.",
   "pub.helprs.offline": "Helprs near you show up here once you’re back online.",
   "pub.helprs.byTown": "Find a Helpr by town",
@@ -249,6 +251,7 @@ export const enPublic = {
   "pub.town.free": "Posting is free and you set the price. You see the full total before you pay.",
   "pub.town.trust": "Payments go through Stripe, our payment company, and the Helpr is paid only after you approve the work. A real person answers if something goes wrong.",
   "pub.town.safetyLink": "How we keep it safe",
+  "pub.town.feesLink": "See fees",
   "pub.sms.exampleTag": "Example",
   "pub.sms.exampleBefore": "Example: the box before you tick it",
   "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",

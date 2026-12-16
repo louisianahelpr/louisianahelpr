@@ -161,6 +161,12 @@ export default function FindHelprs() {
         <p className="text-ds-14 text-muted-foreground">
           {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")}
         </p>
+        {/* V-161 (first-time audit 12-03): the page said "at your price" but never what it costs to use. Words from the
+            Fees page and the town pages (members see no fee rate for jobs: membersSeeNoFeeWords). */}
+        <p className="text-ds-13 text-muted-foreground" data-helprs-cost="">
+          {w("pub.helprs.cost", "Looking is free. You set the price, see the full total before you pay, and your payment is held safely until the work is done.")}{" "}
+          <Link to="/fees" className="link-standard font-semibold" data-helprs-fees-link="">{w("pub.helprs.feesLink", "See fees")}</Link>
+        </p>
 
         {townShown && <form onSubmit={submitTown} className="flex max-w-xl items-end gap-2" role="search" aria-label={w("pub.helprs.byTown", "Find a Helpr by town")} data-search-open=""
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !townDraft && !town) setTownOpen(false); }}>

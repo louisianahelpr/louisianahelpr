@@ -72,9 +72,13 @@ function rpcFail(error: { message: string }, words: string | null | undefined): 
 
 /** The shop's offer, from the column grant on shops. */
 export async function fetchDeliveryOffer(shopId: string): Promise<DeliveryOffer> {
-  const row = unwrap(await supabase.from("shops")
-    .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()) as
-    { delivers?: boolean; delivery_fee_cents?: number; delivery_radius_miles?: number; helpr_delivery?: boolean } | null;
+  return deliveryOfferOf(unwrap(await supabase.from("shops")
+    .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()));
+}
+
+/** SHO-106: one row's reading, shared by this fetch and the dashboard's one settings read (shopSettings.ts). */
+export function deliveryOfferOf(raw: unknown): DeliveryOffer {
+  const row = raw as { delivers?: boolean; delivery_fee_cents?: number; delivery_radius_miles?: number; helpr_delivery?: boolean } | null;
   return {
     delivers: row?.delivers === true, fee_cents: row?.delivery_fee_cents ?? 0, radius_miles: row?.delivery_radius_miles ?? 10,
     helpr_delivery: row?.helpr_delivery === true,

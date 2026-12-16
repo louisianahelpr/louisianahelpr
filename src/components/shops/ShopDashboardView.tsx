@@ -53,6 +53,7 @@ import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
 import { fetchHandoverMode, shopPayoutLineShows, type HandoverMode } from "@/lib/shops/handover";
 import { fetchDeliveryOffer, type DeliveryOffer } from "@/lib/shops/delivery";
+import { prefetchShopSettings } from "@/lib/shops/shopSettings";
 import { useShopPayoutsByOrder } from "./useShopPayouts";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
@@ -116,6 +117,11 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     queryFn: paused ? () => fetchOwnShopIdWhilePaused(user!.id) : fetchMyShopId,
     enabled: !paused || !!user?.id,
   });
+  // SHO-106: the settings pickers' five reads become one, started as soon as the shop's id is known (not after the
+  // orders gate), seeding each picker's own key. Not while Shops is paused: the settings don't show then.
+  useEffect(() => {
+    if (myId.data && !paused) void prefetchShopSettings(qc, myId.data);
+  }, [myId.data, paused, qc]);
   const orders = useQuery({
     // S028: its own key; the badge read seeds the shared one with shorter rows (see shopDashboardOrdersKey).
     queryKey: shopDashboardOrdersKey(user?.id ?? null),

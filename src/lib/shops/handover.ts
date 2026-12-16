@@ -81,9 +81,9 @@ function rpcFail(error: { message: string }, words: string | null | undefined): 
   throw Object.assign(new Error(error.message), error, words ? { userMessage: words } : {});
 }
 
+export const handoverModeOf = (row: unknown): HandoverMode => ((row as { handover_mode?: HandoverMode } | null)?.handover_mode ?? "in_person");
 export async function fetchHandoverMode(shopId: string): Promise<HandoverMode> {
-  const row = unwrap(await supabase.from("shops").select("handover_mode").eq("id", shopId).maybeSingle());
-  return ((row as { handover_mode?: HandoverMode } | null)?.handover_mode ?? "in_person");
+  return handoverModeOf(unwrap(await supabase.from("shops").select("handover_mode").eq("id", shopId).maybeSingle()));
 }
 
 export async function setHandoverMode(mode: HandoverMode): Promise<HandoverMode> {

@@ -258,6 +258,8 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.ie.photosTitle": "Fotos (de 3 a 12)",
   "sed.ie.addPhoto": "Agregar una foto",
   "sed.ie.photosFull": "12 fotos (el máximo)",
+  "sed.ie.addPhotos2": "Agregar fotos",
+  "sed.ie.addingPhoto": "Agregando la foto {n} de {total}",
   "sed.ie.liveCheck": "Las fotos nuevas pasan por nuestra revisión rápida. El artículo sigue en su tienda a menos que marque alguna, o que le hayan rechazado un artículo en los últimos 30 días.",
   "sed.ie.fileAdded": "Archivo agregado.",
   "sed.ie.filesTitle": "Archivos que descargan los compradores (de 1 a {max})",

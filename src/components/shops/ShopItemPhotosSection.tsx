@@ -4,6 +4,7 @@
  * of ShopItemEditor.tsx (componentSizeRatchet, train 1112-j); S2-010 stops the picker at 12, S2-012 names each Remove.
  */
 import { Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { itemPhotoUrl, type ShopItem } from "@/lib/shops/items";
@@ -11,13 +12,16 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopEdit";
 
-export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove }: {
+export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove, progress = null }: {
   photos: ShopItem["photos"];
   draft: boolean;
   busy: boolean;
   suggesting: boolean;
   onSuggest: () => void;
-  onAdd: (f: File) => void;
+  /** SHO-132: every photo picked at once (the picker takes several, up to the 12 an item holds). */
+  onAdd: (files: File[]) => void;
+  /** SHO-132: "Adding photo 3 of 8" while a pick uploads. */
+  progress?: { done: number; total: number } | null;
   onRemove: (photoId: string) => void;
 }) {
   useLanguage(); // SHO-049: draws again in the member's language when it changes (sed.ie.*)
@@ -27,20 +31,26 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
       <h4 id="item-photos" className="text-ds-13 font-medium">{wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")}</h4>
       <div className="flex flex-wrap gap-2">
         <label className="inline-flex">
-          <span className="sr-only">{wordInLang("sed.ie.addPhoto", "Add a photo")}</span>
+          <span className="sr-only">{wordInLang("sed.ie.addPhotos2", "Add photos")}</span>
           {/* S2-010: an item holds up to 12 photos; the control says so and stops at 12. */}
           <HiddenFileInput
             peer
             accept="image/*"
+            multiple
             disabled={busy || full}
             onChange={(e) => {
-              const f = e.target.files?.[0];
+              const picked = Array.from(e.target.files ?? []);
               e.target.value = "";
-              if (f) onAdd(f);
+              // SHO-132: several at once, up to the 12 an item holds; the rest are named, as the start panel does.
+              const room = 12 - photos.length;
+              const over = picked.length - room;
+              if (over > 0) toast(wordInLang(over === 1 ? "sed.ie.leftOut1" : "sed.ie.leftOut", `An item can have up to 12 photos. ${over} of them ${over === 1 ? "was" : "were"} left out.`, { n: over }));
+              if (picked.length > 0 && room > 0) onAdd(picked.slice(0, room));
             }}
           />
           <span className={`inline-flex h-11 items-center rounded-md border border-input bg-background px-3 text-ds-13 peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${full ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"}`} aria-hidden>
-            {full ? wordInLang("sed.ie.photosFull", "12 photos (the most)") : wordInLang("sed.ie.addPhoto", "Add a photo")}
+            {progress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${progress.done + 1} of ${progress.total}`, { n: progress.done + 1, total: progress.total })
+              : full ? wordInLang("sed.ie.photosFull", "12 photos (the most)") : wordInLang("sed.ie.addPhotos2", "Add photos")}
           </span>
         </label>
         {draft && (
@@ -50,6 +60,9 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
           </Button>
         )}
       </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {progress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${progress.done + 1} of ${progress.total}`, { n: progress.done + 1, total: progress.total }) : ""}
+      </p>
       {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.")}</p>}
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">

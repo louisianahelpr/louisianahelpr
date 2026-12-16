@@ -12,12 +12,14 @@
  *   SHO-140 the start-photos line says 3 to 12; the next-step line counts the photos picked.
  *   SHO-141 / SHO-142 rows: a pill for the status, a thumbnail, Delete for anything not listed.
  *   SHO-136 deleting a download draft removes its files first.
+ *   SHO-132 a saved item's picker takes several photos and counts them as they upload.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.cottageReached) out.push( |   if (false) out.push(
  * @mutate src/components/shops/ShopItemEditor.tsx |             if (v === true && !leadTouched && d.lead === "1") set("lead", "0"); |             if (false) set("lead", "0");
  * @mutate src/components/shops/shopItemEditorInputs.ts |   if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error("invalid_price"); |   if (false) throw new Error("invalid_price");
  * @mutate src/components/shops/ShopItemsSection.tsx | export const itemIsDeleted = (status: ShopItemStatus) => status !== "live"; | export const itemIsDeleted = (status: ShopItemStatus) => status === "draft";
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (!id) onCreated(savedId, { kindPicked }); |       if (!id) onCreated(savedId, { kindPicked: false });
+ * @mutate src/components/shops/ShopItemPhotosSection.tsx |             multiple\n            disabled={busy \|\| full} |             disabled={busy \|\| full}
  */
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -178,7 +180,7 @@ describe("SHO-116: Publish never waits long for the photo check", () => {
   });
   it("a live photo add or remove refreshes before the check (the check is not awaited in the mutation)", () => {
     const src = code("src/components/shops/ShopItemEditor.tsx");
-    expect(src).toMatch(/mutationFn: \(file: File\) => addShopItemPhoto\(ownerId, id as string, file\),\s*onSuccess: \(\) => \{ refresh\(\); void recheckLive\(\); \}/);
+    expect(src).toMatch(/await addShopItemPhoto\(ownerId, id as string, files\[i\]\);[\s\S]{0,120}\},\s*onSuccess: \(\) => \{ refresh\(\); void recheckLive\(\); \}/);
     expect(src).toMatch(/mutationFn: \(photoId: string\) => removeShopItemPhoto\(photoId\),\s*onSuccess: \(\) => \{ refresh\(\); void recheckLive\(\); \}/);
   });
 });
@@ -213,5 +215,22 @@ describe("SHO-141 / SHO-142 / SHO-136: the items list", () => {
     await waitFor(() => expect(api.withdrawShopItem).toHaveBeenCalledWith("d"));
     expect(files.removeDigitalFile.mock.calls.map((c) => c[0])).toEqual(["f1", "f2"]);
     expect(files.removeDigitalFile.mock.invocationCallOrder[1]).toBeLessThan(api.withdrawShopItem.mock.invocationCallOrder[0]);
+  });
+});
+
+describe("SHO-132: several photos per pick, counted", () => {
+  it("the saved item's picker takes several, passes them together, and the button counts them", async () => {
+    const { default: ShopItemPhotosSection } = await import("@/components/shops/ShopItemPhotosSection");
+    const onAdd = vi.fn();
+    const photos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ id: `p${n}`, storage_path: `u/${n}.jpg`, position: n }));
+    const { container, rerender } = render(<ShopItemPhotosSection photos={photos} draft busy={false} suggesting={false} onSuggest={() => {}} onAdd={onAdd} onRemove={() => {}} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.multiple).toBe(true);
+    const f = (n: string) => new File(["x"], n, { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [f("a.jpg"), f("b.jpg"), f("c.jpg")] } });
+    expect(onAdd.mock.calls[0][0].map((x: File) => x.name)).toEqual(["a.jpg", "b.jpg"]);
+    expect(toast).toHaveBeenCalledWith("An item can have up to 12 photos. 1 of them was left out.");
+    rerender(<ShopItemPhotosSection photos={photos} draft busy suggesting={false} onSuggest={() => {}} onAdd={onAdd} onRemove={() => {}} progress={{ done: 2, total: 8 }} />);
+    expect(screen.getAllByText("Adding photo 3 of 8").length).toBeGreaterThan(0);
   });
 });

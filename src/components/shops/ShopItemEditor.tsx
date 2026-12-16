@@ -211,7 +211,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       // S054: the photos held before the first save go onto the new item now, in order.
       if (!id && held.length > 0) {
         let failed = 0;
-        for (const f of held) {
+        // SHO-132: the Save button counts them ("Adding photo 3 of 8"); still one after another, in the order picked.
+        for (const [i, f] of held.entries()) {
+          setPhotoProgress({ done: i, total: held.length });
           try {
             await addShopItemPhoto(ownerId, savedId, f);
           } catch (err) {
@@ -219,6 +221,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
             console.warn("[shops] a held photo did not upload", err);
           }
         }
+        setPhotoProgress(null);
         setHeld([]);
         if (failed > 0) toast.error(failed === 1 ? wordInLang("sed.ie.photoFailed1", "1 photo didn't upload. Add it again under Photos.") : wordInLang("sed.ie.photoFailed", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed }));
       }
@@ -275,10 +278,23 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       console.warn("[shops] photo check did not run on the live item; it stays live", checkErr);
     }
   };
+  // SHO-132: several photos per pick, one after another (each takes the next position, so the order picked is the
+  // order shown and the first stays the cover), with "Adding photo 3 of 8" while they go.
+  const [photoProgress, setPhotoProgress] = useState<{ done: number; total: number } | null>(null);
   const addPhoto = useMutation({
-    mutationFn: (file: File) => addShopItemPhoto(ownerId, id as string, file),
+    mutationFn: async (files: File[]) => {
+      try {
+        for (let i = 0; i < files.length; i++) {
+          setPhotoProgress({ done: i, total: files.length });
+          await addShopItemPhoto(ownerId, id as string, files[i]);
+        }
+      } finally {
+        setPhotoProgress(null);
+      }
+    },
     onSuccess: () => { refresh(); void recheckLive(); },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    // A refusal part way keeps the photos already added: the list refreshes to show them.
+    onError: (err) => { refresh(); toast.error(shopsErrorMessage(err)); },
   });
   const removePhoto = useMutation({
     mutationFn: (photoId: string) => removeShopItemPhoto(photoId),
@@ -541,7 +557,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant={id ? "outline" : "default"} className={id ? undefined : "btn-grad-primary"} disabled={busy} onClick={() => save.mutate()}>
-          {save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
+          {save.isPending && photoProgress ? wordInLang("sed.ie.addingPhoto", `Adding photo ${photoProgress.done + 1} of ${photoProgress.total}`, { n: photoProgress.done + 1, total: photoProgress.total })
+            : save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
         </Button>
         {id && !draft && status !== "rejected" && !digital && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
@@ -562,7 +579,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
       {id && photosEditable && (
         <ShopItemPhotosSection photos={shown} draft={draft} busy={busy} suggesting={ai.isPending} onSuggest={() => ai.mutate()}
-          onAdd={(f) => addPhoto.mutate(f)} onRemove={(photoId) => removePhoto.mutate(photoId)} />
+          onAdd={(files) => addPhoto.mutate(files)} onRemove={(photoId) => removePhoto.mutate(photoId)} progress={photoProgress} />
       )}
 
       {id && digital && item?.kind === "digital" && status !== "rejected" && <ShopDigitalFiles itemId={id} />}

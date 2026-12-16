@@ -51,7 +51,7 @@ describe("S009: photos on a live item", () => {
   it("a live item shows its photos with Add and Remove, and no suggestions", () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item()} onCreated={() => {}} onDone={() => {}} />);
     expect(screen.getByText("Photos (3 to 12)")).toBeTruthy();
-    expect(screen.getByText("Add a photo", { selector: "span[aria-hidden]" })).toBeTruthy();
+    expect(screen.getByText("Add photos", { selector: "span[aria-hidden]" })).toBeTruthy(); // SHO-132: several per pick
     expect(screen.getAllByRole("button", { name: /^Remove photo \d+$/ })).toHaveLength(4);
     // S2-012: each Remove names its photo, so a screen reader does not hear "Remove, Remove, Remove".
     expect(screen.getByRole("button", { name: "Remove photo 4" })).toBeTruthy();

@@ -276,6 +276,8 @@ export const enShopEdit = {
   "sed.ie.photosTitle": "Photos (3 to 12)",
   "sed.ie.addPhoto": "Add a photo",
   "sed.ie.photosFull": "12 photos (the most)",
+  "sed.ie.addPhotos2": "Add photos",
+  "sed.ie.addingPhoto": "Adding photo {n} of {total}",
   "sed.ie.liveCheck": "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.",
   "sed.ie.fileAdded": "File added.",
   "sed.ie.filesTitle": "Files buyers download (1 to {max})",

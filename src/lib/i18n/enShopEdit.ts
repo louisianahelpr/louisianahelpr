@@ -50,10 +50,13 @@ export const enShopEdit = {
   "sed.tryAgain": "Try again",
   "sed.remove": "Remove",
   // ShopOpenIntro
-  "sed.intro": "Opening a shop is free, and it is also your business profile. You need to be 18 or older.",
+  "sed.introTitle": "Open your shop. It's free.",
+  "sed.intro": "Your shop is your page for the things you make or the work you do. Used things go in Declutter.",
+  "sed.introHold": "When a buyer orders, their card is held, not charged. You have 24 hours to accept, and the card is charged only if you do.",
+  "sed.introAddress": "Your street address stays private until you accept an order.",
+  "sed.introLive": "Your shop shows to members as soon as you tap Open my shop. Next you add photos and your first item.",
   "sed.introPayouts": "Payouts come later, when you make your first sale.",
   "sed.introPayoutsFee": "Payouts come later, when you make your first sale, and a one-time {fee} account setup fee comes out of your first payout.",
-  "sed.introPayoutsFeeNoAmount": "Payouts come later, when you make your first sale, and a one-time account setup fee comes out of your first payout.",
   // ShopCategoryQuickPick
   "sed.more": "More",
   "sed.chooseCategory": "Choose another category",

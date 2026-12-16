@@ -19,7 +19,7 @@ import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
-import { t as tr } from "@/lib/i18n/language";
+import { getLang, t as tr } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { shopWords } from "./shopWords";
 
@@ -139,22 +139,92 @@ export function refundCutoffMs(order: Pick<ShopOrder, "cancel_policy" | "ready_d
   return order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
 }
 
+/** The day before a `YYYY-MM-DD` day. */
+function dayBefore(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
+/**
+ * SHO-308 (deep audit 12-03): the cutoff with the shop's ready tap counted, as shop_order_free_cancel_until does
+ * (20261019015018): under until_handover, ends_at_tap ends at min(ready date's start, tap); from_day_before at
+ * min(ready date's start, max(tap, the day before's start)); never_shortens ignores the tap. Without a tap (or under
+ * another rule) it is refundCutoffMs. NaN for a bad date.
+ */
+export function refundCutoffWithTapMs(
+  order: Pick<ShopOrder, "cancel_policy" | "ready_date" | "ready_tap_cancel">,
+  readyAt?: string | null,
+): number {
+  const base = refundCutoffMs(order);
+  if (order.cancel_policy !== "until_handover" || !readyAt) return base;
+  const tap = Date.parse(readyAt);
+  if (!Number.isFinite(tap)) return base;
+  const rule = order.ready_tap_cancel ?? "from_day_before";
+  if (rule === "ends_at_tap") return Math.min(base, tap);
+  if (rule === "from_day_before") {
+    const dayBeforeStart = louisianaMidnightMs(dayBefore(order.ready_date.split("T")[0] ?? ""));
+    return Math.min(base, Math.max(tap, dayBeforeStart));
+  }
+  return base;
+}
+
 /** S2-044 (Shops audit 2): the cancel line an order card shows the buyer, or null when there is none to show. An
  * accepted order only shows its rule while the window can still be open: under until_accept it closed at accept,
  * and under the date rules it closed once the cutoff passed (the ready date's start, or 24 hours before it). Then
- * the card says the time has ended instead of promising a cancel the dialog can't give. */
+ * the card says the time has ended instead of promising a cancel the dialog can't give. SHO-308: `readyAt` is the
+ * shop's ready tap (shop_handovers.ready_at), which ends the window sooner under until_handover's tap rules. */
 export function orderCancelLine(
   order: Pick<ShopOrder, "status" | "handed_over_at" | "preorder_item_id" | "cancel_policy" | "ready_tap_cancel" | "ready_date">,
   now: Date = new Date(),
+  readyAt?: string | null,
 ): string | null {
   if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
   if (order.preorder_item_id) return shopWords("You can cancel until the shop marks it ready.");
   if (order.status === "accepted") {
     if (order.cancel_policy === "until_accept") return shopWords("The free-cancel time ended when the shop accepted.");
-    const cutoff = refundCutoffMs(order);
+    const cutoff = refundCutoffWithTapMs(order, readyAt);
     if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return shopWords("The cancel-for-a-refund time has ended.");
   }
   return `${cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label}.`;
+}
+
+/** "Wed, Dec 3" for a moment, read on Louisiana's calendar (cutoffs are Louisiana days). */
+function louisianaDayText(ms: number): string {
+  return new Date(ms).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+}
+
+/** SHO-304: a refund cutoff in words: "the end of Wed, Dec 3" for a Louisiana midnight (the date rules), else the
+ * exact Louisiana moment, "Thu, Dec 4 at 10:15 AM" (a ready tap). */
+export function refundUntilPhrase(cutoffMs: number): string {
+  if (louisianaNow(new Date(cutoffMs)).hhmm === "00:00") {
+    const day = louisianaDayText(cutoffMs - 1);
+    return wordInLang("shw.cancel.endOf", `the end of ${day}`, { day });
+  }
+  const day = louisianaDayText(cutoffMs);
+  const time = new Date(cutoffMs).toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
+  return wordInLang("shw.cancel.dayAt", `${day} at ${time}`, { day, time });
+}
+
+/**
+ * SHO-304 (deep audit 12-03): the refund deadline as a DATE, for an accepted order whose window is still open (null
+ * otherwise; the card then shows orderCancelLine). "24 hours before the ready date" read as sometime the day before;
+ * the real cutoff is a Louisiana midnight, so the line names the last whole day. Under until_handover's tap rules
+ * with no tap yet, it says the shop's ready tap can end it sooner; once the shop tapped, the exact moment.
+ */
+export function refundUntilLine(
+  order: Pick<ShopOrder, "status" | "handed_over_at" | "preorder_item_id" | "cancel_policy" | "ready_tap_cancel" | "ready_date">,
+  now: Date = new Date(),
+  readyAt?: string | null,
+): string | null {
+  if (order.status !== "accepted" || order.handed_over_at || order.preorder_item_id || order.cancel_policy === "until_accept") return null;
+  const cutoff = refundCutoffWithTapMs(order, readyAt);
+  if (!Number.isFinite(cutoff) || now.getTime() >= cutoff) return null;
+  const until = refundUntilPhrase(cutoff);
+  const tapRule = order.ready_tap_cancel ?? "from_day_before";
+  if (order.cancel_policy === "until_handover" && !readyAt && tapRule !== "never_shortens") {
+    return wordInLang("shw.cancel.untilOrTap", `Cancel for a refund until ${until}, or sooner if the shop marks it ready.`, { until });
+  }
+  return wordInLang("shw.cancel.until", `Cancel for a refund until ${until}.`, { until });
 }
 
 type OrderStatus =
@@ -561,9 +631,12 @@ export async function fetchCancelQuote(orderId: string): Promise<CancelQuote> {
  * showed ('free' or 'late'); if the window moved since, the server refuses
  * with cancel_terms_changed and nothing happens.
  */
-export async function buyerCancelOrder(orderId: string, expect: "free" | "late"): Promise<{ refundCents: number }> {
+export async function buyerCancelOrder(orderId: string, expect: "free" | "late"): Promise<{ refundCents: number; refund: "sent" | "pending" | null }> {
   const data = await invokeShopCheckout({ action: "buyer_cancel", order_id: orderId, expect });
-  return { refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0 };
+  // SHO-320: shop-checkout's sendRefundNow says whether the refund went out now ('sent') or waits ('pending': held for
+  // our team, or Stripe is retrying it).
+  const refund = data.refund === "sent" || data.refund === "pending" ? data.refund : null;
+  return { refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0, refund };
 }
 
 /** Shops M3 (L42): the shop cancels an accepted order: the buyer gets everything back, the shop pays the card fee + a strike. */

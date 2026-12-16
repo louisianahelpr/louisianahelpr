@@ -17,7 +17,7 @@
  *        src/test/pglite/shopsAcceptReminders.pglite.mjs).
  *
  * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
- * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
+ * @mutate supabase/migrations/20261215233100_shops_sho08_custom_requests.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
@@ -33,7 +33,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx | formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) | formatCents(accepting.items_cents)
  * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
  * @mutate src/components/shops/ShopMyOrdersView.tsx |   if (o.status === "accepted") return "accepted"; |   if (o.status === "accepted" \|\| o.status === "handed_over") return "accepted";
- * @mutate src/components/shops/ShopOrderCard.tsx |           {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at | {true
+ * @mutate src/components/shops/ShopOrderCard.tsx | const cancelLine = CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at | const cancelLine = true
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && due && !h?.shop_confirmed_at && ( |               {due && !h?.shop_confirmed_at && (
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
  * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
@@ -58,7 +58,7 @@ describe("Shops audit 11-12 Mediums", () => {
   it("S013: the cancel rule shows only while the buyer can still cancel", () => {
     const src = read("src/components/shops/ShopOrderCard.tsx");
     expect(src).toContain('const CANCEL_RULE_VISIBLE = new Set(["held", "accepted"]);');
-    expect(src).toContain("{CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at");
+    expect(src).toContain("const cancelLine = CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at");
   });
   it("S015: no shop \"Handed over\" on a Helpr-delivered order (server and button)", () => {
     expect(body("shops_mark_handed_over")).toContain("IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN RAISE EXCEPTION 'helpr_delivers_handover'");

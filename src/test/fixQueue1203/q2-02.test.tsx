@@ -163,7 +163,12 @@ describe("SHO-296: a refused cancel reason stays in the dialog", () => {
     const sentence = "Phone number in the reason. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.";
     orders.shopCancelOrder.mockRejectedValueOnce(Object.assign(new Error(sentence), { code: "23514" }));
     wrap(<ShopCancelOrder order={order()} />);
-    fireEvent.click(await screen.findByTestId("shop-seller-cancel"));
+    // SHO-319: the link holds its place, disabled, until the order's handover read lands.
+    fireEvent.click(await waitFor(() => {
+      const b = screen.getByTestId("shop-seller-cancel") as HTMLButtonElement;
+      expect(b.disabled).toBe(false);
+      return b;
+    }));
     const dialog = screen.getByRole("dialog", { name: "Cancel this accepted order?" });
     expect(within(dialog).getByText("Keep phone numbers, emails and links out. The buyer can message you from the order.")).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText("Tell the buyer why (optional)"), { target: { value: "call me 225-555-0100" } });

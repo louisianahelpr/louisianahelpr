@@ -103,6 +103,12 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     enabled: !!user?.id,
     refetchInterval: (q) => (stripeWait === "waiting" && !hasRecentOrder(q.state.data) ? 2000 : false),
   });
+  // SHO-326: a custom order's request only reads "Ordered" once the webhook lands, so when the new order shows up the
+  // requests are read again (else the stale "Order at this price" stays and a second tap is refused).
+  const arrived = stripeWait !== "off" && hasRecentOrder(orders.data);
+  useEffect(() => {
+    if (arrived) void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+  }, [arrived, qc]);
   useEffect(() => {
     if (stripeWait !== "waiting") return;
     const id = window.setTimeout(() => setStripeWait("slow"), 30_000);
@@ -114,7 +120,9 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     if (!said) return;
     // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
     // and falls back to English if they can't load), so the toast never fires in English ahead of them.
-    void ensureLangLoaded().then(() => toast.success(t(said.words)));
+    // SHO-326 (deep audit 12-03): toast.success renders nothing (toastPolicy suppresses it app-wide), and nothing else
+    // on screen says the payment came through, so the bare callable shows it.
+    void ensureLangLoaded().then(() => toast(t(said.words)));
     if (said.param !== "paid") {
       setWaitIsHold(said.words === "shb.ord.sentToast");
       setStripeWait("waiting");

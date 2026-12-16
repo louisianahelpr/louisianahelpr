@@ -14,13 +14,13 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { parseLocalDate } from "@/lib/dateUtils";
-import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { buyerPaidCents, formatCents, orderCancelLine, refundUntilLine, orderStatusLabel, payOrderRest, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
-import { fetchHandovers } from "@/lib/shops/handover";
+import { loadHandover } from "@/lib/shops/handoverBatch";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { isServiceOrder } from "@/lib/shops/handoverWords";
@@ -254,9 +254,13 @@ export function ShopOrderCard({
   // so one request per card).
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => loadHandover(order.id),
     enabled: order.status === "handed_over" && !order.is_digital,
   });
+  const readyAt = handover.data?.ready_at ?? null;
+  const cancelLine = CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at
+    ? refundUntilLine(order, new Date(), readyAt) ?? orderCancelLine(order, new Date(), readyAt)
+    : null;
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -276,6 +280,11 @@ export function ShopOrderCard({
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
       <p className="text-ds-13">{orderDateLine(order)}</p>
+      {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not yet
+          handed over). S2-044: an accepted order whose window already closed says so (orderCancelLine). SHO-304 (deep
+          audit 12-03): its own line, not the end of the 11px money line, and as a date ("until the end of Wed, Dec 3");
+          SHO-308: the shop's ready tap (the handover's ready_at) counts. */}
+      {side === "buyer" && cancelLine && <p className="text-ds-13" data-testid="shop-order-cancel-line">{cancelLine}</p>}
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (
         <div data-testid="shop-preorder-moved">
@@ -308,12 +317,6 @@ export function ShopOrderCard({
           {order.tax_cents > 0 ? t("sho.plusTax", { amount: formatCents(order.tax_cents) }) : ""}
           {setupFeeChargedCents(order) > 0 ? t("sho.plusSetupFee", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
           {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
-          {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not
-              yet handed over); on a finished or closed order it read as if they still could. */}
-          {/* S2-044: an accepted order whose window already closed says so (orderCancelLine). */}
-          {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at && orderCancelLine(order)
-            ? ` ${orderCancelLine(order)}`
-            : ""}
         </p>
       ) : (
         // S037 (Shops audit 11-12, copy only): "You get the item price in full" promised an amount that a card-cost debt

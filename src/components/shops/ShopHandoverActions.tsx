@@ -29,9 +29,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
 import type { ShopOrder } from "@/lib/shops/orders";
+import { loadHandover } from "@/lib/shops/handoverBatch";
 import {
   confirmPickup,
-  fetchHandovers,
   markHandedOver,
   markReady,
   payoutText,
@@ -77,7 +77,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   const w = handoverWords(order);
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => loadHandover(order.id),
     enabled: open || order.status === "handed_over",
   });
   const refresh = () => {

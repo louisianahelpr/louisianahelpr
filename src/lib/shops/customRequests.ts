@@ -47,6 +47,8 @@ export interface CustomRequest {
   ready_from?: string | null;
   /** SHO-036 review (20261207112408): 'shop_closed' when the shop's close withdrew it; null or missing otherwise. */
   closed_reason?: string | null;
+  /** SHO-334: the buyer's first name, on the shop's side only (null when names are hidden or on an older server). */
+  buyer_first_name?: string | null;
   quoted_at: string | null;
   expires_at: string | null;
   created_at: string;

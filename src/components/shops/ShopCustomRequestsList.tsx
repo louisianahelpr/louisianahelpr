@@ -16,7 +16,7 @@ import { parseLocalDate } from "@/lib/dateUtils";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { customDayText, fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
-import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
+import { closeCustomRequest, formatCents, louisianaMidnightMs } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
@@ -39,17 +39,39 @@ function dayText(iso: string): string {
   return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(undefined, { month: "long", day: "numeric" });
 }
 
+/** SHO-324 (deep audit 12-03): when a price ends, as a day AND time in the member's own clock. expires_at is a
+ * timestamp (quoted_at + 7 days), so a UTC slice read a price sent after 6 PM in Louisiana as good a day longer
+ * than shops_order_custom_quote allows. */
+export function priceGoodUntilText(expiresAt: string): string {
+  return new Date(expiresAt).toLocaleString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+/** The day after a `YYYY-MM-DD` day. */
+function nextDay(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
 /**
  * S2-021 (Shops audit 2): an unanswered request ends 7 days after it was sent (shops_custom_request_lapse,
  * 20261112091830), so both sides see the day. A full date-time read in the member's own clock, not a UTC slice.
+ * SHO-325 (deep audit 12-03): the sweep also ends it once its need-by day is over in Louisiana
+ * (wanted_date < shop_local_today()), and the shop's notice names the sooner of the two, so the card does too.
  */
-export function answerByText(createdAt: string, side: "buyer" | "shop"): string {
-  const end = new Date(new Date(createdAt).getTime() + 7 * 24 * 60 * 60 * 1000);
+export function answerByText(createdAt: string, wantedDate: string | null, side: "buyer" | "shop"): string {
+  const weekEnd = new Date(createdAt).getTime() + 7 * 24 * 60 * 60 * 1000;
+  // The end of the need-by day in Louisiana is the start of the next one; the last moment to answer is just before it.
+  const wantedEnd = wantedDate ? louisianaMidnightMs(nextDay(wantedDate)) - 1 : Number.NaN;
+  const end = new Date(Number.isFinite(wantedEnd) ? Math.min(weekEnd, wantedEnd) : weekEnd);
   const day = end.toLocaleDateString(undefined, { month: "long", day: "numeric" });
   return side === "shop" ? `, answer by ${day}` : `, the shop has until ${day}`;
 }
 
-export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop" }) {
+/**
+ * SHO-333 (deep audit 12-03): `part` splits the list for the shop's dashboard, open requests under "Waiting for your
+ * answer" and closed ones under "Done"; My orders shows both ("all"). Closed requests always start folded.
+ */
+export default function ShopCustomRequestsList({ side, part = "all" }: { side: "buyer" | "shop"; part?: "all" | "open" | "closed" }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   // The one request whose price form (shop) or order form (buyer) is open.
@@ -69,7 +91,7 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
   const earlier = mine.filter((r) => !OPEN.has(r.status));
   // S2-024 (Shops audit 2): a failed read says so, with Try again, instead of showing nothing (a shop could not tell
   // its requests were missing). An empty read still shows nothing: the orders around it stand on their own.
-  if (list.isError) {
+  if (list.isError && part !== "closed") {
     return (
       <section className="space-y-2" role="alert" aria-labelledby={`shop-custom-requests-${side}`} data-testid="shop-custom-requests-error">
         <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
@@ -79,17 +101,20 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       </section>
     );
   }
-  if (mine.length === 0) return null;
+  if (list.isError) return null;
+  const shownOpen = part === "closed" ? [] : open;
+  const shownEarlier = part === "open" ? [] : earlier;
+  if (shownOpen.length + shownEarlier.length === 0) return null;
   const card = (r: CustomRequest) => (
     <li key={r.id} className="space-y-1 rounded-2xl border border-border bg-card p-4" data-testid="shop-custom-request">
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{side === "buyer" ? (r.shop_name ?? "A shop") : "A buyer's request"}</p>
+        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{side === "buyer" ? (r.shop_name ?? "A shop") : r.buyer_first_name ? `${r.buyer_first_name}'s request` : "A buyer's request"}</p>
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
       <p className="text-ds-11 text-muted-foreground">
         {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
-        {r.status === "quoted" && r.expires_at ? `, good until ${dayText(r.expires_at)}` : ""}
-        {r.status === "requested" ? answerByText(r.created_at, side) : ""}
+        {r.status === "quoted" && r.expires_at ? `, good until ${priceGoodUntilText(r.expires_at)}` : ""}
+        {r.status === "requested" ? answerByText(r.created_at, r.wanted_date, side) : ""}
       </p>
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
       {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
@@ -120,13 +145,14 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
     </li>
   );
   return (
-    <section className="space-y-2" aria-labelledby={`shop-custom-requests-${side}`}>
-      <h2 id={`shop-custom-requests-${side}`} className="text-ds-13 font-semibold">Custom requests</h2>
-      {open.length > 0 && <ul className="space-y-3">{open.map(card)}</ul>}
-      {earlier.length > 0 && (
-        <details className="space-y-3" open={open.length === 0} data-testid="shop-custom-requests-earlier">
-          <summary className="cursor-pointer text-ds-13 text-muted-foreground">Earlier ({earlier.length})</summary>
-          <ul className="mt-3 space-y-3">{earlier.map(card)}</ul>
+    <section className="space-y-2" aria-labelledby={`shop-custom-requests-${side}-${part}`} data-testid={`shop-custom-requests-${part}`}>
+      <h2 id={`shop-custom-requests-${side}-${part}`} className="text-ds-13 font-semibold">Custom requests</h2>
+      {shownOpen.length > 0 && <ul className="space-y-3">{shownOpen.map(card)}</ul>}
+      {/* SHO-333: closed requests always start folded (they opened whenever nothing was open, under a "waiting" head). */}
+      {shownEarlier.length > 0 && (
+        <details className="space-y-3" data-testid="shop-custom-requests-earlier">
+          <summary className="cursor-pointer text-ds-13 text-muted-foreground">Earlier requests ({shownEarlier.length})</summary>
+          <ul className="mt-3 space-y-3">{shownEarlier.map(card)}</ul>
         </details>
       )}
       <BrandConfirmDialog

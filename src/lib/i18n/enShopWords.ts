@@ -194,6 +194,10 @@ export const enShopWords = {
   "she.shop_has_open_orders": "Finish or decline your open orders before closing your shop.",
   "she.shop_has_unsettled_orders": "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
   // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.cancel.endOf": "the end of {day}",
+  "shw.cancel.dayAt": "{day} at {time}",
+  "shw.cancel.untilOrTap": "Cancel for a refund until {until}, or sooner if the shop marks it ready.",
+  "shw.cancel.until": "Cancel for a refund until {until}.",
   "shw.pre.cancelBack": "You get everything you paid back: {amount}. The shop is told.",
   // SHO-511 (Q2-08): the shop's own words for its cancel rule and its "ready early" choice (Edit my shop).
   "shw.refund_until_24_hours_before_the_ready_date": "Refund until 24 hours before the ready date",

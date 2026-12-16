@@ -124,7 +124,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   cottage_limit_reached:
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   order_not_found: "This order isn't available.",
-  order_not_open: "This order isn't waiting for an answer any more.",
+  // SHO-312 (deep audit 12-03): a cancel racing the other side's close raises this too, so it says closed, not "answer".
+  order_not_open: "This order is already closed. Refresh to see where it stands.",
   order_expired: "The time to accept this order has passed, so it dropped. Nothing was charged.",
   // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
   ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
@@ -154,6 +155,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   request_not_found: "This request is no longer here. Reload the page.",
   request_not_open: "This request has already been answered or closed.",
   quote_not_open: "This price is no longer open. Ask the shop again.",
+  // SHO-326 (20261215233100): the price was already ordered (a second tap after the hold landed).
+  quote_already_ordered: "You already ordered this price. It's in your orders.",
   deposit_orders_closed: "Half up front isn't open yet. Pick custom orders paid in full for now.",
   deposit_not_ready: "Paying half up front isn't open yet. Send the shop a new request and it will be paid in full.",
   // Custom orders, 50% deposit (20261106212437, 20261106215722).

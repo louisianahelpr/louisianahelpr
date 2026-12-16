@@ -38,8 +38,8 @@
  *           (no Stripe call: the shop is paid by the payout step).
  *   admin_refund { order_id, reason, note }  AN ADMIN (M4, L43/L75).
  *   preorder_cancel { order_id }  THE BUYER of a preorder (20261108184654), before the shop marks it ready:
- *           shops_cancel_preorder decides (a full refund after the shop pushed the date; otherwise everything back but
- *           Stripe's card fee and its tax), then the refund is sent as above. 'order' with preorder: true and ONE line
+ *           shops_cancel_preorder decides (S2-019, 20261112220952: always a full refund, a claimed setup fee too; the
+ *           card fee is charged to the shop as fee debt), then the refund is sent as above. 'order' with preorder: true and ONE line
  *           asks for a preorder (shops_request_preorder); its hold is accepted at once and captured by the webhook.
  * 'order' may carry the cancel terms the buyer read (terms: {cancel_policy,
  * ready_tap_cancel}); an order frozen under other terms is closed before any

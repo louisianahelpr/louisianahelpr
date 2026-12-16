@@ -188,6 +188,10 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.shop_has_open_orders": "Termine o rechace sus pedidos abiertos antes de cerrar su tienda.",
   "she.shop_has_unsettled_orders": "Todavía hay un reporte de problema de un comprador o un pago abierto. Puede cerrar su tienda cuando se resuelva.",
   // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.cancel.endOf": "el final del {day}",
+  "shw.cancel.dayAt": "el {day} a las {time}",
+  "shw.cancel.untilOrTap": "Cancele con devolución hasta {until}, o antes si la tienda lo marca listo.",
+  "shw.cancel.until": "Cancele con devolución hasta {until}.",
   "shw.pre.cancelBack": "Se le devuelve todo lo que pagó: {amount}. Se le avisa a la tienda.",
   // SHO-511 (Q2-08): the shop's own words for its cancel rule and its "ready early" choice (Edit my shop).
   "shw.refund_until_24_hours_before_the_ready_date": "Devolución hasta 24 horas antes de la fecha de entrega",

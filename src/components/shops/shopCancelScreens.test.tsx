@@ -101,6 +101,12 @@ function renderAt(path: string, el: ReactNode) {
 }
 // shop-checkout only: the shop dashboard also asks stripe-connect for the payout-setup row (SH12).
 const bodies = () => invoke.mock.calls.filter((c) => c[0] === "shop-checkout").map((c) => c[1].body);
+// SHO-319: the cancel control holds its place, disabled, while the order's handover read is out; tap it once it's live.
+const enabledCancel = () => waitFor(() => {
+  const b = screen.getByRole("button", { name: /^Cancel order/ }) as HTMLButtonElement;
+  expect(b.disabled).toBe(false);
+  return b;
+});
 const quoteCalls = () => rpc.mock.calls.filter((c) => c[0] === "shops_order_cancel_quote");
 
 beforeEach(() => {
@@ -136,7 +142,7 @@ describe("the buyer's Cancel order (M3)", () => {
   it("free: says the exact net refund with no cost words, and sends expect 'free'", async () => {
     orders.fetchMyOrders.mockResolvedValue([order({})]);
     renderAt("/shops/orders", <ShopOrdersPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
     // 11-12: the quote's refund_cents is already the net refund, so the dialog says exactly that and nothing about costs.
     // S2-033: both numbers, the gap named, and no "free".
@@ -145,7 +151,7 @@ describe("the buyer's Cancel order (M3)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(bodies()[0]).toMatchObject({ action: "buyer_cancel", order_id: "o1", expect: "free" });
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $22.50 is on its way back to your card."));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $22.50 is on its way back to your card. Card refunds usually show up in 5 to 10 business days.", undefined));
   });
 
   it("late: says nothing comes back and sends expect 'late'", async () => {
@@ -153,7 +159,7 @@ describe("the buyer's Cancel order (M3)", () => {
     invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 0 }, error: null });
     orders.fetchMyOrders.mockResolvedValue([order({})]);
     renderAt("/shops/orders", <ShopOrdersPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
     await within(dialog).findByText(/time to cancel for a refund is over\. If you cancel now, nothing is refunded and the shop is paid\./);
     fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel without a refund" }));
@@ -166,7 +172,7 @@ describe("the buyer's Cancel order (M3)", () => {
     invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 600 }, error: null });
     orders.fetchMyOrders.mockResolvedValue([order({})]);
     renderAt("/shops/orders", <ShopOrdersPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
     await within(dialog).findByText(/If you cancel now, you get \$6\.00 back for the delivery and the shop is paid for the order\./);
     expect(within(dialog).queryByRole("button", { name: "confirm Cancel without a refund" })).toBeNull();
@@ -180,7 +186,7 @@ describe("the buyer's Cancel order (M3)", () => {
     rpc.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "Could not find the function public.shops_order_cancel_quote" } });
     orders.fetchMyOrders.mockResolvedValue([order({})]);
     renderAt("/shops/orders", <ShopOrdersPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
     await within(dialog).findByText(/isn't available yet/);
     expect((within(dialog).getByRole("button", { name: /^confirm/ }) as HTMLButtonElement).disabled).toBe(true);
@@ -194,7 +200,7 @@ describe("the buyer's Cancel order (M3)", () => {
       error: { context: new Response(JSON.stringify({ error: "cancel_terms_changed" }), { status: 409 }) },
     } as never);
     renderAt("/shops/orders", <ShopOrdersPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
     await within(dialog).findByText(/get \$22\.50 back/);
     expect(quoteCalls()).toHaveLength(1);
@@ -208,11 +214,87 @@ describe("the buyer's Cancel order (M3)", () => {
   });
 });
 
+describe("deep audit 12-03, lane ml-sho-08: the cancel dialogs", () => {
+  // @mutate src/components/shops/ShopOrderCancel.tsx |       const deliveryBack = expect === "late" && refundCents === 0 ? (quote.data?.refund_cents ?? 0) : 0; |       const deliveryBack = 0;
+  // @mutate src/components/shops/ShopOrderCancel.tsx |       if (refundCents > 0 && refund === "pending") confirmConsequential( |       if (false) confirmConsequential(
+  // @mutate src/components/shops/ShopOrderCancel.tsx |         {q?.can_cancel ? ( |         {false ? (
+  // @mutate src/components/shops/ShopOrderCancel.tsx |   const shopDrove = order.fulfillment === "shop_delivers" && !atHome && !isServiceOrder(order); |   const shopDrove = false;
+  // @mutate src/components/shops/ShopOrderCancel.tsx |   const readyDay = order.handover_mode === "in_person" && !helprDelivers && !noShowOpen && louisianaToday() >= order.ready_date.slice(0, 10); |   const readyDay = false;
+  // @mutate src/components/shops/ShopOrderCancel.tsx |   if (order?.fulfillment === "shop_delivers") return tr("sho.cx.lateShopDelivers"); |
+  it("SHO-316: the paid and back amounts are their own rows, and a failed quote can be tried again", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await enabledCancel());
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    const summary = await within(dialog).findByTestId("shop-cancel-summary");
+    expect(summary.textContent).toBe("You paid$23.70You get back$22.50");
+    cleanup();
+    let failOnce = true;
+    rpc.mockImplementation(async (fn: string) => {
+      if (fn !== "shops_order_cancel_quote") return { data: null, error: null };
+      if (failOnce) { failOnce = false; return { data: null, error: { code: "XX000", message: "boom" } }; }
+      return { data: { can_cancel: true, free: true, refund_cents: 2250, kept_cents: 120, paid_cents: 2370 }, error: null };
+    });
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await enabledCancel());
+    const again = await screen.findByTestId("shop-cancel-quote-retry");
+    fireEvent.click(again);
+    expect(await screen.findByTestId("shop-cancel-summary")).toBeTruthy();
+  });
+
+  it("SHO-309: a late cancel whose delivery comes back says so in the toast (the answer's refund_cents is 0)", async () => {
+    rpc.mockResolvedValue({ data: { can_cancel: true, free: false, refund_cents: 600, kept_cents: 2370 }, error: null });
+    invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 0, delivery_refund_cents: 600 }, error: null });
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await enabledCancel());
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    await within(dialog).findByText(/you get \$6\.00 back for the delivery/);
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. $6.00 for the delivery is on its way back to your card; the shop is paid for the order.", undefined));
+    expect(toast.success).not.toHaveBeenCalledWith(expect.stringContaining("Nothing is refunded"), undefined);
+  });
+
+  it("SHO-320: a refund that waits never reads as sent", async () => {
+    invoke.mockResolvedValue({ data: { cancelled: true, refund_cents: 2250, refund: "pending" }, error: null });
+    orders.fetchMyOrders.mockResolvedValue([order({})]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await enabledCancel());
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    await within(dialog).findByTestId("shop-cancel-summary");
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Cancel order" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Order cancelled. We're still sending your $22.50 refund and will tell you when it's on its way.", undefined));
+  });
+
+  it("SHO-321 (b): a late cancel of a shop-delivered order says the shop keeps its delivery fee", async () => {
+    rpc.mockResolvedValue({ data: { can_cancel: true, free: false, refund_cents: 0, kept_cents: 2370 }, error: null });
+    orders.fetchMyOrders.mockResolvedValue([order({ fulfillment: "shop_delivers" } as Partial<ShopOrder>)]);
+    renderAt("/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await enabledCancel());
+    const dialog = await screen.findByRole("dialog", { name: "Cancel this order?" });
+    await within(dialog).findByText(/the shop is paid for the order and its delivery\./);
+  });
+
+  it("SHO-317 / SHO-305: a shop that drove says the buyer wasn't there; on the ready day the shop is told the no-show comes tomorrow", async () => {
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "drove", ready_date: "2020-01-02", fulfillment: "shop_delivers" } as Partial<ShopOrder>),
+      order({ id: "today", ready_date: new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }) }),
+    ]);
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: "2020-01-02T09:00:00Z", problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Buyer wasn't there" }));
+    const dialog = await screen.findByRole("dialog", { name: "The buyer wasn't there?" });
+    expect(within(dialog).getByText(/^A missed delivery counts as a late cancel/)).toBeTruthy();
+    expect((await screen.findByTestId("shop-no-show-hint")).textContent).toMatch(/report a no-show here from tomorrow and still be paid\. Don't cancel/);
+  });
+});
+
 describe("the shop's Cancel order and Buyer didn't show (M3)", () => {
   it("Cancel order warns of the full refund, fee and strike, and sends the reason", async () => {
     orders.fetchShopOrders.mockResolvedValue([order({ ready_date: "2999-01-01" })]);
     renderAt("/shops/dashboard", <ShopDashboardPage />);
-    fireEvent.click(await screen.findByRole("button", { name: /^Cancel order/ }));
+    fireEvent.click(await enabledCancel());
     // A future ready date: no no-show yet.
     expect(screen.queryByRole("button", { name: "Buyer didn't show" })).toBeNull();
     const dialog = await screen.findByRole("dialog", { name: "Cancel this accepted order?" });
@@ -252,7 +334,7 @@ describe("the shop's Cancel order and Buyer didn't show (M3)", () => {
     handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.filter((id) => id !== "unready")
       .map((id) => [id, { order_id: id, ready_at: "2020-01-02T09:00:00Z", problem_at: null }]))) as never);
     renderAt("/shops/dashboard", <ShopDashboardPage />);
-    await waitFor(() => expect(screen.getAllByRole("button", { name: "Cancel order" })).toHaveLength(3));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Cancel order" }).filter((b) => !(b as HTMLButtonElement).disabled)).toHaveLength(3));
     const noShows = screen.getAllByRole("button", { name: "Buyer didn't show" });
     expect(noShows).toHaveLength(1);
     fireEvent.click(noShows[0]);

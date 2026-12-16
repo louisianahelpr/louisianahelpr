@@ -3,7 +3,7 @@
  *   S2-024: a failed read says so with Try again (it showed nothing); closed requests fold under "Earlier".
  *   S2-021: an unanswered request shows its 7-day deadline to both sides.
  *   S2-020 (part): the shop's "Price sent" toast says it still accepts the order within 24 hours.
- * @mutate src/components/shops/ShopCustomRequestsList.tsx | >Earlier ({earlier.length})</summary> | >Older ({earlier.length})</summary>
+ * @mutate src/components/shops/ShopCustomRequestsList.tsx | >Earlier requests ({shownEarlier.length})</summary> | >Older ({shownEarlier.length})</summary>
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -43,12 +43,12 @@ describe("S2-024 / S2-021 custom request list", () => {
     expect(await screen.findByText("New ask")).toBeTruthy();
     expect(screen.getByText(/New request, answer by November 17/)).toBeTruthy();
     const earlier = screen.getByTestId("shop-custom-requests-earlier");
-    expect(earlier.textContent).toContain("Earlier (1)");
+    expect(earlier.textContent).toContain("Earlier requests (1)");
     expect(earlier.textContent).toContain("Old ask");
     expect(earlier.hasAttribute("open")).toBe(false);
   });
   it("the buyer reads the shop's deadline", () => {
-    expect(answerByText("2026-11-10T15:00:00Z", "buyer")).toBe(", the shop has until November 17");
+    expect(answerByText("2026-11-10T15:00:00Z", null, "buyer")).toBe(", the shop has until November 17");
   });
   it("S2-020: the Price sent toast names the 24-hour accept", () => {
     const src = readFileSync(resolve(__dirname, "../components/shops/ShopCustomQuoteForm.tsx"), "utf8");

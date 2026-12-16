@@ -117,7 +117,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.toMake": "Por hacer",
   "shb.dash.done": "Listos",
   "shb.dash.head": "{label} · {n}",
-  "shb.dash.noNew": "No hay pedidos nuevos ahora.",
+  "shb.dash.noNew": "No hay pedidos ni solicitudes nuevos ahora.",
   "shb.dash.closing": "Se acabó el tiempo para responder; este pedido se está cerrando.",
   "shb.dash.decline": "Rechazar",
   "shb.dash.accept": "Aceptar",

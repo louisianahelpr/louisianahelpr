@@ -602,6 +602,8 @@ export const ADMIN_RPC_ERROR_COPY = {
     confirm_no_transfer_required: "Tick the box once you have checked Stripe and found no transfer or refund for this row made outside the app.",
     refunded_in_stripe: "A refund made in Stripe stands on this order, so this stays held. Mark it settled by hand once you have decided.",
     shop_payout_not_due: "The shop isn't paid for this order automatically (a problem is open, or it wasn't handed over). Mark it settled by hand instead.",
+    // SHO-320 (deep audit 12-03): a refund of an order paid in two charges (shop_refunds_two_charge_hold, 20261107162454).
+    two_charge_refund_by_hand: "This order was paid in two charges, so it can't be refunded automatically. Refund it in Stripe from both payments, then Mark settled by hand with both refund IDs (re_...).",
   },
   admin_payout_settle_by_hand: {
     admin_only: "Only admins can mark a payout settled by hand.",

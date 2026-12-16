@@ -208,8 +208,8 @@ describe("shop-checkout actions", () => {
     await declineOrder("o1", " Sold out ");
     await cancelOrderRequest("o1");
     h.queue.push({ data: { refund_cents: 1234 } }, { data: {} });
-    await expect(buyerCancelOrder("o1", "free")).resolves.toEqual({ refundCents: 1234 });
-    await expect(buyerCancelOrder("o1", "late")).resolves.toEqual({ refundCents: 0 });
+    await expect(buyerCancelOrder("o1", "free")).resolves.toEqual({ refundCents: 1234, refund: null });
+    await expect(buyerCancelOrder("o1", "late")).resolves.toEqual({ refundCents: 0, refund: null });
     await shopCancelOrder("o1", "");
     await reportNoShow("o1");
     await adminRefundOrder("o1", "problem_shop_fault", "  late  ");

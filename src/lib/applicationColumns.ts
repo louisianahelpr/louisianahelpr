@@ -64,7 +64,7 @@ const APPLICATION_READABLE_COLUMNS_BEHIND_DB: string = APPLICATION_READABLE_COLU
 
 /**
  * Every client read of applications rows goes through this: `run` builds the
- * query from the column list it is handed (the useJobSubmit `withExtras`
+ * query from the column list it is handed (the old useJobSubmit `withExtras`
  * pattern). Retries once without the newest columns on 42703; any other
  * error, and any second error, comes back to the caller as it was.
  */

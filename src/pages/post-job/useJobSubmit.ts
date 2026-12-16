@@ -682,6 +682,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     return user;
   };
 
+  /** JOB-052: back to When and where (form page 3), on the start time. */
+  const sendBackToStartTime = () => {
+    setStep("form");
+    params.setFormPage?.(3);
+    setTimeout(() => scrollToField("start-time"), 60);
+  };
+
   const handleSubmit = async () => {
     if (!requireOnline()) return;
     const user = await runPreSubmitChecks();
@@ -694,7 +701,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const materialsNote = materialsNoteForPost({ includeMaterials, materialsNote: materialsNoteInput });
     const accessNotes = specialRequirements.trim();
 
-    const buildPayload = (opts: { withExtras: boolean }) =>
+    const buildPayload = () =>
       buildJobInsertPayload({
         userId: user.id,
         // Always NULL. There are no business accounts: `businesses` and
@@ -718,11 +725,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         dateWindowEnd: dateWindowEnd ?? null,
         estimatedHours,
         budget,
-        // Stripped on the deploy-lag retry, like credentialTier: that retry
-        // exists for a prod that predates the column.
-        materialsNote: opts.withExtras ? materialsNote : null,
-        // Stripped on the deploy-lag retry too (a prod that predates the column).
-        taxKind: opts.withExtras ? (params.taxKind ?? null) : null,
+        materialsNote,
+        taxKind: params.taxKind ?? null,
         isRecurring,
         recurrenceInterval,
         recurrenceEndDate,
@@ -738,19 +742,15 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         salesTaxRate,
         offerToHelperId,
         offerResponseHours,
-        credentialTier: opts.withExtras ? credentialTier : 0,
-        // Stripped on the retry path for the same reason credentialTier is:
-        // that retry exists for a prod that predates the column, and sending
-        // an unknown column would fail the INSERT a second time. `true` is the
-        // column default, so the deploy-lag window loses an opt-OUT only.
-        requirePhotoProof: opts.withExtras ? requirePhotoProof : true,
+        credentialTier,
+        requirePhotoProof,
         department: null,
       });
 
     // `expires_at` is left out: it is floored to now + 1 hour, so for a job
     // starting within the hour it differs on every press, and a retry would
     // read as an edit and post a second job.
-    const { expires_at: _expiresAt, ...sigFields } = buildPayload({ withExtras: true });
+    const { expires_at: _expiresAt, ...sigFields } = buildPayload();
     void _expiresAt;
     // The access notes are not on the payload, but they are part of what was
     // posted: editing them between attempts is an edit.
@@ -866,19 +866,20 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       return;
     }
 
-    // `withExtras: false` is the deploy-lag retry below; it drops the key too,
-    // so a prod that predates jobs.client_request_id still takes the post.
-    const insertJob = (withExtras: boolean) =>
+    // JOB-080: one insert, always with the key. A deploy-lag retry used to post again without tax_kind,
+    // credential_tier, require_photo_proof, materials_note and client_request_id; every one of those columns is on
+    // prod, so that retry could only post a less safe, untaxed, non-idempotent job. A missing column is an error.
+    const insertJob = () =>
       supabase
         .from("jobs")
         .insert({
-          ...buildPayload({ withExtras }),
-          ...(withExtras ? { client_request_id: attempt.key } : {}),
+          ...buildPayload(),
+          client_request_id: attempt.key,
         })
         .select("id")
         .single();
 
-    let { data: jobData, error } = await insertJob(true);
+    let { data: jobData, error } = await insertJob();
 
     // The retry of an INSERT that already landed (its response was lost): the
     // key's unique index refuses the copy. The existing row IS this post.
@@ -887,27 +888,6 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       if (existingId) {
         jobData = { id: existingId };
         error = null;
-      }
-    }
-
-    if (error) {
-      // A column this payload opts into may not exist on prod yet (migration
-      // unapplied). `withExtras: false` is what the retry actually strips:
-      // jobs.credential_tier (migration 20260612150000). Strip it and retry so
-      // the post still lands.
-      //
-      // This used to also cover a `status = 'pending_approval'` write — hence
-      // 22P02 (invalid_text_representation), which fired when the job_status
-      // enum on an old prod lacked that label. Nothing writes `status` from the
-      // post flow any more (see jobSubmitHelpers), so 22P02 is no longer
-      // reachable from that cause; it is kept only because retrying on it is
-      // harmless and a future enum-valued field would want it.
-      const code = (error as { code?: string }).code;
-      const missingNew = code === "PGRST204" || code === "42703" || code === "22P02";
-      if (missingNew) {
-        const retry = await insertJob(false);
-        jobData = retry.data;
-        error = retry.error;
       }
     }
 
@@ -932,9 +912,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       const isPolicyRefusal = (error as { code?: string } | null)?.code === "42501";
       const leakRejection = contactLeakRejectionMessage(error);
       const notLouisiana = !leakRejection && /job_address_not_louisiana/.test((error as { message?: string } | null)?.message ?? "");
+      // JOB-052: the server's 2-hour notice rule. A retry can never pass it; the poster needs a later start.
+      const tooSoon = !leakRejection && /job_start_too_soon/.test((error as { message?: string } | null)?.message ?? "");
       toast.error(
         leakRejection
           ? leakRejection
+          : tooSoon
+            ? SCHEDULE_TOO_SOON_COPY
           // Q2291: the server's Louisiana-only address rule, in its own words.
           : notLouisiana
             ? (lifecycleErrorMessage(error) ?? "Helpr is in Louisiana only for now. Use a Louisiana address.")
@@ -951,10 +935,12 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             // anything else goes through the shared internal-text filter.
             : isNetworkFailure(error)
               ? CONNECTION_TROUBLE_COPY
-              : userFacingError(error, "Couldn't post your job just yet — give it another try?"),
+              // JOB-052: a server code with its own plain words (lifecycleErrorCopy) before the generic line.
+              : (lifecycleErrorMessage(error) ?? userFacingError(error, "Couldn't post your job just yet — give it another try?")),
       );
       setSaving(false);
       submittingRef.current = false;
+      if (tooSoon) sendBackToStartTime();
       // JOB-050: back to the Where step, on the ZIP the server could not place in Louisiana.
       if (notLouisiana) {
         setStep("form");

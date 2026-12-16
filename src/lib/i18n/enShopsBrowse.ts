@@ -21,7 +21,7 @@ export const enShopsBrowse = {
   "shb.settings": "Shop settings",
   "shb.licensed": "Licensed & Insured",
   "shb.licensedSub": "Add your license and insurance",
-  "shb.search": "Search shops",
+  "shb.search": "Search shops or items",
   "shb.category": "Category",
   "shb.allShops": "All shops",
   "shb.loadFailed": "We couldn't load shops.",

@@ -17,7 +17,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.settings": "Ajustes de la tienda",
   "shb.licensed": "Con licencia y seguro",
   "shb.licensedSub": "Agregue su licencia y su seguro",
-  "shb.search": "Buscar tiendas",
+  "shb.search": "Buscar tiendas o artículos",
   "shb.category": "Categoría",
   "shb.allShops": "Todas las tiendas",
   "shb.loadFailed": "No pudimos cargar las tiendas.",

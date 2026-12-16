@@ -26,7 +26,7 @@
  * @mutate src/components/dashboard/BrowseTasksToolbar.tsx |       {(filters.filtersOpen \|\| filterSheetMounted) && ( |       <div role="group" aria-label="Job groups"><button type="button">Home</button></div>\n      {(filters.filtersOpen \|\| filterSheetMounted) && (
  * @mutate src/components/dashboard/FilterSheet.tsx |         <div data-filter-sheet-body="" className="min-h-0 flex-1 overflow-y-auto overscroll-contain"> |         <div data-filter-sheet-body="" className="min-h-0 flex-1">
  * @mutate src/components/dashboard/FilterSheet.tsx | max-h-[85dvh] flex flex-col overflow-hidden p-0 | max-h-[85dvh] overflow-y-auto p-0
- * @mutate src/components/shops/ShopsHomeView.tsx | globalSearch={desktop && tab !== "browse"} | globalSearch={true}
+ * @mutate src/components/shops/ShopsHomeView.tsx | globalSearch={false} | globalSearch={true}
  * @mutate src/components/shops/ShopsHomeView.tsx | searchSlot={tab === "browse"} | searchSlot={false}
  * @mutate src/components/rentals/RentalsHomeView.tsx | tabs={tabs} globalSearch={false} {...phone}> | tabs={tabs} {...phone}>
  * @mutate src/components/rentals/RentalsHomeView.tsx |     searchSlot: tab === "browse", |     searchSlot: false,
@@ -209,11 +209,11 @@ describe("ONE search on every section's Browse (owner 2026-10-21)", () => {
   it("Shops and Homes Browse turn off Explore's \"Search all sections\"; their own search is the one", () => {
     // Declutter is behavioural (declutterGateAndLocation.test.tsx); Jobs Browse draws its own row too.
     const shops = code("src/components/shops/ShopsHomeView.tsx");
-    // Explore's search only off Browse on the desktop website; a phone's bar holds the section's own search (the Vinted
-    // header, owner 11-08), and on Browse the "Search shops" row draws itself in it (searchSlot).
-    expect(shops).toMatch(/<SectionScreen section="shops"[^>]*globalSearch=\{desktop && tab !== "browse"\}/);
+    // SHO-035 (owner 11-21, search is an icon): no "Search all sections" field on any Shops tab; a phone's bar holds the
+    // section's own search (the Vinted header, owner 11-08), and on Browse the "Search shops" row draws itself in it.
+    expect(shops).toMatch(/<SectionScreen section="shops"[^>]*globalSearch=\{false\}/);
     expect(shops).toMatch(/<SectionScreen section="shops"[^>]*searchSlot=\{tab === "browse"\}/);
-    // Area 07 H1: the row's words come from the dictionary (enShopsBrowse.ts "Search shops").
+    // Area 07 H1: the row's words come from the dictionary (enShopsBrowse.ts "Search shops or items").
     expect(shops).toContain('placeholder={t("shb.search")}');
     const homes = code("src/components/rentals/RentalsHomeView.tsx");
     const browse = homes.slice(homes.indexOf('if (tab === "browse")'), homes.indexOf("<HomesBrowse />"));

@@ -15,6 +15,7 @@ import { preorderLabel, type ItemPreorder } from "@/lib/shops/preorders";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { isItemKey, MAX_PER_LINE, maxFor, preorderMax, useShopCart, type ShopQty } from "./shopCart";
 import { shopItemSrc } from "./ShopProfile";
+import { ShopReportItem } from "./ShopReport";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import "@/lib/i18n/enShopsBrowse";
@@ -25,8 +26,10 @@ function onlyItem(qty: ShopQty, itemId: string): ShopQty {
   return Object.fromEntries(Object.entries(qty).filter(([k, n]) => isItemKey(k, itemId) && n > 0));
 }
 
-function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }: {
+function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, reportable = false }: {
   item: ShopItem;
+  /** SHO-183: a visitor reports the item here, not on every card of the grid. */
+  reportable?: boolean;
   options?: ShopItemOptions;
   preorder?: ItemPreorder;
   /** All the items a dated order can hold (orderableItems); this item can be added only when it is one of them. */
@@ -108,6 +111,11 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
               onChange={(n) => setDraft((d) => ({ ...d, [item.id]: n }))} />
           </div>
         )}
+        {reportable && (
+          <div className="flex justify-end" data-testid="shop-item-sheet-report">
+            <ShopReportItem itemId={item.id} title={item.title} />
+          </div>
+        )}
       </div>
       {canOrder && !locked && (
         <SheetFooter>
@@ -127,6 +135,7 @@ export default function ShopItemSheet({ item, onClose, ...rest }: {
   preorder?: ItemPreorder;
   orderable: ShopItem[];
   preorders?: ReadonlyMap<string, ItemPreorder>;
+  reportable?: boolean;
 }) {
   return (
     <Sheet open={item !== null} onOpenChange={(o) => { if (!o) onClose(); }}>

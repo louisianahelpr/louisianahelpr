@@ -279,7 +279,9 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     {t("shb.items.addToOrder")}
                   </Button>
                 )}
-                {reportable && <ShopReportItem itemId={item.id} title={item.title} />}
+                {/* SHO-183: where a tap opens the item's sheet, Report lives in the sheet; a card keeps it only where no sheet
+                    opens (a shop not taking orders, the public page signed in), so every visitor can still report. */}
+                {reportable && !onOpen && <ShopReportItem itemId={item.id} title={item.title} />}
               </div>
             </li>
           );

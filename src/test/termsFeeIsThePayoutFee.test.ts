@@ -11,7 +11,7 @@
  * helprFlatFee.parity.test.ts; the member-wide class by membersSeeNoFeeWords.
  *
  * @mutate src/pages/info/legal/TermsSection.tsx | Louisiana Helpr keeps a service fee from each Helpr payout; | Louisiana Helpr keeps 10% + $0.70 of each Helpr payout;
- * @mutate src/pages/info/legal/TermsSection.tsx | the one-time account setup fee and the service fee above. | the one-time account setup fee and the Helpr's plan-based fee.
+ * @mutate src/pages/info/legal/TermsSection.tsx | Total platform take:</strong> the service fee above. | Total platform take:</strong> the Helpr's plan-based fee.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

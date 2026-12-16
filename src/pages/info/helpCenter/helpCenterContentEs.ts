@@ -126,7 +126,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     id: "charged-too-much",
     title: "Me cobraron de más",
     steps: [
-      `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado), el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto y, en su primer trabajo pagado, ${SETUP_FEE_PHRASE_ES}.`,
+      `Abra Perfil › Dinero › Recibos y busque el cargo. Un cargo de trabajo es el precio del trabajo (más cualquier bono urgente que haya agregado) y el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto.`,
       `En Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       "Si el recibo no coincide con lo que le dijeron, comuníquese con soporte abajo y díganos la fecha y el monto del recibo. Si el error fue nuestro, se le devuelve todo.",
     ],
@@ -324,7 +324,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cuándo me pagan?",
-        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. ${SETUP_FEE_PHRASE_ES.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE_ES.slice(1)} se descuenta de su primer pago, a menos que ya lo haya pagado en un trabajo que usted publicó.`,
+        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`,
       },
       {
         q: "¿Y si la persona que publicó el trabajo no confirma que está terminado?",
@@ -342,7 +342,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",
-        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Su primer trabajo pagado también lleva ${SETUP_FEE_PHRASE_ES}, que se cobra una sola vez por cuenta, a menos que ya lo haya pagado en un trabajo que usted hizo.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
+        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos).\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
         q: "¿Y si hay una disputa?",

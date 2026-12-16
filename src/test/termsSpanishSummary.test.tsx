@@ -6,11 +6,11 @@
  *
  * @mutate src/pages/info/legal/TermsSection.tsx |     <TermsSummaryEs open={lang === "es"} | <TermsSummaryEs open={false}
  * @mutate src/pages/info/legal/TermsSummaryEs.tsx |         {COURTESY_NOTE_ES} |         Resumen
- * @mutate src/pages/info/legal/TermsSummaryEs.tsx | ${feeLabel ? `: ${feeLabel}` : ""}, una sola vez | , una sola vez
+ * @mutate src/pages/info/legal/TermsSummaryEs.tsx | `En Declutter, el comprador paga | `Cargo único de configuración de la cuenta, una sola vez por cuenta. En Declutter, el comprador paga
  *
  * Owner 11-21 ("move to bottom or above questions?"): the summary is the LAST block before the Questions footer, after
  * every section, not above the English short version.
- * @mutate src/pages/info/legal/TermsSection.tsx |   <div className="space-y-3">\n | <div className="space-y-3"><TermsSummaryEs open={false} idOn={false} feeLabel={null} posterPaysNothing />\n
+ * @mutate src/pages/info/legal/TermsSection.tsx |   <div className="space-y-3">\n | <div className="space-y-3"><TermsSummaryEs open={false} idOn={false} posterPaysNothing />\n
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -68,10 +68,10 @@ describe("F260r: the Terms carry a Spanish courtesy summary", () => {
     expect(esItems).toBe(enItems);
   });
 
-  it("names the live setup fee and the Declutter buyer's fee, and the ID rule only while it is on", () => {
+  it("names the Declutter buyer's fee and no setup fee (retired, owner 2026-12-15, audit V-006), and the ID rule only while it is on", () => {
     renderTerms();
     const text = summary()!.textContent ?? "";
-    expect(text).toContain("Cargo único de configuración de la cuenta: $2");
+    expect(text).not.toMatch(/cargo único de configuración/i);
     expect(text).toMatch(/\d+% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más \d+ centavos/);
     // The ID sentence is there exactly when the English short version says it (the same idOn).
     const english = screen.getByText("The short version").closest("div.rounded-\\[20px\\]") as HTMLElement;

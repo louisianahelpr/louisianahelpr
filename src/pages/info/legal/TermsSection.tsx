@@ -13,7 +13,6 @@ import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalCh
 import { TermsSummaryEs } from "./TermsSummaryEs";
 import { GIFT_CARDS_TERMS_BODY } from "./termsGiftCards";
 import { useLanguage } from "@/lib/i18n/language";
-import { useOnboardingFeeCents, formatFeeLabel } from "@/hooks/useOnboardingFee";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 import { GIFT_CARD_HANDLING_FEE_CAP_CENTS } from "@/lib/posterFees"; // La. R.S. 51:1423(B)(2) $1 gift card handling fee (guard: giftCardFeeLouisianaCap)
@@ -28,12 +27,12 @@ import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../../supab
 
 /**
  * THE POSTER PAYS NOTHING ON TOP (owner 2026-10-20: the Terms describe the
- * current flat model). It said "Posting a job has no fee" and then named the
- * setup fee charged at a first post (platform_settings.onboarding_fee_cents =
- * 200, prod 2026-10-25): a "no fee" claim beside a fee that is charged is a
- * misleading representation (FTC Act s.5, 15 U.S.C. 45(a); Louisiana Unfair
- * Trade Practices Act, La. R.S. 51:1405), so it now says "no per-job posting
- * fee" and when the setup fee applies. Read from the checkout's own fee functions at the
+ * current flat model). It says "no per-job posting fee", never a bare "no fee"
+ * beside a fee that is charged (a misleading representation: FTC Act s.5, 15
+ * U.S.C. 45(a); Louisiana Unfair Trade Practices Act, La. R.S. 51:1405). The
+ * one-time account setup fee it used to name is retired (owner 2026-12-15,
+ * audit V-006: platform_settings.onboarding_fee_cents is 0, nothing charged
+ * since 10-30), so the sentence no longer mentions it. Read from the checkout's own fee functions at the
  * DEFAULT switch state (jobs_poster_fee off): if that ever charges a poster
  * fee, this sentence stops claiming none (termsPosterPaysNothing guards it).
  * If jobs_poster_fee is switched on for everyone, the Terms must change first
@@ -43,7 +42,7 @@ import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../../supab
 const POSTER_FEE_ON_DEFAULT_CENTS = serviceFeeCentsFor(jobFeeModelFor({ switchOn: false }), 10_000, false);
 const POSTER_PAYS_SENTENCE =
   POSTER_FEE_ON_DEFAULT_CENTS === 0
-    ? "There is no per-job posting fee: the poster pays the job price (and any urgent bonus they add) and nothing on top, apart from sales tax where it applies and, once per account, the one-time account setup fee below."
+    ? "There is no per-job posting fee: the poster pays the job price (and any urgent bonus they add) and nothing on top, apart from sales tax where it applies."
     : "The poster pays the job price plus the service fee shown at checkout, before they pay.";
 
 /* ─────────────────────────────  TERMS  ───────────────────────────── */
@@ -53,9 +52,6 @@ export const TermsContent = () => {
   // L003 (landing audit 11-09): the ID wording follows the switch for THIS viewer, guests included (a guest read every
   // ID rule here as off while identity_check is on for everyone).
   const idOn = useIdCheckOnForViewer();
-  // The setup fee is quoted from platform_settings (what is charged), never a code constant (see useOnboardingFeeCents),
-  // and named the "account setup fee" as everywhere else. Null while loading or on failure: the row quotes no number.
-  const feeLabel = formatFeeLabel(useOnboardingFeeCents());
   const { lang } = useLanguage();
   const shippingOn = useFeature("declutter_shipping"); // Shipping rules only where the switch is on (declutterShippingCopy.ts).
   return (
@@ -65,8 +61,9 @@ export const TermsContent = () => {
         `You must be 18+. Every account verifies its email address before it can post or take jobs.${idOn ? ` You also verify ${ID_ONCE_PER_ACCOUNT}.` : ""}`,
         "Helpr is a marketplace. We don’t perform jobs ourselves and aren’t liable for the work delivered.",
         `${POSTER_PAYS_SENTENCE} Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.`,
-        // F236 (audit 11-10): the short version names the amounts (setup fee read live; buyer's fee from checkout's numbers).
-        `One-time account setup fee${feeLabel ? `: ${feeLabel}` : ""}, charged once per account. On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
+        // F236 (audit 11-10): the short version names the amounts (the buyer's fee from checkout's numbers). The one-time
+        // account setup fee is retired (owner 2026-12-15, audit V-006: "It's gone, fix the words"; onboarding_fee_cents 0).
+        `On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
         "Cancellations, disputes, and behavior rules live in the Community Rules tab. They’re part of this agreement.",
         "Helprs are independent contractors, not employees.",
         "You use Helpr at your own risk. We’re the marketplace, not a party to any job. We’re not liable for loss, theft, property damage, or injury, and you agree to indemnify us.",
@@ -158,12 +155,7 @@ export const TermsContent = () => {
           <>
             <p><strong className="text-foreground">Posting a job:</strong> {POSTER_PAYS_SENTENCE}</p>
             <p><strong className="text-foreground">Service fee:</strong> Louisiana Helpr keeps a service fee from each Helpr’s pay, deducted from the payout; it covers card processing. Every job shows the Helpr the amount they will take home before they apply, and a job keeps the fee in force when it was paid for. Every payout to a Helpr, for a job or a delivery, is rounded down to the whole dollar, and Louisiana Helpr keeps the cents left over. Tips are paid in full, and a card fee you owe for a refund you were at fault for comes off after the rounding, to the cent.</p>
-            {/* Owner 2026-10-21: keep the one-time setup fee and disclose it here, in the
-                fee list. Quoted from platform_settings via feeLabel (the number
-                release-payout takes), never a literal (termsStripe1099AndSetupFee). */}
-            {/* Owner 2026-11-20: Declutter (buying, selling, free items) never charges it. */}
-            <p><strong className="text-foreground">One-time account setup fee:</strong> {feeLabel ? `${feeLabel}, ` : ""}once per account. A Helpr pays it out of their first payout; if you post a job before your first payout, it is charged then instead. It is never charged twice. Declutter never charges it.</p>
-            <p><strong className="text-foreground">Total platform take:</strong> the one-time account setup fee and the service fee above.</p>
+            <p><strong className="text-foreground">Total platform take:</strong> the service fee above.</p>
             <p><strong className="text-foreground">Urgent job fee:</strong> {formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)} minimum bonus, added by the poster for priority placement. It is part of the job price the poster pays and goes to the Helpr (split among the crew on a group job), with the service fee above taken from each Helpr’s share of the job price, bonus included.</p>
             {/* Job Boost and Tipping moved here verbatim from the Profile → Legal tab's "Platform Fees" row,
                 which was a paraphrase of this section. They were the only two fee statements that lived
@@ -184,18 +176,6 @@ export const TermsContent = () => {
           </>
         }
       />
-      <PolicyRowItem
-        icon={Receipt}
-        title={feeLabel ? `One-time ${feeLabel} account setup fee` : "One-time account setup fee"}
-        body={
-          <>
-            <p><strong className="text-foreground">Charged once per account.</strong> Whichever happens first, your first job post or your first payout, is when the {feeLabel ? `${feeLabel} ` : ""}account setup fee is collected.</p>
-            <p><strong className="text-foreground">If you post first:</strong> the fee is added as a line item at checkout the first time you post.</p>
-            <p><strong className="text-foreground">If you only earn:</strong> the fee is deducted from your first payout, automatically.</p>
-            <p>You’ll never be charged twice. Once paid, your account is set.</p>
-          </>
-        }
-      />
       {/* MON-1123-01: gift cards never expire; the row's words are in termsGiftCards.tsx (guard giftCardsNeverExpire.test.tsx). */}
       <PolicyRowItem
         icon={Wallet}
@@ -207,7 +187,7 @@ export const TermsContent = () => {
         title="Identity verification"
         body={
           idOn ? <>
-            <p><strong className="text-foreground">We ask for a photo ID and a selfie through Stripe Identity once per person:</strong> when you send a Helpr an offer; when you’re hired, and before you head out; or when you take a Declutter delivery. It counts everywhere on Louisiana Helpr. We never ask at sign-up or when you apply. Until it’s done, your pay waits safely. The one-time {feeLabel ? `${feeLabel} ` : ""}setup fee covers this check. Payout setup is separate: when you set up payouts, Stripe verifies your payment details.</p>
+            <p><strong className="text-foreground">We ask for a photo ID and a selfie through Stripe Identity once per person:</strong> when you send a Helpr an offer; when you’re hired, and before you head out; or when you take a Declutter delivery. It counts everywhere on Louisiana Helpr. We never ask at sign-up or when you apply. Until it’s done, your pay waits safely. Payout setup is separate: when you set up payouts, Stripe verifies your payment details.</p>
             <p><strong className="text-foreground">If Stripe can’t confirm your ID automatically</strong>, our team reviews it by hand, usually within 24 hours. There is no self-service retry, so make sure your photos are clear, well lit, and show all four corners of the ID.</p>
             <p>Once verified (by Stripe or by our team), you’re set for the life of your account.</p>
           </> : <>
@@ -264,7 +244,7 @@ export const TermsContent = () => {
             <p>Declutter is where members sell their own used household items to other members. Each item has a price set by the seller. A buyer can buy it at that price or send the seller a private offer, and the seller decides.</p>
             <p><strong className="text-foreground">Declutter is not an auction.</strong> There is no bidding, no countdown and no &ldquo;highest bid wins&rdquo;. An item sells to the first buyer whose purchase or offer is accepted and who then pays.</p>
             <p>Each listing says which of these it offers: <strong className="text-foreground">Porch pickup</strong> (the default: the seller leaves it on a porch or another safe place), <strong className="text-foreground">Meet at a safe spot</strong> (a public place; no home address is shared), <strong className="text-foreground">Helpr delivery</strong>, or <strong className="text-foreground">Seller delivers</strong> when the seller offers it. Some older listings may also be picked up at the seller’s door. {shippingOn ? TERMS_SHIPPING_GET_ITEM : "Shipping is not offered."}</p>
-            <p><strong className="text-foreground">Free items.</strong> A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you: listing, asking for or receiving a free item never charges the one-time account setup fee. The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup. Free items are picked up from the seller’s porch (some older listings also allow pickup at the door); if you don’t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items. You can ask for or hold up to 3 free items at a time. The usual strike rules apply if you don’t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</p>
+            <p><strong className="text-foreground">Free items.</strong> A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you. The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup. Free items are picked up from the seller’s porch (some older listings also allow pickup at the door); if you don’t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items. You can ask for or hold up to 3 free items at a time. The usual strike rules apply if you don’t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</p>
             {/* Audit S-T3 (11-23): trades were live with no rules written anywhere. Transcribed from the trade migrations (20261106163703,
                 20261106184913, 20261108195151: 48-hour offer window, both items held at $0, the free pickup, a lapse or a back-out before a pickup ends it with no strike, a sold or removed item voids it). */}
             <p><strong className="text-foreground">Trades.</strong> A seller can mark a listing open to trades. You can offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no; if nobody answers, the offer expires. Once a trade is accepted, both items are held and each of you sets up the pickup of the other’s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side lets that time run out, or backs out before a pickup is booked, the trade ends, both items go back up and nobody gets a strike. Not showing up for a booked pickup follows the usual strike rules. Free items can’t be traded, and an item that sells or is removed ends every open trade it is part of.</p>
@@ -281,7 +261,7 @@ export const TermsContent = () => {
             <p><strong className="text-foreground">In good standing:</strong> signed in, not banned, and with fewer than 3 active Declutter strikes.</p>
             <p><strong className="text-foreground">Items in Louisiana.</strong> Items and pickups are in Louisiana. Buyers may live anywhere.</p>
             <p>Sellers can list without setting up payouts. A seller sets up payouts with Stripe at their first paid sale, and the sale money is held until that setup is finished. Buyers save a card before making an offer or buying.</p>
-            <p><strong className="text-foreground">No ID check and no setup fee.</strong> Buying, selling and free items on Declutter never ask for an ID check or the one-time account setup fee.</p>
+            <p><strong className="text-foreground">No ID check.</strong> Buying, selling and free items on Declutter never ask for an ID check.</p>
           </>
         }
       />
@@ -423,7 +403,7 @@ export const TermsContent = () => {
         title="Extras"
         body={
           <>
-            <p><strong className="text-foreground">Add a Helpr:</strong> after you pay, you can book a Helpr to put an item together, hang it or set it up. It is an ordinary Helpr job under the normal job rules, paid separately. If the sale is refunded because the seller failed, that job is cancelled and everything you paid for it comes back, except the one-time account setup fee.</p>
+            <p><strong className="text-foreground">Add a Helpr:</strong> after you pay, you can book a Helpr to put an item together, hang it or set it up. It is an ordinary Helpr job under the normal job rules, paid separately. If the sale is refunded because the seller failed, that job is cancelled and everything you paid for it comes back.</p>
             <p><strong className="text-foreground">Haul-away:</strong> an item unsold 14 days after it went up for sale (or off sale without selling) can be taken by a Helpr to donation, or the dump if donation won’t take it. Up to 10 items from one pickup address per trip; it is an ordinary Helpr job you price and pay for. Booking takes the items off sale. A paused item must be relisted first.</p>
             <p><strong className="text-foreground">Moving out:</strong> photograph each room and the app drafts up to 15 listings at a time for you to check and price. A moving sale can show its name, dates and move-out date (up to 180 days away) on your profile, never your address. Room photos are used once and never stored.</p>
             <p><strong className="text-foreground">Price hint:</strong> what similar items sold for nearby, worked out only from real Declutter sales, and shown only when there are enough of them. It is a guide, not a promise.</p>
@@ -566,7 +546,7 @@ export const TermsContent = () => {
         icon={Users}
         title="Job posters"
         body={
-          <p>You pay the agreed job price plus any applicable sales tax (and, on your first paid job, the one-time account setup fee). Louisiana taxes only the services its law lists (La. R.S. 47:301.3), such as repairing a movable item and cleaning carpets, rugs, furniture or clothes, so most jobs carry no sales tax at all; where it does apply it is charged on the labor line only, never on Helpr’s fees. Workers are <strong className="text-foreground">independent contractors</strong>: no payroll, withholding, or employer tax obligations.</p>
+          <p>You pay the agreed job price plus any applicable sales tax. Louisiana taxes only the services its law lists (La. R.S. 47:301.3), such as repairing a movable item and cleaning carpets, rugs, furniture or clothes, so most jobs carry no sales tax at all; where it does apply it is charged on the labor line only, never on Helpr’s fees. Workers are <strong className="text-foreground">independent contractors</strong>: no payroll, withholding, or employer tax obligations.</p>
         }
       />
       <PolicyRowItem
@@ -590,7 +570,7 @@ export const TermsContent = () => {
 
     {/* F260r (owner 11-11): the Spanish summary, a courtesy translation; open when Spanish is chosen. Owner 11-21 ("move
         to bottom or above questions?"): the last thing before the Questions footer, no longer above the short version. */}
-    <TermsSummaryEs open={lang === "es"} idOn={idOn} feeLabel={feeLabel} posterPaysNothing={POSTER_FEE_ON_DEFAULT_CENTS === 0} />
+    <TermsSummaryEs open={lang === "es"} idOn={idOn} posterPaysNothing={POSTER_FEE_ON_DEFAULT_CENTS === 0} />
 
     <HideOnSearch>
       <PolicyFooter updated={LAST_UPDATED.terms} />

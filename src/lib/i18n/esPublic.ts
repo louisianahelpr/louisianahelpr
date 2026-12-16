@@ -29,7 +29,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "fees.jobsHead": "Trabajos",
   "fees.declutterHead": "Declutter",
   "fees.postFree": "Publicar un trabajo es gratis.",
-  "fees.setupFee": "Se cobra un pequeño cargo único de configuración en su primer trabajo pagado.",
   "fees.shownFirst": "Cualquier tarifa de servicio se muestra antes de pagar.",
   "fees.helprsSeePay": "Los Helprs ven su pago antes de postularse.",
   "fees.termsLead": "Todos los detalles están en nuestros",

@@ -383,12 +383,12 @@ describe("/help Common problems (F411)", () => {
     expect(container.querySelector("[data-help-common-problems]")).toBeNull();
   });
 
-  it("the charged-too-much steps carry the live setup fee amount, as the fee answer does (F236/F258)", () => {
+  it("the charged-too-much steps name no setup fee: it is retired (owner 2026-12-15, audit V-006)", () => {
     const { container } = renderHelp();
     fireEvent.click(screen.getByRole("button", { name: "I was charged too much" }));
     const text = container.querySelector("#help-problem-charged-too-much")?.textContent ?? "";
-    expect(text).toContain("a one-time $2 account setup fee");
-    expect(text).not.toContain("a one-time account setup fee");
+    expect(text).toContain("Louisiana sales tax on the labor for taxable job types");
+    expect(text).not.toMatch(/setup fee/i);
   });
 
   it("the FAQ answers cancelling, a no-show, and says what the cancellation rate on a profile means", () => {

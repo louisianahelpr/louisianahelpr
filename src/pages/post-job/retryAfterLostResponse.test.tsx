@@ -366,3 +366,37 @@ describe("JOB-052: the server's 2-hour notice refusal says to pick a later time 
     expect(setFormPage).toHaveBeenCalledWith(3);
   });
 });
+
+describe("JOB-074: backing out of checkout and paying again is not 'You recently submitted one'", () => {
+  it("a back-forward restore after the hand-off clears the 30 s guard", async () => {
+    const { result } = renderHook(() => useJobSubmit(params()));
+    await press(result.current.handleSubmit);
+    expect(server.paymentCalls).toEqual(["job-1"]);
+    await act(async () => {
+      const ev = new Event("pageshow") as PageTransitionEvent;
+      Object.defineProperty(ev, "persisted", { value: true });
+      window.dispatchEvent(ev);
+    });
+    await press(result.current.handleSubmit);
+    expect(errorToasts().join(" ")).not.toMatch(/recently submitted/);
+    expect(server.jobs, "the re-pay posted a second job").toHaveLength(1);
+    expect(server.paymentCalls).toEqual(["job-1", "job-1"]);
+  });
+});
+
+describe("JOB-056 / JOB-076: what did not attach is kept for /payment-success; no celebration before payment", () => {
+  it("photos that did not upload are remembered for the job", async () => {
+    const { takePostPartial } = await import("./postPartialProblems");
+    const { result } = renderHook(() => useJobSubmit(params({ uploadAndAttachPhotos: async () => 2 })));
+    await press(result.current.handleSubmit);
+    expect(takePostPartial("job-1")).toEqual(["photos"]);
+    expect(takePostPartial("job-1"), "told twice").toEqual([]);
+  });
+  it("the first-post confetti is not fired by the submit", async () => {
+    const confetti = await import("./firstPostConfetti");
+    const spy = vi.spyOn(confetti, "maybeFireFirstPostConfetti");
+    const { result } = renderHook(() => useJobSubmit(params()));
+    await press(result.current.handleSubmit);
+    expect(spy).not.toHaveBeenCalled();
+  });
+});

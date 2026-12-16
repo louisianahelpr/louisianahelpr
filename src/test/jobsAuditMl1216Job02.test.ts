@@ -12,3 +12,16 @@ describe("JOB-044: the urgent filter hint says the price already includes the bo
     expect(en["jh.f.urgentHint"]).not.toMatch(/on top of/i);
   });
 });
+
+describe("JOB-055 / JOB-056: post-partial problems", () => {
+  it("pets point at a path that exists (Edit has no pets field), each kind is told once", async () => {
+    const { POST_PARTIAL_COPY, rememberPostPartial, takePostPartial } = await import("@/pages/post-job/postPartialProblems");
+    expect(POST_PARTIAL_COPY.pets).not.toMatch(/Edit/);
+    expect(POST_PARTIAL_COPY.pets).toMatch(/Messages/);
+    rememberPostPartial("j-9", "pets");
+    rememberPostPartial("j-9", "access");
+    rememberPostPartial("j-9", "pets");
+    expect(takePostPartial("j-9")).toEqual(["access", "pets"]);
+    expect(takePostPartial("j-9")).toEqual([]);
+  });
+});

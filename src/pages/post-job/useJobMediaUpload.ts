@@ -7,6 +7,7 @@ import { report } from "@/lib/errorLogger";
 import { unwrapMutation } from "@/lib/mutationResult";
 import { SCOPE_VIDEO_BUCKET, readVideoDuration, scopeVideoDurationProblem, scopeVideoFileProblem } from "@/lib/scopeVideo";
 import { storageExtFor } from "@/lib/storageExt";
+import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
 
 /**
  * useJobMediaUpload — owns the post-a-job photo + scope-video state and the
@@ -70,19 +71,29 @@ export function useJobMediaUpload() {
 
   const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
+    // JOB-081: an iPhone HEIC picked on a Mac or Android is turned into a JPEG first (the helper proof photos use;
+    // it also catches a .heic with an empty type). Refused only when this browser can't open it.
+    const readied = await Promise.all(files.map((f) => (isHeicFile(f) ? heicToJpeg(f) : Promise.resolve(f))));
+    const opened = readied.filter((f): f is File => f !== null);
+    if (opened.length !== readied.length) {
+      toast.error("This browser couldn't open that HEIC photo. Save it as a JPG and try again.");
+    }
     // Strict MIME allowlist — keeps the broader `image/*` check honest
     // (a maliciously crafted SVG/AVIF could still be image/*) and gives
     // a precise toast for rejected files.
-    const safeFiles = files.filter((file) => allowedImageTypes.has(file.type));
+    const allowed = opened.filter((file) => allowedImageTypes.has(file.type));
 
-    if (safeFiles.length !== files.length) {
+    if (allowed.length !== opened.length) {
       toast.error("Only JPG, PNG, WEBP, and GIF images are allowed.");
     }
 
-    if (imageFiles.length + safeFiles.length > 5) {
-      toast.error("Maximum 5 images allowed.");
-      return;
+    // JOB-081: over the cap, add what fits rather than none of them.
+    const room = Math.max(0, 5 - imageFiles.length);
+    const safeFiles = allowed.slice(0, room);
+    if (allowed.length > room) {
+      toast.error(room === 0 ? "A job can have up to 5 photos." : `Added ${room}. A job can have up to 5 photos.`);
     }
+    if (safeFiles.length === 0) return;
     // Compress images before storing. The compressImage pipeline re-
     // encodes through a canvas, which also strips EXIF metadata (GPS,
     // device model, timestamps) — see src/lib/imageCompression.ts.
@@ -197,14 +208,14 @@ export function useJobMediaUpload() {
    * Uploads the selected photos to storage and, if any landed, patches
    * the job row's `photos` column. No-op when there are no images.
    * Toggles the `uploading` flag around the work.
-   * Also uploads the scope video if one was selected.
+   * JOB-075: the scope video is uploadAndAttachScopeVideo's alone (it used to upload here too, then again there).
    */
-  const uploadAndAttachPhotos = async (jobId: string) => {
-    const hasPhotos = imageFiles.length > 0;
-    const hasVideo = !!scopeVideoFile;
-    if (!hasPhotos && !hasVideo) return;
+  const uploadAndAttachPhotos = async (jobId: string): Promise<number> => {
+    if (imageFiles.length === 0) return 0;
     setUploading(true);
-    const photoUrls = hasPhotos ? await uploadImages(jobId) : [];
+    const photoUrls = await uploadImages(jobId);
+    // JOB-056: how many picked photos did not end up on the job (storage refusals included), for /payment-success.
+    let missing = imageFiles.length - photoUrls.length;
     if (photoUrls.length > 0) {
       try {
         unwrapMutation(
@@ -214,36 +225,11 @@ export function useJobMediaUpload() {
       } catch (photoErr) {
         report(photoErr as Error, { tags: { source: "useJobMediaUpload.attachPhotos" } });
         toast.error("Your job posted, but the photos didn't attach — you can add them from the job page.");
-      }
-    }
-    // Upload scope video — PGRST204/42703 safe (column may not exist on prod yet)
-    if (hasVideo && scopeVideoFile) {
-      try {
-        // Extension from the file's MIME type, never its name (docs/OPEN.md
-        // LIVE DEFECT #5).
-        const ext = storageExtFor(scopeVideoFile, "mp4");
-        const path = `${jobId}/scope-video.${ext}`;
-        const { error: vidErr } = await supabase.storage
-          .from(SCOPE_VIDEO_BUCKET)
-          .upload(path, scopeVideoFile, { upsert: true, cacheControl: MUTABLE_OBJECT_CACHE_CONTROL });
-        if (!vidErr) {
-          const { data: urlData } = supabase.storage.from(SCOPE_VIDEO_BUCKET).getPublicUrl(path);
-          try {
-            unwrapMutation(
-              await supabase.from("jobs").update({ scope_video_url: urlData.publicUrl }).eq("id", jobId).select("id"),
-              { action: "attach the scope video to the job" },
-            );
-          } catch (attachErr) {
-            report(attachErr as Error, { tags: { source: "PostJob.attachScopeVideo" } });
-          }
-        } else {
-          report(vidErr, { tags: { source: "PostJob.uploadScopeVideo" } });
-        }
-      } catch (e) {
-        report(e as Error, { tags: { source: "PostJob.uploadScopeVideo" } });
+        missing = imageFiles.length;
       }
     }
     setUploading(false);
+    return missing;
   };
 
   /**
@@ -253,6 +239,15 @@ export function useJobMediaUpload() {
    */
   const uploadAndAttachScopeVideo = async (jobId: string) => {
     if (!scopeVideoFile) return;
+    setUploading(true);
+    try {
+      await attachScopeVideo(jobId, scopeVideoFile);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const attachScopeVideo = async (jobId: string, scopeVideoFile: File) => {
     // Extension from the file's MIME type, never its name (docs/OPEN.md
     // LIVE DEFECT #5).
     const ext = storageExtFor(scopeVideoFile, "mp4");
@@ -260,7 +255,11 @@ export function useJobMediaUpload() {
     const { error: upErr } = await supabase.storage
       .from(SCOPE_VIDEO_BUCKET)
       .upload(path, scopeVideoFile, { upsert: true, cacheControl: MUTABLE_OBJECT_CACHE_CONTROL });
-    if (upErr) return; // non-fatal — video is a nice-to-have
+    if (upErr) {
+      // Non-fatal (the video is a nice-to-have), but reported.
+      report(upErr, { tags: { source: "PostJob.uploadScopeVideo" }, context: { jobId } });
+      return;
+    }
     const { data } = supabase.storage.from(SCOPE_VIDEO_BUCKET).getPublicUrl(path);
     if (!data?.publicUrl) return;
     // Non-fatal — the column may not exist on prod yet — but BOTH failures are

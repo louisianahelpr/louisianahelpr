@@ -16,7 +16,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { EntryPanel, Step } from "./postJobFormTypes";
 import { JOB_CATEGORY_GROUPS, jobCategoryGroupOf, type JobCategoryGroupId } from "@/lib/jobCategoryGroups";
 import { useJobMediaUpload } from "./useJobMediaUpload";
-import { useJobSubmit } from "./useJobSubmit";
+import { POST_JOB_COOLDOWN_KEY, useJobSubmit } from "./useJobSubmit";
 import { useJobEntry } from "./useJobEntry";
 import { useJobDerived } from "./useJobDerived";
 import { useJobFormEffects } from "./useJobFormEffects";
@@ -528,6 +528,8 @@ export function usePostJobForm() {
         return;
       }
       setCheckoutCancelled(true);
+      // JOB-074: nothing was paid, so the 30-second "You recently submitted one" guard must not refuse paying now.
+      safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
       if (hasDraft) {
         if (loadDraftAndContinue()) setStep("checkout");
         else setFormPage(1);

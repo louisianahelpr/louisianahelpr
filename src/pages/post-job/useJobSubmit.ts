@@ -16,9 +16,9 @@ import { report } from "@/lib/errorLogger";
 import { backgroundImport } from "@/lib/chunkReload";
 import { requireOnline } from "@/lib/requireOnline";
 import { assertWritable } from "@/hooks/useImpersonation";
-import { hapticSuccess, hapticError } from "@/lib/haptics";
+import { hapticError } from "@/lib/haptics";
 import { geocodeJobAddress } from "@/lib/geocode";
-import { maybeFireFirstPostConfetti } from "./firstPostConfetti";
+import { POST_PARTIAL_COPY, rememberPostPartial } from "./postPartialProblems";
 import { recordJobActionForPermissionPrompt } from "@/hooks/useNotificationPermissionPrompt";
 import { buildJobInsertPayload } from "./jobSubmitHelpers";
 import { hasUnfilledPlaceholders } from "@/lib/postingTemplates";
@@ -413,13 +413,17 @@ export interface UseJobSubmitParams {
   /** Rentals S1: the approved maintenance request this post was opened from (`?maintenance=`), linked to the new job. */
   maintenanceRequestId?: string | null;
   // Media upload callbacks
-  uploadAndAttachPhotos: (jobId: string) => Promise<void>;
+  /** Resolves to how many picked photos did not end up on the job (JOB-056); void from older callers. */
+  uploadAndAttachPhotos: (jobId: string) => Promise<number | void>;
   uploadAndAttachScopeVideo: (jobId: string) => Promise<void>;
   /** jobs_poster_fee is on for this poster (owner 2026-10-18); absent = off. */
   posterFeeOn?: boolean;
   /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
   goToPaidJob?: (jobId: string) => void;
 }
+
+/** The 30-second double-post guard's stamp (set after the insert). JOB-074: cleared when the poster backs out of checkout. */
+export const POST_JOB_COOLDOWN_KEY = "helpr_last_job_submit";
 
 export function useJobSubmit(params: UseJobSubmitParams) {
   const {
@@ -585,6 +589,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // for THAT job (create-payment retires the old Checkout Session, and refuses a job that got paid meanwhile)
     // instead of posting job #2 behind a second card checkout.
     if (handedOffRef.current) attemptRef.current = handedOffRef.current;
+    // JOB-074: backing out of checkout posted nothing, so "You recently submitted one" must not refuse the re-pay.
+    safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
   };
   usePageRestored(backFromCheckout);
   /** Sends the poster to a paid job's payment-success page (the in-app route create-payment's gift answer opens too). */
@@ -620,7 +626,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   const attemptRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
   /** JOB-096 review: the attempt last handed to checkout, put back in attemptRef when the poster comes back from it. */
   const handedOffRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
-  const COOLDOWN_KEY = "helpr_last_job_submit";
+  const COOLDOWN_KEY = POST_JOB_COOLDOWN_KEY;
   const COOLDOWN_MS = 30_000; // 30 second cooldown
 
   /**
@@ -972,6 +978,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         toast.error("Your job posted, but the access and parking notes didn't save", {
           description: leak ?? "Open the job and add them from Edit so your Helpr can see them.",
         });
+        // JOB-056: told again on /payment-success; this toast leaves for Stripe a second later.
+        rememberPostPartial(jobData.id, "access");
       }
     }
 
@@ -991,9 +999,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           tags: { source: "useJobSubmit.attachPets" },
           context: { job_id: jobData.id, pet_count: selectedPetIds.length },
         });
+        // JOB-055: Edit has no pets field, so point at a path that exists.
         toast.error("Your job posted, but the pet details didn't attach", {
-          description: "Open the job and add them from Edit so your Helpr can see them.",
+          description: POST_PARTIAL_COPY.pets,
         });
+        rememberPostPartial(jobData.id, "pets");
       }
     }
 
@@ -1090,11 +1100,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       track(AhaEvent.FirstJobPosted, { job_id: jobData.id, category, parish });
     }
 
-    await uploadAndAttachPhotos(jobData.id);
+    const photosMissing = await uploadAndAttachPhotos(jobData.id);
+    if (typeof photosMissing === "number" && photosMissing > 0) rememberPostPartial(jobData.id, "photos");
     await uploadAndAttachScopeVideo(jobData.id);
-
-    hapticSuccess();
-    void maybeFireFirstPostConfetti();
+    // JOB-076: the success haptic and the first-post confetti wait for PaymentSuccess, once the money is held.
 
     // Geocode the address and patch the job row with lat/lng so it shows
     // up on /browse?view=map. Kicked off here so it runs concurrently with

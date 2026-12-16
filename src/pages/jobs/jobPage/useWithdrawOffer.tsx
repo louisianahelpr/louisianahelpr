@@ -10,6 +10,7 @@
  * Guard: src/test/posterWithdrawOffer.test.ts.
  */
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -33,19 +34,39 @@ export function offerIsOut(job: WithdrawableJob | null | undefined): boolean {
   return job.status === "open" && job.direct_offer_status === "pending";
 }
 
+/**
+ * JOB-187 (audit 12-03): the server says whether the job is listed for everyone now ({kind, open_to_everyone},
+ * 20261102103429). A job whose payment never arrived stays unlisted, so it is never called "open" then.
+ */
+export function withdrawnToast(
+  data: unknown,
+  jobId: string,
+  navigate: (to: string) => void,
+): [string, { action?: { label: string; onClick: () => void } }?] {
+  const listed = (data as { open_to_everyone?: boolean } | null)?.open_to_everyone;
+  if (listed === false) {
+    return [
+      "Offer withdrawn. Finish paying for the job to list it for everyone.",
+      { action: { label: "Finish paying", onClick: () => navigate(`/post-job?finish=${encodeURIComponent(jobId)}`) } },
+    ];
+  }
+  return ["Offer withdrawn. Your job is open to other Helprs again."];
+}
+
 export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprFirst: string | null, onChanged: () => void): {
   action: RowAction | null;
   dialog: React.ReactNode;
 } {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
   if (!job || !offerIsOut(job)) return { action: null, dialog: null };
   const who = helprFirst || "your Helpr";
 
   const withdraw = async () => {
     setBusy(true);
     try {
-      const { error } = await supabase.rpc("rpc_poster_withdraw_offer", { p_job_id: job.id });
+      const { data, error } = await supabase.rpc("rpc_poster_withdraw_offer", { p_job_id: job.id });
       if (error) {
         // Before 20261102103429 reaches prod the function is missing: say so plainly (nothing changed).
         toast.error(isMissingRpcNamed(error, "rpc_poster_withdraw_offer")
@@ -54,7 +75,7 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
         return;
       }
       setOpen(false);
-      toast("Offer withdrawn. Your job is open to other Helprs again.");
+      toast(...withdrawnToast(data, job.id, navigate));
       onChanged();
     } finally {
       setBusy(false);

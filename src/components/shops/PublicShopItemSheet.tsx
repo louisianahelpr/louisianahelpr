@@ -5,7 +5,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { House, ShoppingBag } from "lucide-react";
-import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { formatItemPrice, HOME_KITCHEN_NOTICE, readinessLabel, SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
@@ -15,7 +15,12 @@ import "@/lib/i18n/enShopsBrowse";
 
 type PublicItem = PublicShop["items"][number];
 
-export default function PublicShopItemSheet({ item, signupTo, onClose }: { item: PublicItem | null; signupTo: string | null; onClose: () => void }) {
+export default function PublicShopItemSheet({ item, signupTo, signinTo, onClose }: {
+  item: PublicItem | null; signupTo: string | null;
+  /** SHO-185: an existing member signs in from the sheet and comes back to this shop. */
+  signinTo?: string;
+  onClose: () => void;
+}) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   return (
@@ -53,12 +58,22 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
             {signupTo ? (
               <SheetFooter>
                 <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>{t("shb.sp.signUpToOrder")}</SheetPrimaryAction>
+                {signinTo && (
+                  <SheetSecondaryAction type="button" onClick={() => navigate(signinTo)}>{t("shb.pub.signIn")}</SheetSecondaryAction>
+                )}
               </SheetFooter>
             ) : (
-              // FTU-0884: ordering isn't open to everyone yet, so signing up would not let them order: a note, no button.
-              <p className="rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground" data-public-item-soon="">
-                {t("shb.pub.opensSoon")}
-              </p>
+              <>
+                {/* FTU-0884: ordering isn't open to everyone yet, so signing up would not let them order: a note, no button. */}
+                <p className="rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground" data-public-item-soon="">
+                  {t("shb.pub.opensSoon")}
+                </p>
+                {signinTo && (
+                  <SheetFooter>
+                    <SheetSecondaryAction type="button" onClick={() => navigate(signinTo)}>{t("shb.pub.signIn")}</SheetSecondaryAction>
+                  </SheetFooter>
+                )}
+              </>
             )}
           </>
         )}

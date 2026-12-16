@@ -135,7 +135,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
-      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} onClose={() => setOpenId(null)} />}
+      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} signinTo={`/login?redirect=${back}`} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

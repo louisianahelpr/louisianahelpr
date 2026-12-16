@@ -27,7 +27,7 @@ import "@/lib/i18n/enShopOrders";
 // ShopUnavailable's words (audit 12-1 #49).
 import "@/lib/i18n/enShopsBrowse";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl } from "@/lib/shops/api";
+import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl, type ShopPage as ShopPageData } from "@/lib/shops/api";
 import { fetchShopItems } from "@/lib/shops/items";
 import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
@@ -88,13 +88,30 @@ export default function ShopView() {
     enabled: !!id && !!shop.data?.mine && !!shop.data?.offers_selling,
   });
   // SHO-184: following says what it does (new-item alerts), once the server has saved it.
+  // SHO-180: the button flips at once (the count with it) and goes back if the server refuses.
   const follow = useMutation({
     mutationFn: (next: boolean) => setShopFollow(id, next),
+    onMutate: async (next: boolean) => {
+      await qc.cancelQueries({ queryKey: ["shops", "page", id] });
+      const before = qc.getQueryData<ShopPageData>(["shops", "page", id]);
+      if (before) {
+        qc.setQueryData<ShopPageData>(["shops", "page", id], {
+          ...before, following: next, follower_count: Math.max(0, before.follower_count + (next === before.following ? 0 : next ? 1 : -1)),
+        });
+      }
+      return { before };
+    },
     onSuccess: (_data, next) => {
       if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name }));
-      void qc.invalidateQueries({ queryKey: ["shops", "page", id] });
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err, _next, ctx) => {
+      if (ctx?.before) qc.setQueryData(["shops", "page", id], ctx.before);
+      toast.error(shopsErrorMessage(err));
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ["shops", "page", id] });
+      void qc.invalidateQueries({ queryKey: ["shops", "following"] });
+    },
   });
   // SHO-177: pausing asks first (it stops new orders); opening again does not.
   const [confirmPause, setConfirmPause] = useState(false);

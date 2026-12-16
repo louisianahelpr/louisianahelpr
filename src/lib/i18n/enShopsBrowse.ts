@@ -546,6 +546,7 @@ export const enShopsBrowse = {
   "shb.profile.storefront": "Storefront",
   "shb.profile.logoAlt": "{name} logo",
   "shb.profile.galleryAlt": "Photo {n} from {name}",
+  "shb.following.title": "Shops you follow",
   "shb.faqs.title": "Questions",
   "shb.faqs.loadFailed": "We couldn't load this shop's questions.",
   "shb.flyer.order": "Order and message us on Louisiana Helpr",

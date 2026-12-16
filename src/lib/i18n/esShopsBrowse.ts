@@ -519,6 +519,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.profile.storefront": "Local abierto al público",
   "shb.profile.logoAlt": "Logo de {name}",
   "shb.profile.galleryAlt": "Foto {n} de {name}",
+  "shb.following.title": "Tiendas que sigue",
   "shb.faqs.title": "Preguntas",
   "shb.faqs.loadFailed": "No pudimos cargar las preguntas de esta tienda.",
   "shb.flyer.order": "Haga su pedido y escríbanos en Louisiana Helpr",

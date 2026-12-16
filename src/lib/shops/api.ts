@@ -290,6 +290,16 @@ export async function setShopFollow(shopId: string, follow: boolean): Promise<bo
   return rpcData(await supabase.rpc("shops_set_follow", { p_shop_id: shopId, p_follow: follow }), (e) => rpcErrorMessage("shops_set_follow", e)) as boolean;
 }
 
+/** SHO-180 (deep audit 12-03): the shops the member follows, newest first. RLS: shop_follows "member reads own"; the
+ * embedded shop shows only while it is visible to the member (shops RLS), so a hidden or closed shop drops out. */
+export interface FollowedShop { id: string; name: string; area_label: string }
+export async function fetchMyFollowedShops(): Promise<FollowedShop[]> {
+  const rows = unwrap(await supabase.from("shop_follows").select("created_at, shops(id, name, area_label)").order("created_at", { ascending: false }).limit(50));
+  return ((rows ?? []) as { shops: FollowedShop | FollowedShop[] | null }[])
+    .map((r) => (Array.isArray(r.shops) ? r.shops[0] : r.shops))
+    .filter((s): s is FollowedShop => !!s && typeof s.id === "string" && typeof s.name === "string");
+}
+
 export function shopPhotoUrl(path: string): string {
   return supabase.storage.from(SHOP_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }

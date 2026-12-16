@@ -11,6 +11,8 @@
  * @mutate src/components/shops/ShopView.tsx | [s.follower_count > 0 ? (s.follower_count === 1 | [true ? (s.follower_count === 1
  * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name })); |       void next;
  * @mutate src/components/shops/ShopView.tsx |             <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p> |             {s.mine && <p>{t("shv.pausedBody")}</p>}
+ * SHO-180: Follow flips at once and goes back if the server refuses.
+ * @mutate src/components/shops/ShopView.tsx |           ...before, following: next, | ...before,
  * @mutate src/components/shops/ShopProfile.tsx | alt={t("shb.profile.galleryAlt", { n: i + 1, name })} | alt=""
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -174,5 +176,16 @@ describe("SHO-177 / 181 / 184 / 188 / 189: the shop page", () => {
     api.fetchShop.mockResolvedValue(page({ photos: [{ id: "g1", kind: "gallery", storage_path: "s1/g1.jpg" }, { id: "g2", kind: "gallery", storage_path: "s1/g2.jpg" }] as ShopPageData["photos"] }));
     renderAt("/shops/s1");
     expect(await screen.findByAltText("Photo 2 from Bayou Cakes")).toBeTruthy();
+  });
+
+  it("SHO-180: Follow flips before the server answers, and goes back if it refuses", async () => {
+    api.fetchShop.mockResolvedValue(page());
+    let refuse: (e: Error) => void = () => undefined;
+    api.setShopFollow.mockReturnValue(new Promise((_res, rej) => { refuse = rej; }));
+    renderAt("/shops/s1");
+    fireEvent.click(await screen.findByRole("button", { name: "Follow" }));
+    expect(await screen.findByRole("button", { name: "Following" })).toBeTruthy();
+    refuse(new Error("boom"));
+    expect(await screen.findByRole("button", { name: "Follow" })).toBeTruthy();
   });
 });

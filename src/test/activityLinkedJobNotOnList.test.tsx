@@ -17,7 +17,7 @@
  * opens its own bucket with no notice.
  *
  * @mutate src/components/job-card/JobListPage.tsx |       if (job && !jobIsUnfundedDraft(job)) { |       if (job) {
- * @mutate src/components/job-card/JobListPage.tsx |       toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`); |       void tab;
+ * @mutate src/components/job-card/JobListPage.tsx |       toast(notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), { |       void (notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), {
  *
  * JOB-097 (review 12-06): a job whose bank payment is on its way is 'unpaid' with its PaymentIntent stored, in no
  * bucket, but Posts shows it (PendingBankPayments). A link to it said "That job is no longer in Posted." right after
@@ -126,14 +126,27 @@ describe("Q1668: a ?job= link to a job not on the list", () => {
   it("a never-paid job: Posted says so and still lists the poster's job", async () => {
     renderAt("/posts?job=j-gone", "posted");
     expect(await screen.findByTestId("posted-tab")).toHaveTextContent("j-open");
-    expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.");
+    expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.", expect.anything());
     expect(screen.queryByText(/No jobs in this view/)).toBeNull();
+  });
+
+  it("JOB-223: an open never-paid draft says it needs paying, not 'no longer in Posted'", async () => {
+    data.postedJobs = [waitingJob, { ...neverPaidJob, status: "open" }];
+    renderAt("/posts?job=j-gone", "posted");
+    await waitFor(() => expect(toastShown).toHaveBeenCalledWith("That job isn't paid yet, so it isn't on Posted. Open it to pay for it.", expect.anything()));
+  });
+
+  it("JOB-231: the notice carries an Open job action to the job's page", async () => {
+    renderAt("/posts?job=not-mine", "posted");
+    await waitFor(() => expect(toastShown).toHaveBeenCalled());
+    const opts = toastShown.mock.calls[0][1] as { action: { label: string; onClick: () => void } };
+    expect(opts.action.label).toBe("Open job");
   });
 
   it("a job not in the list at all: the same", async () => {
     renderAt("/posts?job=not-mine", "posted");
     expect(await screen.findByTestId("posted-tab")).toHaveTextContent("j-open");
-    expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.");
+    expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.", expect.anything());
   });
 
   // FTU-0362 (12-03): Working no longer says "no longer in Working" for a job the member never had; it opens the
@@ -198,7 +211,7 @@ describe("Q1668: a ?job= link to a job not on the list", () => {
   it("JOB-097: a cancelled job with a PaymentIntent is not waiting, so it still gets the notice", async () => {
     data.postedJobs = [waitingJob, { ...bankJob, status: "cancelled" }];
     renderAt("/posts?job=j-bank", "posted");
-    await waitFor(() => expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted."));
+    await waitFor(() => expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.", expect.anything()));
   });
 
   it("a plain open lists every group, with no notice", async () => {

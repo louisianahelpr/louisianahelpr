@@ -35,8 +35,9 @@ export function failedHoldOpensItsPage(job: { payment_status?: string | null; st
   return !!job && job.payment_status === "failed" && job.status !== "cancelled" && job.status !== "completed";
 }
 
-export function notOnPostedCopy(job: { payment_status?: string | null } | undefined): string {
-  return job && jobIsUnfundedDraft(job)
+export function notOnPostedCopy(job: { payment_status?: string | null; status?: string | null } | undefined): string {
+  // JOB-223: a cancelled never-paid job can't be paid any more, so it gets the plain "no longer" line.
+  return job && jobIsUnfundedDraft(job) && job.status !== "cancelled"
     ? wordInLang("dl.notPaid", "That job isn't paid yet, so it isn't on Posted. Open it to pay for it.")
     : wordInLang("dl.notOnPosted", "That job is no longer in Posted.");
 }

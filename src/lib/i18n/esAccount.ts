@@ -196,6 +196,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.seen.signIns": "{n} inicios de sesión",
   "dl.notPaid": "Ese trabajo aún no está pagado, así que no está en Publicados. Ábralo para pagarlo.",
   "dl.notOnPosted": "Ese trabajo ya no está en Publicados.",
+  "dl.openJob": "Abrir trabajo",
   "dl.orderMissing": "No encontramos ese pedido. Puede que se haya cancelado o que sea de otra cuenta.",
   "dl.noTeamMsg": "Todavía no hay mensajes del equipo de Louisiana Helpr.",
   "dl.threadFailed": "No pudimos abrir esa conversación. Inténtelo de nuevo.",

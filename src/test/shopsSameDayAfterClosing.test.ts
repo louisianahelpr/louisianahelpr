@@ -7,7 +7,7 @@
  * 3 FAIL; planted `>=` for `>`, a dead `AND false`, and a dropped `p_ready_date = v_today` each RED, measured
  * 2026-11-18). This file keeps the newest bodies wired the same way.
  */
-// @mutate supabase/migrations/20261118055433_shops_same_day_after_closing.sql |   IF p_ready_date = v_today AND public.shop_closed_for_today(s.id) THEN | IF false THEN
+// @mutate supabase/migrations/20261216021119_shops_request_one_unpaid_order_per_pair.sql |   IF p_ready_date = v_today AND public.shop_closed_for_today(s.id) THEN | IF false THEN
 // @mutate supabase/migrations/20261118055433_shops_same_day_after_closing.sql |               AND h.closes_local > (now() AT TIME ZONE 'America/Chicago')::time); |               AND h.closes_local >= (now() AT TIME ZONE 'America/Chicago')::time);
 // @mutate supabase/migrations/20261118055433_shops_same_day_after_closing.sql | REVOKE ALL ON FUNCTION public.shop_closed_for_today(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shop_closed_for_today(uuid) FROM anon;
 import { describe, expect, it } from "vitest";

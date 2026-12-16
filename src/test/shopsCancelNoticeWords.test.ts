@@ -4,8 +4,8 @@
  * so no newest Shops function body may say "free-cancel time" in its text (20261118055756 changed the last four in
  * shops_buyer_cancel_order). Class guard over every newest function body that touches shop_orders.
  */
-// @mutate supabase/migrations/20261118055756_shops_cancel_notices_refund_words.sql | inside your refund time. Do not make it. | inside your free-cancel time. Do not make it.
-// @mutate supabase/migrations/20261118055756_shops_cancel_notices_refund_words.sql | 'The cancel-for-a-refund time for this order has changed. | 'The free-cancel time for this order has changed.
+// @mutate supabase/migrations/20261215233000_shops_sho08_cancel_notices.sql | inside your refund time. Do not make it; | inside your free-cancel time. Do not make it;
+// @mutate supabase/migrations/20261215233000_shops_sho08_cancel_notices.sql | 'The cancel-for-a-refund time for this order has changed. | 'The free-cancel time for this order has changed.
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { blankSqlComments } from "./helpers/blankNonCode";
@@ -30,6 +30,16 @@ describe("Shops cancel notices say refund time, not free-cancel time", () => {
     const body = blankSqlComments(DEFS.get("shops_buyer_cancel_order")?.stmt ?? "");
     expect(body).toContain("The cancel-for-a-refund time for this order has changed.");
     expect(body).toContain("after the shop''s cancel-for-a-refund time, so nothing is refunded");
-    expect(body).toContain("inside your refund time. Do not make it.");
+    expect(body).toContain("inside your refund time. Do not make it; the items went back into your stock.");
+  });
+
+  // SHO-314 / SHO-318 / SHO-309 (deep audit 12-03, 20261215233000): one name for the kept money, the shop told what
+  // to do next, and never "nothing is refunded" while a Helpr delivery's money comes back.
+  it("the newest notices name the card cost one way and tell the shop what to do", () => {
+    const body = blankSqlComments(DEFS.get("shops_buyer_cancel_order")?.stmt ?? "");
+    expect(body).toContain("A small card processing cost isn''t refunded.");
+    expect(body).not.toContain("and the sales tax on it");
+    expect(body).toContain("You don''t need to hand it over.");
+    expect(body).toContain("The $%s for the delivery is coming back to your card.");
   });
 });

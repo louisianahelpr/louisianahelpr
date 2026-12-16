@@ -468,9 +468,11 @@ describe("card hold at posting (Q2399)", () => {
     });
 
     it("the hold notice explains the $2: paid once, and what the second hire charges", () => {
-      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
-      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
+      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee. You're only charged when you hire someone. The $2 setup fee is charged once per account.");
+      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee. You're only charged when you hire someone. The $2 setup fee is charged once per account.");
       expect(CARD_HOLD_COPY.held(4200)).toBe("Your card is on hold for $42. You're only charged when you hire someone.");
+      // JOB-127 (audit 12-03): a released hold warns that the bank may show it as pending for a few days.
+      expect(CARD_HOLD_COPY.released("Mow")).toBe('Nobody was hired for "Mow", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.');
       expect(CARD_HOLD_COPY.scheduled(4200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, and you're only charged when you hire someone.");
     });
 

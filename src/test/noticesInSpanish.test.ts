@@ -42,6 +42,9 @@ describe("F260q: server-written notices in Spanish", () => {
     expect(noticeInSpanish('Thanks for approving "Deep clean". Your Helpr is paid Fri, Nov 6.'))
       .toBe('Gracias por aprobar "Deep clean". A su Helpr se le paga el vie 6 nov.');
     expect(noticeInSpanish("Hallie H. accepted your offer")).toBe("Hallie H. aceptó su oferta");
+    // JOB-127: the released-hold notice's new words read in Spanish too.
+    expect(noticeInSpanish('Nobody was hired for "Mow", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.'))
+      .toBe('No se contrató a nadie para "Mow", así que liberamos la retención de su tarjeta. No se le cobró. Su banco puede mostrarla como pendiente unos días antes de que desaparezca.');
     expect(noticeInSpanish('Hallie H. applied to "Rake". Next: review and pick a Helpr before it starts Mon, Nov 9 at 3:00 PM.'))
       .toBe('Hallie H. se postuló a "Rake". Siguiente: revise y elija un Helpr antes de que empiece el lun 9 nov a las 3:00 PM.');
   });

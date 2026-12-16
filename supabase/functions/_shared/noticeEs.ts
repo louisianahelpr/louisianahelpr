@@ -403,6 +403,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['A new {cat} job was just posted in {place}: "{q}"', 'Se acaba de publicar un trabajo nuevo ({cat}) en {place}: "{q}"'],
   ["Your card is on hold for {amount}. You're only charged when you hire someone.", "Su tarjeta tiene una retención de {amount}. Solo se le cobra cuando contrata a alguien."],
   ['Nobody was hired for "{q}", so the hold on your card was released. Your card was not charged.', 'No se contrató a nadie para "{q}", así que se liberó la retención de su tarjeta. No se le cobró a su tarjeta.'],
+  // JOB-127: the released notice now says the bank may show the hold as pending for a few days.
+  ['Nobody was hired for "{q}", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.', 'No se contrató a nadie para "{q}", así que liberamos la retención de su tarjeta. No se le cobró. Su banco puede mostrarla como pendiente unos días antes de que desaparezca.'],
   ['{name} cancelled "{q}". Don\'t go.', '{name} canceló "{q}". No vaya.'],
   ['Your payment for "{q}" is safely held and will be released after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],
   ['Your payment for "{q}" is safely held in escrow and will release after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],

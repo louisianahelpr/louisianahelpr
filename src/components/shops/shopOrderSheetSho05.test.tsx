@@ -3,7 +3,7 @@
  * SHO-186 the order card wears the page's card look and heading.
  * SHO-203 how you'll get it comes before the day, and the day is named for what happens on it.
  * SHO-204 an item with options is locked while a preorder is in the order (as plain items and the item sheet).
- * SHO-205 at 1440 the form and the total keep a readable width.
+ * SHO-205 on a wide (desktop) screen the form and the total keep a readable width.
  * SHO-209 at the strike limit the button is off and says when ordering opens again.
  * SHO-210 the calendar opens on the month of the first day the shop can do it.
  * SHO-212 the order survives leaving the page (sessionStorage per shop), and a sent order is cleared.

@@ -232,7 +232,8 @@ function AppliedJobCardInner({
   const face = jobFaceRow(job, getCity(job.location ?? "") || null);
   const metaRow = <HelperJobMetaRow job={job} isOffered={isOffered} isConfirmed={isConfirmed} isActive={isActive} isDisputed={isDisputed} isExpanded={isExpanded} isPending={isPending} />;
 
-  // The states the server already hands the full address to (the meta row's own gate).
+  // The meta row on the card's face: the hired states (the server hands them the full address) and an offer, whose
+  // row prints the town only (JOB-194: masked until Accept, 20261120205350; OfferedActions says the address follows).
   const addressOnFace = !isMinimalCard && (isOffered || isConfirmed || isActive || isDisputed);
   // Walk 3 (12-01) #4: on a SET continue day the line, the button and the bar read the new day's check-ins, as the open
   // card's tracker and the job page do (cardOnContinueDay). Guard: src/test/continueDayCardFollowsNewDay.test.ts

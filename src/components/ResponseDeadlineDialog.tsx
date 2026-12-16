@@ -86,6 +86,11 @@ function deadlineChoices(hoursLeft: number, startLabel: string | null) {
   return [...fit, { value: String(OFFER_MAX_WINDOW_HOURS), label: `Until it starts, ${startLabel}` }];
 }
 
+/** "Tue 3:00 PM" in Louisiana time, as the Helpr's notice says the answer-by. */
+function louisianaTime(at: Date): string {
+  return at.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(",", "");
+}
+
 export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime, draftKey }: Props) => {
   const posterIdFirst = usePosterIdComesFirst(open);
   // Hiring someone who suggested another day/time agrees to it, so everything below (the
@@ -142,9 +147,11 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // JOBS3-46: the amount on a held card is the hold's own (job_card_holds.amount_cents, what capture_hold charges,
   // less a setup fee already paid elsewhere). Not on a crew: its total is not this one Helpr's. Unread: no amount.
   const holdJobId = open && postedJob?.payment_status === "held" && !postedJob.is_group_job ? postedJob.id ?? null : null;
-  const [heldCents, setHeldCents] = useState<number | null>(null);
+  // JOB-200 (audit 12-03): undefined while the hold is being read, so the line keeps its shape and the amount fills
+  // in place (it used to reflow from "charged when" to "charged $42.30 when" under the poster's eyes).
+  const [heldCents, setHeldCents] = useState<number | null | undefined>(undefined);
   useEffect(() => {
-    setHeldCents(null);
+    setHeldCents(undefined);
     if (!holdJobId) return;
     let alive = true;
     void readCardHoldLine(holdJobId).then((line) => { if (alive) setHeldCents(line.amountCents); });
@@ -271,7 +278,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             // Q2399: the card is held (or, for a job more than 6 days out, only saved) and charged when the
             // hire completes (their accept); "on hold" would be false for a saved card (round 4, silent #8).
             <p className="rounded-ds-md px-3 py-2 font-sans text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-hire-card-held="">
-              {heldCents !== null && heldCents > 0
+              {holdJobId && heldCents === undefined
+                ? <>Your card is charged{" "}<span aria-hidden className="inline-block h-[1em] w-[4.5ch] animate-pulse rounded-sm bg-muted align-[-2px]" data-hire-card-held-amount-loading="" />{" "}when {them} accepts.</>
+                : heldCents != null && heldCents > 0
                 ? <>Your card is charged <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(heldCents / 100)}</strong> when {them} accepts.</>
                 : <>Your card is charged when {them} accepts.</>}
             </p>
@@ -326,11 +335,20 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                   , to respond. If they don't, the job will be reopened automatically.
                 </>
               ) : (
-                <>
-                  If they don't respond within{" "}
-                  <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>
-                  , the job will be reopened automatically.
-                </>
+                // JOB-190 (audit 12-03): the one answer-by time the Helpr's notice and the card count down to.
+                planned?.ok ? (
+                  <>
+                    They have until{" "}
+                    <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{louisianaTime(planned.deadline)}</span>
+                    {" "}to answer. If they don&rsquo;t, your job reopens automatically.
+                  </>
+                ) : (
+                  <>
+                    If they don&rsquo;t answer within{" "}
+                    <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>
+                    , your job reopens automatically.
+                  </>
+                )
               )}
             </p>
           </div>
@@ -371,7 +389,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               role="alert"
               className="rounded-ds-sm border border-[hsl(var(--destructive)/0.3)] bg-[hsl(var(--destructive)/0.06)] p-3"
             >
-              <p className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+              <p className="text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
                 <span
                   className="inline-flex items-center gap-1.5 font-semibold align-[-2px]"
                   style={{ color: "hsl(var(--destructive-ink))" }}

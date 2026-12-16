@@ -200,7 +200,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
         <CountdownRows
           variant="box"
           clocks={[
-            { id: "answer", at: deadline, text: "left to answer", expiredText: "Response deadline expired" },
+            { id: "answer", at: deadline, text: "left to accept", expiredText: "Offer expired" },
             startClock,
           ]}
           note={
@@ -237,8 +237,9 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           <div className="min-w-0">
             {isExpired ? (
               <>
-                <p className="text-ds-11 font-semibold">This offer has expired</p>
-                <p className="text-ds-10 mt-0.5">
+                {/* JOB-195 (audit 12-03): the sentences that say what happened, at reading size (they were 11 px). */}
+                <p className="text-ds-14 font-semibold">This offer has expired</p>
+                <p className="text-ds-13 mt-0.5">
                   You didn't answer in time, so the job went back out to everyone — it
                   may already be somebody else's.
                 </p>
@@ -250,7 +251,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
                   <Link
                     to={`/home?job=${job.id}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 mt-1.5 text-ds-11 font-semibold underline"
+                    className="inline-flex items-center gap-1 mt-1.5 min-h-11 text-ds-13 font-semibold underline"
                     style={{ color: "hsl(var(--amber-ink))" }}
                   >
                     It's still open — view the job
@@ -259,10 +260,10 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
               </>
             ) : (
               <>
-                <p className="text-ds-11 font-semibold">
+                <p className="text-ds-14 font-semibold">
                   Respond within {DEFAULT_RESPONSE_WINDOW_HOURS} hours
                 </p>
-                <p className="text-ds-10 mt-0.5">Accept or decline before the window closes</p>
+                <p className="text-ds-13 mt-0.5">Accept or decline before the window closes</p>
               </>
             )}
           </div>
@@ -295,8 +296,8 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
             color: "hsl(var(--amber-ink))",
           }}
         >
-          <p className="text-ds-11 font-semibold">{pendingStatus.headline}</p>
-          <p className="text-ds-10 mt-0.5 leading-snug">{pendingStatus.body}</p>
+          <p className="text-ds-14 font-semibold">{pendingStatus.headline}</p>
+          <p className="text-ds-13 mt-0.5 leading-snug">{pendingStatus.body}</p>
         </div>
       )}
       {/* JOB-551: a direct offer is pending by construction, and can_message_in_job lets the offered Helpr write to the
@@ -312,6 +313,12 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           </Link>
         </Button>
       ) : null}
+      {/* JOB-194 (audit 12-03): the offer shows the town only (masked until Accept); say when the rest comes. */}
+      {!isExpired && (
+        <p className="font-sans text-ds-13 text-muted-foreground" data-offer-address-after-accept="">
+          {t("msg.offer.addressAfterAccept")}
+        </p>
+      )}
       {!isExpired && !instantUntil && <OfferCommitNote job={job} />}
       {isExpired ? null : (() => {
         const pair = (
@@ -356,11 +363,12 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
         onOpenChange={setConfirmOpen}
         title={direct ? (posterFirst ? `Decline ${posterFirst}’s offer?` : "Decline this offer?") : "Decline this job?"}
         description={direct
-          ? `${endSentence(`The offer goes back to ${posterFirst ?? "the person who posted it"}`)} Declining isn't a strike.`
-          : "You applied for this one and the person who posted it picked you. Declining isn't a strike."}
+          // JOB-196 (audit 12-03): what a decline really does (respond_to_direct_offer reopens the job and tells the poster).
+          ? `${endSentence(`${posterFirst ?? "The person who posted it"} will be told, and the job opens to other Helprs`)} Declining isn't a strike.`
+          : `${endSentence(`${posterFirst ?? "The person who posted it"} picked you from the applicants`)} Declining isn't a strike.`}
         callout={{
           // decline_job_offer / respond_to_direct_offer file no strike (Q1281, 20261012184444).
-          text: direct ? "This can’t be undone." : "The job goes back to everyone. This can’t be undone.",
+          text: direct ? "You can’t undo this." : "The job goes back to everyone. You can’t undo this.",
         }}
         primaryLabel={direct ? "Decline offer" : "Decline job"}
         primaryTone="sienna"
@@ -370,7 +378,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           setPressed("decline");
           onHelperResponse(app, false);
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel="Keep the offer"
       />
     </div>
   );

@@ -13,6 +13,8 @@
  * @mutate src/components/shops/ShopsHomeView.tsx | <div data-shop-row-bone="" className="flex items-center gap-3 sm:hidden"> | <div className="hidden">
  * @mutate src/components/sections/SectionSearchRow.tsx | const [opened, setOpened] = useState(openOnArrive); | const [opened, setOpened] = useState(false);
  * - SHO-031: the phone's loading frame draws the icon row (magnifier + Filters), not a full-width search field.
+ * - SHO-033: a failed category read says so inside the filter sheet, with Try again.
+ * @mutate src/components/shops/ShopsHomeView.tsx |         footer={categories.isError ? ( |         footer={false ? (
  * @mutate src/components/sections/SectionGateFrame.tsx | search={desktop ? undefined : <SearchIconsBone />} | search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +22,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const state = vi.hoisted(() => ({ desktop: true, shopToDo: 0, holdRows: false }));
+const state = vi.hoisted(() => ({ desktop: true, shopToDo: 0, holdRows: false, catsFail: false }));
 
 vi.mock("@/components/sections/useSectionPrefs", async (orig) => {
   const { SECTIONS } = await import("@/components/sections/sectionsConfig");
@@ -41,7 +43,7 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<object>()),
   fetchMyShopId: () => Promise.resolve("shop-1"),
   browseShops: () => (state.holdRows ? new Promise(() => {}) : Promise.resolve([])),
-  fetchShopCategories: () => Promise.resolve([]),
+  fetchShopCategories: () => (state.catsFail ? Promise.reject(new Error("Failed to fetch")) : Promise.resolve([])),
 }));
 vi.mock("@/lib/shops/bootPrefetch", () => ({ takeShopsFirstPage: () => Promise.resolve(null) }));
 
@@ -58,6 +60,7 @@ afterEach(() => {
   state.desktop = true;
   state.shopToDo = 0;
   state.holdRows = false;
+  state.catsFail = false;
 });
 
 function mount(at: string) {
@@ -135,5 +138,16 @@ describe("SHO-031: the phone's loading frame draws the settled bar's icons", () 
     expect(icons).not.toBeNull();
     expect(icons?.children.length).toBe(2);
     expect(container.querySelector(".h-11.w-full.rounded-full")).toBeNull();
+  });
+});
+
+describe("SHO-033: the filter sheet says the categories failed, with Try again", () => {
+  it("categories read fails: the sheet shows the error and a retry", async () => {
+    state.desktop = false;
+    state.catsFail = true;
+    mount("/shops");
+    fireEvent.click(await screen.findByRole("button", { name: /^Filters/ }));
+    expect(await screen.findByText("We couldn't load the categories.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /try again/i })).toBeTruthy();
   });
 });

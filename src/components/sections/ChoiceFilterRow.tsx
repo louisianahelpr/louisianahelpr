@@ -1,5 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { Check } from "lucide-react";
+import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 
@@ -17,6 +18,7 @@ export function ChoiceSheet<T extends string>({
   value,
   options,
   onChange,
+  footer,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -25,6 +27,8 @@ export function ChoiceSheet<T extends string>({
   value: T | null;
   options: readonly { value: T; label: string }[];
   onChange: (v: T | null) => void;
+  /** Drawn under the choices, e.g. SHO-033's "We couldn't load the categories." with Try again. */
+  footer?: ReactNode;
 }) {
   const pick = (v: T | null) => {
     onChange(v);
@@ -53,6 +57,7 @@ export function ChoiceSheet<T extends string>({
             );
           })}
         </ul>
+        {footer}
       </SheetContent>
     </Sheet>
   );

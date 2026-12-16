@@ -288,6 +288,12 @@ function ShopsBrowse() {
         value={group}
         options={categoryGroups(categories.data).map((g) => ({ value: g.slug, label: g.label }))}
         onChange={setGroup}
+        // SHO-033: a failed category read said nothing; the sheet held only "All shops". It says so, with Try again.
+        footer={categories.isError ? (
+          <div className="mt-3">
+            <ErrorState variant="inline" title={t("shb.catLoadFailed")} onRetry={() => void categories.refetch()} />
+          </div>
+        ) : undefined}
       />
       <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
       {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}

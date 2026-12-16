@@ -21,6 +21,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.category": "Categoría",
   "shb.allShops": "Todas las tiendas",
   "shb.loadFailed": "No pudimos cargar las tiendas.",
+  "shb.catLoadFailed": "No pudimos cargar las categorías.",
   "shb.loading": "Cargando tiendas",
   "shb.offline": "Las tiendas aparecerán aquí cuando vuelva a tener conexión.",
   "shb.noMatch": "Ninguna tienda coincide con esa búsqueda.",

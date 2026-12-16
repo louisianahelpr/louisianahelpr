@@ -25,6 +25,7 @@ export const enShopsBrowse = {
   "shb.category": "Category",
   "shb.allShops": "All shops",
   "shb.loadFailed": "We couldn't load shops.",
+  "shb.catLoadFailed": "We couldn't load the categories.",
   "shb.loading": "Loading shops",
   "shb.offline": "Shops will show here once you're back online.",
   "shb.noMatch": "No shops match that search.",

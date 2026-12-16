@@ -78,6 +78,9 @@ export const enJobPoster = {
   "jp.bulkHideAria": "Hide {n} posts from this list",
   "jp.bulkHidden": "Hidden from this list",
   "jp.bulkUndo": "Undo",
+  // JOB-218: the way back to hidden cancelled posts.
+  "jp.bulkShowHidden": "Show {n} hidden",
+  "jp.bulkAllHidden": "All your cancelled jobs here are hidden",
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).

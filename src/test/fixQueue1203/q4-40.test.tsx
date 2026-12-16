@@ -123,9 +123,10 @@ describe("Q4-40", () => {
 
   it("FTU-0362 a Working ?job= link for a job never held goes to the job's page, not 'no longer in Working'", () => {
     const list = code("src/components/job-card/JobListPage.tsx");
-    const at = list.indexOf('if (deepLinkJobId && !onList && tab !== "posted")');
+    // JOB-095 (train audit-highs-1215): the same branch also opens a Posted job whose card hold failed.
+    const at = list.indexOf('if (deepLinkJobId && !onList && (tab !== "posted" ||');
     expect(at).toBeGreaterThan(0);
-    expect(list.slice(at, at + 200)).toContain("navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true })");
+    expect(list.slice(at, at + 400)).toContain("navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true })");
     // The rendered landing is pinned in src/test/activityLinkedJobNotOnList.test.tsx ("Working sends a job ...").
   });
 

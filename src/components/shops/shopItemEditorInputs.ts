@@ -4,9 +4,17 @@
  */
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { priceBoxText, type ShopItem, type ShopItemKind } from "@/lib/shops/items";
+import { priceBoxText, SHOP_ITEM_TYPES, type ShopItem, type ShopItemKind } from "@/lib/shops/items";
 
-export const cents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "")) * 100);
+/**
+ * SHO-137: the price box in cents, only for a plain amount with at most 2 decimals ("18", "18.5", "1,200", "$9.99").
+ * Anything else ("12.345", "1e3", "abc") is refused as invalid_price (shown under Price), never rounded or reread.
+ */
+export function cents(s: string): number {
+  const t = s.replace(/[$,\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error("invalid_price");
+  return Math.round(Number(t) * 100);
+}
 /**
  * A whole number typed in a box, or the server's refusal code when the box is
  * empty or not a number (lh-silent-failure review should-fix 2: an empty box
@@ -46,9 +54,17 @@ export interface Draft {
   stock: string;
 }
 
-export const fromItem = (i: ShopItem | null): Draft => ({
-  kind: i?.kind ?? "made",
-  subtype: i?.subtype ?? "crafts",
+/** SHO-138: a new item starts on the kind its shop's category group sells most (a barber on a service, a caterer
+ * on home-kitchen food); any other shop on "Made by me". The owner can still pick any kind. */
+const GROUP_KIND: Partial<Record<string, ShopItemKind>> = {
+  home_services: "service", trades: "service", beauty: "service", health_fitness: "service", lessons: "service", local_pros: "service",
+  food_to_order: "home_food",
+};
+export const newItemKind = (groupSlug: string | null | undefined): ShopItemKind => (groupSlug && GROUP_KIND[groupSlug]) || "made";
+
+export const fromItem = (i: ShopItem | null, newKind: ShopItemKind = "made"): Draft => ({
+  kind: i?.kind ?? newKind,
+  subtype: i?.subtype ?? (newKind === "made" ? "crafts" : SHOP_ITEM_TYPES[newKind][0]),
   title: i?.title ?? "",
   description: i?.description ?? "",
   price: i ? priceBoxText(i.price_cents) : "",

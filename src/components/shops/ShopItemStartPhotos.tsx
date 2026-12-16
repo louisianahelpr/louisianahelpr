@@ -43,7 +43,7 @@ export default function ShopItemStartPhotos({ held, setHeld, busy, suggesting, o
   return (
     <section className="space-y-2" aria-labelledby="item-start-photos" data-testid="item-start-photos">
       <h4 id="item-start-photos" className="text-ds-13 font-medium">{wordInLang("sed.ie.startPhotos", "Start with photos")}</h4>
-      <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.startPhotosBody", "Add photos and we'll suggest the details. They go on the item when you save it.")}</p>
+      <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.startPhotosBody", "Add 3 to 12 photos. We'll suggest the title and details. They go on the item when you save.")}</p>
       <div className="flex flex-wrap gap-2">
         <label className="inline-flex">
           <span className="sr-only">{wordInLang("sed.ie.addPhotosButton", "Add photos")}</span>
@@ -61,8 +61,9 @@ export default function ShopItemStartPhotos({ held, setHeld, busy, suggesting, o
               setHeld((h) => [...h, ...files].slice(0, MAX_HELD));
             }}
           />
-          <span className="inline-flex h-11 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-ds-13 peer-focus-visible:ring-2 peer-focus-visible:ring-ring" aria-hidden>
-            {wordInLang("sed.ie.addPhotosButton", "Add photos")}
+          {/* SHO-140: at 12 the label says so and stops looking tappable, as the saved item's picker does. */}
+          <span className={`inline-flex h-11 items-center rounded-md border border-input bg-background px-3 text-ds-13 peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${held.length >= MAX_HELD ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"}`} aria-hidden>
+            {held.length >= MAX_HELD ? wordInLang("sed.ie.photosFull", "12 photos (the most)") : wordInLang("sed.ie.addPhotosButton", "Add photos")}
           </span>
         </label>
         <Button type="button" variant="outline" size="sm" disabled={busy || held.length === 0} onClick={onSuggest}>

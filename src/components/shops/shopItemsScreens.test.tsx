@@ -440,7 +440,7 @@ describe("ShopItemEditor", () => {
     fireEvent.change(stock, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save stock and ready time" }));
     await waitFor(() => expect(stock.getAttribute("aria-invalid")).toBe("true"));
-    expect(document.getElementById("item-stock-error")?.textContent).toMatch(/^Set how many you have ready, from 0 to 9,999/);
+    expect(document.getElementById("item-stock-error")?.textContent).toMatch(/^Type how many you have ready \(0 to 9,999\)/); // SHO-134
     expect(toast.error).not.toHaveBeenCalled();
   });
 

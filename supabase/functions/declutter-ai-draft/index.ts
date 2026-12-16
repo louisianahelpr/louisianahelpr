@@ -308,8 +308,10 @@ serve(withCheckSweep(async (req) => {
     if (!photos || photos.length === 0) return json({ error: "ai_photos_required" }, 400);
 
     const images: ClaudeImage[] = [];
-    for (const p of mode === "check" ? photos : photos.slice(0, DRAFT_PHOTOS)) {
-      const { data: blob, error: dlErr } = await admin.storage.from("job-photos").download(p.storage_path);
+    // SHO-116: the photos download together (up to 12 one after another added seconds to every Publish); read in order.
+    const picked = mode === "check" ? photos : photos.slice(0, DRAFT_PHOTOS);
+    const downloads = await Promise.all(picked.map((p) => admin.storage.from("job-photos").download(p.storage_path)));
+    for (const { data: blob, error: dlErr } of downloads) {
       if (dlErr || !blob) {
         console.error("[declutter-ai-draft] photo download failed:", dlErr?.message);
         // A verdict must cover every photo it is recorded for.

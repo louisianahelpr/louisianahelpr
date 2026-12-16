@@ -60,7 +60,7 @@ describe("S054: a new shop item starts from photos", () => {
     expect(api.addShopItemPhoto).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("Price (dollars)"), { target: { value: "18" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
-    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("new-item"));
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith("new-item", { kindPicked: expect.any(Boolean) }));
     expect(api.addShopItemPhoto.mock.calls.map((c) => [c[0], c[1], (c[2] as File).name])).toEqual([["u1", "new-item", "a.jpg"], ["u1", "new-item", "b.jpg"]]);
   });
 

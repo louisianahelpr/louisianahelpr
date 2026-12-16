@@ -71,6 +71,7 @@ import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, wi
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
 import { ShopParishesField } from "./ShopParishesField";
 import { OptionalMark } from "./OptionalMark";
+import { newItemKind } from "./shopItemEditorInputs";
 
 /**
  * Builder 1 Shops pass (11-10): at 1440 every field on /shops/mine ran the full ~1600px column (a one-word town in a
@@ -119,6 +120,8 @@ export default function ShopEditView() {
     queryFn: () => fetchShop(myId.data as string),
     enabled: !!myId.data,
   });
+  // SHO-138: a new item starts on the kind its shop's category group sells (a barber on "A service I do").
+  const newKind = newItemKind(categories.data?.find((c) => c.slug === shop.data?.category)?.group_slug);
   // S2-034 (Shops audit 2): custom orders have ONE switch, shops.custom_orders (the dashboard picker and the server's
   // request check read it). The "Custom orders" box here shows and sets that same switch; offers_quotes only follows it.
   const customMode = useQuery({
@@ -460,7 +463,7 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} newKind={newKind} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />

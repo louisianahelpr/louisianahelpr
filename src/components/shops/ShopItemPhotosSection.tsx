@@ -50,7 +50,7 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
           </Button>
         )}
       </div>
-      {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one.")}</p>}
+      {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.")}</p>}
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (

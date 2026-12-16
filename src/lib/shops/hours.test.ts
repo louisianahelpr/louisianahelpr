@@ -4,6 +4,7 @@
  * cover photo shows (src/lib/shops/categoryIcons.ts).
  *
  * @mutate src/lib/shops/hours.ts |   const h12 = hh % 12 === 0 ? 12 : hh % 12; |   const h12 = hh % 12;
+ * @mutate src/lib/shops/hours.ts |   for (let d = 0; d <= 7; d++) { |   for (let d = 0; d < 7; d++) {
  */
 import { describe, expect, it } from "vitest";
 import { Store, Utensils } from "lucide-react";
@@ -44,6 +45,11 @@ describe("shop hours", () => {
     });
     expect(openStatus([{ weekday: 3, opens: "08:30", closes: "17:00" }], TUE_1030)).toEqual({ open: false, label: "Closed · opens tomorrow 8:30 AM" });
     expect(openStatus([{ weekday: 5, opens: "09:00", closes: "17:00" }], TUE_1030)).toEqual({ open: false, label: "Closed · opens Friday 9 AM" });
+  });
+
+  // SHO-173: after closing on the shop's only open day, it opens that weekday next week.
+  it("names the same weekday next week when today was the only open day and it has closed", () => {
+    expect(openStatus([{ weekday: 2, opens: "08:00", closes: "10:00" }], TUE_1030)).toEqual({ open: false, label: "Closed · opens Tuesday 8 AM" });
   });
 
   it("closing time is exclusive", () => {

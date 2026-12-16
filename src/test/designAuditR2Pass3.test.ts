@@ -19,7 +19,7 @@ const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"))
 describe("design audit round 2, pass 3", () => {
   it("#39: in dark mode the desktop sidebar's H sits on a fixed cream disc, in its own colours", () => {
     const rail = src("src/components/DesktopSidebarNav.tsx");
-    const at = rail.indexOf('<HelprMark to="/home" size="md" emblemOnly />');
+    const at = rail.indexOf('<HelprMark to="/home" size="md" emblemOnly lockup />');
     expect(at).toBeGreaterThan(0);
     expect(rail.slice(rail.lastIndexOf("<div", at), at)).toContain('className="helpr-emblem-disc ');
     const css = src("src/index.css");

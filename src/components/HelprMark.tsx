@@ -12,6 +12,12 @@ interface HelprMarkProps {
   /** Render only the wrought-iron H emblem, without the "Helpr·LA"
    *  wordmark — used as a standalone brand crest (e.g. auth screens). */
   emblemOnly?: boolean;
+  /** With `emblemOnly`: the header lockup beside the H, a small letter-spaced
+   *  burnt-orange "LOUISIANA" over a Montserrat "Helpr" (owner 2026-12-15,
+   *  mockup option 3, audit V-002). Decorative: the link keeps its `label`. On
+   *  a phone (below 640px) a `md` H steps down from 40 to 36px so the logged-out
+   *  bar still fits "Join / Log in". */
+  lockup?: boolean;
   /** Render only the wordmark, without the H emblem — used in the
    *  footer where the emblem would double up with the nav. */
   hideEmblem?: boolean;
@@ -26,6 +32,10 @@ const sizeMap = {
   lg: { logo: "h-9", helpr: "1.85rem", la: "1.2rem" },
 };
 
+// The lockup's words hide below 360px (design rule 4: the logo gives way first, by hiding, never squashed); their
+// sizes per size and width live in index.css (.helpr-lockup-*), measured on the signed-out phone bar.
+const lockupHideMap = { sm: "max-[359px]:hidden", md: "max-[359px]:hidden", lg: "" };
+
 // Standalone-crest heights — the emblem carries the whole mark on its
 // own here, so it's sized up a step from its inline-wordmark height.
 const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
@@ -39,9 +49,9 @@ const emblemSizeMap = { sm: "h-8", md: "h-10", lg: "h-14" };
  * via webp at the right resolution per size. No surrounding frosted-glass
  * tile — the wrought iron is detailed enough to hold its own.
  */
-export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, hideEmblem = false, className = "", label = "Helpr home" }: HelprMarkProps) => {
+export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnly = false, lockup = false, hideEmblem = false, className = "", label = "Helpr home" }: HelprMarkProps) => {
   const s = sizeMap[size];
-  const logoClass = emblemOnly ? emblemSizeMap[size] : s.logo;
+  const logoClass = emblemOnly ? (lockup && size === "md" ? "h-9 sm:h-10" : emblemSizeMap[size]) : s.logo;
   /** The width the emblem is asked for, in CSS px (index.html's preload names the same). */
   const emblemPx = size === "lg" ? 56 : size === "md" ? 40 : 32;
   const inner = (
@@ -68,6 +78,33 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
         className={`helpr-emblem ${logoClass} w-auto select-none transition-transform duration-200 group-hover:scale-105`}
         draggable={false}
       />
+      )}
+      {emblemOnly && lockup && (
+        // aria-hidden: the words repeat the brand the link's label (or the
+        // emblem's alt) already names, so the accessible name does not change.
+        <span className={`helpr-lockup-${size} flex min-w-0 flex-col font-sans leading-none ${lockupHideMap[size]}`.trim()} aria-hidden="true" data-helpr-lockup="">
+          <span
+            className="helpr-lockup-state uppercase"
+            style={{
+              fontWeight: 600,
+              // --accent-ink: the burnt-orange accent as TEXT (see the "· LA"
+              // tail below for the measured dark-mode contrast).
+              color: "hsl(var(--accent-ink))",
+              marginBottom: "0.2em",
+            }}
+          >
+            Louisiana
+          </span>
+          <span
+            className="helpr-lockup-name"
+            style={{
+              fontWeight: 600,
+              color: "hsl(var(--ink-deep))",
+            }}
+          >
+            Helpr
+          </span>
+        </span>
       )}
       {!emblemOnly && (
       <span className="inline-flex items-baseline gap-0.5">
@@ -112,7 +149,7 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
     </>
   );
 
-  const cls = `flex items-center gap-2.5 group ${className}`.trim();
+  const cls = `flex items-center ${lockup ? "gap-1.5 min-[390px]:gap-2" : "gap-2.5"} group ${className}`.trim();
 
   if (to === null) {
     return <span className={cls}>{inner}</span>;

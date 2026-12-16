@@ -9,7 +9,7 @@
  * @mutate src/pages/auth/Signup.tsx | \|\| isAuthNetworkFailure(authError) \|\| isWeakPasswordError(authError)) | )
  * @mutate src/lib/pendingSignup.ts | sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_SESSION_KEY); | void 0;
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx |   void claimPendingReferral(t); |   void 0;
- * @mutate src/components/auth/AuthCardHead.tsx | <HelprMark to={null} size="lg" emblemOnly /> | <HelprMark to="/" size="lg" emblemOnly />
+ * @mutate src/components/auth/AuthCardHead.tsx | <HelprMark to={null} size="lg" emblemOnly lockup /> | <HelprMark to="/" size="lg" emblemOnly lockup />
  * @mutate src/lib/jobIntent.ts | ? "&reason=apply" : ""; | ? "" : "";
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | adminBadge={isAdmin ? <YouAdminCount /> : null} | adminBadge={null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   if (count <= 0) return null; |   return null;

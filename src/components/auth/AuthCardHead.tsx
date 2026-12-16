@@ -21,7 +21,7 @@ export function AuthCardMarkRow({ noBack = false }: { noBack?: boolean } = {}) {
         </div>
       )}
       {/* The H mark used everywhere else (owner 2026-10-20: never in a circle). */}
-      {noBack ? <HelprMark to={null} size="lg" emblemOnly /> : <HelprMark to="/" size="lg" emblemOnly />}
+      {noBack ? <HelprMark to={null} size="lg" emblemOnly lockup /> : <HelprMark to="/" size="lg" emblemOnly lockup />}
     </div>
   );
 }

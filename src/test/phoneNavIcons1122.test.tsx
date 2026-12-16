@@ -78,7 +78,9 @@ function bar(path: string, landing: boolean) {
 function phoneRow(nav: Element, w: number): string[] {
   return [...nav.querySelectorAll("a")].filter((a) => shown(a, w)).map((a) => {
     const svg = a.querySelector("svg");
-    const words = [...a.querySelectorAll("span")].filter((s) => s.children.length === 0 && s.textContent && shown(s, w) && !srOnly(s, w)).map((s) => s.textContent!.trim());
+    // A word counts only when it and every box between it and the link are shown (the logo's words hide as a group).
+    const shownIn = (el: Element): boolean => el === a || (shown(el, w) && !!el.parentElement && shownIn(el.parentElement));
+    const words = [...a.querySelectorAll("span")].filter((s) => s.children.length === 0 && s.textContent && shownIn(s) && !srOnly(s, w)).map((s) => s.textContent!.trim());
     const icon = svg && shown(svg, w) ? [...svg.classList].find((c) => c.startsWith("lucide-") && c !== "lucide") ?? "svg" : null;
     return [icon, ...words].filter(Boolean).join(" ") || "logo";
   });
@@ -88,10 +90,11 @@ describe("owner 11-22: the phone bar is icons (gift guides included), the same o
   it.each(PAGES)("$path: below 480 it reads logo · Jobs icon · Declutter icon · gift icon · Join / Log in", ({ path, landing }) => {
     const { nav } = bar(path, landing);
     for (const w of ICON_WIDTHS) {
-      expect(phoneRow(nav, w), `${path} ${w}`).toEqual(["logo", "lucide-briefcase", "lucide-sofa", "lucide-gift", "Join / Log in"]);
+      // Owner 2026-12-15: the H + LOUISIANA / Helpr lockup; below 360 its words step aside so "Join / Log in" fits (measured).
+      expect(phoneRow(nav, w), `${path} ${w}`).toEqual([w < 360 ? "logo" : "Louisiana Helpr", "lucide-briefcase", "lucide-sofa", "lucide-gift", "Join / Log in"]);
     }
     // From 480 to md the words come back, the gift icon beside "Guides".
-    expect(phoneRow(nav, 520)).toEqual(["logo", "Jobs", "Declutter", "lucide-gift Guides", "Join / Log in"]);
+    expect(phoneRow(nav, 520)).toEqual(["Louisiana Helpr", "Jobs", "Declutter", "lucide-gift Guides", "Join / Log in"]);
   });
 
   it.each(PAGES)("$path: each icon link keeps its name and is a 44px-wide target below 480", ({ path, landing }) => {
@@ -152,6 +155,6 @@ describe("owner 11-22: the phone bar is icons (gift guides included), the same o
     // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 the website adds a "25 Days" link beside the gift guides, from lg up only.
     const giveaway = giveawayLinkShows(false);
     [768, 1024, 1440].forEach((w, i) =>
-      expect(rows[i], `${w}px`).toEqual(["", "Jobs", "Declutter", "Holiday gift guides", ...(giveaway && w >= 1024 ? ["25 Days"] : []), "Log in", "Join free"]));
+      expect(rows[i], `${w}px`).toEqual(["Louisiana Helpr", "Jobs", "Declutter", "Holiday gift guides", ...(giveaway && w >= 1024 ? ["25 Days"] : []), "Log in", "Join free"]));
   });
 });

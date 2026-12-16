@@ -20,7 +20,8 @@ describe("a Helpr walking away after the start refunds the poster in full (JOB-4
 
   it("the newest helper_abort_job stamps the no-show marker past the start, through the marker's own flag", () => {
     expect(fn.length).toBeGreaterThan(2000);
-    expect(fn).toMatch(/v_after_start := v_job\.date_needed IS NOT NULL\s+AND now\(\) >= \(v_job\.date_needed \+ COALESCE\(v_job\.start_time, '00:00'::time\)\) AT TIME ZONE 'America\/Chicago'/);
+    // A job with no start time is due at its day's end (20261102100421), never "after the start" on its day.
+    expect(fn).toMatch(/v_after_start := v_job\.date_needed IS NOT NULL\s+AND now\(\) >= \(CASE WHEN v_job\.start_time IS NULL THEN \(v_job\.date_needed \+ 1\) \+ '00:00'::time ELSE v_job\.date_needed \+ v_job\.start_time END\) AT TIME ZONE 'America\/Chicago'/);
     expect(fn).toMatch(/IF v_after_start THEN\s+PERFORM set_config\('app\.no_show_report_rpc', '1', true\);/);
     expect(fn).toContain("no_show_reported_at = CASE WHEN v_after_start THEN COALESCE(no_show_reported_at, now()) ELSE no_show_reported_at END,");
     // The flag is cleared right after the one UPDATE, as report_helper_no_show does.

@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1417,
-    "files": 419,
-    "rendering": 1343,
+    "calls": 1420,
+    "files": 420,
+    "rendering": 1346,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 317,
-      "toast.error": 913,
+      "toast": 319,
+      "toast.error": 914,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 349,
       "template": 77,
-      "dynamic": 1051,
+      "dynamic": 1054,
       "jsx": 0
     }
   },
@@ -17822,7 +17822,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 150,
+      "line": 157,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17842,7 +17842,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 155,
+      "line": 162,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17852,7 +17852,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 163,
+      "line": 170,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17862,7 +17862,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 169,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18054,7 +18054,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 293,
+      "line": 304,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18074,7 +18074,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 294,
+      "line": 305,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -18084,7 +18084,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 331,
+      "line": 342,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18094,7 +18094,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 336,
+      "line": 347,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18235,7 +18235,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 159,
+      "line": 175,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18245,7 +18245,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 198,
+      "line": 217,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18307,7 +18307,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 211,
+      "line": 233,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18369,7 +18369,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 215,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18379,7 +18379,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 231,
+      "line": 253,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18420,7 +18420,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 246,
+      "line": 268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18430,7 +18430,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 255,
+      "line": 280,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -18461,7 +18461,38 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 266,
+      "line": 283,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.ie.photoHeld\", \"It's waiting for a quick check before it shows again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemEditor.tsx",
+      "line": 304,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18471,7 +18502,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 274,
+      "line": 310,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18481,7 +18512,17 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 286,
+      "line": 315,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemEditor.tsx",
+      "line": 327,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18574,7 +18615,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 296,
+      "line": 337,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18584,7 +18625,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 301,
+      "line": 342,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18594,7 +18635,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 322,
+      "line": 368,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18702,6 +18743,37 @@
       "title": {
         "form": "dynamic",
         "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemPhotosSection.tsx",
+      "line": 49,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(over === 1 ? \"sed.ie.leftOut1\" : \"sed.ie.leftOut\", `An item can have up to 12 photos. ${over} of them ${over === 1 ? \"was\" : \"were\"} left out.`, { n: over })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -18923,7 +18995,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 127,
+      "line": 176,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18933,7 +19005,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 131,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

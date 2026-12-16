@@ -36,7 +36,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
     "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
-  payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
+  // SHO-064: no Shops RPC raises this any more (payout setup stopped gating a shop 2026-10-27; no ID check for Shops
+  // since 2026-11-20), so no Shops table maps it; kept only for the coverage test reading 20261017061155's old raise.
+  payout_setup_incomplete: "Set up payouts in Settings to get paid for this sale.",
   invalid_name: "Give your shop a name of 2 to 60 characters.",
   about_too_long: "Keep the About section under 2,000 characters.",
   invalid_area: "Add your town or neighborhood (2 to 80 characters).",

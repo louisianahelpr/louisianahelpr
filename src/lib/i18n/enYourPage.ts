@@ -54,6 +54,7 @@ export const enYourPage = {
   "yp.you.tile.selling": "Selling",
   "yp.you.tile.orders": "Orders",
   "yp.you.tile.myShop": "My shop",
+  "yp.you.tile.openShop": "Open a shop",
   "yp.you.tile.renting": "Renting",
   "yp.you.tile.owning": "Owning",
   "yp.you.count.posted": "{n} live",

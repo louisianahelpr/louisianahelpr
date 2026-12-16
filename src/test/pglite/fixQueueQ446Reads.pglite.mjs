@@ -76,7 +76,9 @@ await db.exec(`
   CREATE TABLE public.reserved (order_id uuid PRIMARY KEY, cents integer);
   CREATE FUNCTION public.declutter_delivery_reserved_cents(p uuid) RETURNS integer LANGUAGE sql STABLE
     AS $f$ SELECT COALESCE((SELECT cents FROM public.reserved WHERE order_id = p), 0) $f$;
-  CREATE TABLE public.gift_cards (amount numeric, restored_from_declutter_order_id uuid);
+  CREATE TABLE public.gift_cards (amount numeric, restored_from_declutter_order_id uuid, restored_declutter_refund_key text);
+  -- DEC-140 (20261215194701): the gift net subtracts the give-back ledger too.
+  CREATE TABLE public.declutter_gift_restores (refund_key text, order_id uuid, restore_cents integer);
   CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, stripe_payment_intent_id text UNIQUE,
     reason text, fee_policy text, paid_cents integer, card_fee_cents integer, kept_cents integer DEFAULT 0, refund_cents integer,
     gift_refund_cents integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'pending', stripe_refund_ref text);

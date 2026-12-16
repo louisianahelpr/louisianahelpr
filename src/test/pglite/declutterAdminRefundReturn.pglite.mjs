@@ -11,14 +11,22 @@
  *   (4) "never got it" (request reason not_received, declined, then to the team): refunded at once, no give-back line.
  *   (5) the buyer already dropped it off with a photo: refunded at once; the notice says the seller has it back.
  *   (6) the seller's own returns at the deadline still go to the team.
+ *   (7) review MUST-FIX: while the team's return is pending the seller is NOT paid (declutter_sale_final reads the
+ *       'returning' request before the decided problem, so declutter_payouts_due leaves the payout out and the payout
+ *       run sends nothing); the refund then goes out on "I got it back" (2) or at the 72-hour sweep (3), never
+ *       payout_already_sent. Once the refund is agreed the hold ends.
  *
  *   node src/test/pglite/declutterAdminRefundReturn.pglite.mjs                     # all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/declutterAdminRefundReturn.pglite.mjs  # RED: the previous definitions
  *
  * Real: declutter_admin_decide_problem, declutter_refund_after_handover, declutter_refund_item_returned and
- * declutter_refund_request_sweep, newest definitions (this file applied 3x; skip = the definitions before it).
+ * declutter_refund_request_sweep, newest definitions (this file applied 3x; skip = the definitions before it). The
+ * payout checks are real too, newest definitions: declutter_payout_unsent, declutter_sale_decided, declutter_sale_final,
+ * declutter_payouts_due, declutter_order_refunds_recorded_cents.
  * Stubbed, said so: tables reduced to the columns read; the money helpers (declutter_record_refund records a row with
- * the reason; payout, fee, gift and delivery helpers return fixed values); notices recorded. pglite from ~/.lh-pglite.
+ * the reason; fee, gift, rebook and delivery helpers return fixed values; declutter_order_gift_net_cents 0, a column
+ * only); notices recorded; the payout run (declutter-money) is stood in for by payoutRun(): every row
+ * declutter_payouts_due returns is marked sent the way a transfer leaves it. pglite from ~/.lh-pglite.
  */
 import os from "node:os";
 import { readFileSync, readdirSync } from "node:fs";
@@ -57,12 +65,21 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULLIF(current
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, status text, buyer_id uuid, seller_id uuid, stripe_payment_intent_id text,
   gift_cents integer DEFAULT 0, total_cents integer, items_cents integer, tax_cents integer DEFAULT 0, card_fee_cents integer DEFAULT 0,
   handover text DEFAULT 'pickup_home', delivery_cents integer DEFAULT 0, setup_fee_cents integer DEFAULT 0, paid_with text DEFAULT 'card',
-  is_seed boolean DEFAULT false);
+  is_seed boolean DEFAULT false, handed_over_at timestamptz, setup_fee_state text);
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, title text, status text, updated_at timestamptz);
 CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, order_id uuid, status text);
 CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, stripe_payment_intent_id text,
-  reason text, fee_policy text, paid_cents integer, card_fee_cents integer, kept_cents integer, refund_cents integer, gift_refund_cents integer DEFAULT 0);
-CREATE TABLE public.declutter_payouts (order_id uuid);
+  reason text, fee_policy text, paid_cents integer, card_fee_cents integer, kept_cents integer, refund_cents integer, gift_refund_cents integer DEFAULT 0,
+  status text DEFAULT 'succeeded');
+CREATE TABLE public.declutter_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, seller_id uuid, amount_cents integer,
+  status text NOT NULL DEFAULT 'pending', stripe_transfer_id text, attempts integer NOT NULL DEFAULT 0,
+  next_attempt_at timestamptz NOT NULL DEFAULT now() - interval '1 hour', review_held_at timestamptz);
+CREATE TABLE public.payout_send_marks (payout_kind text, payout_id uuid);
+CREATE TABLE public.declutter_manager_payouts (id uuid, order_id uuid, status text, stripe_transfer_id text, attempts integer);
+CREATE TABLE public.declutter_handovers (order_id uuid, confirmed_by text);
+CREATE TABLE public.declutter_delivery_refunds (order_id uuid, stripe_payment_intent_id text, refund_cents integer, gift_refund_cents integer, status text);
+CREATE TABLE public.profiles (user_id uuid, stripe_account_id text);
+CREATE FUNCTION public.declutter_order_gift_net_cents(p uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE TABLE public.declutter_problems (id uuid PRIMARY KEY, order_id uuid, reason text, status text DEFAULT 'open', reporter_side text,
   reporter_id uuid, decision text, fault text, strike_given boolean, admin_note text, decided_by uuid, decided_at timestamptz);
 CREATE TABLE public.declutter_refund_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid NOT NULL UNIQUE,
@@ -83,7 +100,6 @@ CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS $$ SEL
 CREATE FUNCTION public.require_feature(f text) RETURNS void LANGUAGE sql AS $$ SELECT $$;
 CREATE FUNCTION public.declutter_lock_order(p uuid) RETURNS public.declutter_orders LANGUAGE sql AS $$ SELECT * FROM public.declutter_orders WHERE id = p FOR UPDATE $$;
 CREATE FUNCTION public.declutter_order_side(b uuid, s uuid, u uuid) RETURNS text LANGUAGE sql AS $$ SELECT CASE WHEN u = b THEN 'buyer' WHEN u = s THEN 'seller' END $$;
-CREATE FUNCTION public.declutter_payout_unsent(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.declutter_delivery_reserved_cents(p uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.declutter_shipping_reserved_cents(p uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.declutter_seller_out(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
@@ -107,7 +123,9 @@ CREATE FUNCTION public.declutter_refund_request_to_admin(p uuid, why text) RETUR
   INSERT INTO public.to_admin_calls VALUES (p, why); UPDATE public.declutter_refund_requests SET status = 'to_admin' WHERE id = p $$;
 CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RAISE NOTICE 'defect % %', b, c; END $$;
 `);
-for (const fn of ["declutter_admin_decide_problem", "declutter_refund_after_handover", "declutter_refund_item_returned", "declutter_refund_request_sweep"]) {
+for (const fn of ["declutter_payout_unsent", "declutter_sale_decided", "declutter_sale_final", "declutter_order_refunds_recorded_cents",
+  "declutter_payouts_due",
+  "declutter_admin_decide_problem", "declutter_refund_after_handover", "declutter_refund_item_returned", "declutter_refund_request_sweep"]) {
   await db.exec(definitionBefore(fn, THIS));
 }
 if (!skip) {
@@ -121,7 +139,10 @@ let n = 0;
 async function sale({ problemReason, request }) {
   n += 1;
   const o = U(n), b = U(100 + n), s = U(200 + n), item = U(300 + n), prob = U(400 + n);
-  await q(`INSERT INTO public.declutter_orders (id, status, buyer_id, seller_id, stripe_payment_intent_id, total_cents, items_cents) VALUES ($1, 'handed_over', $2, $3, 'pi_' || $4, 2500, 2500)`, [o, b, s, String(n)]);
+  // Handed over 2 days ago: the buyer's 24 hours are long past, so only the problem and the request hold the payout.
+  await q(`INSERT INTO public.declutter_orders (id, status, buyer_id, seller_id, stripe_payment_intent_id, total_cents, items_cents, handed_over_at)
+    VALUES ($1, 'handed_over', $2, $3, 'pi_' || $4, 2500, 2500, now() - interval '2 days')`, [o, b, s, String(n)]);
+  await q(`INSERT INTO public.declutter_payouts (order_id, seller_id, amount_cents) VALUES ($1, $2, 2300)`, [o, s]);
   await q(`INSERT INTO public.declutter_items VALUES ($1, 'Oak chair', 'completed', now())`, [item]);
   await q(`INSERT INTO public.declutter_cart_items (item_id, order_id, status) VALUES ($1, $2, 'paid')`, [item, o]);
   await q(`INSERT INTO public.declutter_problems (id, order_id, reason, reporter_side, reporter_id) VALUES ($1, $2, $3, 'buyer', $4)`, [prob, o, problemReason, b]);
@@ -139,6 +160,15 @@ const refunds = (o) => q(`SELECT reason FROM public.declutter_refunds WHERE orde
 const req = async (o) => (await q(`SELECT * FROM public.declutter_refund_requests WHERE order_id = $1`, [o]))[0];
 const told = async (u) => (await q(`SELECT message FROM public.notices WHERE user_id = $1`, [u])).map((r) => r.message).join(" | ");
 const GIVE_BACK = /give the item back|gives the item back/i;
+const isFinal = async (o) => (await q(`SELECT public.declutter_sale_final($1) AS v`, [o]))[0].v;
+const isDue = async (o) => (await q(`SELECT 1 FROM public.declutter_payouts_due(100) d WHERE d.order_id = $1`, [o])).length > 0;
+/** Stands in for declutter-money's payout run: every payout the queue offers is sent (a transfer id, one attempt). */
+async function payoutRun() {
+  for (const d of await q(`SELECT payout_id FROM public.declutter_payouts_due(100)`)) {
+    await q(`UPDATE public.declutter_payouts SET status = 'succeeded', stripe_transfer_id = 'tr_' || left(id::text, 8), attempts = attempts + 1 WHERE id = $1`, [d.payout_id]);
+  }
+}
+const paid = async (o) => (await q(`SELECT stripe_transfer_id FROM public.declutter_payouts WHERE order_id = $1`, [o]))[0]?.stripe_transfer_id != null;
 
 // (1) + (2)
 const a = await sale({ problemReason: "not_as_described", request: { reason: "not_as_described" } });
@@ -147,12 +177,17 @@ const rqa = await req(a.o);
 check(!ra?.error && (await refunds(a.o)).length === 0 && rqa?.status === "returning" && rqa?.admin_refund_reason === "not_as_described" && rqa?.return_by != null,
   "(1) an item the buyer still has: nothing refunded yet, the request waits for the item", JSON.stringify({ ra, rqa: rqa && { s: rqa.status, r: rqa.admin_refund_reason }, refunds: await refunds(a.o) }));
 check(/Give the item back to the seller/.test(await told(a.b)) && /I got it back/.test(await told(a.s)), "(1) both sides are told the return steps");
+const finalA = await isFinal(a.o), dueA = await isDue(a.o);
+await payoutRun();
+check(finalA === false && dueA === false && !(await paid(a.o)),
+  "(7) while the team's return is pending the sale is not final and the seller is not paid", JSON.stringify({ finalA, dueA, paid: await paid(a.o) }));
 const back = await as(a.s, async () => (await q(`SELECT public.declutter_refund_item_returned($1, NULL) AS r`, [rqa?.id]))[0].r);
 const rfa = await refunds(a.o);
 check(!back?.error && rfa.length === 1 && rfa[0].reason === "not_as_described" && (await req(a.o))?.status === "agreed",
   "(2) I got it back refunds under the team's reason", JSON.stringify({ back, rfa }));
 const buyerA = (await q(`SELECT message FROM public.notices WHERE user_id = $1 AND message LIKE '$%'`, [a.b]))[0]?.message ?? "";
 check(/The seller has the item back\./.test(buyerA) && !GIVE_BACK.test(buyerA), "(2) the refund notice says the seller has it back", buyerA);
+check(await isFinal(a.o) === true, "(7) once the refund is agreed the hold ends (the sale reads final again)");
 
 // (3) no request: one is made; the deadline refunds it.
 const c = await sale({ problemReason: "damaged", request: null });
@@ -160,6 +195,9 @@ const rc = await decide(c, "none");
 const rqc = await req(c.o);
 check(!rc?.error && rqc?.status === "returning" && rqc?.admin_refund_reason === "admin_no_fault" && rqc?.problem_id === c.prob && (await refunds(c.o)).length === 0,
   "(3) a problem with no request: a returning request is made", JSON.stringify({ rc, rqc }));
+const finalC = await isFinal(c.o);
+await payoutRun();
+check(finalC === false && !(await paid(c.o)), "(7) the made request holds the payout too", JSON.stringify({ finalC, paid: await paid(c.o) }));
 await q(`UPDATE public.declutter_refund_requests SET return_by = now() - interval '1 minute' WHERE order_id = $1`, [c.o]);
 const sw = (await q(`SELECT public.declutter_refund_request_sweep() AS r`).catch((e) => [{ r: { error: e.message } }]))[0].r;
 const rfc = await refunds(c.o);

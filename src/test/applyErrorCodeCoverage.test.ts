@@ -11,9 +11,12 @@
  * a genuinely derived inventory of RAISE codes from the migrations — and says
  * so in its own header: *"Triggers fired by an RPC's own writes are not
  * followed."* That is a correct scope for an RPC-coverage guard and it is
- * exactly the gap: `useApplyFlow` has a direct-INSERT fallback (its PGRST202
- * branch), so the client hits these TRIGGERS with no RPC in between. The codes
- * were outside the only inventory that could have named them.
+ * exactly the gap: when this was written `useApplyFlow` had a direct-INSERT
+ * fallback, so the client hit these TRIGGERS with no RPC in between. That
+ * fallback is gone (Q1009; apply_to_job is the only door, JOB-163), but
+ * apply_to_job's own INSERT still fires every one of these triggers, so the
+ * codes still reach the Helpr. They were outside the only inventory that
+ * could have named them.
  *
  * So this file covers the other half: codes raised by the TRIGGERS on a table
  * the client writes to directly.

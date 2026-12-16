@@ -42,8 +42,6 @@ export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageAppl
             platformFee={platformFee}
             applyMessage={flow.applyMessage}
             setApplyMessage={flow.setApplyMessage}
-            applyFiles={flow.applyFiles}
-            setApplyFiles={flow.setApplyFiles}
             applyLoading={flow.applyLoading}
             applyTimeSuggestion={flow.applyTimeSuggestion}
             setApplyTimeSuggestion={flow.setApplyTimeSuggestion}

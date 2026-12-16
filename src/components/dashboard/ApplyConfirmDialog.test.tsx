@@ -63,8 +63,6 @@ function makeProps(overrides: Record<string, unknown> = {}) {
     platformFee: 10,
     applyMessage: "",
     setApplyMessage: vi.fn(),
-    applyFiles: [] as File[],
-    setApplyFiles: vi.fn(),
     applyLoading: false,
     handleApplyConfirm: vi.fn(),
     ...overrides,
@@ -226,9 +224,7 @@ describe("ApplyConfirmDialog", () => {
     // Certs and work photos are uploaded ONCE on the profile (Edit Profile →
     // Recent work) and posters see them there via HelperWorkPhotos, so
     // re-attaching the same file on every application was repeated work.
-    const file = new File(["resume contents"], "resume.pdf", { type: "application/pdf" });
-    const { container } = render(<ApplyConfirmDialog {...makeProps({ applyFiles: [file] })} />);
-    expect(screen.queryByText("resume.pdf")).not.toBeInTheDocument();
+    const { container } = render(<ApplyConfirmDialog {...makeProps()} />);
     expect(screen.queryByText(/add attachments/i)).not.toBeInTheDocument();
     expect(container.querySelector('input[type="file"]')).toBeNull();
   });

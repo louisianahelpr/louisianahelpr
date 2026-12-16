@@ -36,8 +36,6 @@ function Harness() {
         handleApplyConfirm={() => {}}
         hideEarnings
         onClose={() => {}}
-        applyFiles={[]}
-        setApplyFiles={() => {}}
       />
       <output data-testid="msg">{msg}</output>
     </MemoryRouter>

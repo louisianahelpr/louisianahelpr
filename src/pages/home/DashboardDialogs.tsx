@@ -23,7 +23,7 @@ type DetailJob = ReturnType<typeof useDetailJob>;
 /** The apply step's fields, the same for the detail sheet's ApplyBody and the ApplyConfirmDialog. */
 export type ApplyFieldProps = { platformFee: DashboardData["platformFee"] } & Pick<
   ApplyFlow,
-  "applyMessage" | "setApplyMessage" | "applyTimeSuggestion" | "setApplyTimeSuggestion" | "applyFiles" | "setApplyFiles" | "applyLoading"
+  "applyMessage" | "setApplyMessage" | "applyTimeSuggestion" | "setApplyTimeSuggestion" | "applyLoading"
 >;
 
 export function DashboardDetailSheet({

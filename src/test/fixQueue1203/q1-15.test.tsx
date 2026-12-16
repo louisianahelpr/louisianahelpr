@@ -216,8 +216,6 @@ function ApplyHost({ jobId: first }: { jobId: string }) {
         handleApplyConfirm={() => {}}
         hideEarnings
         onClose={() => {}}
-        applyFiles={[]}
-        setApplyFiles={() => {}}
       />
       <output data-testid="msg">{msg}</output>
     </MemoryRouter>

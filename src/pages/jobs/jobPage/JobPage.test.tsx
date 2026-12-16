@@ -149,7 +149,7 @@ vi.mock("@/pages/home/useApplyFlow", async () => {
       return {
         confirmApplyJobId: id, setConfirmApplyJobId: setId,
         handleApplyRequest: async (jobId: string) => { applyRequests.push(jobId); setId(jobId); return true; },
-        handleApplyConfirm: vi.fn(), applyMessage: "", setApplyMessage: vi.fn(), applyFiles: [], setApplyFiles: vi.fn(),
+        handleApplyConfirm: vi.fn(), applyMessage: "", setApplyMessage: vi.fn(),
         applyLoading: false, applyTimeSuggestion: null, setApplyTimeSuggestion: vi.fn(),
         applicationSent: null, closeApplicationSent: vi.fn(), viewApplication: vi.fn(),
       };

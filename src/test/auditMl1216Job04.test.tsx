@@ -90,3 +90,14 @@ describe("JOB-165: Browse's Report offers Also block", () => {
     expect(src).toMatch(/<BlockUserDialog open onClose=\{\(\) => setBlockTarget\(null\)\} blockedUserId=\{blockTarget\.id\}/);
   });
 });
+
+describe("JOB-163: the dead apply attachment path and INSERT policy are gone", () => {
+  it("useApplyFlow uploads and patches nothing", () => {
+    const src = SRC("src/pages/home/useApplyFlow.ts");
+    expect(src).not.toMatch(/applyFiles|application-attachments|attachment_urls|UPLOAD_FAILED/);
+  });
+  it("a migration drops the INSERT policy no grant backs", () => {
+    const sql = SRC("supabase/migrations/20261216233902_job163_drop_dead_applications_insert_policy.sql");
+    expect(sql).toMatch(/DROP POLICY IF EXISTS "Helpers can create applications" ON public\.applications;/);
+  });
+});

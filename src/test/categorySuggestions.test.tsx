@@ -34,7 +34,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent } from "@testing-library/react";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
@@ -133,6 +133,19 @@ describe("Suggest a category: hidden, gated, closed (20261015051141)", () => {
     // @mutate src/components/SuggestCategory.tsx | className="gap-1.5 px-0 text-ds-15 font-sans | className="gap-1.5 px-0 text-ds-12 font-sans
     const link = on1.container.querySelector("button")!;
     expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-15", "h-11"]));
+  });
+  // SHO-051: a shop's catch-all is "Other" (shop_categories 'other'), so the dialog names Other, not "Something else".
+  // @mutate src/components/SuggestCategory.tsx |   const otherIsOther = area === "declutter" \|\| area === "shops"; |   const otherIsOther = area === "declutter";
+  it("SHO-051: Shops' suggest dialog names Other, jobs' names Something else", () => {
+    featureOn = true;
+    const shops = render(<SuggestCategory area="shops" />);
+    fireEvent.click(shops.getByRole("button", { name: /Suggest a category/ }));
+    expect(document.body.textContent).toMatch(/You can pick Other and post right now\./);
+    expect(document.body.textContent).not.toMatch(/Something else/);
+    cleanup();
+    const jobs = render(<SuggestCategory area="jobs" />);
+    fireEvent.click(jobs.getByRole("button", { name: /Suggest a category/ }));
+    expect(document.body.textContent).toMatch(/“Something else”/);
   });
 });
 

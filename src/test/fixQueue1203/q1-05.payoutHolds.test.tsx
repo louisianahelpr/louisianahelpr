@@ -9,6 +9,7 @@
  * "Nothing to send"; the hold's reason and any Release button were nowhere.
  *
  * @mutate src/components/admin/AdminPayoutBatches.tsx |       {!isInitialLoading && !isError && holdsKnown && ( |       {false && (
+ * @mutate src/components/admin/AdminPayoutBatches.tsx | onDeny={(id) => setDenyDraft({ helperId: id, reason: "" })} | onDeny={(id) => setDenyDraft({ helperId: id, reason: "Compliance review failed" })}
  * @mutate src/components/admin/adminPayoutBatches/HoldsWithNoJobPay.tsx |   const rows = (holdRows ?? []).filter((h) => !batchHelperIds.has(h.helper_id)); |   const rows = (holdRows ?? []).filter(() => false);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -110,6 +111,16 @@ describe("DEC-569: a Declutter seller's payout hold shows on the payout screen a
     fireEvent.change(await screen.findByLabelText("Denial reason"), { target: { value: "Stolen item" } });
     fireEvent.click(screen.getByRole("button", { name: /^Deny Payout$/ }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("admin_deny_payout_hold", { p_helper_id: SELLER, p_reason: "Stolen item" }));
+  });
+
+  it("FTU-1634: Deny opens with no pre-filled reason and says the Helpr reads it", async () => {
+    holds = [hold(SELLER)];
+    renderScreen();
+    fireEvent.click(await screen.findByRole("button", { name: /^Deny$/ }));
+    const box = (await screen.findByLabelText("Denial reason")) as HTMLTextAreaElement;
+    expect(box.value).toBe("");
+    expect(screen.getByRole("button", { name: /^Deny Payout$/ })).toBeDisabled();
+    expect(screen.getByText(/The Helpr gets a notice with this reason, word for word/)).toBeTruthy();
   });
 
   it("DEC-569: a hold whose person has a job batch stays on that batch only, and a test account's hold is never shown", async () => {

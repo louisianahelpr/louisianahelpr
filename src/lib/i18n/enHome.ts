@@ -24,7 +24,7 @@ export const enHome = {
   "home.checking": "Checking your to-dos",
   "home.oneMoment": "One moment",
   "home.payoutTitle": "Add your payout account to get {amount}",
-  "home.payoutBody": "Your pay is kept until you add where to send it.",
+  "home.payoutBody": "We're holding your pay safely until you tell us where to send it.",
   "home.setUp": "Set up",
   "home.caughtUp": "You're all caught up",
   "home.caughtUpBody": "Things that need you show up here.",

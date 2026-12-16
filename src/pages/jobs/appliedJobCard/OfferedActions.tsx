@@ -104,7 +104,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
     id: "start",
     at: jobStartTarget(job.date_needed, job.start_time),
     text: "until the job starts",
-    expiredText: "Job time has arrived",
+    expiredText: "It's start time",
   };
   const direct = isDirectOffer(app);
   const posterFirst = app.posterName?.trim().split(/\s+/)[0] || null;

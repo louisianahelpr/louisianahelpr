@@ -77,7 +77,7 @@ describe("which clocks a booked card carries", () => {
   });
 
   it("where a card does stack clocks (the expanded tracker's rows), the one ending first is listed first", () => {
-    const later = { id: "start", at: new Date(Date.now() + 4 * 86_400_000), text: "until the job starts", expiredText: "Job time has arrived" };
+    const later = { id: "start", at: new Date(Date.now() + 4 * 86_400_000), text: "until the job starts", expiredText: "It's start time" };
     const sooner = { id: "confirm-opens", at: new Date(Date.now() + 3 * 86_400_000), text: "until confirmation opens", expiredText: "Confirmation is open" };
     expect(orderClocks([later, sooner]).map((c) => c.id)).toEqual(["confirm-opens", "start"]);
   });

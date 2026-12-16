@@ -32,5 +32,5 @@ export function collapsedClocks(
   // down to (the clock ran to midnight, "20h 57m until the job starts" at 3 AM); the tracker line says "any time".
   if (!job.start_time && Date.now() >= jobDayStart(job.date_needed).getTime()) return [];
   if (!start || Date.now() - start.getTime() > PAST_START_DROP_MS) return [];
-  return [{ id: "start", at: start, text: "until the job starts", expiredText: "Job time has arrived", farLabel: "Starts" }];
+  return [{ id: "start", at: start, text: "until the job starts", expiredText: "It's start time", farLabel: "Starts" }];
 }

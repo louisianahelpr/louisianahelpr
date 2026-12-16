@@ -23,7 +23,7 @@ export function posterOfferClocks(job: Job) {
   const posterConfirmOpens = offerUnanswered ? null : confirmationOpensClock(job.date_needed, job.status, true, undefined, job.start_time ?? null);
   const posterClocks: CountdownClock[] = [
     ...(answerDeadline ? [{ id: "answer", at: answerDeadline.at, text: answerDeadline.consequenceText, expiredText: answerDeadline.expiredText }] : []),
-    { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: "until the job starts", expiredText: "Job time has arrived" },
+    { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: "until the job starts", expiredText: "It's start time" },
     ...(posterConfirmOpens ? [posterConfirmOpens.clock] : []),
   ];
   return { offerUnanswered, posterClocks, posterConfirmOpens };

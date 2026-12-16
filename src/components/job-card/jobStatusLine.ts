@@ -909,7 +909,7 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
      started), before photo taken or not owed: the expanded primary is the
      tracker's "Start working" (lane B, 2026-10-12: the line read "Finish and
      mark it done"). Read only when the card passes its tracking progress. */
-  start_working: { detail: "Tap Start when you begin", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
+  start_working: { detail: "Tap Start working when you begin", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* The same step while Start working is still locked on the arrival rule
      (no GPS match, no poster tap: arrivalEstablished). The tracker's amber
      line names the poster's "Confirm they've arrived" as the one way out. */
@@ -1271,7 +1271,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
   // WHAT IS NEXT, AND BY WHEN (owner, 2026-10-23, card critique item 5): not just "Hallie accepted".
   confirmed: (n, job) => {
     const f = firstName(n);
-    if (job.helper_dayof_confirmed_at) return job.poster_confirmed_at ? inLang("cl.pn.confirmedOnWay", `${f} confirmed · taps On my way when leaving`, { name: f }) : inLang("cl.pn.confirmed", `${f} confirmed`, { name: f });
+    if (job.helper_dayof_confirmed_at) return job.poster_confirmed_at ? inLang("cl.pn.confirmedOnWay", `${f} confirmed · you'll see when they head out`, { name: f }) : inLang("cl.pn.confirmed", `${f} confirmed`, { name: f });
     if (!job.date_needed || Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · you both confirm the day before`, { name: f });
     // A2-C40: past the start the confirm deadline is gone; never "confirm by" a time already passed.
     if (Date.now() >= posterConfirmClosesMs(job.date_needed, job.start_time)) return inLang("cl.pn.startTimeNot", `It's start time. ${f} hasn't confirmed`, { name: f });

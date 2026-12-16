@@ -259,6 +259,11 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 /* /25days: the one line that the entry method and rules are on Facebook (owner 2026-11-21; Sections.tsx EntrantHero),
    and the one line for businesses (BusinessAsk). */
 .lh25-fb-note { font-size: 13px; color: var(--on-green); margin: 18px auto 0; max-width: 520px; line-height: 1.4; }
+/* FTU-1087: how you'll know you won (under the Facebook note). */
+.lh25-winners-note { margin: 20px auto 0; max-width: 520px; font-size: 15px; line-height: 1.45; color: var(--on-green); }
+.lh25-winners-note p { margin: 6px 0 0; }
+.lh25-winners-note a { display: inline-block; margin-top: 8px; min-height: 44px; line-height: 44px; font-weight: 700; color: var(--on-green); text-decoration: underline; }
+.lh25-winners-title { font-size: 17px; font-weight: 700; margin: 0; }
 .lh25-rules-note { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -12px auto 22px; max-width: 520px; line-height: 1.45; }
 .lh25-business-ask { margin: 40px auto 8px; padding: 0 16px; font-size: 16px; color: var(--muted); }
 .lh25-business-ask a { color: var(--ox); font-weight: 700; white-space: nowrap; }

@@ -16,7 +16,10 @@ import "@/lib/i18n/enMoneyPages";
 
 interface EarningsToolsMenuProps {
   onExportPdf: () => void;
-  onExportCsv: () => void;
+  /** FTU-1339: one CSV per calendar year (this year and last year at least: a January tax export of last year). */
+  onExportCsv: (year: number) => void;
+  /** The years offered, newest first (usePayoutsCsvExport's payoutYears). */
+  csvYears?: number[];
   onNavigatePayment: () => void;
   /**
    * FTU-1377: the member has something to download (an earned job, a sale payout or a Stripe payout).
@@ -25,7 +28,7 @@ interface EarningsToolsMenuProps {
   hasExportable: boolean;
 }
 
-export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment, hasExportable }: EarningsToolsMenuProps) {
+export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment, hasExportable, csvYears }: EarningsToolsMenuProps) {
   /* Audit 12-1 #7: "Payout settings" scrolled while the menu was still closing,
      then Radix put focus back on the gear button and the browser pulled the page
      back up (it moved ~57px; the payout card stayed below the fold). The scroll
@@ -63,11 +66,11 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment,
             <FileText className="w-4 h-4 mr-2" /> {t("mny.tools.taxPdf")}
           </DropdownMenuItem>
         )}
-        {hasExportable && (
-          <DropdownMenuItem onSelect={onExportCsv} data-tools-export="csv">
-            <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csv")}
+        {hasExportable && (csvYears && csvYears.length > 0 ? csvYears.slice(0, 3) : [new Date().getFullYear()]).map((year) => (
+          <DropdownMenuItem key={year} onSelect={() => onExportCsv(year)} data-tools-export="csv" data-tools-export-year={year}>
+            <FileSpreadsheet className="w-4 h-4 mr-2" /> {year === new Date().getFullYear() ? t("mny.tools.csv") : t("mny.tools.csvYear", { year: String(year) })}
           </DropdownMenuItem>
-        )}
+        ))}
         {/* Lightweight "save as PDF" path — opens the browser print dialog.
             ONLY WHERE A PRINT DIALOG EXISTS. The comment that used to sit here
             claimed this was "useful on iOS, where Safari can save the print

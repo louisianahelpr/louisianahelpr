@@ -9,6 +9,9 @@
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |            setTicked([]);\n          }}\n        >\n          {CUSTOM_QUOTE_KINDS |            setTicked((t) => t);\n          }}\n        >\n          {CUSTOM_QUOTE_KINDS
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |      if (cottageNeedsTick) await confirmCottageYear(); |
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null; |  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+ * SHO-344 / SHO-345 (fix queue 12-15): who pays the fee, why Send waits on home food, and where the kind picker starts.
+ * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  const { kind, subtype } = picked ?? defaultQuoteKind(items.data, safeStorage.getItem(LAST_QUOTE_KIND_KEY)); |  const { kind, subtype } = picked ?? { kind: "made" as ShopItemKind, subtype: SHOP_ITEM_TYPES.made[0] };
+ * @mutate src/components/shops/ShopCustomQuoteForm.tsx |      {kind === "home_food" && cottage.isLoading && ( |      {false && (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -19,7 +22,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: db.rpc } }))
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
-import ShopCustomQuoteForm, { quoteCents } from "./ShopCustomQuoteForm";
+import ShopCustomQuoteForm, { defaultQuoteKind, LAST_QUOTE_KIND_KEY, quoteCents } from "./ShopCustomQuoteForm";
 import { requiredStatements } from "@/lib/shops/items";
 
 const onDone = vi.fn();
@@ -48,6 +51,7 @@ beforeEach(() => {
   toast.success.mockClear();
   toast.error.mockClear();
   onDone.mockClear();
+  localStorage.clear();
 });
 
 describe("quoteCents", () => {
@@ -112,7 +116,7 @@ describe("the shop's price form", () => {
     tickAll();
     fireEvent.click(sendBtn());
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status" && n !== "shops_order_terms");
+    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status" && n !== "shops_order_terms" && n !== "shops_shop_items");
     expect(names).toEqual(["shops_confirm_cottage_year", "shops_quote_custom_request"]);
   });
 
@@ -127,5 +131,57 @@ describe("the shop's price form", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(String(toast.error.mock.calls[0][0])).not.toMatch(/attestation_incomplete/);
     expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
+describe("SHO-344 / SHO-345: the price form's words and where it starts", () => {
+  it("SHO-344: the price help says the buyer pays the service fee and tax on top", async () => {
+    show();
+    await daysIn();
+    expect(screen.getByText("This is your price. The buyer pays the service fee and any sales tax on top. From $1 to $5,000.")).toBeTruthy();
+  });
+
+  it("SHO-344: home food says why Send waits while this year's total loads", async () => {
+    db.rpc.mockImplementation(async (name: string) => {
+      if (name === "shops_order_terms") return { data: TERMS, error: null };
+      if (name === "shops_my_cottage_status") return new Promise(() => {});
+      return { data: null, error: null };
+    });
+    show();
+    await daysIn();
+    fireEvent.change(screen.getByLabelText("What kind of order"), { target: { value: "home_food" } });
+    expect((await screen.findByText("Checking this year's home-kitchen total…")).getAttribute("role")).toBe("status");
+    expect(sendBtn().disabled).toBe(true);
+  });
+
+  it("SHO-345: starts on the shop's most common live kind and type, and on its last price once it has one", () => {
+    const items = [
+      { kind: "home_food", subtype: "baked_goods", status: "live" },
+      { kind: "home_food", subtype: "baked_goods", status: "live" },
+      { kind: "made", subtype: "candles", status: "live" },
+      { kind: "made", subtype: "candles", status: "draft" },
+      { kind: "made", subtype: "candles", status: "draft" },
+    ] as Parameters<typeof defaultQuoteKind>[0];
+    const bakery = defaultQuoteKind(items, null);
+    expect(bakery.kind).toBe("home_food");
+    expect(defaultQuoteKind(undefined, null).kind).toBe("made");
+    expect(defaultQuoteKind(items, JSON.stringify({ kind: "farm", subtype: "nope" })).kind).toBe("home_food");
+    expect(defaultQuoteKind(items, "not json").kind).toBe("home_food");
+  });
+
+  it("SHO-345: a sent price remembers its kind and type for the next one", async () => {
+    db.rpc.mockImplementation(async (name: string) => {
+      if (name === "shops_order_terms") return { data: TERMS, error: null };
+      if (name === "shops_my_cottage_status") return { data: { confirmed: true, reached: false, cap_cents: 2000000 }, error: null };
+      return { data: null, error: null };
+    });
+    show();
+    await daysIn();
+    fireEvent.change(screen.getByLabelText("What kind of order"), { target: { value: "farm" } });
+    price("40");
+    tickAll();
+    fireEvent.click(sendBtn());
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(JSON.parse(localStorage.getItem(LAST_QUOTE_KIND_KEY) ?? "null")).toMatchObject({ kind: "farm" });
   });
 });

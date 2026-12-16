@@ -16,16 +16,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePickerField } from "@/components/DatePickerField";
 import { useLanguage } from "@/lib/i18n/language";
+import { safeStorage } from "@/lib/safeStorage";
 import "@/lib/i18n/enShopsBrowse";
 import {
   confirmCottageYear,
   fetchCottageStatus,
+  fetchShopItems,
   requiredStatements,
   serviceTypeHint,
   SHOP_ITEM_KIND_LABEL,
   SHOP_ITEM_STATEMENTS,
   SHOP_ITEM_TYPE_LABEL,
   SHOP_ITEM_TYPES,
+  type ShopItem,
   type ShopItemKind,
 } from "@/lib/shops/items";
 import { quoteCustomRequest } from "@/lib/shops/customRequests";
@@ -43,6 +46,42 @@ export function quoteCents(raw: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
   const c = Math.round(Number(t) * 100);
   return c > 0 ? c : null;
+}
+
+/** SHO-345 (fix queue 12-15): the kind and type this shop last priced, kept on the device. */
+export const LAST_QUOTE_KIND_KEY = "shops_last_quote_kind";
+type KindPick = { kind: ShopItemKind; subtype: string };
+const validPick = (p: Partial<KindPick> | null | undefined): p is KindPick =>
+  !!p && CUSTOM_QUOTE_KINDS.includes(p.kind as ShopItemKind) && SHOP_ITEM_TYPES[p.kind as ShopItemKind].includes(p.subtype as string);
+
+/**
+ * SHO-345: where the kind and type pickers start, so a bakery isn't re-picking "Home-kitchen food" and "Baked goods" on
+ * every price: the shop's last price, else the most common kind and type among its live items, else "made". The
+ * seller statements are still ticked one by one on every price (lead 11-06); only the picker's start changes.
+ */
+export function defaultQuoteKind(items: readonly Pick<ShopItem, "kind" | "subtype" | "status">[] | undefined, stored: string | null): KindPick {
+  try {
+    const last = stored ? (JSON.parse(stored) as Partial<KindPick>) : null;
+    if (validPick(last)) return { kind: last.kind, subtype: last.subtype };
+  } catch {
+    // A stored value from an older build that isn't JSON: fall through to the shop's items.
+  }
+  const counts = new Map<string, number>();
+  for (const it of items ?? []) {
+    if (it.status !== "live" || !validPick(it)) continue;
+    const k = `${it.kind}|${it.subtype}`;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let best: KindPick | null = null;
+  let bestN = 0;
+  for (const [k, n] of counts) {
+    if (n > bestN) {
+      const [kind, subtype] = k.split("|");
+      best = { kind: kind as ShopItemKind, subtype };
+      bestN = n;
+    }
+  }
+  return best ?? { kind: "made", subtype: SHOP_ITEM_TYPES.made[0] };
 }
 
 /** SHO-323: a day the shop can promise: tomorrow to 90 days out, on an open day. A full one is fine (the buyer picks later). */
@@ -64,8 +103,12 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const readyFrom = pickedDay ?? (wantedDate && terms.data && canBeReadyFrom(wantedDate, terms.data) ? wantedDate : "");
   const readyFromOk = !!readyFrom && !!terms.data && canBeReadyFrom(readyFrom, terms.data);
-  const [kind, setKind] = useState<ShopItemKind>("made");
-  const [subtype, setSubtype] = useState<string>(SHOP_ITEM_TYPES.made[0]);
+  // SHO-345: the shop's own items (the dashboard already reads them, so this is the cached copy).
+  const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
+  const [picked, setPicked] = useState<KindPick | null>(null);
+  const { kind, subtype } = picked ?? defaultQuoteKind(items.data, safeStorage.getItem(LAST_QUOTE_KIND_KEY));
+  const setKind = (k: ShopItemKind) => setPicked({ kind: k, subtype: SHOP_ITEM_TYPES[k][0] });
+  const setSubtype = (st: string) => setPicked({ kind, subtype: st });
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
   const [ticked, setTicked] = useState<string[]>([]);
@@ -85,6 +128,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
       await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need, readyFrom });
     },
     onSuccess: () => {
+      safeStorage.setItem(LAST_QUOTE_KIND_KEY, JSON.stringify({ kind, subtype }));
       toast("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
       onDone();
     },
@@ -108,9 +152,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           id={id("kind")}
           value={kind}
           onChange={(e) => {
-            const k = e.target.value as ShopItemKind;
-            setKind(k);
-            setSubtype(SHOP_ITEM_TYPES[k][0]);
+            setKind(e.target.value as ShopItemKind);
             setTicked([]);
           }}
         >
@@ -140,7 +182,8 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
         <Input id={id("price")} inputMode="decimal" value={price} placeholder="40" onChange={(e) => setPrice(e.target.value)}
           aria-invalid={price !== "" && !priceOk} aria-describedby={id("price-help")} />
         <p id={id("price-help")} className="text-ds-11 text-muted-foreground">
-          {`From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}. The buyer's total adds any sales tax.`}
+          {/* SHO-344 (fix queue 12-15): who pays the service fee (the buyer, on top: buyerFeeCents). */}
+          {`This is your price. The buyer pays the service fee and any sales tax on top. From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`}
         </p>
       </div>
       <div className="space-y-1.5">
@@ -200,6 +243,10 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           <p className="text-ds-11 text-destructive-ink">{shopsErrorMessage(cottage.error)}</p>
         )}
       </fieldset>
+      {/* SHO-344: Send price is greyed while this year's home-kitchen total loads; say why. */}
+      {kind === "home_food" && cottage.isLoading && (
+        <p className="text-ds-11 text-muted-foreground" role="status">Checking this year's home-kitchen total…</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={send.isPending} onClick={onDone}>Cancel</Button>
         <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => send.mutate()}>

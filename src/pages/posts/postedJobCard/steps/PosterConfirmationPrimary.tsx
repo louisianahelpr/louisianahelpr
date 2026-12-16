@@ -77,7 +77,7 @@ export function PosterConfirmationPrimary({
       {!rung.waiting && <JobStepRowSlot slot="primary">
         <JobStepPrimaryButton
           icon={CheckCircle2}
-          label={busy ? "…" : rung.label}
+          label={busy ? "Confirming…" : rung.label}
           tone={rung.done ? "done" : "primary"}
           disabled={!rung.enabled || busy}
           /* APPENDED to the visible label, never substituted

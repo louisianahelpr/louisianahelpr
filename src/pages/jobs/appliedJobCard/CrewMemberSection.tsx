@@ -337,15 +337,15 @@ export function CrewMemberSection({
 
   const primary =
     step === "confirm" ? (
-      <JobStepPrimaryButton icon={CheckCircle2} label={busy ? "…" : CREW_ACCEPT_COPY.button} onClick={onConfirm} disabled={busy} />
+      <JobStepPrimaryButton icon={CheckCircle2} label={busy ? "Saving…" : CREW_ACCEPT_COPY.button} onClick={onConfirm} disabled={busy} />
     ) : step === "set_out" ? (
-      <JobStepPrimaryButton icon={Truck} label={busy ? "…" : "I'm on my way"} onClick={onSetOut} disabled={busy || !!onTheWayLock} />
+      <JobStepPrimaryButton icon={Truck} label={busy ? "Saving…" : "I'm on my way"} onClick={onSetOut} disabled={busy || !!onTheWayLock} />
     ) : step === "arrive" ? (
-      <JobStepPrimaryButton icon={MapPin} label={busy ? "…" : "I've arrived"} onClick={onArrive} disabled={busy} />
+      <JobStepPrimaryButton icon={MapPin} label={busy ? "Saving…" : "I've arrived"} onClick={onArrive} disabled={busy} />
     ) : step === "finish" && proofOk ? (
       <JobStepPrimaryButton
         icon={CheckCircle2}
-        label={busy ? "…" : minutesLeft > 0 ? `Available in ${minutesLeft} min` : "Mark my part done"}
+        label={busy ? "Saving…" : "Mark my part done"}
         onClick={onDone}
         disabled={busy || minutesLeft > 0}
       />

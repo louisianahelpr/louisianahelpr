@@ -11,7 +11,8 @@ import { useLanguage } from "@/lib/i18n/language";
  * Done CTA).
  *
  * Extracted so the two steps that can offer it (on site, working) cannot draw
- * it differently — the disabled "Available in N min" state travels with it.
+ * it differently. While the 30-minute floor holds it stays "Mark it done", greyed (JOB-280: the note above says
+ * when it turns on; the label never turns into a countdown).
  *
  * ONE ROW, AND THE TRACKER'S CTA WINS (owner, 2026-09-14, VN-21). This is the
  * step's `primary` prop, which JobStepCard renders only when nothing nested
@@ -49,7 +50,7 @@ export function PayoutPrimary({
   return (
     <JobStepPrimaryButton
       icon={CheckCircle2}
-      label={busy ? "…" : tooEarly ? `Available in ${minutesLeft} min` : "Mark it done"}
+      label={busy ? "Saving…" : "Mark it done"}
       onClick={onComplete}
       disabled={busy || tooEarly}
     />

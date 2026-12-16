@@ -9,6 +9,10 @@
  *   (4) a spendable card from ANOTHER donation is never folded into (the revoke tree stays per donation).
  *   (5) a donation that was refunded: the give-back stays an unspendable child; the 'paid' leftover is untouched.
  *   (6) restores stay capped at the gift's net across both kinds of record; grants service_role only; replays 3x.
+ *   (7)-(10) review MUST-FIX: two refunds on a gift spent in full: the second never folds into the card the first
+ *       minted (gift net $35, not $30); a retry reports the cents restored, not the card's amount after spending; spending
+ *       the minted card never raises the net. Two refunds into a leftover fold once each. A job-refund card is never
+ *       folded into. A card minted before the ledger still counts once.
  *
  *   node src/test/pglite/declutterGiftRestoreFolds.pglite.mjs                     # all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/declutterGiftRestoreFolds.pglite.mjs  # RED: (1) mints a second card
@@ -56,7 +60,7 @@ CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY DEFAULT gen_random_uui
 CREATE TABLE public.gift_cards (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), donor_id uuid, recipient_id uuid, recipient_email text,
   amount numeric NOT NULL, status text NOT NULL, payment_status text, category text, message text, occasion text, design_id text,
   parent_credit_id uuid, job_id uuid, declutter_order_id uuid, split_for_declutter_order_id uuid,
-  restored_from_declutter_order_id uuid, restored_declutter_refund_key text UNIQUE, expires_at timestamptz, redeemed_at timestamptz,
+  restored_from_declutter_order_id uuid, restored_declutter_refund_key text UNIQUE, restored_from_job_id uuid, expires_at timestamptz, redeemed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp());
 `);
 if (skip) {
@@ -127,6 +131,57 @@ await q(`UPDATE public.gift_cards SET payment_status = 'paid' WHERE id = $1`, [e
 const r5 = await restore(e.o, "declutter_refund:e1", 2000);
 check(r5?.outcome === "restored" && r5?.payment_status === "refunded" && cents((await q(`SELECT amount FROM public.gift_cards WHERE id = $1`, [e.leftover]))[0].amount) === 3000,
   "(5) a refunded donation never folds; its give-back keeps the refunded status", JSON.stringify(r5));
+
+// (7) review MUST-FIX: two refunds on a gift spent in full. The first mints a card; the second never folds into that
+// minted card (it would be counted twice in the gift net), and a retry reports the cents restored, not what the card
+// holds now.
+const B7 = U(7);
+const h = await giftOrder(B7, U(107), 5000, 5000);
+const r7a = await restore(h.o, "declutter_refund:h1", 1000);
+const r7b = await restore(h.o, "declutter_refund:h2", 500);
+const minted7 = r7a?.credit_id;
+check(r7a?.outcome === "restored" && r7b?.outcome === "restored" && r7b?.credit_id !== minted7
+  && cents((await q(`SELECT amount FROM public.gift_cards WHERE id = $1`, [minted7]))[0]?.amount) === 1000,
+  "(7) a second refund never adds into a card an earlier refund minted", JSON.stringify({ r7a, r7b }));
+check(await net(h.o) === 3500, "(7) the gift net is $50 - $10 - $5 = $35 (each give-back subtracted once)", String(await net(h.o)));
+// The buyer spends part of the minted card (a redeem lowers its amount); a retry still reports what was restored.
+await q(`UPDATE public.gift_cards SET amount = 4 WHERE id = $1`, [minted7]);
+const r7c = await restore(h.o, "declutter_refund:h1", 1000);
+const r7d = await restore(h.o, "declutter_refund:h2", 500);
+check(r7c?.outcome === "already_restored" && r7c?.restore_cents === 1000 && r7d?.outcome === "already_restored" && r7d?.restore_cents === 500,
+  "(7) a retry reports the cents that key restored, not the card's amount now", JSON.stringify({ r7c, r7d }));
+check(await net(h.o) === 3500, "(7) spending the minted card never raises the order's gift net", String(await net(h.o)));
+const r7e = await restore(h.o, "declutter_refund:h3", 9999);
+check(r7e?.outcome === "restored" && r7e?.restore_cents === 3500 && await net(h.o) === 0,
+  "(7) the cap still holds: the rest of the gift, and not a cent more", JSON.stringify({ r7e, net: await net(h.o) }));
+
+// (8) two refunds with a leftover: both fold into the redeem's leftover, each once.
+const B8 = U(8);
+const k8 = await giftOrder(B8, U(108), 5000, 2000);
+await restore(k8.o, "declutter_refund:k1", 500);
+await restore(k8.o, "declutter_refund:k2", 500);
+const s8 = await spendable(B8);
+check(s8.length === 1 && s8[0].id === k8.leftover && cents(s8[0].amount) === 4000 && await net(k8.o) === 1000,
+  "(8) two refunds into the leftover: one card at $40, gift net $10", JSON.stringify({ s8: s8.map((g) => [g.id, g.amount]), net: await net(k8.o) }));
+
+// (9) a card a JOB refund minted from the same donation is never folded into: restore_gift_card_for_job compares its
+// cents on a retry (process-scheduled-payouts), so changing its amount would turn that retry into a manual alert.
+const B9 = U(9), D9 = U(109);
+const m = await giftOrder(B9, D9, 2000, 2000);
+const jobCard = (await q(`INSERT INTO public.gift_cards (donor_id, recipient_id, amount, status, payment_status, parent_credit_id, restored_from_job_id)
+  VALUES ($1, $2, 7, 'sent', 'paid', $3, $4) RETURNING id`, [D9, B9, m.g, U(909)]))[0].id;
+const r9 = await restore(m.o, "declutter_refund:m1", 1200);
+check(r9?.outcome === "restored" && r9?.credit_id !== jobCard && cents((await q(`SELECT amount FROM public.gift_cards WHERE id = $1`, [jobCard]))[0].amount) === 700
+  && await net(m.o) === 800, "(9) a job-refund card keeps its $7; the Declutter give-back is its own card", JSON.stringify({ r9, net: await net(m.o) }));
+
+// (10) a card minted before this change (no ledger row) still counts in the gift net, once.
+const B10 = U(10);
+const lg = await giftOrder(B10, U(110), 3000, 3000);
+await q(`INSERT INTO public.gift_cards (donor_id, recipient_id, amount, status, payment_status, parent_credit_id, restored_from_declutter_order_id, restored_declutter_refund_key)
+  VALUES ($1, $2, 10, 'sent', 'paid', $3, $4, 'declutter_refund:legacy')`, [U(110), B10, lg.g, lg.o]);
+check(await net(lg.o) === 2000, "(10) a give-back minted before this change still counts in the gift net", String(await net(lg.o)));
+const r10 = await restore(lg.o, "declutter_refund:legacy", 1000);
+check(r10?.outcome === "already_restored", "(10) its key still answers already_restored", JSON.stringify(r10));
 
 if (!skip) {
   for (const sig of ["public.restore_gift_card_for_declutter_order(uuid, text, integer)", "public.declutter_order_gift_net_cents(uuid)"]) {

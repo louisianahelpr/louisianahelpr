@@ -305,6 +305,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.inboxFailed": "No pudimos cargar sus chats con tiendas.",
   "msg.shop.inboxLoading": "Cargando sus chats con tiendas",
   "msg.shop.inboxLabel": "Chats con tiendas",
+  // SHO-403: the shop dashboard's Messages row.
+  "msg.shop.dashNew": "Mensajes · {n} nuevos",
   "msg.empty.declutter.goSelling": "Ir a Vendiendo",
   "msg.notifWaitingOne": "Tiene 1 notificación nueva.",
   "msg.notifWaitingN": "Tiene {n} notificaciones nuevas.",

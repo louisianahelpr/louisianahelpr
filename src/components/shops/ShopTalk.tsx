@@ -8,10 +8,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, MessageCircle, MoreHorizontal, SendHorizontal } from "lucide-react";
+import { Ban, ChevronRight, MessageCircle, MoreHorizontal, SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ListRow } from "@/components/ui/ListRow";
+import { ListRow, ListRowLink } from "@/components/ui/ListRow";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,8 +20,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { chatBubbleShape, chatBubbleStyle } from "@/components/messages/chatView/chatBubbleLook";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
-import { scanMessage } from "@/lib/messageScanner";
-import type { MsgKey } from "@/lib/i18n/en";
+import { shopTalkLeakHint } from "@/lib/shops/talkLeakHint";
 import { UNREAD_MARK } from "@/components/messages/ConversationRow";
 import { rowAge } from "@/components/messages/rowAge";
 import "@/lib/i18n/enMessages";
@@ -39,25 +38,6 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString(getLang() === "e
 const dayKey = (iso: string) => new Date(iso).toDateString();
 /** SHO-393: the count shows only near the 1,000-character limit. */
 export const SHOP_TALK_COUNT_FROM = 900;
-
-/**
- * SHO-394: what the contact filter will refuse, said under the box while typing (messageScanner's label), in the same
- * words the refusal uses after Send (shopsErrorMessage maps the server's reason). The server stays the authority.
- */
-const LEAK_KEYS: Readonly<Record<string, MsgKey>> = {
-  "Phone number detected": "msg.shop.leakPhone",
-  "Asking to call": "msg.shop.leakPhone",
-  "Email address detected": "msg.shop.leakEmail",
-  "Payment app mentioned": "msg.shop.leakPay",
-  "Asking to pay outside Helpr": "msg.shop.leakPay",
-  "Looks like contact info": "msg.shop.leakContact",
-};
-export function shopTalkLeakHint(draft: string): string | null {
-  if (!draft.trim()) return null;
-  const hit = scanMessage(draft)[0];
-  if (!hit) return null;
-  return tr(LEAK_KEYS[hit.label] ?? "msg.shop.leakContact");
-}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -164,6 +144,30 @@ export function ShopTalksCard() {
         </ul>
       )}
     </ShopCard>
+  );
+}
+
+/**
+ * SHO-403: the owner's working screen (Shops -> Shop) shows the shop's chats as one row, "Messages · 2 new", that
+ * opens Messages -> Shops. Nothing while the shop has no chat yet. The same list read as the owner's card and
+ * Messages (MY_SHOP_TALKS_KEY), so it is one cached request.
+ */
+export function ShopTalksDashRow() {
+  useLanguage();
+  const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks, staleTime: 30_000 });
+  const mine = (talks.data ?? []).filter((t) => t.side === "shop");
+  if (mine.length === 0) return null;
+  const fresh = mine.filter((t) => t.unread).length;
+  return (
+    <ListRowLink to="/messages?section=shops" data-shop-talks-dash="">
+      <span className="flex min-w-0 items-center gap-2">
+        <MessageCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className={`truncate text-ds-14 ${fresh > 0 ? "font-bold" : "font-semibold"}`}>
+          {fresh > 0 ? tr("msg.shop.dashNew", { n: fresh }) : tr("msg.shop.cardTitle")}
+        </span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+    </ListRowLink>
   );
 }
 

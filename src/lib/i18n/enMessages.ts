@@ -315,6 +315,8 @@ export const enMessages = {
   "msg.shop.inboxFailed": "We couldn't load your shop chats.",
   "msg.shop.inboxLoading": "Loading your shop chats",
   "msg.shop.inboxLabel": "Shop chats",
+  // SHO-403: the shop dashboard's Messages row.
+  "msg.shop.dashNew": "Messages · {n} new",
   // Fix queue Q3-16 FTU-0472: a seller with a live listing goes to Selling from the empty Declutter chip.
   "msg.empty.declutter.goSelling": "Go to Selling",
   "msg.notifWaitingOne": "You have 1 new notification.",

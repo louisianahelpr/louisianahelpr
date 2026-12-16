@@ -54,7 +54,8 @@ describe("asking a shop for a custom order", () => {
     fireEvent.change(box, { target: { value: "  A blue birthday cake for 12  " } });
     fireEvent.click(send);
     await screen.findByText((_, el) => el?.tagName === "P" && el.textContent === "Sent. The shop will answer with a price in My orders, and you can order it from there.");
-    expect(db.rpc.mock.calls).toEqual([["shops_send_custom_request", { p_shop_id: "sh1", p_description: "A blue birthday cake for 12", p_wanted_date: null }]]);
+    // SHO-420: the card also reads the member's Shops strikes (the page's one shared ["shops","my-strikes"] read).
+    expect(db.rpc.mock.calls.filter((c) => c[0] !== "shops_my_strikes")).toEqual([["shops_send_custom_request", { p_shop_id: "sh1", p_description: "A blue birthday cake for 12", p_wanted_date: null }]]);
   });
 
   it("a shop still on the hidden half-up-front choice is paid in full, and never promises a deposit (shops audit 11-08 #1)", async () => {

@@ -317,6 +317,7 @@ export const enJobsHelpr = {
   "jh.map.offline": "You're offline. The map will load when you're back online.",
   "jh.f.noLocList": "We can't see your location, so this list shows every distance.",
   "jh.f.tryAgain": "Try again",
+  "jh.slowLoad": "Still loading jobs. Your connection looks slow.",
 } as const;
 
 addEnglish(enJobsHelpr);

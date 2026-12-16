@@ -439,6 +439,7 @@ export const enShopEdit = {
   "she.preorder_too_late": "It's too late to move this date. Buyers whose orders aren't marked ready get refunded automatically.",
   "she.preorder_push_range": "Move the date later, by 30 days at most.",
   "she.preorder_not_ready_yet": "You can mark a preorder ready from 14 days before its ready-by date.",
+  "she.ready_too_early": "You can mark an order ready from the day before it's due.",
   // Fix queue 12-03 Q4-75 (SHO-053, SHO-056, SHO-057, SHO-058, SHO-059, SHO-127, SHO-128).
   "sed.aboutRules": "Keep contact details and payment talk out of this box: no phone numbers, emails, websites, social media names (like Instagram or @yourname), Venmo, Cash App, Zelle or PayPal, and no \"cash only\". Your social pages go in the boxes below. Buyers message you and pay in the app.",
   "sed.faq.helpRules": "Answer them once, on your shop page. Leave out phone numbers, emails, links, social media names, Venmo, Cash App, Zelle or PayPal, and \"cash only\". Buyers message you and pay in the app.",

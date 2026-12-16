@@ -279,6 +279,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   preorder_push_range: "Move the date later, by 30 days at most.",
   // The shop's ready tap opens 14 days before ready-by (money review 11-08).
   preorder_not_ready_yet: "You can mark a preorder ready from 14 days before its ready-by date.",
+  // SHO-080 (12-15): any other order's ready tap opens the day before its ready date (20261215194700).
+  ready_too_early: "You can mark an order ready from the day before it's due.",
   // The buyer's preorder and its cancel.
   preorder_closed: "This preorder is closed.",
   preorder_full: "Not that many are left to preorder. Lower the number and try again.",

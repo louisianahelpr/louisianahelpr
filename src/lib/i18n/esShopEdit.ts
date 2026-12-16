@@ -419,6 +419,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "she.preorder_too_late": "Ya es tarde para cambiar esta fecha. A los compradores cuyos pedidos no están marcados como listos se les devuelve el dinero automáticamente.",
   "she.preorder_push_range": "Cambie la fecha para más tarde, 30 días como máximo.",
   "she.preorder_not_ready_yet": "Puede marcar una preventa como lista desde 14 días antes de su fecha de listo.",
+  "she.ready_too_early": "Puede marcar un pedido como listo desde el día antes de su fecha.",
   // Fix queue 12-03 Q4-75 (SHO-053, SHO-056, SHO-057, SHO-058, SHO-059, SHO-127, SHO-128).
   "sed.aboutRules": "No ponga datos de contacto ni formas de pago en este cuadro: nada de teléfonos, correos, sitios web, nombres de redes sociales (como Instagram o @sunombre), Venmo, Cash App, Zelle ni PayPal, ni frases como \"solo efectivo\". Sus páginas sociales van en los cuadros de abajo. Los compradores le escriben y pagan en la app.",
   "sed.faq.helpRules": "Contéstelas una vez, en la página de su tienda. No ponga teléfonos, correos, enlaces, nombres de redes sociales, Venmo, Cash App, Zelle ni PayPal, ni \"solo efectivo\". Los compradores le escriben y pagan en la app.",

@@ -77,10 +77,9 @@ describe("Help center Spanish twin (helpCenterContentEs.ts)", () => {
     }));
   });
 
-  it("fills the setup fee and swaps in the shipping sentence", () => {
+  it("names no setup fee (retired, owner 2026-12-15, audit V-006) and swaps in the shipping sentence", () => {
     const filled = withSetupFeeAmountEs(FAQ_SECTIONS_ES, FEE);
-    const fees = filled.flatMap((s) => s.items).filter((item) => item.a.includes(`un cargo único de ${FEE}`));
-    expect(fees.length).toBeGreaterThan(0);
+    expect(filled.flatMap((s) => s.items).filter((item) => /cargo único de configuración|configurar la cuenta/.test(item.a))).toEqual([]);
     expect(filled.flatMap((s) => s.items).some((item) => item.a.includes(SETUP_FEE_PHRASE_ES))).toBe(false);
     const decl = withDeclutterShippingEs(FAQ_SECTIONS_ES).find((s) => s.topic === "Declutter")!;
     expect(decl.items.some((item) => item.a.includes("No se ofrece envío."))).toBe(false);

@@ -11,14 +11,18 @@
  *    process-scheduled-payouts, or added to a first post's checkout by
  *    create-payment) was missing from the "Fee model" row, whose "Total
  *    platform take" named only the Helpr fee. The owner kept the fee and asked
- *    for it there. The amount is the live setting (feeLabel), never a literal.
+ *    for it there (2026-10-21).
+ *    RETIRED 2026-12-15 ~7:45 PM (owner pop-up, audit V-006: "It's gone, fix the
+ *    words"; onboarding_fee_cents is 0, nothing charged since 10-30): the Fee
+ *    model row, and the Terms as a whole, now name no setup fee, and "Total
+ *    platform take" is the service fee alone.
  *
  * Source scan with comments blanked (blankComments), scoped to the Fee model row.
  *
  * @mutate src/pages/info/legal/TermsSection.tsx | <p>Stripe issues <strong className="text-foreground">Form 1099-K</strong> | <p>Helpr issues <strong className="text-foreground">Form 1099-K</strong>
- * @mutate src/pages/info/legal/TermsSection.tsx | A Helpr pays it out of their first payout; | A Helpr pays it once;
- * @mutate src/pages/info/legal/TermsSection.tsx | {feeLabel ? `${feeLabel}, ` : ""}once per account. A Helpr pays | $2, once per account. A Helpr pays
- * @mutate src/pages/info/legal/TermsSection.tsx | the one-time account setup fee and the service fee above. | the service fee above.
+ * @mutate src/pages/info/legal/TermsSection.tsx | <p><strong className="text-foreground">Total platform take:</strong> | <p><strong className="text-foreground">One-time account setup fee:</strong> once per account. A Helpr pays it out of their first payout.</p>\n            <p><strong className="text-foreground">Total platform take:</strong>
+ * @mutate src/pages/info/legal/TermsSection.tsx | <p><strong className="text-foreground">Urgent job fee:</strong> | <p>Setup: $2, once per account.</p>\n            <p><strong className="text-foreground">Urgent job fee:</strong>
+ * @mutate src/pages/info/legal/TermsSection.tsx | <strong className="text-foreground">Total platform take:</strong> the service fee above. | <strong className="text-foreground">Total platform take:</strong> the one-time account setup fee and the service fee above.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -65,23 +69,18 @@ describe("the Terms name Stripe as the 1099-K issuer", () => {
   });
 });
 
-describe("the Terms fee list discloses the one-time setup fee from the first payout", () => {
-  it("the Fee model row names the fee, the first payout, and that it is charged once", () => {
+describe("the Terms name no setup fee: it is retired (owner 2026-12-15, audit V-006)", () => {
+  it("the Fee model row names no setup fee and no dollar figure; the platform take is the service fee", () => {
     const row = feeModelRow();
     const paras = row.match(/<p>/g) ?? [];
     expect(paras.length).toBeGreaterThan(3);
-    expect(row).toContain('<strong className="text-foreground">One-time account setup fee:</strong>');
-    expect(row).toContain("A Helpr pays it out of their first payout;");
-    expect(row).toContain("It is never charged twice.");
-    expect(row).toContain("the one-time account setup fee and the service fee above.");
+    expect(row).toContain('<strong className="text-foreground">Total platform take:</strong> the service fee above.</p>');
+    expect(row).not.toMatch(/setup fee/i);
+    expect(row).not.toMatch(/\$\d/);
   });
 
-  it("the amount is the live platform setting, never a hard-coded dollar figure", () => {
-    const row = feeModelRow();
-    const line = row.slice(row.indexOf("One-time account setup fee:"));
-    const setupPara = line.slice(0, line.indexOf("</p>"));
-    expect(setupPara).toContain("{feeLabel ? `${feeLabel}, ` : \"\"}");
-    expect(setupPara).not.toMatch(/\$\d/);
-    expect(terms).toContain("const feeLabel = formatFeeLabel(useOnboardingFeeCents());");
+  it("no Terms sentence names a setup fee, and the Terms no longer read the fee setting", () => {
+    expect(terms).not.toMatch(/setup fee/i);
+    expect(terms).not.toMatch(/useOnboardingFeeCents|feeLabel/);
   });
 });

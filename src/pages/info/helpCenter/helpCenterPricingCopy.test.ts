@@ -23,12 +23,12 @@
 // Delta review (#A): "any sales tax you paid comes back" overstated it: on a
 // refund that keeps a fee, tax stays paid on what is kept (owner 10-15).
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | the cancel screen shows exactly what you will get back before you confirm. | you get back what you paid less the card-processing fee Stripe keeps.
-// @mutate src/pages/info/helpCenter/helpCenterContent.ts |  on a job you posted.` |  on a job you posted. Elite drops your platform fee to 8%.`
+// @mutate src/pages/info/helpCenter/helpCenterContent.ts | Your bank shows it ${STANDARD_PAYOUT_WINDOW}.` | Your bank shows it ${STANDARD_PAYOUT_WINDOW}. Elite drops your platform fee to 8%.`
 //
 // Memberships are RETIRED (owner 2026-11-04): no answer names a plan, a tier or
 // a paid perk at all, and the Membership & Billing topic is gone.
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts |     topic: "Declutter", |     topic: "Membership & Billing", items: [{ q: "What does a membership do?", a: "Elite adds a crown badge." }] }, { topic: "Declutter",
-// @mutate src/pages/info/helpCenter/helpCenterContent.ts |  on a job you posted.` |  on a job you posted. Instant Payout is a membership feature.`
+// @mutate src/pages/info/helpCenter/helpCenterContent.ts | Your bank shows it ${STANDARD_PAYOUT_WINDOW}.` | Your bank shows it ${STANDARD_PAYOUT_WINDOW}. Instant Payout is a membership feature.`
 // Q1834 (2026-11-04): the owner removed suggested prices from Post a job on
 // 2026-10-08 (BudgetSection.tsx) and the range table had no caller, so no
 // answer may still promise a suggested price or range.
@@ -68,7 +68,8 @@ describe("Help Center describes today's job fee (Q1842)", () => {
     expect(fees).toBeTruthy();
     // What a poster pays besides the job price.
     expect(fees!.a).toMatch(/plus Louisiana sales tax on the labor for taxable job types/);
-    expect(fees!.a).toMatch(/first paid job also carries a one-time account setup fee, charged once per account/);
+    // The one-time account setup fee is retired (owner 2026-12-15, audit V-006): the answer no longer names it.
+    expect(fees!.a).not.toMatch(/setup fee/i);
     expect(fees!.a).not.toMatch(/nothing on top|costs nothing extra/);
     // The Helpr side: the take-home, never the fee.
     expect(fees!.a).toMatch(/every job shows exactly what you will take home before you apply/);

@@ -139,7 +139,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     id: "charged-too-much",
     title: "I was charged too much",
     steps: [
-      `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added), Louisiana sales tax on the labor for taxable job types, and, on your first paid job, ${SETUP_FEE_PHRASE}.`,
+      `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added) and Louisiana sales tax on the labor for taxable job types.`,
       `On Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`,
       // FTU-1539: /support takes no attachment, so ask for the receipt's date and amount instead of the receipt.
       "If the receipt doesn't match what you were told, contact support below and tell us the receipt's date and amount. If the mistake was ours, you get everything back.",
@@ -417,7 +417,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // that can silently go stale, which is the whole defect class this
         // file's guards exist to stop. "The standard schedule" is now named:
         // STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts).
-        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. ${SETUP_FEE_PHRASE.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE.slice(1)} comes out of your first payout, unless you already paid it on a job you posted.`,
+        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}.`,
       },
       {
         q: "What if the person who posted the job doesn't confirm completion?",
@@ -455,7 +455,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // unrounded, and the refund sentence left out the kept setup fee and
         // crew block fees (refundToPayerCents). The setup fee's amount is a live DB setting:
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). Your first paid job also carries ${SETUP_FEE_PHRASE}, charged once per account, unless you already paid it on a job you did.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair).\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       {
         q: "What if there's a dispute?",

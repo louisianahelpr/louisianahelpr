@@ -1,24 +1,24 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1411,
+    "calls": 1412,
     "files": 417,
-    "rendering": 1337,
+    "rendering": 1338,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
       "toast": 314,
-      "toast.error": 910,
+      "toast.error": 911,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 348,
-      "template": 77,
+      "literal": 349,
+      "template": 78,
       "dynamic": 1046,
       "jsx": 0
     }
@@ -93,7 +93,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 293,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -103,7 +103,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 348,
+      "line": 351,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -113,7 +113,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 350,
+      "line": 353,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -123,7 +123,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 395,
+      "line": 398,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -244,7 +244,7 @@
     },
     {
       "file": "src/components/CancellationDialog.tsx",
-      "line": 409,
+      "line": 412,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -760,7 +760,7 @@
     },
     {
       "file": "src/components/JobConfirmation.tsx",
-      "line": 298,
+      "line": 301,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15827,7 +15827,21 @@
     },
     {
       "file": "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
-      "line": 29,
+      "line": 34,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Couldn't load all your payouts"
+      },
+      "description": {
+        "form": "template",
+        "text": "Your ${year} payouts CSV wasn't made. Try again in a moment."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/profile/earningsTab/usePayoutsCsvExport.ts",
+      "line": 41,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -19969,7 +19983,7 @@
     },
     {
       "file": "src/hooks/useStartPayoutSetup.ts",
-      "line": 47,
+      "line": 48,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20000,7 +20014,7 @@
     },
     {
       "file": "src/hooks/useStartPayoutSetup.ts",
-      "line": 71,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

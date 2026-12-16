@@ -40,6 +40,8 @@ export type ProgressJob = {
   payment_status?: string | null;
   date_needed?: string | null;
   start_time?: string | null;
+  /** FTU-1728: when the Helpr was hired; a late hire gets an hour to confirm (confirmDeadlineMs). */
+  accepted_at?: string | null;
   helper_confirmed_at?: string | null;
   helper_dayof_confirmed_at?: string | null;
   poster_confirmed_at?: string | null;

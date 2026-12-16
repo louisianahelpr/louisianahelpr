@@ -9,7 +9,7 @@
  * in both; a paused or missing shop, and any failed read, stay noindex.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Share2 } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,9 @@ function ShopMeta({ shop, id }: { shop: PublicShop | PausedPublicShop | null | u
 
 function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolean }) {
   const { t } = useLanguage();
-  const back = encodeURIComponent(`/shops/${shop.id}`);
+  // SHO-411: keep the query (?talk=<id> from a chat notice), so signing in lands back on the chat, not just the page.
+  const { search } = useLocation();
+  const back = encodeURIComponent(`/shops/${shop.id}${search}`);
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
   // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);

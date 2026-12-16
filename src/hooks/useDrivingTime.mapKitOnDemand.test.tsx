@@ -9,6 +9,7 @@
  *
  * @mutate src/hooks/useDrivingTime.ts | originLat != null && originLng != null && destLat != null && destLng != null && isCommutableDistance(miles), | true,
  * @mutate src/hooks/useDrivingTime.ts | destLng != null && isCommutableDistance(miles), | destLng != null,
+ * @mutate src/hooks/useDrivingTime.ts |       precise && originLat != null | originLat != null
  * @mutate src/hooks/useMapKitJs.ts |     if (!enabled) {\n      statusListeners.add(setStatus); |     if (false) {\n      statusListeners.add(setStatus);
  */
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +52,14 @@ describe("useDrivingTime asks for MapKit only when a route could be shown", () =
     const { result, unmount } = renderHook(() => useMapKitJs({ enabled: false }));
     expect(result.current).toBe("idle");
     expect(started()).toBe(false);
+    unmount();
+  });
+
+  it("JOB-022: a feed card (precise: false) within commute range starts nothing and still has the heuristic", () => {
+    const { result, unmount } = renderHook(() => useDrivingTime(A.lat, A.lng, B.lat, B.lng, 5, { precise: false }));
+    expect(started()).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(result.current).toBeGreaterThan(0);
     unmount();
   });
 

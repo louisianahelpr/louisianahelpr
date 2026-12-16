@@ -129,8 +129,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // The same figure without the typographic "~" — see the aria-label below.
   const spokenDistance = distanceLabel?.replace(/^~/, "") ?? null;
 
-  // Driving-time estimate — MapKit Directions when ready, heuristic
-  // otherwise. Combined with the distance pill below to read "12 min ·
+  // Driving-time estimate — the heuristic (JOB-022: MapKit Directions only on the job detail). Combined with the distance pill below to read "12 min ·
   // 4.5 mi" instead of just distance, which is more useful for a helpr
   // deciding whether a job is worth the drive.
   const drivingMinutes = useDrivingTime(
@@ -139,6 +138,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
     destCentroid?.lat ?? null,
     destCentroid?.lng ?? null,
     distanceMiles,
+    // JOB-022: the card's drive time is the heuristic only (hidden below 430px anyway); no MapKit per card.
+    { precise: false },
   );
   const drivingLabel = formatDrivingLabel(drivingMinutes);
 

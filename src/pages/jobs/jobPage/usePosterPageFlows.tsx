@@ -18,6 +18,7 @@
  */
 import { Suspense, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigateIfRouted } from "@/hooks/useNavigateIfRouted";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows } from "@/lib/jobColumns";
@@ -113,6 +114,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
   onChanged: () => void;
 }): PosterPageFlows {
   const { user } = useCurrentUser();
+  const navigate = useNavigateIfRouted();
   const userId = user?.id ?? "";
   const q = useQuery({
     queryKey: ["job-page", "poster-flows", jobId, userId],
@@ -162,6 +164,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
   const menu = useMemo(() => ({ secondHost, listHost, leadHost, askHost, leadAlone, setCount: setMoreCount, setLeadCount, setLoneSos }), [secondHost, listHost, leadHost, askHost, leadAlone]);
 
   const handlers = createLifecycleHandlers({
+    navigate,
     user,
     postedJobs: job ? [job] : [],
     appliedApps: [],

@@ -20,11 +20,11 @@ export function QuantityStepper({ label, max, value, onChange }: { label: string
   const { t } = useLanguage();
   return (
     <div className="flex items-center gap-2" role="group" aria-label={t("sho.opt.howMany", { item: label })}>
-      <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.less", { item: label })} disabled={value <= 0} onClick={() => onChange(value - 1)}>
+      <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.less", { item: label })} disabled={value <= 0} onClick={() => onChange(value - 1)}>
         <Minus className="h-4 w-4" aria-hidden />
       </Button>
       <span className="w-6 text-center text-ds-13 font-semibold" aria-live="polite">{value}</span>
-      <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more", { item: label })} disabled={value >= max} onClick={() => onChange(value + 1)}>
+      <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.more", { item: label })} disabled={value >= max} onClick={() => onChange(value + 1)}>
         <Plus className="h-4 w-4" aria-hidden />
       </Button>
     </div>

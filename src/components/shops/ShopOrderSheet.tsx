@@ -414,20 +414,21 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
             <Button type="button" variant={!wantsDelivery && !wantsHelpr ? "default" : "outline"}
               className={`${!wantsDelivery && !wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
               aria-pressed={!wantsDelivery && !wantsHelpr} onClick={() => choose("pickup")}>
-              {tr("sho.sheet.pickup")}
+              {tr("sho.sheet.pickupBtn")}
             </Button>
             {delivers ? (
               <Button type="button" variant={wantsDelivery ? "default" : "outline"}
                 className={`${wantsDelivery ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
                 aria-pressed={wantsDelivery} onClick={() => choose("shop")}>
-                {offer.data && offer.data.fee_cents > 0 ? tr("sho.sheet.deliveryFor", { price: formatCents(offer.data.fee_cents) }) : tr("sho.sheet.deliveryFree")}
+                {/* SHO-224: each choice names its cost on the button; the totals keep "Shop delivery" / "Helpr delivery". */}
+                {offer.data && offer.data.fee_cents > 0 ? tr("sho.sheet.shopDeliversFor", { price: formatCents(offer.data.fee_cents) }) : tr("sho.sheet.shopDeliversFree")}
               </Button>
             ) : null}
             {helprOffered ? (
               <Button type="button" variant={wantsHelpr ? "default" : "outline"}
                 className={`${wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
                 aria-pressed={wantsHelpr} onClick={() => choose("helpr")}>
-                {tr("sho.sheet.helpr")}
+                {tr("sho.sheet.helprBtn")}
               </Button>
             ) : null}
           </div>
@@ -492,7 +493,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         </div>
       )}
 
-      <dl className="space-y-1 text-ds-13">
+      {/* SHO-220: with nothing picked there is no total to show; the blocker line under the button says what to do. */}
+      {itemsCents > 0 ? (
+      <dl className="space-y-1 text-ds-13" data-testid="shop-order-totals">
         <div className="flex justify-between"><dt>{tr("sho.sheet.items")}</dt><dd>{formatCents(itemsCents)}</dd></div>
         {delivering ? <div className="flex justify-between"><dt>{tr("sho.sheet.shopDelivery")}</dt><dd>{deliveryCents > 0 ? formatCents(deliveryCents) : tr("sho.sheet.free")}</dd></div> : null}
         {helpring && helprCents !== null ? <div className="flex justify-between"><dt>{tr("sho.sheet.helpr")}</dt><dd>{formatCents(helprCents)}</dd></div> : null}
@@ -502,6 +505,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         {/* S010 (Shops audit 11-12): no fee row or formula (10-25 rule); the total says in words a service fee is in it. */}
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${setupFeeKnown ? tr("sho.sheet.taxAdded") : tr("sho.sheet.taxSetupAdded")}`}</p>
       </dl>
+      ) : null}
 
       <Button type="button" className="btn-grad-primary w-full" disabled={!canSend} aria-describedby={missing ? "shop-order-missing" : undefined} onClick={() => void send()}>
         {opening ? tr("sho.sheet.opening") : preorder ? tr("sho.sheet.payPreorder") : tr("sho.sheet.send")}

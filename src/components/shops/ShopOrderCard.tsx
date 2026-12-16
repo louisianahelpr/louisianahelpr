@@ -240,11 +240,17 @@ export function ShopOrderCard({
   order,
   heading,
   side,
+  deadline,
+  actions,
   children,
 }: {
   order: ShopOrder;
   heading: string;
   side: "buyer" | "shop";
+  /** SHO-233: the held order's answer-by line, right under the status pill (the fact that decides everything). */
+  deadline?: ReactNode;
+  /** SHO-233: Decline / Accept, right after the price line and before Message. */
+  actions?: ReactNode;
   children?: ReactNode;
 }) {
   const delivered = order.fulfillment === "shop_delivers";
@@ -275,6 +281,7 @@ export function ShopOrderCard({
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
+      {deadline}
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (
@@ -292,7 +299,8 @@ export function ShopOrderCard({
         ))}
       </ul>
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
-      {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("sho.shopReason", { reason: order.decline_reason })}</p>}
+      {/* SHO-238: the reason is the shop's own words, so the shop reads "Your reason". */}
+      {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t(side === "shop" ? "sho.yourReason" : "sho.shopReason", { reason: order.decline_reason })}</p>}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
@@ -331,6 +339,7 @@ export function ShopOrderCard({
       )}
       {/* SHO-295: what came back and whether it went through (nothing for an order with no refund). */}
       <ShopOrderRefundLine order={order} side={side} />
+      {actions}
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}

@@ -19,6 +19,8 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.missed_pickup_not_refunded_the_shop_is_paid": "No lo recogió (sin devolución; se le paga a la tienda)",
   "shw.buyer_didnt_show_you_are_paid": "El comprador no llegó (a usted se le paga)",
   "shw.cancelled_by_the_shop_refunded_in_full": "Cancelado por la tienda (se devolvió todo)",
+  "shw.cancelled_your_card_couldnt_be_charged_nothing_charged": "Cancelado: no se pudo cobrar su tarjeta (no se cobró nada)",
+  "shw.cancelled_the_buyers_card_couldnt_be_charged_dont_make_it": "Cancelado: no se pudo cobrar la tarjeta del comprador. No lo prepare.",
   "shw.cancelled_by_you_buyer_refunded_in_full": "Cancelado por usted (se le devolvió todo al comprador)",
   "shw.refunded_in_full_the_shop_never_marked_it_ready": "Se devolvió todo (la tienda nunca lo marcó listo)",
   "shw.refunded_to_the_buyer_no_ready_photo": "Devuelto al comprador (sin foto de que estaba listo)",

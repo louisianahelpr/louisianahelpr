@@ -199,6 +199,10 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // over until the buyer pays the rest (DepositRest says so), so the shop is offered neither "Mark ready" nor
   // "Handed over" while it waits. The money rules stay on the server.
   const restOwed = order.payment_plan === "deposit_50" && (order.balance_cents ?? 0) > 0 && !order.balance_captured_at && !!order.balance_failed_at;
+  // SHO-265: the rest of a deposit order is charged from its ready date (shop_balances_due), and the server refuses a
+  // ready photo until it is (trg_shop_handovers_balance_gate). Before then no photo control is offered: a left-out
+  // order says when it can be photographed, an in-person one keeps its plain "Mark ready".
+  const restNotYet = order.payment_plan === "deposit_50" && (order.balance_cents ?? 0) > 0 && !order.balance_captured_at && !order.balance_failed_at;
 
   if (side === "shop" && order.status === "handed_over") {
     const p = payout ?? null;
@@ -281,7 +285,11 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
           {/* Area 07 M1 (design audit 11-18): one primary per stage. Before the ready mark it is "Mark ready" (a
               left-out order's photo IS its ready mark); after it, "Handed over". The ready photo of an in-person
               order is an optional link, never a second big button. */}
-          {porch ? (
+          {porch && restNotYet && !h?.ready_at ? (
+            <p className="w-full text-ds-11 font-semibold" data-testid="shop-photo-after-rest">
+              {tr("sho.ho.photoAfterRest", { date: shortDate(order.ready_date) })}
+            </p>
+          ) : porch ? (
             h?.ready_at ? (
               <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
                 {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.retake")}
@@ -304,9 +312,11 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
                   {w.shopDone}
                 </Button>
               )}
-              <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {h?.ready_photo_path ? tr("sho.ho.retake") : tr("sho.ho.addReadyPhoto")}
-              </InlineTextButton>
+              {!restNotYet && (
+                <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+                  {h?.ready_photo_path ? tr("sho.ho.retake") : tr("sho.ho.addReadyPhoto")}
+                </InlineTextButton>
+              )}
             </>
           )}
           <p className="w-full text-ds-11 text-muted-foreground" data-testid="shop-handover-wait">

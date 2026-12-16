@@ -82,7 +82,7 @@ import { newItemKind } from "./shopItemEditorInputs";
 const SHOP_FORM_MEASURE = "max-w-[40rem]";
 
 /** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
-const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
+const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions", "#shop-my-items"]); // SHO-125: Edit products
 
 /**
  * Q2558: the placeholder IS the "Open a shop" form (the shorter of the two shapes), rendered invisible under one

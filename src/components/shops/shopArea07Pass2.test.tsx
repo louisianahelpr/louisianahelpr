@@ -49,7 +49,7 @@ const wrap = (ui: ReactNode) =>
     </QueryClientProvider>,
   );
 const code = (f: string) => blankComments(readFileSync(resolve(__dirname, f), "utf8"));
-const item = (id: string, status: string, title: string, price_cents = 1200) => ({ id, status, title, price_cents, subtype: "baked", kind: "made", photos: [] });
+const item = (id: string, status: string, title: string, price_cents = 1200) => ({ id, status, title, price_cents, subtype: "baked", kind: "made", photos: [], lead_time_days: 1, stock_count: null });
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -114,9 +114,9 @@ describe("M8: Products on the dashboard", () => {
     wrap(<ShopDashboardProducts shopId="s1" />);
     expect(await screen.findByRole("heading", { name: "Products · 2" })).toBeTruthy();
     const rows = screen.getAllByText((_, el) => el?.hasAttribute("data-shop-product-row") ?? false);
-    expect(rows.map((r) => r.textContent)).toEqual(["PralinesListed · $12", "FudgeDraft · $8.50"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["PralinesListed · $12 · Ready in 1 day", "FudgeDraft · $8.50 · Ready in 1 day"]); // SHO-125: readiness too
     expect(screen.getByTestId("shop-dashboard-add-item").getAttribute("href")).toBe("/shops/mine#add-item");
-    expect(screen.getByTestId("shop-dashboard-edit-products").getAttribute("href")).toBe("/shops/mine");
+    expect(screen.getByTestId("shop-dashboard-edit-products").getAttribute("href")).toBe("/shops/mine#shop-my-items"); // SHO-125
     // Audit 12-01 #220 (link half): Edit products is a 44px tap target, not a 19px text link.
     // @mutate src/components/shops/ShopDashboardProducts.tsx | className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" | className="link-standard text-ds-13 font-semibold"
     expect(screen.getByTestId("shop-dashboard-edit-products").className.split(/\s+/)).toEqual(expect.arrayContaining(["min-h-11", "inline-flex", "items-center"]));
@@ -159,7 +159,7 @@ describe("H1: the dashboard in Spanish", () => {
     delivery.fetchDeliveryOffer.mockResolvedValue({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false });
     wrap(<><ShopDashboardProducts shopId="s1" /><ShopDeliveryPicker shopId="s1" /></>);
     expect(await screen.findByRole("heading", { name: "Productos · 1" })).toBeTruthy();
-    expect(screen.getByText("Publicado · $12")).toBeTruthy();
+    expect(screen.getByText(/^Publicado · \$12/)).toBeTruthy();
     expect(await screen.findByRole("radio", { name: /Solo recogida/ })).toBeTruthy();
     expect(screen.queryByText("Pickup only")).toBeNull();
   });

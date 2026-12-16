@@ -45,3 +45,20 @@ describe("SHO-103: the closed Pickup and delivery row says what is set", () => {
     expect(code("src/components/shops/ShopDashboardView.tsx")).toMatch(/data-testid="shop-handover-summary">\{summary\}</);
   });
 });
+
+// @mutate src/components/shops/ShopDashboardProducts.tsx |           <HideSectionCreateFab active={addOnScreen} /> | {null}
+// @mutate src/components/shops/ShopDashboardProducts.tsx |                   <Link to={`/shops/mine#edit-item=${encodeURIComponent(i.id)}`} | <Link to="/shops/mine"
+describe("SHO-125 / SHO-107: the dashboard's Products", () => {
+  it("rows open their item, Edit products lands on the list, options say From, the floating Add steps aside", async () => {
+    const { itemPriceWords } = await import("@/components/shops/ShopDashboardProducts");
+    const { t } = await import("@/lib/i18n/language");
+    expect(itemPriceWords({ price_cents: 1200 }, true, t)).toBe("From $12");
+    expect(itemPriceWords({ price_cents: 1200 }, false, t)).toBe("$12");
+    const src = code("src/components/shops/ShopDashboardProducts.tsx");
+    expect(src).toMatch(/<Link to=\{`\/shops\/mine#edit-item=\$\{encodeURIComponent\(i\.id\)\}`\}/);
+    expect(src).toMatch(/to="\/shops\/mine#shop-my-items"/);
+    expect(src).toMatch(/<HideSectionCreateFab active=\{addOnScreen\} \/>/);
+    expect(code("src/components/shops/ShopEditView.tsx")).toMatch(/SECTION_HASHES = new Set\(\[[^\]]*"#shop-my-items"/);
+    expect(code("src/components/shops/ShopItemsSection.tsx")).toMatch(/\{itemPriceWords\(item, hasOptions, t\)\}/);
+  });
+});

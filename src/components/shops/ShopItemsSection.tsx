@@ -14,7 +14,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import {
   fetchShopItems,
-  formatItemPrice,
   itemPhotoUrl,
   readinessLabel,
   SHOP_ITEM_TYPE_LABEL,
@@ -32,6 +31,7 @@ import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
+import { itemPriceWords } from "./ShopDashboardProducts";
 import { useReportUnsaved } from "./unsavedSections";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -59,7 +59,7 @@ const STATUS_TONE: Record<ShopItemStatus, string> = {
 /** SHO-141: only a listed item is "taken down"; a draft, a waiting item or a not-approved one was never on the shop. */
 export const itemIsDeleted = (status: ShopItemStatus) => status !== "live";
 
-function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean }) {
+function ItemRow({ item, onEdit, onTakeDown, busy, editLocked, hasOptions = false }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean; hasOptions?: boolean }) {
   const { t } = useLanguage();
   // An older list read may come without photos: no thumbnail, no count, never a crash.
   const cover = item.photos?.[0];
@@ -77,7 +77,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
           <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
           <p className="text-ds-11 text-muted-foreground">
             <span className={`mr-1.5 inline-flex rounded-full px-2 py-0.5 font-medium ${STATUS_TONE[item.status]}`} data-testid="shop-item-status">{t(STATUS_LABEL[item.status])}</span>
-            {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
+            {itemPriceWords(item, hasOptions, t)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
           </p>
           {lessPhotos > 0 && (
             <p className="text-ds-11 text-muted-foreground" data-testid="shop-item-needs">
@@ -273,7 +273,7 @@ export default function ShopItemsSection({ shopId, ownerId, newKind = "made", st
           ) : (
             <ul className="space-y-2">
               {list.map((i) => (
-                <ItemRow key={i.id} item={i} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => (onEdit ? onEdit(i.id) : setEditing(i.id))} onTakeDown={() => setTakeDown(i)} />
+                <ItemRow key={i.id} item={i} hasOptions={!!options.data?.has(i.id)} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => (onEdit ? onEdit(i.id) : setEditing(i.id))} onTakeDown={() => setTakeDown(i)} />
               ))}
             </ul>
           )}

@@ -36,6 +36,6 @@ describe("SHO-361: My orders re-reads after a checkout return", () => {
     expect(view).toContain("refetchInterval: (q) => (checkoutReturnRefetch(q.state.data, pollUntil) ? 2000 : false),");
     expect(view).toContain("setPollUntil(Date.now() + 60_000);");
     const dl = readFileSync(resolve(__dirname, "../components/shops/ShopDigitalOrder.tsx"), "utf8");
-    expect(dl).toContain('shopWords("Getting your download ready…")');
+    expect(dl).toContain('{t("sho.dl.finishing")}');
   });
 });

@@ -139,7 +139,6 @@ export const enShopWords = {
   "shw.ready.bookAny": "Book for any open day",
   "shw.ready.bookDay": "Book {n} day ahead",
   "shw.ready.bookDays": "Book {n} days ahead",
-  "shw.getting_your_download_ready": "Getting your download ready…",
   "shw.pre.label": "Preorder · ready by {date}",
   "shw.pre.missed": "Didn't reach {n} by {date}. Everyone was refunded.",
   "shw.pre.met": "Goal reached: {n} ordered",

@@ -10,6 +10,7 @@
  * @mutate src/components/profile/earningsTab/OpenOnSpent.tsx |     onDecide(!earnedAny && spentRows( |     onDecide(false && spentRows(
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
 import { useEffect, type ReactNode } from "react";
@@ -75,10 +76,12 @@ function GoTo({ to }: { to: string }) {
 
 function renderTab(url: string, earningsJobs: Job[] = [doneJob], extra: ReactNode = null) {
   return render(
-    <MemoryRouter initialEntries={[url]}>
-      {extra}
-      <EarningsTab earningsJobs={earningsJobs} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[url]}>
+        {extra}
+        <EarningsTab earningsJobs={earningsJobs} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

@@ -79,6 +79,8 @@ const MAP_DESCRIPTION = "20261204004751_job_alerts_take_home_and_map_description
 // JOB-154 (fix queue 12-03 Q4-38): the browse view, ranked feed, map and applications reader restated to mask the
 // job text for everyone but the poster; crew spots unchanged.
 const JOB_TEXT_MASKED = "20261208035957_job_text_masked_for_everyone_but_the_poster.sql";
+// JOB-501 (12-15) restates get_jobs_for_my_applications: a series Helpr holding a date or a date offer keeps the series; crew rule untouched.
+const SERIES_DATE_HOLDERS = "20261215234942_series_date_holders_keep_the_series.sql";
 // A2-B6 restates the browse view verbatim + scope_video_url (the poster's scope video).
 const SCOPE_VIDEO = "20261029194021_browse_carries_scope_video.sql";
 const RELISTED = "(j.status = 'open' OR (j.status = 'accepted' AND j.is_group_job IS TRUE AND public.crew_spots_open(j.id) > 0))";
@@ -122,7 +124,7 @@ describe("Q1409: a booked crew's free spot is re-listed until its start", () => 
   });
 
   it.each(Object.entries(TAKES_APPLICANTS))("%s reads crew_spots_open", (fn, rule) => {
-    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked restatement`).toContain(EFFECTIVE.get(fn)?.file);
+    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED, SERIES_DATE_HOLDERS], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked/JOB-501 restatement`).toContain(EFFECTIVE.get(fn)?.file);
     expect(body(fn).replace(/\s+/g, " ")).toContain(rule.replace(/\s+/g, " "));
   });
 

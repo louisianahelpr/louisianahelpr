@@ -518,6 +518,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.items.notInApp": "Las descargas no se venden en la app.",
   "shb.profile.storefront": "Local abierto al público",
   "shb.profile.logoAlt": "Logo de {name}",
+  "shb.profile.galleryAlt": "Foto {n} de {name}",
   "shb.faqs.title": "Preguntas",
   "shb.faqs.loadFailed": "No pudimos cargar las preguntas de esta tienda.",
   "shb.flyer.order": "Haga su pedido y escríbanos en Louisiana Helpr",

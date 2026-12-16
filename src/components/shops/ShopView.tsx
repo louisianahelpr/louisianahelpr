@@ -13,14 +13,15 @@
  * NOT here yet (docs/NOT-LAUNCHED.md): request-a-quote (L53) and a map for
  * the pin (L50).
  */
-import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Printer, Share2 } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { useHeaderInDesktopBar } from "@/components/header/PageTitleBar";
 import { Button } from "@/components/ui/button";
-import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 // ShopUnavailable's words (audit 12-1 #49).
@@ -67,7 +68,7 @@ export default function ShopView() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   // Desktop website: the title row lives in the global top bar, with room for the owner's two
   // buttons. Phone: they took the title row and cut the shop's name to "B..." at 375 (audit
   // 2026-10-28 P5-5), so there they sit in the shop card's actions and the name has the row.
@@ -86,19 +87,33 @@ export default function ShopView() {
     queryFn: () => fetchShopItems(id),
     enabled: !!id && !!shop.data?.mine && !!shop.data?.offers_selling,
   });
+  // SHO-184: following says what it does (new-item alerts), once the server has saved it.
   const follow = useMutation({
     mutationFn: (next: boolean) => setShopFollow(id, next),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["shops", "page", id] }),
+    onSuccess: (_data, next) => {
+      if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name }));
+      void qc.invalidateQueries({ queryKey: ["shops", "page", id] });
+    },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
+  // SHO-177: pausing asks first (it stops new orders); opening again does not.
+  const [confirmPause, setConfirmPause] = useState(false);
   const pause = useMutation({
     mutationFn: (next: boolean) => setShopPaused(next),
     onSuccess: (paused) => {
+      setConfirmPause(false);
       toast.success(paused ? t("shv.pausedToast") : t("shv.openAgainToast"));
       void qc.invalidateQueries({ queryKey: ["shops"] });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
+
+  // SHO-181: the browser tab names the shop ("Bayou Bakes — Helpr"), as the public page does. After AppPage's own
+  // title (a child's effect runs first), and again when the language changes AppPage's.
+  const shopName = shop.data?.name ?? null;
+  useEffect(() => {
+    if (shopName) document.title = `${shopName} — Helpr`;
+  }, [shopName, lang]);
 
   // isPending, not isLoading: a read paused offline is pending but not loading,
   // and must stay the skeleton rather than claim the shop "isn't available".
@@ -171,11 +186,16 @@ export default function ShopView() {
         {s.mine && s.hidden && (
           <ShopsNotice title={t("shv.hidden")} tone="warn">
             <p>{s.hidden_reason}</p>
+            {/* SHO-188: a next step for the owner. */}
+            <p>
+              <Link to="/support" className="font-semibold underline">{t("shv.hiddenSupport")}</Link>
+            </p>
           </ShopsNotice>
         )}
         {s.paused && (
           <ShopsNotice title={s.mine ? t("shv.pausedToast") : t("shv.pausedVisitor")}>
-            {s.mine && <p>{t("shv.pausedBody")}</p>}
+            {/* SHO-188: a visitor is told what still works. */}
+            <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p>
           </ShopsNotice>
         )}
         {/* SHO-038: the owner's setup steps (pickup address first) sit at the top until each is done. */}
@@ -207,6 +227,17 @@ export default function ShopView() {
                 </div>
               )}
               {!s.mine && <ShopMessageButton shopId={s.id} />}
+              {/* SHO-184: asking for a custom order is a real button beside Message, not an 11px link. */}
+              {takesCustom && !s.mine && !s.paused && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => document.getElementById("shop-custom-request")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  {t("shv.askCustom")}
+                </Button>
+              )}
               <Button type="button" variant="outline" className="rounded-full" onClick={() => void shareShop(shareable)}>
                 <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
                 {s.mine ? t("shv.shareMine") : t("shv.share")}
@@ -227,20 +258,15 @@ export default function ShopView() {
           }
         />
         {/* Area 07 L7 (design audit 11-18): what the shop offers is header meta beside the followers, not a whole card. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-ds-11 text-muted-foreground" data-testid="shop-offers">
-          <p>
-            {s.follower_count === 1 ? t("shv.oneFollower") : t("shv.followers", { n: s.follower_count })}
-            {offersLine ? ` · ${offersLine}` : ""}
-          </p>
-          {offersLine && takesCustom && !s.mine && !s.paused && (
-            <InlineTextButton
-              className="text-ds-11 underline"
-              onClick={() => document.getElementById("shop-custom-request")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            >
-              {t("shv.askCustom")}
-            </InlineTextButton>
-          )}
-        </div>
+        {/* SHO-184: no "0 followers" on a new shop; the line shows only when it has something to say. */}
+        {(s.follower_count > 0 || offersLine) && (
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-ds-11 text-muted-foreground" data-testid="shop-offers">
+            <p>
+              {[s.follower_count > 0 ? (s.follower_count === 1 ? t("shv.oneFollower") : t("shv.followers", { n: s.follower_count })) : null, offersLine]
+                .filter(Boolean).join(" · ")}
+            </p>
+          </div>
+        )}
         {s.mine && <ShopTalksCard />}
         <ShopTalkFromLink />
         <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
@@ -263,14 +289,29 @@ export default function ShopView() {
             </ul>
           </ShopCard>
         )}
-        <ShopGallery photos={s.photos} />
+        <ShopGallery photos={s.photos} name={s.name} />
         {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
         <ShopFaqs shopId={s.id} />
         {!s.mine && <ShopReportShop shopId={s.id} />}
         {s.mine && (
-          <Button type="button" variant="outline" disabled={pause.isPending} onClick={() => pause.mutate(!s.paused)}>
+          <Button type="button" variant="outline" disabled={pause.isPending} onClick={() => (s.paused ? pause.mutate(false) : setConfirmPause(true))}>
             {s.paused ? t("shv.openAgain") : t("shv.pause")}
           </Button>
+        )}
+        {s.mine && (
+          <BrandConfirmDialog
+            open={confirmPause}
+            onOpenChange={(open) => { if (!open) setConfirmPause(false); }}
+            title={t("shv.pauseConfirmTitle")}
+            description={t("shv.pausedBody")}
+            primaryLabel={t("shv.pauseConfirm")}
+            primaryDisabled={pause.isPending}
+            onPrimary={(e) => {
+              e.preventDefault();
+              pause.mutate(true);
+            }}
+            secondaryLabel={t("shv.keepOpen")}
+          />
         )}
       </div>
       </ShopCartProvider>

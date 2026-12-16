@@ -128,7 +128,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
           </ul>
         </ShopCard>
       )}
-      <ShopGallery photos={shop.photos} />
+      <ShopGallery photos={shop.photos} name={shop.name} />
       {/* FTU-0884: its "Paying" line describes a checkout nobody can reach until ordering opens to everyone. */}
       {ordersOpen && <>
       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}

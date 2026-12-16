@@ -189,7 +189,7 @@ describe("audit 12-01 #190 (slice): a shop's profile cards speak Spanish", () =>
         <MemoryRouter>
           <ShopItemsGrid items={[]} />
           <ShopHoursCard hours={[{ weekday: 1, opens: "09:00", closes: "17:00" }]} />
-          <ShopGallery photos={[{ id: "p1", kind: "gallery", storage_path: "s1/p1.jpg" }]} />
+          <ShopGallery name="Bayou Bakes" photos={[{ id: "p1", kind: "gallery", storage_path: "s1/p1.jpg" }]} />
         </MemoryRouter>,
       );
     try {

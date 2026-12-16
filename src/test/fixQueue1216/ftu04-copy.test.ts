@@ -212,7 +212,7 @@ describe("FTU-0413: the other person is named on a schedule change in every card
   it("the series card's request rows pass the first name on", () => {
     const src = code("src/components/series/JobSeriesCardControls.tsx");
     const rows = src.slice(src.indexOf("function JobRequestRows"));
-    expect(rows).toMatch(/<ScheduleChangeForJob [^>]*otherFirst=\{\(otherName \?\? ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| null\} hideAsk \/>/);
+    expect(rows).toMatch(/<ScheduleChangeForJob [^>]*otherFirst=\{\(otherName \?\? ""\)\.trim\(\)\.split\(\/\\s\+\/\)\[0\] \|\| null\} viewer=/);
   });
 });
 

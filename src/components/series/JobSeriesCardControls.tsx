@@ -220,7 +220,7 @@ export function JobRequestRows({
 }) {
   return (
     <>
-      <ScheduleChangeForJob job={job} userId={userId} viewer={viewer} expanded={expanded} otherFirst={(otherName ?? "").trim().split(/\s+/)[0] || null} hideAsk />
+      <ScheduleChangeForJob job={job} userId={userId} otherFirst={(otherName ?? "").trim().split(/\s+/)[0] || null} viewer={viewer} expanded={expanded} hideAsk />
       <RefundRequestPanel job={job} userId={userId} otherName={otherName} feeFallbackPercent={feeFallbackPercent} expanded={expanded} />
     </>
   );

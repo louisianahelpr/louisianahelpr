@@ -164,3 +164,22 @@ describe("JOB-077: 'How your post will look' shows the town, day, time and tags 
     expect(previewMeta(undefined).tags).toEqual([]);
   });
 });
+
+describe("JOB-059 (part): the address block reads the member's language", () => {
+  it("no English literal left in AddressBlock; every postJob.addr key has its Spanish", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { blankComments } = await import("./helpers/blankNonCode");
+    const { en } = await import("@/lib/i18n/en");
+    const { es: esAll } = await import("@/lib/i18n/es");
+    const src = blankComments(readFileSync("src/components/postjob/AddressBlock.tsx", "utf8"));
+    for (const english of ["Start typing, then pick your address", ">Enter it yourself<", ">Search for it instead<", ">Street address<", "Add the zip code to continue.", "Only your city is shown", "Helpr works in Louisiana only"]) {
+      expect(src, english).not.toContain(english);
+    }
+    const keys = Object.keys(en).filter((k) => k.startsWith("postJob.addr."));
+    expect(keys.length).toBe(16);
+    for (const k of keys) {
+      expect(esAll[k as keyof typeof esAll], k).toBeTruthy();
+      expect(src).toContain(`t("${k}")`);
+    }
+  });
+});

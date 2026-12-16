@@ -16,7 +16,7 @@
  * @mutate src/components/shops/ShopItemStartPhotos.tsx | {wordInLang("sed.ie.startPhotos", "Start with photos")} | Start with photos
  * @mutate src/components/shops/ShopItemPhotosSection.tsx | {wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")} | Photos (3 to 12)
  * @mutate src/components/shops/ShopDigitalFiles.tsx | {wordInLang("sed.ie.notChecked", "Not checked yet")} | Not checked yet
- * @mutate src/components/shops/ShopItemEditor.tsx | leading-snug">{wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}</Label> | leading-snug">{SHOP_ITEM_STATEMENTS[k]}</Label>
+ * @mutate src/components/shops/ShopItemEditor.tsx |                 {wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}\n |                 {SHOP_ITEM_STATEMENTS[k]}\n
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx | font-semibold">{wordInLang("sed.io.title", "Options (optional)")}</h4> | font-semibold">Options (optional)</h4>
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx | secondaryLabel={wordInLang("sed.io.keep", "Keep them")} | secondaryLabel="Keep them"
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx | return wordInLang("sed.io.typePrice", "Type a price, like 12.50."); | return "Type a price, like 12.50.";
@@ -379,7 +379,10 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
       });
       press("sed.po.pushSave")("es");
       await waitFor(() => expect(toast).toHaveBeenCalledWith("Fecha cambiada. Se les avisó a 3 compradores."));
-      press("sed.po.turnOff")("es");
+      // SHO-146 (ml-sho-04): Turn off is open only while nobody has ordered (the server refuses otherwise), so it is
+      // pressed on a preorder with no orders yet.
+      pre.fetchItemPreorders.mockResolvedValue(new Map([["it1", { ...RUNNING, ordered: 0 }]]));
+      await drawIn("es", editor()(), section, press("sed.po.turnOff"));
       await waitFor(() => expect(toast).toHaveBeenCalledWith("Preventa apagada."));
       for (const k of ["sed.po.toastMoved1", "sed.po.toastMovedN", "sed.po.toastMoved", "sed.po.toastOff", "sed.po.toastSaved"] as const) {
         expect(esShopEdit[k], k).not.toMatch(ENGLISH_WORD);

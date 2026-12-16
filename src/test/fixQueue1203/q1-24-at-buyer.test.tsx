@@ -16,7 +16,7 @@
  */
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -79,7 +79,12 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     for (const fn of ["shops_set_item_at_buyer", "shop_order_line_snapshot_tax_kind", "shops_shop_items"]) {
       expect(body(fn), fn).not.toContain("fabric_cleaning'");
     }
-    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql"), "utf8"));
+    // The constraint's newest statement, wherever it lives (SHO-159's 20261216021422 restated shops_shop_items, so the
+    // file that adds the constraint is no longer the newest for every function it defines).
+    const MIGS = resolve(ROOT, "supabase/migrations");
+    const withCheck = readdirSync(MIGS).filter((f) => f.endsWith(".sql")).sort()
+      .filter((f) => /shop_order_lines_at_buyer_(?:fabric|service)/.test(blankSqlComments(readFileSync(resolve(MIGS, f), "utf8"))));
+    const sql = blankSqlComments(readFileSync(resolve(MIGS, withCheck[withCheck.length - 1]), "utf8"));
     expect(sql).toMatch(/DROP CONSTRAINT IF EXISTS shop_order_lines_at_buyer_fabric;/);
     expect(sql).toMatch(/ADD CONSTRAINT shop_order_lines_at_buyer_service\s+CHECK \(NOT at_buyer OR kind = 'service'\);/);
     expect(SHOPS_ERROR_COPY.at_buyer_not_allowed).toBe("Only a service can be done at the buyer's place.");

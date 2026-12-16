@@ -179,7 +179,7 @@ describe("an owner's empty shop leads with Add an item", () => {
 
 describe("audit 12-01 #190 (slice): a shop's profile cards speak Spanish", () => {
   // @mutate src/components/shops/ShopProfile.tsx | <p className="text-ds-13 text-muted-foreground">{t("shb.profile.noItems")}</p> | <p className="text-ds-13 text-muted-foreground">No items listed yet.</p>
-  // @mutate src/components/shops/ShopProfile.tsx | <ShopCard id="shop-hours" title={t("shb.profile.hours")} | <ShopCard id="shop-hours" title="Hours"
+  // @mutate src/components/shops/ShopProfile.tsx |   const title = storefront === undefined ? t("shb.profile.hours") : |   const title = storefront === undefined ? "Hours" :
   // @mutate src/components/shops/ShopProfile.tsx | <ShopCard id="shop-photos" title={t("shb.profile.photos")}> | <ShopCard id="shop-photos" title="Photos">
   it("the empty Items line, and the Hours and Photos titles, in English and then in Spanish", async () => {
     const { ShopItemsGrid, ShopHoursCard, ShopGallery } = await import("./ShopProfile");

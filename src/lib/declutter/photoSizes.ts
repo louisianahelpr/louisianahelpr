@@ -35,7 +35,7 @@ export function squarePhotoUrl(publicUrl: string, px: number): string | null {
  */
 export function widePhotoUrl(publicUrl: string, px: number): string | null {
   const at = publicUrl.indexOf(PUBLIC_OBJECT);
-  if (at < 0 || publicUrl.includes("?")) return null;
+  if (publicUrl.includes("?") || at < 0) return null;
   return `${publicUrl.slice(0, at)}/storage/v1/render/image/public/${publicUrl.slice(at + PUBLIC_OBJECT.length)}?width=${px}&quality=60`;
 }
 

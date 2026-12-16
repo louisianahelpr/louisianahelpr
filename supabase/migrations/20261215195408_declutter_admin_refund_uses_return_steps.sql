@@ -11,7 +11,13 @@
 --   * declutter_admin_decide_problem (restated from 20261211000500): a full refund for an item reported not as
 --     described or damaged, not yet brought back, puts the sale's refund request in 'returning' (a request is made if
 --     the problem was reported without one) with admin_refund_reason = the decision's reason. Nothing is refunded yet;
---     the payout stays held (declutter_sale_final reads 'returning'). Both sides are told what happens next.
+--     the payout stays held (declutter_sale_final reads 'returning', below). Both sides are told what happens next.
+--   * declutter_sale_final (restated from 20261026155251; review MUST-FIX 2026-12-15): a 'returning' request holds the
+--     sale BEFORE the decided-sale check. Deciding the problem marks it 'decided', and declutter_sale_decided read that
+--     as final, so declutter_payouts_due paid the seller while the return was pending and the refund on "I got it back"
+--     then failed payout_already_sent. Only 'returning' moved up: it is a full refund already promised, and it always
+--     ends (refunded, or handed to the team at the deadline). 'open' and 'offered' keep their place after the decided
+--     check, so an admin's "pay the seller" is still final at once.
 --     Every other full refund (the item never arrived, already brought back, a no-show, safety or other report) is
 --     refunded at once as before, with no give-back line.
 --   * declutter_refund_item_returned (restated from 20261103150842): marks the item back first, then refunds under
@@ -30,6 +36,35 @@ ALTER TABLE public.declutter_refund_requests ADD CONSTRAINT declutter_refund_req
   CHECK (admin_refund_reason IS NULL OR admin_refund_reason IN ('not_as_described', 'admin_no_fault', 'admin_buyer_fault'));
 COMMENT ON COLUMN public.declutter_refund_requests.admin_refund_reason IS
   'DEC-238: set when our team decided a full refund that waits for the item back; the refund is sent under this reason on "I got it back" or at the deadline.';
+
+-- Restated from 20261026155251; the one change is marked CHANGED (DEC-238 review).
+CREATE OR REPLACE FUNCTION public.declutter_sale_final(p_order_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+  SELECT COALESCE((
+    SELECT CASE
+             WHEN o.status <> 'handed_over' THEN true
+             -- CHANGED (DEC-238 review): a return in progress (a full refund promised, waiting for the item) holds even
+             -- a sale whose problem our team decided, so the seller is never paid before that refund goes out.
+             WHEN EXISTS (SELECT 1 FROM public.declutter_refund_requests r
+                           WHERE r.order_id = o.id AND r.status = 'returning') THEN false
+             WHEN public.declutter_sale_decided(o.id) THEN true
+             WHEN EXISTS (SELECT 1 FROM public.declutter_refund_requests r
+                           WHERE r.order_id = o.id AND r.status IN ('open', 'offered', 'returning')) THEN false
+             WHEN o.handed_over_at IS NULL THEN true
+             ELSE now() >= greatest(o.handed_over_at + interval '24 hours',
+                                    COALESCE((SELECT r.declined_at + interval '24 hours' FROM public.declutter_refund_requests r
+                                               WHERE r.order_id = o.id AND r.status = 'declined'), o.handed_over_at))
+                           + interval '10 minutes'
+           END
+      FROM public.declutter_orders o WHERE o.id = p_order_id), false);
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_sale_final(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.declutter_sale_final(uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.declutter_refund_after_handover(p_order_id uuid, p_reason text, p_part_cents integer)
  RETURNS jsonb

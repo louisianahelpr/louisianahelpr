@@ -15,6 +15,15 @@
 --     declutter_order_gift_net_cents (the payout queues' "what the gift still paid") subtracts both kinds and a
 --     retry under the same key answers 'already_restored', never a second credit.
 --   * Value is conserved: the card grows by exactly the restored cents, and the cap (the order's gift net) is unchanged.
+--   * Review fix (lh-money-escrow MUST-FIX, 2026-12-15): only a card no refund minted is folded into
+--     (restored_from_declutter_order_id IS NULL AND restored_from_job_id IS NULL). Folding into a card an earlier refund
+--     of the order minted counted those cents twice in the gift net ($50 gift, $10 back minted a card, $5 folded into
+--     it: net 3000, not 3500); folding into a job-refund card changed the cents restore_gift_card_for_job reports on a
+--     retry (process-scheduled-payouts compares them).
+--   * Every new give-back, minted or folded, is one ledger row with the cents restored. The gift net subtracts the
+--     ledger plus only the cards minted before this change (no ledger row), so a buyer spending a minted card never
+--     raises the net (which reopened the cap), and a retry answers 'already_restored' with the cents restored, never
+--     the card's amount now.
 -- Callers (declutter-money's two refund steps) read only `outcome`; 'restored' and 'already_restored' are unchanged.
 -- Replay-safe: CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE.
 --
@@ -28,7 +37,7 @@ CREATE TABLE IF NOT EXISTS public.declutter_gift_restores (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE public.declutter_gift_restores IS
-  'DEC-140: a Declutter refund given back to gift balance by adding to the buyer''s spendable card of the same donation (credit_id). One row per refund key. Service role only.';
+  'DEC-140: a Declutter refund given back to gift balance: the cents restored and the card they went to (credit_id: a spendable card of the same donation they were added to, or the card minted for them). One row per refund key. Service role only.';
 ALTER TABLE public.declutter_gift_restores ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.declutter_gift_restores FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.declutter_gift_restores TO service_role;
@@ -50,8 +59,11 @@ SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $fn$
   SELECT greatest(0, o.gift_cents
+    -- Review fix: only cards minted before the ledger (no ledger row for their key); every newer give-back is a row.
     - COALESCE((SELECT sum(round(g.amount * 100))::integer FROM public.gift_cards g
-                 WHERE g.restored_from_declutter_order_id = o.id), 0)
+                 WHERE g.restored_from_declutter_order_id = o.id
+                   AND NOT EXISTS (SELECT 1 FROM public.declutter_gift_restores x
+                                    WHERE x.refund_key = g.restored_declutter_refund_key)), 0)
     - COALESCE((SELECT sum(r.restore_cents)::integer FROM public.declutter_gift_restores r
                  WHERE r.order_id = o.id), 0))
     FROM public.declutter_orders o WHERE o.id = p_order_id;
@@ -81,15 +93,17 @@ BEGIN
   IF NOT FOUND THEN
     RETURN jsonb_build_object('outcome', 'order_not_found');
   END IF;
+  -- Review fix: the ledger first: the cents this key restored, whatever the card holds now.
+  SELECT credit_id, restore_cents INTO v_existing FROM public.declutter_gift_restores WHERE refund_key = p_refund_key;
+  IF FOUND THEN
+    RETURN jsonb_build_object('outcome', 'already_restored', 'credit_id', v_existing.credit_id,
+                              'restore_cents', v_existing.restore_cents);
+  END IF;
+  -- A card minted before the ledger: its amount is the only record of it.
   SELECT id, amount INTO v_existing FROM public.gift_cards WHERE restored_declutter_refund_key = p_refund_key;
   IF FOUND THEN
     RETURN jsonb_build_object('outcome', 'already_restored', 'credit_id', v_existing.id,
                               'restore_cents', round(v_existing.amount * 100)::integer);
-  END IF;
-  SELECT credit_id, restore_cents INTO v_existing FROM public.declutter_gift_restores WHERE refund_key = p_refund_key;
-  IF FOUND THEN
-    RETURN jsonb_build_object('outcome', 'already_restored', 'credit_id', v_existing.credit_id,
-                              'restore_cents', v_existing.restore_cents, 'folded', true);
   END IF;
   SELECT id, donor_id, recipient_id, recipient_email, category, message, occasion, design_id, expires_at, payment_status,
          parent_credit_id
@@ -128,6 +142,9 @@ BEGIN
        AND g.payment_status = 'paid'
        AND g.declutter_order_id IS NULL
        AND g.job_id IS NULL
+       -- Review fix: never a card a refund minted (this order's earlier give-back, or a job refund's).
+       AND g.restored_from_declutter_order_id IS NULL
+       AND g.restored_from_job_id IS NULL
      ORDER BY g.created_at DESC, g.id
      LIMIT 1
      FOR UPDATE OF g;
@@ -151,6 +168,9 @@ BEGIN
           COALESCE(v_credit.payment_status, 'paid'), v_credit.category, v_credit.message, v_credit.occasion,
           v_credit.design_id, v_credit.id, p_order_id, p_refund_key, NULL)
   RETURNING id INTO v_new;
+  -- Review fix: a minted give-back is a ledger row too (the cents restored, never the card's later amount).
+  INSERT INTO public.declutter_gift_restores (refund_key, order_id, credit_id, restore_cents)
+  VALUES (p_refund_key, p_order_id, v_new, v_cents);
   RETURN jsonb_build_object('outcome', 'restored', 'credit_id', v_new, 'parent_credit_id', v_credit.id,
                             'restore_cents', v_cents, 'payment_status', COALESCE(v_credit.payment_status, 'paid'));
 END;

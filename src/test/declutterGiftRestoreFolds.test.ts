@@ -8,6 +8,10 @@
  * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |     - COALESCE((SELECT sum(r.restore_cents)::integer FROM public.declutter_gift_restores r |     - 0 * COALESCE((SELECT sum(r.restore_cents)::integer FROM public.declutter_gift_restores r
  * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |   SELECT credit_id, restore_cents INTO v_existing FROM public.declutter_gift_restores WHERE refund_key = p_refund_key; |   SELECT credit_id, restore_cents INTO v_existing FROM public.declutter_gift_restores WHERE false;
  * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |        AND g.payment_status = 'paid' |        AND true
+ * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |        AND g.restored_from_declutter_order_id IS NULL |        AND true
+ * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |        AND g.restored_from_job_id IS NULL |        AND true
+ * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |   VALUES (p_refund_key, p_order_id, v_new, v_cents); |   SELECT p_refund_key, p_order_id, v_new, v_cents WHERE false;
+ * @mutate supabase/migrations/20261215194701_declutter_gift_restore_folds_into_card.sql |                    AND NOT EXISTS (SELECT 1 FROM public.declutter_gift_restores x |                    AND EXISTS (SELECT 1 FROM public.declutter_gift_restores x
  */
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
@@ -34,6 +38,17 @@ describe("DEC-140 a Declutter gift give-back stays on one card", () => {
     expect(restore).toContain("AND g.recipient_id = v_credit.recipient_id");
     expect(restore).toMatch(/INSERT INTO public\.declutter_gift_restores \(refund_key, order_id, credit_id, restore_cents\)/);
     expect(restore).toContain("FROM public.declutter_gift_restores WHERE refund_key = p_refund_key");
+  });
+
+  it("review fix: never folds into a card a refund minted; every give-back, minted or folded, is one ledger row", () => {
+    expect(restore).toContain("AND g.restored_from_declutter_order_id IS NULL AND g.restored_from_job_id IS NULL");
+    expect(restore).toContain("RETURNING id INTO v_new; INSERT INTO public.declutter_gift_restores (refund_key, order_id, credit_id, restore_cents) VALUES (p_refund_key, p_order_id, v_new, v_cents);");
+    // A retry answers from the ledger (the cents restored) before the legacy minted card's amount.
+    expect(restore.indexOf("FROM public.declutter_gift_restores WHERE refund_key = p_refund_key")).toBeGreaterThan(0);
+    expect(restore.indexOf("FROM public.declutter_gift_restores WHERE refund_key = p_refund_key"))
+      .toBeLessThan(restore.indexOf("FROM public.gift_cards WHERE restored_declutter_refund_key = p_refund_key"));
+    // The net counts a minted card's amount only when it has no ledger row (minted before the ledger).
+    expect(net).toContain("WHERE g.restored_from_declutter_order_id = o.id AND NOT EXISTS (SELECT 1 FROM public.declutter_gift_restores x WHERE x.refund_key = g.restored_declutter_refund_key)");
   });
 
   it("the gift net subtracts folded give-backs too, so payouts never also pay out restored gift", () => {

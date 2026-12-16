@@ -29,6 +29,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { resolveApplyErrorCopy } from "@/pages/home/applyErrorCopy";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 
 const MIGRATIONS = resolve(__dirname, "..", "..", "supabase", "migrations");
 
@@ -135,3 +136,48 @@ describe("every apply-path refusal has copy", () => {
 // CALLS rather than raising itself, is outside its inventory —
 // rpcErrorCopyCoverage.test.ts follows that transitive chain for RPCs.
 // @mutate src/pages/home/applyErrorCopy.ts | job_expired: "This posting has expired.", |
+
+/*
+ * JOB-155 (12-03 audit): apply_to_job's own prose RAISEs. 'This job is not accepting applications yet' (the funding
+ * gate) had no copy, so the Helpr got "tap retry" for an apply that can never succeed. The literals come from the
+ * NEWEST body of apply_to_job and apply_to_job_with_time; each must resolve through applyErrorCopy or the RPC's own
+ * lifecycleErrorCopy table, exactly as useApplyFlow reads them.
+ */
+function newestRpcBody(fn: string): string {
+  const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort();
+  const head = new RegExp(`create\\s+(?:or\\s+replace\\s+)?function\\s+(?:public\\.)?"?${fn}"?\\s*\\(`, "i");
+  for (let i = files.length - 1; i >= 0; i--) {
+    const sql = readFileSync(join(MIGRATIONS, files[i]), "utf8");
+    const at = sql.search(head);
+    if (at === -1) continue;
+    const tag = sql.slice(at).match(/\bAS\s+(\$[a-z_]*\$)/i);
+    if (!tag) continue;
+    const open = sql.indexOf(tag[1], at);
+    const close = sql.indexOf(tag[1], open + tag[1].length);
+    if (close === -1) continue;
+    return sql.slice(open, close);
+  }
+  return "";
+}
+
+describe("every apply RPC refusal has copy (JOB-155)", () => {
+  const rpcs = ["apply_to_job", "apply_to_job_with_time"] as const;
+  const literals = rpcs.flatMap((fn) =>
+    [...blankSqlComments(newestRpcBody(fn)).matchAll(/raise\s+exception\s+'([^']+)'/gi)].map((m) => [fn, m[1]] as const),
+  );
+
+  it("the inventory is real", () => {
+    expect(literals.map(([, l]) => l)).toContain("This job is not accepting applications yet");
+    expect(literals.length).toBeGreaterThan(5);
+  });
+
+  it.each(literals)("%s: '%s' resolves to a sentence with no retry", (fn, literal) => {
+    const err = { message: literal };
+    const copy = resolveApplyErrorCopy(literal) ?? rpcErrorMessage(fn, err) ?? rpcErrorMessage("apply_to_job", err);
+    expect(copy, `${fn} raises '${literal}' and the Helpr would get the generic "tap retry" toast`).toBeTruthy();
+    expect(copy).not.toBe(literal);
+    // "Try again in a bit" after a rate window is a wait, not a retry button; "tap retry" is the defect.
+    expect(copy ?? "").not.toMatch(/\bretry\b/i);
+  });
+});
+// @mutate src/pages/home/applyErrorCopy.ts | "This job is not accepting applications yet": "This job isn't taking applications right now. Check back soon.", |

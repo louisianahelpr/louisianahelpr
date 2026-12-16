@@ -730,6 +730,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
+  // SHO-244 (20261215120200): the shop's New order names the item, the shop's amount and the answer-by time; the buyer's
+  // Order accepted says where to look next. "and more" first, so the one-line shape's {q} never swallows it.
+  ['New order: {n} × "{q}" and more for {day}, {amount} for you. Accept or decline by {wd} {time}, or it\'s cancelled and the buyer isn\'t charged.', 'Pedido nuevo: {n} × "{q}" y más para el {day}, {amount} para usted. Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador.'],
+  ['New order: {n} × "{q}" for {day}, {amount} for you. Accept or decline by {wd} {time}, or it\'s cancelled and the buyer isn\'t charged.', 'Pedido nuevo: {n} × "{q}" para el {day}, {amount} para usted. Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador.'],
+  ["The shop accepted your order for {day} and your card was charged {amount}. Open Shops > Orders to see where to pick it up.", "La tienda aceptó su pedido para el {day} y se cobró {amount} a su tarjeta. Abra Tiendas > Pedidos para ver dónde recogerlo."],
+  ["The shop accepted your order for {day} and your card was charged {amount}. The shop brings it to you. Open Shops > Orders for the details.", "La tienda aceptó su pedido para el {day} y se cobró {amount} a su tarjeta. La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles."],
+  ["The shop accepted your order for {day} and your card was charged {amount}. A Helpr brings it to you. Open Shops > Orders to follow it.", "La tienda aceptó su pedido para el {day} y se cobró {amount} a su tarjeta. Un Helpr se lo lleva. Abra Tiendas > Pedidos para seguirlo."],
+  ["The shop accepted your order for {day} and your card was charged {amount}. Open Shops > Orders for the details.", "La tienda aceptó su pedido para el {day} y se cobró {amount} a su tarjeta. Abra Tiendas > Pedidos para ver los detalles."],
   ["A new order for {day} is waiting. Accept or decline it by the end of {day}, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo antes de que termine el {day}, o vence."],
   ["A new order for {day} is waiting. Accept or decline it within 24 hours, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo en menos de 24 horas, o vence."],
   ["Your card is held, not charged. The shop has until the end of {day} to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. La tienda tiene hasta que termine el {day} para aceptar; solo se le cobra si acepta."],

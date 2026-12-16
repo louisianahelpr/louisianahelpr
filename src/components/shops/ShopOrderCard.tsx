@@ -227,6 +227,14 @@ export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "
   return tr(order.preorder_item_id ? "sho.datePreorder" : service ? "sho.dateService" : "sho.dateReady", { date: readyDateText(order.ready_date) });
 }
 
+/** SHO-244: "Fri 3:12 PM" (Louisiana time) for a held order's answer-by time, or null once it has passed. */
+function shopAnswerByWhen(acceptBy: string | null | undefined): string | null {
+  if (!acceptBy) return null;
+  const at = new Date(acceptBy);
+  if (!(at.getTime() > Date.now())) return null;
+  return at.toLocaleString(undefined, { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
 function OrderStatusPill({ text }: { text: string }) {
   return (
@@ -282,6 +290,10 @@ export function ShopOrderCard({
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
       {deadline}
+      {/* SHO-244: the buyer's held order says by when the shop must answer (it drops after that, nothing charged). */}
+      {side === "buyer" && order.status === "held" && shopAnswerByWhen(order.accept_by) && (
+        <p className="text-ds-13" data-testid="shop-order-answer-by">{t("sho.shopHasUntil", { when: shopAnswerByWhen(order.accept_by)! })}</p>
+      )}
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (

@@ -856,3 +856,12 @@ describe("Shops deep audit 12-03 lane 06: the buyer's withdraw and the deposit o
     expect(screen.queryByRole("button", { name: "Take photo and mark ready" })).toBeNull();
   });
 });
+
+describe("Shops deep audit 12-03 lane 06: the buyer's held order", () => {
+  // @mutate src/components/shops/ShopOrderCard.tsx |       {side === "buyer" && order.status === "held" && shopAnswerByWhen(order.accept_by) && ( |       {false && (
+  it("SHO-244: says by when the shop must answer", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({ id: "o1" })]);
+    renderAt("/shops/orders", "/shops/orders", <ShopOrdersPage />);
+    expect((await screen.findByTestId("shop-order-answer-by")).textContent).toMatch(/^The shop has until \S+ \d{1,2}:\d{2}\s?[AP]M to answer\.$/);
+  });
+});

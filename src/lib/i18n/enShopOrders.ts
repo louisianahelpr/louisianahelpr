@@ -41,6 +41,7 @@ export const enShopOrders = {
   "sho.note": "Note: {note}",
   "sho.shopReason": "Shop's reason: {reason}",
   "sho.yourReason": "Your reason: {reason}",
+  "sho.shopHasUntil": "The shop has until {when} to answer.",
   "sho.aShopper": "A shopper",
   "sho.left.hm": "{h}h {m}m",
   "sho.left.m": "{m}m",

@@ -37,6 +37,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.note": "Nota: {note}",
   "sho.shopReason": "Motivo de la tienda: {reason}",
   "sho.yourReason": "Su motivo: {reason}",
+  "sho.shopHasUntil": "La tienda tiene hasta el {when} para responder.",
   "sho.aShopper": "Un cliente",
   "sho.left.hm": "{h}h {m}m",
   "sho.left.m": "{m}m",

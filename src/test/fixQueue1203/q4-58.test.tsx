@@ -9,7 +9,7 @@
  *   JOB-182 / FTU-0200: one name for "offer this Helpr a job" (Jobs small call Q22): "Offer Lexi a job".
  *   FTU-0241 (dialog half): the held-card line on the Hire sheet carries the same safety sentence as the paid one.
  *   JOB-174: an offer the Helpr has not accepted is not a booking: no "booked for two jobs" notice, no card clash line and
- *     no schedule-change refusal from it; the notice fires when the accept lands (20261209235910; PGlite proof
+ *     no schedule-change refusal from it; the notice fires when the accept lands (20261216233021; PGlite proof
  *     src/test/pglite/q458BookingClashAfterAccept.pglite.mjs: all PASS, NEW_MIGRATION=skip: 4 FAILED).
  *   FTU-1775 (invite half): a profile opened from Declutter (?from=declutter) shows no "Offer a job" button.
  *
@@ -43,10 +43,10 @@
  * @mutate supabase/functions/saved-helper-availability-push/index.ts | Tap to offer them a job.` | Tap to send a direct offer.`
  * @mutate supabase/functions/_shared/noticeEs.ts | ["{name} has new openings. Tap to offer them a job.", | ["{name} has new openings. Tap to send a direct offer.",
  * @mutate src/lib/i18n/esJobsHelpr.ts | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.", | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Sin falta, diga lo que diga.",
- * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
- * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
- * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql |                AND o.helper_confirmed_at IS NOT NULL |                AND true
- * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
+ * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
+ * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
+ * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |                AND o.helper_confirmed_at IS NOT NULL |                AND true
+ * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
  * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
  * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
  */
@@ -202,7 +202,7 @@ describe("JOB-181: an offer clock that runs to the start never promises a reopen
     expect(body).toMatch(/CASE WHEN v_cap_ended\s+THEN '" when the job started, so the offer closed\. No strike\.'/);
     expect(body).not.toMatch(/when the job started, so it went back to everyone/);
     const es = noticeInSpanish('The deadline passed on "Rake" when the job started, so the offer closed. No strike.');
-    expect(es).toBe('El plazo de "Rake" pasó cuando empezó el trabajo, así que la oferta se cerró. No cuenta como falta.');
+    expect(es).toBe('El plazo de "Rake" pasó cuando empezó el trabajo, así que la oferta se cerró. Sin penalización.');
     expect(es).not.toMatch(/sin falta/i);
   });
 });
@@ -484,7 +484,7 @@ describe("JOB-174: an offer the Helpr has not accepted is not a booking", () => 
   });
 
   it("JOB-174: the notice trigger also fires when the accept is stamped, and never before it", () => {
-    const sql = blankSqlComments(readFileSync(join(REPO, "supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql"), "utf8"));
+    const sql = blankSqlComments(readFileSync(join(REPO, "supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql"), "utf8"));
     const trig = sql.slice(sql.lastIndexOf("CREATE TRIGGER zz_notify_helpr_of_booking_clash"));
     expect(trig).toMatch(/AFTER UPDATE OF helper_id, status, date_needed, start_time, estimated_hours, helper_confirmed_at ON public\.jobs/);
     expect(trig).toMatch(/AND NEW\.helper_confirmed_at IS NOT NULL/);

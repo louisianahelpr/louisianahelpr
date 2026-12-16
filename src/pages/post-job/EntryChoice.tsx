@@ -212,7 +212,8 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     // `budget` seeded by a gift link would be overwritten a moment later
     // anyway. Drop it rather than leave a stale number racing the prefill.
     next.delete("budget");
-    navigate(`/post-job?${next.toString()}`);
+    // JOB-089: Back from the form it opens returns here, not to Home.
+    navigate(`/post-job?${next.toString()}`, { state: { fromPostEntry: true } });
   };
 
   const hasRecent = recentPosted && recentPosted.length > 0;

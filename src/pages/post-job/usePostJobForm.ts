@@ -4,6 +4,7 @@ import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { notesContactLeak } from "@/lib/contactLeakField";
 import { track } from "@/lib/analytics";
 import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { taxKindFor } from "@/lib/salesTax";
@@ -673,6 +674,7 @@ export function usePostJobForm() {
     helprActivity,
   } = useJobDerived({
     zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)),
+    notesBlocked: !!notesContactLeak({ includeMaterials, materialsNote, specialRequirements }),
     budget,
     isUrgent,
     urgentFee,
@@ -742,6 +744,13 @@ export function usePostJobForm() {
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
+    } else if ((location.state as { fromPostEntry?: boolean } | null)?.fromPostEntry) {
+      // JOB-089: a Repost tile or a saved-Helpr pick opened this form from the ways-to-start screen: Back returns
+      // there (the entry it was opened from), not to Home. The fields it filled are cleared by the next start.
+      setFormPage(1);
+      setCategoryGroup(null);
+      setStep("entry");
+      navigate(-1);
     } else {
       navigate("/home");
     }
@@ -959,6 +968,8 @@ export function usePostJobForm() {
     categoryLabel,
     detailsComplete,
     logisticsComplete,
+    /** JOB-072: the materials or access notes carry contact details (When and where's button says so). */
+    notesLeak: !!notesContactLeak({ includeMaterials, materialsNote, specialRequirements }),
     /** The chosen date + start time has already gone by. Kept beside
      *  `logisticsComplete` (which it also turns off) so the CTA and the
      *  schedule field can each say WHY, instead of the form silently

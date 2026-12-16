@@ -100,6 +100,23 @@ describe("F303: Back inside the post flow goes to the previous step", () => {
     expect(r.current.location.pathname, "Back on the first screen leaves the flow, as before").toBe("/messages");
   });
 
+  it("JOB-089: Back from a form a Repost tile or a saved-Helpr pick opened returns to the ways to start, not Home", async () => {
+    const { result: r } = mount(["/messages", "/post-job", { pathname: "/post-job", search: "?offerTo=h-1", state: { fromPostEntry: true } } as unknown as { pathname: string; state?: unknown }]);
+    await act(async () => {});
+    expect(r.current.form.step).toBe("form");
+    await act(async () => { r.current.form.handlePostJobBack(); });
+    expect(r.current.location.pathname).toBe("/post-job");
+    expect(r.current.location.search, "Back from the offer form went somewhere other than the start screen").toBe("");
+    expect(r.current.form.step).toBe("entry");
+  });
+
+  it("a deep link with nothing behind it still leaves for Home", async () => {
+    const { result: r } = mount(["/post-job?offerTo=h-1"]);
+    await act(async () => {});
+    await act(async () => { r.current.form.handlePostJobBack(); });
+    expect(r.current.location.pathname).toBe("/home");
+  });
+
   it("the page's back arrow pops the entry the flow pushed, so the next browser Back is not a dead press", async () => {
     const { result: r } = mount();
     await toDetails(r);

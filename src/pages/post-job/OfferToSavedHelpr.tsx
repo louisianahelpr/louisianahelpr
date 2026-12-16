@@ -107,7 +107,8 @@ export function OfferToSavedHelpr({
     track("post_job_entry_choice", { choice: "direct_offer" });
     const next = new URLSearchParams(searchParams);
     next.set("offerTo", helperId);
-    navigate(`/post-job?${next.toString()}`);
+    // JOB-089: Back from the form it opens returns to the ways to start, not to Home.
+    navigate(`/post-job?${next.toString()}`, { state: { fromPostEntry: true } });
   };
 
   const list = (

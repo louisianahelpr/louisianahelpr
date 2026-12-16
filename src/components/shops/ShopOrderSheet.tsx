@@ -203,6 +203,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // Launch pass 1: "pick it up" only when the buyer picks it up (a service is done by the shop; a delivery comes to them).
   // SHO-196: the same test as isServiceOrder, for the lines about to be ordered.
   const service = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true);
+  // SHO-072: a rental is handed over in person too (the server moves a porch order with one to in person).
+  const rental = chosen.some((l) => l.item.kind === "rental");
   const dayPlaceholder = service ? tr("sho.sheet.dayService")
     : delivering || helpring ? tr("sho.sheet.dayDelivery") : tr("sho.sheet.dayPickup");
   const canSend = preorder
@@ -483,7 +485,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
           {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
         </p>
-      ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} />}
+      ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} inPerson={rental} />}
       {preorder ? <PreorderChargeBox preorder={preorder} /> : (
         <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
           <p className="text-ds-13 font-semibold">{policy.label}</p>

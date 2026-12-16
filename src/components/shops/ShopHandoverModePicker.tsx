@@ -55,10 +55,15 @@ export default function HandoverModePicker({ shopId }: { shopId: string }) {
  * shop is paid"; in person, the heading is "Pickup and buyer protection". V-449: where the pickup is (the shop's area)
  * and when the exact address shows (on the order once the shop accepts: shops_order_pickup_address, ShopOrderCard).
  */
-export function HandoverModeNote({ shopId, areaLabel }: { shopId: string; areaLabel?: string | null }) {
+export function HandoverModeNote({ shopId, areaLabel, inPerson = false }: {
+  shopId: string; areaLabel?: string | null;
+  /** SHO-072: a rental line makes the order in person on the server (20261108200421), whatever the shop picked. */
+  inPerson?: boolean;
+}) {
   const { t } = useLanguage();
-  const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
-  if (!mode.data) return null;
+  const read = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
+  if (!read.data) return null;
+  const mode = { data: inPerson ? ("in_person" as const) : read.data };
   const area = areaLabel?.trim();
   return (
     <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-handover-mode">

@@ -179,7 +179,7 @@ describe("V-449, V-450: the pickup box", () => {
 
   it("V-449: the shop page hands the shop's area to the order form", () => {
     expect(src("ShopView.tsx")).toContain("<ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} />");
-    expect(src("ShopOrderSheet.tsx")).toContain("<HandoverModeNote shopId={shopId} areaLabel={areaLabel} />");
+    expect(src("ShopOrderSheet.tsx")).toContain("<HandoverModeNote shopId={shopId} areaLabel={areaLabel}");
   });
 });
 

@@ -38,3 +38,14 @@ export function summarizeShopTalks(rows: unknown): ShopTalkSummary {
   if (!Array.isArray(rows)) return { total: 0, unread: 0 };
   return { total: rows.length, unread: rows.filter((r) => !!r && (r as { unread?: unknown }).unread === true).length };
 }
+
+/**
+ * SHO-388: tell the Messages badge a fresh unread count after a shop chat is read anywhere (the shop page, the
+ * dashboard, My orders), not only inside Messages. Skipped while Messages' own summary query is mounted (it already
+ * re-reads on the same invalidation and tells the badge), so a read on /messages costs no extra request.
+ */
+export async function refreshShopTalksBadge(messagesSummaryMounted: boolean): Promise<void> {
+  if (messagesSummaryMounted) return;
+  const { unread } = await fetchShopTalkSummary();
+  window.dispatchEvent(new CustomEvent(SHOP_TALKS_UNREAD_EVENT, { detail: { unread } }));
+}

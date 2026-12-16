@@ -28,6 +28,7 @@ import "@/lib/i18n/enMessages";
 import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { blockShopTalkOther, fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
+import { refreshShopTalksBadge, SHOP_TALKS_SUMMARY_KEY } from "@/lib/shops/talkUnread";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { ShopCard } from "./ShopProfile";
 
@@ -198,7 +199,12 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     if (markedNewest.current !== newest) {
       markedNewest.current = newest;
       void markShopTalkRead(talkId).then(
-        () => qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY }),
+        () => {
+          // SHO-388: the badge's shop part drops now wherever the chat was read (Messages tells it on its own).
+          const summaryMounted = (qc.getQueryCache().find({ queryKey: SHOP_TALKS_SUMMARY_KEY, exact: true })?.getObserversCount() ?? 0) > 0;
+          void refreshShopTalksBadge(summaryMounted).catch(() => { /* a failed re-read keeps what the badge had; its next reason reads again */ });
+          return qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY });
+        },
         () => { markedNewest.current = undefined; },
       );
     }

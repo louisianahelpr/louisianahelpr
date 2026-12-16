@@ -7,20 +7,23 @@
  *   while typing, before Send.
  * - SHO-399: the block refusal never names a block.
  * - SHO-392: the chat's refusals read in Spanish.
+ * - SHO-388: reading a chat outside Messages tells the Messages badge the fresh unread count at once.
  *
  * @mutate src/components/shops/ShopTalk.tsx |                   <p className="mt-0.5 flex items-center gap-1 px-1 text-ds-11 text-muted-foreground" data-shop-talk-meta=""> |                   <p className="mt-0.5 flex items-center gap-1 px-1 text-ds-11 text-muted-foreground">
  * @mutate src/components/shops/ShopTalk.tsx |                 {!refusal && leak && <p id={`shop-talk-leak-${talkId}`} | {false && leak && <p id={`shop-talk-leak-${talkId}`}
  * @mutate src/lib/shops/errors.ts |   if (chat && /does not allow contact details in Shops\.$/.test(message)) return shopChatLeakWords(chat[1]) ?? message; |   if (chat && false) return message;
  * @mutate src/lib/shops/errors.ts |   talk_blocked: "You can't message in this chat right now.", |   talk_blocked: "You can't message each other because one of you blocked the other.",
  * @mutate src/lib/shops/errors.ts |   talk_blocked: "msg.shop.errBlocked", |   talk_blocked_x: "msg.shop.errBlocked",
+ * @mutate src/lib/shops/talkUnread.ts |   if (messagesSummaryMounted) return; |   return;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const TALK = "11111111-1111-4111-8111-111111111111";
-vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+// shops_my_talks (the badge's re-read, SHO-388): one chat, read.
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(async () => ({ data: [{ talk_id: "t", unread: false }], error: null })) } }));
 vi.mock("@/lib/shops/talk", () => ({
   MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
   fetchMyShopTalks: vi.fn(async () => []),
@@ -38,6 +41,7 @@ vi.mock("@/lib/shops/talk", () => ({
 }));
 
 import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
+import { SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import { SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
@@ -76,6 +80,21 @@ describe("SHO-393: the shop chat sheet works like the other chats", () => {
     expect(metas[1].contains(report)).toBe(true);
     expect(report.className).toContain("min-h-11");
     expect(document.querySelector("[data-shop-talk-count]")).toBeNull();
+  });
+});
+
+describe("SHO-388: the Messages badge drops when a chat is read outside Messages", () => {
+  it("SHO-388 the shop page's chat sheet tells the badge the fresh unread count after its read mark", async () => {
+    const seen: unknown[] = [];
+    const on = (e: Event) => seen.push((e as CustomEvent<{ unread: number }>).detail.unread);
+    window.addEventListener(SHOP_TALKS_UNREAD_EVENT, on);
+    try {
+      mount();
+      await screen.findByText("Hello back");
+      await waitFor(() => expect(seen).toEqual([0]));
+    } finally {
+      window.removeEventListener(SHOP_TALKS_UNREAD_EVENT, on);
+    }
   });
 });
 

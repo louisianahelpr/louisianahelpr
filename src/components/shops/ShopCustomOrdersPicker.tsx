@@ -71,7 +71,7 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
           />
         </div>
       )}
-      <ShopSettingSaved show={save.isSuccess} />
+      <ShopSettingSaved show={save.isSuccess} text={t("shb.set.savedRequests")} />
     </section>
   );
 }

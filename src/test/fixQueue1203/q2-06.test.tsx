@@ -148,7 +148,8 @@ describe("SHO-045: what buyers can do", () => {
     expect(screen.getByRole("checkbox", { name: /Buy from your price list/ })).toBeTruthy();
     expect(screen.getByText(enShopsBrowse["shb.edit.sellingHint"]).textContent).toMatch(/a service or rental at a set price/);
     expect(screen.getByRole("checkbox", { name: /Ask you for something custom/ })).toBeTruthy();
-    expect(screen.getByText(enShopsBrowse["shb.edit.quotesServicesHint"]).textContent).toContain("on your Shop tab");
+    // SHO-100: the hint says how buyers pay (in full) instead of pointing at a payment choice the Shop tab no longer has.
+    expect(screen.getByText(enShopsBrowse["shb.edit.quotesServicesHint"]).textContent).toContain("pay in full when they accept");
     const { SHOPS_ERROR_COPY } = await import("@/lib/shops/errors");
     expect(Object.values(SHOPS_ERROR_COPY).filter((m) => m.includes("What your shop offers"))).toEqual([]);
     expect(SHOPS_ERROR_COPY.shop_not_selling).toBe("Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).");

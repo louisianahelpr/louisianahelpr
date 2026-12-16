@@ -12,6 +12,8 @@ const NUDGE_RESULT: Record<string, string> = {
   already_confirmed: "They've already confirmed",
   not_booked: "This job isn't booked any more",
   account_restricted: "Your account is restricted, so nudges are off",
+  // JOB-247: the server refuses a nudge before the confirm window opens (the day before the job).
+  not_open: "You can nudge once confirming opens",
 };
 
 /**

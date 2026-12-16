@@ -50,7 +50,7 @@ import {
   type ShopItemAiDraft,
   type ShopItemKind,
 } from "@/lib/shops/items";
-import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
+import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyDigitalFiles } from "@/lib/shops/digitalFiles";
 import { useReportUnsaved, useWarnBeforeUnload } from "./unsavedSections";
 import { nudgePickupAddress, refreshShopTakesOrders } from "./nudgePickupAddress";
@@ -68,36 +68,9 @@ import { shopWords } from "@/lib/shops/shopWords";
 
 // SHO-049: every word on Add an item / Edit item reads in Spanish in Español (sed.ie.*, esShopEdit); English as written.
 const stockHint = () => wordInLang("sed.ie.stockHint", "Every order still comes to you to accept.");
-/** Audit 11-10 F11: each thing a draft still needs before Publish, in plain words (the server's own limits). */
-export function publishBlockers(x: {
-  photos: number; title: string; price: string; unticked: number; cottageNeedsTick: boolean; cottageUnknown: boolean;
-  /** A download's file count (S041): 0 blocks Publish (files_required); undefined/null while unknown or not a download. */
-  digitalFiles?: number | null;
-  /** S2-005: files whose upload never finished its check; any one blocks Publish (files_required). */
-  digitalWaiting?: number;
-}): string[] {
-  const out: string[] = [];
-  const less = 3 - x.photos;
-  const more = x.photos - 12;
-  if (x.photos < 3) out.push(wordInLang(less === 1 ? "sed.ie.addPhoto1" : "sed.ie.addPhotos", `Add ${less} more photo${less === 1 ? "" : "s"} (3 to 12).`, { n: less }));
-  if (x.photos > 12) out.push(wordInLang(more === 1 ? "sed.ie.removePhoto1" : "sed.ie.removePhotos", `Remove ${more} photo${more === 1 ? "" : "s"} (3 to 12).`, { n: more }));
-  const t = x.title.trim().length;
-  if (t < 3 || t > 80) out.push(wordInLang("sed.ie.needTitle", "Give it a title of 3 to 80 characters."));
-  // Read the price the way the save does (cents(): "$", "," and spaces dropped), so "1,200" never blocks Publish.
-  const price = x.price.replace(/[$,\s]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0) out.push(wordInLang("sed.ie.needPrice", "Enter a price."));
-  // S041: the server's own range (invalid_price), said here instead of a refusal toast after Publish.
-  else if (Math.round(Number(price) * 100) < 100 || Math.round(Number(price) * 100) > SHOP_ITEM_MAX_PRICE_CENTS) {
-    const max = `$${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}`;
-    out.push(wordInLang("sed.ie.priceRange", `Set a price from $1 to ${max}.`, { max }));
-  }
-  if (x.digitalWaiting) out.push(wordInLang(x.digitalWaiting === 1 ? "sed.ie.fileWaiting1" : "sed.ie.fileWaiting", `${x.digitalWaiting === 1 ? "A file isn't" : `${x.digitalWaiting} files aren't`} checked yet. Tap Check it or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`, { n: x.digitalWaiting }));
-  else if (x.digitalFiles === 0) out.push(wordInLang("sed.ie.needFiles", "Add 1 to 5 files for buyers to download."));
-  if (x.unticked > 0) out.push(wordInLang(x.unticked === 1 ? "sed.ie.tick1" : "sed.ie.tick", `Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`, { n: x.unticked }));
-  if (x.cottageNeedsTick) out.push(wordInLang("sed.ie.cottageTick", "Confirm this year's home-kitchen sales above."));
-  if (x.cottageUnknown) out.push(wordInLang("sed.ie.cottageWait", "Wait for this year's home-kitchen limit to load."));
-  return out;
-}
+// Audit 11-10 F11: moved to its own module (SHO-143/144 lane, size ratchet); importers keep this path.
+import { publishBlockers } from "./shopItemPublishBlockers";
+export { publishBlockers };
 
 /**
  * `item` is the server's current copy (the parent's shops_shop_items query),
@@ -140,6 +113,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   // S2-007 (Shops audit 2): leaving with typed changes or held photos asks first (Cancel), and closing the tab warns.
   const unsaved = held.length > 0 || publishHolds.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item));
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // SHO-144: a live item's new kind or type takes it off the shop and clears its confirmations, so Save asks first.
+  const [confirmKind, setConfirmKind] = useState(false);
+  const kindChangesLive = status === "live" && !!item && (d.kind !== item.kind || d.subtype !== item.subtype);
   useWarnBeforeUnload(unsaved);
   // SHO-046: Edit my shop asks before any other way out drops them too (its leave guard reads this).
   useReportUnsaved(tr("shb.unsaved.items"), unsaved);
@@ -195,7 +171,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     onSuccess: async ({ savedId, sent, next }) => {
       // A live item's edit stays live unless it changes the kind or type, or a check flags the new words (owner 2026-11-05).
       if (next === "pending_review") void toastWhyHeld(savedId, tr); // SHO-112: why it waits
-      else toast.success(next === "live" ? wordInLang("sed.ie.savedLive", "Saved. It's still on your shop.") : wordInLang("sed.ie.savedDraft", "Saved as a draft."));
+      else if (next === "live") toast.success(wordInLang("sed.ie.savedLive", "Saved. It's still on your shop."));
+      // SHO-144: a live item whose kind or type changed came off the shop; say so, not just "draft".
+      else toast.success(status === "live" ? wordInLang("sed.ie.offShop", "Off your shop until you publish it again.") : wordInLang("sed.ie.savedDraft", "Saved as a draft."));
       // S054: the photos held before the first save go onto the new item now, in order.
       if (!id && held.length > 0) {
         let failed = 0;
@@ -242,6 +220,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     onSuccess: () => {
       refresh();
       refreshShopTakesOrders(qc); // SHO-353: at-home work can change whether the shop takes orders
+      toast.success(wordInLang("sed.ie.savedShort", "Saved.")); // SHO-151: it saves on change, so it says so
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
@@ -285,7 +264,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     // The suggestion's own verdict is not saved; the check at Publish decides (review should-fix 1).
     toast.success(
       s.flagged
-        ? wordInLang("sed.ie.suggestedFlagged", "Suggested. Our checks may send this item to an admin before it's listed.")
+        ? wordInLang("sed.ie.suggestedFlagged", "Suggested. Our team may take a quick look before it's listed.")
         : merged.filled ? wordInLang("sed.ie.suggested", "Suggested from your photos. Check it, then save.") : wordInLang("sed.ie.wordsKept", "Your words are kept. Clear a field to get a suggestion for it."),
     );
   };
@@ -361,7 +340,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     <section className="space-y-4 rounded-2xl border border-border p-4" aria-labelledby="item-editor-title">
       <h3 id="item-editor-title" className={titleHidden ? "sr-only" : "text-base font-semibold"}>{id ? wordInLang("sed.it.editTitle", "Edit item") : wordInLang("sed.it.add", "Add an item")}</h3>
       {review.data?.review_note && (
-        <ShopsNotice title={wordInLang("sed.ie.notApproved", "An admin didn't approve this item.")} tone="warn">
+        <ShopsNotice title={wordInLang("sed.ie.notApproved", "Our team didn't approve this item.")} tone="warn">
           <p className="[overflow-wrap:anywhere]">{review.data.review_note}</p>
         </ShopsNotice>
       )}
@@ -435,7 +414,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="item-description">{wordInLang("sed.ie.description", "Description")}</Label>
-        <Textarea id="item-description" value={d.description} maxLength={2000} rows={4} onChange={(e) => set("description", e.target.value)} />
+        <Textarea id="item-description" value={d.description} maxLength={2000} rows={4} onChange={(e) => set("description", e.target.value)} {...fieldErrorProps("description")} />
+        {fieldErrorLine("description")}
         <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.noContact", "No phone numbers, emails or websites: Shops does not allow contact details.")}</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -457,8 +437,10 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         {!digital && (
         <div className="space-y-1.5">
           {/* Launch pass 1: a service or a rental isn't made, so it asks for notice instead. */}
-          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : wordInLang("sed.ie.makeDays", "Days you need to make it")}</Label>
-          <Input id="item-lead" type="number" min={0} max={60} value={d.lead} onChange={(e) => set("lead", e.target.value)} {...fieldErrorProps("lead")} />
+          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" || d.kind === "farm" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : wordInLang("sed.ie.makeDays", "Days you need to make it")}</Label>
+          {/* SHO-148: the number pad on a phone, and what 0 and the top mean. */}
+          <Input id="item-lead" type="number" inputMode="numeric" min={0} max={60} value={d.lead} onChange={(e) => set("lead", e.target.value)} {...fieldErrorProps("lead")} />
+          <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.leadHint", "0 means the same day. Up to 60.")}</p>
           {fieldErrorLine("lead")}
         </div>
         )}
@@ -485,7 +467,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         {d.readyNow && !hasOptions && (
           <div className="space-y-1.5">
             <Label htmlFor="item-stock">{wordInLang("sed.ie.howMany", "How many are ready")}</Label>
-            <Input id="item-stock" type="number" min={0} max={9999} value={d.stock} onChange={(e) => set("stock", e.target.value)} {...fieldErrorProps("stock")} />
+            <Input id="item-stock" type="number" inputMode="numeric" min={0} max={9999} value={d.stock} onChange={(e) => set("stock", e.target.value)} {...fieldErrorProps("stock")} />
             {fieldErrorLine("stock")}
           </div>
         )}
@@ -503,16 +485,27 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant={id ? "outline" : "default"} className={id ? undefined : "btn-grad-primary"} disabled={busy} onClick={() => save.mutate()}>
+        <Button type="button" variant={id ? "outline" : "default"} className={id ? undefined : "btn-grad-primary"} disabled={busy} onClick={() => (kindChangesLive ? setConfirmKind(true) : save.mutate())}>
           {save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
         </Button>
-        {id && !draft && status !== "rejected" && !digital && (
+        {/* SHO-143: a live item's Save changes already saves stock and ready time; this saves them without taking a
+            waiting item out of review. Never for a service (no stock box) or a download. */}
+        {id && status === "pending_review" && !digital && d.kind !== "service" && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
-            {d.kind === "service" || d.kind === "rental" ? tr("shb.edit.saveNotice") : hasOptions ? wordInLang("sed.ie.saveReady", "Save ready time") : wordInLang("sed.ie.saveStock", "Save stock and ready time")}
+            {d.kind === "rental" ? tr("shb.edit.saveNotice") : hasOptions ? wordInLang("sed.ie.saveReady", "Save ready time only (keeps it in review)") : wordInLang("sed.ie.saveStock", "Save stock only (keeps it in review)")}
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>{wordInLang("sed.ie.cancel", "Cancel")}</Button>
       </div>
+      <BrandConfirmDialog
+        open={confirmKind}
+        onOpenChange={setConfirmKind}
+        title={wordInLang("sed.ie.kindTitle", "Take it off your shop to change the kind?")}
+        description={wordInLang("sed.ie.kindBody", "A new kind needs its own confirmations. It comes off your shop until you tick them and publish again.")}
+        primaryLabel={wordInLang("sed.ie.kindGo", "Change and take it off")}
+        onPrimary={() => { setConfirmKind(false); save.mutate(); }}
+        secondaryLabel={wordInLang("sed.ie.kindKeep", "Keep it listed")}
+      />
       <BrandConfirmDialog
         open={confirmLeave}
         onOpenChange={setConfirmLeave}
@@ -542,7 +535,11 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
                 checked={ticked.includes(k)}
                 onCheckedChange={(v) => setTicked((t) => (v === true ? [...t, k] : t.filter((x) => x !== k)))}
               />
-              <Label htmlFor={`stmt-${k}`} className="block min-h-11 flex-1 font-normal leading-snug">{wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}</Label>
+              <Label htmlFor={`stmt-${k}`} className="block min-h-11 flex-1 font-normal leading-snug">
+                {wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}
+                {/* SHO-150: why a home baker is asked this when the app adds the tax at checkout. */}
+                {k === "sales_tax_registered" && <span className="mt-0.5 block text-ds-11 text-muted-foreground" data-testid="stmt-sales-tax-help">{wordInLang("sed.ie.salesTaxHelp", "We add the sales tax at checkout. This box asks that you're also registered with your parish's sales tax office. Not yet? That office can register you.")}</span>}
+              </Label>
             </div>
           ))}
           {d.kind === "home_food" && cottage.data?.warn && !cottage.data.reached && (

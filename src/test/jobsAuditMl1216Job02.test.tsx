@@ -143,3 +143,24 @@ describe("JOB-079: no direct offer to yourself; a blocked target gets its own wo
     expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/isPolicyRefusal && offerToHelperId\s*\? "You can't send an offer to this member\./);
   });
 });
+
+describe("JOB-077: 'How your post will look' shows the town, day, time and tags Browse shows", () => {
+  it("meta line and tags from When and where", async () => {
+    const { render, screen } = await import("@testing-library/react");
+    const { PostJobPreviewCard, previewMeta } = await import("@/components/postjob/PostJobPreviewCard");
+    render(
+      <PostJobPreviewCard
+        title="Pressure wash the driveway"
+        category="pressure_washing"
+        budget={90}
+        details={{ city: "Broussard", dateNeeded: "2026-12-19", startTime: "09:00", isFlexibleSchedule: false, isUrgent: true, isRecurring: true }}
+      />,
+    );
+    const meta = document.querySelector("[data-preview-meta]")?.textContent ?? "";
+    expect(meta).toMatch(/^Broussard · .*Dec 19 · 9:00 AM$/);
+    expect(screen.getByText("Urgent")).toBeTruthy();
+    expect(screen.getByText("Repeats")).toBeTruthy();
+    expect(previewMeta({}).line).toBe("");
+    expect(previewMeta(undefined).tags).toEqual([]);
+  });
+});

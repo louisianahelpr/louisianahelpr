@@ -240,6 +240,9 @@ export const enPostJob = {
   "postJob.ctaUrgent": "+ ${amount} urgent",
   "postJob.preview.head": "How your post will look",
   "postJob.preview.noTitle": "Your job title",
+  // JOB-077: the tags Browse shows on the card.
+  "postJob.preview.crew": "Crew of {n}",
+  "postJob.preview.repeats": "Repeats",
   "postJob.m.postPromise": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
   "postJob.m.chargedAtPost": "You're charged when you post. The money is held until you approve the work.",
   "postJob.m.checkJob": "Check your job. {rest}",

@@ -67,10 +67,12 @@ export const LAST_MINUTE_GROUPS = [
 const GIFT_CARD_TYPES = ["gift-card", "e-gift", "egift"];
 /** Amazon as a pick names it: "amazon" (an amazon.com link) or "store-amazon" (a ShopMy link to an Amazon product). */
 export const AMAZON_STORES = ["amazon", "store-amazon"];
+/** The store with free store pickup (its RESEARCHED_STORES key). */
+export const PICKUP_STORE = "store-walmart";
 /** The last-minute group a pick belongs in, or null (a store the page does not list). */
 export function lastMinuteGroupOf(pick) {
   if (pick.type && GIFT_CARD_TYPES.includes(pick.type)) return "gift-cards";
-  if (!AMAZON_STORES.includes(pick.store) && pick.store !== "store-walmart") return null;
+  if (!AMAZON_STORES.includes(pick.store) && pick.store !== PICKUP_STORE) return null;
   if (pick.price && pick.price > 0 && shownDollars(pick.price) < 25) return "under-25";
   return AMAZON_STORES.includes(pick.store) ? "arrives" : "pickup";
 }
@@ -232,7 +234,7 @@ const DEFS = [
     groups: true,
     title: "Last-minute Christmas gifts in Louisiana 2026 | Louisiana Helpr",
     description: "Last-minute Christmas gifts for Louisiana: Amazon picks that ship fast, free Walmart pickup and gifts under $25, each with its price.",
-    intro: "Out of time? These gifts from our Her, Him and Kids guides come from Amazon, which ships fast, and Walmart, which has free store pickup. Order by Dec 18-20 for most stores, and check the store's own holiday cutoff on its page before you order." },
+    intro: "These gifts from our Her, Him and Kids guides come from Amazon, which ships fast, and Walmart, which has free store pickup. Order by Dec 18-20 for most stores, and check the store's own holiday cutoff on its page before you order." },
 ];
 
 /** Every search page: its words and the guides it reads. */

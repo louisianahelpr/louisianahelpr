@@ -41,3 +41,4 @@ export function searchPageMeta(page: SearchPage): import("../lib/publicPageMeta.
 export const LAST_MINUTE_GROUPS: readonly SearchGroup[];
 export function lastMinuteGroupOf(pick: { store?: string; type?: string; price?: number }): SearchGroup["id"] | null;
 export const AMAZON_STORES: string[];
+export const PICKUP_STORE: string;

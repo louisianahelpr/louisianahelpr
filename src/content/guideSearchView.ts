@@ -2,7 +2,7 @@ import { shownDollars } from "@/lib/pickPriceShown.mjs";
 import { LOUISIANA_MADE_BRANDS } from "@/content/giftGuides";
 import { guideBySlug, type CatalogGuide, type CatalogPick } from "@/content/giftGuideCatalog";
 import { ageBands, tagKey, type KidTags } from "@/content/giftGuideKidsFilter";
-import { AMAZON_STORES, LAST_MINUTE_GROUPS, SEARCH_GUIDE_NAMES, lastMinuteGroupOf, searchPageBySlug, type SearchPage } from "@/content/guideSearchPages.mjs";
+import { AMAZON_STORES, LAST_MINUTE_GROUPS, PICKUP_STORE, SEARCH_GUIDE_NAMES, lastMinuteGroupOf, searchPageBySlug, type SearchPage } from "@/content/guideSearchPages.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 
 /**
@@ -81,13 +81,13 @@ const sameItem = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
  * Walmart pick on the page also is leaves (memory walmart-over-amazon-1129). Each pick carries its group as its section.
  */
 function inGroups(page: SearchPage, rows: (readonly [string, CatalogPick])[]): CatalogPick[] {
-  const walmart = new Set(rows.filter(([, p]) => p.store === "store-walmart").map(([, p]) => sameItem(p.name)));
+  const walmart = new Set(rows.filter(([, p]) => p.store === PICKUP_STORE).map(([, p]) => sameItem(p.name)));
   const kept = rows.filter(([, p]) => !AMAZON_STORES.includes(p.store) || !walmart.has(sameItem(p.name)));
   return LAST_MINUTE_GROUPS.flatMap((grp) => {
     const inGroup = kept.filter(([, p]) => lastMinuteGroupOf(p) === grp.id);
     const queues = page.guides.map((g) => {
       const own = inGroup.filter(([from]) => from === g).map(([, p]) => p);
-      return [...own.filter((p) => p.store === "store-walmart"), ...own.filter((p) => p.store !== "store-walmart")];
+      return [...own.filter((p) => p.store === PICKUP_STORE), ...own.filter((p) => p.store !== PICKUP_STORE)];
     });
     const out: CatalogPick[] = [];
     for (let i = 0; out.length < grp.max && queues.some((q) => i < q.length); i++) for (const q of queues) if (i < q.length && out.length < grp.max) out.push(q[i]);

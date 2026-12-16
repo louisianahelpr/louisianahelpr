@@ -144,6 +144,6 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     // The guide view draws it before its sections.
     const view = code("src/pages/info/giftGuides/GiftGuideView.tsx");
     expect(view.indexOf("<GuideAbout picks={picks.slice(0, upTo)} />")).toBeGreaterThan(0);
-    expect(view.indexOf("<GuideAbout picks={picks.slice(0, upTo)} />")).toBeLessThan(view.indexOf("{draw(0, upTo)}"));
+    expect(view.indexOf("<GuideAbout picks={picks.slice(0, upTo)} />")).toBeLessThan(view.indexOf("draw(0, upTo)}"));
   });
 });

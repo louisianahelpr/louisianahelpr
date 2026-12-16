@@ -99,6 +99,8 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
         // "free" for a credit that is gone, and the server sends them to
         // Checkout instead.
         void refreshProfile();
+        // JOB-222 (audit 12-03): an included boost says so (it closed with no word at all).
+        toast.success(typeof data.message === "string" && data.message ? data.message : "Job boosted for 24 hours.");
         onBoosted?.();
         onClose();
         return;

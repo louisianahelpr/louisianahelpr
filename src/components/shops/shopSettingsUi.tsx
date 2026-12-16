@@ -8,13 +8,13 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
 /** The one "saved" line every shop setting shows after its save lands (replaces the mixed toasts / silence). */
-export function ShopSettingSaved({ show }: { show: boolean }) {
+export function ShopSettingSaved({ show, words }: { show: boolean; words?: string }) {
   const { t } = useLanguage();
   // Always mounted, so a screen reader hears the words when they arrive (aria-live on an empty region); out of the
   // flow (sr-only) while empty, so the section's spacing never holds a blank line.
   return (
     <p className={show ? "text-ds-11 font-semibold text-primary" : "sr-only"} role="status" aria-live="polite" data-shop-setting-saved="">
-      {show ? t("shb.set.saved") : null}
+      {show ? (words ?? t("shb.set.saved")) : null}
     </p>
   );
 }

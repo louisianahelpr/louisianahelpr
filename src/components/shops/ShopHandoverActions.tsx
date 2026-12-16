@@ -287,9 +287,13 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
                 {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.retake")}
               </InlineTextButton>
             ) : (
-              <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
-              </Button>
+              <>
+                <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+                  {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
+                </Button>
+                {/* SHO-073: what shop_refund_sweep does when the photo never comes. */}
+                <p className="text-ds-11 text-muted-foreground" data-testid="shop-porch-photo-rule">{tr("sho.ho.porchNoPhotoRule")}</p>
+              </>
             )
           ) : (
             <>

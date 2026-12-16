@@ -74,12 +74,12 @@ export const enShopEdit = {
   "sed.photo": "Photo",
   // ShopDailyCap
   "sed.cap.unsaved": "Daily order limit",
-  "sed.cap.label": "Most orders you take a day (optional)",
-  "sed.cap.removed": "The daily limit is removed.",
-  "sed.cap.saved": "Saved.",
+  "sed.cap.label": "Most orders due on one day (optional)",
+  "sed.cap.removed": "Limit removed.",
   "sed.cap.removeLimit": "Remove limit",
   "sed.cap.save": "Save",
-  "sed.cap.hint": "Once a day is full, buyers can't pick it. Your order days are your open days above.",
+  "sed.cap.range": "Use 1 to 200, or leave it blank.",
+  "sed.cap.hint": "Counts orders, not items, by their ready date. Once a day has this many, buyers can't pick it. Use 1 to 200, or leave it blank for no limit.",
   // ShopFaqsEditor
   "sed.faq.title": "Questions buyers ask",
   "sed.faq.help": "Answer them once, on your shop page. No phone numbers, emails or links: buyers message you in the app.",

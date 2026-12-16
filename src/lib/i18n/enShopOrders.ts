@@ -271,6 +271,7 @@ export const enShopOrders = {
   "sho.ho.saving": "Saving…",
   "sho.ho.retake": "Retake ready photo",
   "sho.ho.takePhotoReady": "Take photo and mark ready",
+  "sho.ho.porchNoPhotoRule": "No ready photo within 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.",
   "sho.ho.markReady": "Mark ready",
   "sho.ho.addReadyPhoto": "Add a ready photo (optional)",
   "sho.ho.porchWait": "The buyer taps \"I got it\". With your photo in, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.",

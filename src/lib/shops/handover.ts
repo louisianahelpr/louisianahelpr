@@ -31,13 +31,22 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
 
-/** The two choices in the words a shop reads when it picks, and a buyer before paying. */
-export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: string }> = {
+/** The two choices in the words a buyer reads before paying; `shop` is what the shop reads when it picks (SHO-083:
+ * in the shop's own voice; SHO-073: the porch choice names what a missing ready photo costs, as shop_refund_sweep does). */
+export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: string; shop: { label: string; detail: string } }> = {
   in_person: {
+    shop: {
+      label: "Hand it over in person (default)",
+      detail: "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
+    },
     label: "Pick up in person",
     detail: "The buyer picks the order up from you and taps \"I got it\". Or you tap \"Handed over\", and you're paid 48 hours later unless the buyer reports a problem.",
   },
   porch: {
+    shop: {
+      label: "Leave it out with a photo",
+      detail: "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo within 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.",
+    },
     label: "Left out for pickup",
     detail: "You leave the order out and take a photo of it. The buyer taps \"I got it\". With your photo, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.",
   },

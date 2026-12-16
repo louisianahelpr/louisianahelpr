@@ -198,18 +198,22 @@ export const enShopWords = {
   // SHO-511: the preorder cancel dialog's line (preorderCancelText).
   "shw.pre.cancelBack": "You get everything you paid back: {amount}. The shop is told.",
   // SHO-511 (Q2-08): the shop's own words for its cancel rule and its "ready early" choice (Edit my shop).
-  "shw.refund_until_24_hours_before_the_ready_date": "Refund until 24 hours before the ready date",
-  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_24_": "After you accept, buyers can cancel for a refund of the price until 24 hours before the ready date.",
   "shw.free_cancel_until_you_accept": "Free cancel until you accept",
-  "shw.buyers_can_cancel_for_free_until_you_accept_once_you_accept_the_order_": "Buyers can cancel for free until you accept. Once you accept, the order is final.",
-  "shw.refund_until_the_order_is_ready": "Refund until the order is ready",
-  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_the": "After you accept, buyers can cancel for a refund of the price until the ready date begins. Below, choose whether marking an order ready ends it sooner.",
   "shw.marking_it_ready_ends_the_refund_time": "Marking it ready ends the refund time",
   "shw.buyers_can_cancel_for_a_refund_until_you_mark_the_order_ready_or_until": "Buyers can cancel for a refund until you mark the order ready, or until the ready date begins if that comes first.",
   "shw.marking_it_ready_counts_from_the_day_before_default": "Marking it ready counts from the day before (default)",
   "shw.if_you_mark_an_order_ready_early_buyers_can_still_cancel_for_a_refund_": "If you mark an order ready early, buyers can still cancel for a refund until the day before the ready date begins.",
   "shw.marking_it_ready_never_ends_the_refund_time_early": "Marking it ready never ends the refund time early",
   "shw.buyers_can_cancel_for_a_refund_until_the_ready_date_begins_however_ear": "Buyers can cancel for a refund until the ready date begins, however early you mark the order ready.",
+  "shw.refund_until_the_day_before_the_ready_date_default": "Refund until the day before the ready date (default)",
+  "shw.after_you_accept_buyers_can_cancel_and_get_the_price_back_until_12_00_": "After you accept, buyers can cancel and get the price back until 12:00 AM the day before their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid.",
+  "shw.buyers_can_cancel_for_free_until_you_accept_after_you_accept_a_cancel_": "Buyers can cancel for free until you accept. After you accept, a cancel gets no refund and you're still paid.",
+  "shw.refund_until_the_ready_date": "Refund until the ready date",
+  "shw.once_you_accept_buyers_can_cancel_and_get_the_price_back_until_12_00_a": "Once you accept, buyers can cancel and get the price back until 12:00 AM on their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid. Next, choose whether marking it ready ends refunds sooner.",
+  "shw.hand_it_over_in_person_default": "Hand it over in person (default)",
+  "shw.you_hand_the_order_to_the_buyer_they_tap_i_got_it_or_you_tap_handed_ov": "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
+  "shw.leave_it_out_with_a_photo": "Leave it out with a photo",
+  "shw.you_leave_the_order_out_at_your_pickup_spot_and_take_a_photo_youre_pai": "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo within 3 days after the ready date: the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a Shops strike.",
 } as const;
 
 addEnglish(enShopWords);

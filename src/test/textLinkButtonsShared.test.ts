@@ -20,7 +20,7 @@
  * @mutate src/components/series/EndSeriesControl.tsx | {trigger && <InlineTextButton | {trigger && <button type="button"
  * @mutate src/components/series/SeriesDatesPanel.tsx | <InlineTextButton\n                disabled={busy \|\| pickedMine.length === 0} | <button type="button"\n                disabled={busy \|\| pickedMine.length === 0}
  * @mutate src/components/schedule/ScheduleChangeControl.tsx | <InlineTextButton\n          onClick={() => setAsking(true)} | <button type="button"\n          onClick={() => setAsking(true)}
- * @mutate src/components/shops/ShopDailyCap.tsx | <InlineTextButton className="underline" onClick={() => void cap.refetch()}> | <button type="button" className="underline" onClick={() => void cap.refetch()}>
+ * @mutate src/components/shops/ShopDailyCap.tsx | <InlineTextButton className="underline tap-44" onClick={() => void cap.refetch()}> | <button type="button" className="underline tap-44" onClick={() => void cap.refetch()}>
  * @mutate src/components/shops/ShopOrderCard.tsx | {t("sho.pickupFailed")}{" "}\n        <InlineTextButton className="underline" onClick={() => void q.refetch()}> | {t("sho.pickupFailed")}{" "}\n        <button type="button" className="underline" onClick={() => void q.refetch()}>
  * @mutate src/components/shops/ShopOrderCard.tsx | {t("sho.workFailed")}{" "}\n        <InlineTextButton className="underline" onClick={() => void q.refetch()}> | {t("sho.workFailed")}{" "}\n        <button type="button" className="underline" onClick={() => void q.refetch()}>
  * @mutate src/pages/user/ReviewsSection.tsx | <InlineTextButton\n                onClick={() => {\n                  onSetReviewCategoryFilter(null); | <button\n                onClick={() => {\n                  onSetReviewCategoryFilter(null);

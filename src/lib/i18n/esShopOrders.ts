@@ -260,6 +260,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.ho.saving": "Guardando…",
   "sho.ho.retake": "Tomar otra vez la foto de listo",
   "sho.ho.takePhotoReady": "Tomar la foto y marcar como listo",
+  "sho.ho.porchNoPhotoRule": "Si no hay foto de listo dentro de 3 días después de la fecha de entrega, al comprador se le devuelve todo, el costo de procesar la tarjeta sale de su próximo pago y cuenta como una falta en Shops.",
   "sho.ho.markReady": "Marcar como listo",
   "sho.ho.addReadyPhoto": "Agregar una foto de listo (opcional)",
   "sho.ho.porchWait": "El comprador toca \"Ya lo tengo\". Con su foto puesta, se le paga 48 horas después de la foto (o después de que empiece el día de entrega, si es más tarde), a menos que el comprador reporte un problema.",

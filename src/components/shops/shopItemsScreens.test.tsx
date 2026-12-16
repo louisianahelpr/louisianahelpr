@@ -603,6 +603,7 @@ describe("ShopDailyCap", () => {
     fireEvent.change(box, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Remove limit" }));
     await waitFor(() => expect(api.setDailyOrderCap).toHaveBeenCalledWith(null));
-    expect(toast.success).toHaveBeenCalledWith("The daily limit is removed.");
+    // SHO-096: the shared inline line, not a toast.
+    expect(await screen.findByText("Limit removed.")).toBeTruthy();
   });
 });

@@ -9,6 +9,7 @@ import { useReportUnsaved } from "./unsavedSections";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { ShopSettingSaved } from "./shopSettingsUi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ import { fetchDailyOrderCap, setDailyOrderCap } from "@/lib/shops/items";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopEdit";
+import "@/lib/i18n/enShopsBrowse";
 
 export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
@@ -30,13 +32,18 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
   // S2-041: an unsaved limit is named before the main save leaves the page.
   useReportUnsaved(t("sed.cap.unsaved"), value !== null && value !== (cap.data != null ? String(cap.data) : ""));
   const clearing = shown.trim() === "" && cap.data != null;
+  // SHO-096: the 1-200 range is said before a round trip, under the box.
+  const typed = shown.trim();
+  const outOfRange = value !== null && typed !== "" && (badInput || !/^\d+$/.test(typed) || Number(typed) < 1 || Number(typed) > 200);
+  // SHO-096: the shared inline "saved" line (no toast), with what was saved.
+  const [savedWords, setSavedWords] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: () => {
       if (badInput || (shown.trim() !== "" && !/^\d+$/.test(shown.trim()))) throw new Error("invalid_daily_cap");
       return setDailyOrderCap(shown.trim() === "" ? null : Number(shown));
     },
     onSuccess: () => {
-      toast.success(clearing ? t("sed.cap.removed") : t("sed.cap.saved"));
+      setSavedWords(clearing ? t("sed.cap.removed") : t("shb.set.saved"));
       setValue(null);
       void qc.invalidateQueries({ queryKey: ["shops", "daily-cap", shopId] });
     },
@@ -48,6 +55,8 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
       <div className="flex gap-2">
         <Input
           id="shop-daily-cap"
+          aria-invalid={outOfRange || undefined}
+          aria-describedby={outOfRange ? "shop-daily-cap-range" : undefined}
           type="number"
           min={1}
           max={200}
@@ -57,22 +66,25 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
           onChange={(e) => {
             setBadInput(e.target.validity.badInput);
             setValue(e.target.value);
+            setSavedWords(null);
           }}
         />
         <Button
           type="button"
           variant="outline"
-          disabled={save.isPending || cap.isPending || cap.isError || value === null || !!lockedNote}
+          disabled={save.isPending || cap.isPending || cap.isError || value === null || outOfRange || !!lockedNote}
           onClick={() => save.mutate()}
         >
           {clearing ? t("sed.cap.removeLimit") : t("sed.cap.save")}
         </Button>
       </div>
+      {outOfRange && <p id="shop-daily-cap-range" className="text-ds-11 text-destructive-ink" data-testid="shop-daily-cap-range">{t("sed.cap.range")}</p>}
+      <ShopSettingSaved show={savedWords !== null} words={savedWords ?? undefined} />
       {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-daily-cap-locked">{lockedNote}</p>}
       {cap.isError && (
         <p className="text-ds-13" role="alert">
           {shopsErrorMessage(cap.error)}{" "}
-          <InlineTextButton className="underline" onClick={() => void cap.refetch()}>{t("sed.tryAgain")}</InlineTextButton>
+          <InlineTextButton className="underline tap-44" onClick={() => void cap.refetch()}>{t("sed.tryAgain")}</InlineTextButton>
         </p>
       )}
       <p className="text-ds-11 text-muted-foreground">{t("sed.cap.hint")}</p>

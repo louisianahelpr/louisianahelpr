@@ -507,17 +507,17 @@ describe("/shops/dashboard", () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     const toggle = await screen.findByTestId("shop-handover-settings-toggle");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("How buyers get their orders")).toBeNull();
+    expect(screen.queryByText("How you hand orders over")).toBeNull();
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(await screen.findByText("How buyers get their orders")).toBeTruthy();
+    expect(await screen.findByText("How you hand orders over")).toBeTruthy();
   });
   it("with an order: the handover choice shows open, with no extra row", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");
     orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
-    expect(await screen.findByText("How buyers get their orders")).toBeTruthy();
+    expect(await screen.findByText("How you hand orders over")).toBeTruthy();
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12): the page is "Shop", the tab this same view fills; never "Shop dashboard".

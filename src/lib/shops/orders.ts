@@ -36,8 +36,8 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until 24 hours before the ready date",
     detail: "After the shop accepts, you can cancel for a refund of the price until 24 hours before the ready date. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until 24 hours before the ready date",
-      hint: "After you accept, buyers can cancel for a refund of the price until 24 hours before the ready date.",
+      label: "Refund until the day before the ready date (default)",
+      hint: "After you accept, buyers can cancel and get the price back until 12:00 AM the day before their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid.",
     },
   },
   until_accept: {
@@ -45,7 +45,7 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     detail: "Once the shop accepts, the order is final.",
     shop: {
       label: "Free cancel until you accept",
-      hint: "Buyers can cancel for free until you accept. Once you accept, the order is final.",
+      hint: "Buyers can cancel for free until you accept. After you accept, a cancel gets no refund and you're still paid.",
     },
   },
   // Owner 2026-10-18 ~22:30Z (Q2155): free cancel closes when the ready date begins, or earlier when the shop
@@ -55,8 +55,8 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until your order is ready",
     detail: "After the shop accepts, you can cancel for a refund of the price until your ready date begins, or until the shop marks your order ready if its rule says so. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until the order is ready",
-      hint: "After you accept, buyers can cancel for a refund of the price until the ready date begins. Below, choose whether marking an order ready ends it sooner.",
+      label: "Refund until the ready date",
+      hint: "Once you accept, buyers can cancel and get the price back until 12:00 AM on their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid. Next, choose whether marking it ready ends refunds sooner.",
     },
   },
 };

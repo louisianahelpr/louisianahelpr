@@ -261,6 +261,8 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "sql:auto_restrict_repeat_violators#6": "own final warning",
   "sql:apply_message_scan_consequence#2": "own message hidden (the duplicate-hide notice; #1, JOB-603's \"Message not delivered\", carries job_id)",
   "sql:admin_reverse_violation#1": "own warning removed",
+  "sql:admin_set_payout_hold#1": "own payouts on hold (JOB-496, 20261215235305): admin-only, about the Helpr's own account, names no other person",
+  "sql:admin_deny_payout_hold#1": "own payout not approved (JOB-496, 20261215235305): admin-only, about the Helpr's own account, names no other person",
   "sql:enforce_retained_payment_ban#1": "operator broadcast to every admin: a ban settlement review opened (Q1324)",
   "sql:sweep_open_ban_settlement_reviews#1": "operator broadcast to every admin: a ban settlement review still waiting (Q1324)",
   // Declutter (20261014210518): no job_id exists for an item sale, so the

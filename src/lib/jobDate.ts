@@ -140,7 +140,6 @@ export function daysPastDue(dateNeeded: string | null | undefined): number {
  */
 export {
   CONFIRM_DEADLINE_HOURS_BEFORE_START,
-  CONFIRM_GRACE_AFTER_HIRE_MINUTES,
   CONFIRM_OPENS_HOURS_BEFORE,
   confirmOpensMs,
   confirmDeadlineMs,

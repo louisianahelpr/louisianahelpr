@@ -425,9 +425,9 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     // The server's value (Sun Nov 8 2026, 3:00 PM Chicago = 21:00Z), said as it is: no client arithmetic.
     for (const c of [...unbooked, ...booked]) state.times[c.id] = { book_by: "2026-11-08T21:00:00.000Z" };
     show();
-    await waitFor(() => expect(card("home0").querySelector("[data-next-step]")!.textContent).toBe("Next: book a pickup time · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled and it counts as a strike."));
-    expect(card("porch0").querySelector("[data-next-step]")!.textContent).toBe("Next: pick a pickup time · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled and it counts as a strike.");
-    expect(card("meet0").querySelector("[data-next-step]")!.textContent).toBe("Next: book a time to meet at the safe spot · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled and it counts as a strike.");
+    await waitFor(() => expect(card("home0").querySelector("[data-next-step]")!.textContent).toBe("Next: book a pickup time · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled, you get the item price back, and it counts as a strike."));
+    expect(card("porch0").querySelector("[data-next-step]")!.textContent).toBe("Next: pick a pickup time · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled, you get the item price back, and it counts as a strike.");
+    expect(card("meet0").querySelector("[data-next-step]")!.textContent).toBe("Next: book a time to meet at the safe spot · by Sun 11/8, 3:00 PMIf no time is booked by then, the order is cancelled, you get the item price back, and it counts as a strike.");
     for (const c of booked) expect(card(c.id).querySelector("[data-next-step]")!.textContent, c.id).not.toMatch(/ · by /);
   });
 

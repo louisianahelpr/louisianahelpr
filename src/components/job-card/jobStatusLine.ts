@@ -21,7 +21,7 @@ import type { AppliedApp, Job } from "./activityConstants";
 import { derivePosterStep, posterConfirmationRung } from "../../pages/posts/postedJobCard/steps/posterStepContract";
 import { PAYMENT_PROBLEM_COPY, cardPaymentProblem, type JobPaymentProblem } from "@/lib/jobPaymentCardState";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../supabase/functions/_shared/escrowTiming";
-import { confirmDeadlineMs, confirmOpensMs, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs, confirmReposts, posterConfirmClosesMs } from "@/lib/jobDate";
 import { EXPIRED_WORD, parseLocalDate } from "@/lib/dateUtils";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { CREW_TODAY_LINE, TODAY_ANY_TIME_LINE, hasStartTime } from "@/lib/anyTimeThatDay";
@@ -1213,11 +1213,19 @@ const dayTime = (ms: number) => new Date(ms).toLocaleString(cardLocale(), { time
  */
 export function confirmWindowPassedLine(
   name: string | null,
-  job: { is_group_job?: boolean | null; parent_job_id?: string | null },
+  job: { is_group_job?: boolean | null; parent_job_id?: string | null; date_needed?: string | null; start_time?: string | null; accepted_at?: string | null },
 ): string {
-  const reposted = job.is_group_job !== true && job.parent_job_id === null;
+  const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job);
   if (!reposted) return name ? inLang("cl.passedName", `Confirm window passed. ${name} hasn't confirmed`, { name }) : inLang("cl.passed", "Confirm window passed");
   return name ? inLang("cl.passedRepostName", `Confirm window passed. ${name} didn't confirm, so it's being reposted`, { name }) : inLang("cl.passedRepost", "Confirm window passed. It's being reposted to other Helprs");
+}
+/**
+ * JOB-236 (owner Q1 A, 20261216002531): the sweep never reposts a Helpr hired inside the last 2.5 hours (their
+ * deadline is the start). A row without its date keeps the ordinary rule.
+ */
+function confirmJobReposts(job: { date_needed?: string | null; start_time?: string | null; accepted_at?: string | null }): boolean {
+  if (!job.date_needed) return true;
+  return confirmReposts(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null), job.date_needed, job.start_time ?? null);
 }
 /** When the offered Helpr's answer is due (the same column offerDeadline reads), or null; never a time already passed. */
 function offerAnswerByMs(job: Job): number | null {

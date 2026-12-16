@@ -144,6 +144,7 @@ export {
   CONFIRM_OPENS_HOURS_BEFORE,
   confirmOpensMs,
   confirmDeadlineMs,
+  confirmReposts,
 } from "../../supabase/functions/_shared/confirmDeadline";
 
 /**

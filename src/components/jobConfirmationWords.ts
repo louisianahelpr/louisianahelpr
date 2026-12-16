@@ -1,5 +1,5 @@
 /** JobConfirmation's words, as pure helpers (moved out of JobConfirmation.tsx to keep it under its size ratchet). */
-import { FLEXIBLE_TIME_LABEL, confirmDeadlineMs } from "@/lib/jobDate";
+import { FLEXIBLE_TIME_LABEL, confirmDeadlineMs, confirmReposts } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { compactCountdown } from "@/components/job-card/DeadlineCountdown";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -35,6 +35,13 @@ export function confirmByWhen(deadlineMs: number): string {
 export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number, acceptedAt?: string | null): string {
   // FTU-1728: a late hire's deadline is an hour after the hire (never past the start), as the sweep reposts.
   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null, acceptedAt ?? null);
+  // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted (their deadline is the start), so
+  // the line asks them to confirm and promises no repost the sweep never makes.
+  if (!confirmReposts(deadlineMs, dateNeeded, startTime ?? null)) {
+    if (nowMs === undefined) return wordInLang("jw.confirmNoRepost", "Confirm before it starts so the person who posted it knows you're coming.");
+    const leftToStart = compactCountdown((deadlineMs - nowMs) / 60_000);
+    return wordInLang("jw.confirmNoRepostLeft", `Confirm before it starts (${leftToStart} left) so the person who posted it knows you're coming.`, { left: leftToStart });
+  }
   const when = confirmByWhen(deadlineMs);
   // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
   if (nowMs === undefined) {

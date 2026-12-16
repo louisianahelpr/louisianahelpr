@@ -63,7 +63,14 @@ async function measure(db) {
   await abortAs(db, future);
   const fj = (await db.query(`select status, no_show_reported_at from public.jobs where id = $1`, [future])).rows[0];
   const fn = (await db.query(`select message from public.notifications where job_id = $1 and user_id = $2`, [future, P])).rows[0];
-  return { r, pj, pa, pn, fj, fn };
+  // A job with no start time is never started, late or a no-show on its day (20261102100421, noStartTimeServerRule):
+  // its Helpr cancelling on the day is not an after-start cancel. Train audit-highs-1215 follow-up.
+  const today = (await db.query(`insert into public.jobs (title, customer_id, helper_id, status, date_needed, start_time, helper_confirmed_at)
+    values ('Flex', '${P}', '${A}', 'in_progress', (now() at time zone 'America/Chicago')::date, null, now() - interval '2 days') returning id`)).rows[0].id;
+  await db.query(`insert into public.applications (job_id, helper_id, status) values ('${today}', '${A}', 'accepted')`);
+  await abortAs(db, today);
+  const tj = (await db.query(`select no_show_reported_at from public.jobs where id = $1`, [today])).rows[0];
+  return { r, pj, pa, pn, fj, fn, tj };
 }
 
 const db = new PGlite();
@@ -81,6 +88,7 @@ check("after the start: the RPC answers full_refund", after.r.full_refund === tr
 check("after the start: the poster is told every cent comes back", /every cent back, fees included/.test(after.pn.message), after.pn.message);
 check("the application closes 'helper_cancelled'", after.pa.status === "rejected" && after.pa.closed_reason === "helper_cancelled", JSON.stringify(after.pa));
 check("before the start: no marker, today's words", after.fj.no_show_reported_at === null && /stays protected for whoever you pick next/.test(after.fn.message), JSON.stringify(after.fj));
+check("no start time, cancelled on its day: no full-refund marker (the day is not over)", after.tj.no_show_reported_at === null, JSON.stringify(after.tj));
 let locked = false;
 await db.exec(`set request.jwt.claim.role = 'authenticated'`);
 try { await db.query(`update public.jobs set no_show_reported_at = now() where no_show_reported_at is null`); } catch (e) { locked = /no_show_marker_locked/.test(String(e.message)); }

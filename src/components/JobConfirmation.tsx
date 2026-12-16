@@ -14,7 +14,7 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
-import { confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs, confirmReposts, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
 import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
@@ -419,7 +419,10 @@ export function JobConfirmation({
       {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
         ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt)
-        : "Confirmation is past due — this job is being reposted to other Helprs."}
+        : confirmReposts(deadlineMs, dateNeeded, startTime)
+          ? "Confirmation is past due — this job is being reposted to other Helprs."
+          // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted.
+          : "Confirmation is past due. Tap Confirm so the person who posted it knows you're coming."}
     </p>
   );
 

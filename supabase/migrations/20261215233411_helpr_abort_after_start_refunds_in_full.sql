@@ -116,8 +116,9 @@ BEGIN
   -- it within the hour), so the Helpr walking away is treated like a no-show: the server-owned marker the refund
   -- paths read (no_show_reported_at; void-cancelled-payments and create-payment cancel_quote) is stamped, and the
   -- poster gets every cent back, fees included, when it is cancelled with nobody hired.
+  -- A job with no start time is due at the end of its day (20261102100421): never "after the start" on its day.
   v_after_start := v_job.date_needed IS NOT NULL
-    AND now() >= (v_job.date_needed + COALESCE(v_job.start_time, '00:00'::time)) AT TIME ZONE 'America/Chicago';
+    AND now() >= (CASE WHEN v_job.start_time IS NULL THEN (v_job.date_needed + 1) + '00:00'::time ELSE v_job.date_needed + v_job.start_time END) AT TIME ZONE 'America/Chicago';
 
   -- JOB-408: the close says why, as helper_cancel_booking's does (20261031013445).
   UPDATE public.applications

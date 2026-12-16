@@ -104,6 +104,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmBy": "Confirme antes del {when}, o el trabajo se vuelve a ofrecer a otros Helprs.",
   "jw.confirmByLeft": "Confirme antes del {when} (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
   "jw.confirmByNight": "Confirme antes del {when}, la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.",
+  "jw.confirmNoRepost": "Confirme antes de que empiece para que quien lo publicó sepa que va.",
+  "jw.confirmNoRepostLeft": "Confirme antes de que empiece (le quedan {left}) para que quien lo publicó sepa que va.",
   "jw.confirmByNightLeft": "Confirme antes del {when}, la noche anterior (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
   // JOB-238 review: the day-before confirm's error toasts (JobConfirmation handleConfirm).
   "jw.confirmGone": "No pudimos guardarlo. Puede que este trabajo se haya cancelado. Actualice la página.",

@@ -17,8 +17,6 @@ interface SwipeableJobCardProps {
   index?: number;
   isExpanded?: boolean;
   onToggleExpand?: (jobId: string) => void;
-  isSaved?: boolean;
-  onToggleSave?: (jobId: string, saved: boolean) => void;
   /** Viewer's cached location — forwarded to JobCard for the distance pill. */
   userLat?: number | null;
   userLng?: number | null;
@@ -67,8 +65,6 @@ const SwipeableJobCard = ({
   index,
   isExpanded,
   onToggleExpand,
-  isSaved,
-  onToggleSave,
   userLat = null,
   userLng = null,
   recommended = false,
@@ -133,8 +129,6 @@ const SwipeableJobCard = ({
             index={index}
             isExpanded={isExpanded}
             onToggleExpand={onToggleExpand}
-            isSaved={isSaved}
-            onToggleSave={onToggleSave}
             userLat={userLat}
             userLng={userLng}
             recommended={recommended}

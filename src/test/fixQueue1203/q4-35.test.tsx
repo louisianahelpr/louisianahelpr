@@ -332,8 +332,8 @@ describe("Q4-35 Jobs Browse", () => {
     // The Browse feed's rows (MainFeedSection, the default density) and the guest list are JobCard rows.
     render(
       <MemoryRouter>
-        <JobCard job={job("a")} effectiveFee={10} currentUserId="viewer" showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />
-        <JobCard job={job("b")} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={1} />
+        <JobCard job={job("a")} effectiveFee={10} currentUserId="viewer" showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
+        <JobCard job={job("b")} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={1} />
       </MemoryRouter>,
     );
     const chevrons = document.querySelectorAll("[data-feed-row] > div > div:first-child > [data-row-chevron]");

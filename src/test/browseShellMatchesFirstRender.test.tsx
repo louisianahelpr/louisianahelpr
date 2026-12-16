@@ -89,7 +89,7 @@ describe("each shell card carries the real card's date and time group", () => {
       const job = { ...r, id: "j1", description: "x", updated_at: r.created_at, pricing_mode: "set_price", photos: [] } as unknown as EnrichedJob;
       const { container } = render(
         <MemoryRouter>
-          <JobCard job={job} variant="guest" effectiveFee={GUEST_FEE_PERCENT} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />
+          <JobCard job={job} variant="guest" effectiveFee={GUEST_FEE_PERCENT} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
         </MemoryRouter>,
       );
       const real = whenPart(container.querySelector(".job-meta-row"));

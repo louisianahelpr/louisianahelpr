@@ -12,8 +12,6 @@ export interface JobCardProps {
   index?: number;
   isExpanded?: boolean;
   onToggleExpand?: (jobId: string) => void;
-  isSaved?: boolean;
-  onToggleSave?: (jobId: string, saved: boolean) => void;
   /**
    * Guest/read-only variant for the public Browse page. Makes the card body
    * inert and pins a persistent "Sign up to apply" CTA footer instead of a

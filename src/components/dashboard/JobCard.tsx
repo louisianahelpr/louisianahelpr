@@ -39,7 +39,7 @@ const JOB_ROW_META_ICON = "w-3 h-3 shrink-0";
 // charcoal) across all categories so the brand reads consistently and
 // the colored badge stays the single accent in the row. The `accent`
 // gradient tints are kept for the boosted/recommended highlight strip.
-const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: _showApply = true, onSelect, index: _index = 0, isExpanded: _isExpanded = false, onToggleExpand: _onToggleExpand, isSaved: _isSaved = false, onToggleSave: _onToggleSave, variant = "default", guestPricing = false, userLat = null, userLng = null, recommended = false, bare = false, hero = false }: JobCardProps) => {
+const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: _showApply = true, onSelect, index: _index = 0, isExpanded: _isExpanded = false, onToggleExpand: _onToggleExpand, variant = "default", guestPricing = false, userLat = null, userLng = null, recommended = false, bare = false, hero = false }: JobCardProps) => {
   const isGuest = variant === "guest";
   // Jobs in Spanish (A3-3): the card's chips follow the member's language.
 
@@ -579,7 +579,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
 
       {/* Save lives in the job-detail view (open the card to save), so the
           feed card stays clean — no floating bookmark colliding with the
-          price tile. Double-tap-to-save still works on the card body. */}
+          price tile. The card has no save gesture of its own (JOB-033). */}
 
       {/* No per-card "Sign up to apply" CTA — it was repetitive on every card
           and added banner-blindness. For guests the whole card is tappable and
@@ -593,7 +593,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
 // Memoized: the Dashboard feed re-renders on unrelated state changes
 // (banners, dialogs, etc.). With referentially-stable props from
 // BrowseTasksFeed, React.memo skips re-rendering cards whose job data
-// and per-card flags (isExpanded / isSaved) haven't changed.
+// and per-card flags (isExpanded) haven't changed.
 const MemoizedJobCard = memo(JobCard);
 MemoizedJobCard.displayName = "JobCard";
 

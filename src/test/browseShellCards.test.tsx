@@ -188,7 +188,7 @@ describe("the shell card wears the real guest JobCard's classes", () => {
     const job = { ...row(), id: "j1", description: "x", date_needed: null, updated_at: "2026-10-31T12:00:00Z", pricing_mode: "set_price", photos: [] } as unknown as EnrichedJob;
     const { container } = render(
       <MemoryRouter>
-        <JobCard job={job} variant="guest" effectiveFee={GUEST_FEE_PERCENT} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />
+        <JobCard job={job} variant="guest" effectiveFee={GUEST_FEE_PERCENT} currentUserId={undefined} showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} index={0} />
       </MemoryRouter>,
     );
     const real = (sel: string) => container.querySelector(sel)?.getAttribute("class") ?? `(no ${sel})`;

@@ -21,7 +21,7 @@
  * at least as wide, so the last chip scrolls clear of it.
  *
  * @mutate src/components/job-card/embeddedActivity.tsx |             fade\n            allLabel={t("jp.all")}\n          /> |             allLabel={t("jp.all")}\n          />
- * @mutate src/components/sections/StatusBoxes.tsx | : fade ? "pl-1 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]" : "px-1" | : "px-1"
+ * @mutate src/components/sections/StatusBoxes.tsx | : fade ? (offStart ? "pl-1 pr-10 [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-40px),transparent)]" : "pl-1 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]") : "px-1" | : "px-1"
  *
  * @mutate src/components/job-card/embeddedActivity.tsx | header(desktop ? { end: searchEnd } : { search: <SectionSearchBar | header(desktop \|\| true ? { end: searchEnd } : { search: <SectionSearchBar
  * @mutate src/components/job-card/embeddedActivity.tsx | home="/jobs" value={search} onChange={onSearch} /> }) | home="/jobs" value={search} onChange={onSearch} />, end: searchEnd })

@@ -752,6 +752,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.pickDate": "Elija una fecha para continuar",
   "postJob.pickStart": "Elija una hora de inicio para continuar",
   "postJob.pickLater": "Elija una hora más tarde para continuar",
+  "postJob.removeContact": "Quite los datos de contacto para continuar",
   "postJob.review": "Revisar",
 
   // Job cards and the job page (A3-3 part 3, 11-01). Money and next-step sentences stay English (enJobs.ts).

@@ -96,6 +96,8 @@ export function FormStep({ form }: FormStepProps) {
     // Ticking "Flexible Schedule" IS the answer to this question, so keeping
     // the label here left the CTA demanding a field the form no longer wants.
     else if (!form.startTime && !form.isFlexibleSchedule) logisticsBlock = t("postJob.pickStart");
+    // JOB-072: a phone number or email in the materials or access notes (the server refuses those at Pay).
+    else if (form.notesLeak) logisticsBlock = t("postJob.removeContact");
     // The schedule is filled in but has already gone by. This branch is why
     // `scheduleInPast` is surfaced separately from `logisticsComplete`: the
     // button used to read "Review & pay · $72" in exactly this state and then

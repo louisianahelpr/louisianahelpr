@@ -218,6 +218,8 @@ export const enPostJob = {
   "postJob.pickDate": "Pick a date to continue",
   "postJob.pickStart": "Pick a start time to continue",
   "postJob.pickLater": "Pick a later start to continue",
+  // JOB-072: a phone number or email in the materials or access notes.
+  "postJob.removeContact": "Remove contact details to continue",
   "postJob.review": "Review",
   "postJob.w.when": "When",
   "postJob.w.flexible": "Flexible",

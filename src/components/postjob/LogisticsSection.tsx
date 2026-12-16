@@ -20,6 +20,7 @@ import { samePlace as sameAddress, type SavedAddress } from "@/pages/post-job/us
 import { GroupJobCard } from "@/components/postjob/GroupJobCard";
 
 import { FieldError } from "@/components/ui/FieldError";
+import { contactLeakFieldError } from "@/lib/contactLeakField";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
 import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
@@ -187,6 +188,7 @@ export function LogisticsSection({
   const { t: tr, lang } = useLanguage();
   const materialsToggleRelevant =
     !!category && MATERIALS_RELEVANT_CATEGORIES.has(category);
+  const accessLeak = contactLeakFieldError(specialRequirements, "access and parking notes"); // JOB-072
 
   // WHEN (board 45). The day strip is Louisiana's next days: jobs.date_needed
   // is a Louisiana calendar day (src/lib/jobDate.ts), so the strip starts on
@@ -586,7 +588,9 @@ export function LogisticsSection({
 
       <div className="space-y-2.5">
         <Label htmlFor="requirements">{tr("postJob.w.access")}</Label>
-        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" />
+        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" aria-invalid={!!accessLeak || undefined} aria-describedby={accessLeak ? "requirements-contact-leak" : undefined} />
+        {/* JOB-072: the same scan the server runs on these notes, inline, before Pay. */}
+        {accessLeak && <FieldError id="requirements-contact-leak">{accessLeak}</FieldError>}
       </div>
 
       {materialsToggleRelevant && setIncludeMaterials && (

@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { safeStorage } from "@/lib/safeStorage";
-import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
+import { contactLeakFieldError, contactLeakRejectionMessage, notesContactLeak } from "@/lib/contactLeakField";
 import { TITLE_MAX, DESCRIPTION_MAX } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { withDonationLine, type DonationPartner } from "./donationLine";
 import { report } from "@/lib/errorLogger";
@@ -550,7 +550,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       scrollToField("start-time");
       return;
     }
-    // The Access & Parking notes are optional — no validation needed
+    // The Access & Parking notes are optional, but (JOB-072) never carry contact details: the server refuses those
+    // (the materials note at insert, the access notes after the job is paid, where the toast is lost to Stripe).
+    const notesLeak = notesContactLeak({ includeMaterials, materialsNote: materialsNoteInput, specialRequirements });
+    if (notesLeak) { toast.error(notesLeak.message); scrollToField(notesLeak.id); return; }
     // The budget is always required and always bounded now. It used to be
     // skipped entirely in "Accept bids" mode, which is how a bid job reached
     // checkout carrying a stale hidden budget and got charged for it.

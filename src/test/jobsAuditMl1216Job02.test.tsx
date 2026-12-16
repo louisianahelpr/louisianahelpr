@@ -95,3 +95,26 @@ describe("JOB-062: a toast's field inside a closed 'More options' fold opens the
     expect(readFileSync("src/components/postjob/RecurringSchedulePicker.tsx", "utf8")).toContain('id="recurrence-days"');
   });
 });
+
+describe("JOB-072: contact details in the materials or access notes are caught on the field, not at Pay", () => {
+  it("notesContactLeak names the field; the materials note counts only while it is on", async () => {
+    const { notesContactLeak } = await import("@/lib/contactLeakField");
+    expect(notesContactLeak({ specialRequirements: "Gate code 1234, call me at 337-555-0199" })?.id).toBe("requirements");
+    expect(notesContactLeak({ specialRequirements: "", includeMaterials: true, materialsNote: "text me 337-555-0199" })?.id).toBe("materials-note");
+    expect(notesContactLeak({ specialRequirements: "", includeMaterials: false, materialsNote: "text me 337-555-0199" })).toBeNull();
+    expect(notesContactLeak({ specialRequirements: "Park in the driveway", includeMaterials: true, materialsNote: "Paint is by the door" })).toBeNull();
+  });
+  it("the materials field shows the error inline", async () => {
+    const { render, screen } = await import("@testing-library/react");
+    const { MaterialsToggle } = await import("@/components/postjob/MaterialsToggle");
+    render(<MaterialsToggle includeMaterials setIncludeMaterials={() => {}} materialsNote="email me at a@b.com" setMaterialsNote={() => {}} />);
+    expect(screen.getByRole("textbox").getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById("materials-note-contact-leak")?.textContent).toMatch(/materials note/);
+  });
+  it("When and where is not complete while a note leaks, and its button says why", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/pages/post-job/useJobDerived.ts", "utf8")).toContain("&& !params.notesBlocked);");
+    expect(readFileSync("src/pages/post-job/FormStep.tsx", "utf8")).toContain('else if (form.notesLeak) logisticsBlock = t("postJob.removeContact");');
+    expect(readFileSync("src/pages/post-job/useJobSubmit.ts", "utf8")).toMatch(/if \(notesLeak\) \{ toast\.error\(notesLeak\.message\); scrollToField\(notesLeak\.id\); return; \}/);
+  });
+});

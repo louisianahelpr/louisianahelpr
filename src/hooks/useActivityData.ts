@@ -12,6 +12,8 @@ import type { TrackingData } from "@/components/JobTracking";
 import { queryKeys } from "@/lib/queryKeys";
 import { checkDrift } from "@/lib/checkDrift";
 import { report } from "@/lib/errorLogger";
+import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { crewTipsFor } from "@/lib/crewTips";
 import { unwrap } from "@/lib/supabaseResult";
 import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows } from "@/lib/jobColumns";
@@ -22,7 +24,7 @@ import { fetchJobSeriesState } from "@/lib/jobSeriesState";
 import { fetchClosedJobLabels } from "@/lib/closedJobLabels";
 import { fetchMyOpenContinueDays, openContinueDaysFrom, type OpenContinueDay } from "@/lib/continueDayReads";
 import { jobOnContinueDay } from "@/lib/continueDayWords";
-import { keepActiveContinueDays } from "@/lib/activityCoreContinueDays";
+import { activeContinueDayByJob, keepActiveContinueDays } from "@/lib/activityCoreContinueDays";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { backoutNoticeApplies, useBackoutNotices } from "@/lib/backoutNotices";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -181,8 +183,14 @@ const EMPTY_APPLIED_DETAIL: AppliedActivityDetail = {
 /** Owner bug 11-03: a job under way with an open SET continue day is dated by that day (jobOnContinueDay, the tracker's
     rule), so jobIsOverdue, the status lines and the poster's steps do not call it "Late" on its passed first date. */
 const onContinueDay = <J extends { id: string; status?: string | null; date_needed?: string | null; start_time?: string | null }>(
-  j: J, days: Record<string, OpenContinueDay>,
-): J => (j.status === "in_progress" ? jobOnContinueDay(j, days[j.id]) : j);
+  j: J, days: Record<string, OpenContinueDay>, active?: ReadonlyMap<string, unknown>,
+): J => {
+  if (j.status !== "in_progress") return j;
+  const dated = jobOnContinueDay(j, days[j.id]);
+  // JOB-205: the active (proposed or set) day rides on the job, so the buckets file it the way Home's to-do does.
+  const day = active?.get(j.id);
+  return day ? { ...dated, active_continue_day: day } : dated;
+};
 
 const isActiveStatus = (s: string | null | undefined) =>
   s === "accepted" || s === "in_progress" || s === "disputed";
@@ -309,9 +317,10 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
   const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
   const posterClaims = guaranteeClaimMap(cores?.poster_guarantee_claims);
+  const postedActiveDays = activeContinueDayByJob(cores?.active_continue_days);
   const postedJobs: Job[] = rows.map((j) => {
     const row: Job = {
-      ...onContinueDay(j, continueDays),
+      ...onContinueDay(j, continueDays, postedActiveDays),
       series_ended_on: null,
       series_split_ok: false,
       ...seriesState.get(j.id),
@@ -633,10 +642,11 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
     // JOBS-12: a job closed to this Helpr has no row above; its title and date come from their own applications.
     const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims);
     const closedLabels = await fetchClosedJobLabels(apps.some((a) => !jobMap.has(a.job_id)));
+    const activeDays = activeContinueDayByJob(cores?.active_continue_days);
     appliedApps = apps.map((a) => {
       const job = jobMap.get(a.job_id);
       // JOB-457: an open Helpr Guarantee request on the job rides on it (the buckets and the card's line read it).
-      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
+      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
     });
   }
 
@@ -1140,6 +1150,34 @@ export function useActivityData(
     };
   }, [userId, queryClient]);
 
+  // JOB-213 (audit 12-03): a crew member's own stamps live on group_job_helpers (published by
+  // 20261216232925_group_job_helpers_realtime.sql). A member hears their own row; a poster hears the rosters of their
+  // crews still under way. On its OWN channel, like reviews above: if the publication ever lags the code, only this
+  // binding dies, never the jobs / tracking / notifications ones.
+  const crewJobKey = (postedJobs ?? [])
+    .filter((j) => j.is_group_job && ["open", "accepted", "in_progress", "revision_requested"].includes(j.status ?? ""))
+    .map((j) => j.id)
+    .sort()
+    .slice(0, 100)
+    .join(",");
+  useEffect(() => {
+    if (!userId) return;
+    const invalidate = () => scheduleActivityInvalidate(queryClient);
+    const sub = subscribeWithRecovery(
+      (name) => {
+        let ch = supabase
+          .channel(name)
+          .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `helper_id=eq.${userId}` }, invalidate);
+        if (crewJobKey) {
+          ch = ch.on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `job_id=in.(${crewJobKey})` }, invalidate);
+        }
+        return ch;
+      },
+      { name: "activity-crew", onRecovered: invalidate },
+    );
+    return () => sub.close();
+  }, [userId, queryClient, crewJobKey]);
+
   const postedRefetch = postedCore.refetch;
   const postedDetailRefetch = postedDetail.refetch;
   const appliedRefetch = appliedCore.refetch;
@@ -1165,6 +1203,8 @@ export function useActivityData(
         severity: "warning",
         tags: { source: "useActivityData.refresh", tab: isPosted ? "posted" : "applied" },
       });
+      // JOB-212 (audit 12-03): said on screen too, so stale cards never pass for fresh ones.
+      toast.error(wordInLang("sys.refreshFailed", "Couldn't refresh. Showing what we had."));
     }
   }, [isPosted, postedRefetch, postedDetailRefetch, appliedRefetch, appliedDetailRefetch]);
 

@@ -28,6 +28,8 @@ import { ARRIVAL_CAP_MS } from "@/hooks/useArrivalGate";
  * returns no to-dos, as it does before the cores answer. src/test/homeDeriveLoadsBesideData.test.ts.
  */
 const homeDeriveApi = () => loadModule(() => import("./homeDerive"));
+const scheduleChangeApi = () => loadModule(() => import("@/lib/scheduleChange"));
+const EMPTY_ASKS: readonly string[] = [];
 type HomeDerive = typeof import("./homeDerive");
 let homeDerive: HomeDerive | null = null;
 const deriveListeners = new Set<() => void>();
@@ -172,6 +174,8 @@ export function useNeedsYouTodos(
     const refresh = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.activity.posted(uid) });
       queryClient.invalidateQueries({ queryKey: queryKeys.activity.applied(uid) });
+      // JOB-206: a date/time request asked of me arrives with its notice.
+      queryClient.invalidateQueries({ queryKey: ["activity", "scheduleAsks", uid] });
       // The six badge sections: ONE refetch of the badge read, which re-seeds each section's key (Blockers 7). A
       // section on its old call (fallback) is refreshed by its own observer's invalidation, as before.
       queryClient.invalidateQueries({ queryKey: ["needs-you", "badge-reads", uid] });
@@ -274,11 +278,20 @@ export function useNeedsYouTodos(
     [awaitingKey],
   );
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));
+  // JOB-206 (audit 12-03): the date/time requests waiting on me, the same key and read the Posted / Working lists use
+  // (useActivityData), so the badge, Home and the lists' Needs you count one request the same way.
+  const scheduleAsksQ = useQuery({
+    queryKey: ["activity", "scheduleAsks", uid],
+    enabled: !!uid,
+    staleTime: 30_000,
+    queryFn: () => scheduleChangeApi().then((m) => (m ? m.fetchScheduleChangesAskedOf(uid) : untilReload())),
+  });
+  const scheduleAsks = scheduleAsksQ.data ?? EMPTY_ASKS;
   const derive = useHomeDerive();
   const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, continueDays, helperNames }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, continueDays, helperNames],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterSellerAsks: sellerAskRows, continueDays, helperNames, scheduleAsks }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, sellerAskRows, continueDays, helperNames, scheduleAsks],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.

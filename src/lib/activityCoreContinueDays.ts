@@ -57,3 +57,14 @@ export function continueDaysFromCores(jobIds: readonly string[]): { days: Record
 export function resetActiveContinueDays(): void {
   kept.clear();
 }
+
+/**
+ * JOB-205 (audit 12-03): a core's active days by job id, for the lists' buckets (useActivityData tags each job under
+ * way with its day as `active_continue_day`, the same day Home's to-do reads). Not an array (no key): none.
+ */
+export function activeContinueDayByJob(rows: unknown): Map<string, ContinueDay> {
+  const byJob = new Map<string, ContinueDay>();
+  if (!Array.isArray(rows)) return byJob;
+  for (const r of rows as ContinueDay[]) if (r && typeof r.job_id === "string" && !byJob.has(r.job_id)) byJob.set(r.job_id, r);
+  return byJob;
+}

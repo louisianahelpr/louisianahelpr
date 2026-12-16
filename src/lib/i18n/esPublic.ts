@@ -300,6 +300,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "sys.scrollTop": "Volver arriba",
   "sys.sect.couldntLoad": "No se pudo cargar {label}.",
   "sys.sect.yourPosts": "la lista de sus publicaciones",
+  "sys.refreshFailed": "No se pudo actualizar. Le mostramos lo que teníamos.",
+  "sys.refreshFailedRetry": "Intentar de nuevo",
   "sys.sect.yourJobs": "la lista de sus trabajos",
   "sys.sect.jobFeed": "la lista de trabajos",
   "sys.sect.conversations": "la lista de conversaciones",

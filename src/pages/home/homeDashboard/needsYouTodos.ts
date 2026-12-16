@@ -59,13 +59,18 @@ export interface NeedsYouInputs {
   continueDays?: Readonly<Record<string, ContinueDay>>;
   /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
   helperNames?: Readonly<Record<string, string>>;
+  /** JOB-206: the jobs with a date/time request waiting on my answer (fetchScheduleChangesAskedOf, the lists' read). */
+  scheduleAsks?: readonly string[];
 }
 
 /** An open back-out notice rides on its job, as useActivityData does it (Q1575). */
-function withBackout<J extends { id: string; status?: string | null }>(j: J, backout: ReadonlyMap<string, BackoutNotice>): J {
+function withBackout<J extends { id: string; status?: string | null }>(j: J, backout: ReadonlyMap<string, BackoutNotice>, asks?: ReadonlySet<string>): J {
   const open = backout.get(j.id);
-  return open && backoutNoticeApplies(open.backout_kind, j.status) ? { ...j, backout_notice: open } : j;
+  const tagged = open && backoutNoticeApplies(open.backout_kind, j.status) ? { ...j, backout_notice: open } : j;
+  // JOB-206: tagged as useActivityData tags the lists, so the buckets (and this list) agree on a request asked of me.
+  return asks?.has(j.id) ? { ...tagged, schedule_change_asked_of_me: true } : tagged;
 }
+const askedOfMe = (j: unknown) => !!(j as { schedule_change_asked_of_me?: boolean }).schedule_change_asked_of_me;
 
 // JA-39: the on-the-way Helpr's Next up task is todo.onTheWayTask; its button, todo.arrived, is the Working card's own
 // step label (helperFaceAction.ts: key "arrived"). F260q: every word here is in enTodos / esTodos.
@@ -186,16 +191,17 @@ function rank(due: number | null, waiting: boolean, date: number, now: number): 
  */
 /** The Home To-do list's Declutter Buying rows from the Buying tab's own reads (cart, offers, refund to-dos). */
 export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now()): TodoItem[] {
-  const posted = i.postedJobs.filter((j) => !jobIsUnfundedDraft(j)).map((j) => withBackout(j, i.backout));
-  const applied = i.appliedApps.map((a) => (a.job ? { ...a, job: withBackout(a.job, i.backout) } : a));
+  const asks = new Set(i.scheduleAsks ?? []);
+  const posted = i.postedJobs.filter((j) => !jobIsUnfundedDraft(j)).map((j) => withBackout(j, i.backout, asks));
+  const applied = i.appliedApps.map((a) => (a.job ? { ...a, job: withBackout(a.job, i.backout, asks) } : a));
   // Continue another day (Auditor 11, 11-01): a job under way with a day set or asked for is a to-do only when the
   // job page's own line is the member's move (confirm the day, confirm you'll be there), in those words; never
   // "Mark it done" before the day the server lets it be done.
   const cd = i.continueDays ?? {};
   const contStep = (jobId: string, side: "poster" | "helpr", other: string | null) => continueDayNextStep(cd[jobId], { side, otherFirst: other });
   const helprOther = (a: AppliedApp) => (a.posterName ? a.posterName.trim().split(/\s+/)[0] || null : null);
-  const postedNeeds = posted.filter((j) => (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
-  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you"));
+  const postedNeeds = posted.filter((j) => askedOfMe(j) || (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
+  const appliedNeeds = applied.filter((a) => a.job && (askedOfMe(a.job) || (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you")));
   // Orders waiting for MY SHOP's answer, soonest deadline first: each one lapses at accept_by.
   const shopWaiting = i.shopOrders
     .filter((o) => o.status === "held")
@@ -240,11 +246,12 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       item: {
         id: `p-${j.id}`,
         section: "jobs",
-        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
+        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : askedOfMe(j) ? tr("todo.answerNewTime") : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
-        // review still lands on the Posted list where applicants are handled.
-        to: n > 0 ? `/jobs?tab=posted&filter=needs_you` : GUARANTEE_LINES.has(line.id) ? guaranteeTo(j.id) : `/jobs/${j.id}`,
+        // review lands on the Posted list where applicants are handled, on THIS job's card with its applicants open
+        // (JOB-204: ?job=<id>&applicants=1, useReviewApplicantsDeepLink; it was a bare Needs you filter).
+        to: n > 0 ? `/jobs?tab=posted&job=${encodeURIComponent(j.id)}&applicants=1` : GUARANTEE_LINES.has(line.id) ? guaranteeTo(j.id) : `/jobs/${j.id}`,
         // A3-83: the approve step is named on its button ("Review work", the job page's approve section).
         action: n > 0 ? tr("todo.seeApplicants") : POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : line.id === "guarantee_check" ? tr("todo.guaranteeCheck") : tr("todo.openJob"),
       },
@@ -261,7 +268,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         section: "jobs",
         // JA-39 (Jobs audit 11-01): on the way is not working yet. The task is the arrival tap, and the side word
         // says where they are ("You're on the way · Haul off..."), never "You're working" before they arrive.
-        title: continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) }) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
+        title: askedOfMe(a.job) ? tr("todo.answerNewTime") : continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) }) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
         meta: `${helprSide(a.job!, line.id)} · ${a.job!.title}`,
         // JA-39: the button IS the arrival step ("I've arrived"), run by the Working card's tracker (not a crew: a
         // member's steps are on the roster), instead of "Open job" and a second tap on the page.

@@ -7,6 +7,7 @@
  * signed up goes through signup and comes back to the same offer. The link
  * card (og:*) comes from api/share.ts before JS runs.
  */
+import { STAR_ON_CLS } from "@/lib/starColor";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { MapPin, Share2, Star, UserX } from "lucide-react";
@@ -64,10 +65,10 @@ function BookBody({ card, signedIn, isMe }: { card: BookCard; signedIn: boolean;
     <div className={`${PUBLIC_LINK_COLUMN} space-y-4 pb-8`}>
       <section className="rounded-2xl border border-border bg-card p-5 text-center shadow-sm" aria-labelledby="book-name">
         <UserAvatar userId={card.userId} src={card.avatarUrl} name={card.name} pixelSize={96} className="mx-auto h-24 w-24" />
-        <h2 id="book-name" className="mt-3 text-xl font-semibold text-foreground">
+        <h2 id="book-name" className="mt-3 text-ds-20 font-semibold text-foreground">
           {card.name}
         </h2>
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-ds-14 text-muted-foreground">
           {card.town && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" aria-hidden />
@@ -82,17 +83,20 @@ function BookBody({ card, signedIn, isMe }: { card: BookCard; signedIn: boolean;
           )}
         </div>
         {trust ? (
-          <p className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-foreground" data-testid="book-trust">
-            <Star className="h-3.5 w-3.5" aria-hidden />
+          <p className="mt-2 inline-flex items-center gap-1 text-ds-14 font-medium text-foreground" data-testid="book-trust">
+            <Star className={`h-3.5 w-3.5 ${STAR_ON_CLS}`} aria-hidden />
             {trust}
           </p>
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground" data-testid="book-trust">New on Helpr</p>
+          // JOB-199 (audit 12-03): the same "New" chip Find Helprs uses, not a grey line.
+          <p className="mt-2" data-testid="book-trust">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">New on Helpr</span>
+          </p>
         )}
         {card.skills.length > 0 && (
           <ul className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Skills">
             {card.skills.map((s) => (
-              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">
+              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-12">
                 {s}
               </li>
             ))}
@@ -112,7 +116,7 @@ function BookBody({ card, signedIn, isMe }: { card: BookCard; signedIn: boolean;
             </Button>
           )}
           {!signedIn && !isMe && (
-            <p className="text-sm text-muted-foreground">Free to sign up. You set the price, and {first} says yes or no.</p>
+            <p className="text-ds-14 text-muted-foreground">Free to sign up. You set the price, and {first} says yes or no.</p>
           )}
         </div>
       </section>

@@ -133,7 +133,7 @@ describe("2. phone Home keeps the H logo (owner 2026-10-20 08:30Z), never the wo
     const logo = bar.firstElementChild as HTMLElement;
     expect(logo.querySelector("img")).not.toBeNull();
     // Owner 2026-12-15 (mockup option 3): the H plus the LOUISIANA / Helpr lockup, never the old "Helpr · LA" wordmark.
-    expect(logo.querySelector("[data-helpr-lockup]")?.textContent).toBe("LouisianaHelpr");
+    expect(logo.querySelector("[data-helpr-lockup]")?.textContent).toBe("Louisiana Helpr");
     expect(logo.textContent ?? "").not.toMatch(/· LA/);
     expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Inbox", "You, TP"]); // the Inbox (owner 11-15); the avatar's initials are in its name (WCAG 2.5.3, Q1816)
   });

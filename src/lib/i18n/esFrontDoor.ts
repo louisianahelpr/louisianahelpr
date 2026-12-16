@@ -258,7 +258,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.auth.pwNeeds": "Su contraseña necesita {parts}.",
   "fd.auth.pwned": "Esa contraseña apareció en una filtración de datos. Elija otra.",
   "fd.auth.stronger": "Elija una contraseña más segura.",
-  "fd.nav.helprHome": "Inicio de Helpr",
+  "fd.nav.helprHome": "Inicio de Louisiana Helpr",
   "fd.terms.title": "Tómese un momento para aceptar de nuevo",
   "fd.terms.bodyLead": "Hicimos un cambio importante en nuestros",
   "fd.terms.tos": "Términos del servicio",

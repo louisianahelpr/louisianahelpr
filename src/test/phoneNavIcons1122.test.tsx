@@ -13,6 +13,7 @@
  *    icon (a 2px bar in its own colour, shown by aria-current; a text underline draws nothing under an icon);
  *  - from md up nothing changed. The fit at 320-639 is src/test/navGiftGuidesOnPhone1118.test.tsx's.
  *
+ * @mutate src/lib/i18n/enFrontDoor.ts | "fd.nav.helprHome": "Louisiana Helpr home", | "fd.nav.helprHome": "Helpr home",
  * @mutate src/components/Navbar.tsx | const NAV_ICON_LINK = "group relative max-[479px]:min-w-11"; | const NAV_ICON_LINK = "group relative";
  * @mutate src/components/Navbar.tsx | rounded-full bg-current opacity-0 group-aria-[current=page]:opacity-100 min-[480px]:hidden"; | rounded-full bg-current opacity-0 min-[480px]:hidden";
  * @mutate src/components/Navbar.tsx |                 <Gift aria-hidden />\n                <span aria-hidden className={NAV_ICON_CURRENT_BAR} /> |                 <Gift aria-hidden />
@@ -95,6 +96,16 @@ describe("owner 11-22: the phone bar is icons (gift guides included), the same o
     }
     // From 480 to md the words come back, the gift icon beside "Guides".
     expect(phoneRow(nav, 520)).toEqual(["Louisiana Helpr", "Jobs", "Declutter", "lucide-gift Guides", "Join / Log in"]);
+  });
+
+  // CI smoke 12-15 (axe label-content-name-mismatch, WCAG 2.5.3 Label in Name): the logo link shows "Louisiana Helpr",
+  // so its accessible name must contain those words.
+  it("the logo link's name contains the words the lockup shows", () => {
+    const { nav } = bar("/", true);
+    const logo = nav.querySelector("a[aria-label] [data-helpr-lockup]")!.closest("a")!;
+    const shownWords = logo.querySelector("[data-helpr-lockup]")!.textContent!.replace(/\s+/g, " ").trim();
+    expect(shownWords).toBe("Louisiana Helpr");
+    expect(logo.getAttribute("aria-label")!.toLowerCase()).toContain(shownWords.toLowerCase());
   });
 
   it.each(PAGES)("$path: each icon link keeps its name and is a 44px-wide target below 480", ({ path, landing }) => {

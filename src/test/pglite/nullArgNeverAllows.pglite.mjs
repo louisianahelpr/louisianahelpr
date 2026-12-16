@@ -260,6 +260,10 @@ CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), 
   started_at timestamptz);
 -- Free ask's confirmed time (20261101174857): declutter_seller_slot_open reads the seller's places first.
 CREATE TABLE public.declutter_porch_places (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, weekdays smallint[], windows jsonb);
+-- DEC-157 (20261215205013): declutter_order_slot_in_windows refuses a time on a day the seller is away (shape as
+-- 20261120015456); the slot functions that call it read it too.
+CREATE TABLE public.declutter_seller_away (seller_id uuid PRIMARY KEY, back_on date NOT NULL, paused_item_ids uuid[] NOT NULL DEFAULT '{}',
+  started_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 -- DEC-207 (20261210130000): helpr_task_review_open reads whether the delivery already has its review.
 CREATE TABLE public.helpr_task_reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid UNIQUE);
 -- A3-8 / A2-18: declutter_delivery_tip_open reads whether a Helpr with no payout account still has pay waiting.

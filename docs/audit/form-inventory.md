@@ -613,8 +613,8 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopCustomRequestSheet.tsx` | input×1, textarea×1, date/calendar×1 | date |  | shop-custom-request · shop-custom-request-text · shop-custom-request-need-by · shop-custom-request-need-by-hint |
-| `src/components/shops/ShopDigitalBuy.tsx` | input×4 | text | 2, 5 | shop-digital-buy · shop-digital-not-in-app · shop-digital-billing · dl-line1 · dl-city · dl-state · dl-zip |
+| `src/components/shops/ShopCustomRequestSheet.tsx` | textarea×1 |  |  | shop-custom-request · shop-custom-request-text · shop-custom-request-refusal · shop-custom-request-need-by · shop-custom-request-need-by-hint |
+| `src/components/shops/ShopDigitalBuy.tsx` | input×4 | text | 2, 5 | shop-digital-buy · shop-digital-owned · shop-digital-not-in-app · shop-digital-billing · dl-line1 · dl-city · dl-state · dl-zip |
 | `src/components/shops/ShopOrderSheet.tsx` | input×7, textarea×1 | text | 120, 60, 5 | shop-order-sheet · shop-order-date · shop-order-date-help · shop-order-service-address · shop-order-svc-line1 · shop-order-svc-city · shop-order-svc-zip · shop-order-note |
 | `src/components/shops/ShopReviews.tsx` | textarea×1 |  | 1000 | shop-reviews |
 
@@ -635,7 +635,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours-none · shop-hours · shop-hours-folded · shop-hours-summary · shop-hours-help · shop-hours-day · shop-hours-times · shop-hours-copy |
 | `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-waiting-save-note · item-kind · item-type · item-title · item-title-error · item-description · item-price-per-option |
 | `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title |
-| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · shop-item-preorder-blocked · 20 · 30 · shop-item-preorder-rules |
+| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · shop-item-preorder-buyer-cancel · shop-item-preorder-blocked · 20 · 30 · shop-item-preorder-rules |
 | `src/components/shops/ShopOffersFields.tsx` | checkbox/switch/radio×3 |  |  | shop-storefront · shop-selling · shop-selling-off-warning · shop-quotes · custom-orders-need-setup |
 | `src/components/shops/ShopParishesField.tsx` | checkbox/switch/radio×1 |  |  | shop-parishes · shop-parish-list |
 | `src/components/shops/ShopPermitSection.tsx` | input×2, select×1, date/calendar×1 | file, date |  | shop-permit · shop-permit-heading · shop-permit-row · shop-permit-locked |
@@ -647,7 +647,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/shops/ShopCustomQuoteForm.tsx` | input×1, textarea×1, checkbox/switch/radio×2 | text |  | shop-custom-quote-form · 40 · What |
-| `src/components/shops/ShopDigitalOrder.tsx` | textarea×1 |  | 500 | shop-digital-order · shop-digital-order-shop · shop-digital-reported · shop-digital-report |
+| `src/components/shops/ShopDigitalOrder.tsx` | textarea×1 |  | 500 | shop-digital-order · shop-digital-finishing · shop-digital-order-shop · shop-digital-reported · shop-digital-report |
 | `src/components/shops/ShopHandoverActions.tsx` | input×1, textarea×1 | file |  | shop-problem-photo · shop-problem-photo-name · shop-payout-line · shop-handover-admin-paid · shop-handover-actions · shop-handover-safety · shop-handover-rest-owed · shop-preorder-ready-from |
 | `src/components/shops/ShopOrderCancel.tsx` | textarea×1 |  |  | shop-buyer-cancel · shop-cancel-terms-changed · shop-cancel-actions · shop-seller-cancel · shop-cancel-refusal |
 | `src/components/shops/ShopProblemSides.tsx` | textarea×1 |  |  | shop-handover-problem · shop-problem-side-open · shop-problem-side-photo · shop-problem-withdraw |

@@ -1,23 +1,23 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1417,
-    "files": 419,
-    "rendering": 1343,
+    "calls": 1416,
+    "files": 418,
+    "rendering": 1342,
     "suppressedByPolicy": 74,
     "byKind": {
       "confirmConsequential": 50,
       "errorToast": 15,
       "successToast": 9,
       "toast": 317,
-      "toast.error": 913,
+      "toast.error": 912,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 81,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 349,
+      "literal": 348,
       "template": 77,
       "dynamic": 1051,
       "jsx": 0
@@ -17712,7 +17712,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomOrderForm.tsx",
-      "line": 93,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17732,7 +17732,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomQuoteForm.tsx",
-      "line": 88,
+      "line": 132,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -17742,17 +17742,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomQuoteForm.tsx",
-      "line": 91,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "shopsErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/shops/ShopCustomRequestSheet.tsx",
-      "line": 47,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17762,7 +17752,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 62,
+      "line": 76,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17782,7 +17772,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 63,
+      "line": 77,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17892,7 +17882,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 70,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17902,7 +17892,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 90,
+      "line": 121,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17912,7 +17902,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 98,
+      "line": 129,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18024,7 +18014,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalOrder.tsx",
-      "line": 89,
+      "line": 109,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18034,17 +18024,17 @@
     },
     {
       "file": "src/components/shops/ShopDigitalOrder.tsx",
-      "line": 104,
+      "line": 124,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Reported. Louisiana Helpr will look at it before the shop is paid."
+        "form": "dynamic",
+        "text": "t(\"sho.dl.reportedToast\")"
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopDigitalOrder.tsx",
-      "line": 109,
+      "line": 129,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18635,7 +18625,7 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 182,
+      "line": 196,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18666,7 +18656,7 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 184,
+      "line": 198,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -18697,7 +18687,7 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 194,
+      "line": 208,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18943,7 +18933,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 117,
+      "line": 119,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18953,7 +18943,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 131,
+      "line": 134,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18963,7 +18953,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 136,
+      "line": 139,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

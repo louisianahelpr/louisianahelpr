@@ -52,7 +52,7 @@ export function quoteCents(raw: string): number | null {
 export const LAST_QUOTE_KIND_KEY = "shops_last_quote_kind";
 type KindPick = { kind: ShopItemKind; subtype: string };
 const validPick = (p: Partial<KindPick> | null | undefined): p is KindPick =>
-  !!p && CUSTOM_QUOTE_KINDS.includes(p.kind as ShopItemKind) && SHOP_ITEM_TYPES[p.kind as ShopItemKind].includes(p.subtype as string);
+  !!p && CUSTOM_QUOTE_KINDS.includes(p.kind as ShopItemKind) && (SHOP_ITEM_TYPES[p.kind as ShopItemKind] as readonly string[]).includes(p.subtype as string);
 
 /**
  * SHO-345: where the kind and type pickers start, so a bakery isn't re-picking "Home-kitchen food" and "Baked goods" on

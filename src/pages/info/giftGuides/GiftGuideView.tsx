@@ -52,6 +52,8 @@ import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
 import { PriceJumpNav } from "./GuideJumpNav";
+import { LastMinuteCard } from "./LastMinuteCard";
+import { GroupsInOrder, groupWords } from "./GuideGroups";
 
 export { sectionNav };
 
@@ -320,7 +322,9 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
   // The themed kids guides (owner 11-24 ~7 PM, on Monster Jam: "Remove these buttons and add a filter like the main 3
   // guides. They should also be sorted like the main 3 guides") list their picks in the same price sections as Her, Him
   // and Kids (Stocking stuffers under $10 first), with Kids' Filter in the header; their chunk has no category sections.
-  const sortable = isOwnerList(guide.slug) || isThemeGuide(guide.slug);
+  // The last-minute page (owner 12-15) is a search view laid out in its own groups (each pick's section), never by price.
+  const grouped = Boolean(guide.view?.groups);
+  const sortable = !grouped && (isOwnerList(guide.slug) || isThemeGuide(guide.slug));
   // Consistency audit 1122 #1: the 25 Days sponsors page's own sections (Louisiana Shops & Makers, Louisiana Experiences
   // & Events, National Brands) wear the same band header as Her/Him/Kids (GuideSectionHead: tint, "(n)", chevron, open
   // on arrival, a tap closes and reopens).
@@ -429,6 +433,7 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
               {nav.length > 1 ? sectionLabel(guide, title, id) : title}
             </h2>
           ))}
+          {grouped && title && id && <p className="gg-price-note" data-gift-group-line={id}>{groupWords(id)?.line}</p>}
           {isOpen(id) && (
             <ol className="gg-list" id={id ? `gg-sec-${id}-list` : undefined} data-gift-list="" style={run.start > 1 ? { counterReset: `gg ${run.start - 1}` } : undefined}>
               {run.rows.map((p) => <PickRow key={`${p.href} ${p.name}`} pick={p} guide={guide.slug} age={kidAgeLine(p, ageTags ?? filter?.kids?.tags)} />)}
@@ -470,7 +475,7 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
       {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030).
           V-520 / V-497: on a search page the chips use the same price-band names as the section heads. */}
       {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: under === undefined ? G.priceSection[id as keyof typeof G.priceSection] ?? id : searchSectionName(id, under) }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
-      {draw(0, upTo)}
+      {grouped ? <GroupsInOrder picks={picks} draw={draw} /> : draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />
       {/* Holiday audit 1121: links are never drawn, so they no longer keep the note away from a view with no items. */}
@@ -536,6 +541,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter,
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
           had no word that the three-line menu holds the other guides, deals and printables). Closed once, it stays closed. */}
       {guide.slug !== "kids" && guide.slug !== SPONSORS_PAGE && <GuidesMenuHint />}
+      {/* Owner 2026-12-15 (via the lead): Her, Him and Kids open with the last-minute card, Dec 15-25 (LastMinuteCard). */}
+      <LastMinuteCard slug={guide.slug} />
       {/* V-543 / FTU-1504 / FTU-0908 (fix queue 1203 Q3-11): the sponsors page opens with the 25 Days card, saying who
           these businesses are and where the giveaway runs (it was only in Common questions, after every row). */}
       {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />}

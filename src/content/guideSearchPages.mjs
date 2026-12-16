@@ -22,6 +22,7 @@
 
 import { SEARCH_PAGE_GUIDES } from "./guideSearchIndex.mjs";
 import { SITE_ORIGIN } from "../lib/publicPageMeta.mjs";
+import { shownDollars } from "../lib/pickPriceShown.mjs";
 
 /** The fewest picks a search page must honestly hold (owner brief 11-23: "only make a page when >= 8 real items match"). */
 export const SEARCH_PAGE_MIN_PICKS = 8;
@@ -49,6 +50,30 @@ const NOT_FOR_THE_OFFICE = {
   types: ["hunting", "fishing", "knife", "tool", "pants", "pajamas", "loungewear", "sports-bra", "trail-camera", "gift-wrap"],
   words: /\b(acne|antiperspirant|deodorant|better than sex|dude wipes|things i love about you|crab boil|joggers|undershirt|fishing|hunting|camo|mosquito)\b/i,
 };
+
+/**
+ * The last-minute page's groups (owner 2026-12-15, via the lead), in the order the page shows them. Each pick sits in
+ * the first that takes it, by data it already carries: a gift card or e-gift by its import type; under $25 by the price
+ * its card shows; then Amazon (ships fast, so "Arrives by Christmas", worded as order-by, never a promise) or Walmart
+ * (free store pickup at many stores). `max`: the most picks a group shows (the page stays quick; her/him/kids take
+ * turns). The group words, English and Spanish, are giftGuides.ts lastMinute.groups.
+ */
+export const LAST_MINUTE_GROUPS = [
+  { id: "arrives", max: 30 },
+  { id: "pickup", max: 30 },
+  { id: "gift-cards", max: 30 },
+  { id: "under-25", max: 36 },
+];
+const GIFT_CARD_TYPES = ["gift-card", "e-gift", "egift"];
+/** Amazon as a pick names it: "amazon" (an amazon.com link) or "store-amazon" (a ShopMy link to an Amazon product). */
+export const AMAZON_STORES = ["amazon", "store-amazon"];
+/** The last-minute group a pick belongs in, or null (a store the page does not list). */
+export function lastMinuteGroupOf(pick) {
+  if (pick.type && GIFT_CARD_TYPES.includes(pick.type)) return "gift-cards";
+  if (!AMAZON_STORES.includes(pick.store) && pick.store !== "store-walmart") return null;
+  if (pick.price && pick.price > 0 && shownDollars(pick.price) < 25) return "under-25";
+  return AMAZON_STORES.includes(pick.store) ? "arrives" : "pickup";
+}
 
 /** Every search page's words, in the order the "Popular searches" lists show them (its guides: guideSearchIndex.mjs). */
 const DEFS = [
@@ -200,6 +225,14 @@ const DEFS = [
     title: "Louisiana Christmas gifts 2026: Cajun, LSU & NOLA | Louisiana Helpr",
     description: "Louisiana Christmas gifts for her, him and kids: Cajun books, LSU and Saints gear, New Orleans jewelry and Louisiana food gifts.",
     intro: "These Louisiana gifts come from our Gifts for Her, Gifts for Him and Gifts for Kids guides: Louisiana brands and Cajun, LSU, Saints and New Orleans picks." },
+  // Owner 2026-12-15 ~8:45 PM (via the lead): last-minute gifts before the shipping cutoffs. Only the stores known to
+  // ship fast (Amazon) or to offer free store pickup (Walmart) are on it, in the groups LAST_MINUTE_GROUPS names; no
+  // arrival is promised (the intro and each group's line say to check the store's own cutoff).
+  { slug: "last-minute-christmas-gifts", lead: "last-minute", name: "Christmas Gifts", h1: "Last-minute Christmas gifts", match: { stores: ["amazon", "store-amazon", "store-walmart"] },
+    groups: true,
+    title: "Last-minute Christmas gifts in Louisiana 2026 | Louisiana Helpr",
+    description: "Last-minute Christmas gifts for Louisiana: Amazon picks that ship fast, free Walmart pickup and gifts under $25, each with its price.",
+    intro: "Out of time? These gifts from our Her, Him and Kids guides come from Amazon, which ships fast, and Walmart, which has free store pickup. Order by Dec 18-20 for most stores, and check the store's own holiday cutoff on its page before you order." },
 ];
 
 /** Every search page: its words and the guides it reads. */

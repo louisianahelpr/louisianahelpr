@@ -73,6 +73,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx | {title}</span></h1>\n        </div> | {title}</span></h1>\n          <p className="gg-arch-foot">Louisiana Helpr</p>\n        </div>
  * @mutate src/content/giftGuideCodes.json | {"rank":1,"store":"Muck Boot","code":"TAKE25", | {"rank":8,"store":"Muck Boot US","code":"TAKE25",
  */
+import { LAST_MINUTE_PAGE, lastMinuteOn } from "@/content/giftGuideShipping";
 import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isEndedPage, isLiveGuide } from "@/content/giftGuideLive.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
@@ -456,7 +457,9 @@ describe("gift guides: the landing opens to the guides", () => {
     expect([...container.querySelectorAll("[data-gift-sidebar] summary")].map((s) => s.querySelector("a")?.getAttribute("data-gift-side"))).toEqual(["kids"]);
     const guides = [...container.querySelectorAll("[data-gift-side-guides] a")];
     // Guide consistency audit 1122 #19: My Wish List closes the group, as in the phone's menu sheet (no dot).
-    expect(guides.map((a) => a.getAttribute("href"))).toEqual(["/gift-guides", "/gift-guides/her", "/gift-guides/him", "/gift-guides/kids", ...KIDS_THEME_GUIDES_1124.map((s) => `/gift-guides/${s}`), "/gift-guides/my-list"]);
+    expect(guides.map((a) => a.getAttribute("href"))).toEqual(["/gift-guides", "/gift-guides/her", "/gift-guides/him", "/gift-guides/kids", ...KIDS_THEME_GUIDES_1124.map((s) => `/gift-guides/${s}`),
+      // Owner 12-15 (via the lead): the last-minute page's row, Dec 15-25 in Louisiana (giftGuideLastMinutePage1215).
+      ...(lastMinuteOn(new Date()) ? [`/gift-guides/${LAST_MINUTE_PAGE}`] : []), "/gift-guides/my-list"]);
     // Owner 2026-11-24: Monster Jam sits after Kids, green like its cover ("the green cover with the 6 images").
     // The kids themes; a store deals guide's row sits in Deals (samsClubBlackFriday1125).
     const dots = ["oat", "green", "red", ...KIDS_THEME_GUIDES_1124.map(() => "green")];

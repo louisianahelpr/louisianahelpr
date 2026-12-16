@@ -13,7 +13,7 @@
  *  - the collage: no Amazon item on any picture (Facebook rule), checked two-way against the manifest the collage
  *    script writes (scripts/gift-guide-monster-jam-collage-1124.json).
  *
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug); |   const sortable = isOwnerList(guide.slug);
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = !grouped && (isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug)); |   const sortable = !grouped && (isOwnerList(guide.slug));
  * @mutate src/content/giftGuideCatalog.ts |     const entries = isThemeGuide(slug) ? dupeEntries.filter((d) => d.guide === slug) : dupeEntries; |     const entries = dupeEntries;
  * @mutate src/content/giftGuideLive.mjs | export const THEME_GUIDE_NAMES_1124 = { "monster-jam": "Monster Jam" | export const THEME_GUIDE_NAMES_1124 = { "monster-jam-off": "Monster Jam"
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |   ...Object.entries(THEME_GUIDE_NAMES_1124).map(([slug, label]) => ({ slug, dot: "green" as const, label })), |   // no theme rows

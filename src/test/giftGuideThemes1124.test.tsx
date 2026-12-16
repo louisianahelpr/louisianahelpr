@@ -16,7 +16,7 @@
  *    card (api/share.ts WIDE_CARD_FOR_ID, og-wide/<slug>.jpg measured 1200x630, a green PAGES entry in COVER_KEYS);
  *  - the cover: green (SLUG_TINT), six photos of our own cutouts (no Amazon photo), the file and its cache key present.
  *
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug); |   const sortable = isOwnerList(guide.slug);
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = !grouped && (isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug)); |   const sortable = !grouped && (isOwnerList(guide.slug));
  * @mutate src/content/giftGuideCatalog.ts |     const entries = isThemeGuide(slug) ? dupeEntries.filter((d) => d.guide === slug) : dupeEntries; |     const entries = dupeEntries;
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | ...Object.entries(THEME_GUIDE_NAMES_1124).map(([slug, label]) => ({ slug, dot: "green" as const, label })), | // no theme rows
  * @mutate src/content/giftGuideIndex.ts | ({ group: "For kids", tint: "green" as const, slug, | ({ group: "For kids", tint: "red" as const, slug,

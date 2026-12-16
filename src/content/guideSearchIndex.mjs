@@ -41,6 +41,7 @@ export const SEARCH_PAGE_GUIDES = {
   "secret-santa-gifts-under-25": ["her", "him"],
   "gifts-for-coworkers-under-15": ["her", "him"],
   "louisiana-christmas-gifts": ["her", "him", "kids"],
+  "last-minute-christmas-gifts": ["her", "him", "kids"],
 };
 
 /** The guides a search page reads, or null when `slug` is no search page. */

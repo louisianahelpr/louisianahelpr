@@ -841,6 +841,23 @@ const giftGuidesEnglish = {
   kidAgeMonthsTo: (minMonths: number, maxYears: number) => `${minMonths} months to ${maxYears} years`,
   /** V-026 (fix queue 1203 Q3-13): the short word under each toolbar icon. Each sits inside its button's spoken name. */
   toolWords: { search: "Search", sort: "Sort", filter: "Filter", saved: "Saved", share: "Share" },
+  /**
+   * The last-minute page (owner 2026-12-15 ~8:45 PM, via the lead): the card at the top of Her, Him and Kids, its menu
+   * row, and the page's group heads and lines (guideSearchPages.mjs LAST_MINUTE_GROUPS). Honest, no promise: an
+   * "arrives" or "pickup" group names only what its store offers in general and sends the reader to the store's own date.
+   */
+  lastMinute: {
+    cardTitle: "Last-minute Christmas gifts",
+    cardBody: "Gifts from stores that ship fast, free Walmart pickup, and gifts under $25. Order by Dec 18-20 for most stores.",
+    cardCta: "See last-minute gifts",
+    menu: "Last-minute gifts",
+    groups: {
+      arrives: { title: "Arrives by Christmas", line: "Order by Dec 18-20 for most stores. Amazon shows the delivery date for your address on each item's page, so check it before you order." },
+      pickup: { title: "Free pickup today at Walmart", line: "Many Walmart stores have free pickup, often the same day. The Walmart page shows whether your store has it today." },
+      "gift-cards": { title: "Gift cards & e-gifts (instant)", line: "Out of time? Amazon and Walmart both sell e-gift cards that arrive by email, so they still make it on Christmas morning." },
+      "under-25": { title: "Under $25", line: "Walmart gifts can be picked up free at many stores, and Amazon gifts ship fast. Check the store's own holiday cutoff before you order." },
+    },
+  },
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

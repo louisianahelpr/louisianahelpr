@@ -14,7 +14,7 @@
  *  - an item the owner sent herself (`ownerAdd`, lead 11-24) goes on even where a style rule would keep it off.
  *
  * @mutate src/pages/info/GiftGuides.tsx |   const kidsPage = guide?.slug === KIDS_FILTER_GUIDE \|\| themePage; |   const kidsPage = guide?.slug === KIDS_FILTER_GUIDE;
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug); |   const sortable = isOwnerList(guide.slug);
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const sortable = !grouped && (isOwnerList(guide.slug) \|\| isThemeGuide(guide.slug)); |   const sortable = !grouped && (isOwnerList(guide.slug));
  * @mutate scripts/giftGuideThemePicks.mjs |     const { id: _id, was: _was, age, section: _section, sectionId: _sectionId, ownerAdd, sortPrice: _sp, ...p } = row; |     const { id: _id, was: _was, age, ownerAdd, sortPrice: _sp, ...p } = row;
  * @mutate scripts/giftGuideThemePicks.mjs |   m = a.match(new RegExp(`^${num}(m\|t)?-${num}(m\|t)?$`)); |   m = a.match(new RegExp(`^${num}(m)?-${num}(m\|t)?$`));
  * @mutate scripts/giftGuideThemePicks.mjs |   if (a === "toddler-little kid") return { ageMin: 1, ageMax: 7 }; |   if (a === "toddler-little kid") return {};

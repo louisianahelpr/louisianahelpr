@@ -219,7 +219,9 @@ export interface CatalogGuide {
    * `rel` the tag). Its own H1, title and description; no row tile of its own (the guide's chips link to it).
    */
   /** `under`: a search page's price ceiling ("Under $15"), for its price section names (V-497 / V-520). */
-  view?: { of: string; rel: string; under?: number };
+  /** `groups`: the last-minute page (owner 12-15) lays its picks out in its own groups (each pick's section), never in
+   *  price sections, and has no price sort (guideSearchPages.mjs LAST_MINUTE_GROUPS). */
+  view?: { of: string; rel: string; under?: number; groups?: true };
 }
 
 const rowId = (label: string) => label.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

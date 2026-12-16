@@ -28,3 +28,13 @@ export function lastMinuteOn(now: Date): boolean {
   const { month, day } = chicagoMonthDay(now);
   return month === 12 && day >= 15 && day <= 25;
 }
+
+/**
+ * The "Last-minute Christmas gifts" page (owner 2026-12-15 ~8:45 PM, via the lead: "get affiliate sales up before the
+ * Christmas shipping cutoffs"): a search page over Her, Him and Kids (src/content/guideSearchPages.mjs), linked by a
+ * card at the top of Her, Him and Kids and a row in the guides menu while lastMinuteOn (Dec 15-25, Louisiana).
+ * Guard: src/test/giftGuideLastMinutePage1215.test.tsx.
+ */
+export const LAST_MINUTE_PAGE = "last-minute-christmas-gifts";
+/** The guides whose top carries the card to LAST_MINUTE_PAGE. */
+export const LAST_MINUTE_CARD_GUIDES: readonly string[] = ["her", "him", "kids"];

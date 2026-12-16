@@ -275,7 +275,8 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     expect(hrefs.length).toBeGreaterThan(2);
     // Owner 2026-11-21: each printable kind is its own page under /gift-guides/printables/.
     const pages = ["my-list", ...LIVE_DAYS, ...[...TOOLS, PRINTABLES, `${PRINTABLES}/gift-tags`, `${PRINTABLES}/coloring-books`, `${PRINTABLES}/banners`].map((t) => t.slice("/gift-guides/".length))];
-    for (const h of hrefs) expect([...LIVE, SPONSORS, ...pages], h).toContain(h);
+    // Owner 12-15 (via the lead): the menu's last-minute row opens a search page (a view of Her, Him and Kids), Dec 15-25.
+    for (const h of hrefs) expect([...LIVE, SPONSORS, ...pages, ...SEARCH_PAGES.map((p) => p.slug)], h).toContain(h);
     cleanup();
     // A guide's page has no divider and no deals box (owner 11-21: "Codes and deals shouldn't randomly show in sections").
     const her = renderAt("/gift-guides/her").container;

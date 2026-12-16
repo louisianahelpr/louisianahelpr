@@ -27,7 +27,7 @@ import { definitelyGuest } from "@/lib/persistedAuthToken";
  * /declutter/move and the other member-only pages under /declutter are not here: a guest is sent to log in there.
  * Guard: src/test/guestPagesWearPublicFrame.test.tsx.
  */
-export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops", "/shops/", "/book/", "/post-job", "/rentals"] as const;
+export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const;
 /** Member-only pages under a prefix above (a guest is sent to log in there). */
 const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"];
 

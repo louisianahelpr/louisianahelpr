@@ -533,7 +533,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.faqs.title": "Preguntas",
   "shb.faqs.loadFailed": "No pudimos cargar las preguntas de esta tienda.",
   "shb.flyer.order": "Haga su pedido y escríbanos en Louisiana Helpr",
-  "shb.flyer.search": "O busque \"{name}\" en la app",
+  "shb.flyer.search": "Abra Louisiana Helpr, toque Tiendas y busque \"{name}\"",
   "shb.soon.browseJobs": "Ver Trabajos",
   "shb.soon.browseDeclutter": "Ver Declutter",
   "shb.dash.welcomeTitle": "Venda lo que hace a vecinos cerca de usted",

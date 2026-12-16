@@ -41,14 +41,16 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
   return lines;
 }
 
-/** The link split where it reads best on paper: the site, then the shop's path. */
-function flyerLinkLines(shopId: string): [string, string] {
-  const url = shopLink(shopId).replace(/^https:\/\/www\./, "");
-  const cut = url.indexOf("/shops/");
-  return [url.slice(0, cut) + "/shops/", url.slice(cut + "/shops/".length)];
+/**
+ * SHO-061: the site, as a person types it from paper. The shop's own link ends in a 36-character id nobody can copy
+ * off a market-table sign, so the sign names the site in big type and says how to find the shop there (search its
+ * name in Shops) instead. A short shop code (/s/<code>) would put a typeable link back; it is not built yet.
+ */
+function flyerSite(): string {
+  return new URL(shopLink("x")).host.replace(/^www\./, "");
 }
 
-async function drawShopFlyer(shop: { id: string; name: string; category_label?: string | null; area_label?: string | null; logoUrl?: string | null }): Promise<Blob> {
+async function drawShopFlyer(shop: { id?: string; name: string; category_label?: string | null; area_label?: string | null; logoUrl?: string | null }): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -99,15 +101,16 @@ async function drawShopFlyer(shop: { id: string; name: string; category_label?: 
   ctx.fillStyle = "#14532d";
   ctx.font = `700 56px ${sans}`;
   ctx.fillText(wordInLang("shb.flyer.order", "Order and message us on Louisiana Helpr"), W / 2, y);
-  const [site, path] = flyerLinkLines(shop.id);
   ctx.fillStyle = "#111827";
   ctx.font = `800 72px ${sans}`;
-  ctx.fillText(site, W / 2, y + 130);
-  ctx.font = `700 40px ${sans}`;
-  ctx.fillText(path, W / 2, y + 200);
-  ctx.fillStyle = "#6b7280";
-  ctx.font = `500 40px ${sans}`;
-  ctx.fillText(wordInLang("shb.flyer.search", `Or search "${shop.name}" in the app`, { name: shop.name }), W / 2, y + 300);
+  ctx.fillText(flyerSite(), W / 2, y + 130);
+  // SHO-061: how to find this shop there, big enough to read across a table (it was the smallest gray line).
+  ctx.font = `700 48px ${sans}`;
+  let findY = y + 220;
+  for (const line of wrap(ctx, wordInLang("shb.flyer.search", `Open Louisiana Helpr, tap Shops and search "${shop.name}"`, { name: shop.name }), W - 160).slice(0, 3)) {
+    ctx.fillText(line, W / 2, findY);
+    findY += 60;
+  }
 
   return await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("flyer_not_drawn"))), "image/png"),

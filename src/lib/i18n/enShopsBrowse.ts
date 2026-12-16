@@ -560,7 +560,7 @@ export const enShopsBrowse = {
   "shb.faqs.title": "Questions",
   "shb.faqs.loadFailed": "We couldn't load this shop's questions.",
   "shb.flyer.order": "Order and message us on Louisiana Helpr",
-  "shb.flyer.search": "Or search \"{name}\" in the app",
+  "shb.flyer.search": "Open Louisiana Helpr, tap Shops and search \"{name}\"",
   "shb.soon.browseJobs": "Browse Jobs",
   "shb.soon.browseDeclutter": "Browse Declutter",
   // Fix queue 12-03 Q3-26 (V-458, V-461): the no-shop dashboard is a short welcome that says what, what it costs and how.

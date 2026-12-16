@@ -8,27 +8,55 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Flag, MessageCircle, MoreHorizontal } from "lucide-react";
+import { Ban, MessageCircle, MoreHorizontal, SendHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
-import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { talkTime } from "@/lib/declutter/talkTime";
+import { chatBubbleShape, chatBubbleStyle } from "@/components/messages/chatView/chatBubbleLook";
+import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
+import { scanMessage } from "@/lib/messageScanner";
+import type { MsgKey } from "@/lib/i18n/en";
 import { UNREAD_MARK } from "@/components/messages/ConversationRow";
 import { rowAge } from "@/components/messages/rowAge";
 import "@/lib/i18n/enMessages";
-import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { blockShopTalkOther, fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { ShopCard } from "./ShopProfile";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
+
+/** SHO-393: the time under a bubble (the day is on the divider above it), as the Declutter order chat shows it. */
+const clock = (iso: string) => new Date(iso).toLocaleTimeString(getLang() === "es" ? "es-US" : [], { hour: "numeric", minute: "2-digit" });
+const dayKey = (iso: string) => new Date(iso).toDateString();
+/** SHO-393: the count shows only near the 1,000-character limit. */
+export const SHOP_TALK_COUNT_FROM = 900;
+
+/**
+ * SHO-394: what the contact filter will refuse, said under the box while typing (messageScanner's label), in the same
+ * words the refusal uses after Send (shopsErrorMessage maps the server's reason). The server stays the authority.
+ */
+const LEAK_KEYS: Readonly<Record<string, MsgKey>> = {
+  "Phone number detected": "msg.shop.leakPhone",
+  "Asking to call": "msg.shop.leakPhone",
+  "Email address detected": "msg.shop.leakEmail",
+  "Payment app mentioned": "msg.shop.leakPay",
+  "Asking to pay outside Helpr": "msg.shop.leakPay",
+  "Looks like contact info": "msg.shop.leakContact",
+};
+export function shopTalkLeakHint(draft: string): string | null {
+  if (!draft.trim()) return null;
+  const hit = scanMessage(draft)[0];
+  if (!hit) return null;
+  return tr(LEAK_KEYS[hit.label] ?? "msg.shop.leakContact");
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -203,6 +231,8 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
   });
   const t = talk.data;
   const open = !!t?.open;
+  const showCount = draft.length >= SHOP_TALK_COUNT_FROM;
+  const leak = shopTalkLeakHint(draft);
   const formId = `shop-talk-form-${talkId}`;
   // SHO-413: a quote chat opens with the box focused and the cursor after the started line.
   useEffect(() => {
@@ -262,49 +292,68 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
                   {t.side === "shop" ? tr("msg.shop.emptyShopSide") : tr("msg.shop.emptyBuyerSide")}
                 </li>
               )}
-              {t.messages.map((m) => (
-                <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-3 py-2 ${m.mine ? "bg-[hsl(var(--bark)/0.1)]" : "border border-border bg-card"}`}>
-                    <p className="text-ds-12 font-semibold text-muted-foreground">{m.mine ? tr("msg.shop.you") : t.other_label} · {talkTime(m.created_at)}</p>
-                    <p className="whitespace-pre-wrap break-words text-ds-14 text-foreground">{m.body}</p>
-                    {!m.mine && (
-                      <Button type="button" variant="ghost" size="sm" data-report-shop-talk-message=""
-                        className="mt-0.5 gap-1 px-1 text-ds-11 font-normal tracking-normal text-muted-foreground [&_svg]:size-3"
-                        aria-label={tr("msg.shop.reportFrom", { name: t.other_label })} onClick={() => setReporting(m.id)}>
-                        <Flag className="h-3 w-3" aria-hidden />
-                        {tr("msg.shop.report")}
-                      </Button>
-                    )}
+              {t.messages.map((m, i) => [
+                // SHO-393: day dividers, the job and Declutter chats' bubble look, and who · when (plus Report on the
+                // other side's message) on a small line under the bubble, never inside it.
+                (i === 0 || dayKey(t.messages[i - 1].created_at) !== dayKey(m.created_at)) && (
+                  <li key={`day-${m.id}`} role="separator" aria-label={tr("msg.shop.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-shop-talk-day=""
+                    className="pt-2 text-center text-ds-10 font-semibold uppercase tracking-wider text-muted-foreground">
+                    {dateDividerLabel(new Date(m.created_at))}
+                  </li>
+                ),
+                <li key={m.id} className={`flex flex-col ${m.mine ? "items-end" : "items-start"}`}>
+                  <div className={`max-w-[85%] ${chatBubbleShape(m.mine)}`} style={chatBubbleStyle(m.mine)} data-shop-talk-bubble={m.mine ? "mine" : "theirs"}>
+                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   </div>
-                </li>
-              ))}
+                  <p className="mt-0.5 flex items-center gap-1 px-1 text-ds-11 text-muted-foreground" data-shop-talk-meta="">
+                    <span>{m.mine ? tr("msg.shop.you") : t.other_label} · {clock(m.created_at)}</span>
+                    {!m.mine && (
+                      <>
+                        <span aria-hidden>·</span>
+                        <button type="button" data-report-shop-talk-message=""
+                          className="inline-flex min-h-11 items-center px-1 text-ds-11 text-muted-foreground underline-offset-2 hover:underline"
+                          aria-label={tr("msg.shop.reportFrom", { name: t.other_label })} onClick={() => setReporting(m.id)}>
+                          {tr("msg.shop.report")}
+                        </button>
+                      </>
+                    )}
+                  </p>
+                </li>,
+              ])}
             </ol>
           </div>
             {open && (
-              <form id={formId} className="mt-3 shrink-0 space-y-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) send.mutate(); }}>
-                <label htmlFor={`shop-talk-${talkId}`} className="block text-ds-13 font-medium">{tr("msg.shop.boxLabel")}</label>
-                <Textarea ref={boxRef} id={`shop-talk-${talkId}`} className="min-h-16 w-full rounded-xl border border-input bg-background px-3 py-2 text-ds-14"
-                  maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); setRefusal(null); }}
-                  aria-invalid={refusal ? true : undefined}
-                  aria-describedby={`shop-talk-count-${talkId}${refusal ? ` shop-talk-refusal-${talkId}` : ""}`} />
-                {/* S2-025: the 1,000-character limit is shown, not a silent cut. */}
-                <p id={`shop-talk-count-${talkId}`} className="text-right text-ds-12 text-muted-foreground" data-shop-talk-count="">
-                  {draft.length}/1000
-                </p>
+              // SHO-393: one pinned row (a rounded box and an icon Send), the sheet's own X as the only way to close,
+              // the count only near the limit, and (SHO-394) a live line when the filter would refuse the message.
+              <form id={formId} className="mt-3 shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-shop-talk-composer=""
+                onSubmit={(e) => { e.preventDefault(); if (draft.trim()) send.mutate(); }}>
+                <label htmlFor={`shop-talk-${talkId}`} className="sr-only">{tr("msg.shop.boxLabel")}</label>
+                <div className="flex items-end gap-2">
+                  <Textarea ref={boxRef} id={`shop-talk-${talkId}`} rows={1}
+                    className="min-h-11 max-h-32 flex-1 resize-none rounded-[22px] border border-input bg-background px-4 py-2.5 text-ds-14"
+                    maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); setRefusal(null); }}
+                    placeholder={t.side === "buyer" ? tr("msg.shop.writeShop") : tr("msg.shop.writeTo", { name: blockName(t) })}
+                    aria-invalid={refusal ? true : undefined}
+                    aria-describedby={[showCount ? `shop-talk-count-${talkId}` : "", refusal ? `shop-talk-refusal-${talkId}` : leak ? `shop-talk-leak-${talkId}` : ""].filter(Boolean).join(" ") || undefined} />
+                  <Button type="submit" variant="primary" size="icon" className="shrink-0 rounded-full" data-shop-talk-send=""
+                    aria-label={send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")}
+                    disabled={send.isPending || draft.trim().length === 0}>
+                    <SendHorizontal className="h-5 w-5" aria-hidden />
+                  </Button>
+                </div>
+                {/* S2-025: the 1,000-character limit is shown, not a silent cut (SHO-393: from 900 characters). */}
+                {showCount && (
+                  <p id={`shop-talk-count-${talkId}`} className="text-right text-ds-12 text-muted-foreground" data-shop-talk-count="">
+                    {draft.length}/1000
+                  </p>
+                )}
                 {quoteSent && <p className="text-ds-13 text-muted-foreground" role="status" data-shop-talk-quote-sent="">{tr("msg.shop.quoteSent", { shop: t.other_label })}</p>}
                 {refusal && <p id={`shop-talk-refusal-${talkId}`} role="alert" className="text-ds-13 text-destructive-ink">{refusal}</p>}
+                {!refusal && leak && <p id={`shop-talk-leak-${talkId}`} className="text-ds-13 text-foreground" data-shop-talk-leak="">{leak}</p>}
               </form>
             )}
           </>
         )}
-        <SheetFooter className="mt-4 shrink-0">
-          <SheetSecondaryAction onClick={onClose}>{tr("msg.shop.close")}</SheetSecondaryAction>
-          {open && (
-            <SheetPrimaryAction type="submit" form={formId} disabled={send.isPending || draft.trim().length === 0}>
-              {send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")}
-            </SheetPrimaryAction>
-          )}
-        </SheetFooter>
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog open onClose={() => setReporting(null)} reportedType="shop_talk_message" reportedId={reporting}

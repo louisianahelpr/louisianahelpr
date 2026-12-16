@@ -294,6 +294,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('admin_release_job_payout_hold', 'action',   'admin-only (or server context): clears a JOB payout hold, TRUE = a hold was cleared (Q1491)'),
   ('shops_admin_check_registration','action',   'Shops slice 1: admin marks a Secretary of State number checked (writes; returns the new state)'),
   ('shops_admin_set_hidden',        'action',   'Shops slice 1: admin hides or shows a shop (writes; returns the new state)'),
+  ('admin_set_store_review_grant',  'action',   'SHO-508: an admin grants or removes a testers switch for the store review accounts (writes; returns whether it is now granted); not an allow check, and a NULL key or on raises bad_request (20261215232433)'),
   ('shops_set_follow',              'action',   'Shops slice 1: the caller follows or unfollows a shop (writes; returns the new state)'),
   ('shops_set_item_at_buyer',       'action',   'Shops H8: the owner marks a cleaning item as done at the buyer''s place, or not (writes; returns the new state; NULL refused)'),
   ('shops_set_paused',              'action',   'Shops slice 1: the caller pauses or reopens their own shop (writes; returns the new state)'),

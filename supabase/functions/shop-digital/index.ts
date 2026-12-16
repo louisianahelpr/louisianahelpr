@@ -5,7 +5,7 @@
  * function, with the service role, ever signs a link into it.
  *
  *   upload_url { item_id, file_name, byte_size }  THE SELLER. shops_digital_file_begin runs AS THE SELLER (owner,
- *              Shops switch, ID check, ban and the 5-file cap are SQL's), then a one-time signed UPLOAD link for the
+ *              Shops switch, shops_assert_owner_eligible, ban and the 5-file cap are SQL's), then a one-time signed UPLOAD link for the
  *              path SQL chose (<owner>/<item>/<file id>.<ext>). Nothing the seller typed is in the path.
  *   confirm    { file_id }  THE SELLER, after the upload. Reads the stored object's size and its first bytes; a PDF,
  *              ZIP, PNG or JPG whose bytes match its extension (a ZIP also: no program or script inside, and a
@@ -17,7 +17,9 @@
  *              file's own name. Access never expires while the account exists; a refund ends it.
  *
  * Who the caller is comes from the token (auth.getUser), never from the request body.
- * Not here yet (handoff ~/.lh-shots/handoffs-1108/builder4-digital.md): checkout, the 72-hour payout, emails.
+ * Built elsewhere (SHO-377): checkout is shop-checkout's buy_digital; the 72-hour finish and payout are
+ * shop_handover_sweep -> shop_complete_handover; the buyer's "download ready" email is trg_email_shop_download_ready
+ * (20261108185110; the receipt email 20261206171832).
  */
 import { serve } from "../_shared/buildStamp.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -195,7 +197,8 @@ async function remove(body: Record<string, unknown>, userId: string, admin: Supa
   if (error) return rpcRefusal(error);
   if (typeof path === "string") {
     const gone = await admin.storage.from(BUCKET).remove([path]);
-    // The row is gone, so nobody can download it; a left-over object is only storage. Logged for the sweep.
+    // The row is gone, so nobody can download it; a left-over object is only storage. No sweep removes it yet
+    // (SHO-377): the log line below is the only record of it.
     if (gone.error) console.error(JSON.stringify({ event: "shop_digital_orphan_object", path, detail: gone.error.message }));
   }
   return json({ ok: true });

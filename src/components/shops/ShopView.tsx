@@ -108,6 +108,8 @@ export default function ShopView() {
       // Q3-47 (V-445): a link to no shop is titled so; a failed read keeps "Shop" (the shop may be fine).
       <AppPage title={shop.isError ? t("shv.title") : t("shb.un.pageTitle")} backTo="/shops">
         <ShopUnavailable body={shop.isError ? shopsErrorMessage(shop.error) : undefined} />
+        {/* SHO-398: a chat notice links /shops/<id>?talk=<id>; a hidden or removed shop still opens the chat. */}
+        <ShopTalkFromLink />
       </AppPage>
     );
   }

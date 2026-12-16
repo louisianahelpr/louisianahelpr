@@ -7,7 +7,7 @@
  * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql |   IF public.are_users_blocked(t.buyer_id, s.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
  * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_send_talk_message(uuid, text) FROM PUBLIC;
  * @mutate src/components/shops/ShopView.tsx | {!s.mine && <ShopMessageButton shopId={s.id} />} | <ShopMessageButton shopId={s.id} />
- * @mutate src/components/shops/ShopView.tsx |         <ShopTalkFromLink />\n |
+ * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopTalksCard />}\n        <ShopTalkFromLink />\n |         {s.mine && <ShopTalksCard />}\n
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

@@ -25,7 +25,8 @@ export function GuestEmptyStateActions({
 }: {
   hasFilters: boolean;
   nearbyActive: boolean;
-  nextMiles: number;
+  /** null past 50 mi: only "Show every distance" (JOB-039). */
+  nextMiles: number | null;
   onWiden: () => void;
   onShowAllLocations: () => void;
   onClearFilters: () => void;
@@ -38,11 +39,13 @@ export function GuestEmptyStateActions({
   if (hasFilters) {
     return nearbyActive ? (
       <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
-        <Button type="button" variant="link" size="sm" onClick={onWiden}>
-          {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
-        </Button>
+        {nextMiles !== null && (
+          <Button type="button" variant="link" size="sm" onClick={onWiden}>
+            {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
+          </Button>
+        )}
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onShowAllLocations}>
-          {wordInLang("jh.empty.allLocations", "Show all locations")}
+          {wordInLang("jh.empty.allLocations", "Show every distance")}
         </Button>
       </div>
     ) : (

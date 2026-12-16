@@ -19,7 +19,17 @@ export interface BrowseEmptyInputs {
   activeFilterCount: number;
   nearbyActive: boolean;
   currentMiles: number;
-  nextMiles: number;
+  /** The next round rung (nextRadiusRung), or null past 50 mi: the next step is every distance (JOB-039). */
+  nextMiles: number | null;
+}
+
+/**
+ * JOB-039 (audit 12-03): the radius rungs the Distance chips offer (5/10/25/50). Past 50 there is no chip, so the next
+ * step is every distance, never "Widen to 100 mi" (a value no chip shows as selected).
+ */
+const RADIUS_RUNGS = [5, 10, 25, 50] as const;
+export function nextRadiusRung(currentMiles: number): number | null {
+  return RADIUS_RUNGS.find((r) => r > currentMiles) ?? null;
 }
 
 export interface BrowseEmptyCopy {
@@ -42,7 +52,9 @@ export function browseFilteredEmptyCopy(i: BrowseEmptyInputs): BrowseEmptyCopy {
   if (i.nearbyActive && !q) {
     return {
       title: wordInLang("pub.browse.nearTitle", `No jobs within ${i.currentMiles} mi of you.`, { n: i.currentMiles }),
-      body: wordInLang("pub.browse.nearBody", `Try widening to ${i.nextMiles} mi, or clear the distance to see every open job.`, { next: i.nextMiles }),
+      body: i.nextMiles === null
+        ? wordInLang("pub.browse.nearBodyAll", "Show every distance to see every open job.")
+        : wordInLang("pub.browse.nearBody", `Try ${i.nextMiles} mi, or show every distance.`, { next: i.nextMiles }),
       clearLabel: wordInLang("pub.browse.clearFilters", "Clear filters"),
     };
   }
@@ -66,5 +78,6 @@ export function browseFilteredEmptyCopy(i: BrowseEmptyInputs): BrowseEmptyCopy {
 export function browseGroupEmptyTitle(i: { groupLabel: string | null; groupId?: string | null; activeFilterCount: number; searchQuery: string }): string | null {
   if (!i.groupLabel || i.activeFilterCount !== 1 || i.searchQuery.trim()) return null;
   const group = i.groupId ? wordInLang(`postJob.group.${i.groupId}`, i.groupLabel) : i.groupLabel;
-  return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs near you yet.`, { group });
+  // JOB-039: "right now", not "near you yet": the list is statewide when no distance is set.
+  return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs right now.`, { group });
 }

@@ -14,7 +14,7 @@
  * "You're offline." / "Try again" in English, beside an error state that was already Spanish. Both are Spanish now.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |       backLabel={tr("nav.goHome")}\n |       hideBack\n
- * @mutate src/pages/home/DashboardGuest.tsx | : wordInLang("pub.guest.emptyTitle", "Nothing today, neighbor.") | : "Nothing today, neighbor."
+ * @mutate src/pages/home/DashboardGuest.tsx | : wordInLang("pub.guest.emptyTitle", "No open jobs right now.") | : "No open jobs right now."
  * @mutate src/pages/home/DashboardGuest.tsx |             title={wordInLang("pub.guest.offlineTitle", "You're offline.")} |             title="You're offline."
  * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}> |       <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onHire}>
  * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled />
@@ -95,8 +95,8 @@ describe("Polish 12-2: guest /browse's no-jobs and offline states in Spanish", (
     setLang("es");
     await ensureLangLoaded();
     mount();
-    expect(await screen.findByText("Nada por hoy, vecino.")).toBeTruthy();
-    expect(screen.getByText(/^Los trabajos aparecen aquí en cuanto los vecinos los publican\.$/)).toBeTruthy(); // FTU-0152
+    expect(await screen.findByText("No hay trabajos abiertos ahora.")).toBeTruthy();
+    expect(screen.getByText(/^Los trabajos nuevos aparecen aquí a medida que se publican\.$/)).toBeTruthy(); // FTU-0152
     expect(document.body.textContent).not.toMatch(/Nothing today|Check back soon/);
   });
 

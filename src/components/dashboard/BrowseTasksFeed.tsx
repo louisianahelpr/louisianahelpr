@@ -1,6 +1,6 @@
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { Suspense, useCallback, useMemo, useRef, useEffect, useState } from "react";
-import { browseFilteredEmptyCopy, browseGroupEmptyTitle } from "@/lib/browseEmptyCopy";
+import { browseFilteredEmptyCopy, browseGroupEmptyTitle, nextRadiusRung } from "@/lib/browseEmptyCopy";
 import { JOB_CATEGORY_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
 import { Search } from "lucide-react";
 import { MapShowListPill } from "./MapShowListPill";
@@ -384,7 +384,8 @@ export function BrowseTasksFeed({
         const currentMiles = filters.nearbyMiles ?? 0;
         // Next-rung suggestion — round-numbered radii (5/10/25/50) read
         // cleaner in a sentence than the previous value × 2 ("13 mi").
-        const nextMiles = currentMiles < 5 ? 10 : currentMiles < 10 ? 25 : currentMiles < 25 ? 50 : 100;
+        // JOB-039: past 50 mi the next step is every distance (no chip shows 100).
+        const nextMiles = nextRadiusRung(currentMiles);
         // J10: a search is named as a search (browseEmptyCopy.ts).
         const filtered = browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles });
         // Owner 11-13: a category chip alone on an empty group gets the group's own empty state, not "Clear filters".
@@ -426,16 +427,18 @@ export function BrowseTasksFeed({
             narrowed ? (
               nearbyActive ? (
                 <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
+                  {nextMiles !== null && (
                   <BarkPillButton onClick={() => filters.setLocationFilter(`nearby:${nextMiles}`)}>
                     {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
                   </BarkPillButton>
+                  )}
                   <Button
                     variant="ghost"
                     onClick={() => filters.setLocationFilter("")}
                     className="font-sans font-medium"
                     style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                   >
-                    {wordInLang("jh.empty.allLocations", "Show all locations")}
+                    {wordInLang("jh.empty.allLocations", "Show every distance")}
                   </Button>
                 </div>
               ) : (

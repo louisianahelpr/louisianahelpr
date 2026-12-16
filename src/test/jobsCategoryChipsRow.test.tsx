@@ -45,7 +45,7 @@ describe("Jobs categories live in Filters (owner 11-25)", () => {
   });
 
   it("a group with no jobs gets its own empty state, not the filtered one", () => {
-    expect(browseGroupEmptyTitle({ groupLabel: "Yard", activeFilterCount: 1, searchQuery: "" })).toBe("No Yard jobs near you yet.");
+    expect(browseGroupEmptyTitle({ groupLabel: "Yard", activeFilterCount: 1, searchQuery: "" })).toBe("No Yard jobs right now.");
     expect(browseGroupEmptyTitle({ groupLabel: "Yard", activeFilterCount: 2, searchQuery: "" })).toBeNull();
     expect(browseGroupEmptyTitle({ groupLabel: "Yard", activeFilterCount: 2, searchQuery: "rake" })).toBeNull();
     expect(browseGroupEmptyTitle({ groupLabel: null, activeFilterCount: 1, searchQuery: "" })).toBeNull();

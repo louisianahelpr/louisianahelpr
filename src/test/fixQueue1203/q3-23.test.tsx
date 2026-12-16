@@ -212,7 +212,7 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     expect(esJobsHelpr["jh.empty.newJobsShowUp"]).toBe("Los trabajos nuevos aparecen aquí a medida que se publican.");
     const feed = code("src/components/dashboard/BrowseTasksFeed.tsx");
     expect(feed).toContain('"New jobs show up here as people post them.": "jh.empty.newJobsShowUp"');
-    expect(feed).toContain('wordInLang("jh.empty.allLocations", "Show all locations")');
+    expect(feed).toContain('wordInLang("jh.empty.allLocations", "Show every distance")');
     const guest = code("src/components/dashboard/GuestEmptyStateActions.tsx");
     expect(guest).toContain('wordInLang("g.notifyWorkLands", "Get job alerts")');
     expect(guest).toContain('wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")');

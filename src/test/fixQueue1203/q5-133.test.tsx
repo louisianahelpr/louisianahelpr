@@ -133,14 +133,14 @@ describe("Q5-133", () => {
     expect(notes).toContain('tap your photo at the top right, then tap "Holiday gift guides"');
     expect(notes).not.toContain("open the You tab");
     expect(notes).not.toContain("section switcher");
-    expect(read("src/components/BrowseMap.tsx")).toContain("The jobs didn't load. Try again.");
+    expect(read("src/components/BrowseMap.tsx")).toContain('wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")');
     expect(read("src/components/BrowseMap.tsx")).not.toContain("Tap Try again");
     render(<MapEmptyState filtersActive={false} />);
     expect(screen.getByText("Nothing posted yet.")).toBeTruthy();
     cleanup();
     expect(read("src/components/dashboard/BrowseTasksFeed.tsx")).toContain('"No open jobs right now."');
     const near = browseFilteredEmptyCopy({ searchQuery: "", activeFilterCount: 1, nearbyActive: true, currentMiles: 10, nextMiles: 25 });
-    expect(near.body).toBe("Try widening to 25 mi, or clear the distance to see every open job.");
+    expect(near.body).toBe("Try 25 mi, or show every distance.");
     const done = read("src/components/JobTrackingView.tsx");
     expect(done).toContain('title="Mark it done?"');
     expect(done).toContain("Your pay stays held safely");

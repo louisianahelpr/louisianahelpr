@@ -238,7 +238,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.empty.noBoosted": "No hay trabajos destacados ahora. Quite el filtro para ver todo el trabajo abierto.",
   "jh.empty.newJobsShowUp": "Los trabajos nuevos aparecen aquí a medida que se publican.",
   "jh.empty.widenTo": "Ampliar a {miles} mi",
-  "jh.empty.allLocations": "Ver todos los lugares",
+  "jh.empty.allLocations": "Mostrar todas las distancias",
   "jh.empty.anyDistance": "Cualquier distancia",
   "jh.empty.postJob": "Publicar un trabajo",
   "jh.empty.notifyWhenLands": "Recibir avisos de trabajos",

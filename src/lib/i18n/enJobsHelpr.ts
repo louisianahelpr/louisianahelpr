@@ -249,7 +249,7 @@ export const enJobsHelpr = {
   "jh.empty.noBoosted": "No boosted jobs right now. Clear the filter to see all open work.",
   "jh.empty.newJobsShowUp": "New jobs show up here as people post them.",
   "jh.empty.widenTo": "Widen to {miles} mi",
-  "jh.empty.allLocations": "Show all locations",
+  "jh.empty.allLocations": "Show every distance",
   "jh.empty.anyDistance": "Any distance",
   // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
   "jh.empty.postJob": "Post a job",

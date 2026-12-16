@@ -112,6 +112,8 @@ export const enJobWorking = {
   "jw.confirmBy": "Confirm by {when}, or it's reposted to other Helprs.",
   "jw.confirmByLeft": "Confirm by {when} ({left} left), or it's reposted to other Helprs.",
   "jw.confirmByNight": "Confirm by {when}, the night before, or it's reposted to other Helprs.",
+  "jw.confirmNoRepost": "Confirm before it starts so the person who posted it knows you're coming.",
+  "jw.confirmNoRepostLeft": "Confirm before it starts ({left} left) so the person who posted it knows you're coming.",
   "jw.confirmByNightLeft": "Confirm by {when}, the night before ({left} left), or it's reposted to other Helprs.",
   // JOB-238 review: the day-before confirm's error toasts (JobConfirmation handleConfirm).
   "jw.confirmGone": "We couldn't save that. This job may have been cancelled. Refresh the page.",

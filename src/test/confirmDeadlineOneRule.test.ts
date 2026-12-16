@@ -140,8 +140,11 @@ describe("the day-before confirm: one window, one deadline (Q1647)", () => {
     const startMs = jobLocalStartMs("2026-01-15", "10:00");
     const iso = (ms: number) => new Date(ms).toISOString();
     expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 3 * 86_400_000))).toBe(startMs - n * 3_600_000);
-    expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 129 * 60_000))).toBe(startMs - 69 * 60_000);
-    expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 90 * 60_000))).toBe(startMs - 30 * 60_000);
+    // Hired 2h50m out: FTU-1728's hour (start - 1h50m). Hired inside 2.5 h (JOB-236, owner Q1 A): never reposted, so
+    // the deadline is the start (confirmLateHireNoRepostWords.test.ts pins the 2.5 h to the SQL).
+    expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 170 * 60_000))).toBe(startMs - 110 * 60_000);
+    expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 129 * 60_000))).toBe(startMs);
+    expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 90 * 60_000))).toBe(startMs);
     expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 20 * 60_000))).toBe(startMs);
     expect(confirmDeadlineMs("2026-01-15", "10:00", null)).toBe(startMs - n * 3_600_000);
   });
@@ -149,7 +152,7 @@ describe("the day-before confirm: one window, one deadline (Q1647)", () => {
   it("the shared module exports one deadline constant", () => {
     const src = blankComments(read(SHARED));
     const consts = [...src.matchAll(/export\s+const\s+(\w+)/g)].map((m) => m[1]).sort();
-    expect(consts).toEqual(["CONFIRM_DEADLINE_HOURS_BEFORE_START", "CONFIRM_GRACE_AFTER_HIRE_MINUTES", "CONFIRM_OPENS_HOURS_BEFORE"]);
+    expect(consts).toEqual(["CONFIRM_DEADLINE_HOURS_BEFORE_START", "CONFIRM_GRACE_AFTER_HIRE_MINUTES", "CONFIRM_NO_REPOST_INSIDE_MINUTES", "CONFIRM_OPENS_HOURS_BEFORE"]);
   });
 
   it("every TS reader takes the window and deadline from the shared helpers", () => {

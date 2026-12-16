@@ -68,6 +68,14 @@ export function confirmOpensMs(dateNeeded: string): number {
 export const CONFIRM_GRACE_AFTER_HIRE_MINUTES = 60;
 
 /**
+ * JOB-236 (owner Q1 answer A): a Helpr hired this close to the start (or later) is never reposted by the sweep; it asks
+ * them to confirm every 30 minutes instead (20261216002531: v_late, interval '2 hours 30 minutes'). Their deadline is
+ * the start, so no line promises a repost (train audit-highs-1215, lh-money-escrow review). The sweep also spares a
+ * time moved inside this window; the client does not read that row, so a moved job keeps the ordinary words.
+ */
+export const CONFIRM_NO_REPOST_INSIDE_MINUTES = 150;
+
+/**
  * Epoch ms by which the Helpr must have confirmed: CONFIRM_DEADLINE_HOURS_BEFORE_START
  * before the job's start. A null `startTime` is midnight of the job day, as in
  * the SQL sweep's `COALESCE(start_time, '00:00')`.
@@ -81,5 +89,14 @@ export function confirmDeadlineMs(dateNeeded: string, startTime: string | null, 
   const ruleMs = startMs - CONFIRM_DEADLINE_HOURS_BEFORE_START * HOUR_MS;
   const hiredMs = acceptedAt ? Date.parse(acceptedAt) : NaN;
   if (!Number.isFinite(hiredMs)) return ruleMs;
+  if (hiredMs > startMs - CONFIRM_NO_REPOST_INSIDE_MINUTES * 60_000) return startMs;
   return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000));
+}
+
+/**
+ * True when the sweep reposts at `deadlineMs`: it reposts only a deadline before the start (`v_due < r.starts_at`), so
+ * a deadline that is the start (a spared or very late hire) is never a repost.
+ */
+export function confirmReposts(deadlineMs: number, dateNeeded: string, startTime: string | null): boolean {
+  return deadlineMs < jobLocalStartMs(dateNeeded, startTime);
 }

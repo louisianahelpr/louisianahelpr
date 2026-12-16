@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { X, UserCheck } from "lucide-react";
 import { OFFER_RESPONSE_WINDOWS, offerWindowLabel } from "@/lib/offerResponseWindow";
+import { jobOfferCutoff } from "@/lib/offerDeadline";
 import { formatName } from "@/lib/utils";
 
 interface DirectOfferBannerProps {
@@ -17,6 +18,26 @@ interface DirectOfferBannerProps {
   /** Hours the offer is held for this helpr before the job opens to everyone. */
   responseHours: number;
   onResponseHoursChange: (hours: number) => void;
+  /** JOB-185: the job's day and start. The server cuts the window at the start (restart_direct_offer_clock_on_funding,
+   *  LEAST(.., job_offer_cutoff)), so a window that runs past it is not listed and the sentence names the start. */
+  dateNeeded?: string | null;
+  startTime?: string | null;
+  /** For tests: the instant the windows are measured from. */
+  now?: number;
+}
+
+/**
+ * JOB-185 (audit 12-03): the windows that end before the job's start, as the server will apply them. When the start
+ * cuts any of them off, the banner says "until it starts" instead of promising hours the Helpr never gets.
+ */
+export function directOfferWindows(dateNeeded: string | null | undefined, startTime: string | null | undefined, now = Date.now()) {
+  const cutoff = dateNeeded ? jobOfferCutoff(dateNeeded, startTime ?? null) : null;
+  const hoursLeft = cutoff ? (cutoff.getTime() - now) / 3_600_000 : Infinity;
+  const fit = OFFER_RESPONSE_WINDOWS.filter((o) => Number(o.value) < hoursLeft);
+  const startLabel = cutoff
+    ? cutoff.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
+    : null;
+  return { fit: fit.length ? fit : OFFER_RESPONSE_WINDOWS.slice(0, 1), hoursLeft, startLabel };
 }
 
 /**
@@ -36,6 +57,9 @@ export function DirectOfferBanner({
   onCancel,
   responseHours,
   onResponseHoursChange,
+  dateNeeded,
+  startTime,
+  now,
 }: DirectOfferBannerProps) {
   // "First L." (owner 2026-10-21: never a member's last name); formatName is
   // a no-op on a name already in that form.
@@ -43,6 +67,12 @@ export function DirectOfferBanner({
   // "this Helpr" (audit 11-21, P2: it read "this H." when the name was formatted twice, and "your saved Helpr" was
   // wrong for an offer from a public profile the poster never saved).
   const name = formatName(offerToHelperName, "this Helpr");
+  const { fit, hoursLeft, startLabel } = directOfferWindows(dateNeeded, startTime, now);
+  // The server's own LEAST(chosen, start): a window past the start runs only until the start.
+  const cutByStart = responseHours >= hoursLeft && !!startLabel;
+  const windows = cutByStart && !fit.some((o) => Number(o.value) === responseHours)
+    ? [...fit, { value: String(responseHours), label: `Until it starts, ${startLabel}` }]
+    : fit;
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card, sentence case. It was a
     // thick olive-bordered tinted box titled "Direct Offer to …".
@@ -56,8 +86,9 @@ export function DirectOfferBanner({
             Direct offer to {name}
           </p>
           <p className="text-ds-13 text-muted-foreground">
-            They'll have {offerWindowLabel(responseHours)} to accept before this job
-            opens to all Helprs.
+            {cutByStart
+              ? `They'll have until it starts (${startLabel}) to accept before this job opens to all Helprs.`
+              : `They'll have ${offerWindowLabel(responseHours)} to accept before this job opens to all Helprs.`}
           </p>
         </div>
         <Button
@@ -77,7 +108,7 @@ export function DirectOfferBanner({
           htmlFor="direct-offer-window"
           className="text-ds-13 text-muted-foreground shrink-0"
         >
-          First look for
+          Time to accept
         </Label>
         <Select
           value={String(responseHours)}
@@ -87,7 +118,7 @@ export function DirectOfferBanner({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {OFFER_RESPONSE_WINDOWS.map((o) => (
+            {windows.map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {o.label}
               </SelectItem>

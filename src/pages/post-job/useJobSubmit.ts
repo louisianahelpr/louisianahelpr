@@ -944,6 +944,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           // 20261120205350: an unverified poster's direct offer (also 42501), in English or Spanish (jp.idAtOffer).
           : isPosterIdRefusal(error)
             ? posterIdAtOfferCopy()
+          // JOB-191 (audit 12-03): enforce_test_account_off_real_jobs (also 42501) refuses an offer to a test account.
+          // It is about the Helpr, not the poster's account, and a refresh cannot help.
+          : /test_account_real_job/.test((error as { message?: string } | null)?.message ?? "")
+            ? "This Helpr can't be offered a job. Pick someone else."
           : isPolicyRefusal
             ? "We couldn't post this job from your account. Refresh the page and try again."
             // Q270: never the raw text. A dropped connection gets connection

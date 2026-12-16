@@ -253,3 +253,18 @@ describe("SHO-063: an item screen goes back where it was opened", () => {
     await waitFor(() => expect(where()).toBe("/shops/s1"));
   });
 });
+
+// SHO-065: shops_save_my_shop clears a checked Secretary of State number's badge when the number changes; the form
+// says so before Save.
+// @mutate src/components/shops/ShopEditView.tsx |         {shop.data?.sos_status === "registered" && form.sosNumber.trim() !== (shop.data?.sos_number ?? "") && ( |         {false && (
+describe("SHO-065: editing a checked business number warns about the badge", () => {
+  it("unchanged: no note; changed: the note", async () => {
+    api.fetchShop.mockReset().mockResolvedValue({ ...page(), sos_number: "34567890K", sos_status: "registered" });
+    renderAt("/shops/mine");
+    const box = (await screen.findByLabelText(/Secretary of State number/)) as HTMLInputElement;
+    await waitFor(() => expect(box.value).toBe("34567890K"));
+    expect(document.querySelector("[data-sos-changed]")).toBeNull();
+    fireEvent.change(box, { target: { value: "34567891K" } });
+    expect(document.querySelector("[data-sos-changed]")?.textContent).toMatch(/takes your "Registered business" badge off/);
+  });
+});

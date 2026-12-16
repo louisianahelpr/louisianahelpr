@@ -30,7 +30,10 @@ export const enShopEdit = {
   "sed.parishesDone": "Done adding parishes",
   "sed.parishesAdd": "Add other parishes",
   "sed.sos": "Louisiana Secretary of State number (optional)",
-  "sed.sosAsk": "Add your Louisiana business number (optional)",
+  "sed.sosAsk": "Registered with the Louisiana Secretary of State? Add the number (optional)",
+  "sed.nameHint": "Your business name, or your own, like \"Miss Debbie's Pralines\".",
+  "sed.aboutCount": "{n} of 2,000",
+  "sed.sosChanged": "Changing this number takes your \"Registered business\" badge off until we check the new one.",
   "sed.saving": "Saving…",
   "sed.save": "Save my shop",
   "sed.open": "Open my shop",
@@ -177,9 +180,9 @@ export const enShopEdit = {
   "she.pickup_outside_louisiana": "We found that address outside Louisiana. Check the street, city and ZIP code.",
   // Fix queue 12-03 Q3-26 (V-466, V-467, V-468, V-469, V-470): the open-a-shop form says what is optional and what comes next.
   "sed.optional": "(optional)",
-  "sed.categoryHint": "Pick what you mostly sell. You can change this later.",
+  "sed.categoryHint": "Buyers browse shops by this. Pick what you mostly sell; you can change it later.",
   "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
-  "sed.sosHelp": "Only if your business is registered with the Louisiana Secretary of State. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
+  "sed.sosHelp": "Your charter or organization ID from the Louisiana Secretary of State, not your federal EIN. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
   "sed.openNext": "Next you'll see your shop page, where you add your first item. You can change anything here later.",
   // Fix queue 12-03 Q3-26 (V-464): without a storefront the open days fold to one line with a Change button.
   "sed.hoursDays": "{from} to {to}",

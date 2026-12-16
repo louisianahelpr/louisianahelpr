@@ -372,6 +372,8 @@ export default function ShopEditView() {
       <Label htmlFor="shop-name">{t("sed.name")}</Label>
       <Input id="shop-name" value={form.name} maxLength={60} onChange={(e) => set("name", e.target.value)} required {...invalidProps("name", errors)} />
       <FieldError field="name" errors={errors} />
+      {/* SHO-065: someone without a business name sees their own name is fine. */}
+      <p className="text-ds-11 text-muted-foreground">{t("sed.nameHint")}</p>
     </div>
     <div className="space-y-1.5">
       <Label htmlFor="shop-category">{t("sed.category")}</Label>
@@ -385,6 +387,8 @@ export default function ShopEditView() {
       <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label>
       <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} placeholder={t("sed.aboutPlaceholder")} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
       <FieldError field="about" errors={errors} />
+      {/* SHO-065: the 2,000 cap shows before it bites. */}
+      {form.about.length >= 1800 && <p className="text-ds-11 text-muted-foreground tabular-nums" data-about-count="" aria-live="polite">{t("sed.aboutCount", { n: form.about.length.toLocaleString("en-US") })}</p>}
       <p className="text-ds-11 text-muted-foreground">{t("sed.aboutRules")}</p>
     </div>
     <ShopSocialPagesFields values={form} errors={errors} onChange={set} lockedNote={hidden ? t("shb.edit.lockedHidden") : null} />
@@ -405,6 +409,10 @@ export default function ShopEditView() {
         <Input id="shop-sos" value={form.sosNumber} maxLength={20} onChange={(e) => set("sosNumber", e.target.value)} {...invalidProps("sos", errors)} />
         <FieldError field="sos" errors={errors} />
         <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} />
+        {/* SHO-065: shops_save_my_shop clears the check when the number changes; say so before Save. */}
+        {shop.data?.sos_status === "registered" && form.sosNumber.trim() !== (shop.data?.sos_number ?? "") && (
+          <p className="text-ds-11 text-muted-foreground" data-sos-changed="">{t("sed.sosChanged")}</p>
+        )}
       </div>
     ) : (
       // V-469: a plain text link that says the number is optional, with what it does and who it is for.

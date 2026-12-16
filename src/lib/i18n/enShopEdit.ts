@@ -180,6 +180,9 @@ export const enShopEdit = {
   "she.pickup_outside_louisiana": "We found that address outside Louisiana. Check the street, city and ZIP code.",
   // Fix queue 12-03 Q3-26 (V-466, V-467, V-468, V-469, V-470): the open-a-shop form says what is optional and what comes next.
   "sed.optional": "(optional)",
+  "sed.catNote.plants": "Heads up: plants, seedlings and cut flowers can't be listed yet (they need a plant dealer permit). Services and things you make are fine.",
+  "sed.catNote.soap": "Heads up: soap, lotions and balms can't be listed yet. Candles are fine.",
+  "sed.catNote.meat": "Heads up: home-kitchen food can't have meat or fish in it yet (that needs a health permit).",
   "sed.categoryHint": "Buyers browse shops by this. Pick what you mostly sell; you can change it later.",
   "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
   "sed.sosHelp": "Your charter or organization ID from the Louisiana Secretary of State, not your federal EIN. Once we check it, your shop shows \"Registered business\". You don't need one to open.",

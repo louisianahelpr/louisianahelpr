@@ -34,8 +34,8 @@ const DELIVERY_FEE_MAX_CENTS = 15_000;
 export const DELIVERY_RADIUS_MAX_MILES = 50;
 
 export function deliveryFeeProblem(cents: number): string | null {
-  if (!Number.isInteger(cents) || cents % 100 !== 0) return "Use whole dollars.";
-  if (cents !== 0 && (cents < DELIVERY_FEE_MIN_CENTS || cents > DELIVERY_FEE_MAX_CENTS)) return "Make it free, or $5 to $150.";
+  if (!Number.isInteger(cents) || cents % 100 !== 0) return shopWords("Use whole dollars.");
+  if (cents !== 0 && (cents < DELIVERY_FEE_MIN_CENTS || cents > DELIVERY_FEE_MAX_CENTS)) return shopWords("Make it free, or $5 to $150.");
   return null;
 }
 

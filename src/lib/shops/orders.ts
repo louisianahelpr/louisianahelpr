@@ -684,7 +684,10 @@ export function timeLeftText(acceptBy: string | null, now: number = Date.now()):
   if (!(ms > 0)) return null;
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h} h ${m} min left to answer` : `${m} min left to answer`;
+  // SHO-078: in the shop owner's language.
+  return h > 0
+    ? wordInLang("shb.dash.timeLeftHm", `${h} h ${m} min left to answer`, { h, m })
+    : wordInLang("shb.dash.timeLeftM", `${m} min left to answer`, { m });
 }
 
 const DAY_MS = 86_400_000;

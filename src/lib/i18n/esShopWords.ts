@@ -72,6 +72,8 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.left_out_for_pickup": "Se deja afuera para recoger",
   "shw.enter_the_street_address": "Escriba la calle y el número.",
   "shw.enter_the_city": "Escriba la ciudad.",
+  "shw.use_whole_dollars": "Use dólares enteros.",
+  "shw.make_it_free_or_5_to_150": "Que sea gratis, o de $5 a $150.",
   "shw.enter_a_5_digit_zip_code": "Escriba un código postal de 5 números.",
   "shw.sold_out_for_now": "Agotado por ahora",
   "shw.ready_the_same_day": "Listo el mismo día",

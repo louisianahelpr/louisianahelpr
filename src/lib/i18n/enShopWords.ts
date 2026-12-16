@@ -77,6 +77,8 @@ export const enShopWords = {
   "shw.left_out_for_pickup": "Left out for pickup",
   "shw.enter_the_street_address": "Enter the street address.",
   "shw.enter_the_city": "Enter the city.",
+  "shw.use_whole_dollars": "Use whole dollars.",
+  "shw.make_it_free_or_5_to_150": "Make it free, or $5 to $150.",
   "shw.enter_a_5_digit_zip_code": "Enter a 5-digit ZIP code.",
   "shw.sold_out_for_now": "Sold out for now",
   "shw.ready_the_same_day": "Ready the same day",

@@ -216,6 +216,9 @@ export const enShopsBrowse = {
   "shb.err.customOrdersNeedSetup": "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
   "shb.err.serviceNoStock": "A service is booked, not kept in stock, so it has no count to save.",
   // SHO-004: Shops switched off while the member has an open order (ShopsGate allowOpenOrders).
+  // SHO-078: the time an owner has left to answer a request.
+  "shb.dash.timeLeftHm": "{h} h {m} min left to answer",
+  "shb.dash.timeLeftM": "{m} min left to answer",
   "shb.paused.title": "Shops is paused for now",
   // SHO-067: an open screen kept on screen after Shops is switched off.
   "shb.paused.closedTitle": "Shops is closed for a short time",

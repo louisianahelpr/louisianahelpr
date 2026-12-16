@@ -165,12 +165,15 @@ export async function releaseShopHold(stripe: Stripe, admin: Db, row: ShopHoldRo
       await postSlackOpsAlert({
         kind: "money_at_risk", severity: "critical", oncePerDayKey: `shop-captured-closed-${row.order_id}`,
         title: "Shops: a closed order's payment was captured",
-        message: "A Shops order ended without being accepted, but Stripe shows its payment captured. It needs a refund by hand until the Shops refunds slice lands.",
+        message: "A Shops order ended without being accepted, but Stripe shows its payment captured. Refund it by hand in Stripe. The order is set aside, so the hold release stops retrying it.",
         fields: { Order: row.order_id, PaymentIntent: piId },
         stripeTestMode: pi.livemode === false,
       });
-      // Never marked released; counted, so it waits behind the cancels that can still happen.
+      // Never marked released. SHO-243: set aside (hold_needs_hand_refund_at), so shop_holds_to_release leaves it out
+      // and the run pages and counts it once instead of failing every 10 minutes.
       await recordReleaseFailure(admin, row.order_id, "payment captured on a closed order");
+      const { error: setAside } = await admin.rpc("shop_hold_needs_hand_refund", { p_order_id: row.order_id });
+      if (setAside) throw new Error(`shop_hold_needs_hand_refund failed for ${row.order_id}: ${setAside.message}`);
       return "captured_needs_refund";
     } else {
       await stripe.paymentIntents.cancel(piId, {}, { idempotencyKey: `shop-release-${row.order_id}` });

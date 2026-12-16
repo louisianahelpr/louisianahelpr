@@ -7,6 +7,11 @@
  *
  * @mutate supabase/functions/_shared/shopHolds.ts |         stripeTestMode: pi.livemode === false,\n |
  * @mutate supabase/functions/_shared/shopRefunds.ts |       stripeTestMode: row.livemode === false,\n |
+ * @mutate supabase/functions/_shared/shopHolds.ts |       const { error: setAside } = await admin.rpc("shop_hold_needs_hand_refund", { p_order_id: row.order_id }); |       const setAside = null;
+ * @mutate supabase/functions/declutter-money/index.ts | if (shopOrderMode(r) !== "test") defects.record( | if (true) defects.record(
+ *
+ * SHO-243 (Shops deep audit 12-03): the captured order is set aside (shop_hold_needs_hand_refund) so the next run does
+ * not return it again, and declutter-money records no defect for a TEST-mode one.
  * @mutate supabase/functions/_shared/slack-alerts.ts |     if (inStripeTestMode() \|\| input.stripeTestMode === true) { |     if (inStripeTestMode()) {
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -47,6 +52,20 @@ describe("a captured payment on an ended Shops order", () => {
   it("LIVE mode: pages as before (the floor)", async () => {
     expect(await releaseShopHold(stripe(true), db, holdRow)).toBe("captured_needs_refund");
     expect(alerts.map((a) => [a.title, a.stripeTestMode === true])).toEqual([["Shops: a closed order's payment was captured", false]]);
+  });
+
+  it("SHO-243: the order is set aside so the next run leaves it out, and a failed set-aside throws (the run records it)", async () => {
+    await releaseShopHold(stripe(true), db, holdRow);
+    expect(db.rpc.mock.calls.map((c) => (c as unknown[])[0])).toEqual(["shop_hold_release_failed", "shop_hold_needs_hand_refund"]);
+    expect(String(alerts[0] && (alerts[0] as { message?: string }).message)).not.toContain("until the Shops refunds slice lands");
+    const failing = { rpc: vi.fn(async (fn: string) => ({ data: null, error: fn === "shop_hold_needs_hand_refund" ? { message: "boom" } : null })) };
+    await expect(releaseShopHold(stripe(true), failing, holdRow)).rejects.toThrow(/shop_hold_needs_hand_refund failed/);
+  });
+
+  it("SHO-243: declutter-money records the defect only for a payment not in TEST mode", () => {
+    const src = blankComments(readFileSync("supabase/functions/declutter-money/index.ts", "utf8"));
+    expect(src).toContain('if (done === "captured_needs_refund") { if (shopOrderMode(r) !== "test") defects.record(');
+    expect(src).not.toMatch(/if \(done === "captured_needs_refund"\) defects\.record\(/);
   });
 });
 

@@ -78,7 +78,8 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders"];
+// SHO-230 (12-15): the shop's orders are two reads (the open ones, then the newest 100 finished ones).
+const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders", "from:shop_orders"];
 const WANT_TODOS = ["Answer a refund request", "Pick who gets Patio chairs"];
 
 function run(opts: { appRetry?: boolean } = {}) {
@@ -104,7 +105,7 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     expect(titles(result).some((t) => /Pecan pralines/.test(t))).toBe(true);
     await settle();
-    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "seller_asks", "shop_orders"]]); // DEC-465: seller_asks has no old call
+    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "seller_asks", "shop_orders", "shop_requests"]]); // DEC-465: seller_asks has no old call; SHO-241: nor shop_requests
     expect(rig.calls).toEqual(["rpc:my_badge_reads"]);
     // Inventory floor: the read covers all six sections this guard counts.
     expect(rig.keys[0].length).toBeGreaterThan(5);

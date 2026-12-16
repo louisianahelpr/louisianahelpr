@@ -7,6 +7,7 @@
  * SHO-245  an order closed because the card couldn't be charged says so on both sides (en and es).
  * SHO-247  which refusals mean the order already moved on (the dialog closes) and which the member can fix.
  * SHO-265  a deposit order's ready photo before the rest is charged, and the buyer's "I got it" with the rest unpaid.
+ * SHO-241  a custom request waiting for the shop's answer is a to-do (Home and the badge), seeded by the one badge read.
  *
  * @mutate src/lib/shops/errors.ts |   if (key) { |   if (false) {
  * @mutate src/lib/shops/orders.ts |   return left === null ? null : tr("sho.left.toAnswer", { left }); |   return left === null ? null : `${left} left to answer`;
@@ -15,6 +16,9 @@
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |   const toDo = shopOrders.filter((o) => o.status === "accepted").length; |   const toDo = 0;
  * @mutate src/lib/shops/handover.ts |   if (error) rpcFail(error, balanceNotPaid(error) ? wordsOr("sho.ho.photoAfterRestErr") : rpcErrorMessage("shops_mark_ready", error)); |   if (error) rpcFail(error, rpcErrorMessage("shops_mark_ready", error));
  * @mutate src/lib/shops/handover.ts |   if (error) rpcFail(error, balanceNotPaid(error) ? wordsOr("sho.ho.payRestFirst") : pickupWords(rpcErrorMessage("shops_confirm_pickup", error))); |   if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_confirm_pickup", error)));
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   for (const r of i.shopRequests ?? []) { |   for (const r of [] as typeof i.shopRequests & []) {
+ * @mutate src/lib/badgeReads.ts |       return shopRequestsKey(uid); |       return ["shops", "requests", uid];
+ * @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts |   if (shopsSwitch.on) sections.push("shop_requests"); |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -114,5 +118,31 @@ describe("SHO-265: a deposit order with the rest not charged yet", () => {
     h.rpc.mockResolvedValue(refused);
     await expect(markReady("o1", "u/shops/handover/o1/p.jpg")).rejects.toMatchObject({ userMessage: "The rest of this order is charged on its ready date. You can add the ready photo once it's paid." });
     await expect(confirmPickup("o1")).rejects.toMatchObject({ userMessage: "Pay the rest first (button above), then tap I got it." });
+  });
+});
+
+describe("SHO-241: a custom request waiting for the shop is a to-do", () => {
+  it("each waiting request is one Shops to-do that opens the dashboard, with when it ends", async () => {
+    const { deriveNeedsYouTodos } = await import("@/pages/home/homeDashboard/needsYouTodos");
+    const due = new Date(Date.now() + 3 * 3600_000).toISOString();
+    const todos = deriveNeedsYouTodos({
+      postedJobs: [], pendingApplicantCounts: {}, appliedApps: [], shopOrders: [], backout: new Map(),
+      shopRequests: [{ id: "r1", created_at: new Date().toISOString(), wanted_date: null, due, description: "A cake" }],
+    });
+    const mine = todos.filter((t) => t.id === "sr-r1");
+    expect(mine).toHaveLength(1);
+    expect(mine[0].section).toBe("shops");
+    expect(mine[0].to).toBe("/shops/dashboard");
+    expect(mine[0].title).toBe("Answer a custom order request");
+    expect(mine[0].meta).toMatch(/^Your shop · /);
+  });
+
+  it("the badge read seeds them into the key Home reads, and Home asks for them", async () => {
+    const { badgeSectionKey } = await import("@/lib/badgeReads");
+    expect(badgeSectionKey("shop_requests", "u1")).toEqual(["shops", "requests-awaiting", "u1"]);
+    const hook = blankComments(readFileSync(join(process.cwd(), "src/pages/home/homeDashboard/useNeedsYouTodos.ts"), "utf8"));
+    expect(hook).toContain('queryKey: ["shops", "requests-awaiting", uid]');
+    expect(hook).toContain('sections.push("shop_requests")');
+    expect(hook).toContain("shopRequests: shopRequestRows");
   });
 });

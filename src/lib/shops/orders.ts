@@ -306,13 +306,25 @@ export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
  */
 export const shopDashboardOrdersKey = (uid: string | null) => ["shops", "shop-orders", uid, "full"] as const;
 
+/**
+ * SHO-230 (Shops deep audit 12-03): the open orders (waiting for an answer, or accepted and still to make) are read on
+ * their own, never cut by the newest-100 window, so a bakery's Thanksgiving orders taken weeks ahead stay on "To do"
+ * however many newer orders (closed ones included) came in since. The finished ones are the newest 100, as before.
+ * OPEN_ORDERS_CAP is a safety bound far above any one shop's open orders (its daily cap times the 90-day window).
+ */
+const OPEN_ORDERS_CAP = 1000;
+const CLOSED_ORDERS_SHOWN = 100;
+
 export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
-  const rows = unwrap(
-    await supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED)
-      .order("created_at", { ascending: false }).limit(100),
-  );
-  return (rows ?? []) as unknown as ShopOrder[];
+  const mine = () => supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId);
+  const [open, closed] = await Promise.all([
+    mine().in("status", ["held", "accepted"]).or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(OPEN_ORDERS_CAP),
+    mine().not("status", "in", "(awaiting_hold,superseded,held,accepted)").or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(CLOSED_ORDERS_SHOWN),
+  ]);
+  const rows = [...((unwrap(open) ?? []) as unknown as ShopOrder[]), ...((unwrap(closed) ?? []) as unknown as ShopOrder[])];
+  return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 /**

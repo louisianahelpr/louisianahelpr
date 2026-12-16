@@ -8,7 +8,7 @@
  * SHO-295  both lists read the order's refund (shop_refunds), only columns in its authenticated column grant.
  * SHO-296  the contact-details sentence is shown whatever code rides on it (shop-checkout may send none).
  *
- * @mutate src/lib/shops/orders.ts |       .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED) |       .not("status", "in", "(awaiting_hold,superseded)")
+ * @mutate src/lib/shops/orders.ts |     mine().in("status", ["held", "accepted"]).or(SHOP_SIDE_REACHED) |     mine().in("status", ["held", "accepted"])
  * @mutate src/lib/shops/orders.ts | export const BUYER_SIDE_REACHED = `${SHOP_SIDE_REACHED},close_reason.in.(day_full,amount_mismatch,order_closed)`; | export const BUYER_SIDE_REACHED = SHOP_SIDE_REACHED;
  * @mutate src/lib/shops/errors.ts |   if (/does not allow contact details in Shops\.$/.test(message)) return message; |   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
  */
@@ -23,7 +23,7 @@ const h = vi.hoisted(() => {
     const q = { table, ops: [] as [string, unknown[]][] };
     reads.push(q);
     const b: Record<string, (...a: unknown[]) => unknown> = {};
-    for (const m of ["select", "eq", "not", "or", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
+    for (const m of ["select", "eq", "not", "in", "or", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
     b.limit = (...a: unknown[]) => (q.ops.push(["limit", a]), Promise.resolve({ data: [], error: null }));
     return b;
   };

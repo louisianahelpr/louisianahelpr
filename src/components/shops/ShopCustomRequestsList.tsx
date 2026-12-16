@@ -61,7 +61,11 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
     mutationFn: (id: string) => closeCustomRequest(id),
     onSuccess: () => toast(side === "buyer" ? "Request withdrawn." : "Request declined. The buyer is told."),
     onError: (err) => toast.error(shopsErrorMessage(err)),
-    onSettled: () => void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+      // SHO-241: an answered request leaves the badge and Home's To-do (my_badge_reads 'shop_requests').
+      void qc.invalidateQueries({ queryKey: ["needs-you", "badge-reads"] });
+    },
   });
   // S2-017: open requests (the ones that need someone to act) first; S2-024: closed ones fold under "Earlier".
   const mine = (list.data ?? []).filter((r) => r.role === side);

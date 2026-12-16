@@ -27,8 +27,14 @@ import type { OnlineStatus } from "@/lib/helprTasks/online";
 /** DEC-465: the key the badge read seeds the seller's asks into (useNeedsYouTodos reads it). */
 export const sellerAsksKey = (uid: string): readonly unknown[] => ["declutter", "seller-asks", uid];
 
-/** DEC-465: "seller_asks" is a seller's questions, trade offers, bundle asks and buyer reports waiting (no old single call). */
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks";
+/** SHO-241: the key the badge read seeds a shop's waiting custom requests into (useNeedsYouTodos reads it). */
+export const shopRequestsKey = (uid: string): readonly unknown[] => ["shops", "requests-awaiting", uid];
+
+/**
+ * DEC-465: "seller_asks" is a seller's questions, trade offers, bundle asks and buyer reports waiting (no old single
+ * call). SHO-241: "shop_requests" is a shop's custom requests waiting for its answer (no old single call either).
+ */
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks" | "shop_requests";
 
 /** The React Query key each section is seeded into: the key its screens and the old single call use. */
 export function badgeSectionKey(section: BadgeSection, uid: string): readonly unknown[] {
@@ -47,6 +53,8 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return ["shops", "shop-orders", uid];
     case "seller_asks":
       return sellerAsksKey(uid);
+    case "shop_requests":
+      return shopRequestsKey(uid);
   }
 }
 

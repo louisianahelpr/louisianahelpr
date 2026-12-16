@@ -16,6 +16,7 @@
  * @mutate src/lib/shops/orders.ts |   const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |   const readyStart = Date.parse(order.ready_date.split("T")[0] ?? "");
  * @mutate src/lib/shops/orders.ts |   return addDaysIso(terms.today, Math.max(terms.closed_for_today ? 1 : 0, leadDays)); |   return addDaysIso(terms.today, Math.max(0, leadDays));
  * @mutate src/lib/shops/orders.ts |   return todays.length > 0 && todays.every((h) => h.closes.slice(0, 5) <= hhmm); |   return todays.length > 0 && todays.some((h) => h.closes.slice(0, 5) <= hhmm);
+ * @mutate src/lib/shops/orders.ts |     mine().in("status", ["held", "accepted"]).or(SHOP_SIDE_REACHED) |     mine().in("status", ["held"]).or(SHOP_SIDE_REACHED)
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -29,7 +30,7 @@ const h = vi.hoisted(() => {
     const q = { table, ops: [] as [string, unknown[]][] };
     reads.push(q);
     const b: Record<string, (...a: unknown[]) => unknown> = {};
-    for (const m of ["select", "eq", "not", "or", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
+    for (const m of ["select", "eq", "not", "in", "or", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
     for (const m of ["limit", "maybeSingle"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), Promise.resolve(next()));
     return b;
   };
@@ -111,11 +112,25 @@ describe("order reads", () => {
   });
 
   it("the shop's list reads by seller, without the shop name join; null data is an empty list", async () => {
-    h.queue.push({ data: null });
+    h.queue.push({ data: null }, { data: null });
     await expect(fetchShopOrders("u1")).resolves.toEqual([]);
     expect(h.reads[0].ops).toContainEqual(["eq", ["seller_id", "u1"]]);
-    expect(h.reads[0].ops).toContainEqual(["not", ["status", "in", "(awaiting_hold,superseded)"]]);
+    expect(h.reads[1].ops).toContainEqual(["eq", ["seller_id", "u1"]]);
     expect(String(h.reads[0].ops[0][1][0])).not.toContain("shops (name)");
+  });
+
+  // SHO-230 (Shops deep audit 12-03): the open orders are read on their own, never cut by the newest-100 window.
+  it("SHO-230: the open orders and the newest 100 finished ones are two reads, merged newest first", async () => {
+    h.queue.push(
+      { data: [{ id: "old-accepted", status: "accepted", created_at: "2026-09-01T00:00:00Z" }] },
+      { data: [{ id: "new-closed", status: "closed", created_at: "2026-10-01T00:00:00Z" }] },
+    );
+    const rows = await fetchShopOrders("u1");
+    expect(rows.map((r) => r.id)).toEqual(["new-closed", "old-accepted"]);
+    expect(h.reads[0].ops).toContainEqual(["in", ["status", ["held", "accepted"]]]);
+    expect(h.reads[0].ops).toContainEqual(["limit", [1000]]);
+    expect(h.reads[1].ops).toContainEqual(["not", ["status", "in", "(awaiting_hold,superseded,held,accepted)"]]);
+    expect(h.reads[1].ops).toContainEqual(["limit", [100]]);
   });
 
   it("a read error throws (never an empty list)", async () => {

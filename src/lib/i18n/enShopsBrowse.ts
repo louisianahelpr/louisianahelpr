@@ -111,6 +111,11 @@ export const enShopsBrowse = {
   "shb.pub.loading": "Loading the shop",
   "shb.pub.loadFailed": "We couldn't load this shop.",
   "shb.pub.retry": "Try again",
+  // SHO-170, SHO-172
+  "shb.pub.reviewSignIn": "Sign in to report a review",
+  "shb.pub.follow": "Follow",
+  "shb.pub.takesCustom": "Takes custom orders.",
+  "shb.pub.takesCustomAsk": "Sign up to ask",
   "shb.rev.neighbor": "A neighbor",
   // SHO-167
   "shb.pub.how": "Order ahead from a local shop. On most orders your card is only held until the shop says yes; preorders and downloads are paid when you order.",

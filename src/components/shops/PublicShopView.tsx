@@ -25,6 +25,7 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopCategoryWord, ShopsNotice, ShopUnavailable } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard, ShopItemsGrid } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
+import { PublicShopCustomAndFollow, PublicShopReviews } from "./PublicShopExtras";
 import ShopPolicies from "./ShopPolicies";
 import { ShopReportShop } from "./ShopReport";
 import { useLanguage } from "@/lib/i18n/language";
@@ -58,6 +59,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
   // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
+  // SHO-171: a preorder card says "Preorder · ready by ...", as members read it, never "Ready the same day".
+  const preorders = useMemo(() => new Map(shop.items.flatMap((i) => (i.preorder ? [[i.id, i.preorder] as const] : []))), [shop.items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = shop.items.find((i) => i.id === openId) ?? null;
   // FTU-0884 / FTU-1593 / FTU-0889: while Shops isn't open to everyone, a new account still can't order, so a guest is
@@ -117,13 +120,14 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>
-          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} onOpen={signedIn ? undefined : setOpenId} />
+          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} preorders={preorders} onOpen={signedIn ? undefined : setOpenId} />
         </ShopCard>
       )}
-      {/* S030 follow-up (Shops audit 11-12): the "Quotes" card promised "Asking for one here opens soon." (a dead end;
-          lead 11-06: quotes ARE the custom-order request sheet). This page can't tell whether the shop takes custom
-          orders (shops_public_shop doesn't return custom_orders), so, like S030's "otherwise drop the line", the card
-          is gone; the hero's "Sign up to order or message" is the way in. */}
+      {/* SHO-172: shops_public_shop now says whether the shop takes custom orders (takes_custom); a guest is asked to
+          sign up to ask, and to follow, and comes back here. */}
+      {!signedIn && ordersOpen && <PublicShopCustomAndFollow shop={shop} back={back} />}
+      {/* SHO-170: the words of its public buyer reviews, read-only. */}
+      <PublicShopReviews shop={shop} signedIn={signedIn} back={back} />
       <ShopHoursCard hours={shop.hours} storefront={shop.storefront} />
       {shop.parishes_served.length > 0 && (
         <ShopCard id="shop-parishes" title={t("shb.pub.parishes")}>

@@ -18,6 +18,7 @@ import type { ShopBadges, ShopHour, ShopPhotoKind } from "./api";
 import type { ShopItem } from "./items";
 import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import type { ItemPreorder } from "@/lib/shops/preorders";
 
 /** Built from this constant, never window.location: a native build's origin is capacitor://localhost. */
 const SHOP_LINK_ORIGIN = "https://www.louisianahelpr.com";
@@ -45,6 +46,10 @@ export interface PublicShop {
   /** Social pages (20261203192627): the shop's Instagram, Facebook and TikTok links (null = none); missing from an
    * older server. The page shows them under "Find us on" (ShopSocialRow). */
   links?: ShopLinks | null;
+  /** SHO-172 (20261216020842): the shop takes custom orders now (shop_takes_custom). Missing from an older server. */
+  takes_custom?: boolean;
+  /** SHO-170 (20261216020842): the public buyer reviews, newest 100, as stars, words and date only. */
+  reviews?: { stars: number; comment: string | null; created_at: string }[];
 }
 
 /** S044: a paused shop's link answers only its name (shops_public_shop, 20261112195345). */
@@ -59,7 +64,12 @@ export function isPausedShop(shop: PublicShop | PausedPublicShop): shop is Pause
 }
 
 /** S2-038 (20261112210500): has_options says the item has option lists, so price_cents is its lowest option ("From"). */
-type PublicShopItem = Omit<ShopItem, "photos"> & { photos: { id: string; position: number }[]; has_options?: boolean };
+type PublicShopItem = Omit<ShopItem, "photos"> & {
+  photos: { id: string; position: number }[];
+  has_options?: boolean;
+  /** SHO-171 (20261216020842): a preorder item's terms, as members read them (shops_item_preorders); null otherwise. */
+  preorder?: ItemPreorder | null;
+};
 
 /**
  * A public page photo, by id, through the shop-photo edge function: it serves

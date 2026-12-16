@@ -105,6 +105,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pub.loading": "Cargando la tienda",
   "shb.pub.loadFailed": "No pudimos cargar esta tienda.",
   "shb.pub.retry": "Intentar otra vez",
+  // SHO-170, SHO-172
+  "shb.pub.reviewSignIn": "Inicie sesión para reportar una reseña",
+  "shb.pub.follow": "Seguir",
+  "shb.pub.takesCustom": "Acepta pedidos personalizados.",
+  "shb.pub.takesCustomAsk": "Regístrese para pedir uno",
   "shb.rev.neighbor": "Un vecino",
   // SHO-167
   "shb.pub.how": "Pida con anticipación a una tienda local. En la mayoría de los pedidos su tarjeta solo queda retenida hasta que la tienda acepte; las preventas y las descargas se pagan al pedir.",

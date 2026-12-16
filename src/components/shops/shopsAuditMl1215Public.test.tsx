@@ -5,15 +5,22 @@
  * SHO-161: Sign up / Sign in / Report bring the visitor back with the query kept (?buy=<item>, ?talk=<id>).
  * SHO-167: under the sign-in line, one sentence says what ordering here is (card held on most orders; preorders and
  *          downloads paid when you order), once Shops is open to everyone.
+ * SHO-170: the public buyer reviews show read-only (stars, words, month), with "Sign in to report a review".
+ * SHO-171: a preorder item's card and sheet say "Preorder · ready by ...", never "Ready the same day".
+ * SHO-172: a guest sees Follow, and "Takes custom orders. Sign up to ask" on a custom-order shop.
  * SHO-176: a paused shop's link preview says "<name> is paused for now" with the page's own words, noindex.
  *
  * @mutate src/components/shops/PublicShopView.tsx |   const back = encodeURIComponent(`/shops/${shop.id}${search}`); |   const back = encodeURIComponent(`/shops/${shop.id}`);
  * @mutate src/components/shops/ShopReport.tsx |     const back = encodeURIComponent(`/shops/${shopId}${search}`); |     const back = encodeURIComponent(`/shops/${shopId}`);
  * @mutate src/components/shops/PublicShopView.tsx | <p className="text-center text-ds-13 text-muted-foreground" data-testid="public-shop-how">{t("shb.pub.how")}</p> |
+ * @mutate src/components/shops/PublicShopView.tsx |       <PublicShopReviews shop={shop} signedIn={signedIn} back={back} />\n |
+ * @mutate src/components/shops/PublicShopView.tsx | preorders={preorders} onOpen= | onOpen=
+ * @mutate src/components/shops/PublicShopItemSheet.tsx | {item.preorder ? preorderLabel(item.preorder) : readinessLabel(item)} | {readinessLabel(item)}
+ * @mutate src/components/shops/PublicShopExtras.tsx |       {shop.takes_custom === true && ( |       {false && (
  * @mutate api/share.ts |   if ((shop as { paused?: unknown }).paused === true) { |   if (false) {
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { resolve } from "node:path";
@@ -21,7 +28,7 @@ import type { ReactNode } from "react";
 import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
 
 const ID = "00000000-0000-4000-8000-00000000c161";
-const fx = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null }));
+const fx = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null, extra: {} as Record<string, unknown>, items: [] as unknown[] }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => undefined }));
@@ -42,7 +49,7 @@ vi.mock("@/lib/shops/publicShop", async (orig) => ({
     id: ID, name: "TEST Mae's Bakery", about: "", category: "bakery", category_label: "Bakery and cakes", group_label: null,
     parishes_served: [], area_label: "Broussard", storefront: false, offers_selling: true, offers_quotes: false,
     badges: { id_checked: false, licensed: false, insured: false, registered: false, permit: false },
-    rating: null, review_count: 0, hours: [], photos: [], items: [],
+    rating: null, review_count: 0, hours: [], photos: [], items: fx.items, ...fx.extra,
   }),
 }));
 
@@ -59,7 +66,7 @@ function mount(path: string) {
   );
 }
 
-beforeEach(() => { fx.open = new Set(["shops"]); });
+beforeEach(() => { fx.open = new Set(["shops"]); fx.extra = {}; fx.items = []; });
 
 describe("SHO-161: the way back keeps the query", () => {
   it("?buy= survives Sign up, Sign in and Report's sign-in", async () => {
@@ -90,6 +97,49 @@ describe("SHO-167: what ordering here is, under the sign-in line", () => {
     mount(`/shops/${ID}`);
     await screen.findByRole("link", { name: "Join Louisiana Helpr free" });
     expect(screen.queryByTestId("public-shop-how")).toBeNull();
+  });
+});
+
+describe("SHO-170, SHO-171, SHO-172: what the link page now says", () => {
+  it("SHO-170: the reviews' words, read-only, with sign in to report", async () => {
+    fx.extra = { rating: 4.7, review_count: 3, reviews: [{ stars: 5, comment: "Best king cake.", created_at: "2026-12-01T12:00:00Z" }] };
+    mount(`/shops/${ID}`);
+    expect(await screen.findByText("Best king cake.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign in to report a review" }).getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent(`/shops/${ID}`)}`);
+    expect(document.querySelector("[data-public-shop-reviews] button")).toBeNull();
+  });
+
+  it("SHO-170: no reviews, no card", async () => {
+    mount(`/shops/${ID}`);
+    await screen.findByRole("link", { name: "Sign up to order or message" });
+    expect(document.querySelector("[data-public-shop-reviews]")).toBeNull();
+  });
+
+  it("SHO-171: a preorder card and its sheet say the ready-by day", async () => {
+    fx.items = [{ id: "i9", shop_id: ID, kind: "home_food", subtype: "baked_goods", status: "live", title: "King cake", description: "Cake.",
+      price_cents: 2500, lead_time_days: 0, stock_count: null, home_kitchen: true, photos: [], has_options: false,
+      preorder: { item_id: "i9", ready_by: "2027-01-06", goal: null, goal_by: null, cap: null, ordered: 3, goal_met: false, goal_missed: false, moved: false, open: true } }];
+    mount(`/shops/${ID}`);
+    await screen.findByRole("button", { name: "King cake" });
+    expect(document.querySelector("[data-testid='shop-items-grid']")?.textContent).toContain("Preorder · ready by Jan 6");
+    expect(document.querySelector("[data-testid='shop-items-grid']")?.textContent).not.toMatch(/Ready the same day/);
+    fireEvent.click(screen.getByRole("button", { name: "King cake" }));
+    expect((await screen.findByText(/Preorder · ready by Jan 6/, { selector: "[data-public-item-sheet] p" }))).toBeTruthy();
+  });
+
+  it("SHO-172: Follow for a guest; custom orders only where the shop takes them", async () => {
+    fx.extra = { takes_custom: true };
+    mount(`/shops/${ID}`);
+    const back = encodeURIComponent(`/shops/${ID}`);
+    expect((await screen.findByRole("link", { name: "Follow" })).getAttribute("href")).toBe(`/signup?redirect=${back}`);
+    expect(document.querySelector("[data-public-takes-custom]")?.textContent).toBe("Takes custom orders. Sign up to ask");
+  });
+
+  it("SHO-172: a shop that doesn't take custom orders says nothing about them", async () => {
+    fx.extra = { takes_custom: false };
+    mount(`/shops/${ID}`);
+    await screen.findByRole("link", { name: "Follow" });
+    expect(document.querySelector("[data-public-takes-custom]")).toBeNull();
   });
 });
 

@@ -80,7 +80,7 @@ BEGIN
        AND status = 'pending'
        -- JOB-501: a Helpr who holds a future date of this series, or has a date offer on it, is never turned down.
        AND NOT EXISTS (SELECT 1 FROM public.series_visit_holds h
-                        WHERE h.parent_job_id = p_job_id AND h.helper_id = applications.helper_id AND h.visit_date >= current_date)
+                        WHERE h.parent_job_id = p_job_id AND h.helper_id = applications.helper_id AND h.visit_date >= (now() AT TIME ZONE 'America/Chicago')::date)
        AND NOT EXISTS (SELECT 1 FROM public.series_date_offers o
                         WHERE o.parent_job_id = p_job_id AND o.helper_id = applications.helper_id);
   END IF;
@@ -201,7 +201,7 @@ BEGIN
           -- the parent is booked by someone else (the address stays masked: user_may_see_job_address decides).
           OR EXISTS (
                SELECT 1 FROM public.series_visit_holds h
-               WHERE h.parent_job_id = j.id AND h.helper_id = v_uid AND h.visit_date >= current_date
+               WHERE h.parent_job_id = j.id AND h.helper_id = v_uid AND h.visit_date >= (now() AT TIME ZONE 'America/Chicago')::date
              )
           OR EXISTS (
                SELECT 1 FROM public.series_date_offers o

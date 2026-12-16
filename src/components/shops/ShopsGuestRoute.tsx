@@ -24,7 +24,7 @@ import "@/lib/i18n/enShopsBrowse";
 const ORDER_TABS = ["orders", "shop"];
 const BACK = encodeURIComponent("/shops");
 
-export function ShopsGuestLanding() {
+function ShopsGuestLanding() {
   const { t } = useLanguage();
   // Fails closed: no answer yet, or a failed read, reads "not open", so a guest is never promised ordering early.
   const open = !!useOpenToEveryoneAnswer(true)?.has("shops");

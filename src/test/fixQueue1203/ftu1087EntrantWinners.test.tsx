@@ -3,7 +3,7 @@
  * ask a winner for money, while a giveaway tagging 100+ businesses draws fake "you won, pay shipping" accounts. The
  * entrant hero now says where winners are announced, who contacts them, and that a prize never costs anything.
  *
- * @mutate src/components/sponsor/Sections.tsx |           <p>{E.winners.contact}</p> |
+ * @mutate src/components/sponsor/EntrantWinnersNote.tsx |       <p>{E.winners.contact}</p> |
  */
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

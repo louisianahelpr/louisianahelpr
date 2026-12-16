@@ -16,6 +16,7 @@ import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
 import { Button } from "@/components/ui/button";
+import { EntrantWinnersNote } from "./EntrantWinnersNote";
 
 /** Dev preview only: show [placeholders] highlighted instead of hiding them. */
 export const PlaceholderPreview = createContext(false);
@@ -172,12 +173,7 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
         {countdown(Date.now()).phase === "live" && <p className="lh25-rules-note" data-testid="today-on-facebook">{E.todayOnFacebook}</p>}
         <p className="lh25-fb-note" data-testid="not-facebook">{E.notFacebook}</p>
         {/* FTU-1087: how real winners are told, and that we never ask a winner for money. */}
-        <section className="lh25-winners-note" data-testid="entrant-winners" aria-labelledby="entrant-winners-title">
-          <h2 id="entrant-winners-title" className="lh25-winners-title">{E.winners.title}</h2>
-          <p>{E.winners.announced}</p>
-          <p>{E.winners.contact}</p>
-          <a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="entrant-winners-link">{E.winners.link}</a>
-        </section>
+        <EntrantWinnersNote />
       </div>
     </header>
   );

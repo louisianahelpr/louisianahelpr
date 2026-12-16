@@ -116,9 +116,9 @@ export const GROUP_JOBS_ENABLED = true;
  * with owner Q18 answer A every Helpr's share is at least the job minimum ($10). Mirrored on the server by
  * jobs_helpers_needed_range and jobs_crew_share_floor (20261215232357).
  */
-export const CREW_MIN_HELPRS = 2;
-export const CREW_MAX_HELPRS = 10;
-export const CREW_MIN_SHARE_DOLLARS = 10;
+const CREW_MIN_HELPRS = 2;
+const CREW_MAX_HELPRS = 10;
+const CREW_MIN_SHARE_DOLLARS = 10;
 
 /** The crew size a typed value stands for: digits only, clamped to 2..10 (empty or junk is 2). */
 export function clampCrewSize(raw: string | number | null | undefined): number {

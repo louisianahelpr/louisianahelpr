@@ -103,7 +103,7 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     expect(where.value).toBe("buyer");
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Front yard mowing" } });
     // SHO-137: an empty price box is refused before the save (the server refuses a price under $1 too).
-    fireEvent.change(screen.getByLabelText("Price (dollars)"), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText("Price for one booking ($)"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await waitFor(() => expect(api.setShopItemAtBuyer).toHaveBeenCalledWith("new1", true));
     await waitFor(() => expect(created).toHaveBeenCalledWith("new1", { kindPicked: true }));
@@ -116,7 +116,7 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     fireEvent.change(screen.getByLabelText("What kind of item"), { target: { value: "service" } });
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "outdoor_work" } });
     fireEvent.change(screen.getByLabelText(WHERE), { target: { value: "shop" } });
-    fireEvent.change(screen.getByLabelText("Price (dollars)"), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText("Price for one booking ($)"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await waitFor(() => expect(created).toHaveBeenCalledWith("new2", { kindPicked: true }));
     expect(api.setShopItemAtBuyer).not.toHaveBeenCalled();

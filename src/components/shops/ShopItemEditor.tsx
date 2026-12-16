@@ -523,9 +523,20 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           </div>
         ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="item-price">{wordInLang("sed.ie.priceDollars", "Price (dollars)")}</Label>
-          <Input id="item-price" inputMode="decimal" value={d.price} placeholder={wordInLang("sed.ie.pricePlaceholder", "e.g. 18")} onChange={(e) => set("price", e.target.value)}
-            aria-invalid={fieldError?.field === "price" || undefined} aria-describedby={fieldError?.field === "price" ? "item-price-error" : undefined} />
+          {/* SHO-129: a service or a rental price says what it buys (one booking, one rental); the unit itself waits
+              on a price_unit column. The "$" sits inside the box for every kind. */}
+          <Label htmlFor="item-price">{d.kind === "service" ? wordInLang("sed.ie.priceService", "Price for one booking ($)") : d.kind === "rental" ? wordInLang("sed.ie.priceRental", "Price for one rental ($)") : wordInLang("sed.ie.priceDollars", "Price (dollars)")}</Label>
+          {(d.kind === "service" || d.kind === "rental") && (
+            <p id="item-price-hint" className="text-ds-13 text-muted-foreground" data-testid="item-price-hint">
+              {d.kind === "service" ? wordInLang("sed.ie.priceServiceHint", "Say in the description what one booking includes (for example, one room or up to 2 hours).") : wordInLang("sed.ie.priceRentalHint", "Say in the description how long one rental lasts and when it comes back.")}
+            </p>
+          )}
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground" aria-hidden>$</span>
+            <Input id="item-price" inputMode="decimal" className="pl-7" value={d.price} placeholder={wordInLang("sed.ie.pricePlaceholder", "e.g. 18")} onChange={(e) => set("price", e.target.value)}
+              aria-invalid={fieldError?.field === "price" || undefined}
+              aria-describedby={[fieldError?.field === "price" ? "item-price-error" : "", d.kind === "service" || d.kind === "rental" ? "item-price-hint" : ""].filter(Boolean).join(" ") || undefined} />
+          </div>
           {fieldError?.field === "price" && <p id="item-price-error" className="text-ds-13 text-destructive-ink" role="alert">{fieldError.msg}</p>}
         </div>
         )}

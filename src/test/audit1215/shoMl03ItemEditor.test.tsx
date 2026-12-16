@@ -14,6 +14,7 @@
  *   SHO-136 deleting a download draft removes its files first.
  *   SHO-123 the add screen says up front what the shop needs; selling off and no open days hold Publish.
  *   SHO-121 a saved item's photos can be put in order (Make cover, Move earlier).
+ *   SHO-129 a service's price is for one booking, a rental's for one rental, each with a hint; "$" in the box.
  *   SHO-132 a saved item's picker takes several photos and counts them as they upload.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.cottageReached) out.push( |   if (false) out.push(
@@ -22,6 +23,7 @@
  * @mutate src/components/shops/ShopItemsSection.tsx | export const itemIsDeleted = (status: ShopItemStatus) => status !== "live"; | export const itemIsDeleted = (status: ShopItemStatus) => status === "draft";
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (!id) onCreated(savedId, { kindPicked }); |       if (!id) onCreated(savedId, { kindPicked: false });
  * @mutate src/components/shops/ShopItemEditor.tsx |   for (const n of needs) if (n.blocks) blockers.push(n.words); |   void needs;
+ * @mutate src/components/shops/ShopItemEditor.tsx | {d.kind === "service" ? wordInLang("sed.ie.priceService", "Price for one booking ($)") : d.kind === "rental" | {d.kind === "rental" ? wordInLang("sed.ie.priceService", "Price for one booking ($)") : d.kind === "service"
  * @mutate src/components/shops/ShopItemPhotosSection.tsx | onClick={() => onReorder([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}> | onClick={() => onReorder(photos.map((x) => x.id))}>
  * @mutate src/components/shops/ShopItemPhotosSection.tsx |             multiple\n            disabled={busy \|\| full} |             disabled={busy \|\| full}
  */
@@ -277,5 +279,21 @@ describe("SHO-121: put the photos in order", () => {
     expect(screen.queryByRole("button", { name: "Make photo 1 the cover" })).toBeNull();
     expect(code("src/components/shops/ShopItemEditor.tsx")).toMatch(/onReorder=\{\(ids\) => reorderPhotos\.mutate\(ids\)\}/);
     expect(code("src/lib/shops/items.ts")).toMatch(/supabase\.rpc\("shops_reorder_item_photos", \{ p_item_id: itemId, p_photo_ids: photoIds \}\)/);
+  });
+});
+
+describe("SHO-129: what a service or rental price buys", () => {
+  it("a service asks for the price of one booking, a rental of one rental, each with a hint; a made item keeps Price (dollars)", () => {
+    const { unmount } = renderWith(<ShopItemEditor ownerId="u1" item={item({ kind: "service", subtype: "cleaning" })} onCreated={() => {}} onDone={() => {}} />);
+    expect(screen.getByLabelText("Price for one booking ($)")).toBeTruthy();
+    expect(screen.getByTestId("item-price-hint").textContent).toMatch(/what one booking includes/);
+    unmount();
+    const r = renderWith(<ShopItemEditor ownerId="u1" item={item({ kind: "rental", subtype: "party_rental" })} onCreated={() => {}} onDone={() => {}} />);
+    expect(screen.getByLabelText("Price for one rental ($)")).toBeTruthy();
+    expect(screen.getByTestId("item-price-hint").textContent).toMatch(/when it comes back/);
+    r.unmount();
+    renderWith(<ShopItemEditor ownerId="u1" item={item()} onCreated={() => {}} onDone={() => {}} />);
+    expect(screen.getByLabelText("Price (dollars)")).toBeTruthy();
+    expect(screen.queryByTestId("item-price-hint")).toBeNull();
   });
 });

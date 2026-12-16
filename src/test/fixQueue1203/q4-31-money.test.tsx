@@ -8,6 +8,7 @@
  * @mutate src/components/profile/EarningsTab.tsx | withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null) | withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null)
  */
 import { describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
@@ -62,9 +63,11 @@ import { EarningsTab } from "@/components/profile/EarningsTab";
 
 function renderTab() {
   return render(
-    <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
-      <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
+        <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

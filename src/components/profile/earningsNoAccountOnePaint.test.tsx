@@ -19,6 +19,7 @@
 // @mutate src/components/profile/EarningsTab.tsx | const settled = !!profile && !holdBody && | const settled = !!profile &&
 // @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | <EarningsPayoutSetupSkeleton hireAllowed={false} /> | <EarningsPayoutSetupSkeleton hireAllowed />
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
@@ -74,9 +75,11 @@ import { EarningsTab } from "./EarningsTab";
 const onSettled = vi.fn();
 function tab() {
   return (
-    <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
-      <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" onSettled={onSettled} />
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
+        <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" onSettled={onSettled} />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 

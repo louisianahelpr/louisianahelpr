@@ -22,6 +22,7 @@
  * @mutate src/components/profile/EarningsTab.tsx |           accountState={walletAcct} | 
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
@@ -82,9 +83,11 @@ import { EarningsTab } from "@/components/profile/EarningsTab";
 const base = { connected: true, available: [], pending: [], payouts: [] };
 async function renderTab() {
   render(
-    <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
-      <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
+        <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   await act(async () => {});
 }

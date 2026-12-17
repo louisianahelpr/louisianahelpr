@@ -37,7 +37,6 @@ export function PayoutPrimary({
   hasPhotos,
   busy,
   tooEarly,
-  minutesLeft,
   onComplete,
 }: {
   hasPhotos: boolean;

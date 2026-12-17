@@ -96,7 +96,6 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     setConfirmingArrivalJobId,
     setConfirmingWorkingJobId,
     completeInFlight,
-    navigate,
   } = deps;
 
   const tryCancelJob = async (job: Job) => {

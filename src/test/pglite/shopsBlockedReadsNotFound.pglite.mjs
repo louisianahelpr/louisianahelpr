@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216021422_shops_blocked_reads_as_not_found.sql (Shops audit 12-03, SHO-159, lane ml-sho-04):
+ * PGlite proof for 20261216121000_shops_blocked_reads_as_not_found.sql (Shops audit 12-03, SHO-159, lane ml-sho-04):
  * across a block in either direction, shops_set_follow (following) and shops_shop_items answer shop_not_found; the
  * owner and an unblocked member are unchanged; unfollow stays open. The other two restated functions (shops_get_shop,
  * shops_shop_reviews) get the same inserted check; src/test/shopsBlockedReadsNotFound.test.ts pins it in all four.
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216021422_shops_blocked_reads_as_not_found.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216121000_shops_blocked_reads_as_not_found.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

@@ -1,6 +1,6 @@
 /**
  * Shops deep audit 12-03, SHO-149 (lane ml-sho-04): a follower's "New from <shop>" notice links
- * /shops/<shop>?item=<item> (migration 20261216022817, PGlite src/test/pglite/shopsFollowerNoticeOpensItem.pglite.mjs),
+ * /shops/<shop>?item=<item> (migration 20261216121100, PGlite src/test/pglite/shopsFollowerNoticeOpensItem.pglite.mjs),
  * and the member shop page (ShopItemsList) opens that item's sheet (the shared link: shopsAuditMl1215Public.test.tsx).
  * The owner's "Listed on your shop." toast has "See it", to the same link.
  *

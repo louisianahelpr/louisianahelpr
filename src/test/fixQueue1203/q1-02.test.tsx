@@ -306,7 +306,7 @@ describe("SHO-191: no order is accepted, charged or called a no-show for a day t
     const fill = (tpl: string, ...v: string[]) => v.reduce((s, x) => s.replace("%s", x), tpl);
     const cases: Array<[string, RegExp]> = [
       [lit(held, "Your ready date passed before the shop could answer"), /^Su fecha de entrega pasó/],
-      // SHO-244 (20261215120200): the New order notice names the item, the shop's amount and the answer-by time.
+      // SHO-244 (20261216120200): the New order notice names the item, the shop's amount and the answer-by time.
       [fill(lit(held, "New order: %s × "), "2", "Pralines", "", "December 10", "24.00", "Thu", "3:12 PM") + "'s cancelled and the buyer isn't charged.",
         /^Pedido nuevo: 2 × "Pralines" para el 10 de diciembre, \$24\.00 para usted\. Acéptelo o rechácelo antes del jue a las 3:12 PM, o se cancela/],
       [fill(lit(held, "Your card is held, not charged. %s has until the end"), "Fig Tree Bakery", "December 10"), /^Su tarjeta queda retenida, no cobrada\. Fig Tree Bakery tiene hasta que termine el 10 de diciembre/],

@@ -11,8 +11,8 @@
  * @mutate src/lib/shops/faqs.ts |   const dated = !flags \|\| p.has_dated_items === true; |   const dated = true;
  * @mutate src/lib/shops/faqs.ts |   if (p.has_preorders === true) { |   if (false) {
  * @mutate src/lib/shops/faqs.ts |   if (p.has_downloads === true) { |   if (false) {
- * @mutate supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql |   IF v_uid IS NOT NULL AND COALESCE(public.shop_visible_to(p_shop_id, v_uid), false) THEN |   IF false THEN
- * @mutate supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql |             'has_downloads', EXISTS ( |             'has_downloadz', EXISTS (
+ * @mutate supabase/migrations/20261216120700_shops_policies_by_item_kind_and_member_extras.sql |   IF v_uid IS NOT NULL AND COALESCE(public.shop_visible_to(p_shop_id, v_uid), false) THEN |   IF false THEN
+ * @mutate supabase/migrations/20261216120700_shops_policies_by_item_kind_and_member_extras.sql |             'has_downloads', EXISTS ( |             'has_downloadz', EXISTS (
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -57,7 +57,7 @@ describe("SHO-160: the policy lines follow what the shop sells", () => {
     for (const k of ["has_dated_items", "has_preorders", "has_downloads"]) expect(pol, k).toContain(`'${k}'`);
     const ext = blankSqlComments(defs.get("shop_extras_readable")?.stmt ?? "");
     expect(ext).toMatch(/public\.shop_visible_to\(p_shop_id, v_uid\)/);
-    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql"), "utf8");
+    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261216120700_shops_policies_by_item_kind_and_member_extras.sql"), "utf8");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.shop_extras_readable(uuid) FROM PUBLIC, anon, authenticated;");
   });
 });

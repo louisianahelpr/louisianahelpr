@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120100_sho264_handover_nudge_words.sql (SHO-264): the "held 24 hours after the ready date"
+ * PGlite proof for 20261216120100_sho264_handover_nudge_words.sql (SHO-264): the "held 24 hours after the ready date"
  * nudge (shop_handover_sweep (b)) tells each side the button it has, and leaves a Helpr delivery to the Helpr sweep.
  * The sweep is the REAL function: as 20261208005306 left it, then this migration (applied 3x). shop_order_is_service is
  * the real one (20261112081213). declutter_notify is a recorder; shop_complete_handover is never reached ((a) has no
@@ -15,7 +15,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
-const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261215120100_sho264_handover_nudge_words.sql"), "utf8");
+const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261216120100_sho264_handover_nudge_words.sql"), "utf8");
 
 /** The LAST definition of a function in a migration, verbatim (any dollar-quote tag). */
 function cutFn(file, name) {

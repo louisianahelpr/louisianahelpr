@@ -4,17 +4,17 @@
  * - SHO-387: reading a shop chat marks the caller's own notices for that chat read.
  * - SHO-397: the buyer's notice says '<Shop> sent you a message.', never 'answered you'.
  * - SHO-402: first messages to shops that have not answered are capped at 20 a day.
- * - SHO-419 / SHO-423 (20261216043142; proof src/test/pglite/shopsReviewNoticePermitBell.pglite.mjs): a review tells
+ * - SHO-419 / SHO-423 (20261216121500; proof src/test/pglite/shopsReviewNoticePermitBell.pglite.mjs): a review tells
  *   the reviewee; a sent permit or SoS number rings the admin bell.
- * - SHO-421 (20261216043552; proof src/test/pglite/shopsAdminOwnCase.pglite.mjs): no admin decides their own order or
+ * - SHO-421 (20261216121600; proof src/test/pglite/shopsAdminOwnCase.pglite.mjs): no admin decides their own order or
  *   strike.
  *
- * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql |      AND n.link ~ ('[?&]talk=' \|\| p_talk_id::text \|\| '($\|&)'); |      AND false;
- * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql |       format('%s sent you a message.', s.name), |       format('%s answered you.', s.name),
- * @mutate supabase/migrations/20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
- * @mutate supabase/migrations/20261216043142_shops_review_notice_and_permit_admin_bell.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
- * @mutate supabase/migrations/20261216043142_shops_review_notice_and_permit_admin_bell.sql |     PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', | PERFORM public.admin_activity_notice(NULL, NULL, 'shop_permit',
- * @mutate supabase/migrations/20261216043552_shops_admin_own_case.sql |   IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN | IF false THEN
+ * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql |      AND n.link ~ ('[?&]talk=' \|\| p_talk_id::text \|\| '($\|&)'); |      AND false;
+ * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql |       format('%s sent you a message.', s.name), |       format('%s answered you.', s.name),
+ * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 20 THEN | bm.created_at) FROM public.shop_talk_messages bm\n                   WHERE bm.talk_id = ot.id AND bm.sender_side = 'buyer') > now() - interval '24 hours') >= 2000 THEN
+ * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     NEW.reviewee_id, 'info', 'You got a review', |     NULL, 'info', 'You got a review',
+ * @mutate supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql |     PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', | PERFORM public.admin_activity_notice(NULL, NULL, 'shop_permit',
+ * @mutate supabase/migrations/20261216121600_shops_admin_own_case.sql |   IF EXISTS (SELECT 1 FROM public.shop_strikes x WHERE x.id = p_strike_id AND x.user_id = v_uid) THEN | IF false THEN
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -57,7 +57,7 @@ describe("ml-sho-10 shop chat server fixes", () => {
     const ring = flat("shop_paperwork_ring_admins");
     expect(ring).toContain("PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_permit', 'Permit to check',");
     expect(ring).toContain("PERFORM public.admin_activity_notice(NEW.owner_id, NULL, 'shop_sos', 'Registration to check',");
-    const file = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261216043142_shops_review_notice_and_permit_admin_bell.sql"), "utf8")).replace(/\s+/g, " ");
+    const file = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261216121500_shops_review_notice_and_permit_admin_bell.sql"), "utf8")).replace(/\s+/g, " ");
     expect(file).toContain("CREATE TRIGGER shop_review_tell_reviewee AFTER INSERT ON public.shop_reviews");
     expect(file).toContain("CREATE TRIGGER shop_permit_ring_admins AFTER INSERT OR UPDATE OF status, document_path ON public.shop_permits");
     expect(file).toContain("CREATE TRIGGER shop_sos_ring_admins AFTER INSERT OR UPDATE OF sos_number ON public.shops");

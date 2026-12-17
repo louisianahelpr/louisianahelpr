@@ -139,7 +139,7 @@ BEGIN
                        FROM public.shop_order_lines l WHERE l.order_id = so.id), '[]'::jsonb)
                  ) AS o
             FROM public.shop_orders so
-           -- CHANGED 20261215120300 (SHO-230): every open order (waiting or still to make) is read, never cut by the
+           -- CHANGED 20261216120300 (SHO-230): every open order (waiting or still to make) is read, never cut by the
            -- newest-100 window; the finished ones are the newest 100, as before. 1000 is a safety bound far above any
            -- one shop's open orders.
            WHERE so.id IN (
@@ -208,7 +208,7 @@ BEGIN
     v_out := v_out || jsonb_build_object('seller_asks', v_part);
   END IF;
 
-  -- CHANGED 20261215120300 (SHO-241): a shop's custom requests still waiting for its answer (they end after 7 days or
+  -- CHANGED 20261216120300 (SHO-241): a shop's custom requests still waiting for its answer (they end after 7 days or
   -- on the wanted date), so the dock badge and Home's To-do count what the dashboard's "Needs you" counts. The table is
   -- not granted to members; the definer helper returns only the caller's own shop's rows, a few fields each.
   IF 'shop_requests' = ANY (p_keys) THEN

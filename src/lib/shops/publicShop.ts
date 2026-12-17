@@ -47,9 +47,9 @@ export interface PublicShop {
   /** Social pages (20261203192627): the shop's Instagram, Facebook and TikTok links (null = none); missing from an
    * older server. The page shows them under "Find us on" (ShopSocialRow). */
   links?: ShopLinks | null;
-  /** SHO-172 (20261216020842): the shop takes custom orders now (shop_takes_custom). Missing from an older server. */
+  /** SHO-172 (20261216120800): the shop takes custom orders now (shop_takes_custom). Missing from an older server. */
   takes_custom?: boolean;
-  /** SHO-170 (20261216020842): the public buyer reviews, newest 100, as stars, words and date only. */
+  /** SHO-170 (20261216120800): the public buyer reviews, newest 100, as stars, words and date only. */
   reviews?: { stars: number; comment: string | null; created_at: string }[];
 }
 
@@ -68,7 +68,7 @@ export function isPausedShop(shop: PublicShop | PausedPublicShop): shop is Pause
 type PublicShopItem = Omit<ShopItem, "photos"> & {
   photos: { id: string; position: number }[];
   has_options?: boolean;
-  /** SHO-171 (20261216020842) / SHO-375: a preorder item's terms, as members read them (shops_item_preorders); null otherwise. */
+  /** SHO-171 (20261216120800) / SHO-375: a preorder item's terms, as members read them (shops_item_preorders); null otherwise. */
   preorder?: ItemPreorder | null;
 };
 

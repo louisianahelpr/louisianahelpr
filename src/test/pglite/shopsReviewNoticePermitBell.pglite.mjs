@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216043142_shops_review_notice_and_permit_admin_bell.sql (deep audit Shops 12-03).
+ * PGlite proof for 20261216121500_shops_review_notice_and_permit_admin_bell.sql (deep audit Shops 12-03).
  *
  * SHO-419: a review notifies the reviewee once ("You got a review", the day it shows while they have not reviewed;
  * "See it on your order." once they have), the shop's owner at /shops/dashboard and the buyer at /shops/orders; a
@@ -19,7 +19,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216043142_shops_review_notice_and_permit_admin_bell.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216121500_shops_review_notice_and_permit_admin_bell.sql`, "utf8");
 
 const U = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const BUYER = U(1), OWNER = U(2), TESTER = U(3), SHOP = U(10), ORDER = U(20), ORDER2 = U(21);

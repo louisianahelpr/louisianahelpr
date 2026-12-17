@@ -257,7 +257,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   // Settle a held Shops refund with a refund made in Stripe (admin, Payouts held for review; run-3 review).
   not_held_for_review: "This refund isn't held for review any more. Another admin may have handled it. Refresh the list.",
   hand_refund_short: "That Stripe refund is less than this refund owes. Once the buyer has the rest, use \"other:\" with the refund ids.",
-  // SHO-421 (20261216043552): an admin's own order or strike (refund through shop-checkout's admin_refund).
+  // SHO-421 (20261216121600): an admin's own order or strike (refund through shop-checkout's admin_refund).
   own_case: "Another admin must decide this, because it is your own order or strike.",
   // Shops H1 (20261105185006): messages with a shop.
   talk_not_found: "This chat isn't available.",

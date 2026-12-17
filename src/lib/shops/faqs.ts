@@ -71,7 +71,7 @@ export async function saveMyShopFaqs(faqs: ShopFaq[]): Promise<number> {
 export interface ShopPolicies {
   cancel_policy: CancelPolicy;
   ready_tap_cancel: ReadyTapCancel;
-  /** SHO-160 (20261216020516): which kinds of order the shop's live items make. Absent from an older server. */
+  /** SHO-160 (20261216120700): which kinds of order the shop's live items make. Absent from an older server. */
   has_dated_items?: boolean;
   has_preorders?: boolean;
   has_downloads?: boolean;

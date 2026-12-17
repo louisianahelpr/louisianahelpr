@@ -321,6 +321,9 @@ export const enSellForm = {
   "sf.hl.r4Line": "You keep the whole price of what sells.",
   "sf.hl.r5Title": "What doesn't sell",
   "sf.hl.r5Line": "It stays yours. You can lower the price, give it away free or book a haul-away.",
+  // FTU-0842: said at the choice, not mid-hire: this is a job, so the poster's one-time ID check applies at the offer.
+  "sf.hl.idTitle": "Like any job",
+  "sf.hl.idLine": "When you send the Helpr an offer, we check your photo ID once, if you haven't done it before. Selling on Declutter by yourself never needs an ID.",
   "sf.hl.notNow": "Not now",
   "sf.hl.continue": "Continue",
   "sf.hl.postJob": "Post the job",

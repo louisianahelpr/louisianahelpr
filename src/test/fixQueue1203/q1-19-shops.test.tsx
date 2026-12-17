@@ -115,8 +115,11 @@ describe("V-438: the phone's Shops screen has its tabs row", () => {
     await waitFor(() => expect(tabWords().slice(1)).toEqual(["Pedidos", "Tienda"]));
   });
 
+  // FTU-0893: the tabs bone is for a Shops already known open (here: open to everyone); a closed one draws Coming soon's header.
   it("V-438 Shops' phone loading frame holds the tabs row's place, so the list doesn't jump when Shops settles", () => {
-    render(<MemoryRouter><SectionGateFrame section="shops" label="Loading Shops" /></MemoryRouter>);
+    const qc = new QueryClient();
+    qc.setQueryData(["features-open-to-everyone"], ["shops"]);
+    render(<QueryClientProvider client={qc}><MemoryRouter><SectionGateFrame section="shops" label="Loading Shops" /></MemoryRouter></QueryClientProvider>);
     expect(document.querySelector("[data-tabs-row]")).not.toBeNull();
   });
 });

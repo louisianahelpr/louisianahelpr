@@ -727,6 +727,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your custom order has a price", "Su pedido personalizado ya tiene precio"],
   ["{name} sent a price of {amount} for your custom order, ready from {day}. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Vale por 7 días."],
   ["{name} sent a price of {amount} for your custom order. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado. Vale por 7 días."],
+  // SHO-348 (20261217021244): the price's last day, not "stands for 7 days". {day2} at {time} is when it ends.
+  ["{name} sent a price of {amount} for your custom order, ready from {day}. Order it by {day2} at {time} in Shops > Orders.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
+  ["{name} sent a price of {amount} for your custom order. Order it by {day2} at {time} in Shops > Orders.", "{name} le mandó un precio de {amount} por su pedido personalizado. Pídalo antes del {day2} a las {time} en Tiendas > Pedidos."],
   ["Your custom order price is still open", "El precio de su pedido personalizado sigue vigente"],
   ["{name}'s price is still open. Pick another day in Shops > Orders.", "El precio de {name} sigue vigente. Elija otro día en Tiendas > Pedidos."],
   ["Order not answered", "Pedido sin respuesta"],
@@ -1288,7 +1291,7 @@ const TOKEN_RE: Record<string, string> = {
   name: "(.+?)", name2: "(.+?)", q: "(.+)", q2: "(.+)", place: "(.+?)", any: "(.+?)", cat: "([a-z_]+)",
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
-  date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  date: `(${DATE_RE})`, day: `(${DAY_RE})`, day2: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
   ref: "([0-9a-f]{8})",
   // Q5-31 review: the listing-rounds sweep's day, to_char(d, 'FMDay, Mon FMDD'): "Saturday, Dec 12" -> "sábado 12 dic".
   longdate: "((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2})",
@@ -1352,7 +1355,7 @@ export function noticeInSpanish(text: string): string {
     const vals: Record<string, string> = {};
     tokens.forEach((tok, i) => {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
-      if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
+      if (tok === "day" || tok === "day2") vals[tok] = dayInSpanish(m[i + 1]);
       if (tok === "longdate") {
         const ld = m[i + 1].match(/^(\w+), (\w{3}) (\d{1,2})$/);
         vals[tok] = ld ? `${FULL_DAYS[ld[1]] ?? ld[1]} ${ld[3]} ${MONTHS[ld[2]] ?? ld[2]}` : m[i + 1];

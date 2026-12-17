@@ -17,6 +17,7 @@
  * @mutate supabase/functions/_shared/shopBalance.ts |    p_amount_cents: Number(pi.amount_received ?? 0) > 0 ? Number(pi.amount_received) : Number(pi.amount ?? 0), |    p_amount_cents: 0,
  * @mutate supabase/functions/_shared/shopBalance.ts |  if (opts.fromTap && !buyer) { |  if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts |  if (switchedOff) return switchedOff; |
+ * @mutate supabase/functions/shop-checkout/index.ts |  if (balanceOff) return balanceOff; |
  * @mutate supabase/functions/shop-checkout/index.ts |  if (isLockedOut(standing?.ban_status, standing?.auto_suspended_until)) return json({ error: "account_restricted" }, 403); |
  * @mutate supabase/functions/shop-checkout/index.ts |    return json({ accepted: true, charged: false });\n  } | throw e;\n  }
  * @mutate supabase/functions/_shared/shopBalance.ts |   return err.type === "StripeCardError" \|\| err.rawType === "card_error"; |   return false;
@@ -99,6 +100,16 @@ const tap = (fn: Awaited<ReturnType<typeof as>>, body: Record<string, unknown>) 
   fn.fetch(fn.request({ headers: { Authorization: "Bearer member-jwt" }, body }));
 
 describe("shop-checkout pay_balance: the buyer's pay-the-rest page", () => {
+  it("SHO-339: the page takes the Shops switch first; switched off, no Stripe call", async () => {
+    const fn = await as(BUYER);
+    scenario.reads.shop_orders = { rows: [owed()] };
+    scenario.rpc.feature_enabled_for_user = false;
+    const res = await tap(fn, { action: "pay_balance", order_id: ORDER });
+    expect(await json(res)).toEqual({ error: "feature_disabled" });
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    scenario.rpc.feature_enabled_for_user = true;
+  });
+
   it("opens ONE page for exactly the rest, keyed on the order and the page it replaces, and attaches it", async () => {
     const fn = await as(BUYER);
     scenario.reads.shop_orders = { rows: [owed({ balance_failed_at: "2026-11-06T15:00:00Z", balance_checkout_session_id: "cs_live_old" })] };
@@ -147,6 +158,7 @@ describe("shop-checkout pay_balance: the buyer's pay-the-rest page", () => {
       resetStripeMock();
       resetSupabaseMock();
       scenario.reads.test_accounts = { rows: [] };
+      scenario.rpc.feature_enabled_for_user = true;
       const fn = await as(who);
       scenario.reads.shop_orders = { rows: [owed()] };
       const res = await tap(fn, { action: "pay_balance", order_id: ORDER });

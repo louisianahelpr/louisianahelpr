@@ -16,6 +16,7 @@ import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import type { ShopBadges, ShopHour, ShopPhotoKind } from "./api";
 import type { ShopItem } from "./items";
+import type { ItemPreorder } from "./preorders";
 import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import type { ItemPreorder } from "@/lib/shops/preorders";
@@ -67,7 +68,7 @@ export function isPausedShop(shop: PublicShop | PausedPublicShop): shop is Pause
 type PublicShopItem = Omit<ShopItem, "photos"> & {
   photos: { id: string; position: number }[];
   has_options?: boolean;
-  /** SHO-171 (20261216020842): a preorder item's terms, as members read them (shops_item_preorders); null otherwise. */
+  /** SHO-171 (20261216020842) / SHO-375: a preorder item's terms, as members read them (shops_item_preorders); null otherwise. */
   preorder?: ItemPreorder | null;
 };
 

@@ -9,11 +9,11 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetS
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { formatItemPrice, HOME_KITCHEN_NOTICE, readinessLabel, SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
-import { preorderLabel } from "@/lib/shops/preorders";
 import { publicPhotoUrl, type PublicShop } from "@/lib/shops/publicShop";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
+import { PreorderCardLines } from "./ShopPreorderBits";
 
 type PublicItem = PublicShop["items"][number];
 
@@ -47,8 +47,15 @@ export default function PublicShopItemSheet({ item, signupTo, signinTo, onClose 
               )}
               <div className="space-y-0.5">
                 <p className="text-base font-bold">{item.has_options ? t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
-                {/* SHO-171: a preorder says its ready-by day, not "Ready the same day". */}
-                <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {item.preorder ? preorderLabel(item.preorder) : readinessLabel(item)}</p>
+                {/* SHO-171 / SHO-375: a preorder says so (ready-by, goal), as on a member's page, never "Ready the same day". */}
+                {item.preorder ? (
+                  <>
+                    <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))}</p>
+                    <PreorderCardLines preorder={item.preorder} />
+                  </>
+                ) : (
+                  <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}</p>
+                )}
               </div>
               {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
               {item.home_kitchen && (

@@ -135,4 +135,19 @@ describe("ordering a shop's price", () => {
     expect(opened.urls).toEqual([]);
     expect(go().disabled).toBe(false);
   });
+
+  it("SHO-343: a heading, the hold line says the shop confirms the ready date, and goods say pickup only", async () => {
+    show(request({ kind: "made" }));
+    await screen.findByLabelText("Ready date");
+    expect(screen.getByText("Order Bayou Cakes's price")).toBeTruthy();
+    expect(screen.getByText(/^Your card is held, not charged\. The shop confirms your ready date within 24 hours/)).toBeTruthy();
+    expect(screen.getByTestId("shop-custom-order-pickup").textContent).toBe(
+      "Pickup only: you collect it from the shop. You see the pickup address once the shop confirms.");
+  });
+
+  it("SHO-343: a service never says pickup", async () => {
+    show(request({ kind: "service" }));
+    await screen.findByLabelText("Ready date");
+    expect(screen.queryByTestId("shop-custom-order-pickup")).toBeNull();
+  });
 });

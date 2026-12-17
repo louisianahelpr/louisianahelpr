@@ -7,6 +7,7 @@
  * buyer can take the report back (BuyerProblemNotice), as on every other Shops order. One notice per side.
  */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FileDown } from "lucide-react";
@@ -16,7 +17,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { formatCents, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { digitalPayoutAt, formatCents, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
 import {
   digitalDownloadUrl,
   digitalReportHoursLeft,
@@ -41,7 +42,21 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
         {setupFeeChargedCents(order) > 0 ? ` + one-time account setup fee ${formatCents(setupFeeChargedCents(order))}` : ""}.
         {` ${SHOP_SERVICE_FEE_INCLUDED}`}
       </p>
-      {paid ? <BuyerFiles order={order} /> : null}
+      {order.status === "expired" && order.close_reason === "amount_mismatch" ? (
+        // SHO-362: a different billing address on the card page stopped the purchase; say why and offer it again.
+        <div className="space-y-1" data-testid="shop-digital-order-mismatch">
+          <p className="text-ds-13">Not charged: the card's billing address didn't match the one you typed.</p>
+          {order.shop_id && order.shop_order_lines[0]?.item_id ? (
+            <Link to={`/shops/${order.shop_id}?buy=${order.shop_order_lines[0].item_id}`} className="text-ds-13 font-semibold underline underline-offset-2">
+              Buy again
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+      {paid ? <BuyerFiles order={order} /> : order.status === "accepted" ? (
+        // SHO-361: paid, but the capture isn't recorded yet; the list re-reads until the Download button can show.
+        <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-order-finishing">Getting your download ready…</p>
+      ) : null}
     </div>
   );
 }
@@ -64,6 +79,14 @@ function useRefreshDigital(order: ShopOrder, side: "buyer" | "shop") {
   };
 }
 
+/** "Sat, Dec 6 at 3:10 PM", Louisiana time. */
+function payoutWhen(capturedAt: string): string {
+  const at = digitalPayoutAt(capturedAt);
+  const day = at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return `${day} at ${time}`;
+}
+
 function ShopSide({ order }: { order: ShopOrder }) {
   const handover = useDigitalHandover(order);
   const refresh = useRefreshDigital(order, "shop");
@@ -71,9 +94,13 @@ function ShopSide({ order }: { order: ShopOrder }) {
   const reported = order.status === "accepted" && !!h?.problem_at;
   return (
     <div className="space-y-2">
+      {/* SHO-368: a whole sentence that says when the shop is paid. */}
       <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
-        Digital download. Your price: {formatCents(order.items_cents)}
-        {reported ? "." : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
+        {order.status === "accepted" && !reported && order.captured_at
+          ? `Digital download. You're paid ${formatCents(order.items_cents)} on ${payoutWhen(order.captured_at)}, unless the buyer reports a problem with the file.`
+          : order.status === "handed_over"
+            ? `Digital download. Paid to you: ${formatCents(order.items_cents)}.`
+            : `Digital download. Your price: ${formatCents(order.items_cents)}.`}
       </p>
       {/* The shop viewing its own order is its seller, so the side's photo goes under the seller's own folder. */}
       {reported && order.seller_id && <ShopProblemSide order={order} h={h} userId={order.seller_id} canAnswer onChanged={refresh} />}

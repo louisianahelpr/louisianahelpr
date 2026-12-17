@@ -267,8 +267,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const all = orders.data ?? [];
   // SHO-237: the order with the least time left first, and the soonest ready date first (Home's to-do order).
   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline);
-  const accepted = all.filter((o) => o.status === "accepted").sort(byReadyDate);
-  const earlier = all.filter((o) => o.status !== "held" && o.status !== "accepted");
+  // SHO-368: a download has nothing to make or hand over; once sold it sits with the done orders, not "To make".
+  const toMake = (o: (typeof all)[number]) => o.status === "accepted" && !o.is_digital;
+  const accepted = all.filter(toMake).sort(byReadyDate);
+  const earlier = all.filter((o) => o.status !== "held" && !toMake(o));
 
   // SHO-234 / SHO-098: no " · 0" on an empty group's head (the chips' truth rule: "Done", never "Done · 0").
   const head = (g: ShopGroup, n: number) => ({ id: `shop-group-${g}`, label: t(SHOP_GROUP_KEY[g]), count: n > 0 ? n : undefined });

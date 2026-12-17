@@ -604,6 +604,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.dl.payWithSetupMaybe": "Usted paga {total} ({items} y un cargo de {setup} por abrir la cuenta, que se cobra una sola vez) más el impuesto de ventas de donde vive y cualquier cargo único por abrir la cuenta",
   "shb.sp.dl.whereAfter": "Su descarga aparece en Tiendas > Mis pedidos en cuanto pague.",
   "shb.sp.dl.billingTitle": "La dirección de facturación de su tarjeta (para el impuesto de ventas)",
+  "shb.sp.dl.billingNote": "Use la dirección de facturación de su tarjeta. El impuesto de ventas de una descarga se calcula donde usted vive, y la página de pago debe mostrar esta misma dirección.",
   "shb.sp.dl.street": "Calle de facturación",
   "shb.sp.dl.city": "Ciudad",
   "shb.sp.dl.state": "Estado",

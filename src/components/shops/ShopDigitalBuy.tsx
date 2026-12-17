@@ -170,6 +170,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
             {`${payLine(picked)}. ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`} {t("shb.sp.dl.whereAfter")}
           </p>
           <p className="text-ds-13 font-medium">{t("shb.sp.dl.billingTitle")}</p>
+          {/* SHO-362: the card page must show this same address, or the purchase stops (nothing charged). */}
+          <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-billing-note">{t("shb.sp.dl.billingNote")}</p>
           <div className="space-y-1.5">
             <Label htmlFor="dl-line1">{t("shb.sp.dl.street")}</Label>
             <Input id="dl-line1" autoComplete="billing address-line1" value={addr.line1} onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))} />

@@ -7,6 +7,7 @@
  * buyer can take the report back (BuyerProblemNotice), as on every other Shops order. One notice per side.
  */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FileDown } from "lucide-react";
@@ -41,6 +42,17 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
         {setupFeeChargedCents(order) > 0 ? ` + one-time account setup fee ${formatCents(setupFeeChargedCents(order))}` : ""}.
         {` ${SHOP_SERVICE_FEE_INCLUDED}`}
       </p>
+      {order.status === "expired" && order.close_reason === "amount_mismatch" ? (
+        // SHO-362: a different billing address on the card page stopped the purchase; say why and offer it again.
+        <div className="space-y-1" data-testid="shop-digital-order-mismatch">
+          <p className="text-ds-13">Not charged: the card's billing address didn't match the one you typed.</p>
+          {order.shop_id && order.shop_order_lines[0]?.item_id ? (
+            <Link to={`/shops/${order.shop_id}?buy=${order.shop_order_lines[0].item_id}`} className="text-ds-13 font-semibold underline underline-offset-2">
+              Buy again
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
       {paid ? <BuyerFiles order={order} /> : order.status === "accepted" ? (
         // SHO-361: paid, but the capture isn't recorded yet; the list re-reads until the Download button can show.
         <p className="text-ds-13 text-muted-foreground" role="status" data-testid="shop-digital-order-finishing">Getting your download ready…</p>

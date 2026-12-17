@@ -8,6 +8,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import type { ShopOrder } from "@/lib/shops/orders";
@@ -49,5 +50,15 @@ describe("SHO-361", () => {
     const qc = new QueryClient();
     keepOrderReadsFresh(qc);
     expect(qc.getQueryDefaults(["shops", "my-orders", "u1"])).toMatchObject({ staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: "always" });
+  });
+
+  it("SHO-362: a download stopped by a different billing address says why and offers Buy again", () => {
+    render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><ShopDigitalOrder side="buyer"
+      order={o({ status: "expired", close_reason: "amount_mismatch", shop_id: "s1", shop_order_lines: [{ id: "l1", item_id: "d1" }] } as never)} /></QueryClientProvider></MemoryRouter>);
+    expect(screen.getByTestId("shop-digital-order-mismatch").textContent).toContain("Not charged: the card's billing address didn't match the one you typed.");
+    expect(screen.getByRole("link", { name: "Buy again" }).getAttribute("href")).toBe("/shops/s1?buy=d1");
+  });
+  it("SHO-362: the card page and the address step both say to use the same billing address", () => {
+    expect(readFileSync("supabase/functions/shop-checkout/index.ts", "utf8")).toContain("Use the same billing address you typed before: a different one stops the purchase and nothing is charged.");
   });
 });

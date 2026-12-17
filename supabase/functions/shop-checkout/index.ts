@@ -1000,7 +1000,9 @@ async function buyDigital(body: Record<string, unknown>, user: { id: string; ema
       client_reference_id: o.id,
       metadata: meta,
       payment_intent_data: { metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}` },
-      custom_text: { submit: { message: "Your download is ready in Shops > Orders as soon as the payment goes through." } },
+      // SHO-362: the card page's billing address must match the one typed (the tax was figured there); a different one
+      // releases the hold, so say so where the buyer types it.
+      custom_text: { submit: { message: "Use the same billing address you typed before: a different one stops the purchase and nothing is charged. Your download is ready in Shops > Orders as soon as the payment goes through." } },
       payment_method_options: threeDSecureOptions(chargedCents),
       expires_at: Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S,
       success_url: buildRedirectUrl("/shops/orders?bought=1", false),

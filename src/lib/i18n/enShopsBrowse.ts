@@ -644,6 +644,7 @@ export const enShopsBrowse = {
   "shb.sp.dl.payWithSetupMaybe": "You pay {total} ({items} and a {setup} account setup fee, charged once per account) plus sales tax where you live and any one-time account setup fee",
   "shb.sp.dl.whereAfter": "Your download is in Shops > Orders as soon as you pay.",
   "shb.sp.dl.billingTitle": "Your card's billing address (for sales tax)",
+  "shb.sp.dl.billingNote": "Use your card's billing address. Sales tax on a download is figured where you live, and the card page must show this same address.",
   "shb.sp.dl.street": "Billing street address",
   "shb.sp.dl.city": "City",
   "shb.sp.dl.state": "State",

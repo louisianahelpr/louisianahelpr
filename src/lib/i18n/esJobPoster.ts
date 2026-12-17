@@ -37,6 +37,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.unpaid": "Aún no está publicado. Págalo para publicarlo y que los Helprs lo vean.",
   "jp.heldLine": "No se cobra su tarjeta hasta que usted contrate a un Helpr.",
   "jp.seeReceipt": "Ver su recibo",
+  "jp.seeReceiptAria": "Ver su recibo: lo que costó este trabajo",
   "jp.arriveTitle": "¿Llegó {name}?",
   "jp.arriveTitleNoName": "¿Llegó su Helpr?",
   "jp.arriveBody": "Confirme solo si sabe que ya llegó, en persona o por teléfono. Así puede empezar a trabajar.",

@@ -74,7 +74,7 @@ describe("You › Settings › Your account, board 120", () => {
 
   it("shows ID · Verified only for a Stripe Identity verified member", () => {
     renderIt({ user_id: "u1", idv_status: "verified" } as Partial<Profile>);
-    expect(screen.getByText("ID")).toBeTruthy();
+    expect(screen.getByText("ID check")).toBeTruthy();
     expect(screen.getByText("Verified")).toBeTruthy();
   });
 

@@ -15373,6 +15373,7 @@ export type Database = {
           held_at: string | null
           helpr_unfilled_at: string | null
           hold_release_attempts: number
+          hold_needs_hand_refund_at: string | null
           hold_release_last_error: string | null
           hold_released_at: string | null
           id: string
@@ -15440,6 +15441,7 @@ export type Database = {
           held_at?: string | null
           helpr_unfilled_at?: string | null
           hold_release_attempts?: number
+          hold_needs_hand_refund_at?: string | null
           hold_release_last_error?: string | null
           hold_released_at?: string | null
           id?: string
@@ -15503,6 +15505,7 @@ export type Database = {
           held_at?: string | null
           helpr_unfilled_at?: string | null
           hold_release_attempts?: number
+          hold_needs_hand_refund_at?: string | null
           hold_release_last_error?: string | null
           hold_released_at?: string | null
           id?: string
@@ -19699,6 +19702,9 @@ export type Database = {
         Returns: boolean
       }
       shop_order_is_service: { Args: { p_order_id: string }; Returns: boolean }
+      shop_requests_awaiting_me: { Args: never; Returns: Json }
+      shops_held_order_where: { Args: { p_order_id: string }; Returns: Json }
+      shop_hold_needs_hand_refund: { Args: { p_order_id: string }; Returns: boolean }
       shop_order_refunds_recorded_cents: {
         Args: { p_order_id: string }
         Returns: number

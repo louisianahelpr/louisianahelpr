@@ -54,6 +54,24 @@ export function countLine(parts: ReadonlyArray<readonly [number, string, string?
 }
 
 /**
+ * SHO-232 (Shops deep audit 12-03): the Shops chip on Home. The member's shop side (orders to answer, accepted orders
+ * still to do) and the orders the member placed as a buyer are told apart ("2 open orders" read as the shop's own),
+ * and with something for the shop to do the chip opens the Shop tab, not Browse.
+ */
+export function shopsChip(
+  shopTodos: number,
+  shopOrders: readonly { status: string }[],
+  boughtOrders: readonly { status: string }[],
+): { line: string | null; path: string | null } {
+  const toDo = shopOrders.filter((o) => o.status === "accepted").length;
+  const bought = boughtOrders.filter((o) => o.status === "held" || o.status === "accepted").length;
+  return {
+    line: countLine([[shopTodos, wordInLang("home.c.toAnswer", "to answer")], [toDo, wordInLang("home.c.toDo", "to do")], [bought, wordInLang("home.c.youOrdered", "you ordered")]]),
+    path: shopTodos > 0 || toDo > 0 ? "/shops?tab=shop" : null,
+  };
+}
+
+/**
  * The Jobs and Declutter cards' lines with their live counts (owner request 2026-11-01): Jobs keeps "N need you" when
  * something needs the member, otherwise "N open jobs" (FTU-0069: the count is statewide, never "near you"); Declutter says "N for sale" (V-079: short enough not to cut off). A count that is 0 or
  * not in yet keeps the card's current line (its own counts, or the invitation), so a card never looks empty and the
@@ -171,6 +189,7 @@ export function useHomeSummary(user: SupaUser | null) {
 
     const items = declutter.data ?? [];
     const myOrders = (orders.data ?? []).filter((o) => o.status === "held" || o.status === "accepted");
+    const shops = shopsChip(shopTodos, shopOrders.data ?? [], orders.data ?? []);
     const props = homes.data ?? [];
 
     // Board 165: a job happening now sits above Next up. Board 83: with nothing to do, who is up (never the live job again).
@@ -236,6 +255,8 @@ export function useHomeSummary(user: SupaUser | null) {
         shopOrders: orders.data !== undefined,
         buying: cart.data !== undefined,
       },
+      // SHO-232: with something for the member's shop to do, the Shops chip opens the Shop tab, not Browse.
+      shopsPath: shops.path,
       tiles: {
         // H5 (Cowork audit 2026-10-20): "N in progress" counted open jobs still
         // WAITING for applicants as in progress. The second count is the jobs that
@@ -248,7 +269,7 @@ export function useHomeSummary(user: SupaUser | null) {
           jobTodos,
           { jobs: jobsNear.data, declutter: declutterOn ? declutterNear.data : undefined },
         ),
-        shops: countLine([[shopTodos, wordInLang("home.c.toAnswer", "to answer")], [myOrders.length, wordInLang("home.c.openOrder", "open order"), wordInLang("home.c.openOrders", "open orders")]]),
+        shops: shops.line,
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),
       },
     };

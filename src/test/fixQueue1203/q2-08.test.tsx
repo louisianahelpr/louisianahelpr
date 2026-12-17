@@ -243,7 +243,7 @@ describe("SHO-200: the greyed-out send button says what is missing", () => {
     sheet();
     await add("Fig candle");
     fireEvent.click(screen.getByTestId("day"));
-    fireEvent.click(await screen.findByRole("button", { name: "Helpr delivery" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Helpr delivery · / }));
     expect(missing()).toBe("Enter the street address.");
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
     expect(missing()).toBe("Enter the city.");
@@ -299,7 +299,7 @@ describe("SHO-197: checkout in Spanish", () => {
     expect((await screen.findByTestId("shop-order-handover-mode")).textContent).toMatch(/^Se deja afuera para recoger/);
     expect(screen.getByRole("button", { name: "Enviar solicitud de pedido" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Revisar el pedido \(1\)/ })).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: "Entrega con Helpr" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Entrega con Helpr · / }));
     expect(screen.getByTestId("shop-order-missing").textContent).toBe("Escriba la calle y el número.");
     expect(readAll(document.body)).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Uno menos de Vela" }));

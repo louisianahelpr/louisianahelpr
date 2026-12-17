@@ -32,6 +32,8 @@ export type SalePayout = MyPayout & {
    * "" when it is not readable. Absent on the member's own sale payouts.
    */
   share_of?: string;
+  /** SHO-262: a payout for an order to the member's shop (shop_payouts), not a Declutter sale. Never a link to Selling. */
+  shop?: true;
 };
 
 /** The days declutter_my_cart keeps a closed line (c.created_at > now() - interval '30 days', 20261112054500). */
@@ -109,11 +111,44 @@ async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]>
   }));
 }
 
-/** DEC-279: the member's own sale payouts and their manager shares, newest sent first (Money > Earned). */
+type ShopPayoutRow = { order_id: string; items_cents: number; debt_cents: number; amount_cents: number; status: MyPayout["status"]; executed_at: string | null; setup_fee_cents?: number | null };
+type ShopPayoutLine = { order_id: string; title: string | null; quantity: number | null };
+
+/**
+ * SHO-262 (Shops deep audit 12-03): a shop owner's sent payouts (shop_payouts, RLS: the shop reads its own) never
+ * showed in Money > Earned. Each is a row named by its order's lines ("2 × Pecan pralines", "Candle and 1 more"),
+ * counted by salesEarnedIn like a sale payout. settled_by_hand_cents is not granted on shop_payouts, so a payout
+ * settled by hand is left out of the total rather than guessed from amount_cents (the A3-56 / Q2837 rule).
+ */
+async function fetchMyShopPayouts(): Promise<SalePayout[]> {
+  const rows = ((unwrap(
+    // RLS: only the payouts of orders to the caller's own shop (its one policy, 20261018211820); no admin policy.
+    await supabase.from("shop_payouts").select("order_id, items_cents, debt_cents, amount_cents, status, executed_at, setup_fee_cents"),
+  ) ?? []) as unknown as ShopPayoutRow[]).filter((r) => r.status !== "nothing_due");
+  if (rows.length === 0) return [];
+  const lines = (unwrap(
+    await supabase.from("shop_order_lines").select("order_id, title, quantity").in("order_id", rows.map((r) => r.order_id)),
+  ) ?? []) as ShopPayoutLine[];
+  const byOrder = new Map<string, ShopPayoutLine[]>();
+  for (const l of lines) byOrder.set(l.order_id, [...(byOrder.get(l.order_id) ?? []), l]);
+  return rows.map((r) => {
+    const ls = byOrder.get(r.order_id) ?? [];
+    const first = ls[0];
+    const name = (first?.title ?? "").trim() || "Shop order";
+    const title = ls.length === 0 ? "Shop order" : ls.length > 1 ? `${name} and ${ls.length - 1} more` : (first?.quantity ?? 1) > 1 ? `${first?.quantity} × ${name}` : name;
+    return {
+      order_id: r.order_id, items_cents: r.items_cents, delivery_cents: 0, refunded_cents: 0, debt_cents: r.debt_cents,
+      amount_cents: r.amount_cents, status: r.status, executed_at: r.executed_at, setup_fee_cents: r.setup_fee_cents ?? undefined,
+      title, line_at: null, items: ls.map((l) => (l.title ?? "").trim()).filter(Boolean), shop: true as const,
+    };
+  });
+}
+
+/** DEC-279: the member's own sale payouts and their manager shares, newest sent first (Money > Earned). SHO-262: and their shop's payouts. */
 export async function fetchMyEarnedSalePayouts(userId: string): Promise<SalePayout[]> {
-  const [own, shares] = await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId)]);
-  if (shares.length === 0) return own;
-  return [...own, ...shares].sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
+  const [own, shares, shop] = await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId), fetchMyShopPayouts()]);
+  if (shares.length === 0 && shop.length === 0) return own;
+  return [...own, ...shares, ...shop].sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
 }
 
 /**

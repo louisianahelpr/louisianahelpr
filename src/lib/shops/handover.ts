@@ -152,7 +152,19 @@ export async function readyPhotoUrl(path: string): Promise<string | null> {
 /** The shop: ready (left out: photoPath required; in person: optional). */
 export async function markReady(orderId: string, photoPath: string | null): Promise<void> {
   const { error } = await supabase.rpc("shops_mark_ready", { p_order_id: orderId, p_photo_path: photoPath as string });
-  if (error) rpcFail(error, rpcErrorMessage("shops_mark_ready", error));
+  // SHO-265: a deposit order's ready photo waits for the rest (charged from the ready date); say so to the shop, never
+  // "We've asked the buyer to pay it" (nobody was asked yet).
+  if (error) rpcFail(error, balanceNotPaid(error) ? wordsOr("sho.ho.photoAfterRestErr") : rpcErrorMessage("shops_mark_ready", error));
+}
+
+/** SHO-265: the balance gate's refusal (trg_shop_handovers_balance_gate), whatever RPC it came through. */
+function balanceNotPaid(error: { message?: string }): boolean {
+  return /balance_not_paid/.test(error.message ?? "");
+}
+/** A Shops sentence once its dictionary is loaded (the screen loads it); the generic balance words before then. */
+function wordsOr(key: "sho.ho.photoAfterRestErr" | "sho.ho.payRestFirst"): string {
+  const words = t(key);
+  return words && words !== key ? words : SHOPS_ERROR_COPY.balance_not_paid;
 }
 
 /** The shop (in person): "Handed over". Never finishes the order: the buyer has 48 hours to report a problem. */
@@ -185,7 +197,8 @@ function pickupWords(words: string | null): string | null {
 /** The buyer: "I got it". The shop is owed right away. */
 export async function confirmPickup(orderId: string): Promise<void> {
   const { error } = await supabase.rpc("shops_confirm_pickup", { p_order_id: orderId });
-  if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_confirm_pickup", error)));
+  // SHO-265: the buyer reads the buyer's step (pay the rest), not a sentence about "the buyer".
+  if (error) rpcFail(error, balanceNotPaid(error) ? wordsOr("sho.ho.payRestFirst") : pickupWords(rpcErrorMessage("shops_confirm_pickup", error)));
 }
 
 /**

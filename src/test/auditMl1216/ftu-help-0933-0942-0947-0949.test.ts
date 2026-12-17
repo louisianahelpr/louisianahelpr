@@ -49,3 +49,12 @@ describe("Help center answers for a first-timer", () => {
     ]) expect(a).not.toMatch(/—/);
   });
 });
+
+describe("FTU-0943: the Help fees answer lists every taxed kind of job", () => {
+  it("names item repair and fabric/clothes cleaning and alterations, not only auto and appliance repair", () => {
+    const a = item(FAQ_SECTIONS, "Payments & how your money is held", "What does Louisiana Helpr charge?")?.a ?? "";
+    expect(a).toMatch(/repairing a movable item/);
+    expect(a).toMatch(/cleaning or altering carpets, rugs, upholstery or clothes/);
+    expect(a).not.toMatch(/\(auto and appliance repair\)/);
+  });
+});

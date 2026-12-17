@@ -80,6 +80,17 @@ const ORIGIN = "https://www.louisianahelpr.com";
  * signed in, or to explain an account state), but none is a page a search
  * result should ever land on.
  */
+/**
+ * FTU-0067: routes a guest may open (`ProtectedRoute allowGuest`) that are not indexable content. Kept apart from
+ * NOINDEX, whose routes each serve their own noindex head pre-JS (publicRoutesServeOwnHead.test.ts); these stay
+ * out of the sitemap only.
+ */
+const GUEST_OPEN_NOT_CONTENT = {
+  "/post-job": "a guest can start a post (guestPostDraft); a form",
+  "/declutter/sell": "a guest can fill a listing (guestSellDraft); a form",
+  "/search": "results for whatever was typed",
+};
+
 const NOINDEX = {
   // /login and /signup are genuinely public, but they are auth entry points,
   // not content: thin pages with nothing for a search result to land on, and
@@ -112,6 +123,8 @@ const NOINDEX = {
 const WEIGHTS = {
   "/": { changefreq: "weekly", priority: "1.0" },
   "/browse": { changefreq: "daily", priority: "0.8" },
+  // FTU-0067: the public Helpr directory (open to guests, F071).
+  "/helprs": { changefreq: "daily", priority: "0.7" },
   "/help": { changefreq: "monthly", priority: "0.6" },
   "/sms-opt-in": { changefreq: "yearly", priority: "0.2" },
   "/fees": { changefreq: "yearly", priority: "0.4" },
@@ -210,7 +223,10 @@ function classify(routes) {
     // committed the de-indexing.
     const redirectName = r.element.match(/<([A-Z]\w*Redirect)\b/)?.[1];
     if (redirectName && !r.element.includes(`</${redirectName}>`)) { reject("redirect-only route"); continue; }
-    if (/\bProtectedRoute\b/.test(r.element)) { reject("behind ProtectedRoute (auth)"); continue; }
+    // FTU-0067: `ProtectedRoute allowGuest` answers a signed-out visitor with the page itself (the /helprs directory),
+    // so it is public, except the guest-open pages that are not content (GUEST_OPEN_NOT_CONTENT below).
+    if (/\bProtectedRoute\b/.test(r.element) && !/<ProtectedRoute\b[^>]*\ballowGuest\b/.test(r.element)) { reject("behind ProtectedRoute (auth)"); continue; }
+    if (GUEST_OPEN_NOT_CONTENT[r.path]) { reject(`guest-open, not content: ${GUEST_OPEN_NOT_CONTENT[r.path]}`); continue; }
     if (/\bAdminRoute\b/.test(r.element)) { reject("admin-only"); continue; }
     if (NOINDEX[r.path]) { reject(`noindex — ${NOINDEX[r.path]}`); continue; }
     // Aliases of the legal page (/terms, /privacy, /rules) render <Legal> but

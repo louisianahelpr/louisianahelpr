@@ -302,8 +302,8 @@
     <!-- Site-wide structured data, served statically so non-JS crawlers
          (Bing, social/link-preview bots, LLM crawlers) see Helpr's
          LocalBusiness + Organization entities without executing the SPA.
-         Page-specific schema (WebApplication / FAQ / Breadcrumb) is still
-         injected client-side by the landing page. -->
+         The landing's FAQ schema is still injected client-side by the
+         landing page (WebApplication is static below, FTU-0067). -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -336,6 +336,21 @@
         "opens": "00:00",
         "closes": "23:59"
       }
+    }
+    </script>
+    <!-- FTU-0067: the WebApplication entity, static too, so link bots and AI crawlers that run no JS read it
+         (it was injected only by the landing's React; src/pages/info/Index.tsx). -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Louisiana Helpr",
+      "description": "Hire Louisiana neighbors for everyday jobs, find work nearby, or buy and sell used items on Declutter. One account.",
+      "url": "https://www.louisianahelpr.com",
+      "applicationCategory": "Marketplace",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "areaServed": { "@type": "State", "name": "Louisiana" }
     }
     </script>
     <script type="application/ld+json">

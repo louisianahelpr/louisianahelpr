@@ -28,6 +28,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.louisianahelpr.com/helprs</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.louisianahelpr.com/holidays</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>

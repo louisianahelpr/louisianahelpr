@@ -10,7 +10,7 @@
  * @mutate index.html | <meta name="author" content="Louisiana Helpr" /> | <meta name="author" content="Helpr" />
  * @mutate index.html | "@type": "WebSite", | "@type": "WebPage",
  * @mutate src/components/Footer.tsx | © {new Date().getFullYear()} Louisiana Helpr · Helpr LLC | © {new Date().getFullYear()} Helpr LLC
- * @mutate src/pages/info/Index.tsx | name: "Louisiana Helpr", | name: "Helpr",
+ * @mutate index.html |       "@type": "WebApplication",\n      "name": "Louisiana Helpr", |       "@type": "WebApplication",\n      "name": "Helpr",
  * @mutate vite.config.ts | name: "Louisiana Helpr", | name: "Helpr — Louisiana Help Marketplace",
  * @mutate src/hooks/usePageMeta.ts | document.title = "Louisiana Helpr"; | document.title = "Helpr";
  * @mutate src/hooks/usePageTitle.ts | document.title = "Louisiana Helpr"; | document.title = "Helpr";
@@ -44,7 +44,8 @@ describe("the home page calls itself Louisiana Helpr", () => {
   });
 
   it("the page's own schema and the tab's fallback title say it after JavaScript runs", () => {
-    expect(read("src/pages/info/Index.tsx")).toContain(`name: "${NAME}",`);
+    // FTU-0067 (audit 12-16): the WebApplication schema moved to index.html's static head (covered above).
+    expect(jsonLd.find((e) => e["@type"] === "WebApplication")?.name).toBe(NAME);
     expect(read("src/hooks/usePageMeta.ts")).toContain(`document.title = "${NAME}";`);
     expect(read("src/hooks/usePageTitle.ts")).toContain(`document.title = "${NAME}";`);
   });

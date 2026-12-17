@@ -40,6 +40,34 @@ import { frozenByBanReview, loadBanReviewUsers } from "../_shared/banReview.ts";
 import { createStripeModeResolver, StripeModeRefused, type StripeMode } from "../_shared/stripeMode.ts";
 import { storedStripeCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
 import { DESTINATION_REFUSED_HELPR_SENTENCE, noteDestinationChargeRefused } from "../_shared/livePayoutHold.ts";
+import { memberDisplayName } from "../_shared/memberDisplayName.ts";
+
+/**
+ * FTU-0440 (audit 12-03): the poster's tip notices name the Helpr and the job, so someone with several finished jobs
+ * can tell which one. Never throws: a failed read leaves the notice in its plain words.
+ */
+async function tipNoticeNames(
+  // deno-lint-ignore no-explicit-any
+  db: any,
+  jobId: string,
+  helperId: string | null,
+): Promise<{ first: string | null; title: string | null }> {
+  let first: string | null = null;
+  let title: string | null = null;
+  try {
+    const job = await db.from("jobs").select("title").eq("id", jobId).maybeSingle();
+    const t = (job?.data as { title?: string | null } | null)?.title?.trim();
+    if (!job?.error && t) title = t;
+  } catch { /* plain words */ }
+  if (helperId) {
+    try {
+      const prof = await db.from("profiles").select("full_name").eq("user_id", helperId).maybeSingle();
+      const n = memberDisplayName((prof?.data as { full_name?: string | null } | null)?.full_name, "").split(/\s+/)[0];
+      if (!prof?.error && n) first = n;
+    } catch { /* plain words */ }
+  }
+  return { first, title };
+}
 
 /** ME-011: a charge whose outcome is unknown (lost response, Stripe 5xx). */
 class AmbiguousCharge extends Error {}
@@ -517,6 +545,9 @@ serve(async (req) => {
       // someone "your tip failed" when the cause is the helper's missing
       // payout account is noise they can do nothing with, and it leaks the
       // other party's account state.
+      // FTU-0440: who and what the poster's notice names, read once, only when a notice goes out.
+      let namesRead: Promise<{ first: string | null; title: string | null }> | null = null;
+      const names = () => (namesRead ??= tipNoticeNames(supabase, String(c.job_id), (c.helper_id as string | null) ?? null));
       const giveUp = async (reason: string, notify: boolean, message?: string) => {
         // A no-op here is the more insidious half of the pair the claim-release
         // guard fixes: it tells the system the tip is permanently resolved when
@@ -540,13 +571,17 @@ serve(async (req) => {
         // The one thing this function must never do is fail silently. A
         // poster who configured an automatic tip and got nothing — no charge,
         // no message — would reasonably believe their helper was tipped.
+        const { first, title } = await names();
+        const forJob = title ? ` for "${title}"` : "";
         const { error: notifyErr } = await supabase.from("notifications").insert({
           user_id: c.customer_id,
           type: "payment",
-          title: "Your tip didn't go through",
+          title: "Your automatic tip didn't go through",
           message:
             message ??
-            "We couldn't charge your automatic tip — usually because there's no saved card on file. You can send it in a tap.",
+            (reason === "no_saved_card"
+              ? `You don't have a saved card, so your automatic tip${forJob} wasn't sent. Tap to tip ${first ?? "your Helpr"} now.`
+              : `We couldn't charge your automatic tip${forJob}. You can send ${first ?? "your Helpr"} a tip in a tap.`),
           // Straight to the finished job the tip was for. A bare "/posts"
           // opened on "Needs you", which a completed job is never in — so the
           // "send it in a tap" was a tap into an empty list.
@@ -876,11 +911,12 @@ serve(async (req) => {
           // told them nothing at all, so the FIRST time they learned about an
           // auto-tip was potentially a bank statement line. Mirrors the
           // failure notification's shape and its "never swallowed" guard.
+          const { first, title } = await names();
           const { error: successNotifyErr } = await supabase.from("notifications").insert({
             user_id: c.customer_id,
             type: "payment",
-            title: "Your auto-tip was sent",
-            message: `We sent your Helpr a $${(tipQuote.tipCents / 100).toFixed(2)} tip for this job — they receive all of it. Your card was charged $${(tipQuote.chargeCents / 100).toFixed(2)} in total. No action needed.`,
+            title: first ? `Your automatic tip to ${first} was sent` : "Your automatic tip was sent",
+            message: `We sent ${first ?? "your Helpr"} a $${(tipQuote.tipCents / 100).toFixed(2)} tip for ${title ? `"${title}"` : "this job"}. They get all of it. Your card was charged $${(tipQuote.chargeCents / 100).toFixed(2)} in total. No action needed.`,
             link: `/posts?job=${c.job_id}`,
           });
           if (successNotifyErr) {

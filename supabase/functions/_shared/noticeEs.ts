@@ -343,6 +343,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["You received a tip!", "¡Recibió una propina!"],
   ["{name} tipped you {amount}", "{name} le dio una propina de {amount}"],
   ["Your tip didn't go through", "Su propina no se pudo cobrar"],
+  // FTU-0440 (12-16): the automatic tip's notices say "automatic tip" and name the Helpr and the job.
+  ["Your automatic tip didn't go through", "Su propina automática no se pudo cobrar"],
+  ["Your automatic tip to {name} was sent", "Su propina automática para {name} se envió"],
+  ["Your automatic tip was sent", "Su propina automática se envió"],
   ["Buyer paid", "El comprador pagó"],
   ["Your Helpr confirmed", "Su Helpr confirmó"],
   ["Checkout closed", "El pago se cerró"],
@@ -533,6 +537,17 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} didn\'t confirm "{q}" in time, so it\'s open again. Pick another applicant or share it.', '{name} no confirmó "{q}" a tiempo, así que está abierto otra vez. Elija a otro solicitante o compártalo.'],
   ['"{q}" starts in about 30 minutes. Your helpr should be on the way.', '"{q}" empieza en unos 30 minutos. Su Helpr debería ir en camino.'],
   ['"{q}" starts in about 30 minutes. Head out so you arrive on time.', '"{q}" empieza en unos 30 minutos. Salga para llegar a tiempo.'],
+  // FTU-0387 (12-16): the stalled reminders point at Mark done and release, not a report control the card lacks.
+  ['"{q}": your Helpr still hasn\'t marked it done, so your payment is still on hold. If the work is finished, open the job and tap Mark done and release. If not, message them or contact Helpr support.', '"{q}": su Helpr todavía no lo ha marcado como terminado, así que su pago sigue retenido. Si el trabajo está hecho, abra el trabajo y toque Marcar como hecho y pagar. Si no, escríbale o comuníquese con el soporte de Helpr.'],
+  ['"{q}": its scheduled time has passed and nobody has marked it done. Message your Helpr, or open the job and tap Mark done and release if the work is finished.', '"{q}": ya pasó la hora programada y nadie lo ha marcado como terminado. Escríbale a su Helpr, o abra el trabajo y toque Marcar como hecho y pagar si el trabajo está hecho.'],
+  // FTU-0440 (12-16): automatic tip messages name the Helpr and the job.
+  ['We sent {name} a {amount} tip for "{q}". They get all of it. Your card was charged {amount2} in total. No action needed.', 'Le enviamos a {name} una propina de {amount} por "{q}". Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['We sent your Helpr a {amount} tip for "{q}". They get all of it. Your card was charged {amount2} in total. No action needed.', 'Le enviamos a su Helpr una propina de {amount} por "{q}". Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['We sent {name} a {amount} tip for this job. They get all of it. Your card was charged {amount2} in total. No action needed.', 'Le enviamos a {name} una propina de {amount} por este trabajo. Recibe todo. A su tarjeta se le cobró {amount2} en total. No tiene que hacer nada.'],
+  ['You don\'t have a saved card, so your automatic tip for "{q}" wasn\'t sent. Tap to tip {name} now.', 'No tiene una tarjeta guardada, así que su propina automática por "{q}" no se envió. Toque para darle una propina a {name} ahora.'],
+  ['You don\'t have a saved card, so your automatic tip for "{q}" wasn\'t sent. Tap to tip your Helpr now.', 'No tiene una tarjeta guardada, así que su propina automática por "{q}" no se envió. Toque para darle una propina a su Helpr ahora.'],
+  ['We couldn\'t charge your automatic tip for "{q}". You can send {name} a tip in a tap.', 'No pudimos cobrar su propina automática por "{q}". Puede enviarle una propina a {name} con un toque.'],
+  ['We couldn\'t charge your automatic tip for "{q}". You can send your Helpr a tip in a tap.', 'No pudimos cobrar su propina automática por "{q}". Puede enviarle una propina a su Helpr con un toque.'],
   ['"{q}" — your Helpr still hasn\'t marked it done, so your payment is still on hold. Message them, or report a problem and our team will review it.', '"{q}": su Helpr todavía no lo ha marcado como terminado, así que su pago sigue retenido. Escríbale, o reporte un problema y nuestro equipo lo revisará.'],
   ['Your application for "{q}" was not selected', 'Su postulación para "{q}" no fue elegida'],
   ['You got a {n}-star review for "{q}".', 'Recibió una reseña de {n} estrellas por "{q}".'],

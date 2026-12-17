@@ -10,16 +10,18 @@
 // we'd rather a delayed "Maria has Saturday open" than a hot-glove
 // instant notification stream.
 //
-// Detection model: we keep a small cursor table (helper_availability_last_seen)
-// per (customer_id, helper_id) tracking the highest helper_availability.updated_at
-// we've already notified about. On each run, find availability rows
-// updated after that cursor, fan out a notification per (customer ↔ helper),
-// then bump the cursor.
+// Detection model (FTU-0661): a cursor per (customer_id, helper_id) on
+// profiles.saved_helper_seen holds a FINGERPRINT of the helper's weekly open
+// slots as last seen (./openings.ts). A nudge goes out only when a day turns
+// on or a day's hours widen, and names the days. It used to hold the newest
+// helper_availability.updated_at, but save_weekly_availability re-inserts the
+// whole week on every Save, so an unchanged Save read as "new openings".
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";
 import { serve } from "../_shared/buildStamp.ts";
+import { availabilityFingerprint, openingsChange, type AvailabilityRow } from "./openings.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,25 +65,28 @@ serve(async (req) => {
 
     const helperIds = [...new Set(favorites.map((f) => f.helper_id))];
 
-    // 2. Latest availability update per helper.
-    const { data: avail } = await supabase
+    // 2. Each helper's weekly open slots, as one fingerprint (FTU-0661).
+    const { data: avail, error: availErr } = await supabase
       .from("helper_availability")
-      .select("helper_id, updated_at, day_of_week, specific_date, is_available")
+      .select("helper_id, day_of_week, start_time, end_time, specific_date, is_available")
       .in("helper_id", helperIds)
       .eq("is_available", true);
-    const latestByHelper = new Map<string, string>();
+    if (availErr) throw availErr;
+    const rowsByHelper = new Map<string, AvailabilityRow[]>();
     for (const a of avail ?? []) {
-      const prev = latestByHelper.get(a.helper_id);
-      if (!prev || new Date(a.updated_at) > new Date(prev)) {
-        latestByHelper.set(a.helper_id, a.updated_at);
-      }
+      const list = rowsByHelper.get(a.helper_id) ?? [];
+      list.push(a);
+      rowsByHelper.set(a.helper_id, list);
     }
+    const fingerprintByHelper = new Map<string, string>();
+    for (const id of helperIds) fingerprintByHelper.set(id, availabilityFingerprint(rowsByHelper.get(id) ?? []));
 
     // 3. Cursor table — track what we already notified per (customer, helper).
     //    We piggyback on a simple key/value structure stored as JSONB on
     //    profiles to avoid a separate migration for this lightweight signal.
     //    Schema: profiles.saved_helper_seen jsonb defaults '{}'.
-    //    Map: { [helper_id]: ISO timestamp last notified }.
+    //    Map: { [helper_id]: availability fingerprint last seen } (an ISO
+    //    timestamp from before FTU-0661 is replaced silently on the next run).
     const customerIds = [...new Set(favorites.map((f) => f.customer_id))];
     const { data: customerRows } = await supabase
       .from("profiles")
@@ -141,8 +146,8 @@ serve(async (req) => {
     const cursorUpdates = new Map<string, Record<string, string>>();
 
     for (const fav of favorites) {
-      const latest = latestByHelper.get(fav.helper_id);
-      if (!latest) continue;
+      const latest = fingerprintByHelper.get(fav.helper_id);
+      if (latest === undefined) continue;
       if (!cursorByCustomer.has(fav.customer_id)) {
         // Data-integrity signal, checked BEFORE the opt-in gate: a
         // favorite_helpers row pointing at a customer with no profiles row is
@@ -156,19 +161,24 @@ serve(async (req) => {
       if (!optedIn.has(fav.customer_id)) continue;
       const cursor = cursorByCustomer.get(fav.customer_id) ?? {};
       const lastSeen = cursor[fav.helper_id];
-      if (lastSeen && new Date(lastSeen) >= new Date(latest)) continue;
+      if (lastSeen === latest) continue;
+      const change = openingsChange(lastSeen, latest);
 
-      const helperName = helperNameMap.get(fav.helper_id) ?? "Your Helpr";
-      notifications.push({
-        user_id: fav.customer_id,
-        title: `${helperName} updated availability`,
-        // JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): the one name for it, "offer ... a job". Its
-        // Spanish shape is in _shared/noticeEs.ts.
-        message: `${helperName} has new openings. Tap to offer them a job.`,
-        type: "info",
-        link: `/post-job?offerTo=${fav.helper_id}`,
-        read: false,
-      });
+      // FTU-0661: only a day turning on or hours widening is news; a narrowed or re-saved week just moves the
+      // cursor. The words stay JOB-182's one name (and their Spanish shape in _shared/noticeEs.ts).
+      if (change.kind === "opened") {
+        const helperName = helperNameMap.get(fav.helper_id) ?? "Your Helpr";
+        notifications.push({
+          user_id: fav.customer_id,
+          title: `${helperName} updated availability`,
+          // JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): the one name for it, "offer ... a job". Its
+          // Spanish shape is in _shared/noticeEs.ts.
+          message: `${helperName} has new openings. Tap to offer them a job.`,
+          type: "info",
+          link: `/post-job?offerTo=${fav.helper_id}`,
+          read: false,
+        });
+      }
       // Stage the cursor bump.
       const next = cursorUpdates.get(fav.customer_id) ?? cursor;
       next[fav.helper_id] = latest;

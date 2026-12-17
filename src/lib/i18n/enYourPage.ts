@@ -67,8 +67,8 @@ export const enYourPage = {
   "yp.you.count.buying": "{n} in progress",
   "yp.you.count.none": "None yet",
   // Audit 11-30 High #8: the You page's payout status row (PayoutStatusRow.tsx).
-  "yp.payout.setupLead": "Finish setting up",
-  "yp.payout.setupRest": "— add your payout account so you can get paid.",
+  "yp.payout.setupLead": "Set up payouts.",
+  "yp.payout.setupRest": "Add your bank so you can get paid.",
   "yp.payout.errLead": "We couldn't check your payout account.",
   "yp.payout.errRest": "Check it before you count on getting paid.",
   "yp.payout.setUp": "Set up",

@@ -138,10 +138,10 @@ describe("Schedule tab — calendar and list side by side at 1024px+", () => {
     expect(css).toMatch(/\.items-start \{ align-items: flex-start \}/);
   });
 
-  it("the calendar's 280px cap lifts and its cells go square at 1024px", async () => {
+  it("the calendar's 340px cap (FTU-0653) lifts and its cells go square at 1024px", async () => {
     renderTab([job({})]);
     const calendar = screen.getByTestId("schedule-calendar");
-    const capped = calendar.querySelector(".max-w-\\[280px\\]") as HTMLElement;
+    const capped = calendar.querySelector(".max-w-\\[340px\\]") as HTMLElement;
     expect(capped).not.toBeNull();
     const dayCell = within(calendar).getAllByRole("button").find((b) => b.textContent?.trim() === "15")!;
     const css = await compile(`${capped.className} ${dayCell.className}`);

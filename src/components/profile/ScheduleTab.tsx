@@ -40,6 +40,9 @@ interface ScheduleTabProps {
 }
 
 type UpcomingFilter = "all" | "posted" | "working";
+/** FTU-0652: Upcoming shows this many, then "See all in Jobs". */
+const UPCOMING_LIMIT = 10;
+
 const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
   // V-399 (audit 12-16): "All jobs", not a bare "All" (all what?).
   { value: "all", label: "All jobs" },
@@ -178,9 +181,12 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
     upcomingFilter === "posted" ? postedJobs :
     upcomingFilter === "working" ? assignedJobs :
     allJobs;
-  const upcomingJobs = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed)).slice(0, 10);
+  // FTU-0652: finished jobs are on the calendar for past days, never in Upcoming; past 10, a link to the rest.
+  const upcomingAll = upcomingSource.filter((j) => j.date_needed >= today && j.status !== "completed").sort((a, b) => a.date_needed.localeCompare(b.date_needed));
+  const upcomingJobs = upcomingAll.slice(0, UPCOMING_LIMIT);
+  const upcomingMore = upcomingAll.length > UPCOMING_LIMIT;
   // V-399 (audit 12-16): the filter shows only once there is an upcoming job to filter.
-  const hasAnyUpcoming = allJobs.some((j) => j.date_needed >= today);
+  const hasAnyUpcoming = allJobs.some((j) => j.date_needed >= today && j.status !== "completed");
 
   return (
     // V-397: room the height of the floating bottom bar (plus a floating pill, when one shows) under the last card, so
@@ -210,18 +216,17 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
               The grid used to be `aspect-square` cells at full card width, so
               on any screen wider than a phone SE each day cell ballooned to
               50-60px for a calendar whose only job is "pick a date, glance at
-              dots". Capping the grid at 280px and dropping cells to a fixed
-              32px keeps every cell tappable (well over the 40px target isn't
-              needed here — see aria-label + the whole-cell hit area) while
-              giving the Upcoming-jobs list below far more of the screen.
+              dots". Capping the grid at 340px and setting cells to a fixed
+              44px (FTU-0653: the app's tap floor; 32px cells were easy to
+              mis-tap) keeps every cell tappable while giving the Upcoming-jobs list below far more of the screen.
 
               That cap is for the STACKED layout only. From 1024px the calendar
               has a column of its own (VN-41), so the cap lifts
               (`min-[1024px]:max-w-none`) and the day cells go square
               (`aspect-square`) to fill it — at 1440 that is ~60px cells in a
-              480px column instead of 32px cells in a 280px island. */}
+              480px column instead of 44px cells in a 340px island. */}
           <div data-testid="schedule-calendar" className="rounded-2xl liquid-glass p-3.5 min-w-0 min-[1024px]:p-5">
-            <div className="max-w-[280px] mx-auto min-[1024px]:max-w-none">
+            <div className="max-w-[340px] mx-auto min-[1024px]:max-w-none">
             <div className="flex items-center justify-between mb-2 min-[1024px]:mb-3">
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month - 1, 1))} aria-label="Previous month"><ChevronLeft className="w-3.5 h-3.5" /></Button>
               <div className="flex flex-col items-center gap-1">
@@ -286,7 +291,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                 const inProgressOnDay = dayJobs.some((j) => j.status === "in_progress" || j.status === "accepted");
                 const selfMarked = blockedDates.has(dateStr);
                 const blockedReason: string | null = inProgressOnDay
-                  ? "Blocked: job in progress"
+                  ? (dayJobs.some((j) => j.status === "in_progress") ? "Blocked: job in progress" : "Booked: you have a job this day")
                   : selfMarked
                     ? "Blocked: you marked yourself unavailable"
                     : null;
@@ -298,7 +303,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     onClick={() => pickDay(isSelected ? null : dateStr)}
                     title={blockedReason ?? undefined}
                     aria-label={blockedReason ? `${dateStr} — ${blockedReason.toLowerCase()}` : undefined}
-                    className={`relative h-8 min-[1024px]:h-auto min-[1024px]:aspect-square flex flex-col items-center justify-center rounded-ds-sm text-ds-11 min-[1024px]:text-ds-14 transition-colors ${
+                    className={`relative h-11 min-[1024px]:h-auto min-[1024px]:aspect-square flex flex-col items-center justify-center rounded-ds-sm text-ds-11 min-[1024px]:text-ds-14 transition-colors ${
                       isSelected ? "btn-grad-primary text-[hsl(var(--parchment))]" :
                       isToday ? "text-primary font-bold ring-2 ring-primary/70 ring-inset bg-primary/8" :
                       // text-muted-foreground at FULL strength, not /70. The
@@ -528,9 +533,16 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                   </div>
                 </div>
               ) : (
-                upcomingJobs.map((job) => (
-                  <ScheduleCard key={job.id} job={job} isPosted={postedIds.has(job.id)} viewerFeePercent={viewerFeePercent} />
-                ))
+                <>
+                  {upcomingJobs.map((job) => (
+                    <ScheduleCard key={job.id} job={job} isPosted={postedIds.has(job.id)} viewerFeePercent={viewerFeePercent} />
+                  ))}
+                  {upcomingMore && (
+                    <Button data-testid="schedule-see-all" variant="ghost" className="mx-auto flex" onClick={() => navigate("/jobs")}>
+                      See all in Jobs
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           )}

@@ -15,11 +15,11 @@ import "@/lib/i18n/enChatParts";
 /** Edit profile: You > Settings > Your account > Edit profile, opened directly. */
 export const EDIT_PROFILE_PATH = "/profile?tab=profile";
 
-/** Spec v2 §9.8: the You header names an ID-verified member this way. */
-export const VERIFIED_NEIGHBOR = "Verified neighbor";
+/** Spec v2 §9.8: the You header names an ID-verified member this way. FTU-0762: the one ID wording (ID_VERIFIED_LABEL). */
+export const VERIFIED_NEIGHBOR = "ID verified";
 
 /**
- * The line under the name on board 18: "Verified neighbor · 5.0 · 1 review".
+ * The line under the name on board 18: "ID verified · 5.0 · 1 review".
  * Every part is real or absent (spec v2 §1.5): the seal words only when the ID
  * check passed, the rating only with at least one review.
  */

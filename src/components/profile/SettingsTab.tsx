@@ -274,11 +274,11 @@ export function SettingsTab({
             sign in) instead of a list of what is inside; each part only when known. */}
         <Row testId="security" label={TAB_TITLES.security} subLines={accountLines(user?.email, user?.identities)} sub="Email, password, sign-in" onClick={() => onSelectTab("security")} />
         {/* Stripe Identity: the row says where a check stands, only once there is one to report. READ-ONLY: Settings
-            never starts or reopens the ID check (owner 2026-10-30, repeated 11-20: the check is asked only when posting
-            a job, when hired or at the first payout). A test account has no check.
+            never starts or reopens the ID check (owner 2026-10-30, repeated 11-20: the check is asked only when sending
+            a first offer, when hired or before a first delivery; FTU-0766). A test account has no check.
             Guard: src/test/noProactiveIdEntryPoints.test.ts. */}
         {idOn && profile && profile.is_seed !== true && ["verified", "checking", "with_team"].includes(identityView(profile.idv_status)) && (
-          <Row testId="id" label="ID" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
+          <Row testId="id" label="ID check" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />
         )}
         {/* Fix queue 1203 V-319: "Account standing" (TAB_TITLES), a calm name for a new member; strikes are named only on the page it opens.
             The subtitle is true for every member: Settings does not load warnings or strikes (that query runs only on the
@@ -422,12 +422,12 @@ function PaymentMethodsRow() {
   );
 }
 
-/** The ID row's status line, from the same states as the ID sheet. */
+/** The ID row's status line, from the same states as the ID sheet. FTU-0620/0763: one name ("ID check") and a time frame. */
 const ID_ROW_SUB: Record<IdentityView, string> = {
   start: "Not verified yet",
   continue: "Not finished",
-  checking: "Stripe is checking",
-  with_team: "With our team",
+  checking: "Stripe is checking, usually a few minutes",
+  with_team: "With our team, usually within 24 hours",
   failed: "Couldn't verify",
   verified: "Verified",
 };

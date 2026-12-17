@@ -111,7 +111,7 @@ describe("nothing starts the ID check early or voluntarily", () => {
     const trust = code("src/components/profile/profileEditForm/TrustMarksCard.tsx");
     // FTU-0595 (Q3-28): the row's words come through wordInLang now; the row itself is unchanged.
     expect(trust).toMatch(/\{ key: "id", label: idLabel, done: true, state: wordInLang\("pef\.trustVerified", "Verified"\) \}/);
-    expect(trust).toContain('const idLabel = wordInLang("pef.trustPhotoId", "Photo ID");');
+    expect(trust).toContain('const idLabel = wordInLang("pef.trustPhotoId", "ID check");');
     expect(trust.match(/\{ key: "id"[^}]*\}/g)?.join("\n") ?? "").not.toMatch(/onClick/);
   });
 

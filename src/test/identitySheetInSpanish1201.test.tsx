@@ -87,7 +87,7 @@ describe("audit 12-1 #2: the ID check sheet reads Spanish in Spanish", () => {
   });
 
   it("every reason has a lead in both languages", () => {
-    for (const r of ["start", "post", "accept", "shop_buy", "shop_list", "deliver", "general"]) {
+    for (const r of ["start", "post", "accept", "deliver", "general"]) {
       expect((en as Record<string, string>)[`idv.lead.${r}`]).toBeTruthy();
     }
     expect(Object.keys(enIdentity).length).toBeGreaterThan(30);

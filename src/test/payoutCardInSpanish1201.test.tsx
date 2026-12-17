@@ -1,7 +1,7 @@
 /**
  * Audit 12-1 Medium #45: inside the Spanish Money page the payout account card was still English in both states.
  * Not set up: "Where should we send your money?", "Add a bank once…", the three checks, "This is a registered
- * business (LLC or corporation)", "Add your bank (with Stripe)". Set up: "Refresh status", "Payouts are on", "Bank
+ * business (LLC or corporation)", "Set up payouts". Set up: "Refresh status", "Payouts are on", "Bank
  * ending 6789.", "Default", "Manage payouts on Stripe", "Payouts run automatically…". Each now reads its Spanish twin
  * (enMoneyPages/esMoneyPages "mny.ps.*"); English reads the old words (PayoutSetupForm.test.tsx still pins them).
  * Copy only: no money logic changed (the four biometric gates and the stripe-connect calls are untouched).
@@ -81,7 +81,7 @@ describe("audit 12-1 #45: the payout account card in Spanish", () => {
     await screen.findByText("¿A dónde le enviamos su dinero?");
     expect(text()).toContain("Agregue un banco una vez. Cada pago de Trabajos y Declutter llega ahí.");
     expect(text()).toContain("Es un negocio registrado (LLC o corporación)");
-    expect(screen.getByRole("button", { name: /Agregar su banco \(con Stripe\)/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Configurar pagos$/ })).toBeTruthy();
     for (const w of ENGLISH_LEFT) expect(text(), w).not.toContain(w);
   });
 

@@ -29,8 +29,10 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 // this file tests the setup flow itself; the paused state is
 // src/components/payouts/payoutSetupPaused.test.tsx.
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+// FTU-0675: the tax row shows only to a member with a payout account; a case sets one.
+let currentProfile: Record<string, unknown> | null = null;
 vi.mock("@/hooks/useCurrentUser", () => ({
-  useCurrentUser: () => ({ user: { id: "user-1" }, profile: null, loading: false }),
+  useCurrentUser: () => ({ user: { id: "user-1" }, profile: currentProfile, loading: false }),
 }));
 
 let invokes: unknown[] = [];
@@ -108,6 +110,7 @@ function renderAt(ui: React.ReactNode, search = "") {
 const text = () => (document.body.textContent ?? "").replace(/\s+/g, " ");
 
 beforeEach(() => {
+  currentProfile = null;
   invokes = [];
   detailStatus = "pending";
   filters = [];
@@ -185,7 +188,16 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     await screen.findByText("Amounts owed");
     expect(text()).toContain("Taken from your next payout");
     expect(text()).toContain("$3.10");
-    expect(text()).toContain("Available in January if you qualify");
+    // FTU-0675: no payout account, so no 1099-K row (it promised a document to members who never earned).
+    expect(text()).not.toContain("1099-K");
+  });
+
+  it("FTU-0675: a member with a payout account reads what Stripe sends, and when", async () => {
+    currentProfile = { stripe_account_id: "acct_1" };
+    renderAt(<Receipts />, "?tab=receipts");
+    await screen.findByText("Form 1099-K");
+    expect(text()).toContain("If you pass the IRS limit for the year, Stripe emails it to you in January.");
+    expect(text()).not.toMatch(/earnings summary|Available in January if you qualify/);
   });
 
   // F090 (owner UI audit 11-09): a job receipt could not be opened. It opens to the day it was paid, the total and the

@@ -171,6 +171,14 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             {wordInLang("sh.saved.offerNote", "Offer a job sends it to that Helpr first, for a time you choose.")}
           </p>
         )}
+        {/* FTU-0661: the opt-in nudge lives in Notifications; say so where saved Helprs are. */}
+        {helpers.length > 0 && (
+          <p className="font-sans text-ds-13">
+            <Link to="/profile?tab=notifications" data-saved-nudge-link="" className="link-standard">
+              {wordInLang("sh.saved.nudgeLink", "Get told when a saved Helpr opens new days")}
+            </Link>
+          </p>
+        )}
         {helpers.length > 0 && (
           <div className="space-y-2">
             {/* ONE coherent control group, two rows instead of four lines.

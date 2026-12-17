@@ -66,7 +66,7 @@ describe("Area 08 H2/H3: chat, inbox and bell words follow the member's language
     expect(threadJobChipLabel("accepted", null)).toBe("Hired");
     expect(threadJobChipLabel("completed", null)).toBe("Completed");
     expect(threadRoleCaption({ viewerIsPoster: true, jobStatus: "open" })).toBe("Your job");
-    expect(youCardFacts(true, 4.9, 11)).toBe("Verified neighbor · 4.9 · 11 reviews");
+    expect(youCardFacts(true, 4.9, 11)).toBe("ID verified · 4.9 · 11 reviews");
   });
 
   it("Spanish: day labels, ages, chips, captions and the person line", async () => {
@@ -81,7 +81,7 @@ describe("Area 08 H2/H3: chat, inbox and bell words follow the member's language
     expect(threadJobChipLabel("in_progress", null)).toBe("Trabajando");
     expect(threadJobChipLabel("completed", null)).toBe("Completado");
     expect(threadRoleCaption({ viewerIsPoster: true, jobStatus: "open" })).toBe("Su trabajo");
-    expect(youCardFacts(true, 4.9, 11)).toBe("Vecino verificado · 4.9 · 11 reseñas");
+    expect(youCardFacts(true, 4.9, 11)).toBe("Identidad verificada · 4.9 · 11 reseñas");
   });
 
   it("the thread, the inbox chips and the Declutter chat draw their words through t()", () => {

@@ -64,7 +64,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   // V-375 (fix queue 12-3 Q3-28): "Payout bank" said nothing to a new member.
   const bankLabel = wordInLang("pef.trustBank", "Bank for getting paid");
   const phoneLabel = wordInLang("pef.trustPhone", "Phone");
-  const idLabel = wordInLang("pef.trustPhotoId", "Photo ID");
+  const idLabel = wordInLang("pef.trustPhotoId", "ID check");
   const added = wordInLang("pef.trustAdded", "Added");
   const credsRow = licVerified || insVerified
     ? {

@@ -359,10 +359,11 @@ export function PayoutSetupForm({ onSettled }: {
 
   return (
     <div className="space-y-4">
-      {/* Refresh chip — small, always-available so the user can re-poll
-          Stripe if onboarding gets stuck in a stale state. Hidden during
-          the initial load (skeleton) so it doesn't double up. */}
-      {status?.connected && (
+      {/* Refresh chip — small, so the user can re-poll Stripe if onboarding
+          gets stuck in a stale state. Hidden during the initial load
+          (skeleton) so it doesn't double up. FTU-0701: only while setup is
+          not finished; once payouts are on, the wallet's refresh is the one. */}
+      {status?.connected && !isFullyOnboarded && (
         <button
           type="button"
           onClick={loadData}
@@ -375,13 +376,15 @@ export function PayoutSetupForm({ onSettled }: {
         </button>
       )}
       {setupPaused && !isFullyOnboarded && !checking && (
-        <PayoutSetupPausedNotice />
+        <PayoutSetupPausedNotice bare />
       )}
 
       {!setupPaused && !status?.connected && (
         <div className="flex items-start gap-3">
-          {/* JOB-362: a first-time setup is not an error, so no red alert icon. */}
-          <Banknote data-payout-where-icon="" className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+          {/* FTU-0691: nothing is wrong at this step, so a money icon in bark, not a warning; a cleared account keeps the alert. */}
+          {status?.cleared
+            ? <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--burnt-sienna))" }} />
+            : <Banknote data-payout-where-icon="" className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />}
           <div>
             <p
               className="font-display font-bold leading-tight text-ds-16"
@@ -485,9 +488,9 @@ export function PayoutSetupForm({ onSettled }: {
             ) : acct.stripeWantsMore ? (
               <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.finishStripe", "Finish with Stripe")}</>
             ) : needsMoreInfo ? (
-              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Complete Stripe verification")}</>
+              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Finish payout setup")}</>
             ) : (
-              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.addBank", "Add your bank (with Stripe)")}</>
+              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.addBank", "Set up payouts")}</>
             )}
           </Button>
           {startError && (

@@ -356,7 +356,7 @@ export const enShopEdit = {
   "she.too_many_option_values": "Each option list can have up to 10 choices.",
   "she.too_many_variants": "An item can have up to 100 combinations.",
   "she.invalid_variants": "Check each combination: a price from $1, a whole-number stock (or empty), and at least one offered.",
-  "she.invalid_custom_orders": "Pick one of the three choices for custom orders.",
+  "she.invalid_custom_orders": "Pick one of the choices for custom orders.",
   "she.deposit_orders_closed": "Half up front isn't open yet. Pick custom orders paid in full for now.",
   "she.invalid_paused": "Choose whether the shop is open or paused.",
   "sed.stmt.made_by_me": "I made this myself.",

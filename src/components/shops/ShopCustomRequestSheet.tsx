@@ -5,9 +5,8 @@
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Input } from "@/components/ui/input";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DatePickerField } from "@/components/DatePickerField";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,7 +30,10 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   const mode = useQuery({ queryKey: ["shops", "custom-orders", shopId], queryFn: () => fetchCustomOrders(shopId) });
   // SHO-511: the custom-order card in the member's language.
   const { t } = useLanguage();
+  const qc = useQueryClient();
   const [text, setText] = useState("");
+  // SHO-342: a refusal (contact details, 3 open requests) shows under the text the buyer has to change, not in a toast.
+  const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   // S2-021 (Shops audit 2): an optional "Need it by" date (the server took one, the form never sent it). The shop sees
   // "Wanted by", and an unanswered request ends on that day.
@@ -43,12 +45,17 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
       setSent(true);
       setText("");
       setNeedBy("");
+      setError(null);
+      // SHO-337: the confirmation links to My orders, so the request list is read fresh there.
+      void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err) => setError(shopsErrorMessage(err)),
   });
   // Off, not loaded, or unreadable: nothing to offer (the shop's page stands without it).
   if (!mode.data || mode.data === "off") return null;
   const trimmed = text.trim();
+  // SHO-337: a date outside tomorrow to 180 days (typed, or a stale value) says why Send is greyed out.
+  const needByOut = needBy !== "" && (needBy < bounds.min || needBy > bounds.max);
   return (
     <ShopCard id="shop-custom-request" title={t("shb.sp.cr.title")}>
       {sent ? (
@@ -61,27 +68,44 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
           <Button type="button" variant="outline" onClick={() => setSent(false)}>{t("shb.sp.cr.again")}</Button>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-4">
           <p className="text-ds-13 text-muted-foreground">
             {/* Half up front is hidden while deposit_not_ready is on (shops audit 11-08 #1): every request is paid in full. */}
             {t("shb.sp.cr.intro")}
           </p>
-          <Label htmlFor="shop-custom-request-text">{t("shb.sp.cr.label")}</Label>
-          <Textarea
-            id="shop-custom-request-text"
-            value={text}
-            maxLength={CUSTOM_REQUEST_MAX}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={t("shb.sp.cr.placeholder")}
-          />
-          <p className="text-ds-11 text-muted-foreground">{t("shb.sp.cr.count", { n: text.length, max: CUSTOM_REQUEST_MAX })}</p>
-          <Label htmlFor="shop-custom-request-need-by">{t("shb.sp.cr.needBy")}</Label>
-          <Input id="shop-custom-request-need-by" type="date" className="min-w-0" value={needBy} min={bounds.min} max={bounds.max}
-            onChange={(e) => setNeedBy(e.target.value)} aria-describedby="shop-custom-request-need-by-hint" />
-          <p id="shop-custom-request-need-by-hint" className="text-ds-11 text-muted-foreground">
-            {t("shb.sp.cr.needByHint")}
-          </p>
-          <Button type="button" className="btn-grad-primary w-full" disabled={!trimmed || send.isPending || (needBy !== "" && (needBy < bounds.min || needBy > bounds.max))} onClick={() => send.mutate()}>
+          {/* SHO-342: each label, field and hint is its own group. */}
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-custom-request-text">{t("shb.sp.cr.label")}</Label>
+            <Textarea
+              id="shop-custom-request-text"
+              value={text}
+              maxLength={CUSTOM_REQUEST_MAX}
+              onChange={(e) => { setText(e.target.value); setError(null); }}
+              placeholder={t("shb.sp.cr.placeholder")}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "shop-custom-request-error" : undefined}
+            />
+            <p className="text-ds-11 text-muted-foreground">{t("shb.sp.cr.count", { n: text.length, max: CUSTOM_REQUEST_MAX })}</p>
+            {error && (
+              <p id="shop-custom-request-error" role="alert" className="text-ds-11 text-destructive">{error}</p>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-custom-request-need-by">{t("shb.sp.cr.needBy")}</Label>
+            <div className="flex items-center gap-2">
+              <DatePickerField id="shop-custom-request-need-by" className="min-w-0 flex-1" value={needBy} min={bounds.min} max={bounds.max}
+                onChange={setNeedBy} placeholder={t("shb.sp.cr.needByPick")}
+                aria-describedby="shop-custom-request-need-by-hint" aria-invalid={needByOut || undefined} />
+              {/* DatePickerField can't clear a picked day, and this one is optional. */}
+              {needBy !== "" && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => setNeedBy("")}>{t("shb.sp.cr.needByClear")}</Button>
+              )}
+            </div>
+            <p id="shop-custom-request-need-by-hint" className={needByOut ? "text-ds-11 text-destructive" : "text-ds-11 text-muted-foreground"}>
+              {needByOut ? t("shb.sp.cr.needByRange") : t("shb.sp.cr.needByHint")}
+            </p>
+          </div>
+          <Button type="button" className="btn-grad-primary w-full" disabled={!trimmed || send.isPending || needByOut} onClick={() => send.mutate()}>
             {send.isPending ? t("shb.sp.cr.sending") : t("shb.sp.cr.send")}
           </Button>
         </div>

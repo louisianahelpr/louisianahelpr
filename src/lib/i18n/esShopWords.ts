@@ -149,7 +149,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.invalid_order_lines": "Elija de 1 a 20 artículos, cada uno una sola vez, con la cantidad que quiere.",
   "she.invalid_quantity": "Pida de 1 a 20 de cada artículo.",
   "she.invalid_note": "La nota debe tener menos de 500 caracteres.",
-  "she.ready_date_too_soon": "Esa fecha es muy pronto para estos artículos. Elija un día más tarde.",
+  "she.ready_date_too_soon": "Esa fecha es muy pronto. Elija un día más tarde.",
   "she.ready_date_too_far": "Elija una fecha dentro de los próximos 90 días.",
   "she.shop_closed_that_day": "La tienda no prepara pedidos ese día. Elija otro día.",
   "she.day_full": "Ese día está lleno. Elija otro día.",

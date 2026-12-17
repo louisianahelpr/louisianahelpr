@@ -154,7 +154,7 @@ export const enShopWords = {
   "she.invalid_order_lines": "Pick 1 to 20 items, each one once, with how many you want.",
   "she.invalid_quantity": "Order 1 to 20 of each item.",
   "she.invalid_note": "Keep the note under 500 characters.",
-  "she.ready_date_too_soon": "That date is too soon for these items. Pick a later day.",
+  "she.ready_date_too_soon": "That date is too soon. Pick a later day.",
   "she.ready_date_too_far": "Pick a date in the next 90 days.",
   "she.shop_closed_that_day": "The shop doesn't fill orders on that day. Pick another day.",
   "she.day_full": "That day is full. Pick another day.",

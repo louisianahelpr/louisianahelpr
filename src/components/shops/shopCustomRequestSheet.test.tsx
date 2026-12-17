@@ -53,15 +53,22 @@ describe("asking a shop for a custom order", () => {
     expect((send as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(box, { target: { value: "  A blue birthday cake for 12  " } });
     fireEvent.click(send);
-    await screen.findByText((_, el) => el?.tagName === "P" && el.textContent === "Sent. The shop will answer with a price in My orders, and you can order it from there.");
+    await screen.findByText((_, el) => el?.tagName === "P" && el.textContent === "Sent. You'll get a notice when the shop answers. Its price shows in My orders, where you can order it.");
     expect(db.rpc.mock.calls).toEqual([["shops_send_custom_request", { p_shop_id: "sh1", p_description: "A blue birthday cake for 12", p_wanted_date: null }]]);
   });
 
   it("a shop still on the hidden half-up-front choice is paid in full, and never promises a deposit (shops audit 11-08 #1)", async () => {
     db.row = { custom_orders: "deposit_50" };
     const { container } = show();
-    expect(await screen.findByText(/it's paid like any other order/)).toBeTruthy();
+    expect(await screen.findByText(/Asking is free and nothing is charged/)).toBeTruthy();
     expect(container.textContent).not.toMatch(/half/i);
+  });
+
+  it("SHO-341: the card says asking is free, the shop has 7 days, and the buyer decides later", async () => {
+    show();
+    expect(await screen.findByText("Tell the shop what you'd like made. Asking is free and nothing is charged. The shop has up to 7 days to answer with a price, and then you choose whether to order it.")).toBeTruthy();
+    expect(screen.getByLabelText("What you'd like").getAttribute("placeholder")).toBe("Size, colors, flavors, how many, and any names or words to add");
+    expect(screen.getByText("The shop sees this date. If it hasn't answered by then, the request ends.")).toBeTruthy();
   });
 
   it("a refusal reads in plain words, never the code", async () => {
@@ -69,6 +76,9 @@ describe("asking a shop for a custom order", () => {
     show();
     fireEvent.change(await screen.findByLabelText("What you'd like"), { target: { value: "A cake" } });
     fireEvent.click(screen.getByRole("button", { name: "Send to the shop" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This shop isn't taking custom orders right now."));
+    // SHO-342: inline under the text, not a toast.
+    expect((await screen.findByRole("alert")).textContent).toBe("This shop isn't taking custom orders right now.");
+    expect(screen.getByLabelText("What you'd like").getAttribute("aria-invalid")).toBe("true");
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

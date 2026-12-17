@@ -336,7 +336,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "she.too_many_option_values": "Cada lista de opciones puede tener hasta 10 opciones.",
   "she.too_many_variants": "Un artículo puede tener hasta 100 combinaciones.",
   "she.invalid_variants": "Revise cada combinación: un precio desde $1, una cantidad en número entero (o vacía) y por lo menos una a la venta.",
-  "she.invalid_custom_orders": "Escoja una de las tres opciones para pedidos personalizados.",
+  "she.invalid_custom_orders": "Escoja una de las opciones para pedidos personalizados.",
   "she.deposit_orders_closed": "La mitad por adelantado todavía no está abierta. Por ahora escoja pedidos personalizados pagados completos.",
   "she.invalid_paused": "Escoja si la tienda está abierta o en pausa.",
   "sed.stmt.made_by_me": "Yo lo hice.",

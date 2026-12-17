@@ -146,6 +146,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.rc.summary": "Formulario 1099-K (lo envía Stripe)",
   "mny.rc.january": "En enero, si supera el límite del IRS",
   "mny.rc.taxExport": "Descargar su estado de ganancias",
+  "mny.rc.save": "Guardar recibo",
+  "mny.rc.saveFailed": "No pudimos crear el archivo del recibo. Intente de nuevo en un momento.",
   "mny.bal.gift": "Saldo de tarjetas de regalo",
   "mny.bal.useIt": "Usarlo",
   "mny.bal.referral": "Crédito por referidos",

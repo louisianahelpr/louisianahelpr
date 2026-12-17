@@ -158,6 +158,9 @@ export const enMoneyPages = {
   "mny.rc.summary": "Form 1099-K (sent by Stripe)",
   "mny.rc.january": "In January, if you pass the IRS threshold",
   "mny.rc.taxExport": "Download your earnings statement",
+  // FTU-1365
+  "mny.rc.save": "Save receipt",
+  "mny.rc.saveFailed": "We couldn't make the receipt file. Try again in a moment.",
   // FTU-1367: balances under Money's Earned | Spent switcher (MoneyBalances.tsx).
   "mny.bal.gift": "Gift card balance",
   "mny.bal.useIt": "Use it",

@@ -93,6 +93,11 @@ function seed(tier: string) {
         date_needed: null,
         date_window_end: null,
         start_time: null,
+        // JOB-222: a boost is sold only for a listed job that has not started (boostRefusal).
+        payment_status: "escrow",
+        date_needed: null,
+        start_time: null,
+        expires_at: null,
       },
     ],
   };

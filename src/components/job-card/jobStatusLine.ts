@@ -229,9 +229,9 @@ export function autoCompleteAt(job: Pick<Job, "helper_completed_at">): string | 
 /** The offer's clock: the same `??` OfferedActions reads. */
 function offerDeadline(job: Job, consequenceText: string): StatusDeadline | null {
   if (job.response_deadline) {
-    return columnDeadline("response_deadline", job.response_deadline, consequenceText, "Offer expired");
+    return columnDeadline("response_deadline", job.response_deadline, consequenceText, inLang("cl.clk.offerExpired", "Offer expired"));
   }
-  return columnDeadline("direct_offer_expires_at", job.direct_offer_expires_at, consequenceText, "Offer expired");
+  return columnDeadline("direct_offer_expires_at", job.direct_offer_expires_at, consequenceText, inLang("cl.clk.offerExpired", "Offer expired"));
 }
 
 /** A dispute's clock runs only until an admin takes it (posterDisputeControls). */
@@ -774,12 +774,12 @@ export function cancelledSuffix(job: Job, refund?: JobRefund | null): string | n
 export function posterDeadline(id: PosterWait, job: Job, instantRelease = false): StatusDeadline | null {
   switch (id) {
     case "offer_out":
-      return offerDeadline(job, "left for their answer");
+      return offerDeadline(job, inLang("cl.clk.leftAccept", "left to accept")); // JOB-197: one wording for every running offer clock (JOB-220: es)
     // Past the day and still unconfirmed: the Helpr's confirm window is still
     // running (ScheduledStep shows it expanded), so the collapsed line shows it too.
     case "unconfirmed":
     case "overdue_unconfirmed":
-      return columnDeadline("response_deadline", job.response_deadline, "left to accept", "Accept window passed");
+      return columnDeadline("response_deadline", job.response_deadline, inLang("cl.clk.leftAccept", "left to accept"), inLang("cl.clk.offerExpired", "Offer expired")); // JOB-197
     case "revision_out":
       return columnDeadline("revision_deadline", job.revision_deadline, "left for their fix", "Fix deadline passed");
     // In the confirm window the clock that matters is the confirm's own deadline, not the start (item 6).
@@ -1156,9 +1156,9 @@ export function helperStatusLine(
 export function helperDeadline(id: HelperWait, job: Job, posterInstantRelease = false): StatusDeadline | null {
   switch (id) {
     case "offer":
-      return offerDeadline(job, "left to answer");
+      return offerDeadline(job, inLang("cl.clk.leftAccept", "left to accept")); // JOB-197
     case "confirm_booking":
-      return columnDeadline("response_deadline", job.response_deadline, "left to confirm", "Confirm window passed");
+      return columnDeadline("response_deadline", job.response_deadline, inLang("cl.clk.leftConfirm", "left to confirm"), inLang("cl.clk.confirmPassed", "Confirm window passed"));
     case "confirm_spot":
       // JOB-504: a crew spot's answer-by (the member's own row, laid on the job by withCrewSlotStamps).
       return columnDeadline("response_deadline", job.response_deadline, "left to accept", "Spot expired");

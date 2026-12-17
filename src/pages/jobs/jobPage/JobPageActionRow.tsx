@@ -72,6 +72,20 @@ function MenuShareLine() {
   return a ? <ActionButton a={a} /> : null;
 }
 
+/** JOB-221: the page's keys in the card's More order (JobStepCard MORE_ORDER): Boost after Share, the exits after the
+ *  card's report / dispute, SOS last. Other keys keep their own order before Share. */
+const AFTER_SHARE_KEYS: ReadonlySet<string> = new Set(["boost"]);
+const REPORT_KEYS: ReadonlySet<string> = new Set(["report-problem"]);
+const EXIT_KEYS: ReadonlySet<string> = new Set(["withdraw", "cancel", "helpr-cancel", "leave-series"]);
+export function menuSlots(actions: RowAction[]): { beforeShare: RowAction[]; afterShare: RowAction[]; exits: RowAction[]; sos: RowAction[] } {
+  return {
+    beforeShare: actions.filter((a) => !AFTER_SHARE_KEYS.has(a.key) && !REPORT_KEYS.has(a.key) && !EXIT_KEYS.has(a.key) && a.key !== "sos"),
+    afterShare: [...actions.filter((a) => AFTER_SHARE_KEYS.has(a.key)), ...actions.filter((a) => REPORT_KEYS.has(a.key))],
+    exits: actions.filter((a) => EXIT_KEYS.has(a.key)),
+    sos: actions.filter((a) => a.key === "sos"),
+  };
+}
+
 /** V-139: the card's lone lead fills the row at every width (no md cap), like the person's card above it. */
 const LONE_CARD_LEAD_ROW = "flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1";
 
@@ -187,9 +201,14 @@ export function JobPageActionRow({
             <SheetHero title="More options" />
             {/* One tap runs an action and closes the list. */}
             <div className="flex flex-col gap-2 pb-2" onClick={() => setOpen(false)}>
-              {menuExtras.map((a) => <ActionButton key={a.key} a={a} />)}
-              {cardCount > 0 && !loneCard && <div ref={setCardListHost} className="flex flex-col gap-2" />}
+              {/* JOB-221 (audit 12-03): the card's MORE_ORDER here too. Talking, getting there and the job's own asks,
+                  then Share, then Boost, the card's report / dispute steps, the ways out, and SOS last. */}
+              {menuSlots(menuExtras).beforeShare.map((a) => <ActionButton key={a.key} a={a} />)}
               <MenuShareLine />
+              {menuSlots(menuExtras).afterShare.map((a) => <ActionButton key={a.key} a={a} />)}
+              {cardCount > 0 && !loneCard && <div ref={setCardListHost} className="flex flex-col gap-2" />}
+              {menuSlots(menuExtras).exits.map((a) => <ActionButton key={a.key} a={a} />)}
+              {menuSlots(menuExtras).sos.map((a) => <ActionButton key={a.key} a={a} />)}
             </div>
           </SheetContent>
         </Sheet>

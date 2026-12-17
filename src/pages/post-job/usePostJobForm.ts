@@ -15,6 +15,8 @@ import { safeStorage } from "@/lib/safeStorage";
 import { defaultRequirePhotoProof } from "@/lib/photoProofDefaults";
 import { DEFAULT_OFFER_RESPONSE_HOURS } from "@/lib/offerResponseWindow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { toast } from "sonner";
+import { formatName } from "@/lib/utils";
 import type { EntryPanel, Step } from "./postJobFormTypes";
 import { JOB_CATEGORY_GROUPS, jobCategoryGroupOf, type JobCategoryGroupId } from "@/lib/jobCategoryGroups";
 import { useJobMediaUpload } from "./useJobMediaUpload";
@@ -819,7 +821,16 @@ export function usePostJobForm() {
     // Audit 11-21 (L32): clearing the offer banner left ?offerTo= in the address, so a reload brought the offer back.
     // The param goes too, in place (the entry keeps its step-history state).
     clearOffer: () => {
+      // JOB-185 (audit 12-03): the X no longer drops the offer silently. It says what changed, with Undo.
+      const wasId = offerToHelperId;
+      const wasName = offerToHelperName;
       clearOffer();
+      if (wasId) {
+        const who = formatName(wasName, "this Helpr");
+        toast(`Offer to ${who} removed. This job will be open to everyone.`, {
+          action: { label: "Undo", onClick: () => { setOfferToHelperId(wasId); setOfferToHelperName(wasName); } },
+        });
+      }
       if (!searchParams.has("offerTo")) return;
       const next = new URLSearchParams(searchParams);
       next.delete("offerTo");

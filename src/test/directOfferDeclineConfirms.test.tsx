@@ -37,7 +37,10 @@ describe("Q2605: declining a direct offer asks first", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Decline$/ }));
     expect(respond).not.toHaveBeenCalled();
     expect(screen.getByText("Decline Lexi’s offer?")).toBeTruthy();
-    expect(screen.getByText(/The offer goes back to Lexi\. Declining isn't a strike\./)).toBeTruthy();
+    // JOB-196: what a decline really does (respond_to_direct_offer reopens the job and tells the poster).
+    expect(screen.getByText(/Lexi will be told, and the job opens to other Helprs\. Declining isn't a strike\./)).toBeTruthy();
+    expect(screen.getByText("You can’t undo this.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Keep the offer" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Decline offer" }));
     expect(respond).toHaveBeenCalledTimes(1);
     expect(respond).toHaveBeenCalledWith(app, false);

@@ -248,6 +248,7 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.closes.inHours": "Este chat se cierra en {n} h, 24 horas después de terminar el trabajo.",
   "msg.closes.soon": "Este chat se cierra en menos de una hora, 24 horas después de terminar el trabajo.",
   "msg.offer.askNamed": "Escribirle a {name}",
+  "msg.offer.addressAfterAccept": "Verá la dirección y cualquier nota sobre el portón o dónde estacionar en cuanto acepte.",
   "msg.offer.ask": "Hacer una pregunta primero",
   "msg.offer.emptyAsk": "Pregunte lo que quiera antes de aceptar.",
   "msg.offJob.self": "Usted ya no está en este trabajo, así que este chat está cerrado. Todavía puede leerlo.",

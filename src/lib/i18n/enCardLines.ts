@@ -156,6 +156,20 @@ export const enCardLines = {
   "cl.gu.fixOn": "Fix it on {day} · then Mark fixed",
   "cl.p.overdue_running_late": "Your Helpr is running late",
   "cl.pn.overdue_running_late": "{name} is running late",
+  // JOB-220 (audit 12-03): the card clocks, list search, hide bar and boost line in the member's language.
+  "cl.clk.untilStart": "until the job starts",
+  "cl.clk.startArrived": "Job time has arrived",
+  "cl.clk.starts": "Starts",
+  "cl.clk.leftAccept": "left to accept",
+  "cl.clk.offerExpired": "Offer expired",
+  "cl.clk.leftConfirm": "left to confirm",
+  "cl.clk.confirmPassed": "Confirm window passed",
+  "cl.search.posted": "Search posted jobs",
+  "cl.search.working": "Search jobs you're working on",
+  "cl.bulk.tapToSelect": "Tap to select",
+  "cl.bulk.selected": "{n} selected",
+  "cl.boost.until": "Boosted until {when}.",
+  "cl.boost.again": "Re-boost available after expiry.",
 } as const;
 
 addEnglish(enCardLines);

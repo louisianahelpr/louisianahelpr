@@ -1,5 +1,5 @@
 import { EyeOff } from "lucide-react"; import { t } from "@/lib/i18n/language"; import "@/lib/i18n/enJobPoster";
-import { hapticLight } from "@/lib/haptics";
+import { hapticLight } from "@/lib/haptics"; import { inLang } from "@/components/job-card/cardLineLang";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
 import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 
@@ -47,8 +47,8 @@ export function BulkDismissBar({
           style={{ color: "hsl(var(--parchment))" }}
         >
           {selectedCount === 0
-            ? "Tap to select"
-            : `${selectedCount} selected`}
+            ? inLang("cl.bulk.tapToSelect", "Tap to select")
+            : inLang("cl.bulk.selected", `${selectedCount} selected`, { n: selectedCount })}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           <SelectBarExitButton

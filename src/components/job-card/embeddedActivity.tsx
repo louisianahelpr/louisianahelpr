@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { inLang } from "./cardLineLang";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { StatusBoxes } from "@/components/sections/StatusBoxes";
@@ -81,7 +82,7 @@ export function EmbeddedActivityHeader({
   // Guards: src/test/jobsSearchIsAnIcon.test.tsx, src/test/searchKeepsLitChip.test.tsx.
   const searchEnd = (
     <div data-activity-search-controls="" className={`flex items-center gap-0 self-center ${searchOpen ? "ml-2 min-w-0 flex-1" : "-ml-1 shrink-0"}`}>
-      <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? "Search posted jobs" : "Search jobs you're working on"} onOpenChange={setSearchOpen} fill />
+      <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? inLang("cl.search.posted", "Search posted jobs") : inLang("cl.search.working", "Search jobs you're working on")} onOpenChange={setSearchOpen} fill />
       {searchOpen && <SearchTriggerSlot width="40px" />}
     </div>
   );

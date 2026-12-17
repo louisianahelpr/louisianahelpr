@@ -24,6 +24,9 @@ const db: Record<string, Record<string, unknown>[]> = {
   job_tracking: [{ job_id: JOB, status: "working", created_at: "2026-10-28T12:10:00Z" }],
 };
 
+// JOB-208: the page's live channels (useJobPageLive) are not under test here.
+vi.mock("@/lib/jobRealtimeBus", async (orig) => ({ ...(await orig<typeof import("@/lib/jobRealtimeBus")>()), subscribeJobRealtime: () => () => {} }));
+vi.mock("@/lib/userRealtimeBus", async (orig) => ({ ...(await orig<typeof import("@/lib/userRealtimeBus")>()), subscribeUserRealtime: () => () => {} }));
 vi.mock("@/integrations/supabase/client", () => {
   const from = (table: string) => {
     let cols: string[] | null = null;

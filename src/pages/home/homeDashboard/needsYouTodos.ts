@@ -273,8 +273,9 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
-        // review still lands on the Posted list where applicants are handled.
-        to: n > 0 ? `/jobs?tab=posted&filter=needs_you` : GUARANTEE_LINES.has(line.id) ? guaranteeTo(j.id) : `/jobs/${j.id}`,
+        // review lands on the Posted list where applicants are handled, on THIS job's card with its applicants open
+        // (JOB-204: ?job=<id>&applicants=1, useReviewApplicantsDeepLink; it was a bare Needs you filter).
+        to: n > 0 ? `/jobs?tab=posted&job=${encodeURIComponent(j.id)}&applicants=1` : GUARANTEE_LINES.has(line.id) ? guaranteeTo(j.id) : `/jobs/${j.id}`,
         // A3-83: the approve step is named on its button ("Review work", the job page's approve section).
         action: n > 0 ? tr("todo.seeApplicants") : POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : line.id === "guarantee_check" ? tr("todo.guaranteeCheck") : tr("todo.openJob"),
       },

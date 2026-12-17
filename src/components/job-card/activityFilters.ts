@@ -15,6 +15,7 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
 import { guaranteeHelprMove, guaranteePosterMove } from "@/lib/guarantee/cardClaim";
+import { continueDayNextStep, type ContinueDay } from "@/lib/continueDayWords";
 import {
   BUCKET_ORDER,
   BUCKET_LABEL,
@@ -327,6 +328,22 @@ function posterMoveDueWhileInProgress(
   return !(opens && opens.getTime() > now.getTime());
 }
 
+/**
+ * JOB-205 (audit 12-03): a job under way with an active continue day (proposed or set) is filed by that day's next
+ * step, the same rule Home's to-do list and the nav badges use (needsYouTodos: continueDayNextStep(...).who === 'you').
+ * useActivityData attaches the day as `active_continue_day`. Null = no day attached: the bucket's own rules decide.
+ */
+export function continueDayBucket(
+  j: { status?: string | null; active_continue_day?: ContinueDay | null },
+  side: "poster" | "helpr",
+  now: Date = new Date(),
+): ActivityBucket | null {
+  if (j.status !== "in_progress" || !j.active_continue_day) return null;
+  const step = continueDayNextStep(j.active_continue_day, { side, now });
+  if (!step) return null;
+  return step.who === "you" ? "needs_you" : step.who === "them" ? "waiting" : "scheduled";
+}
+
 export function postedActivityBucket(
   j: {
     status: string;
@@ -374,6 +391,9 @@ export function postedActivityBucket(
   // JOB-457 (fix queue 12-03 Q3-27): the Helpr says the Guarantee fix is done and my answer-by is still ahead.
   if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you";
   if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
+  // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
+  const onDay = continueDayBucket(j as { status?: string | null; active_continue_day?: ContinueDay | null }, "poster", now);
+  if (onDay) return onDay;
   // Work submitted and not yet approved, a revision I asked for, or an open
   // dispute — all three are a decision sitting with me.
   if (j.status === "revision_requested" || j.status === "disputed") return "needs_you";
@@ -490,6 +510,9 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request waits on my answer, or on the fix I said I'd make.
   if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you";
   if (jobStatus === "completed") return "done";
+  // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
+  const onDay = continueDayBucket(app.job as { status?: string | null; active_continue_day?: ContinueDay | null }, "helpr");
+  if (onDay) return onDay;
   // An offer whose answer window has closed is over: the card says "This offer
   // has expired", and the server files the application as rejected on its
   // next sweep, so it goes where that will put it, now (owner, 2026-10-03: "If

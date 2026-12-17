@@ -240,7 +240,7 @@ export function FormStep({ form }: FormStepProps) {
           offerToHelperName={form.offerToHelperName}
           onCancel={form.clearOffer}
           responseHours={form.offerResponseHours}
-          onResponseHoursChange={form.setOfferResponseHours}
+          onResponseHoursChange={form.setOfferResponseHours} dateNeeded={form.dateNeeded} startTime={form.isFlexibleSchedule ? null : form.startTime}
         />
       )}
 

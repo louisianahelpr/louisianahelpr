@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cardLocale } from "./cardLineLang";
 import { Timer } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -46,7 +47,8 @@ const say = (words: string) => (CLOCK_WORDS[words] ? wordInLang(CLOCK_WORDS[word
 /** Beyond this the bare (collapsed) row says a date instead of counting. */
 const FAR_CLOCK_MS = 48 * 60 * 60 * 1000;
 /** "Thu, Nov 12" in Louisiana time. */
-const farDay = (at: Date | string) => new Date(at).toLocaleDateString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+const farDay = (at: Date | string) => new Date(at).toLocaleDateString(cardLocale(), { // JOB-220: the member's language
+  timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
 
 /** The instant a job starts (src/lib/listingDeadline.ts, so the browse card reads it without this component). */
 export { jobStartTarget } from "@/lib/listingDeadline";

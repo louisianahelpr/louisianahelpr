@@ -1,3 +1,4 @@
+import { inLang } from "./cardLineLang";
 import { confirmationOpensClock } from "./confirmationOpensClock";
 import { jobStartTarget, type CountdownClock } from "./CountdownRows";
 import { jobDayStart } from "@/lib/jobDate";
@@ -32,5 +33,6 @@ export function collapsedClocks(
   // down to (the clock ran to midnight, "20h 57m until the job starts" at 3 AM); the tracker line says "any time".
   if (!job.start_time && Date.now() >= jobDayStart(job.date_needed).getTime()) return [];
   if (!start || Date.now() - start.getTime() > PAST_START_DROP_MS) return [];
-  return [{ id: "start", at: start, text: "until the job starts", expiredText: "Job time has arrived", farLabel: "Starts" }];
+  // JOB-220: in the member's language (cardLineLang).
+  return [{ id: "start", at: start, text: inLang("cl.clk.untilStart", "until the job starts"), expiredText: inLang("cl.clk.startArrived", "Job time has arrived"), farLabel: inLang("cl.clk.starts", "Starts") }];
 }

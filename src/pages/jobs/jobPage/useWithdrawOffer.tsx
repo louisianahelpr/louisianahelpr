@@ -35,6 +35,18 @@ export function offerIsOut(job: WithdrawableJob | null | undefined): boolean {
   return job.status === "open" && job.direct_offer_status === "pending";
 }
 
+/**
+ * JOB-187 (audit 12-03): the server says whether the job is listed for everyone now ({kind, open_to_everyone},
+ * 20261102103429). A job whose payment has not arrived stays unlisted, so it is never called "open" then (and, owner
+ * 09-27, there is no "Finish paying" surface: it goes live when the money lands).
+ */
+export function withdrawnToast(data: unknown): string {
+  const listed = (data as { open_to_everyone?: boolean } | null)?.open_to_everyone;
+  return listed === false
+    ? wordInLang("jp.wd.doneUnpaid", "Offer withdrawn. Your job opens to other Helprs once its payment arrives.")
+    : wordInLang("jp.wd.done", "Offer withdrawn. Your job is open to other Helprs again.");
+}
+
 export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprFirst: string | null, onChanged: () => void): {
   action: RowAction | null;
   dialog: React.ReactNode;
@@ -50,7 +62,7 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
   const withdraw = async () => {
     setBusy(true);
     try {
-      const { error } = await supabase.rpc("rpc_poster_withdraw_offer", { p_job_id: job.id });
+      const { data, error } = await supabase.rpc("rpc_poster_withdraw_offer", { p_job_id: job.id });
       if (error) {
         // Before 20261102103429 reaches prod the function is missing: say so plainly (nothing changed).
         toast.error(isMissingRpcNamed(error, "rpc_poster_withdraw_offer")
@@ -59,7 +71,7 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
         return;
       }
       setOpen(false);
-      toast(wordInLang("jp.wd.done", "Offer withdrawn. Your job is open to other Helprs again."));
+      toast(withdrawnToast(data));
       onChanged();
     } finally {
       setBusy(false);

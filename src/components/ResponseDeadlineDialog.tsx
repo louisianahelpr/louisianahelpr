@@ -109,6 +109,10 @@ export function defaultDeadlineHours(options: { value: string }[], hoursLeft: nu
 
 /** The refusal already starts "Couldn't send" (JOBS3-49), in either language. */
 const SAYS_COULDNT_SEND = /^(couldn't send|no se pudo enviar)/i;
+/** "Tue 3:00 PM" in Louisiana time, as the Helpr's notice says the answer-by. */
+function louisianaTime(at: Date, lang: string): string {
+  return at.toLocaleString(lang === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(",", "");
+}
 
 export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime, draftKey }: Props) => {
   const { t, lang } = useLanguage();
@@ -169,9 +173,11 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // JOBS3-46: the amount on a held card is the hold's own (job_card_holds.amount_cents, what capture_hold charges,
   // less a setup fee already paid elsewhere). Not on a crew: its total is not this one Helpr's. Unread: no amount.
   const holdJobId = open && postedJob?.payment_status === "held" && !postedJob.is_group_job ? postedJob.id ?? null : null;
-  const [heldCents, setHeldCents] = useState<number | null>(null);
+  // JOB-200 (audit 12-03): undefined while the hold is being read, so the line keeps its shape and the amount fills
+  // in place (it used to reflow from "charged when" to "charged $42.30 when" under the poster's eyes).
+  const [heldCents, setHeldCents] = useState<number | null | undefined>(undefined);
   useEffect(() => {
-    setHeldCents(null);
+    setHeldCents(undefined);
     if (!holdJobId) return;
     let alive = true;
     void readCardHoldLine(holdJobId).then((line) => { if (alive) setHeldCents(line.amountCents); });
@@ -310,7 +316,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             // Q2399: the card is held (or, for a job more than 6 days out, only saved) and charged when the
             // hire completes (their accept); "on hold" would be false for a saved card (round 4, silent #8).
             <p className="rounded-ds-md px-3 py-2 font-sans text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-hire-card-held="">
-              {heldCents !== null && heldCents > 0
+              {holdJobId && heldCents === undefined
+                ? withBold(t("jp.hire.heldAmount", { amount: SLOT, name: them }), <span aria-hidden className="inline-block h-[1em] w-[4.5ch] animate-pulse rounded-sm bg-muted align-[-2px]" data-hire-card-held-amount-loading="" />)
+                : heldCents != null && heldCents > 0
                 ? withBold(t("jp.hire.heldAmount", { amount: SLOT, name: them }), <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(heldCents / 100)}</strong>)
                 : t("jp.hire.heldNoAmount", { name: them })}
               {/* FTU-0241 (fix queue 1203 Q4-58): the same safety sentence the paid note carries. The hold is only
@@ -358,7 +366,10 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                 // JOB-181: at the start nobody else can be hired, so this never promises the job reopens.
                 withBold(t("jp.hire.cappedLine", { name: They, when: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{startLabel}</span>)
               ) : (
-                withBold(t("jp.hire.windowLine", { window: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>)
+                // JOB-190 (audit 12-03): the one answer-by time the Helpr's notice and the card count down to.
+                planned?.ok
+                  ? withBold(t("jp.hire.untilLine", { when: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{louisianaTime(planned.deadline, lang)}</span>)
+                  : withBold(t("jp.hire.windowLine", { window: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>)
               )}
             </p>
           </div>
@@ -404,7 +415,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               role="alert"
               className="rounded-ds-sm border border-[hsl(var(--destructive)/0.3)] bg-[hsl(var(--destructive)/0.06)] p-3"
             >
-              <p className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+              <p className="text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
                 <span
                   className="inline-flex items-center gap-1.5 font-semibold align-[-2px]"
                   style={{ color: "hsl(var(--destructive-ink))" }}

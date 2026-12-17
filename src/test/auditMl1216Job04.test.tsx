@@ -117,3 +117,14 @@ describe("JOB-173: a lapsed offer ends within minutes, not at the next hourly ru
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.sweep_job_offer_expiry() FROM PUBLIC, anon, authenticated;");
   });
 });
+
+describe("JOB-183: admin ID review names members, not Helprs", () => {
+  const src = SRC("src/components/admin/AdminIDVReview.tsx");
+  it("subtitle, empty state and approve toast say members", () => {
+    expect(src).not.toMatch(/"Helprs (Stripe billed|land here)/);
+    expect(src).not.toContain("Approved ${ok} Helpr");
+    expect(src).toContain("Members Stripe couldn't verify on its own.");
+    expect(src).toContain("Members land here only when Stripe charged for a check and couldn't verify it.");
+    expect(src).toContain("Approved ${ok} member${ok === 1 ? \"\" : \"s\"}.");
+  });
+});

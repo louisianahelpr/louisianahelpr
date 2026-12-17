@@ -802,7 +802,7 @@
     "rentals_my_talks()": "client",
     "rentals_mark_talk_read(uuid)": "client",
     "shops_leave_review(uuid, integer, text)": "client",
-    "shops_shop_reviews(uuid)": "client",
+    "shops_shop_reviews(uuid, timestamp with time zone, uuid)": "client",
     "shops_my_order_review(uuid)": "client",
     "shops_my_order_buyer_names(uuid[])": "client",
     "shops_set_item_preorder(uuid, date, integer, date, integer)": "client",
@@ -896,6 +896,7 @@
     "declutter_wanted_point_free(uuid, uuid)": "reviewed 2026-12-15 (Q14): Declutter DEC-430 RPC (20261215211502); both switches, banned refusal, declutter_assert_member(true); only the caller's own free listing (seller_id = caller), only a public open post the caller may see (not own, not blocked, poster not out or under 18); one notice to the poster, no offer and no price"
   },
   "unscoped": {
+    "shops_helpr_delivery_ready(uuid)": "reviewed 2026-12-17 (Q1284): audit-ml-1216 shops train lander read (SHO-093, 20261216191530); reads no caller on purpose: answers only whether a shop offers Helpr delivery (helpr_delivery on and a pickup point on file), a yes/no every buyer of that shop is shown on its page; returns no address, coordinates or owner data.",
     "declutter_saver_offer_floors(uuid[])": "reviewed 2026-12-12 (Q1284): land/ftud-1211 lh-authz-rls pass, FTUD H3 (20261212030000); reads the caller through declutter_assert_member(true) (v_uid) after require_feature('declutter'), and answers floors only for listings WHERE seller_id = v_uid; another seller's ids return no rows.",
     "declutter_shop_sale_preview(integer)": "reviewed 2026-12-12 (Q1284): land/ftud-1211 lh-authz-rls pass, FTUD H3 (20261212030000); reads the caller through declutter_assert_member(true) (v_uid) after require_feature('declutter'); counts only the caller's own live listings (seller_id = v_uid). A read, no write.",
     "declutter_stop_my_seller_delivery_to(text)": "reviewed 2026-12-12 (Q1284): land/ftud-1211 lh-authz-rls pass, 20261212040000; refuses a banned caller, reads the caller through declutter_assert_member(true) (v_uid), and edits only the caller's own live listings and seller defaults (WHERE seller_id / member_id = v_uid).",

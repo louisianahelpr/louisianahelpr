@@ -199,8 +199,11 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     },
   });
 
-  // SHO-104: the strikes note sits above the orders, so its read joins the gate too (it popped in and pushed them down).
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikes.isLoading))) {
+  // SHO-104: the strikes note sits above the orders, so its first read joins the gate too (it popped in and pushed them
+  // down). Only the first: a failed read refetches on ShopMyStrikes' mount and goes back to pending (no data), which
+  // must not put the gate back up (it would loop).
+  const strikesFirstRead = strikes.isLoading && strikes.errorUpdateCount === 0;
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one

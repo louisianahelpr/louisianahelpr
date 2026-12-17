@@ -4,7 +4,7 @@
  *
  * SHO-077: accepting the first order did not ask the payout-row answers again (60 s staleTime).
  * SHO-104 (12-16): the strikes read joins the dashboard gate.
- * @mutate src/components/shops/ShopDashboardView.tsx | !payoutSettled || strikes.isLoading))) { | !payoutSettled))) {
+ * @mutate src/components/shops/ShopDashboardView.tsx | !payoutSettled || strikesFirstRead))) { | !payoutSettled))) {
  * SHO-239 (12-16): the accept dialog names the ready date and says "Your price", not a paid promise.
  * @mutate src/components/shops/ShopDashboardView.tsx | , date: readyDateText(accepting.ready_date) }), | , date: "the date" }),
  * @mutate src/components/shops/ShopDashboardView.tsx |         void qc.invalidateQueries({ queryKey: queryKeys.activity.payoutSetupHire(user.id) }); |         void 0;

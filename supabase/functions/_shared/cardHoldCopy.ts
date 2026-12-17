@@ -16,17 +16,14 @@ export function holdDollars(cents: number): string {
 }
 
 /**
- * A hold that carries the setup fee says so, and that it is paid once: a new poster with two
+ * A hold that carries the setup fee says so, and that it is one-time: a new poster with two
  * holds sees $2 inside both, and the second hire is charged $2 less (cardHold.ts). Empty when
- * the hold carries no fee.
+ * the hold carries no fee. FTU-0281 (audit 12-16): the "if it's already paid by then, you're charged $X" clause is
+ * gone; a newcomer could not parse it at the Pay button, and "one-time" already says it is paid once.
  */
-function setupFeeNote(amountCents: number, feeCents: number): { including: string; once: string } {
-  if (!(feeCents > 0)) return { including: "", once: "" };
-  const fee = holdDollars(feeCents);
-  return {
-    including: `, including the one-time ${fee} setup fee`,
-    once: `, and you pay the ${fee} once: if it's already paid by then, you're charged ${holdDollars(amountCents - feeCents)}`,
-  };
+function setupFeeNote(feeCents: number): { including: string } {
+  if (!(feeCents > 0)) return { including: "" };
+  return { including: `, including the one-time ${holdDollars(feeCents)} setup fee` };
 }
 
 /** Every member-facing sentence about a hold, in one place. */
@@ -48,20 +45,21 @@ export const CARD_HOLD_COPY = {
    * rest at once (no hold), so the hire-only promise above is not said then.
    */
   giftRest: "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
+  // FTU-0281: short sentences under Stripe's Pay button, one fact each.
   checkout: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
-    return `Pay by card and it's held for ${holdDollars(amountCents)}${note.including}, not charged: you're only charged when you hire someone${note.once}. Pay by bank and it's charged now. Either way the money is held until you approve the work.`;
+    const note = setupFeeNote(feeCents);
+    return `Card: we hold ${holdDollars(amountCents)} now${note.including}, and you're only charged when you hire a Helpr. Nobody hired? The hold is released. Bank: charged now. Either way the money is held until you approve the work.`;
   },
   heldTitle: "Your card is on hold",
   held: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
-    return `Your card is on hold for ${holdDollars(amountCents)}${note.including}. You're only charged when you hire someone${note.once}.`;
+    const note = setupFeeNote(feeCents);
+    return `Your card is on hold for ${holdDollars(amountCents)}${note.including}. You're only charged when you hire someone.`;
   },
   scheduledTitle: "Your card is saved",
   scheduled: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
+    const note = setupFeeNote(feeCents);
     return feeCents > 0
-      ? `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job${note.including}. You're only charged when you hire someone${note.once}.`
+      ? `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job${note.including}. You're only charged when you hire someone.`
       : `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job, and you're only charged when you hire someone.`;
   },
   releasedTitle: "Your card was not charged",

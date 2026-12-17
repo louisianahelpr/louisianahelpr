@@ -467,9 +467,10 @@ describe("card hold at posting (Q2399)", () => {
       expect(updates("job_card_holds").slice(-1)[0]?.payload).toMatchObject({ state: "authorized" });
     });
 
-    it("the hold notice explains the $2: paid once, and what the second hire charges", () => {
-      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
-      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
+    // FTU-0281 (audit 12-16): "one-time" says it; the "if it's already paid by then" clause is gone.
+    it("the hold notice names the one-time $2, in short sentences", () => {
+      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee. You're only charged when you hire someone.");
+      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee. You're only charged when you hire someone.");
       expect(CARD_HOLD_COPY.held(4200)).toBe("Your card is on hold for $42. You're only charged when you hire someone.");
       expect(CARD_HOLD_COPY.scheduled(4200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, and you're only charged when you hire someone.");
     });

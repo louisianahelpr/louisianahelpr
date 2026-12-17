@@ -49,6 +49,8 @@ export const enPublic = {
   "safety.title": "Safety",
   "safety.idChecked": "Everyone who hires, works or delivers is ID checked once with a photo ID: someone hiring before their first offer, a Helpr when first hired, a driver before their first delivery.",
   "safety.moneyHeld": "When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.",
+  // FTU-1543 (audit 12-3): the Helpr Guarantee, in Help's own words (helpCenterContent DONE_IS_FINAL); hours from GUARANTEE_RULES.
+  "safety.guarantee": "A one-Helpr job is covered by the Helpr Guarantee for {hours} hours after it's done.",
   // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
   "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
   "safety.report": "Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve.",

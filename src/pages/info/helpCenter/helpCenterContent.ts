@@ -417,7 +417,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // that can silently go stale, which is the whole defect class this
         // file's guards exist to stop. "The standard schedule" is now named:
         // STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts).
-        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}.`,
+        // FTU-1534: the first payout's payout-setup gate, which the job card's "Finish payout setup to get paid" names.
+        a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. Your first payout also waits for your payout setup with Stripe.`,
       },
       {
         q: "What if the person who posted the job doesn't confirm completion?",
@@ -425,6 +426,22 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // from `_shared/escrowTiming.ts` (APPROVAL_WINDOW_HOURS, then the payout
         // STANDARD_PAYOUT_PHRASE after the approval), never retyped.
         a: `Your payment stays held. If the person who posted the job hasn't approved it or asked for a change within ${APPROVAL_WINDOW_HOURS} hours of you marking the work done, Louisiana Helpr support steps in to resolve it. Once it's approved, your payout is sent ${STANDARD_PAYOUT_PHRASE}.`,
+      },
+      {
+        // FTU-1534 (audit 12-3): where jobs are and how applying works, for a new Helpr. Added last, so the positional
+        // #faq-finding-work-qN anchors (FIRST_JOB_DAY_HELP_HREF) keep their answers.
+        q: "How do I find and apply for jobs?",
+        a: "Open Jobs to see work near you. Each job shows what you'll take home. Tap Apply and add a short note; the person who posted it picks someone and sends an offer.",
+      },
+      {
+        // FTU-1534: what comes after the hire. The ID clause only while the identity_check switch is on (helpIdOn);
+        // pay waits for payout setup (payout_after_hire).
+        q: "What happens after I'm hired?",
+        get a() {
+          return helpIdOn()
+            ? "You verify your photo ID once with Stripe, then set up payouts (Stripe asks for your bank details). You can head out once your ID is done; your pay is held safely until payout setup is finished."
+            : "You set up payouts with Stripe (it asks for your bank details). Your pay is held safely until payout setup is finished.";
+        },
       },
     ],
   },

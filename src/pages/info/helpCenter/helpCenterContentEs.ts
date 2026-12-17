@@ -324,11 +324,24 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cuándo me pagan?",
-        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`,
+        a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. Su primer pago también espera a que configure sus pagos con Stripe.`,
       },
       {
         q: "¿Y si la persona que publicó el trabajo no confirma que está terminado?",
         a: `Su pago sigue retenido. Si la persona que publicó el trabajo no lo ha aprobado ni ha pedido un cambio dentro de ${APPROVAL_WINDOW_HOURS} horas después de que usted marcó el trabajo como terminado, el soporte de Louisiana Helpr interviene para resolverlo. Una vez aprobado, su pago se envía ${STANDARD_PAYOUT_PHRASE_ES}.`,
+      },
+      {
+        // FTU-1534 (audit 12-3): the twins of the English answers, last like them (positional anchors).
+        q: "¿Cómo encuentro trabajos y me postulo?",
+        a: "Abra Trabajos para ver trabajos cerca de usted. Cada trabajo muestra lo que usted recibe. Toque Postularme y agregue una nota corta; la persona que lo publicó elige a alguien y le envía una oferta.",
+      },
+      {
+        q: "¿Qué pasa después de que me contratan?",
+        get a() {
+          return helpIdOn()
+            ? "Usted verifica su identificación con foto una sola vez con Stripe y luego configura sus pagos (Stripe le pide los datos de su banco). Puede salir al trabajo cuando su identificación esté verificada; su pago queda retenido de forma segura hasta que termine de configurar sus pagos."
+            : "Usted configura sus pagos con Stripe (le pide los datos de su banco). Su pago queda retenido de forma segura hasta que termine de configurar sus pagos.";
+        },
       },
     ],
   },

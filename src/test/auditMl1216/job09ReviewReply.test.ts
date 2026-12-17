@@ -43,3 +43,12 @@ describe("JOB-378: respond_to_review on the server", () => {
     expect(readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8")).toContain('["{name} replied to your review", "{name} respondió a su reseña"]');
   });
 });
+
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+describe("JOB-378: the reply notice reads in Spanish", () => {
+  it("title and message", () => {
+    expect(noticeInSpanish("Ana P. replied to your review")).toBe("Ana P. respondió a su reseña");
+    expect(noticeInSpanish('Ana P. replied to your review for "Mow the lawn". Replies show on their profile.'))
+      .toBe('Ana P. respondió a su reseña por "Mow the lawn". Las respuestas se ven en su perfil.');
+  });
+});

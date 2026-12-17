@@ -433,6 +433,12 @@ test.describe("My Posts — card density + header", () => {
     await page.screenshot({ path: `${SHOTS}/card-collapsed-375.png`, fullPage: true });
 
     await card.getByRole("button", { name: "More options" }).click();
+    // FTU-1709 (audit 12-16): "More options" opens the card AND its own More sheet (Edit, Copy link, Boost, Cancel), so
+    // the options it names are on screen at once. Shut the sheet with its X; the card stays open in place.
+    const more = page.getByRole("dialog", { name: "More actions for this job" });
+    await expect(more).toBeVisible();
+    await more.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(more).toHaveCount(0);
     await expect(description.first()).toBeVisible();
     // Same card — it opened in place rather than navigating to /jobs/:id.
     await expect(page).toHaveURL(/\/jobs\?tab=posted/); // /posts lives at Jobs > Posted since 2026-10-19

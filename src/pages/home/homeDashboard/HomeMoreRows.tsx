@@ -12,7 +12,7 @@
 import { useNavigate } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import { MessageCircle, Briefcase, Sofa } from "lucide-react";
-import { GroupRow, GroupSection } from "@/components/sections/StatusBoxes";
+import { GroupRow, GroupSection } from "@/components/sections/GroupSection";
 import { useRecentConversationsPreview } from "@/components/mobileNav/useRecentConversationsPreview";
 import { conversationLink } from "@/lib/teamThread";
 import { formatPrice } from "@/lib/declutter/formatPrice";

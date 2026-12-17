@@ -143,7 +143,7 @@ describe("design audit 11-17", () => {
   });
 
   it("#27: Home's Your sections heading is the same eyebrow as GroupSection's", () => {
-    const eyebrow = /<h2 className="(text-ds-12 font-semibold uppercase tracking-\[0\.08em\] text-muted-foreground)">/.exec(src("src/components/sections/StatusBoxes.tsx"))?.[1];
+    const eyebrow = /<h2 className="(text-ds-12 font-semibold uppercase tracking-\[0\.08em\] text-muted-foreground)">/.exec(src("src/components/sections/GroupSection.tsx"))?.[1];
     expect(eyebrow).toBeTruthy();
     expect(src("src/pages/home/HomeDashboard.tsx")).toContain(`<h2 className="${eyebrow}">{t("home.yourSections")}</h2>`);
   });

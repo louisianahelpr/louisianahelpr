@@ -39,7 +39,7 @@
  * @mutate src/components/profile/SubscriptionTab.tsx | <InlineTextButton\n            onClick={handleRestorePurchases} | <button type="button"\n            onClick={handleRestorePurchases}
  * @mutate src/pages/auth/SignupPending.tsx | <InlineTextButton\n                onClick={handleResend} | <button type="button"\n                onClick={handleResend}
  * @mutate src/pages/auth/signup/ReferralCodeField.tsx | <InlineTextButton\n          data-testid="referral-code-toggle" | <button type="button"\n          data-testid="referral-code-toggle"
- * @mutate src/components/sections/StatusBoxes.tsx | <InlineTextButton data-fab-clear="" onClick={onSeeAll} | <button type="button" data-fab-clear="" onClick={onSeeAll}
+ * @mutate src/components/sections/GroupSection.tsx | <InlineTextButton data-fab-clear="" onClick={onSeeAll} | <button type="button" data-fab-clear="" onClick={onSeeAll}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -72,7 +72,7 @@ const CASES: [string, number][] = [
   ["src/pages/auth/SignupPending.tsx", 1],
   ["src/pages/auth/signup/ReferralCodeField.tsx", 1],
   ["src/components/job-card/ActivityBucketGroups.tsx", 1],
-  ["src/components/sections/StatusBoxes.tsx", 1],
+  ["src/components/sections/GroupSection.tsx", 1],
   ["src/pages/search/SearchPage.tsx", 1],
 ];
 

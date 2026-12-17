@@ -57,3 +57,14 @@ describe("SHO-439/SHO-467: removing a Shops review tells the reviewer why", () =
     expect(b).toContain("|| CASE WHEN v_note <> '' THEN ' Why: ' || v_note ELSE '' END");
   });
 });
+
+// @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |   v_reported := p_how = 'admin' AND EXISTS | v_reported := false AND EXISTS
+describe("SHO-450/SHO-452: Pay the shop on an open report tells the buyer it was looked into", () => {
+  it("the buyer's notice names the report, the order's day and shop, and support; other paths are unchanged", () => {
+    const b = body("shop_complete_handover");
+    expect(b).toContain("v_reported := p_how = 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL);");
+    expect(b).toContain("WHEN v_reported THEN 'We looked into your report' ELSE 'Order finished' END");
+    expect(b).toContain("format('We looked into the problem reported on your %s order from \"%s\" and paid the shop. If something is still wrong, contact Louisiana Helpr support.'");
+    expect(b).toContain("ELSE 'Louisiana Helpr finished this order, and the shop is paid.' END");
+  });
+});

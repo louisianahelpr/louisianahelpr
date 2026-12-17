@@ -206,7 +206,8 @@ function doneMessage(kind: Action["kind"], refundCents: number): string {
 
 function actionDescription(a: Action | null): string {
   if (!a) return "";
-  if (a.kind === "pay") return "The order finishes and the shop is paid (minus any card-fee debt).";
+  // SHO-452: say what each side reads; the admin's note is never shown to either.
+  if (a.kind === "pay") return "The order finishes and the shop is paid (minus any card-fee debt). If the buyer reported a problem, they're told we looked into it and paid the shop. Your note is for admins only.";
   // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
   if (a.kind === "give_strike" && a.side === "shop") return "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. They see your note as the reason for the strike. Other admins see it in the audit log.";
   // SHO-418: an admin strike's note is the reason the member reads on it.

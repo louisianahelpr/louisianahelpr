@@ -1,9 +1,10 @@
 /**
  * Stripe Identity, the one ID check (owner 2026-10-30, replacing the removal of
- * 2026-10-23): a photo ID and a selfie, once per person. A poster when they post
- * a job. A Helpr when hired, or at the first payout if somehow skipped; they
- * cannot head out until verified. Never at sign-up or applying, on Home, in a
- * checklist or in Settings. Once verified, never again. Payout setup (Stripe
+ * 2026-10-23): a photo ID and a selfie, once per person. Owner 2026-11-20: a
+ * poster when they send their first offer (not when they post), a Helpr when
+ * hired (they cannot head out until verified), a delivery Helpr before their
+ * first delivery. Never on Declutter or Shops, at sign-up or applying, on Home,
+ * in a checklist or in Settings (FTU-0766). Once verified, never again. Payout setup (Stripe
  * Connect) is a separate step and is never an ID check.
  *
  * THE ENFORCEMENT IS NOT HERE. It is the server: identity_is_verified (the one
@@ -21,9 +22,9 @@ import { toast } from "sonner";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Why the sheet opened: picks the first sentence, never the rule. */
-// "shop_buy" / "shop_list": Shops reuses Declutter's gate and codes (20261105174853), with its own words.
-// Owner 2026-11-20: no Declutter reason any more (buy, list, get_paid and claim were Declutter's); a delivery Helpr keeps "deliver".
-export type IdentityCheckReason = "start" | "post" | "accept" | "shop_buy" | "shop_list" | "deliver" | "general";
+// Owner 2026-11-20: ID is asked only when a poster sends an offer ("post"), a Helpr is hired ("start", "accept") or a
+// delivery Helpr takes a delivery ("deliver"). No Declutter or Shops reason (FTU-0766: shop_buy / shop_list removed).
+export type IdentityCheckReason = "start" | "post" | "accept" | "deliver" | "general";
 
 interface SheetState {
   open: boolean;

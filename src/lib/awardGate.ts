@@ -8,9 +8,10 @@
  * Identity = photo ID + selfie only since 2026-10-21): tapping Accept before
  * that records the accept as pending and opens the thank-you dialog listing
  * only what is missing; the accept completes by itself when both are done, and
- * only then is the poster told. Stripe Identity also gates a member's job post
- * and a Helpr's On the way (migration 20261021081258); the poster's Hire,
- * confirm and release are never gated on it.
+ * only then is the poster told. Stripe Identity also gates a poster's offer
+ * (owner 2026-11-20, identity_required_to_offer; never the post itself) and a
+ * Helpr's On the way (migration 20261021081258); confirm and release are never
+ * gated on it (FTU-0766).
  *
  * THE ENFORCEMENT IS NOT HERE. It is `accept_job_offer`, `jobs_award_gate` and
  * `helper_accept_block_reason` (migration 20261003193541). This module exists
@@ -286,10 +287,10 @@ export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headli
  * helper_accept_block_reason, 20261020043346). Names the person, never a
  * gendered pronoun.
  */
-/** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). */
-export const APPLICANTS_ID_NOTE = "Helprs verify their ID when they accept your offer.";
+/** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). FTU-0758: after they accept, before they head out (the accept itself waits on nothing). */
+export const APPLICANTS_ID_NOTE = "Helprs verify their ID with Stripe after they accept, before they head out to your job.";
 /** FTU-1701 (audit 12-03): the same line for a poster whose own ID is not verified yet (owner 2026-11-20: at the offer). */
-export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
+export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID with Stripe after they accept, before they head out to your job. You verify yours once, when you send your first offer.";
 
 export function applicantIdNote(helperName?: string | null): string {
   const who = helperName?.trim() || "This Helpr";

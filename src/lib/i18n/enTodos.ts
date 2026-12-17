@@ -26,7 +26,7 @@ export const enTodos = {
   "todo.arrived": "I've arrived",
   "todo.left": "{task} · {time} left",
   "todo.by": "{task} · by {day}",
-  // Owner 11-12 seller ID at first payout: needsYouTodos.ts's Home to-do reads these (lander joined them in train 1112-d).
+  // needsYouTodos.ts's Home to-do reads these (lander joined them in train 1112-d). FTU-0766: no seller ID (owner 11-20).
   // SHO-228: the shop to-do's side, before its "by" deadline.
   "todo.shopSide": "Your shop",
   // V-077 (fix queue Q3-05 review): the poster's arrival and approve rows name the Helpr and the job in the bold line.

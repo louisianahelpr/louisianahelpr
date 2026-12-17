@@ -45,6 +45,11 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "Offer closes soon": "Answer the offer",
   "Refund request": "Answer the request",
   "Unread message": "Read the message",
+  // FTU-0760: the ID reminders and the retake ask name the one action, not the app.
+  "You're hired. Verify your ID before you head out.": "Verify my ID",
+  "Verify your ID before you head out": "Verify my ID",
+  "Verify your ID to get paid": "Verify my ID",
+  "Please retake your ID photos": "Retake my ID photos",
 };
 
 /**
@@ -71,6 +76,8 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See the job": "Ver el trabajo",
   "See your earnings": "Ver mis ganancias",
   "Open Louisiana Helpr": "Abrir Louisiana Helpr",
+  "Verify my ID": "Verificar mi identidad",
+  "Retake my ID photos": "Volver a tomar las fotos de mi identificación",
 };
 
 export function actionLabelInLanguage(label: string, lang: "en" | "es"): string {

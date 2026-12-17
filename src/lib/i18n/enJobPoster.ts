@@ -84,8 +84,8 @@ export const enJobPoster = {
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
-  "jp.idNoteHelprs": "Helprs verify their ID when they accept your offer.",
-  "jp.idNoteWithPoster": "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.",
+  "jp.idNoteHelprs": "Helprs verify their ID with Stripe after they accept, before they head out to your job.",
+  "jp.idNoteWithPoster": "Helprs verify their ID with Stripe after they accept, before they head out to your job. You verify yours once, when you send your first offer.",
   // JOB-562 (deep audit 12-03): Admin > Jobs, Remove Job and Manual Override > Cancel go through admin_cancel_job.
   "jp.adminRemoveRefund": "The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.",
   "jp.adminRemoveHold": "The hold on the poster's card is let go. They aren't charged.",

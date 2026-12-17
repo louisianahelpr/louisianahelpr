@@ -24,7 +24,8 @@ const NUDGE_BODY =
   "You have a job on Helpr. Finish your payout setup with Stripe (your details and your bank, a few minutes) so your pay can reach you.";
 
 /** Owner 2026-10-30: payout account ready, ID outstanding: this notice asks for the ID alone. */
-export const IDENTITY_REMINDER_LINK = "/home?verify_id=1";
+// FTU-0760: the reason rides along, so the sheet opens in the hired Helpr's words ("Before you head out on a job").
+export const IDENTITY_REMINDER_LINK = "/home?verify_id=1&verify_reason=start";
 export function identityReminderCopy(stage: PayoutSetupReminderStage, jobTitle: string | null): { title: string; message: string } {
   const named = jobTitle?.trim() ? `"${jobTitle.trim()}"` : "your job";
   if (stage === "money") {

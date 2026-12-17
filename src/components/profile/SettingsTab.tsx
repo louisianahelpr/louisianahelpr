@@ -270,8 +270,8 @@ export function SettingsTab({
             sign in) instead of a list of what is inside; each part only when known. */}
         <Row testId="security" label={TAB_TITLES.security} subLines={accountLines(user?.email, user?.identities)} sub="Email, password, sign-in" onClick={() => onSelectTab("security")} />
         {/* Stripe Identity: the row says where a check stands, only once there is one to report. READ-ONLY: Settings
-            never starts or reopens the ID check (owner 2026-10-30, repeated 11-20: the check is asked only when posting
-            a job, when hired or at the first payout). A test account has no check.
+            never starts or reopens the ID check (owner 2026-10-30, repeated 11-20: the check is asked only when sending
+            a first offer, when hired or before a first delivery; FTU-0766). A test account has no check.
             Guard: src/test/noProactiveIdEntryPoints.test.ts. */}
         {idOn && profile && profile.is_seed !== true && ["verified", "checking", "with_team"].includes(identityView(profile.idv_status)) && (
           <Row testId="id" label="ID check" sub={ID_ROW_SUB[identityView(profile.idv_status)]} right={identityView(profile.idv_status) === "verified" ? <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden /> : undefined} />

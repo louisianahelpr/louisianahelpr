@@ -269,8 +269,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // AUD31-57: the ID check is the `identity_check` switch (off since owner
         // 2026-10-23), so the answer reads it like the Terms do; HelpCenter
         // subscribes (useIdentityCheckOnStore) so the getter is re-read.
-        // Owner 2026-10-30 (ID check details): once per person, when posting, when hired or at the first payout,
-        // and on Declutter at listing, buying, a free claim or taking a delivery (B49, ported 10-31).
+        // Owner 2026-11-20 (ID check details): once per person, at the first offer sent, when hired or before a first
+        // delivery; never on Declutter (FTU-0766).
         get a() {
           return helpIdOn()
             ? "No, you can browse without signing up. To post a job or apply for one you'll need an account with a confirmed email. We ask for your ID once: when you send a Helpr an offer, when you're hired, or when you take a delivery. Buying, selling and free items on Declutter never ask for it."
@@ -528,6 +528,15 @@ export const FAQ_SECTIONS: FaqSection[] = [
         //       for a guest too (helpIdOn reads the viewer's answer, FTU-0920). Licenses and insurance are unchanged.
         get a() {
           return `${helpIdOn() ? "Every Helpr verifies a photo ID with Stripe once, when they're first hired and before they can head to your job, and a delivery Helpr before their first delivery. You verify yours once too, the first time you send a Helpr an offer. " : ""}Helprs can upload trade licenses and insurance, and verified badges show on their profile. On trade jobs (${CREDENTIAL_CATEGORY_PHRASE}) you also choose who may apply: open to anyone, licensed pros only, or licensed and insured. Only Helprs who meet your choice can apply. Other categories are open to any Helpr. Before you send an offer, read their reviews and finished jobs on their profile.`;
+        },
+      },
+      {
+        // FTU-0752 (audit 1216): the ID Q&A the Trust & Safety topic promises: when, who sees it, and the wait.
+        q: "Why do I need to verify my ID, and who sees it?",
+        get a() {
+          return helpIdOn()
+            ? "Only when you send your first offer, are hired, or take a delivery. Stripe checks a photo ID and a selfie and keeps the photos; we only get the result, and other members see an 'ID verified' badge. Buying, selling and free items on Declutter never need it. If Stripe can't confirm it, a person on our team checks it, usually within 24 hours."
+            : "We don't ask for an ID right now. Buying, selling and free items on Declutter never need one.";
         },
       },
       {

@@ -128,7 +128,7 @@ const q = async (sql) => (await db.query(sql)).rows;
 // A day passes: every notice so far is read and older than 24 hours, so the next item is a new notice.
 const nextDay = () => db.exec(`UPDATE public.notifications SET read = true, created_at = now() - interval '25 hours'`);
 const told = async (user, shop) => (await q(`SELECT * FROM public.notifications WHERE user_id = '${user}' AND type = 'shops_following'
-  AND link = '/shops/${shop}' ORDER BY created_at`));
+  AND (link = '/shops/${shop}' OR link LIKE '/shops/${shop}?item=%') ORDER BY created_at`)); // SHO-149: a new item's notice opens the item
 const list = async (shop, title, { status = "live", seed = false, owner = MAKER } = {}) => {
   const id = newItem();
   try {
@@ -206,7 +206,7 @@ try {
   // Rewrite respects a block made after the first notice: the old notice is not marked unread again.
   await nextDay();
   await list(SHOP, "Etouffee");
-  await db.exec(`UPDATE public.notifications SET read = false WHERE user_id = '${BEN}' AND link = '/shops/${SHOP}'`);
+  await db.exec(`UPDATE public.notifications SET read = false WHERE user_id = '${BEN}' AND (link = '/shops/${SHOP}' OR link LIKE '/shops/${SHOP}?item=%')`);
   await db.exec(`UPDATE public.notifications SET read = true WHERE user_id = '${BEN}' AND message <> 'Mimi''s Kitchen added Etouffee.'`);
   await db.exec(`INSERT INTO public.user_blocks VALUES ('${BEN}', '${MAKER}')`);
   await list(SHOP, "Crawfish Pie");

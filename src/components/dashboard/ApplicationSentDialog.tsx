@@ -4,6 +4,8 @@ import { seriesSummary } from "@/lib/format";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { JobPriceTakeHome } from "@/components/dashboard/helprTakeHome";
 import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 
 /** What the pop-up reports: the job, and whether the server held the note back. The
  *  poster's name and the job's date are optional: each step leaves out what it lacks. */
@@ -43,16 +45,24 @@ export function ApplicationSentDialog({
   sent,
   onClose,
   onView,
+  onSeeApplications,
 }: {
   sent: ApplicationSent | null;
   onClose: () => void;
   onView: (jobId: string) => void;
   /** Kept for callers; the take-home now reads the viewer's tier itself (useHelprTakeHome). */
   platformFee?: number;
+  /** FTU-1748: opened over the job page itself, where "See the job" only reopened the page behind the sheet. There the
+   *  second button is "See my applications" and runs this. */
+  onSeeApplications?: () => void;
 }) {
   const job = sent?.job && Number(sent.job.budget) > 0 ? sent.job : null;
   const name = first(sent?.posterName);
   const who = name ?? "The person who posted this job";
+  // FTU-1744 (audit 12-16): the steps after "picks you" (accept, confirm, and the first time, payout setup) came as a
+  // surprise. A member with no payout account yet is told the one-time setup, in the hired sheet's words.
+  const { profile } = useCurrentUser();
+  const setupLine = profile && !payoutAccountReady(profile) ? " The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once)." : "";
   return (
     <WhatNextSheet
       open={!!sent}
@@ -62,7 +72,7 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: "You applied", detail: "Today", state: "done" },
         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You can message them, and you get the street address once you accept", state: "later" },
+        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: `Accept the offer in Jobs > Working, then confirm the day before. You can message them, and you get the street address once you accept.${setupLine}`, state: "later" },
         {
           key: "do",
           label: doLabel(sent),
@@ -72,7 +82,9 @@ export function ApplicationSentDialog({
         },
       ]}
       primary={{ label: "Got it", acknowledge: true }}
-      secondary={{ label: "See the job", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
+      secondary={onSeeApplications
+        ? { label: "See my applications", onClick: () => { onSeeApplications(); onClose(); } }
+        : { label: "See the job", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
     >
       {sent?.noteWithheld ? (
         <p className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground">

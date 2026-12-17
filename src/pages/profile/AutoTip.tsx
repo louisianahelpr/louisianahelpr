@@ -390,7 +390,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   V-335 (audit 12-16): inside this card, under its line, so it is not read as part of Instant release. */}
               <p className={`${captionClass} mt-1.5`} data-auto-tip-card="">
                 Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
-                haven't saved a card, we'll ask you to confirm the tip instead of charging it.
+                haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one,
+                tick the "next time" box when you pay for your next job.
               </p>
             </div>
             <Switch

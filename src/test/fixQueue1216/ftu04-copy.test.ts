@@ -139,3 +139,10 @@ describe("FTU-0440: automatic tip notices name the Helpr and the job, in English
     }
   });
 });
+
+describe("FTU-0441: After a job says how a card gets saved for automatic tips", () => {
+  it("the card line names the checkout box that saves one", () => {
+    const src = code("src/pages/profile/AutoTip.tsx").replace(/\s+/g, " ");
+    expect(src).toContain('To save one, tick the "next time" box when you pay for your next job.');
+  });
+});

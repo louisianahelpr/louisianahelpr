@@ -230,6 +230,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             job={job}
             step="in_progress"
             helperWorking={ctx.helperWorking}
+            helperFirstName={helperFirst}
             confirmingArrivalJobId={confirmingArrivalJobId}
             confirmingWorkingJobId={confirmingWorkingJobId}
             onConfirmArrival={onConfirmArrival}

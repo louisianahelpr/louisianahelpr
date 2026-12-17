@@ -47,7 +47,7 @@ describe("JOB-185: the direct-offer banner never promises more time than the sta
   it("a 24 h pick on that job says until it starts, and the label is Time to accept", () => {
     const now = Date.parse("2026-12-16T15:00:00Z");
     render(<DirectOfferBanner offerToHelperName="Lexi Lombard" onCancel={() => {}} responseHours={24} onResponseHoursChange={() => {}} dateNeeded="2026-12-16" startTime="14:00" now={now} />);
-    expect(screen.getByText(/They'll have until it starts \(Wed 2:00 PM\) to accept/)).toBeTruthy();
+    expect(screen.getByText(/They’ll have until it starts \(Wed 2:00 PM\) to accept/)).toBeTruthy();
     expect(screen.queryByText(/24 hours to accept/)).toBeNull();
     expect(screen.getByText("Time to accept")).toBeTruthy();
   });

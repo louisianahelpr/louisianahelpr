@@ -25,6 +25,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { blockUser } from "@/lib/userBlocks";
+import { report as reportError } from "@/lib/errorLogger";
 // The SAME ladder module the edge function charges from and CancellationDialog
 // quotes. Display-only here — the amount that actually moves is recomputed
 // server-side — but it has to agree with what the poster is about to be
@@ -68,6 +69,10 @@ export function BlockUserDialog({
   const reportId = useId();
   const [submitting, setSubmitting] = useState(false);
   const [activeJobCount, setActiveJobCount] = useState<number | null>(null);
+  // JOB-422: the shared-job read's state. Block waits for it: blocking cancels shared jobs and can cost money, so the
+  // warning must be on screen (or the read known to have found none) before the button is live.
+  const [lookup, setLookup] = useState<"loading" | "failed" | "done">("loading");
+  const [lookupNonce, setLookupNonce] = useState(0);
   // Estimated total late-cancellation fee across the live shared jobs, and
   // whether the current user is the POSTER on any of them (only the poster
   // pays the fee and takes the reliability strike).
@@ -87,9 +92,10 @@ export function BlockUserDialog({
     if (!open) return;
     let cancelled = false;
     setShowAllJobs(false);
+    setLookup("loading");
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { if (!cancelled) setLookup("failed"); return; }
       const { data, error } = await supabase
         .from("jobs")
         .select("id, title, budget, date_needed, start_time, customer_id, helper_id, helper_confirmed_at")
@@ -104,7 +110,8 @@ export function BlockUserDialog({
         // A swallowed error here would set the count to 0 and hide the
         // "active jobs will be cancelled" warning — leave it unknown
         // (null) instead of implying it's safe to block.
-        console.error("[BlockUserDialog] active-job lookup failed:", error);
+        reportError(error, { severity: "warning", tags: { source: "BlockUserDialog.activeJobLookup" } });
+        if (!cancelled) setLookup("failed");
         return;
       }
       if (cancelled) return;
@@ -141,11 +148,12 @@ export function BlockUserDialog({
           .map((j) => ({ title: j.title, late: j.fee > 0 }))
           .sort((a, b) => Number(b.late) - Number(a.late)),
       );
+      setLookup("done");
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, blockedUserId]);
+  }, [open, blockedUserId, lookupNonce]);
 
   // Resolves `true` only when the block landed — t("msg.blk.blockReport") keys
   // off this so a failed block never proceeds into the report flow.
@@ -190,6 +198,17 @@ export function BlockUserDialog({
         />
         <div className="space-y-3 mt-2">
               <DialogBody>
+                {lookup === "loading" && (
+                  <div data-testid="block-lookup-loading" aria-hidden className="mb-3 h-5 w-3/4 rounded-ds-sm bg-muted animate-pulse" />
+                )}
+                {lookup === "failed" && (
+                  <div role="alert" data-testid="block-lookup-failed" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
+                    <p className="font-sans font-semibold text-ds-14 text-foreground">{t("msg.blk.lookupFailed", { name: blockedUserName })}</p>
+                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setLookupNonce((n) => n + 1)}>
+                      {t("msg.blk.tryAgain")}
+                    </Button>
+                  </div>
+                )}
                 {hasJobs && (
                   // F260i (whole-app audit 2026-11-10): the summary comes FIRST, in one short line: how many jobs, the
                   // amount, the strike. Before, the strike sat at the bottom of a 10-title wall. Q2675 + Q2676 (lead
@@ -309,7 +328,8 @@ export function BlockUserDialog({
             block", for the "Also report" box above). */}
         <DialogFooter>
           <DialogClose asChild>
-            <DialogSecondaryAction disabled={submitting}>{t("msg.cancel")}</DialogSecondaryAction>
+            {/* JOB-448: "Cancel" beside words about cancelling jobs read as a way to cancel them. */}
+            <DialogSecondaryAction disabled={submitting}>{t("msg.blk.dontBlock")}</DialogSecondaryAction>
           </DialogClose>
           {/* ONE COMMIT (Q2682). Blocking is punitive and the blocker cannot undo it from this screen, so it takes the
               same `destructive` red as "Confirm No-Show". With "Also report" ticked the same button blocks, then opens
@@ -321,7 +341,7 @@ export function BlockUserDialog({
               const blocked = await handleBlock();
               if (blocked && report) onReportAndBlock();
             }}
-            disabled={submitting}
+            disabled={submitting || lookup !== "done"}
           >
             {submitting ? (
               <>

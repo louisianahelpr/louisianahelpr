@@ -39,7 +39,7 @@ describe("a support cancel names Helpr support, never a staff member (walk 3)", 
       /v_support := NEW\.cancelled_by IS NOT NULL AND NEW\.cancelled_by IS DISTINCT FROM OLD\.customer_id;/,
     );
     // The branch itself already excludes the Helpr's own cancel.
-    expect(sql).toMatch(/NEW\.cancelled_by IS DISTINCT FROM OLD\.helper_id THEN v_recipient := OLD\.helper_id;/);
+    expect(sql).toMatch(/NEW\.cancelled_by IS DISTINCT FROM OLD\.helper_id AND OLD\.helper_confirmed_at IS NOT NULL THEN v_recipient := OLD\.helper_id;/);
   });
 
   it("a support cancel stores the fixed words before the notice row and the email, and reads no profile name", () => {

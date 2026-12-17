@@ -32,7 +32,7 @@ import type { CompletionPromptTarget } from "@/components/job-card/activityConst
  * (job_starts_too_soon), so "your job is open again, pick another applicant" could not happen on that date,
  * and auto-expire-jobs cancels the listing once it expires.
  */
-const NO_SHOW_NEXT = "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and most of your payment comes back.";
+const NO_SHOW_NEXT = "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and you get a full refund.";
 
 /**
  * JOB-428 (audit 12-03): the rungs report_helper_no_show can return. The poster's toast is the same for every rung

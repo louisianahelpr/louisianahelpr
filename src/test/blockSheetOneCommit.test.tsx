@@ -48,7 +48,7 @@ describe("the block sheet has one commit beside Cancel (Q2682)", () => {
   it("with a report path: Cancel and Block only, no Just block, and an Also report box", () => {
     const dialog = open(vi.fn());
     const names = buttonNames(dialog).filter((n) => n !== "Close");
-    expect(names).toEqual(["Cancel", "Block"]);
+    expect(names).toEqual(["Don't block", "Block"]);
     expect(within(dialog).queryByText(/just block/i)).toBeNull();
     expect(within(dialog).getByRole("checkbox", { name: "Also report Marie to our team" })).not.toBeChecked();
   });
@@ -56,7 +56,7 @@ describe("the block sheet has one commit beside Cancel (Q2682)", () => {
   it("unticked, Block only blocks; the report does not open", async () => {
     const report = vi.fn();
     const dialog = open(report);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Block" }));
+    { const b = within(dialog).getByRole("button", { name: "Block" }); await waitFor(() => expect(b).not.toBeDisabled()); fireEvent.click(b); }
     await waitFor(() => expect(blockUser).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(report).not.toHaveBeenCalled();
@@ -67,8 +67,8 @@ describe("the block sheet has one commit beside Cancel (Q2682)", () => {
     const dialog = open(report);
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Also report Marie to our team" }));
     const names = buttonNames(dialog).filter((n) => n !== "Close");
-    expect(names).toEqual(["Cancel", "Block and report"]);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Block and report" }));
+    expect(names).toEqual(["Don't block", "Block and report"]);
+    { const b = within(dialog).getByRole("button", { name: "Block and report" }); await waitFor(() => expect(b).not.toBeDisabled()); fireEvent.click(b); }
     await waitFor(() => expect(report).toHaveBeenCalledTimes(1));
     expect(blockUser).toHaveBeenCalledTimes(1);
   });
@@ -78,7 +78,7 @@ describe("the block sheet has one commit beside Cancel (Q2682)", () => {
     const report = vi.fn();
     const dialog = open(report);
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Also report Marie to our team" }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Block and report" }));
+    { const b = within(dialog).getByRole("button", { name: "Block and report" }); await waitFor(() => expect(b).not.toBeDisabled()); fireEvent.click(b); }
     await waitFor(() => expect(blockUser).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(report).not.toHaveBeenCalled();
@@ -87,6 +87,6 @@ describe("the block sheet has one commit beside Cancel (Q2682)", () => {
   it("with no report path: no box, and the commit reads Block", () => {
     const dialog = open();
     expect(within(dialog).queryByRole("checkbox")).toBeNull();
-    expect(buttonNames(dialog).filter((n) => n !== "Close")).toEqual(["Cancel", "Block"]);
+    expect(buttonNames(dialog).filter((n) => n !== "Close")).toEqual(["Don't block", "Block"]);
   });
 });

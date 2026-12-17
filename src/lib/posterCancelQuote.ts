@@ -24,6 +24,10 @@ export interface PosterCancelQuote {
   unquoted_reason?: string | null;
   /** 'hold': the rest of an uncaptured hold is released; 'captured': refunded. */
   charge_state?: "hold" | "captured" | null;
+  /** JOB-440: why can_cancel is false ('work_started', ...). */
+  reason?: string | null;
+  /** JOB-435: a ladder fee waived because the Helpr's ID check is outstanding ('id_pending') or their account is on hold ('payee_frozen'). */
+  waiver_reason?: "id_pending" | "payee_frozen" | null;
 }
 
 const isCents = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
@@ -50,6 +54,8 @@ export async function fetchPosterCancelQuote(jobId: string, opts?: { asNoShow?: 
       back_to_you_cents: isCents(q.back_to_you_cents) ? q.back_to_you_cents : null,
       unquoted_reason: typeof q.unquoted_reason === "string" ? q.unquoted_reason : null,
       charge_state: q.charge_state === "hold" || q.charge_state === "captured" ? q.charge_state : null,
+      reason: typeof q.reason === "string" ? q.reason : null,
+      waiver_reason: q.waiver_reason === "id_pending" || q.waiver_reason === "payee_frozen" ? q.waiver_reason : null,
     };
   } catch (e) {
     // Null = the read failed. On a paid job CancellationDialog then holds Confirm and offers Try again (audit 11-21,

@@ -371,7 +371,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
+                {on && example != null ? (isPercent ? `Tips ${numericValue}%, rounded to the dollar ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
                 Charged after the job is finished, never before.
               </p>
             </div>
@@ -504,6 +504,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   <p className="text-ds-13 font-sans text-foreground">
                     On a <span className="font-semibold">$150</span> job you'd tip{" "}
                     <span className="font-semibold">${formatPrice(example)}</span>
+                    {/* JOB-402: resolve_auto_tip rounds a percent tip to whole dollars; say so (15% of $150 is $22.50). */}
+                    {isPercent && !cappedByMax ? " (rounded to the nearest dollar)" : ""}
                     {cappedByMax ? (
                       <> — {numericValue}% would be ${formatPriceExact(uncapped!)}, held to your ${formatPrice(numericCap!)} maximum.</>
                     ) : (

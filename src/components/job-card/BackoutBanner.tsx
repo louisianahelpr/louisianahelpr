@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ackBackoutNotice, backoutBannerText, type BackoutNotice } from "@/lib/backoutNotices";
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 /**
  * THE RED BANNER (owner, 2026-10-08, Q1575: "the other person needs to be very
@@ -31,8 +33,8 @@ export function backoutMoneyLine(kind: BackoutNotice["backout_kind"], moneyHeld:
   // JOB-408 (owner Q6 A): a Helpr who walked away after the start leaves the no-show marker (helper_abort_job), and
   // a job cancelled with nobody new hired is then refunded in full (void-cancelled-payments).
   return fullRefund
-    ? "If you don't hire someone else, the job is cancelled and you get every cent back, fees included."
-    : "Your payment stays held for whoever you hire next.";
+    ? wordInLang("jw.bo.moneyFull", "If you don't hire someone else, the job is cancelled and you get every cent back, fees included.")
+    : wordInLang("jw.bo.moneyHeld", "Your payment stays held for whoever you hire next.");
 }
 
 function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutNotice; moneyHeld: boolean; fullRefund: boolean }) {
@@ -65,13 +67,13 @@ function BackoutBannerBody({ notice, moneyHeld, fullRefund }: { notice: BackoutN
             await ackBackoutNotice(notice.id);
             await queryClient.invalidateQueries({ queryKey: ["activity"] });
           } catch (err) {
-            toast.error(userFacingError(err, "Couldn't clear that — try again."));
+            toast.error(userFacingError(err, wordInLang("jw.bo.clearFailed", "Couldn't clear that. Try again.")));
           } finally {
             setBusy(false);
           }
         }}
       >
-        Got it
+        {wordInLang("jw.bo.gotIt", "Got it")}
       </Button>
     </div>
   );

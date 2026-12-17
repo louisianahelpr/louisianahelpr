@@ -14,7 +14,7 @@
  *
  * @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
  * @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql | THEN ', and your card isn''t charged.' | THEN '.'
- * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
+ * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't finish accepting "${job.title}" by the deadline, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'A seller has a match',
  * @mutate supabase/migrations/20261215194728_dec435_wanted_answer_again.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
  * @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
@@ -54,6 +54,8 @@ describe("Q3-37 FTU-0243: an expired offer says what to do next", () => {
     expect(noticeInSpanish(`${lead}.`)).toMatch(/^Su Helpr no respondió a tiempo para "Mow the lawn", y ya es tarde/);
     expect(noticeInSpanish(`Bea T. didn't confirm "Mow the lawn" in time, so it's open again. Pick another applicant or share it.`))
       .toBe(`Bea T. no confirmó "Mow the lawn" a tiempo, así que está abierto otra vez. Elija a otro solicitante o compártalo.`);
+    expect(noticeInSpanish(`Bea T. didn't finish accepting "Mow the lawn" by the deadline, so it's open again. Pick another applicant or share it.`))
+      .toBe(`Bea T. no terminó de aceptar "Mow the lawn" antes del plazo, así que está abierto otra vez. Elija a otro solicitante o compártalo.`);
   });
 });
 
@@ -103,7 +105,14 @@ describe("Q3-37 FTU-0243: auto-expire-jobs' re-open notice names the Helpr and t
 
   it("FTU-0243: the poster reads the Helpr's name and what to do", async () => {
     const msg = await run([{ user_id: "helper-1", full_name: "Bea Thibodeaux" }]);
-    expect(msg).toBe(`Bea T. didn't confirm "Paint the fence" in time, so it's open again. Pick another applicant or share it.`);
+    // JOB-436: the Helpr never finished accepting; the words say that.
+    expect(msg).toBe(`Bea T. didn't finish accepting "Paint the fence" by the deadline, so it's open again. Pick another applicant or share it.`);
+  });
+
+  it("JOB-436: the Helpr's application closes with a reason (offer_expired), never a bare 'rejected'", async () => {
+    await run([{ user_id: "helper-1", full_name: "Bea Thibodeaux" }]);
+    const w = scenario.writes.find((x) => x.table === "applications" && (x.payload as Record<string, unknown>)?.status === "rejected");
+    expect((w?.payload as Record<string, unknown> | undefined)?.closed_reason).toBe("offer_expired");
   });
 });
 

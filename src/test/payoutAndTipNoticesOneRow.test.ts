@@ -23,14 +23,15 @@ const read = (p: string) => blankComments(readFileSync(p, "utf8"));
 /** The `type:` of every insertNotifications/notifications object that carries `title`. */
 function typesForTitle(src: string, title: string): string[] {
   const out: string[] = [];
-  let at = src.indexOf(`title: "${title}"`);
+  const needle = title.startsWith("notice.") ? `title: ${title}` : `title: "${title}"`;
+  let at = src.indexOf(needle);
   while (at !== -1) {
     // The object ends at its "});" (a "}" alone can be a template's ${...}).
     const close = src.indexOf("});", at);
     const body = src.slice(at, close);
     const m = body.match(/type:\s*"([a-z_]+)"/);
     out.push(m ? m[1] : "(none)");
-    at = src.indexOf(`title: "${title}"`, at + 1);
+    at = src.indexOf(needle, at + 1);
   }
   return out;
 }
@@ -38,7 +39,8 @@ function typesForTitle(src: string, title: string): string[] {
 const SENDERS: Array<{ file: string; title: string }> = [
   { file: "supabase/functions/process-scheduled-payouts/index.ts", title: "Payout sent" },
   // Q2329: the tip Checkout webhook no longer writes its own tip notice (trg_notify_helper_tip, financial_alerts, is the one).
-  { file: "supabase/functions/_shared/heldTipRepay.ts", title: "You received a tip!" },
+  // JOB-399: the held-tip notice now uses the paid-tip words (keptTipNotice), so its title is `notice.title`.
+  { file: "supabase/functions/_shared/heldTipRepay.ts", title: "notice.title" },
 ];
 
 describe("payouts and tips sit under one notice switch (NOID-15)", () => {

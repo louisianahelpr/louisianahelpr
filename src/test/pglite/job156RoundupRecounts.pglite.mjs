@@ -6,7 +6,7 @@
  *   NEW_MIGRATION=skip node src/test/pglite/job156RoundupRecounts.pglite.mjs # RED (the 20261025182522 roundup)
  *
  * net.http_post is stubbed to record each email body; vault.decrypted_secrets is a table.
- *   R1 a poster whose counter says 3 but whose job was filled gets no roundup, and is paced from the previous email
+ *   R1 (2026-12-16) a poster whose counter says 3 but whose job was filled gets no roundup, and is paced from the previous email
  *   R2 a poster whose counter says 3 but two of those withdrew reads "You have 1 more new applicant."
  *   R3 a poster with 2 live applicants on an open job reads "You have 2 more new applicants."
  *   R4 every claimed counter is reset to 0 either way

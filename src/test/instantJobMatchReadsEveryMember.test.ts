@@ -1,5 +1,5 @@
 /**
- * JOB-036: instant-job-match read its candidates with one unpaged `from("profiles")` call, which PostgREST caps at
+ * JOB-036 (audit 12-03, re-read 2026-12-16): instant-job-match read its candidates with one unpaged `from("profiles")` call, which PostgREST caps at
  * 1000 rows, so past 1000 verified members candidates were cut arbitrarily before ranking. The read now goes through
  * _shared/paginate.ts scanAll (ordered, paged, checked against the exact count) and a short read is an error.
  */

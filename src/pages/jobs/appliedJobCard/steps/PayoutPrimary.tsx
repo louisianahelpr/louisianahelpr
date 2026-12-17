@@ -49,7 +49,7 @@ export function PayoutPrimary({
   return (
     <JobStepPrimaryButton
       icon={CheckCircle2}
-      label={busy ? "…" : tooEarly ? `Available in ${minutesLeft} min` : "Mark it done"}
+      label={busy ? "Marking done…" : tooEarly ? `Available in ${minutesLeft} min` : "Mark it done"}
       onClick={onComplete}
       disabled={busy || tooEarly}
     />

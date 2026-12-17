@@ -200,7 +200,7 @@ describe("DEC-534 Book again never copies a haul-away job as a plain moving job"
 
   it("DEC-534 a plain finished job offers 'Book Hallie again'; a haul-away job does not", async () => {
     answer({ [HJOB]: { kind: "haul_away", order_id: null, items: [{ id: ITEM, title: "Oak dresser" }] } });
-    const again = () => screen.queryAllByRole("button", { name: /^(Book Hallie again|Re-Post)\b/ });
+    const again = () => screen.queryAllByRole("button", { name: /^(Book Hallie again|Post again)\b/ });
     const plain = wrap(<CompletedStep {...ctxFor(SJOB)} />);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("declutter_job_origin", { p_job_id: SJOB }));
     await openMore(plain.container);

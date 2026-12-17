@@ -70,7 +70,7 @@ describe("a crew job's words name the crew", () => {
     expect(step).toContain('release the money to ${crew ? "your crew" : "your Helpr"}');
     expect(step).toMatch(/helperName=\{crew \? "Your crew" : job\.helper_id/);
     const done = code("src/pages/posts/postedJobCard/steps/CompletedStep.tsx");
-    expect(done).toMatch(/const reviewAria = crew && nextCrewMember\s*\?\s*`Review — review your crew/);
+    expect(done).toMatch(/const reviewAria = crew && nextCrewMember\s*\?\s*`Leave a review: review your crew/);
     expect(done).toContain("ariaLabel={reviewAria}");
   });
 

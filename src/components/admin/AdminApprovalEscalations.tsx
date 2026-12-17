@@ -187,7 +187,7 @@ export function AdminApprovalEscalations() {
         layout="wrap"
         className="w-fit"
         options={[
-          { value: "open", label: pillLabel("Awaiting a human", counts.get(false)) },
+          { value: "open", label: pillLabel("Needs a decision", counts.get(false)) },
           { value: "all", label: pillLabel("Including reviewed", counts.get(true)) },
         ]}
         value={includeResolved ? "all" : "open"}
@@ -236,7 +236,7 @@ export function AdminApprovalEscalations() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-foreground text-ds-13 min-w-0">{row.title ?? "Untitled job"}</h3>
                       <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-10 font-semibold uppercase tracking-wide", toneBadgeClasses.danger)}>
-                        <Hourglass className="w-3 h-3" /> {row.still_waiting ? "Awaiting a human" : "Settled since"}
+                        <Hourglass className="w-3 h-3" /> {row.still_waiting ? "Needs a decision" : "Settled since"}
                       </span>
                       {reviewed && row.resolved_at && (
                         <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-ds-10 font-semibold uppercase tracking-wide", toneBadgeClasses.success)}>
@@ -302,7 +302,7 @@ export function AdminApprovalEscalations() {
               This approves "{confirming.title ?? "this job"}" as if the poster had: the ${formatPriceExact(Number(confirming.budget ?? 0))} held is scheduled to the Helpr and sent {STANDARD_PAYOUT_PHRASE}. Both sides are told the date. This can't be undone from here.
             </>
           }
-          primaryLabel="Approve and pay"
+          primaryLabel="Approve and release"
           onPrimary={() => { const row = confirming; setConfirming(null); void run(row, "approve"); }}
           secondaryLabel="Cancel"
         />

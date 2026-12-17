@@ -113,8 +113,8 @@ export function CompletedStep({
   // its name read "leave a review for Eli" on a three-person crew). Guard: src/test/crewCopyNamesTheCrew.test.tsx.
   const crewLeft = meta?.crewToReview?.length ?? 0;
   const reviewAria = crew && nextCrewMember
-    ? `Review — review your crew, one at a time: ${nextCrewMember.name} next${crewLeft > 1 ? `, ${crewLeft} left` : ""}`
-    : `Review — leave a review for ${reviewName}`;
+    ? `Leave a review: review your crew, one at a time, ${nextCrewMember.name} next${crewLeft > 1 ? `, ${crewLeft} left` : ""}`
+    : `Leave a review for ${reviewName}`;
   const hasProof = (job.proof_before_urls?.length ?? 0) > 0 || (job.proof_after_urls?.length ?? 0) > 0;
   // Q709(c), owner 2026-10-05: a crew is tipped member by member, ONE Tip per
   // member row, each showing "Tipped" once that member has been tipped (like
@@ -156,7 +156,7 @@ export function CompletedStep({
         (canReview && !hasReviewed) || offerTip ? (
           <>
             {canReview && !hasReviewed ? (
-              <JobStepPrimaryButton icon={Star} label="Review" ariaLabel={reviewAria} onClick={() => onReview(job)} />
+              <JobStepPrimaryButton icon={Star} label="Leave a review" ariaLabel={reviewAria} onClick={() => onReview(job)} />
             ) : null}
             {offerTip ? (
               // V-140 (fix queue 1203): on a paid, finished job a bare "Tip" read as money still owed; it says optional.
@@ -249,7 +249,7 @@ export function CompletedStep({
         /* ONE "book them again" (owner 2026-11-01: the done list showed "Book Eli again" AND "Hire again"; keep one,
            the clearer label). "Book <Helpr> again" (Q2471 #3, owner 2026-10-29): the SAME job copied (never its
            date) as a direct offer to this Helpr, opening at When and where; every field stays editable there, so a
-           different job for the same Helpr starts here too. A crew job has no one Helpr: Re-Post.
+           different job for the same Helpr starts here too. A crew job has no one Helpr: Post again (JOB-318: one name on every card).
            Guard: src/test/bookAgainOneTap.test.tsx ("one book-again"). */
         haulAway ? null :
         job.helper_id && !crew ? (
@@ -266,8 +266,8 @@ export function CompletedStep({
           <JobActionChip
             key="again"
             icon={RotateCcw}
-            label="Re-Post"
-            ariaLabel="Re-Post — post this job again"
+            label="Post again"
+            ariaLabel="Post again: post this job again"
             tone="primary"
             onClick={ageGate("post", () => navigate(`/post-job?rebook=${job.id}`))}
             ageGated={ageGatedProps("post")}

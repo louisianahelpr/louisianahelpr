@@ -39,6 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -128,6 +129,8 @@ const AdminIDVReview = () => {
   // so it's the one decision safe to batch.
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkRunning, setBulkRunning] = useState(false);
+  // JOB-584: bulk approve asks first, like the single Approve (it skipped the check).
+  const [bulkConfirm, setBulkConfirm] = useState(false);
 
   const toggleSelected = (userId: string) => {
     setSelected((prev) => {
@@ -177,7 +180,7 @@ const AdminIDVReview = () => {
       if (error) throw await functionInvokeError(error);
       confirmConsequential(
         decision === "manual_verify"
-          ? "Approved. They can now send offers and get paid."
+          ? "Approved. They can send offers and be hired now."
           : decision === "request_id_reupload"
             ? "Sent. They have a fresh verification attempt."
             : "Rejected. They stay listed here so this can be undone.",
@@ -233,7 +236,7 @@ const AdminIDVReview = () => {
     qc.invalidateQueries({ queryKey });
     // Report the partial outcome honestly. A blanket "Approved" after two of
     // five succeeded is how a queue silently keeps stale rows.
-    if (failures.length === 0) toast.success(`Approved ${ok} member${ok === 1 ? "" : "s"}.`);
+    if (failures.length === 0) toast.success(`Approved ${ok} ${ok === 1 ? "person" : "people"}.`);
     else if (ok === 0) toast.error(`None approved — ${failures.length} failed.`);
     else toast.warning(`Approved ${ok}, but ${failures.length} failed: ${failures.join(", ")}.`);
   };
@@ -244,7 +247,7 @@ const AdminIDVReview = () => {
     <AdminViewShell>
       <AdminCard
         title="Pending identity reviews"
-        subtitle="Members Stripe couldn't verify on its own. Approving marks them Admin Verified; it doesn't say Stripe passed them."
+        subtitle="People Stripe charged for an ID check and couldn't verify. Posters need ID to send an offer; Helprs need it to be hired. Approving marks them Admin Verified; it does not claim Stripe passed them."
         action={
           waiting > 0 ? (
             <Badge className="bg-accent/20 text-[hsl(var(--accent-ink))] border-accent/30 text-ds-11">
@@ -282,7 +285,7 @@ const AdminIDVReview = () => {
             variant="inline"
             icon={ShieldCheck}
             title="Nobody is waiting on a human"
-            body="Members land here only when Stripe charged for a check and couldn't verify it."
+            body="People land here only when Stripe charged them for an ID check and could not verify it."
           />
         ) : (
           <div className="space-y-3">
@@ -298,7 +301,7 @@ const AdminIDVReview = () => {
                   <Button size="sm" variant="ghost" disabled={bulkRunning} onClick={() => setSelected(new Set())}>
                     Clear
                   </Button>
-                  <Button size="sm" disabled={bulkRunning} onClick={approveSelected}>
+                  <Button size="sm" disabled={bulkRunning} onClick={() => setBulkConfirm(true)}>
                     <CheckCircle2 className="w-4 h-4 mr-1" />
                     {bulkRunning ? "Approving…" : `Approve ${selected.size}`}
                   </Button>
@@ -325,7 +328,7 @@ const AdminIDVReview = () => {
                         checked={selected.has(r.user_id)}
                         onChange={() => toggleSelected(r.user_id)}
                         disabled={bulkRunning}
-                        aria-label={`Select ${r.full_name || r.email || "this Helpr"} for bulk approval`}
+                        aria-label={`Select ${r.full_name || r.email || "this person"} for bulk approval`}
                       />
                     </label>
                     <div className="w-10 h-10 rounded-full bg-accent/20 text-[hsl(var(--accent-ink))] flex items-center justify-center text-ds-13 font-bold shrink-0">
@@ -433,12 +436,23 @@ const AdminIDVReview = () => {
         )}
       </AdminCard>
 
+      <BrandConfirmDialog
+        open={bulkConfirm}
+        onOpenChange={setBulkConfirm}
+        title={`Approve ${selected.size} ${selected.size === 1 ? "person" : "people"}?`}
+        description="Only approve people whose ID you've checked in Stripe. Each gets an Admin Verified badge, and the decision is written to the admin audit log."
+        primaryLabel={`Approve ${selected.size}`}
+        primaryTone="bark"
+        onPrimary={() => { setBulkConfirm(false); void approveSelected(); }}
+        secondaryLabel="Cancel"
+      />
+
       <Dialog open={!!confirming} onOpenChange={(open) => !open && setConfirming(null)}>
         <DialogContent role="alertdialog">
           <DialogHero
             title={
               confirming?.decision === "manual_verify"
-                ? `Approve ${confirming.row.full_name || confirming.row.email || "this Helpr"}?`
+                ? `Approve ${confirming.row.full_name || confirming.row.email || "this person"}?`
                 : confirming?.decision === "request_id_reupload"
                   ? "Give them another attempt?"
                   : "Reject this verification?"

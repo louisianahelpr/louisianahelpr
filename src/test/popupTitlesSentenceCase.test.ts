@@ -272,7 +272,12 @@ describe("every pop-up title is sentence case", () => {
     // SheetHero t("dsl.strike.appealTitle")).
     // 281 (audit-ml-1216 job-07, JOB-309): +1 "Approve without the fix?", CompletionChoiceSheet's SheetHero while a
     // requested fix is still owed.
-    expect(all.length).toBe(281);
+    // 284 (audit lane job-13, 12-16): +3 admin confirms: "Dismiss this report?" (AdminReports, JOB-573), "Approve
+    // {n} people?" (AdminIDVReview bulk approve, JOB-584) and "Release this hold?" on a held payout batch (BatchRow,
+    // JOB-586).
+    // 286 (same lane): +2 "Lift this restriction?" (ActiveRestriction, JOB-579) and "Release this job's payout hold?"
+    // (JobPayoutHolds, JOB-577).
+    expect(all.length).toBe(286);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

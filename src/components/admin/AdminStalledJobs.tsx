@@ -256,8 +256,8 @@ const StalledJobsInner = () => {
           layout="wrap"
           className="w-fit"
           options={[
-            { value: "open", label: pillLabel("Awaiting a human", counts.get(false)) },
-            { value: "all", label: pillLabel("Including resolved", counts.get(true)) },
+            { value: "open", label: pillLabel("Needs you", counts.get(false)) },
+            { value: "all", label: pillLabel("Including reviewed", counts.get(true)) },
           ]}
           value={includeResolved ? "all" : "open"}
           onChange={(next) => setIncludeResolved(next === "all")}
@@ -296,7 +296,7 @@ const StalledJobsInner = () => {
             body={
               includeResolved
                 ? "No job has reached 48 hours past its scheduled end with nobody marking it done."
-                : "Every escalated job has been looked at. Switch to Including resolved to see the ones that were."
+                : "Every escalated job has been looked at. Switch to Including reviewed to see the ones that were."
             }
           />
         ) : (
@@ -370,7 +370,7 @@ const StalledJobRow = ({
                 </>
               ) : (
                 <>
-                  <AlarmClock className="w-3 h-3" /> Awaiting a human
+                  <AlarmClock className="w-3 h-3" /> Needs you
                 </>
               )}
             </span>

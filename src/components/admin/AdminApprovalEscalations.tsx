@@ -25,6 +25,7 @@ import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { userFacingError } from "@/lib/userFacingError";
 import { formatPriceExact, formatTimestamp } from "@/lib/format";
+import { adminPaymentLabel, jobStatusLabel } from "@/lib/statusLabels";
 import { cn } from "@/lib/utils";
 import {
   APPROVAL_WINDOW_HOURS,
@@ -187,7 +188,7 @@ export function AdminApprovalEscalations() {
         layout="wrap"
         className="w-fit"
         options={[
-          { value: "open", label: pillLabel("Needs a decision", counts.get(false)) },
+          { value: "open", label: pillLabel("Needs you", counts.get(false)) },
           { value: "all", label: pillLabel("Including reviewed", counts.get(true)) },
         ]}
         value={includeResolved ? "all" : "open"}
@@ -236,7 +237,7 @@ export function AdminApprovalEscalations() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-foreground text-ds-13 min-w-0">{row.title ?? "Untitled job"}</h3>
                       <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-10 font-semibold uppercase tracking-wide", toneBadgeClasses.danger)}>
-                        <Hourglass className="w-3 h-3" /> {row.still_waiting ? "Needs a decision" : "Settled since"}
+                        <Hourglass className="w-3 h-3" /> {row.still_waiting ? "Needs you" : "Settled since"}
                       </span>
                       {reviewed && row.resolved_at && (
                         <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-ds-10 font-semibold uppercase tracking-wide", toneBadgeClasses.success)}>
@@ -245,7 +246,7 @@ export function AdminApprovalEscalations() {
                       )}
                     </div>
                     <p className="text-ds-11 text-muted-foreground tabular-nums">
-                      ${formatPriceExact(Number(row.budget ?? 0))} held · payment {row.payment_status ?? "unknown"} · job {row.status ?? "unknown"}
+                      ${formatPriceExact(Number(row.budget ?? 0))} held · {adminPaymentLabel(row.payment_status) || "Payment unknown"} · {jobStatusLabel(row.status) || "Status unknown"}
                     </p>
                     <p className="text-ds-11 font-semibold text-destructive-ink">{escalationWhy(row)}</p>
                     {row.escalated_at && <p className="text-ds-11 text-muted-foreground">Escalated {formatTimestamp(row.escalated_at)}</p>}

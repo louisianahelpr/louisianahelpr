@@ -8,5 +8,6 @@
 export type SupportQueueFilter = "pending" | "resolved" | "dismissed" | "all";
 export const supportQueueKey = (filter: SupportQueueFilter) => ["admin-support", filter] as const;
 
-export type ReportQueueFilter = "pending" | "investigating" | "resolved" | "dismissed" | "all";
+/** "open" (JOB-574) is no tab: it is new + investigating, the rail badge's and Priority Alert's count. */
+export type ReportQueueFilter = "pending" | "investigating" | "resolved" | "dismissed" | "all" | "open";
 export const reportsQueueKey = (filter: ReportQueueFilter) => ["admin-reports", filter] as const;

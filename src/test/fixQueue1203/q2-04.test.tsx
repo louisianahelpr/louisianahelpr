@@ -45,7 +45,7 @@
  * @mutate src/components/shops/shopsUi.tsx | label: wordInLang(`shb.group.${c.group_slug}`, c.group_label), | label: c.group_label,
  * @mutate src/lib/shops/hours.ts |     return { open: true, label: wordInLang("shb.hours.openUntil", `Open now · until ${time}`, { time }) }; |     return { open: true, label: `Open now · until ${time}` };
  * @mutate src/lib/shops/hours.ts | : wordInLang(`shb.hours.on.${day}`, WEEKDAYS[day]); | : WEEKDAYS[day];
- * @mutate src/components/shops/shopsUi.tsx |           {tr(label)} |           {label}
+ * @mutate src/components/shops/shopsUi.tsx |                 {tr(label)}\n              </button> |                 {label}\n              </button>
  * @mutate src/components/shops/shopsUi.tsx | {tr("shb.rating.none")} | No reviews yet
  * @mutate src/components/shops/shopsUi.tsx |       body={tr("shb.soonBody")} |       body={SHOPS_OPENS_SOON_BODY}
  * @mutate src/components/shops/ShopProfile.tsx | {t(`shb.day.${i}` as MsgKey)} | {day}

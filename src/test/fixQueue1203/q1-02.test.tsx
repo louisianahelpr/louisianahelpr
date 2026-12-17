@@ -16,7 +16,7 @@
  * @mutate src/lib/shops/errors.ts |   if (/does not allow contact details in Shops\.$/.test(message)) return message; |
  * @mutate src/lib/shops/errors.ts |   return words && words !== key ? words : null; |   return null;
  * @mutate src/lib/shops/errors.ts |     return words && words !== key ? words : text; |     return text;
- * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]); |
+ * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "day" \|\| tok === "day2") vals[tok] = dayInSpanish(m[i + 1]); |       if (tok === "day2") vals[tok] = dayInSpanish(m[i + 1]);
  * @mutate supabase/functions/shop-checkout/index.ts |   return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status); |   return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT o.is_digital\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.shop_local_today() > o.ready_date THEN | IF false THEN

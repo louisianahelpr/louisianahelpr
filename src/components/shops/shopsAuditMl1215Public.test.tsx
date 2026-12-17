@@ -16,7 +16,7 @@
  * @mutate src/components/shops/PublicShopView.tsx | <p className="text-center text-ds-13 text-muted-foreground" data-testid="public-shop-how">{t("shb.pub.how")}</p> |
  * @mutate src/components/shops/PublicShopView.tsx |       <PublicShopReviews shop={shop} signedIn={signedIn} back={back} />\n |
  * @mutate src/components/shops/PublicShopView.tsx | preorders={preorders} onOpen= | onOpen=
- * @mutate src/components/shops/PublicShopItemSheet.tsx | {item.preorder ? preorderLabel(item.preorder) : readinessLabel(item)} | {readinessLabel(item)}
+ * @mutate src/components/shops/PublicShopItemSheet.tsx |                 {item.preorder ? ( |                 {false ? (
  * @mutate src/components/shops/PublicShopExtras.tsx |       {shop.takes_custom === true && ( |       {false && (
  * @mutate src/components/shops/PublicShopView.tsx | useState<string \| null>(() => new URLSearchParams(search).get("item")) | useState<string \| null>(null)
  * @mutate api/share.ts |   if ((shop as { paused?: unknown }).paused === true) { |   if (false) {

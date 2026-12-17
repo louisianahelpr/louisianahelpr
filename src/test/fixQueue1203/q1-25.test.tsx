@@ -36,11 +36,11 @@
  * @mutate src/lib/shops/errors.ts |   problem_not_yours: "shb.err.problemNotYours", |
  * @mutate src/components/shops/ShopDigitalOrder.tsx | && !reportedAt && !withdrawn && !handover.isLoading && ( | && !reportedAt && !handover.isLoading && (
  * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql | AND h.problem_withdrawn_at IS NOT NULL) THEN | AND false) THEN
- * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |   IF h.problem_withdrawn_at IS NOT NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261217013357_shops_problem_alert_names_the_kind.sql |   IF h.problem_withdrawn_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/lib/i18n/enShopOrders.ts | "The shop gets paid when the 72 hours are up." | "The shop gets paid and the sale is final."
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |   PERFORM public.shops_confirm_pickup(o.id); |   NULL;
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {
- * @mutate src/lib/shops/orders.ts |     case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up"; |     case "handed_over": return "Picked up";
+ * @mutate src/lib/shops/orders.ts |       if (confirmedHow === "admin") return tr("sho.closedByHelprShopPaid");\n |
  * @mutate src/components/shops/ShopTalk.tsx |               {open && <ShopTalkMenu name={blockName(t)} onBlock={() => setBlocking(true)} />} |
  * @mutate supabase/migrations/20261206172127_shops_delivery_orders_hand_over_in_person.sql |     NEW.handover_mode := 'in_person';\n  ELSIF NEW.handover_mode | NULL;\n  ELSIF NEW.handover_mode
  * @mutate supabase/migrations/20261206172128_shops_block_from_talk.sql |   SELECT CASE WHEN v_side = 'buyer' THEN s.owner_id ELSE t.buyer_id END INTO v_other | SELECT t.buyer_id INTO v_other

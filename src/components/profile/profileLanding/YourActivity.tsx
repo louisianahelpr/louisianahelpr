@@ -1,6 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { loadModule, untilReload } from "@/lib/loadModule";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { openingSoonLine } from "@/components/mobileNav/useSectionTabs";
 import { useOpenActivitySections } from "./openActivitySections";
@@ -15,6 +13,7 @@ import { useActivityData } from "@/hooks/useActivityData";
 import { bookedWorkCount } from "@/components/job-card/bookedWork";
 import { ChevronRight } from "lucide-react";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
+import { useMyShopId } from "./useMyShopId";
 
 /** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids.
  *  Fix queue 1203 V-301: the Jobs and Declutter tiles read as a sentence with the section word above them ("Jobs
@@ -29,9 +28,8 @@ const TILE_KEY: Record<string, MsgKey> = {
   Renting: "yp.you.tile.renting",
   Owning: "yp.you.tile.owning",
 };
-// SHO-030: the has-a-shop read loads the Shops data code only when Shops is open here (the same cached key as /shops
-// and the Create sheet), never on every /profile load. Only the import goes through loadModule (JAVASCRIPT-54).
-const shopsApi = () => loadModule(() => import("@/lib/shops/api"));
+// SHO-030: the has-a-shop read (useMyShopId) loads the Shops data code only when Shops is open here (the same cached
+// key as /shops and the Create sheet), never on every /profile load.
 
 /** V-301: one gray line under YOUR ACTIVITY says what each open section is. */
 const SECTION_HINT: Partial<Record<SectionKey, MsgKey>> = {
@@ -111,9 +109,11 @@ export function YourActivity() {
   const { open, closed } = useOpenActivitySections();
   // SHO-030: with no shop, "My shop" landed on "You don't have a shop yet"; the tile says "Open a shop" and opens the
   // form instead. Until the answer is in it stays "My shop" (its place and height never change).
-  const shopsOpen = open.some((s) => s.key === "shops");
-  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: () => shopsApi().then((m) => (m ? m.fetchMyShopId() : untilReload())), enabled: shopsOpen });
-  const noShop = myShop.isSuccess && !myShop.data;
+  // SHO-500: "My shop" says "Open a shop" to a member with no shop, and "2 to answer" to a shop with orders waiting
+  // (the same shops to-dos Home lists). One read (["shops", "mine"]): null is no shop, undefined still loading.
+  const myShopId = useMyShopId(!!user && open.some((s) => s.key === "shops"));
+  const noShop = myShopId === null;
+  const shopTodos = (summary.todos ?? []).filter((td) => td.section === "shops").length;
   const { t: tr } = useLanguage();
   const sectionName = (s: { path: string; label: string }) => { const k = navKey(s.path, s.label); return k ? tr(k) : s.label; };
 
@@ -138,7 +138,8 @@ export function YourActivity() {
             const section = sectionName(s);
             const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count];
             const next = none && t.count ? NEXT_STEP[t.count] : undefined;
-            const status = n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : "";
+            const shopAnswer = t.label === "My shop" && !!myShopId && shopTodos > 0 ? tr("yp.you.count.shopToAnswer", { n: shopTodos }) : "";
+            const status = shopAnswer || (n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : "");
             return (
               <GlassTileButton
                 key={`${s.key}-${t.label}`}

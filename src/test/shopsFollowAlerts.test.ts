@@ -10,11 +10,13 @@
  *   3. shops_following is in the newest notifications_type_check and every client/edge registry; its email switch
  *      defaults OFF (no email sender) and the settings row says so.
  *
- * @mutate supabase/migrations/20261216022817_shops_follower_notice_opens_the_item.sql |   IF NEW.status IS DISTINCT FROM 'live' OR NEW.followers_told_at IS NOT NULL THEN |   IF NEW.status IS DISTINCT FROM 'live' THEN
- * @mutate supabase/migrations/20261216022817_shops_follower_notice_opens_the_item.sql |      WHERE f.shop_id = v_shop.id\n       AND f.user_id <> v_shop.owner_id\n       AND NOT public.are_users_blocked(f.user_id, v_shop.owner_id)\n |      WHERE f.shop_id = v_shop.id\n       AND f.user_id <> v_shop.owner_id\n
- * @mutate supabase/migrations/20261216022817_shops_follower_notice_opens_the_item.sql |   IF coalesce(NEW.is_seed, false) THEN\n    RETURN NEW;\n  END IF;\n |
- * @mutate supabase/migrations/20261216022817_shops_follower_notice_opens_the_item.sql |   EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;\n |
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |   IF NEW.status IS DISTINCT FROM 'live' OR NEW.followers_told_at IS NOT NULL THEN |   IF NEW.status IS DISTINCT FROM 'live' THEN
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |      WHERE f.shop_id = v_shop.id\n       AND f.user_id <> v_shop.owner_id\n       AND NOT public.are_users_blocked(f.user_id, v_shop.owner_id)\n |      WHERE f.shop_id = v_shop.id\n       AND f.user_id <> v_shop.owner_id\n
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |   IF coalesce(NEW.is_seed, false) THEN\n    RETURN NEW;\n  END IF;\n |
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |   EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;\n |
  * @mutate supabase/migrations/20261112070000_shops_follow_alerts.sql |   BEFORE INSERT OR UPDATE OF status ON public.shop_items | AFTER DELETE ON public.shop_items
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |        AND n.type = 'shops_following' AND n.link = v_link\n       AND n.created_at |        AND n.type = 'shops_following' AND n.link = v_link AND NOT n.read\n       AND n.created_at
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql | char_length('New from ' || v_shop.name) <= 40 | char_length('New from ' || v_shop.name) <= 200
  * @mutate supabase/migrations/20261112070000_shops_follow_alerts.sql | email_shops_following boolean NOT NULL DEFAULT false; | email_shops_following boolean NOT NULL DEFAULT true;
  */
 import { describe, expect, it } from "vitest";
@@ -49,6 +51,22 @@ describe("Shops: new from shops you follow (L92)", () => {
     }
     expect(body).toContain("'shops_following', v_link, v_shop.owner_id");
     expect(body).toMatch(/EXCEPTION WHEN OTHERS THEN RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;/);
+  });
+
+  it("SHO-490: at most one notice per shop a day: a READ notice from today is rewritten too, never a second row", () => {
+    const body = flat(DEFS.get("shop_items_tell_followers")?.stmt ?? "");
+    // The rewrite and the insert guard both look at any notice for the shop in the last 24 hours, read or not.
+    expect(body).toContain("AND n.type = 'shops_following' AND n.link = v_link AND n.created_at > now() - interval '24 hours'");
+    expect(body).toContain("WHERE n.user_id = f.user_id AND n.type = 'shops_following' AND n.link = v_link AND n.created_at > now() - interval '24 hours'");
+    expect(body).not.toMatch(/n\.link = v_link AND NOT n\.read/);
+    // The settings row's promise this keeps.
+    expect(read("src/lib/i18n/enShopOrders.ts")).toContain("at most once a day");
+  });
+
+  it("SHO-494: the follow alert's title fits the 40-character lock-screen budget", () => {
+    const body = flat(DEFS.get("shop_items_tell_followers")?.stmt ?? "");
+    expect(body).toContain("CASE WHEN char_length('New from ' || v_shop.name) <= 40 THEN 'New from ' || v_shop.name ELSE 'New from a shop you follow' END");
+    expect("New from a shop you follow".length).toBeLessThanOrEqual(40);
   });
 
   it("shops_following is in the newest type CHECK, every registry, and its email switch defaults OFF", () => {

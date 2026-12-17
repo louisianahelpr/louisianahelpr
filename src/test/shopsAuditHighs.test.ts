@@ -14,9 +14,9 @@
  *
  * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN | IF false THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |      AND public.shop_local_today() < o.ready_date\n |      AND false\n
- * @mutate supabase/migrations/20261215120200_sho244_order_notice_words.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
- * @mutate supabase/migrations/20261215120200_sho244_order_notice_words.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
- * @mutate supabase/migrations/20261215120000_sho235_shop_order_end_emails.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
+ * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |        OR public.shop_owner_sell_block_reason(o.seller_id) IS NOT NULL\n |
+ * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 >= (SELECT c.cap_cents
+ * @mutate supabase/migrations/20261206171832_shops_download_receipt_email.sql |          AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%')))) |          AND false))
  * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |       r := public.shop_write_refund(o.id, 'shop_removed', left(btrim(p_reason), 500)); |       r := NULL;
  * @mutate supabase/migrations/20261206204013_shops_hide_always_tells_owner.sql |               WHERE so.shop_id = p_shop_id AND so.status IN ('held', 'awaiting_hold') ORDER BY so.id FOR UPDATE |               WHERE false
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const inPerson = order.handover_mode === "in_person" && !helprDelivers; |   const inPerson = order.handover_mode === "in_person";
@@ -66,7 +66,8 @@ describe("Shops audit 11-12 Highs", () => {
   it("S005: every buyer Shops notice that says money is coming back is emailed", () => {
     const last = [...files].reverse().find((f) => read(`supabase/migrations/${f}`).includes("CREATE TRIGGER trg_email_shop_order_notice"))!;
     const sql = flat(read(`supabase/migrations/${last}`));
-    expect(sql).toContain("OR (NEW.link LIKE '/shops/orders%' AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%'))))");
+    // SHO-493 (20261217024500): the no-show strike notices ("nothing is refunded") are left out by title.
+    expect(sql).toContain("OR (NEW.link LIKE '/shops/orders%' AND NEW.title NOT IN ('Missed pickup', 'Missed delivery', 'Missed appointment') AND (NEW.message ILIKE '%refund%' OR NEW.message ILIKE '%back to your card%' OR NEW.message ILIKE '%coming back%'))))");
   });
 
   it("S006: no newest Shops function promises \"add your side on the order\"", () => {

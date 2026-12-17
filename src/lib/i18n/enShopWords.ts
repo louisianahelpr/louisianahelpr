@@ -176,6 +176,7 @@ export const enShopWords = {
   "she.delivery_frozen": "This order's delivery can't change now. Start a new order to change it.",
   "she.shop_no_helpr_delivery": "This shop doesn't offer Helpr delivery. Choose pickup.",
   "she.invalid_payment": "We couldn't open the payment page just now. Please try again.",
+  "she.quote_already_ordered": "You already ordered this price. It's in your orders.",
   "she.order_not_open": "This order is already closed or answered. Refresh to see where it stands.",
   "she.order_not_payable": "This order can't be paid any more. Start a new order.",
   "she.preorder_full": "Not that many are left to preorder. Lower the number and try again.",

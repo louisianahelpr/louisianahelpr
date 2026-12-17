@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1416,
     "files": 419,
-    "rendering": 1343,
-    "suppressedByPolicy": 73,
+    "rendering": 1344,
+    "suppressedByPolicy": 72,
     "byKind": {
       "confirmConsequential": 52,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 316,
+      "toast": 317,
       "toast.error": 912,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 80,
+      "toast.success": 79,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
@@ -18910,17 +18910,17 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 117,
-      "kind": "toast.success",
+      "line": 124,
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "t(said.words)"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 131,
+      "line": 138,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18930,7 +18930,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 136,
+      "line": 143,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

@@ -51,3 +51,9 @@ describe("SHO-320: Release on a two-charge refund says what to do", () => {
     expect(copy.two_charge_refund_by_hand).toMatch(/both payments.*Mark settled by hand/);
   });
 });
+
+describe("SHO-326: a second tap on an ordered price", () => {
+  it("quote_already_ordered says it is in the orders", () => {
+    expect(shopsErrorMessage(new Error("quote_already_ordered"))).toBe("You already ordered this price. It's in your orders.");
+  });
+});

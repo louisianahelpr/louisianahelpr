@@ -79,3 +79,26 @@ function readdirLater(name: string): string[] {
     .filter((f) => f > "20261217014349_shops_cancel_refund_words_and_emails.sql" && f.endsWith(".sql"))
     .filter((f) => readFileSync(join(DIR, f), "utf8").includes(`CREATE TRIGGER ${name}`));
 }
+
+describe("SHO-326 SHO-335: custom request and price endings (20261217022201)", () => {
+  it("a price already ordered says so, before the not-open refusal", () => {
+    const b = body("shops_order_custom_quote");
+    const already = b.indexOf("IF r.status = 'accepted' THEN");
+    expect(already).toBeGreaterThan(0);
+    expect(b.slice(already, already + 200)).toMatch(/RAISE EXCEPTION 'quote_already_ordered'/);
+    expect(already).toBeLessThan(b.indexOf("RAISE EXCEPTION 'quote_not_open'"));
+  });
+  it("the sweep tells the shop its price ended, and never ends a price whose page is still open", () => {
+    const b = body("shop_custom_request_sweep");
+    expect(b).toContain("'Your price for a custom request ended without an order. There is nothing to do.'");
+    expect(b).toMatch(/o\.status = 'awaiting_hold'\s+AND o\.created_at > now\(\) - interval '31 minutes'/);
+  });
+  it("switching custom orders off closes open requests, supersedes their pages and tells each buyer", () => {
+    const b = body("shops_set_custom_orders");
+    expect(b).toMatch(/IF p_mode = 'off' THEN/);
+    expect(b).toMatch(/SET status = 'declined'[\s\S]*c\.status IN \('requested', 'quoted'\)/);
+    expect(b).toMatch(/SET status = 'superseded'/);
+    expect(b).toContain("stopped taking custom orders, so your request closed. Nothing was charged.");
+    expect(b).toMatch(/CONTINUE WHEN public\.are_users_blocked\(r\.buyer_id, v_uid\)/);
+  });
+});

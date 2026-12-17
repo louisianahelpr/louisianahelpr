@@ -157,6 +157,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   request_not_found: "This request is no longer here. Reload the page.",
   request_not_open: "This request has already been answered or closed.",
   quote_not_open: "This price is no longer open. Ask the shop again.",
+  // SHO-326 (20261217022201): a second tap after the hold landed.
+  quote_already_ordered: "You already ordered this price. It's in your orders.",
   deposit_orders_closed: "Half up front isn't open yet. Pick custom orders paid in full for now.",
   deposit_not_ready: "Paying half up front isn't open yet. Send the shop a new request and it will be paid in full.",
   // Custom orders, 50% deposit (20261106212437, 20261106215722).

@@ -171,6 +171,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.delivery_frozen": "La entrega de este pedido ya no se puede cambiar. Empiece un pedido nuevo para cambiarla.",
   "she.shop_no_helpr_delivery": "Esta tienda no ofrece entrega con Helpr. Elija recoger.",
   "she.invalid_payment": "No pudimos abrir la página de pago ahora. Inténtelo otra vez.",
+  "she.quote_already_ordered": "Ya pidió este precio. Está en sus pedidos.",
   "she.order_not_open": "Este pedido ya está cerrado o respondido. Actualice para ver cómo va.",
   "she.order_not_payable": "Este pedido ya no se puede pagar. Empiece un pedido nuevo.",
   "she.preorder_full": "No quedan tantos en preventa. Baje la cantidad e inténtelo otra vez.",

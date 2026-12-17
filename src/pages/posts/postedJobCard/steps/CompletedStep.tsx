@@ -124,7 +124,8 @@ export function CompletedStep({
   // F29 (audit 2026-10-28): a Helpr whose payout setup is not finished cannot
   // receive a tip (create-payment refuses it). Decided here, from the same
   // fact the hire row's Select reads, so the Tip is never offered and refused.
-  const tipOpen = !crew && !hasTipped;
+  // JOB-391: no tip for a Helpr who deleted their account (helper_id NULL); create-payment refuses it at the last tap.
+  const tipOpen = !crew && !hasTipped && !!job.helper_id;
   const takesTips = useHelprTakesTips(job.helper_id, tipOpen);
   const waitsOnId = useTipWaitsOnId(job.helper_id, tipOpen);
   const offerTip = tipOpen && takesTips !== false;

@@ -183,7 +183,6 @@ export function ScheduleChangeControl({
   askedOfMeOnly = false,
   otherFirst = null,
   viewer,
-  otherFirst,
 }: {
   jobId: string;
   jobTitle: string | null;
@@ -199,8 +198,6 @@ export function ScheduleChangeControl({
   hideAsk?: boolean;
   /** JOB-618/JOB-625: who reads it ("helper" or "poster"). */
   viewer?: ScheduleViewer;
-  /** JOB-618/JOB-625: the other person's first name, or null when it is not loaded. */
-  otherFirst?: string | null;
 }) {
   const [asking, setAsking] = useState(false);
   const { busy, act } = useScheduleChangeAct(jobId, userId);

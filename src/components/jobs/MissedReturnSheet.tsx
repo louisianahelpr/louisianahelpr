@@ -10,6 +10,8 @@ import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { PROOF_PHOTO_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { report } from "@/lib/errorLogger";
+import { safeBlobUrl } from "@/lib/safeBlobUrl";
+import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { userFacingError } from "@/lib/userFacingError";
 import { MISSED_LABEL_HELPR, MISSED_LABEL_POSTER, reportContinueDayMissed } from "@/lib/continueDayMissed";
 
@@ -142,6 +144,7 @@ function PickedThumb({ file, alt }: { file: File; alt: string }) {
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [file]);
-  // Only a local blob: preview is drawn (CodeQL: never feed other text to <img src>).
-  return url?.startsWith("blob:") ? <img src={url} alt={alt} className="h-16 w-16 rounded-ds-md border object-cover" /> : <div className="h-16 w-16 rounded-ds-md border bg-muted" />;
+  // FallbackImg + safeBlobUrl, as DeclutterReturnDropSheet does (CodeQL js/xss-through-dom): no raw <img src> sink.
+  const shown = safeBlobUrl(url);
+  return shown ? <FallbackImg src={shown} alt={alt} className="h-16 w-16 rounded-ds-md border object-cover" /> : <div className="h-16 w-16 rounded-ds-md border bg-muted" />;
 }

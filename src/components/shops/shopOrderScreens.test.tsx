@@ -712,15 +712,16 @@ describe("the dashboard entries", () => {
 describe("Shops deep audit 12-03 lane 06: the order sheet and the review bar", () => {
   it("SHO-220: nothing picked shows no $0.00 totals or fee words, only what to do; SHO-221: the bar says + tax; SHO-225: 48px steppers", async () => {
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
-    expect(await screen.findByText("Free to cancel until the shop accepts")).toBeTruthy();
+    // SHO-164 (fix/audit-ml-1216-sho-02): nothing picked, the shared order form says only to tap an item.
+    expect((await screen.findByTestId("shop-order-empty")).textContent).toBe("Tap an item above to add it to your order.");
     expect(screen.queryByTestId("shop-order-totals")).toBeNull();
     expect(screen.queryByTestId("shop-order-fee-words")).toBeNull();
     expect(screen.queryByText("$0.00")).toBeNull();
-    expect(screen.getByTestId("shop-order-missing").textContent).toBe("Pick at least one item.");
+    fireEvent.click(screen.getByRole("button", { name: "card Candle" }));
+    expect(await screen.findByText("Free to cancel until the shop accepts")).toBeTruthy();
     const more = screen.getByRole("button", { name: "One more Candle" });
     expect(more.className).toContain("h-12");
     expect(more.className).not.toContain("h-14");
-    fireEvent.click(more);
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$11.20");
     expect(screen.getByTestId("shop-order-fee-words")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Review order \(1\)/ }).textContent).toContain("$11.20 + tax");
@@ -819,7 +820,8 @@ describe("Shops deep audit 12-03 lane 06: the shop's dashboard", () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
     fireEvent.click(screen.getByRole("button", { name: "confirm Decline order" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order isn't waiting for an answer any more."));
+    // (train) fix/audit-ml-1216-sho-04 reworded order_not_open.
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order is already closed or answered. Refresh to see where it stands."));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 

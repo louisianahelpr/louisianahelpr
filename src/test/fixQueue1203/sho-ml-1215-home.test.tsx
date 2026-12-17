@@ -44,6 +44,8 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   fetchMyShopId: () => Promise.resolve("shop-1"),
   browseShops: () => (state.holdRows ? new Promise(() => {}) : Promise.resolve([])),
   fetchShopCategories: () => (state.catsFail ? Promise.reject(new Error("Failed to fetch")) : Promise.resolve([])),
+  // SHO-180 (train): Browse lists the shops the member follows; none here.
+  fetchMyFollowedShops: () => Promise.resolve([]),
 }));
 vi.mock("@/lib/shops/bootPrefetch", () => ({ takeShopsFirstPage: () => Promise.resolve(null) }));
 

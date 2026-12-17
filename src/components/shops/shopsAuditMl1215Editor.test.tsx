@@ -131,7 +131,8 @@ describe("SHO-145, SHO-148, SHO-150, SHO-151, SHO-152", () => {
     editor({ status: "draft", kind: "farm", subtype: "eggs" });
     const lead = screen.getByLabelText("Days' notice you need");
     expect(lead.getAttribute("inputmode")).toBe("numeric");
-    expect(screen.getByText("0 means the same day. Up to 60.")).toBeTruthy();
+    // (train) an item with a ready count reads the pickup-notice hint (sed.ie.pickupNoticeHint); "Up to 60" is the others'.
+    expect(screen.getByText("0 means buyers can pick it up today, on a day you're open.")).toBeTruthy();
     expect(screen.getByLabelText("How many are ready").getAttribute("inputmode")).toBe("numeric");
   });
 

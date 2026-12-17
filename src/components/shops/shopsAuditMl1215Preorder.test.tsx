@@ -48,7 +48,7 @@ const ITEM = {
   lead_time_days: 1, stock_count: null, home_kitchen: false, photos: [],
 } as unknown as ShopItem;
 const PRE: ItemPreorder = {
-  item_id: "i1", ready_by: "2026-12-15", goal: 20, goal_by: "2026-12-01", cap: 30, ordered: 12,
+  item_id: "i1", ready_by: "2027-12-15", goal: 20, goal_by: "2027-12-01", cap: 30, ordered: 12, // (train) dates kept ahead of today
   goal_met: false, goal_missed: false, moved: false, open: true,
 };
 

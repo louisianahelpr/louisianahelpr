@@ -234,6 +234,8 @@ const EXPECTED_CALLERS = [
   "shop_items_tell_followers", // L92 follow alerts (20261112070000): a trigger; (the follower, the shop's owner), two parties
   "shop_mark_order_held",
   "shop_orders_custom_request_reopen", // S2-020 (20261112224850): a trigger; (the request's buyer, its shop's owner), two parties
+  // SHO-241 (20261216120300): the signed-in shop owner's own waiting requests; s.owner_id = auth.uid(), always a party.
+  "shop_requests_awaiting_me",
   "shops_accept_order",
   // SHO-036 (20261207103734, restated 20261207112408): the soft close tells each open request's buyer, skipping a
   // blocked pair with are_users_blocked(r.buyer_id, v_uid); v_uid := auth.uid() is the shop's owner, always a party.
@@ -271,15 +273,15 @@ const EXPECTED_CALLERS = [
   "shops_request_preorder",
   "shops_send_custom_request",
   "shops_send_talk_message",
+  // SHO-335 b (20261217022201): switching custom orders off tells each open request's buyer, skipping a blocked pair with
+  // are_users_blocked(r.buyer_id, v_uid); v_uid is the shop's owner (shops_assert_owner_eligible), always a party.
+  "shops_set_custom_orders",
   // SHO-159 (20261216121000): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
   "shops_set_follow",
   // SHO-159 (20261216121000): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
   "shops_shop_items",
   // SHO-159 (20261216121000): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
   "shops_shop_reviews",
-  // SHO-335 b (20261217022201): switching custom orders off tells each open request's buyer, skipping a blocked pair with
-  // are_users_blocked(r.buyer_id, v_uid); v_uid is the shop's owner (shops_assert_owner_eligible), always a party.
-  "shops_set_custom_orders",
   "shops_talk_view",
   "submit_job_quote",
   // Unread-message reminders (20261101200929): asks about the sender vs the

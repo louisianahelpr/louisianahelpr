@@ -46,7 +46,9 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
               // SHO-132: several at once, up to the 12 an item holds; the rest are named, as the start panel does.
               const room = 12 - photos.length;
               const over = picked.length - room;
-              if (over > 0) toast(wordInLang(over === 1 ? "sed.ie.leftOut1" : "sed.ie.leftOut", `An item can have up to 12 photos. ${over} of them ${over === 1 ? "was" : "were"} left out.`, { n: over }));
+              if (over > 0) toast(over === 1
+                ? wordInLang("sed.ie.leftOut1", `An item can have up to 12 photos. ${over} of them was left out.`, { n: over })
+                : wordInLang("sed.ie.leftOut", `An item can have up to 12 photos. ${over} of them were left out.`, { n: over }));
               if (picked.length > 0 && room > 0) onAdd(picked.slice(0, room));
             }}
           />

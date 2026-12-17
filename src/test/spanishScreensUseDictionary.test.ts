@@ -318,9 +318,7 @@ const ALLOWED: Record<string, string[]> = {
   // the same words), and the source name an error report carries (never shown).
   "src/components/shops/ShopItemEditor.tsx": [
     "ShopItemEditor.cottageLimit",
-    "Add ${less} more photo${less === 1 ? \"\" : \"s\"} (3 to 12).",
-    "Remove ${more} photo${more === 1 ? \"\" : \"s\"} (3 to 12).",
-    "Tick ${x.unticked === 1 ? \"the confirmation\" : ",
+    // (train) the publish blockers' count fallbacks moved to shopItemPublishBlockers.ts (not a converted screen).
   ],
   "src/components/shops/ShopItemStartPhotos.tsx": ["An item can have up to 12 photos. ${over} of them ${over === 1 ? \"was\" : \"were\"} left out."],
   // The quoted words inside a wordInLang English fallback (sed.po.blockedStock has its Spanish).

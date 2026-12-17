@@ -3,7 +3,7 @@
  * shop's id is known, with the same reading each picker's own fetch makes.
  *
  * @mutate src/components/shops/ShopDashboardView.tsx |     if (myId.data && !paused) void prefetchShopSettings(qc, myId.data); |     void 0;
- * @mutate src/lib/shops/shopSettings.ts |   if (!delivery.helpr_delivery) seed("delivery-offer", delivery); |   void delivery;
+ * @mutate src/lib/shops/shopSettings.ts |   if (!delivery.helpr_delivery) seed("delivery-offer", delivery); |   seed("delivery-offer", delivery);
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -36,15 +36,19 @@ describe("SHO-106: one settings read seeds every picker", () => {
     expect(qc.getQueryData(["shops", "ready-tap-cancel", "s1"])).toBe("never_shortens");
     expect(qc.getQueryData(["shops", "custom-orders", "s1"])).toBe("full_hold");
     expect(qc.getQueryData(["shops", "handover-mode", "s1"])).toBe("porch");
-    expect(qc.getQueryData(["shops", "delivery-offer", "s1"])).toEqual({ delivers: true, fee_cents: 500, radius_miles: 8, helpr_delivery: true });
+    // SHO-093 (fix/audit-ml-1216-sho-02): with Helpr delivery on, the delivery picker reads its own offer (it adds
+    // whether the shop's pickup point is on the map), so this row is not seeded for it.
+    expect(qc.getQueryData(["shops", "delivery-offer", "s1"])).toBeUndefined();
   });
   it("the dashboard starts it once the shop id is known, before the orders gate", () => {
     const src = blankComments(readFileSync("src/components/shops/ShopDashboardView.tsx", "utf8"));
     const at = src.indexOf("void prefetchShopSettings(qc, myId.data)");
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(src.indexOf("if (myId.isLoading || (!!myId.data && (orders.isLoading"));
-    for (const [file, fn] of [["src/lib/shops/orders.ts", "cancelPolicyOf"], ["src/lib/shops/orders.ts", "readyTapCancelOf"], ["src/lib/shops/orders.ts", "customOrdersOf"], ["src/lib/shops/handover.ts", "handoverModeOf"], ["src/lib/shops/delivery.ts", "deliveryOfferOf"]]) {
+    for (const [file, fn] of [["src/lib/shops/orders.ts", "cancelPolicyOf"], ["src/lib/shops/orders.ts", "readyTapCancelOf"], ["src/lib/shops/orders.ts", "customOrdersOf"], ["src/lib/shops/handover.ts", "handoverModeOf"]]) {
       expect(blankComments(readFileSync(file, "utf8")), fn).toMatch(new RegExp(`return ${fn}\\(unwrap\\(`));
     }
+    // SHO-093: the delivery fetch reads the same row reading, then adds helpr_ready when Helpr delivery is on.
+    expect(blankComments(readFileSync("src/lib/shops/delivery.ts", "utf8"))).toMatch(/const offer = deliveryOfferOf\(unwrap\(/);
   });
 });

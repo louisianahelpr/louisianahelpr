@@ -350,7 +350,9 @@ describe("SHO-197: checkout in Spanish", () => {
       ...CANCEL_POLICIES.flatMap((p) => READY_TAP_CANCELS.map((r) => cancelPolicyText(p, r).label)),
       ...["buyer_cancelled_late", "buyer_no_show", "shop_cancelled", "no_ready_photo", "problem_shop_fault", "admin_strike", "other"].map(shopStrikeReasonWords),
       deliveryAddressProblem({ line1: "", city: "", postal_code: "" }) ?? "",
-    ])];
+    // SHO-368 (train): "Sold · paid to you <day>" is the filled key shw.soldPaidOn ({day}), checked below, not a fixed line.
+    ])].filter((s) => !s.startsWith("Sold · paid to you "));
+    expect(EN["shw.soldPaidOn"]).toBe("Sold · paid to you {day}");
     expect(sentences.length).toBeGreaterThan(90);
     for (const s of sentences) expect(EN[shopWordKey(s)], s).toBe(s);
     for (const p of CANCEL_POLICIES) {

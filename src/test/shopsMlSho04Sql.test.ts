@@ -46,8 +46,10 @@ describe("SHO-315: one strike wording", () => {
   it("the strike notice says paused, what stops, and that each strike ends a year after it's given", () => {
     const b = body("shop_give_strike");
     expect(b).not.toMatch(/closes for you|is closed for you/);
-    expect(b).toContain("Shops is paused for you: you can''t sell or buy in Shops");
-    expect(b).toContain("Each strike ends a year after it''s given.");
+    // (train) SHO-433 (fix/audit-ml-1216-sho-06) took one wording for every strike line: "can't order or sell in Shops".
+    expect(b).toContain("At 3 strikes you can''t order or sell in Shops until one ends.");
+    expect(b).toContain("so you can''t order or sell in Shops until you are back under 3");
+    expect(b).toContain("Each strike ends a year after it was given.");
   });
 });
 
@@ -68,9 +70,9 @@ describe("SHO-306: the shop's cancel and refund notices are emailed", () => {
     for (const title of ["Order cancelled", "Order cancelled late", "No-show recorded", "Order refunded", "Preorder cancelled"]) {
       expect(last, title).toMatch(new RegExp(`NEW\\.title IN \\([^)]*'${title}'[^)]*\\)\\s+AND NEW\\.link LIKE '/shops/dashboard%'`));
     }
-    // This is the newest restatement of the trigger.
+    // (train) Only later restatements that keep these titles: SHO-493's receipts-by-title (20261217024500).
     const later = readdirLater("trg_email_shop_order_notice");
-    expect(later).toEqual([]);
+    expect(later).toEqual(["20261217024500_shops_order_emails_receipts_by_title.sql"]);
   });
 });
 
@@ -112,7 +114,8 @@ describe("SHO-330: a shop can change an open price (20261217023142)", () => {
   it("the old price's unpaid page is superseded, order_id cleared, and the buyer told it changed", () => {
     expect(b).toMatch(/IF v_requote THEN\s+UPDATE public\.shop_orders o SET status = 'superseded'/);
     expect(b).toMatch(/SET status = 'quoted', order_id = NULL,/);
-    expect(b).toContain("'%s changed the price to %s for your custom order%s. It stands for 7 days.'");
+    // (train) SHO-348 (fix/audit-ml-1216-sho-05): both prices say the day and time to order by.
+    expect(b).toContain("'%s changed the price to %s for your custom order%s. Order it by %s in Shops > Orders.'");
   });
   it("the owner-only and eligibility checks still come first", () => {
     expect(b.indexOf("shops_assert_owner_eligible()")).toBeLessThan(b.indexOf("v_requote :="));

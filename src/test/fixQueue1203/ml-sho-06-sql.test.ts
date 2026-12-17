@@ -33,7 +33,8 @@ describe("SHO-235: an order that ended without a charge is emailed", () => {
     const trg = newestTriggerText(MIG, "trg_email_shop_order_notice");
     expect(trg.length).toBeGreaterThan(200);
     expect(trg).toContain("NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%'");
-    expect(trg).toContain("NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled')\n         AND NEW.link LIKE '/shops/dashboard%'");
+    // SHO-306 (fix/audit-ml-1216-sho-04) added the late cancel, the no-show, the refund and the preorder cancel.
+    expect(trg).toContain("NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%'");
     // Unchanged: it still goes through the member's Orders email switch.
     expect(trg).toContain("EXECUTE FUNCTION public.email_shop_order_notice()");
   });

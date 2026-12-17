@@ -85,12 +85,13 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     const row = document.querySelector<HTMLElement>('#shop-order-sheet [data-order-item="a"]') as HTMLElement;
     expect(within(row).getByRole("group", { name: "How many Fig candle" }).textContent).toContain("2");
     const bar = document.querySelector('[data-shop-review-bar]') as HTMLElement;
-    expect(bar.textContent).toBe("Review order (2)$42.70");
+    expect(bar.textContent).toBe("Review order (2)$42.70 + tax");
     // A change in the order sheet moves the bar too (one order, not two). SHO-164: the form lists chosen lines only.
     fireEvent.click(within(row).getByRole("button", { name: "One more Fig candle" }));
-    expect(bar.textContent).toBe("Review order (3)$63.70");
+    expect(bar.textContent).toBe("Review order (3)$63.70 + tax");
     // Area 07 M11: the bar's amount IS the order sheet's total (one sum, not items alone).
-    expect(bar.textContent?.endsWith(screen.getByTestId("shop-order-total").textContent ?? "missing")).toBe(true);
+    // SHO-221 (train): the bar adds " + tax" after that same total.
+    expect(bar.textContent?.endsWith(`${screen.getByTestId("shop-order-total").textContent ?? "missing"} + tax`)).toBe(true);
   });
 
   it("closing the sheet without Add keeps the order as it was; reopening can remove it", async () => {
@@ -102,7 +103,7 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     fireEvent.click(screen.getByRole("button", { name: "Tea towel" }));
     await screen.findByTestId("shop-item-sheet");
     fireEvent.click(screen.getByRole("button", { name: "Add to order" }));
-    expect(document.querySelector("[data-shop-review-bar]")?.textContent).toBe("Review order (1)$12.78");
+    expect(document.querySelector("[data-shop-review-bar]")?.textContent).toBe("Review order (1)$12.78 + tax");
     fireEvent.click(screen.getByRole("button", { name: "Tea towel" }));
     fireEvent.click(within(await screen.findByTestId("shop-item-sheet")).getByRole("button", { name: "One less Tea towel" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove from order" }));
@@ -117,7 +118,7 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     const add = screen.getByRole("button", { name: "Add to order" }) as HTMLButtonElement;
     expect(add.disabled).toBe(false);
     fireEvent.click(add);
-    expect(document.querySelector("[data-shop-review-bar]")?.textContent).toBe("Review order (1)$21.70");
+    expect(document.querySelector("[data-shop-review-bar]")?.textContent).toBe("Review order (1)$21.70 + tax");
   });
 
   it("the card's Order button stays (SHO-154: it opens the item sheet); Follow is secondary; the page shares one order", () => {

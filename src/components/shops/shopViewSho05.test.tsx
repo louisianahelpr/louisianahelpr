@@ -157,10 +157,12 @@ describe("SHO-177 / 181 / 184 / 188 / 189: the shop page", () => {
     api.fetchShop.mockResolvedValue(page({ mine: true, owner_id: "u1" }));
     api.setShopPaused.mockResolvedValue(true);
     renderAt("/shops/s1");
-    fireEvent.click(await screen.findByRole("button", { name: "Pause my shop (vacation)" }));
+    // SHO-085 (fix/audit-ml-1216-sho-01): the pause switch is the shop page's ShopPauseRow, which asks first.
+    fireEvent.click(await screen.findByRole("button", { name: "Pause my shop" }));
     expect(api.setShopPaused).not.toHaveBeenCalled();
-    expect(await screen.findByText(/your shared link says it's paused\. Orders you already have still need you/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Pause shop" }));
+    expect(await screen.findByText(/Orders you already accepted still need to be made and handed over/)).toBeTruthy();
+    const pauseButtons = screen.getAllByRole("button", { name: "Pause my shop" });
+    fireEvent.click(pauseButtons[pauseButtons.length - 1]);
     await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(true));
   });
 

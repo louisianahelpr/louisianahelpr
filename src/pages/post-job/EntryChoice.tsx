@@ -87,9 +87,10 @@ export function entryCardCount(known: { draftCard: boolean; repostCard: boolean 
 }
 
 /** Audit 11-21 (S39): at 1440 the first screen stretched its search field and group cards across 1152px. It keeps a
- *  768px column (max-w-3xl, the /search and settings reading column), left-aligned under the title, the same in its
- *  loading bones so nothing moves when it lands. */
-const ENTRY_COLUMN = "flex flex-col gap-3 lg:max-w-3xl";
+ *  768px column (max-w-3xl, the /search and settings reading column), the same in its loading bones so nothing moves
+ *  when it lands. FTU-0303: centred like every next step (POST_JOB_DESKTOP_GRID is lg:justify-center), so the content
+ *  no longer jumps sideways after the first tap. */
+const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl";
 
 function EntryChoiceSkeleton({ draftCard, links, grid }: { draftCard: boolean; links: number; grid: ReactNode }) {
   return (

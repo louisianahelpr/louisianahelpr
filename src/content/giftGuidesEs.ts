@@ -124,6 +124,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   amazonCartTitle: "Agregar a su carrito de Amazon",
   amazonCartHint: "Abre su carrito de Amazon en una pestaña nueva.",
   notMonsterJam: "No es de la marca Monster Jam",
+  adultSize: "Talla de adulto",
+  grownUpBuilders: "Para constructores adultos",
   dupeFailed: "No cargó. Toque para intentarlo otra vez.",
   onStore: (store: string) => `En ${store}`,
   collectionOnShopMy: "Colección en ShopMy",

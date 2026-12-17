@@ -21,7 +21,7 @@ import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124 as ALL_THEMES, THEME_GUIDE_NA
 const THEME_GUIDES_1124 = ALL_THEMES.filter((s) => !isEndedPage(s));
 import { giftKind, themeGuideSearch, THEME_DESCRIPTION_MAX, THEME_TITLE_MAX } from "@/content/themeGuideSearch.mjs";
 import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
-import { catalogGuideQa, newestPriceDay } from "@/lib/guideQa.mjs";
+import { shortName, catalogGuideQa, newestPriceDay } from "@/lib/guideQa.mjs";
 import { themeSearchPicks, type SeoData } from "@/lib/seoBodies.mjs";
 import { lastmodDates } from "../../scripts/generate-sitemap.mjs";
 
@@ -116,10 +116,10 @@ describe("themed kids guides in search (owner 2026-11-25)", () => {
       expect(qa.some((x) => x.q.startsWith("Where can I buy")), s).toBe(true);
       for (const { q, a } of qa) {
         expect(q === "How current are the prices?" || q.includes(name), `${s}: ${q}`).toBe(true);
-        expect(ownWords(`${q} ${a}`, g.qa!.flatMap((p) => [p.name, p.store ?? ""])), s).not.toMatch(BANNED);
+        expect(ownWords(`${q} ${a}`, g.qa!.flatMap((p) => [p.name, shortName(p.name), p.store ?? ""])), s).not.toMatch(BANNED);
       }
       // A named gift is a real pick on the list.
-      const names = new Set(g.qa!.map((p) => p.name));
+      const names = new Set(g.qa!.map((p) => shortName(p.name))); // V-489: answers use short names
       for (const { a } of qa.filter((x) => /A few: |The priciest: /.test(x.a))) {
         const first = a.split(/A few: |The priciest: /)[1].split(" (~$")[0];
         expect(names.has(first), `${s}: ${first}`).toBe(true);

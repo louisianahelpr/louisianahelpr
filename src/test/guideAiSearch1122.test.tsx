@@ -37,7 +37,7 @@ import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { blankComments } from "./helpers/blankNonCode";
 import { buildSeoData } from "@/prerender/seoData";
 import type { SeoData } from "@/lib/seoBodies.mjs";
-import { QA_PAGES, catalogGuideQa, shortDate } from "@/lib/guideQa.mjs";
+import { shortName, QA_PAGES, catalogGuideQa, shortDate } from "@/lib/guideQa.mjs";
 import { isEndedPage } from "@/content/giftGuideLive.mjs";
 import { pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
@@ -139,7 +139,8 @@ describe("guide Q&A in the HTML a crawler reads", () => {
           const [, name, , dollars] = m;
           expect(dollars, `${slug}: "${name}" price is not whole dollars`).toMatch(/^\d+$/);
           // A name with a comma ("Meat Claws, Black") is matched by its whole name in the answer, not its last part alone.
-          const pick = picks.find((p) => (p.name === name || p.name.endsWith(name)) && a.includes(`${p.name} (`));
+          // V-489 (audit 12-16): an answer names a gift by its short name (shortName, guideQa.mjs).
+          const pick = picks.find((p) => (shortName(p.name) === name || shortName(p.name).endsWith(name)) && a.includes(`${shortName(p.name)} (`));
           expect(pick, `${slug}: "${name}" is not a pick in the guide`).toBeTruthy();
           expect(pickPriceShown(pick!.price, pick!.priceAt, today())).toBe(true);
           expect(shownDollars(pick!.price)).toBe(Number(dollars));

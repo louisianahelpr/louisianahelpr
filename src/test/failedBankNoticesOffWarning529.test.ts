@@ -13,7 +13,7 @@ const defs = effectiveDefs("supabase/migrations");
 describe("JOB-529: failed-bank job notices are job / payment notices, not System alerts", () => {
   it("cancel_job_after_failed_bank_payment writes no 'warning' notice", () => {
     const d = defs.get("cancel_job_after_failed_bank_payment")!;
-    expect(d.file).toBe("20261217010500_failed_bank_job_notices_off_warning.sql");
+    expect(d.file).toBe("20261217010530_failed_bank_job_notices_off_warning.sql");
     const body = blankSqlComments(d.stmt).replace(/\s+/g, " ");
     expect(body).not.toContain("'warning'");
     expect(body).toContain("'payment', '/post-job?rebook=' || v_job.id::text );");

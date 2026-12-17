@@ -14,7 +14,7 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  -- CHANGED 20261217013000 (JOB-558): the unread "Finish posting your job" nudge for a deleted job goes with it.
+  -- CHANGED 20261217013030 (JOB-558): the unread "Finish posting your job" nudge for a deleted job goes with it.
   DELETE FROM public.notifications n
    USING gone_jobs g
    WHERE n.title = 'Finish posting your job'

@@ -16,13 +16,13 @@ import type { ReactElement, ReactNode } from "react";
 const HELPR = "00000000-0000-4000-8000-0000000000aa";
 const POSTER = "00000000-0000-4000-8000-0000000000bb";
 
-const state = vi.hoisted(() => ({ embeddedOn: false, paid: false, opened: [] as string[], bodies: [] as Array<Record<string, unknown>> }));
+const state = vi.hoisted(() => ({ embeddedOn: false, paid: false, closeHosted: false, opened: [] as string[], bodies: [] as Array<Record<string, unknown>> }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => key === "embedded_checkout" && state.embeddedOn }));
 vi.mock("@/components/payments/EmbeddedCheckoutSheet", () => ({
   default: ({ clientSecret }: { clientSecret: string }) => <div data-testid="embedded-sheet" data-secret={clientSecret} />,
 }));
-vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: async (url: string) => { state.opened.push(url); } }));
+vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: async (url: string, onClose?: () => void) => { state.opened.push(url); if (state.closeHosted) onClose?.(); } }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
@@ -77,6 +77,7 @@ describe("CompletionPrompts tip: phase W embedded page on the website", () => {
   beforeEach(() => {
     state.embeddedOn = false;
     state.paid = false;
+    state.closeHosted = false;
     state.opened = [];
     state.bodies = [];
   });
@@ -106,5 +107,15 @@ describe("CompletionPrompts tip: phase W embedded page on the website", () => {
       expect(screen.queryByText("Add a tip for Hallie?")).toBeNull();
     });
     expect(screen.queryByTestId("embedded-sheet")).toBeNull();
+  });
+
+  // JOB-390: the in-app browser closing after payment used to leave "Add a tip" and its Pay button on screen.
+  it("when Stripe's hosted page closes, the prompt moves on past the tip", async () => {
+    state.closeHosted = true;
+    await tipFromJobDone();
+    await waitFor(() => {
+      expect(screen.getByTestId("nps-step")).toBeTruthy();
+      expect(screen.queryByText("Add a tip for Hallie?")).toBeNull();
+    });
   });
 });

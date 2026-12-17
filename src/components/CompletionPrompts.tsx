@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/queryKeys";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/supabaseResult";
 import type { Database } from "@/integrations/supabase/types";
@@ -306,6 +307,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   // app keeps Stripe's hosted page in the in-app browser sheet.
   const embeddedOn = useFeature("embedded_checkout");
   const checkoutPage = useCheckoutPage();
+  const queryClient = useQueryClient();
   const tipAttemptIdRef = useRef<string>(crypto.randomUUID());
 
   const sendTip = async (rawAmount: number, confirmAnother = false) => {
@@ -346,7 +348,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
       if (data?.paid === true) { toast(wordInLang("jdn.tipWent", "Your tip went through.")); setStep(afterTipStep); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
-      if (page) await checkoutPage.open(page);
+      // JOB-390: when Stripe's page closes (the app's in-app browser, the website's sheet) the prompt moves past the
+      // tip, as TipDialog does, and the cards re-read so a paid tip shows as Tipped instead of a second "Pay $X".
+      if (page) await checkoutPage.open(page, () => { void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }); setStep(afterTipStep); });
       else throw new Error("Couldn't start checkout. Please try again.");
     } catch (err) {
       // Reported like TipDialog's (a sheet that failed to load is otherwise invisible).

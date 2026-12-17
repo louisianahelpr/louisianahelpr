@@ -227,6 +227,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.h.tooShort": "Escriba unas palabras más (al menos 10 letras).",
   "mny.pp.payAgain": "Pagar de nuevo",
   "mny.pp.support": "Ayuda de Helpr",
+  "mny.pp.chargebackPosterBody": "Usted o su banco disputaron este cargo. Si fue un error, puede pedirle a su banco que retire la disputa, o escribirle a la ayuda de Helpr.",
   "mny.tools.label": "Herramientas de dinero",
   "mny.tools.taxPdf": "Descargar para impuestos (PDF)",
   "mny.tools.csv": "Descargar pagos (CSV)",

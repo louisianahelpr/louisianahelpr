@@ -142,12 +142,7 @@ export const AppliedJobsTab = ({
 
   const confirmWithdraw = useCallback(async () => {
     if (!withdrawTarget) return;
-    // JOB-166: the reason is optional, like the decline sheet's.
-    if (withdrawReason === "other" && withdrawDetail.trim().length < 3) {
-      hapticError();
-      toast.error("Add a bit more detail.");
-      return;
-    }
+    // JOB-138 / JOB-166: the reason is optional, like the decline sheet's, and there is no 'Other' text to require.
     const { appId, jobId } = withdrawTarget;
     setWithdrawingAppId(appId);
     // Signal the destructive intent with an error haptic at the moment
@@ -176,7 +171,7 @@ export const AppliedJobsTab = ({
       return;
     }
     // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138, JOB-166).
-    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
+    if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason }, jobId);
     // JOB-227 / JOB-138: say it worked. The card leaves the list now (not when the refetch lands), with a success haptic
     // and a toast naming the job.
     queryClient.setQueryData<AppliedActivity>(queryKeys.activity.applied(userId), (prev) =>
@@ -189,8 +184,7 @@ export const AppliedJobsTab = ({
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);
-    setWithdrawDetail("");
-  }, [withdrawTarget, userId, withdrawReason, withdrawDetail, onRefresh, queryClient]);
+  }, [withdrawTarget, userId, withdrawReason, onRefresh, queryClient]);
 
   const handleAddAttachment = useCallback(async (appId: string, jobId: string, currentUrls: string[], file: File) => {
     if (!isAllowedUploadType(file, APPLICATION_ATTACHMENT_TYPES)) { toast.error(unsupportedUploadCopy(file, "a photo (JPG, PNG, WebP, HEIC) or a PDF")); return; }
@@ -508,7 +502,6 @@ export const AppliedJobsTab = ({
               onClick={() => {
                 setWithdrawTarget(null);
                 setWithdrawReason(null);
-                setWithdrawDetail("");
               }}
             >
               Cancel

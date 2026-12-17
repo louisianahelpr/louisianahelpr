@@ -57,7 +57,7 @@ BEGIN
                             AND OLD.onboarding_fee_amount IS DISTINCT FROM NEW.onboarding_fee_amount
                           THEN round(NEW.onboarding_fee_amount * 100)::integer ELSE 0 END;
       IF NEW.helper_id IS NOT NULL THEN
-        SELECT public.member_display_name(p.full_name, NULL) INTO v_helpr_name FROM public.profiles p WHERE p.id = NEW.helper_id;
+        SELECT public.member_display_name(p.full_name, NULL) INTO v_helpr_name FROM public.profiles p WHERE p.user_id = NEW.helper_id;
       END IF;
       v_title := 'Your card was charged';
       v_msg := COALESCE(NULLIF(v_helpr_name, '') || ' accepted', 'Your Helpr accepted') || ' "' || NEW.title || '", so your card was charged'

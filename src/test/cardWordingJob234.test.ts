@@ -6,7 +6,7 @@
  *   (d) Home's payout to-do said "Your pay is kept" without saying who keeps it
  * (b) and (c) are also held by jobCardPolish / jobLifecycleWalk / collapsedLineNamesThePhotoPrimary.
  *
- * @mutate src/components/job-card/collapsedClocks.ts | expiredText: "It's start time" | expiredText: "Job time has arrived"
+ * @mutate src/components/job-card/collapsedClocks.ts | expiredText: inLang("cl.clk.startArrived", "It's start time") | expiredText: inLang("cl.clk.startArrived", "Job time has arrived")
  */
 import { describe, expect, it } from "vitest";
 import { enCardLines } from "@/lib/i18n/enCardLines";
@@ -22,7 +22,8 @@ describe("JOB-234: card and clock wording", () => {
   it("(a) every start clock says It's start time", () => {
     for (const f of ["src/components/job-card/collapsedClocks.ts", "src/pages/posts/postedJobCard/posterOfferClocks.ts", "src/pages/jobs/appliedJobCard/OfferedActions.tsx", "src/pages/jobs/appliedJobCard/ConfirmedSection.tsx"]) {
       const code = readFileSync(resolve(ROOT, f), "utf8");
-      expect(code, f).toContain(`expiredText: "It's start time"`);
+      // The member's language: some files read it through inLang/wordInLang with the English as the fallback.
+      expect(code, f).toMatch(/expiredText: (?:"It's start time"|(?:inLang|wordInLang)\("[\w.]+", "It's start time"\))/);
       expect(code, f).not.toContain("Job time has arrived");
     }
   });

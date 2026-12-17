@@ -166,15 +166,15 @@ serve(async (req) => {
     if (jobErr || !job) return fail(404, "We couldn't find that job.");
     if (job.customer_id !== user.id) return fail(403, "You can only boost your own jobs.");
     if (job.status !== "open") return fail(409, "Only open jobs can be boosted.");
-    // JOB-222 (audit 12-03): never sell a boost for a job no Helpr can see (unpaid, closed listing, start passed).
-    const notVisible = boostVisibleRefusal(job);
-    if (notVisible) return fail(409, notVisible);
     if (job.boost_expires_at && new Date(job.boost_expires_at) > new Date()) {
       return fail(409, "This job is already boosted.");
     }
     // JOB-106 (audit 12-03): only a job the feed shows (a listed payment) whose listing outlasts the boost.
     const notBoostable = boostRefusal(job);
     if (notBoostable) return fail(409, notBoostable);
+    // JOB-222 (audit 12-03): never sell a boost for a job no Helpr can see (also a listing past its expires_at).
+    const notVisible = boostVisibleRefusal(job);
+    if (notVisible) return fail(409, notVisible);
 
     // Elite-tier perk: free boost. If the caller has an active Elite
     // subscription, flip the boost flags directly without redirecting

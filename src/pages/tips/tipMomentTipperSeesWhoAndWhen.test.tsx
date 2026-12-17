@@ -3,7 +3,7 @@
  * way back to the job. It now says who got it and when ("To Hallie H. · Tue, Nov 10, 1:11 AM · Hallie H. got all of
  * it") and offers "See the job". The Helpr's own view is unchanged (Say thanks, its pay card).
  *
- * @mutate src/pages/tips/TipMoment.tsx | `To ${helprName} · ${tipWhen(tip.created_at)} · ${helprName} got all of it` | `To ${helprName}`
+ * @mutate src/pages/tips/TipMoment.tsx | `To ${helprName} · ${tipWhen(tip.created_at)}` | `To ${helprName}`
  * @mutate src/pages/tips/TipMoment.tsx | : `/jobs/${tip.job_id}`)} | : "/home")}
  */
 import { describe, it, expect, vi } from "vitest";
@@ -60,11 +60,12 @@ function renderTip() {
 }
 
 describe("F272a: the tipper sees who got the tip and when", () => {
-  it("names the Helpr, the time (Louisiana), that they got all of it, and offers See the job", async () => {
+  // JOB-404 (same train): the line names the Helpr once.
+  it("names the Helpr and the time (Louisiana), and offers See the job", async () => {
     me = TIPPER;
     renderTip();
     const line = await screen.findByTestId("tip-to-when");
-    expect(line.textContent).toBe("To Hallie H. · Tue, Nov 10, 1:11 AM · Hallie H. got all of it");
+    expect(line.textContent).toBe("To Hallie H. · Tue, Nov 10, 1:11 AM");
     fireEvent.click(screen.getByRole("button", { name: "See the job" }));
     expect(screen.getByTestId("where").textContent).toBe(`/jobs/${JOB}`);
   });

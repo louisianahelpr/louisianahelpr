@@ -327,8 +327,8 @@ export function BlockUserDialog({
             Both buttons are shared variants (Q2682 dropped the third, "Just
             block", for the "Also report" box above). */}
         <DialogFooter>
+          {/* JOB-448: "Cancel" beside words about cancelling jobs read as a way to cancel them. */}
           <DialogClose asChild>
-            {/* JOB-448: "Cancel" beside words about cancelling jobs read as a way to cancel them. */}
             <DialogSecondaryAction disabled={submitting}>{t("msg.blk.dontBlock")}</DialogSecondaryAction>
           </DialogClose>
           {/* ONE COMMIT (Q2682). Blocking is punitive and the blocker cannot undo it from this screen, so it takes the

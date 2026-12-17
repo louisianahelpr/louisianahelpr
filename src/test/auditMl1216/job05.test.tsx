@@ -97,8 +97,10 @@ describe("JOB-189 / JOB-191 / JOB-193 / JOB-195 / JOB-196 / JOB-198 / JOB-199 / 
   });
   it("JOB-190: the hire dialog names the answer-by time", () => {
     const d = src("src/components/ResponseDeadlineDialog.tsx");
-    expect(d).toContain("{louisianaTime(planned.deadline)}");
-    expect(d).toContain("to answer. If they don&rsquo;t, your job reopens automatically.");
+    // The train put these words in the jp.hire.* dictionaries (JOB-178, en + es).
+    expect(d).toContain("{louisianaTime(planned.deadline, lang)}");
+    expect(d).toContain('t("jp.hire.untilLine", { when: SLOT })');
+    expect(src("src/lib/i18n/enJobPoster.ts")).toContain(`"jp.hire.untilLine": "They have until {when} to answer. If they don't, your job reopens automatically.",`);
   });
   it("JOB-191: an offer to a test account blames the Helpr, not the poster's account", () => {
     const s = src("src/pages/post-job/useJobSubmit.ts");
@@ -116,7 +118,7 @@ describe("JOB-189 / JOB-191 / JOB-193 / JOB-195 / JOB-196 / JOB-198 / JOB-199 / 
     expect(src("src/components/ResponseDeadlineDialog.tsx")).not.toMatch(/<p className="text-ds-11"/);
   });
   it("JOB-196: the decline confirm keeps the offer by name, not Cancel", () => {
-    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain('secondaryLabel="Keep the offer"');
+    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain('secondaryLabel={wordInLang("jh.offer.keepOffer", "Keep the offer")}');
   });
   it("JOB-198: the screen-reader moment is an offer, not a hire", () => {
     expect(src("src/components/job-card/activityActions/useOfferHandlers.ts")).not.toContain('label: "Applicant hired"');
@@ -148,7 +150,7 @@ describe("JOB-197: one offer clock wording", () => {
     expect(helperDeadline("offer", offerJob)?.consequenceText).toBe("left to accept");
     const unconfirmed = { ...baseJob, helper_confirmed_at: null, response_deadline: at } as unknown as Job;
     expect(posterDeadline("unconfirmed", unconfirmed)?.expiredText).toBe("Offer expired");
-    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain('{ id: "answer", at: deadline, text: "left to accept", expiredText: "Offer expired" }');
+    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain('{ id: "answer", at: deadline, text: "left to accept", expiredText: wordInLang("jh.offer.deadlinePassed", "Offer expired") }');
   });
 });
 

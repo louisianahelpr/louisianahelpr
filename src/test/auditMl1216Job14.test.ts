@@ -111,7 +111,7 @@ describe("JOB-619: the hired sheet names the confirm deadline", () => {
   it("before the window: when it opens and the deadline with the repost", () => {
     const now = new Date("2030-03-01T15:00:00Z");
     const t = helprConfirmDetail({ name: "Sam", dateNeeded: "2030-03-10", startTime: "09:00:00" }, now);
-    expect(t).toMatch(/^It opens on the job card the day before\. Confirm by Sun 7:00 AM, or it's reposted to other Helprs\.$/);
+    expect(t).toMatch(/^It opens on the job card the day before\. Confirm by Sun, Mar 10, 7:00 AM, or it's reposted to other Helprs\.$/);
   });
   it("no date: the plain rule", () => {
     expect(helprConfirmDetail({ name: null, dateNeeded: null })).toMatch(/If you don't confirm, the job is offered to other Helprs\./);
@@ -160,10 +160,11 @@ describe("JOB-633: a series visit or a crew job promises no repost", () => {
   });
   it("the deadline line and the opens note drop the repost", () => {
     const visit = confirmDeadlineSentence("2030-03-10", "09:00:00", undefined, null, false);
-    expect(visit).toBe("Confirm by Sun 7:00 AM.");
+    // JOB-249 (same train): more than 6 days out the deadline names the date too.
+    expect(visit).toBe("Confirm by Sun, Mar 10, 7:00 AM.");
     expect(confirmDeadlineSentence("2030-03-10", "09:00:00", undefined, null)).toMatch(/reposted to other Helprs/);
     const note = confirmationOpensClock("2030-03-10", "accepted", false, new Date("2030-03-01T15:00:00Z"), "09:00:00", false)?.note;
-    expect(note).toBe("Confirm by Sun 7:00 AM.");
+    expect(note).toBe("Confirm by Sun, Mar 10, 7:00 AM.");
   });
   it("the Helpr's card passes it", () => {
     expect(read("src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx")).toContain("reposts={repostsOnMissedConfirm(job)}");

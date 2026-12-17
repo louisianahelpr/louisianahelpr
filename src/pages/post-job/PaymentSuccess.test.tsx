@@ -73,6 +73,8 @@ vi.mock("@/lib/analytics", () => ({
 }));
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// JOB-076: the first-post confetti runs only once payment is held; jsdom has no canvas to draw it on.
+vi.mock("./firstPostConfetti", () => ({ maybeFireFirstPostConfetti: vi.fn(async () => undefined) }));
 // The one-time "Add your phone" ask reads React Query (covered by src/test/smsPhonePrompt.test.ts); not this screen's subject.
 vi.mock("@/components/notificationPreferences/SmsPhonePrompt", () => ({ SmsPhonePrompt: () => null }));
 

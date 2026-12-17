@@ -644,16 +644,9 @@ serve(async (req) => {
           if (await featureEnabledForUser(supabase, "payout_after_hire", { id: c.helper_id as string })) {
             log("helper has no payout account yet (payout_after_hire) — deleting claim for retry", { jobId });
             await releaseClaimForRetry("helper payout account not set up yet");
-            // JOB-368: never a silent drop. The Helpr hears a tip is waiting; on the window's last day the tip is
-            // recorded as not sent and the poster told, as the payout-hold, ID, dispute and ban-review paths do.
-            // The claim row is already deleted, so recordUnsentTip's insert does not collide with it.
+            // JOB-368: the Helpr hears a tip is waiting, so they can finish setup inside the window. (Ending the tip
+            // early on day 13 was left out of the train: it would change when an automatic tip can still be charged.)
             await tellHelprTipWaiting(c);
-            await ageOutHeldTip(
-              c,
-              tipDollars,
-              "payout_setup: the Helpr had not finished payout setup for the whole automatic-tip window; nothing was charged",
-              "Your Helpr hasn't finished payout setup, so your automatic tip for this job was not charged. Nothing was taken from your card. You can tip them from the job once they do.",
-            );
             continue;
           }
           await giveUp("helper_not_connected", false);

@@ -282,18 +282,6 @@ describe("auto-tip-charge edge function", () => {
       expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
     });
 
-    it("JOB-368: on the window's last day the tip is recorded as not sent and the poster told", async () => {
-      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
-      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
-      scenario.reads.jobs = { rows: [{ id: "job-1", completed_at: new Date(Date.now() - 13.5 * 24 * 60 * 60 * 1000).toISOString() }] };
-      const res = await runGiveUp();
-      expect(res.status).toBe(200);
-      const unsent = scenario.writes.find((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed");
-      expect((unsent?.payload as Record<string, unknown>)?.failure_reason).toMatch(/^payout_setup:/);
-      const poster = scenario.writes.find((w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === "poster-1");
-      expect((poster?.payload as Record<string, unknown>)?.message).toContain("hasn't finished payout setup");
-    });
-
     it("records a DEFECT when the give-up write matches zero rows, so the run answers 500", async () => {
       // Only the UPDATE, not the claim INSERT that precedes it on the same table.
       scenario.writeSelectRows["tips:update"] = [];

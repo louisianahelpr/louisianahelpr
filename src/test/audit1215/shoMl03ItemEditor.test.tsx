@@ -217,7 +217,7 @@ describe("SHO-141 / SHO-142 / SHO-136: the items list", () => {
     await screen.findByText("Coloring book");
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(await screen.findByText("It and its photos are deleted.")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1) as HTMLElement);
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).slice(-1)[0] as HTMLElement);
     await waitFor(() => expect(api.withdrawShopItem).toHaveBeenCalledWith("d"));
     expect(files.removeDigitalFile.mock.calls.map((c) => c[0])).toEqual(["f1", "f2"]);
     expect(files.removeDigitalFile.mock.invocationCallOrder[1]).toBeLessThan(api.withdrawShopItem.mock.invocationCallOrder[0]);

@@ -53,7 +53,7 @@ const LAST_KIND_KEY = "lh.shops.quote.lastKind";
  * for), else the last ones this device sent, else "Made by me". The statements are still ticked one by one. */
 export function quoteDefaults(items: readonly Pick<ShopItem, "kind" | "subtype" | "status">[] | undefined): { kind: ShopItemKind; subtype: string } {
   const valid = (k: unknown, t: unknown): k is ShopItemKind =>
-    typeof k === "string" && (CUSTOM_QUOTE_KINDS as readonly string[]).includes(k) && SHOP_ITEM_TYPES[k as ShopItemKind].includes(t as string);
+    typeof k === "string" && (CUSTOM_QUOTE_KINDS as readonly string[]).includes(k) && (SHOP_ITEM_TYPES[k as ShopItemKind] as readonly string[]).includes(t as string);
   const counts = new Map<string, number>();
   for (const i of items ?? []) {
     if (i.status === "live" && valid(i.kind, i.subtype)) counts.set(`${i.kind}|${i.subtype}`, (counts.get(`${i.kind}|${i.subtype}`) ?? 0) + 1);

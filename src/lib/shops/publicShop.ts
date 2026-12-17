@@ -19,7 +19,6 @@ import type { ShopItem } from "./items";
 import type { ItemPreorder } from "./preorders";
 import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
-import type { ItemPreorder } from "@/lib/shops/preorders";
 
 /** Built from this constant, never window.location: a native build's origin is capacitor://localhost. */
 const SHOP_LINK_ORIGIN = "https://www.louisianahelpr.com";

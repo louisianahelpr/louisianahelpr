@@ -2,7 +2,7 @@
  * SHO-435: a shop that switched off selling and custom orders still shows its reviews, so turning those off
  * is never a free way to bury bad reviews.
  *
- * @mutate src/components/shops/ShopView.tsx | (s.offers_selling || takesCustom || (s.review_count ?? 0) > 0) && <ShopReviewsCard | (s.offers_selling || takesCustom) && <ShopReviewsCard
+ * @mutate src/components/shops/ShopView.tsx | (s.offers_selling \|\| takesCustom \|\| (s.review_count ?? 0) > 0) && <ShopReviewsCard | (s.offers_selling \|\| takesCustom) && <ShopReviewsCard
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

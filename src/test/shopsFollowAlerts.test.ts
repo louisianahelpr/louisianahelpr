@@ -15,8 +15,8 @@
  * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |   IF coalesce(NEW.is_seed, false) THEN\n    RETURN NEW;\n  END IF;\n |
  * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |   EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;\n |
  * @mutate supabase/migrations/20261112070000_shops_follow_alerts.sql |   BEFORE INSERT OR UPDATE OF status ON public.shop_items | AFTER DELETE ON public.shop_items
- * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |        AND n.type = 'shops_following' AND n.link = v_link\n       AND n.created_at |        AND n.type = 'shops_following' AND n.link = v_link AND NOT n.read\n       AND n.created_at
- * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql | char_length('New from ' || v_shop.name) <= 40 | char_length('New from ' || v_shop.name) <= 200
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql |        AND n.type = 'shops_following' AND (n.link = v_shop_link OR n.link LIKE v_shop_link \|\| '?item=%')\n       AND n.created_at |        AND n.type = 'shops_following' AND (n.link = v_shop_link OR n.link LIKE v_shop_link \|\| '?item=%') AND NOT n.read\n       AND n.created_at
+ * @mutate supabase/migrations/20261217022321_shops_follow_alerts_once_a_day.sql | char_length('New from ' \|\| v_shop.name) <= 40 | char_length('New from ' \|\| v_shop.name) <= 200
  * @mutate supabase/migrations/20261112070000_shops_follow_alerts.sql | email_shops_following boolean NOT NULL DEFAULT false; | email_shops_following boolean NOT NULL DEFAULT true;
  */
 import { describe, expect, it } from "vitest";

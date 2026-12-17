@@ -6,7 +6,7 @@
  * SHO-188 the paused (visitor) and hidden (owner) notices give a next step.
  * SHO-189 gallery photos are named.
  *
- * @mutate src/components/shops/ShopView.tsx | onClick={() => (s.paused ? pause.mutate(false) : setConfirmPause(true))} | onClick={() => pause.mutate(!s.paused)}
+ * @mutate src/components/shops/ShopPauseRow.tsx | disabled={pause.isPending} onClick={() => setAsking(true)}> | disabled={pause.isPending} onClick={() => pause.mutate(true)}>
  * @mutate src/components/shops/ShopView.tsx |     if (shopName) document.title = `${shopName} — Helpr`; |     void shopName;
  * @mutate src/components/shops/ShopView.tsx | [s.follower_count > 0 ? (s.follower_count === 1 | [true ? (s.follower_count === 1
  * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) { | if (false) {

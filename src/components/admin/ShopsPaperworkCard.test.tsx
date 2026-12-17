@@ -139,7 +139,7 @@ describe("Admin > Shops: paperwork (Q1952)", () => {
     open.mockRestore();
   });
 
-  // @mutate src/components/admin/ShopsPaperworkCard.tsx | disabled={decide.isPending || expired || !seen} | disabled={decide.isPending || !seen}
+  // @mutate src/components/admin/ShopsPaperworkCard.tsx | disabled={decide.isPending \|\| expired \|\| !seen} | disabled={decide.isPending \|\| !seen}
   it("SHO-469: a permit past its expiry can't be approved and says to turn it down; the subtitle points to License & insurance", async () => {
     rpc.mockImplementation(async (name: string) => {
       if (name === "shops_admin_queue") return { data: { problems: [], refunds: [], payouts: [], strikes: [] }, error: null };

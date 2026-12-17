@@ -17,7 +17,7 @@
  * @mutate src/components/shops/ShopDeliveryPicker.tsx |     if (on && pickup.isSuccess && pickup.data === null) { setHelprNote("no_address"); return; } |
  * SHO-093: Helpr delivery on, address not on the map: the owner was not told and buyers were offered it.
  * @mutate src/components/shops/ShopDeliveryPicker.tsx |             {waitingForMap && ( |             {false && (
- * @mutate src/lib/shops/delivery.ts |     ...(helprOn ? { helpr_ready: await fetchHelprDeliveryReady(shopId) } : {}), |
+ * @mutate src/lib/shops/delivery.ts |   return offer.helpr_delivery ? { ...offer, helpr_ready: await fetchHelprDeliveryReady(shopId) } : offer; |   return offer;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";

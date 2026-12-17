@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q1-02: the shop page and the custom-order settings (SHO-153, SHO-322). The server side is
  * proved in src/test/pglite/shopsCustomOnlyAndSetup.pglite.mjs (NEW_MIGRATION=skip -> 10 FAIL).
  *
- * @mutate src/components/shops/ShopView.tsx |         {(s.offers_selling \|\| takesCustom) && <ShopReviewsCard shopId={s.id} />} |         {s.offers_selling && <ShopReviewsCard shopId={s.id} />}
+ * @mutate src/components/shops/ShopView.tsx | {(s.offers_selling \|\| takesCustom \|\| (s.review_count ?? 0) > 0) && <ShopReviewsCard shopId={s.id} />} | {(s.offers_selling \|\| (s.review_count ?? 0) > 0) && <ShopReviewsCard shopId={s.id} />}
  * @mutate src/components/shops/ShopView.tsx |         {(s.offers_selling \|\| takesCustom) && <ShopPolicies shopId={s.id} />} |         {s.offers_selling && <ShopPolicies shopId={s.id} />}
  * @mutate src/components/shops/ShopView.tsx | customOrders.data !== "off" && s.takes_custom !== false; | customOrders.data !== "off";
  * @mutate src/components/shops/ShopCustomOrdersPicker.tsx |   const needsSetup = current === "full_hold" && page.data?.takes_custom === false; |   const needsSetup = false;

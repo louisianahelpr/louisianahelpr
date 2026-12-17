@@ -5,7 +5,7 @@
  * SHO-164: on the shop page (one shared order) the form listed every item again at 0, a second cart below the cards.
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const listed = sharesOrder ? orderable.filter((i) => chosenIds.has(i.id)) : orderable; |   const listed = orderable;
  * @mutate src/components/shops/ShopOrderSheet.tsx | const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground"; | const SHEET_HEAD = "text-ds-13 font-semibold";
- * @mutate src/components/shops/ShopOrderSheet.tsx | bg-card p-4 shadow-sm" aria-labelledby={headId} | bg-card p-4" aria-labelledby={headId}
+ * @mutate src/components/shops/ShopOrderSheet.tsx | bg-card p-4 shadow-sm"; | bg-card p-4";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

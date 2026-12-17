@@ -5,7 +5,7 @@
  * real database is src/test/pglite/shopsTalkInbox.pglite.mjs (3x, 10 planted defects each RED).
  *
  * @mutate supabase/migrations/20261112094500_shops_review_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
- * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
+ * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |      OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN |      THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC;
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NOT public.shop_state_ok_for(o.shop_id, v_uid) THEN | IF false THEN

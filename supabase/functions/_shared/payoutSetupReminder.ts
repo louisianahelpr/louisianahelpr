@@ -25,6 +25,13 @@ const NUDGE_BODY =
 
 /** Owner 2026-10-30: payout account ready, ID outstanding: this notice asks for the ID alone. */
 export const IDENTITY_REMINDER_LINK = "/home?verify_id=1";
+/**
+ * FTU-1453: the job the Helpr has to head out to, when the claim names one, so the sheet opens there and Stripe's
+ * return lands back on that job (return_path is the page the sheet was opened on). Home only without a job.
+ */
+export function identityReminderLink(jobId: string | null | undefined): string {
+  return jobId ? `/jobs/${encodeURIComponent(jobId)}?verify_id=1` : IDENTITY_REMINDER_LINK;
+}
 export function identityReminderCopy(stage: PayoutSetupReminderStage, jobTitle: string | null): { title: string; message: string } {
   const named = jobTitle?.trim() ? `"${jobTitle.trim()}"` : "your job";
   if (stage === "money") {

@@ -292,7 +292,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     applicationSent, closeApplicationSent, viewApplication,
   } = useApplyFlow({ user, allJobs });
 
-  const handleDismissRequest = useDismissJob(setDismissedJobIds); // optimistic dismiss + Undo toast (see the hook)
+  const handleDismissRequest = useDismissJob(setDismissedJobIds, user?.id); // optimistic dismiss + Undo toast (see the hook)
 
   // The in-progress pill is no longer rendered in the brand row (owner:
   // "remove"). That row is logo, filter, notification. The job it pointed at is

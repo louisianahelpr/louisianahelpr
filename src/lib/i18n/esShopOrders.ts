@@ -185,6 +185,8 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.opt.more": "Uno más de {item}",
   "sho.opt.for": "{name} de {item}",
   "sho.opt.notOffered": "Esa combinación no se ofrece.",
+  "sho.opt.soldOutChoice": "{value} (agotado)",
+  "sho.opt.soldOutIn": "Agotado en {choice}. Escoja otra opción.",
   "sho.opt.also": "También en este pedido: {list}",
   "sho.bar.review": "Revisar el pedido ({n})",
   "sho.strike.pausedTitle": "Shops está en pausa para usted hasta el {date}",

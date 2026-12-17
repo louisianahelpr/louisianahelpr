@@ -301,6 +301,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       setOpening(false);
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
+      // SHO-371: a stock refusal means the counts on screen are old; read the items and their options again.
+      void qc.invalidateQueries({ queryKey: ["shops", "items", shopId] });
+      void qc.invalidateQueries({ queryKey: ["shops", "item-options", shopId] });
     }
   };
 

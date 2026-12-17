@@ -26,7 +26,7 @@ export function TrackingStatusLine({
           removed progress bar; the freshness stamp still closes the tracker
           it vouches for). */}
       {tracking && (
-        <p className="text-ds-10 text-muted-foreground text-center">
+        <p className="text-ds-12 text-muted-foreground text-center">
           {/* NO NAME IN FRONT OF "Updated" (owner, 2026-09-16: "remove the
               name to the left of updated"). The stamp used to open with the
               Helpr's first name on the poster's card — "Hallie · Updated 4:12
@@ -34,7 +34,7 @@ export function TrackingStatusLine({
               name had to land somewhere. It does not have to land here: the
               expanded card now carries the Helpr as a PersonTile of their own
               (VN-22), so this line was the second print of one name. */}
-          Updated {new Date(tracking.updated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+          Updated {new Date(tracking.updated_at).toLocaleTimeString("en-US", { hour: 'numeric', minute: '2-digit', timeZone: "America/Chicago" })}
           {/* THE PROOF CLAUSE. Derived from `arrivalState()` — the same single
               input as the unverified-arrival toast, the completion gate and
               the DB trigger — so the line can never again say "GPS confirmed"
@@ -68,7 +68,7 @@ export function TrackingStatusLine({
                 className={`ml-2 inline-flex items-center gap-0.5${proof.tone === "warn" ? " font-semibold" : ""}`}
                 style={proof.tone === "warn" ? { color: "hsl(var(--amber-ink))" } : undefined}
               >
-                <Glyph className="w-2.5 h-2.5 shrink-0" />
+                <Glyph className="w-3 h-3 shrink-0" />
                 {proof.text}
               </span>
             );
@@ -103,11 +103,11 @@ export function TrackingStatusLine({
         settledArrivalLabel != null &&
         displaySteps[displayIdx]?.key === "arrived" && (
           <p
-            className="text-ds-10 text-muted-foreground text-center"
+            className="text-ds-12 text-muted-foreground text-center"
             data-testid="arrival-fact-fallback"
           >
             <span className="inline-flex items-center gap-0.5">
-              <MapPin className="w-2.5 h-2.5 shrink-0" />
+              <MapPin className="w-3 h-3 shrink-0" />
               {trackingProofCaption(currentArrivalState, null, false, false, !!jobStamps.arrivalVerifiedAt).text}
             </span>
           </p>

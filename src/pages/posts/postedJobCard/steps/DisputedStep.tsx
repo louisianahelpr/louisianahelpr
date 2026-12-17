@@ -85,7 +85,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
         )}
         {job.dispute_helper_response && (
           <div className="mt-2 p-2 rounded bg-muted/50">
-            <p className="text-ds-10 text-muted-foreground font-medium">Helpr's response:</p>
+            <p className="text-ds-12 text-muted-foreground font-medium">Helpr's response:</p>
             <p className="text-ds-11 text-foreground mt-0.5">"{job.dispute_helper_response}"</p>
           </div>
         )}
@@ -110,7 +110,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
               shared prefix and the branches say only what THIS poster can do
               inside it. Three copies of "72 hours" in one paragraph would also
               trip escrowTiming.copyParity.test.ts. */}
-          <p className="text-ds-10 text-muted-foreground leading-relaxed">
+          <p className="text-ds-12 text-muted-foreground leading-relaxed">
             <strong>Policy:</strong> {policyText} You have 72 hours; if nobody settles it, our team decides and the payment stays on hold until then.
           </p>
         </div>

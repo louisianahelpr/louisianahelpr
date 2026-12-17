@@ -27,7 +27,7 @@ export function ReportSubjectButton({ report }: { report: Report }) {
 }
 
 /** Admin > Jobs opened on one job (AdminJobs reads ?job= and fetches it by id when it is not in the list). */
-export const adminJobLink = (jobId: string) => `/admin?view=jobs&job=${encodeURIComponent(jobId)}`;
+const adminJobLink = (jobId: string) => `/admin?view=jobs&job=${encodeURIComponent(jobId)}`;
 
 function OpenInJobsButton({ jobId }: { jobId: string }) {
   const navigate = useNavigate();

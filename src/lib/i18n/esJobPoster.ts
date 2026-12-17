@@ -79,6 +79,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.adminCancelParty": "Usted es parte de este trabajo, así que otro admin tiene que cancelarlo. No se cambió nada.",
   "jp.adminOverrideRefundNote": "Cancelar le devuelve el dinero a un cliente que ya pagó dentro de una hora, sin cargo por cancelación. No use también Refund Poster.",
   "jp.adminCancelDispute": "Este trabajo está en disputa. Decídalo en Disputes.",
+  "jp.adminDisputeDecideThere": "Este trabajo está en disputa. Decídalo en Disputes para que ambas personas sepan cómo se divide.",
+  "jp.adminOpenDisputes": "Abrir Disputes",
   "jp.decline.thisApplicant": "esta persona",
   "jp.decline.theHelpr": "el Helpr",
   "jp.decline.title": "¿Rechazar a {name}?",

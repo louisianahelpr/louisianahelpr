@@ -93,7 +93,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     from: (table: string) => {
       if (table === "jobs") {
         return {
-          select: () => ({ order: async () => ({ data: [job], error: null }) }),
+          select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [job], error: null }) }) }) }),
           update: () => ({
             eq: () => ({ select: async () => jobUpdateResult }),
           }),

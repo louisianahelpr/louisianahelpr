@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { functionErrorMessage, unwrap } from "@/lib/supabaseResult";
@@ -27,6 +26,9 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 import { activityLinkFor, notifyJobParty } from "./adminJobs/notifyJobParty";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AdminLoadFailed } from "./AdminLoadFailed";
+import { AdminJobsSearch } from "./adminJobs/AdminJobsSearch";
+import { useAdminJobDeepLink } from "./adminJobs/useAdminJobDeepLink";
 import { requireBiometric } from "@/lib/biometricGate";
 import { report } from "@/lib/errorLogger";
 import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows } from "@/lib/jobColumns";
@@ -36,9 +38,17 @@ import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { jobStatusLabel } from "@/lib/statusLabels";
 
 
+/** JOB-571: the newest real jobs, read server-side (test jobs never leave the database), at most this many. */
+const ADMIN_JOBS_LIMIT = 500;
+
 const AdminJobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  // JOB-570: a failed read is "unknown", never the "No active jobs" all-clear.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  // JOB-567: find a job by its title (the queue has no other way in from a report).
+  const [search, setSearch] = useState("");
   const [detailJob, setDetailJob] = useState<Job | null>(null);
   const [posterName, setPosterName] = useState("");
   const [helperName, setHelperName] = useState("");
@@ -91,6 +101,8 @@ const AdminJobs = () => {
 
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
+      setLoadFailed(false);
       // Q1461: + materials_note for the job dialog (Q2408: + date_window_end, its window), through readJobsAheadOfDb
       // (a database behind this build answers 42703; it asks again without).
       const [{ data, error }, nextDates] = await Promise.all([readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, materials_note, date_window_end`, (columns) => supabase
@@ -98,11 +110,15 @@ const AdminJobs = () => {
         // Named columns: `*` includes offered_to_helper_id, which is not
         // selectable (20260915045110) and 42501s the whole read.
         .select(columns)
-        .order("created_at", { ascending: false })), fetchOpenContinueDates()]);
+        // JOB-571: test jobs are filtered here, not on the phone (prod 12-03: 857 of 909 rows were seed), and the
+        // read is capped below PostgREST's 1000-row limit so the newest real jobs are never the ones cut.
+        .eq("is_seed", false)
+        .order("created_at", { ascending: false })
+        .limit(ADMIN_JOBS_LIMIT)), fetchOpenContinueDates()]);
       setContinueDates(nextDates);
       if (error) {
-        console.error("[AdminJobs] load:", error);
-        toast.error("Couldn't load jobs — refresh to retry.");
+        report(error, { tags: { source: "AdminJobs.load" } });
+        setLoadFailed(true);
       } else if (data) {
         // Cast, not `.overrideTypes()`: see the note in src/lib/jobColumns.ts.
         const rows = readableJobRows<Job>(data);
@@ -119,24 +135,7 @@ const AdminJobs = () => {
       setLoading(false);
     };
     load();
-  }, []);
-
-  // Deep-link from the admin user search bar: pasting a UUID jumps here
-  // with `?job=<uuid>` and we auto-open that job's detail view once jobs
-  // have loaded. The query-string param is stripped so navigating back
-  // doesn't re-open it every time.
-  const [searchParams, setSearchParams] = useSearchParams();
-  useEffect(() => {
-    const target = searchParams.get("job");
-    if (!target || jobs.length === 0) return;
-    const job = jobs.find((j) => j.id === target);
-    if (job) {
-      openJob(job);
-      const next = new URLSearchParams(searchParams);
-      next.delete("job");
-      setSearchParams(next, { replace: true });
-    }
-  }, [jobs, searchParams]);
+  }, [reloadKey]);
 
   const openJob = async (job: Job) => {
     setDetailJob(job);
@@ -160,6 +159,8 @@ const AdminJobs = () => {
       }
     }
   };
+
+  useAdminJobDeepLink(jobs, !loading && !loadFailed, openJob);
 
   const handleDelete = async () => {
     if (!detailJob || !deleteReason.trim()) return;
@@ -388,7 +389,8 @@ const AdminJobs = () => {
     }
   };
 
-  // Owner 2026-10-27: admin never shows a test (is_seed) job, not even in a tab of its own.
+  // Owner 2026-10-27: admin never shows a test (is_seed) job, not even in a tab of its own. JOB-571: the read
+  // already leaves them out; this stays for a row patched in locally.
   const realJobs = jobs.filter((j) => j.is_seed !== true);
   const realIds = new Set(realJobs.map((j) => j.id));
   // NOID-24 (M5): a flag is work only while the job can still go wrong. A finished or cancelled job's flags ("date
@@ -419,7 +421,9 @@ const AdminJobs = () => {
   // by far and the least actionable one — leaving it interleaved by created_at
   // buried the cards with real moderation flags among twenty that just needed a
   // calendar. Stable within each group: the original created_at order survives.
-  const filteredJobs = [...baseJobs].sort((a, b) => {
+  const needle = search.trim().toLowerCase();
+  const searchedJobs = needle ? baseJobs.filter((j) => (j.title ?? "").toLowerCase().includes(needle) || j.id === needle) : baseJobs;
+  const filteredJobs = [...searchedJobs].sort((a, b) => {
     const aStale = isStaleOnly(jobFlags.get(a.id)) ? 1 : 0;
     const bStale = isStaleOnly(jobFlags.get(b.id)) ? 1 : 0;
     return aStale - bStale;
@@ -440,6 +444,7 @@ const AdminJobs = () => {
   ];
 
   if (loading) return <p className="text-muted-foreground">Loading jobs…</p>;
+  if (loadFailed) return <AdminLoadFailed what="jobs" onRetry={() => setReloadKey((k) => k + 1)} />;
 
   return (
     <AdminViewShell>
@@ -459,6 +464,7 @@ const AdminJobs = () => {
           </Button>
         ))}
       </AdminFilterStrip>
+      <AdminJobsSearch search={search} onSearch={setSearch} capped={jobs.length >= ADMIN_JOBS_LIMIT} limit={ADMIN_JOBS_LIMIT} />
 
       {/* surface="none": every JobListItem below is its own bordered
           `bg-card`, so the default card drew white bordered cards inside a

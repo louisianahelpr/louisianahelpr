@@ -198,7 +198,9 @@ describe("Q1-01: JOB-562 review 2", () => {
     expect(adminCanCancelJob(disputed)).toBe(false);
     const { unmount } = render(<JobDetailDialog {...detailProps(disputed)} />);
     expect(screen.queryByRole("button", { name: /Remove Job/ })).toBeNull();
-    expect(screen.getByTestId("admin-job-no-cancel").textContent).toBe("This job is in a dispute. Decide it in Disputes.");
+    // JOB-581: the line says why it is decided there, beside an Open Disputes button.
+    expect(screen.getByTestId("admin-job-no-cancel").textContent).toBe("This job is in a dispute. Decide it in Disputes so both people are told the split.");
+    expect(screen.getByRole("button", { name: /Open Disputes/ })).toBeTruthy();
     unmount();
     render(<StatusOverrideDialog {...overrideProps(disputed)} />);
     expect(screen.queryByRole("button", { name: "Cancel", pressed: false })).toBeNull();

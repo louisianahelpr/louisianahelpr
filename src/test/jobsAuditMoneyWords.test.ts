@@ -12,7 +12,7 @@
  * JOBS2-36: the approve sheet said "released to Hallie" with no word of the wait.
  * JOBS-27: "that share is refunded", though the card-fee part is kept (GroupJobHelpers).
  *
- * @mutate src/pages/posts/CompletionChoiceSheet.tsx |  Their pay goes out {STANDARD_PAYOUT_PHRASE}. |
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}. | whose pay goes out.
  * @mutate src/components/GroupJobHelpers.tsx | open. ${crewShareBack()}` | open. That share is refunded to you after the job.`
  * @mutate src/components/DisputeDialog.tsx | If nobody settles it by the deadline, our team decides, and the payment stays on hold until then. | If nobody resolves or escalates it, the hold simply lapses at the deadline and the payment releases on its normal schedule.
  * @mutate src/components/job-card/NoShowDialog.tsx | Next, pick a new date so Helprs can see it again, or cancel and get your money back. | Reopen your job so you can pick another applicant.
@@ -50,7 +50,7 @@ describe("Jobs audit money and dispute words", () => {
     expect(code(file)).not.toMatch(untrue);
   });
   it("the approve sheet says when the pay goes out (JOBS2-36)", () => {
-    expect(code("src/pages/posts/CompletionChoiceSheet.tsx")).toContain("Their pay goes out {STANDARD_PAYOUT_PHRASE}.");
+    expect(code("src/pages/posts/CompletionChoiceSheet.tsx")).toContain("whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}.");
   });
   it("the dispute dialog says who decides, on both sides", () => {
     const dialog = code("src/components/DisputeDialog.tsx");

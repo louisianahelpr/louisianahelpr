@@ -38,8 +38,7 @@ import { PhotoProofGroup } from "@/components/PhotoProof";
 import { backgroundImport } from "@/lib/chunkReload";
 import { formatPriceExact } from "@/lib/format";
 import { NOT_RIGHT_LABEL, releaseActionLabel } from "@/lib/releaseCopy";
-import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
-import { endSentence } from "@/lib/utils";
+import { STANDARD_PAYOUT_PHRASE, payoutDayLabel, standardPayoutAtIso } from "../../../supabase/functions/_shared/escrowTiming";
 import { Button } from "@/components/ui/button";
 
 // Rentals: the tenant's "Was it fixed?" answer, for a job posted from a repair
@@ -336,9 +335,12 @@ export function CompletionChoiceSheet({
               )}
               {/* A money note (spec §3): tint + rust, the job price only (never the Helpr's take-home). */}
               <p className="rounded-ds-md p-3.5 font-sans text-ds-13 leading-snug text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
-                When you approve,{" "}
-                {jobPrice ? <>the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price is</> : "your payment is"}{" "}
-                released to {endSentence(groupJob ? "your Helprs" : helperName)} Their pay goes out {STANDARD_PAYOUT_PHRASE}. If something isn't right, tap "Something's not right" and the money stays held.
+                {/* JOB-299: a price on the button read as a new charge. Say it was paid at booking, that approving
+                    charges nothing new, and the DAY the pay goes out (not "3 days after the job is approved"). */}
+                You already paid{" "}
+                {jobPrice ? <>the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price </> : null}
+                when you booked. Approving doesn't charge your card again: it releases that money to{" "}
+                {groupJob ? "your Helprs" : helperName}, whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}. If something isn't right, tap "Something's not right" and the money stays held.
               </p>
               {/* JOB-461: approving does not end the Helpr Guarantee; say so before the tap (one-Helpr jobs only). */}
               {groupJob ? null : (

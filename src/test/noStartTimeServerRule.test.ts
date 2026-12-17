@@ -58,6 +58,8 @@ const MIDNIGHT_READS_CLASSIFIED: Record<string, string> = {
   refund_come_back_pending: "a refund come-back is pending while the job's day is ahead",
   // Q4-08 (20261203192005, JOB-612 / JOB-616): the confirm deadline as a clock time is start minus 2 h, a NULL start read
   // as 00:00 (10 PM the night before), the same instant the repost sweep and confirmDeadlineMs use; not late / no-show.
+  // JOB-628 (20261217011158): the both-confirmed notice names the Helpr's confirm deadline, the sweep's instant.
+  confirm_job_still_on: "the poster-confirmed notice names the Helpr's confirm deadline (2 h before a midnight start, as the confirm sweep reads it); not a late / no-show reading",
   nudge_confirm: "the Helpr's nudge names the day-before confirm deadline (2 h before a midnight start, as the confirm sweep reads it); not a late / no-show reading",
   sweep_dayof_confirm_reminders: "the day-before ask and the T-12h poster alert name the confirm deadline, and the alert's 12-hour lead runs from the job day's 00:00 (JOB-616: 10 hours before its 10 PM repost); not a late / no-show reading",
     notify_on_payment_escrowed: "the Job funded notice names the day-before confirm deadline (2 h before a midnight start, as the confirm sweep reads it; A3-38, 20261102084222); not a late / no-show reading",

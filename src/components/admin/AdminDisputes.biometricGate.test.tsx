@@ -4,6 +4,8 @@ import AdminDisputes from "./AdminDisputes";
 // The Helpr Guarantee note (Q2450) reads its request through React Query; this suite renders the dispute card
 // without a QueryClient and is about other controls, so the note renders nothing here.
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
+// JOB-465 (jobs train): the card asks whether the dispute came from a Guarantee request (its own query); not this gate.
+vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
 
 /**
  * THE THREE BIOMETRIC GATES ON THE DISPUTE CONSOLE.

@@ -44,6 +44,8 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
 import { modeFromLivemode, storedStripeMode, type StripeMode } from "../_shared/stripeMode.ts";
 import { keptTipNotice } from "./heldTipNotice.ts";
+// seed-policy: the only jobs read here (JOB-399) names the job in the Helpr's tip notice; every alert in this file is a
+// Stripe transfer vs tip_hold_redrives mismatch that needs the same hand fix for a test tip as for a real one.
 
 type Db = {
   from: (t: string) => any;

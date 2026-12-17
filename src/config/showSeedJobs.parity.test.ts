@@ -248,6 +248,8 @@ describe("fixture-job visibility — one switch, every surface", () => {
     // Mutations on ONE job the caller is already party to. They read
     // `status = 'open'` as a precondition, not as a feed filter.
     ["public.decline_job_offer", "single-job mutation; status is a precondition"],
+    // JOB-156 (20261217000713): the applicant roundup recounts pending applicants on the POSTER's own open jobs.
+    ["public.send_application_roundups", "counts applicants on the recipient poster's own open jobs (j.customer_id = the poster); a count in their own email, not a feed"],
     // Profile link (20261101041833): one member's own open jobs on their /u page; always drops is_seed jobs and test
     // members (stricter than the switch); not the browse feed.
     ["public.public_profile_by_handle", "one member's own open jobs on their /u page; always drops is_seed jobs and test members, stricter than the switch; not the browse feed"],

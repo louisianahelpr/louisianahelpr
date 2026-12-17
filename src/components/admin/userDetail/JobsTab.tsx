@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { useInRouterContext, useNavigate } from "react-router-dom";
 import { posterPaidDollars } from "@/lib/posterJobCost";
 import { CheckCircle2, XCircle } from "lucide-react";
@@ -16,17 +17,17 @@ import type { AdminProfileJob } from "../adminusers/useOpenProfile";
 /** JOB-588: the only rows that carry an earned / spent amount: completed, paid out or paying out. */
 const moneyMovedOn = (j: AdminProfileJob) => j.status === "completed" && ["released", "payout_pending"].includes(j.payment_status ?? "");
 
-const ROW_CLASS = "block w-full text-left p-3 rounded-2xl bg-secondary/30 border border-border hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const ROW_CLASS = "block h-auto w-full text-left font-normal p-3 rounded-2xl bg-secondary/30 border border-border hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** JOB-588: each row opens the job in Admin > Jobs (Remove, Refund, Override live there). */
 function AdminJobRowButton({ jobId, title, children }: { jobId: string; title: string; children: ReactNode }) {
   return useInRouterContext()
     ? <RoutedRow href={`/admin?view=jobs&job=${encodeURIComponent(jobId)}`} title={title}>{children}</RoutedRow>
-    : <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => window.location.assign(`/admin?view=jobs&job=${encodeURIComponent(jobId)}`)}>{children}</button>;
+    : <Button type="button" variant="ghost" size="wrap" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => window.location.assign(`/admin?view=jobs&job=${encodeURIComponent(jobId)}`)}>{children}</Button>;
 }
 function RoutedRow({ href, title, children }: { href: string; title: string; children: ReactNode }) {
   const navigate = useNavigate();
-  return <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => navigate(href)}>{children}</button>;
+  return <Button type="button" variant="ghost" size="wrap" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => navigate(href)}>{children}</Button>;
 }
 
 interface JobsTabProps {

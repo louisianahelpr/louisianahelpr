@@ -44,7 +44,7 @@ describe("JOB-577: job payout holds card", () => {
     const buttons = screen.getAllByRole("button", { name: /Release Hold/ });
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("admin_release_job_payout_hold", { p_job_id: "j1" }));
-    await waitFor(() => expect(h.success).toHaveBeenCalledWith("Hold released. This job's payout can run now."));
+    await waitFor(() => expect(h.success).toHaveBeenCalledWith("Hold released. This job's payout can run now.", undefined));
   });
 
   it("shows nothing when there are no holds, and an error when the read fails", async () => {

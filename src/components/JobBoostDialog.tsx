@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/supabaseResult";
@@ -100,7 +101,7 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
         // Checkout instead.
         void refreshProfile();
         // JOB-222 (audit 12-03): an included boost says so (it closed with no word at all).
-        toast.success(typeof data.message === "string" && data.message ? data.message : "Job boosted for 24 hours.");
+        confirmConsequential(typeof data.message === "string" && data.message ? data.message : "Job boosted for 24 hours.");
         onBoosted?.();
         onClose();
         return;

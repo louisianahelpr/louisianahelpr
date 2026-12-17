@@ -99,14 +99,16 @@ function PickedPhotos({ files, onRemove }: { files: File[]; onRemove: (i: number
       {files.map((f, i) => (
         <li key={`${f.name}-${i}`} className="relative h-14 w-14">
           {urls[i] ? <img src={urls[i]} alt={t("gu.photo", { n: i + 1 })} className="h-14 w-14 rounded-xl object-cover" /> : <span className="block h-14 w-14 rounded-xl bg-muted" />}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="iconCompact"
             aria-label={t("gu.removePhoto", { n: i + 1 })}
             onClick={() => onRemove(i)}
-            className="absolute -right-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card shadow-sm"
+            className="absolute -right-4 -top-4 rounded-full"
           >
             <X className="h-3.5 w-3.5" aria-hidden />
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

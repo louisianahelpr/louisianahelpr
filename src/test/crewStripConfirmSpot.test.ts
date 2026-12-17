@@ -30,7 +30,7 @@ const app = (job: Record<string, unknown>) =>
 describe("a crew member's strip names the crew card's own step (Q1402)", () => {
   // The button renders CREW_ACCEPT_COPY.button (Q1523): read the label from
   // there once the card is shown to wire that constant to its onConfirm button.
-  const wired = /label=\{busy \? "…" : CREW_ACCEPT_COPY\.button\} onClick=\{onConfirm\}/.test(
+  const wired = /label=\{busy \? "Saving…" : CREW_ACCEPT_COPY\.button\} onClick=\{onConfirm\}/.test(
     blankComments(readFileSync("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx", "utf8")),
   );
   const crewButton = wired ? CREW_ACCEPT_COPY.button : undefined;

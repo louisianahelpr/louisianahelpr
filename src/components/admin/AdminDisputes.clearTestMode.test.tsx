@@ -8,6 +8,8 @@ import { act, render, screen, waitFor, fireEvent } from "@testing-library/react"
 import AdminDisputes from "./AdminDisputes";
 // The Helpr Guarantee note (Q2450) reads its request through React Query; this suite renders the dispute card
 // without a QueryClient and is about other controls, so the note renders nothing here.
+// JOB-465 (jobs train): the card asks whether the dispute came from a Guarantee request (its own query); not this test.
+vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
 
 /**

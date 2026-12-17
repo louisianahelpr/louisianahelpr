@@ -5,6 +5,7 @@
  * admin_lift_helper_restriction (admin only, ends every active row, audited). Nothing shows when none is active.
  */
 import { useState } from "react";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +41,7 @@ export function ActiveRestriction({ userId, name }: { userId: string; name: stri
   const q = useQuery({ queryKey: activeRestrictionKey(userId), queryFn: () => fetchActiveRestrictions(userId) });
   const lift = useMutation({
     mutationFn: async () => unwrap(await supabase.rpc("admin_lift_helper_restriction", { p_helper_id: userId })),
-    onSuccess: () => toast.success(`Restriction lifted. ${name} can apply to jobs again.`),
+    onSuccess: () => confirmConsequential(`Restriction lifted. ${name} can apply to jobs again.`),
     onError: (e) => toast.error(rpcErrorMessage("admin_lift_helper_restriction", e) ?? userFacingError(e, "Couldn't lift the restriction. Try again.")),
     onSettled: () => { setConfirming(false); void qc.invalidateQueries({ queryKey: activeRestrictionKey(userId) }); },
   });

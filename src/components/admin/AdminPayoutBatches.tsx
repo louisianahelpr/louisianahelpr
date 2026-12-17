@@ -38,7 +38,7 @@ import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 import { userFacingError } from "@/lib/userFacingError";
 import { releaseBatchJobs } from "./adminPayoutBatches/releaseBatchJobs";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
-import { toastBulkPayoutSent, toastPayoutSent, withHoldFeedback } from "./adminPayoutBatches/payoutFeedback";
+import { toastBulkPayoutSent, toastPayoutSent, withHoldFeedback } from "./adminPayoutBatches/payoutToasts";
 import { HeldForReview } from "./adminPayoutBatches/HeldForReview";
 import { HoldsWithNoJobPay } from "./adminPayoutBatches/HoldsWithNoJobPay";
 import { JobPayoutHolds } from "./adminPayoutBatches/JobPayoutHolds";

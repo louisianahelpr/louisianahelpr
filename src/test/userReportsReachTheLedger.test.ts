@@ -67,6 +67,8 @@ export const SURFACES: Surface[] = [
     note: "SOS sheet \"talk to support\" (Builder 5 problems-s1b): opens /support on the message topic" },
   { file: "src/pages/profile/PayoutHistory.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "a canceled bank payout's next step, Message Support (A3-28, 11-01): opens /support on the message topic" },
+  { file: "src/components/PayoutSetupForm.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
+    note: "payout setup's stuck-or-refused help, Talk to a real person (audit-ml-1216 jobs train): opens /support on the message topic" },
   { file: "src/components/help/HelpEntry.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "the top bars' Help lifebuoy, Get help now (UX-6): opens /support on the message topic" },
   { file: "src/pages/u/PublicProfilePage.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",

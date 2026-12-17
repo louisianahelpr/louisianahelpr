@@ -8,7 +8,7 @@
  *
  * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |               WHERE pt.job_id = v_job.id AND pt.status IS DISTINCT FROM 'failed') |               WHERE pt.job_id = v_job.id)
  * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |     RETURN jsonb_build_object('outcome', 'payout_moving', 'payment_status', v_job.payment_status); |     NULL;
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql | FROM PUBLIC, anon, authenticated; | FROM PUBLIC;
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC, anon, authenticated; | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -38,7 +38,8 @@ describe("Q1978: the failed-bank cancel waits for a moving payout", () => {
   });
 
   it("only service_role may call it (anon's default grant revoked by name)", () => {
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql", "utf8"));
+    // The grants as restated next to the NEWEST definition.
+    const sql = blankSqlComments(readFileSync(`supabase/migrations/${effectiveDefs("supabase/migrations").get(FN)?.file ?? ""}`, "utf8"));
     expect(sql).toContain(`REVOKE ALL ON FUNCTION public.${FN}(uuid, text, uuid) FROM PUBLIC, anon, authenticated;`);
     expect(sql).toContain(`GRANT EXECUTE ON FUNCTION public.${FN}(uuid, text, uuid) TO service_role;`);
   });

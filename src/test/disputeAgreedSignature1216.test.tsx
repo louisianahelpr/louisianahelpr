@@ -21,7 +21,7 @@ describe("JOB-478 an agreed refund's decision", () => {
     expect(screen.queryByText(/after the deadline/)).toBeNull();
   });
   it("a deadline decision keeps its own line", () => {
-    card({ ...base, decided_via: "auto" });
+    card({ ...base, decided_via: null });
     expect(screen.getByText("From our team, after the deadline")).toBeTruthy();
   });
   it("the timeline reads decided_via and says you both agreed", () => {

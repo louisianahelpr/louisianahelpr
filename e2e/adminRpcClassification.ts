@@ -55,7 +55,7 @@ import { join } from "node:path";
  * provolatile = 's' after deploy).
  */
 export const READ_RPC =
-  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$))/;
+  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|admin_job_payout_holds(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$))/;
 
 /**
  * Admin RPCs that WRITE. Not an allow-list — the opposite: naming one here is
@@ -63,6 +63,14 @@ export const READ_RPC =
  * this one". Each verified `provolatile = 'v'` on prod, 2026-09-20.
  */
 export const WRITE_RPC = new Set([
+  // audit-ml-1216 jobs train (read from the migrations; re-check provolatile = 'v' after deploy), each plpgsql VOLATILE
+  // SECURITY DEFINER, admin only (has_role admin first):
+  // JOB-577 (Admin > Payouts calls it now; defined 20261015022636): releases one job's payout hold.
+  "admin_release_job_payout_hold",
+  // JOB-579 (20261217014603): ends a Helpr's application restriction and writes admin_audit_log.
+  "admin_lift_helper_restriction",
+  // JOB-572 (20261216193000): marks a flagged job reviewed or reopens it (admin_job_flag_reviews + admin_audit_log).
+  "admin_set_job_flag_review",
   // 2026-12-07 (land #5169, JOB-562 fix queue 12-03 Q1-01; 20261206133653, restated 20261206143054): Admin > Jobs
   // Remove Job / Manual Override > Cancel. plpgsql VOLATILE (no volatility keyword) SECURITY DEFINER, admin only
   // (has_role admin first), cancels the job and writes job_fee_waivers + admin_audit_log (read from the migration;

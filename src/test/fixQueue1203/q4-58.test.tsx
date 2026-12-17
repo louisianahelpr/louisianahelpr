@@ -58,7 +58,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
-import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
@@ -485,15 +485,19 @@ describe("JOB-174: an offer the Helpr has not accepted is not a booking", () => 
   });
 
   it("JOB-174: the notice trigger also fires when the accept is stamped, and never before it", () => {
-    const sql = blankSqlComments(readFileSync(join(REPO, "supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql"), "utf8"));
-    const trig = sql.slice(sql.lastIndexOf("CREATE TRIGGER zz_notify_helpr_of_booking_clash"));
+    // Each piece is read from the NEWEST migration that states it (the schedule-change functions were restated later).
+    const mig = (f: string) => blankSqlComments(readFileSync(join(REPO, "supabase/migrations", f), "utf8"));
+    const newestWith = (needle: string) => migrationFiles(join(REPO, "supabase/migrations")).filter((f) => readFileSync(join(REPO, "supabase/migrations", f), "utf8").includes(needle)).pop() ?? "";
+    const trigSql = mig(newestWith("CREATE TRIGGER zz_notify_helpr_of_booking_clash"));
+    const trig = trigSql.slice(trigSql.lastIndexOf("CREATE TRIGGER zz_notify_helpr_of_booking_clash"));
     expect(trig).toMatch(/AFTER UPDATE OF helper_id, status, date_needed, start_time, estimated_hours, helper_confirmed_at ON public\.jobs/);
     expect(trig).toMatch(/AND NEW\.helper_confirmed_at IS NOT NULL/);
     expect(trig).toMatch(/OR OLD\.helper_confirmed_at IS NULL/);
     // Each function is restated with the same grants: the raw rule stays service_role only.
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.helpr_booking_clashes\(uuid\) FROM PUBLIC, anon, authenticated;/);
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.request_job_schedule_change\(uuid, date, time\) FROM PUBLIC, anon;/);
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.respond_job_schedule_change\(uuid, boolean\) FROM PUBLIC, anon;/);
+    const grantsOf = (fn: string) => mig(defs.get(fn)?.file ?? "");
+    expect(grantsOf("helpr_booking_clashes")).toMatch(/REVOKE ALL ON FUNCTION public\.helpr_booking_clashes\(uuid\) FROM PUBLIC, anon, authenticated;/);
+    expect(grantsOf("request_job_schedule_change")).toMatch(/REVOKE ALL ON FUNCTION public\.request_job_schedule_change\(uuid, date, time\) FROM PUBLIC, anon;/);
+    expect(grantsOf("respond_job_schedule_change")).toMatch(/REVOKE ALL ON FUNCTION public\.respond_job_schedule_change\(uuid, boolean\) FROM PUBLIC, anon;/);
   });
 });
 

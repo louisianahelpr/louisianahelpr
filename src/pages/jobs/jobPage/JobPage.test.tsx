@@ -900,6 +900,8 @@ describe("job page, the poster's Helpr is on the way (owner 2026-11-01)", () => 
     expect(screen.getAllByRole("button", { name: "Message Rhonda" })).toHaveLength(1);
     const card = await screen.findByRole("region", { name: "Your Helpr" });
     expect(card.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // V-142: the card says who this is, in words on screen.
+    expect(card.querySelector("[data-hired-helpr-heading]")?.textContent).toBe("Your Helpr");
   });
 
   it("no card action: Message alone; two or more: [Message | More options]", async () => {

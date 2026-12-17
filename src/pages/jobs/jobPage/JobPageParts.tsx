@@ -411,6 +411,8 @@ export function HiredHelpr({ helprId }: { helprId: string }) {
   const { t } = useLanguage();
   return (
     <section aria-label={t("jobPage.yourHelpr")}>
+      {/* V-142 (visual audit 12-3): the card had no heading, so it was not clear this is who did the job. */}
+      <h2 data-hired-helpr-heading="" className="mb-1.5 text-ds-13 font-medium text-muted-foreground">{t("jobPage.yourHelpr")}</h2>
       <DeclutterSellerCard sellerId={helprId} noun="Helpr" seeLabel={t("jobPage.seeHelpr")} />
     </section>
   );

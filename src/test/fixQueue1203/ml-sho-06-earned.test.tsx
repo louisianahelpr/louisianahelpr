@@ -106,7 +106,7 @@ describe("SHO-262: a shop's payouts are in Money > Earned", () => {
     setLang("es");
     await ensureLangLoaded();
     render(<MemoryRouter><DeclutterSalesEarned rows={rows} failed={false} onRetry={() => {}} onSetUp={() => {}} /></MemoryRouter>);
-    expect(screen.getByText("Ventas de Declutter y de su tienda")).toBeTruthy();
+    expect(screen.getByText("Declutter y ventas de su tienda")).toBeTruthy();
     expect(screen.getByText("Pedido de su tienda: 2 × Pecan pralines")).toBeTruthy();
   });
 

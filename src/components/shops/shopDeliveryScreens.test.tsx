@@ -73,7 +73,7 @@ describe("the order sheet when the shop delivers", () => {
     renderIt(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
     fireEvent.click(screen.getByText("day 2026-10-21"));
-    fireEvent.click(await screen.findByRole("button", { name: "Delivery, $8.00" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Shop delivers · $8.00" }));
     // $20 + fee $1.70 + delivery $8 = $29.70.
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$29.70");
     const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
@@ -91,7 +91,7 @@ describe("the order sheet when the shop delivers", () => {
     renderIt(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
     fireEvent.click(screen.getByText("day 2026-10-21"));
-    await screen.findByRole("button", { name: "Pickup" });
+    await screen.findByRole("button", { name: "Pickup · free" });
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
     fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
     await waitFor(() => expect(orders.requestOrder).toHaveBeenCalledTimes(1));
@@ -113,7 +113,7 @@ describe("the ready-date prompt names how the order reaches the buyer (launch pa
     renderIt(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
     expect(screen.getByTestId("ready-date").getAttribute("data-placeholder")).toBe("Pick the day you'll pick it up");
-    fireEvent.click(await screen.findByRole("button", { name: "Delivery, $8.00" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Shop delivers · $8.00" }));
     expect(screen.getByTestId("ready-date").getAttribute("data-placeholder")).toBe("Pick the delivery day");
   });
 

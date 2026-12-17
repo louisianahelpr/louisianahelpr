@@ -87,6 +87,7 @@ export async function saveMyPickupAddress(a: { line1: string; line2?: string | n
  * readable to any signed-in member whose shop row they can see (20261017061155). [] when the shop lists none.
  */
 export async function fetchShopHoursOn(shopId: string, weekday: number): Promise<Array<{ opens: string; closes: string }>> {
-  const rows = unwrap(await supabase.from("shop_hours").select("opens, closes").eq("shop_id", shopId).eq("weekday", weekday).order("opens"));
-  return (rows ?? []) as Array<{ opens: string; closes: string }>;
+  const rows = unwrap(await supabase.from("shop_hours").select("opens:opens_local, closes:closes_local").eq("shop_id", shopId).eq("weekday", weekday).order("opens_local"));
+  // The columns are opens_local / closes_local (20261017061155); aliased to the names the pickup card reads.
+  return rows ?? [];
 }

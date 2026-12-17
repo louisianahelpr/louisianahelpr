@@ -54,7 +54,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.sales": "Vendidos en Declutter",
   "mny.salesFailed": "No pudimos cargar sus ventas de Declutter.",
   "mny.sold": "Vendido: {title}",
-  "mny.salesWithShop": "Ventas de Declutter y de su tienda",
+  "mny.salesWithShop": "Declutter y ventas de su tienda",
   "mny.shopSold": "Pedido de su tienda: {title}",
   "mny.salePaidOn": "Pagado el {date}",
   "mny.salePaid": "Pagado",

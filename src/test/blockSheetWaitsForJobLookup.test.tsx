@@ -54,6 +54,6 @@ describe("dismiss words (JOB-448)", () => {
   });
   it("no-show sheet: Not now", () => {
     const src = readFileSync("src/components/job-card/NoShowDialog.tsx", "utf8");
-    expect(src).toContain("<DialogSecondaryAction onClick={onClose}>Not now</DialogSecondaryAction>");
+    expect(src).toContain(`<DialogSecondaryAction onClick={onClose}>{wordInLang("jw.ns.notNow", "Not now")}</DialogSecondaryAction>`);
   });
 });

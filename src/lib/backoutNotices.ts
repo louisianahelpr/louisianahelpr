@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 /**
  * WHEN SOMEONE BACKS OUT (owner, 2026-10-08, Q1575): the other person's card
@@ -14,18 +16,22 @@ export type BackoutNotice = { id: string; job_id: string; backout_kind: BackoutK
 
 /** The banner's words; the same sentences as backout_notice_text() in SQL. */
 export function backoutBannerText(n: Pick<BackoutNotice, "backout_kind" | "actor_name">): string {
+  // JOB-441: in the member's language (jw.bo.*), the same English as before.
+  const name = n.actor_name;
+  const w = (key: string, named: string, anon: string) =>
+    name ? wordInLang(key, named.replace("{name}", name), { name }) : wordInLang(`${key}Anon`, anon);
   switch (n.backout_kind) {
     case "offer_declined":
-      return `${n.actor_name ?? "The Helpr"} declined your offer. It's open to everyone again.`;
+      return w("jw.bo.offerDeclined", "{name} declined your offer. It's open to everyone again.", "The Helpr declined your offer. It's open to everyone again.");
     case "offer_expired":
-      return "Your offer expired without an answer. It's open to everyone again.";
+      return wordInLang("jw.bo.offerExpired", "Your offer expired without an answer. It's open to everyone again.");
     case "helper_cancelled":
       // JOB-447: the SQL text's "open to everyone again", and what to do next.
-      return `${n.actor_name ?? "Your Helpr"} cancelled and won't be coming. Your job is open to everyone again. Pick someone new from your applicants.`;
+      return w("jw.bo.helprCancelled", "{name} cancelled and won't be coming. Your job is open to everyone again. Pick someone new from your applicants.", "Your Helpr cancelled and won't be coming. Your job is open to everyone again. Pick someone new from your applicants.");
     case "helper_unconfirmed":
-      return `${n.actor_name ?? "Your Helpr"} didn't confirm, so we reposted your job to other Helprs.`;
+      return w("jw.bo.unconfirmed", "{name} didn't confirm, so we reposted your job to other Helprs.", "Your Helpr didn't confirm, so we reposted your job to other Helprs.");
     case "poster_cancelled":
-      return `${n.actor_name ?? "The person who posted it"} cancelled this job. Don't go.`;
+      return w("jw.bo.posterCancelled", "{name} cancelled this job. Don't go.", "The person who posted it cancelled this job. Don't go.");
   }
 }
 

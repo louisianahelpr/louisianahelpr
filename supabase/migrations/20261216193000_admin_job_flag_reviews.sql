@@ -22,7 +22,7 @@ GRANT ALL ON TABLE public.admin_job_flag_reviews TO service_role;
 DROP POLICY IF EXISTS "Admins read job flag reviews" ON public.admin_job_flag_reviews;
 CREATE POLICY "Admins read job flag reviews" ON public.admin_job_flag_reviews
   FOR SELECT TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'));
+  USING (public.has_role((select auth.uid()), 'admin'));
 COMMENT ON TABLE public.admin_job_flag_reviews IS
   'JOB-572: a flagged job an admin reviewed and marked fine (Admin > Jobs, Mark Resolved). Written only by admin_set_job_flag_review.';
 

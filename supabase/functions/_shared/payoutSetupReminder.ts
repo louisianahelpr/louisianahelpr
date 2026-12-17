@@ -24,7 +24,14 @@ const NUDGE_BODY =
   "You have a job on Helpr. Finish your payout setup with Stripe (your details and your bank, a few minutes) so your pay can reach you.";
 
 /** Owner 2026-10-30: payout account ready, ID outstanding: this notice asks for the ID alone. */
-export const IDENTITY_REMINDER_LINK = "/home?verify_id=1";
+export const IDENTITY_REMINDER_LINK = "/jobs?tab=working&verify_id=1";
+/**
+ * FTU-0536: the ID reminder opens the job it is about (its Working card, open), with the ID sheet over it from the
+ * app-wide IdentityCheckMount, never Home (owner 2026-10-30: no ID prompts on Home). No job: the Working tab.
+ */
+export function identityReminderLink(jobId: string | null | undefined): string {
+  return jobId ? `/jobs?tab=working&job=${encodeURIComponent(jobId)}&open=1&verify_id=1` : IDENTITY_REMINDER_LINK;
+}
 export function identityReminderCopy(stage: PayoutSetupReminderStage, jobTitle: string | null): { title: string; message: string } {
   const named = jobTitle?.trim() ? `"${jobTitle.trim()}"` : "your job";
   if (stage === "money") {

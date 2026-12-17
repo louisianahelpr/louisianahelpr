@@ -56,6 +56,7 @@ export const enIdentity = {
   "idv.miss.selfie": "Stripe couldn't use your selfie.",
   // FTU-0759: the ID line on a hired Helpr's job card (IdentityPromptCard), and the toast when the sheet can't open.
   "idv.card.startTitle": "Verify your ID with Stripe",
+  "idv.card.startCompactWhy": "Do it now: you can't tap I'm on my way without it. About 2 minutes, sometimes up to a day to clear.",
   "idv.card.startBody": "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once.",
   "idv.card.startCta": "Verify my ID",
   "idv.card.continueTitle": "Finish your ID check",

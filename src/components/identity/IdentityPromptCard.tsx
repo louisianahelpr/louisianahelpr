@@ -59,7 +59,16 @@ export function IdentityPromptCard({
     return (
       <div data-testid="identity-prompt-line" className="flex items-center gap-2 text-ds-13 text-foreground">
         <ShieldCheck className="w-4 h-4 shrink-0 text-primary" aria-hidden />
-        <span className="flex-1 min-w-0">{line.title}</span>
+        <span className="flex-1 min-w-0">
+          {line.title}
+          {/* FTU-0535: the compact line sits on a hired Helpr's card, where the trigger enforce_identity_before_start
+              (20261021081258) refuses "I'm on my way" until the check is done. Say so, and that a check can take a while. */}
+          {view === "start" && reason === "start" && (
+            <span data-testid="identity-prompt-why" className="block text-ds-12 text-muted-foreground">
+              {wl("idv.card.startCompactWhy", "Do it now: you can't tap I'm on my way without it. About 2 minutes, sometimes up to a day to clear.")}
+            </span>
+          )}
+        </span>
         {line.cta && (
           <Button type="button" variant="ghost" size="sm" onClick={open} className="-my-2 px-1 text-ds-13 tracking-normal text-primary">
             {line.cta}

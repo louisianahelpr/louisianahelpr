@@ -66,8 +66,9 @@ describe("You › Settings › Language", () => {
     const [en, es] = within(toggle).getAllByRole("button");
     expect(en.className).toContain("min-h-[44px]");
     expect(en.getAttribute("aria-pressed")).toBe("true");
-    expect(en.className).toContain("bg-[hsl(var(--bark))]");
-    expect(es.className).not.toContain("bg-[hsl(var(--bark))]");
+    // The shared ToggleChip (toggleChipShared.test.tsx): the chosen pill wears the app's selected fill.
+    expect(en.className).toContain("btn-grad-primary");
+    expect(es.className).not.toContain("btn-grad-primary");
   });
 
   it("choosing Español switches the app, <html lang> and the saved choice", () => {

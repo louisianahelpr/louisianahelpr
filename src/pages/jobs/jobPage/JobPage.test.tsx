@@ -1258,7 +1258,7 @@ describe("job page, the street address follows the Working card", () => {
 
   // Owner 11-01 kept the category on its own line; owner pick 11-08 (JP1) moved the day, time and town out of a muted
   // line of dots into label/value facts rows under it (When / Where), poster and Helpr alike.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {when && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status) ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>} |             {false && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status) ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {when && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status ?? "") ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>} |             {false && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status ?? "") ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |               <p data-job-category="" className="text-ds-14 font-semibold text-primary">{eyebrow}</p> |               <p data-job-category="" className="text-ds-14 font-semibold text-primary">{eyebrow}{when ? ` · ${when}` : ""}</p>
   it("the head: the category alone on its line, then the When and Where rows (poster and Helpr)", () => {
     for (const job of [row({ customer_id: ME }), row({ helper_id: ME, status: "accepted", helper_confirmed_at: null, date_needed: DAY })]) {

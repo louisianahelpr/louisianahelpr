@@ -20,7 +20,7 @@ export function PinnedChip() {
       className="inline-flex items-center justify-center w-4 h-4 shrink-0"
       style={{ color: "hsl(var(--muted-foreground))" }}
     >
-      <Pin className="w-3.5 h-3.5" strokeWidth={2} aria-hidden />
+      <Pin className="w-3.5 h-3.5" aria-hidden />
     </span>
   );
 }

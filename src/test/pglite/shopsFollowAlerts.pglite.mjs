@@ -218,8 +218,8 @@ try {
   const LONG = "22222222-0000-0000-0000-000000000008", FORTY = "22222222-0000-0000-0000-000000000009";
   const longName = "Grandma Thibodeaux's Pralines and Pies of Lafayette";
   const fortyName = "Aunt Lou's Pralines and Pie Co";
-  await db.exec(`INSERT INTO public.shops (id, owner_id, name) VALUES ('${LONG}', '${MAKER}', '${longName.replace("'", "''")}'),
-    ('${FORTY}', '${MAKER}', '${fortyName.replace("'", "''")}');
+  await db.exec(`INSERT INTO public.shops (id, owner_id, name) VALUES ('${LONG}', '${MAKER}', '${longName.replaceAll("'", "''")}'),
+    ('${FORTY}', '${MAKER}', '${fortyName.replaceAll("'", "''")}');
     INSERT INTO public.shop_follows VALUES ('${ANN}', '${LONG}'), ('${ANN}', '${FORTY}')`);
   await list(LONG, "Pecan Pie");
   await list(FORTY, "Pecan Pie");

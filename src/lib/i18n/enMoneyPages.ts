@@ -46,7 +46,7 @@ export const enMoneyPages = {
   "mny.taxBody": "Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. What you earn here is income you report whether or not a 1099-K is issued (IRS).",
   "mny.learnMore": "Learn more",
   "mny.howItWorks": "How does this work?",
-  "mny.howItWorksSub": "Payments, payouts, fees and refunds, in plain words", // V-312
+  "mny.howItWorksSub": "Payments, payouts and refunds, in plain words", // V-312
   "mny.h.ask": "Ask how payments, payouts, fees or refunds work",
   "mny.h.example": "For example: when do I get paid after a job?",
   "mny.h.asking": "Asking…",

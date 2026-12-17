@@ -146,7 +146,7 @@ describe("You and Money", () => {
   it("V-312: 'How does this work?' is a tappable row like Receipts", () => {
     render(<MemoryRouter><MoneyHelp /></MemoryRouter>);
     const row = screen.getByRole("button", { name: /^How does this work\?/ });
-    expect(row.textContent).toContain("Payments, payouts, fees and refunds, in plain words");
+    expect(row.textContent).toContain("Payments, payouts and refunds, in plain words");
     expect(row.querySelector("svg")).not.toBeNull();
   });
 

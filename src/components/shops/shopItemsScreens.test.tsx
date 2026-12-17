@@ -47,7 +47,7 @@
  * @mutate src/components/shops/ShopDailyCap.tsx |   const clearing = shown.trim() === "" && cap.data != null; |   const clearing = false;
  * @mutate src/components/shops/ShopDailyCap.tsx |       return setDailyOrderCap(shown.trim() === "" ? null : Number(shown)); |       return setDailyOrderCap(Number(shown));
  * @mutate src/components/shops/ShopProfile.tsx |                 {item.home_kitchen && ( |                 {false && (
- * @mutate src/components/shops/ShopItemEditor.tsx |         {serviceTypeHint(d.kind, d.subtype) && ( |         {false && (
+ * @mutate src/components/shops/ShopItemKindType.tsx |         {serviceTypeHint(d.kind, d.subtype) && ( |         {false && (
  * @mutate src/components/shops/ShopItemEditor.tsx |     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, v), |     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, !v),
  * @mutate src/components/shops/ShopItemEditor.tsx |       {id && item?.kind === "service" && d.kind === "service" && ( |       {id && item?.kind === "service" && (
  * @mutate src/components/shops/ShopProfile.tsx |       {anyHomeKitchen && ( |       {false && (

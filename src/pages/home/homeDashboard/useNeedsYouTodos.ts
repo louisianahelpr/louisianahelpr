@@ -14,7 +14,7 @@ import type { BadgeSection } from "@/lib/badgeReads";
 import type { SellerAsk } from "@/lib/declutter/declutterTodos";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { inProgressJobIds, useContinueDays } from "@/hooks/useContinueDays";
-import type { TodoItem } from "./needsYouTodos";
+import type { ShopRequestAwaiting, TodoItem } from "./needsYouTodos";
 import { buyerProblemOrderIds } from "@/lib/declutter/buyingTodo";
 import { ARRIVAL_CAP_MS } from "@/hooks/useArrivalGate";
 
@@ -81,7 +81,7 @@ const EMPTY_OFFERS: MyOffer[] = [];
 const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_SELLER_ASKS: SellerAsk[] = [];
-const EMPTY_SHOP_REQUESTS: import("./needsYouTodos").ShopRequestAwaiting[] = [];
+const EMPTY_SHOP_REQUESTS: ShopRequestAwaiting[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
 const EMPTY_NAMES: Record<string, string> = {};

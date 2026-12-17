@@ -44,7 +44,7 @@ export const ITEM_PAGE_STALE_MS = 5_000;
 
 /** SHO-361 (Shops deep audit 12-03): the buyer's Shops orders are read again on every mount and return to the app too, so a
  * just-paid order (or its Download button) never waits out the 60 s fresh window. */
-export const SHOPS_ORDER_QUERY_KEYS = [["shops", "my-orders"]] as const;
+const SHOPS_ORDER_QUERY_KEYS = [["shops", "my-orders"]] as const;
 
 export function keepOrderReadsFresh(qc: QueryClient): void {
   for (const key of SHOPS_ORDER_QUERY_KEYS) {

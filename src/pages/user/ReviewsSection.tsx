@@ -325,13 +325,13 @@ export const ReviewsSection = ({
               {/* Add/Edit response — own profile only */}
               {isOwnProfile && !r.response_text && (
                 <InlineTextButton
-                  className="mt-2 text-ds-11 font-sans font-semibold underline underline-offset-2"
+                  className="mt-2 text-ds-13 font-sans font-semibold underline underline-offset-2"
                   style={{ color: "hsl(var(--bark))" }}
                   onClick={() => {
                     onStartResponding(r.id, "");
                   }}
                 >
-                  Add response
+                  Reply publicly
                 </InlineTextButton>
               )}
               {isOwnProfile && r.response_text && (
@@ -357,28 +357,25 @@ export const ReviewsSection = ({
                     className="w-full rounded-ds-md border border-[hsl(var(--bark)/0.20)] bg-background/60 px-3 py-2 text-ds-13 font-sans resize-none focus:outline-none focus:ring-1 focus:ring-[hsl(var(--bark)/0.40)]"
                     style={{ color: "hsl(var(--ink-deep))" }}
                   />
+                  {/* JOB-403: say the reply is public and how much room is left. */}
+                  <p className="text-ds-12 font-sans text-muted-foreground" data-testid="review-reply-note">
+                    Your reply is public. {responseText.length}/500
+                  </p>
                   <div className="flex gap-2">
-                    <button
+                    {/* JOB-403: the shared Button, not hand-made pills (Q2709). Empty draft = nothing to save, so the
+                        button is disabled outright (the save handler also guards). */}
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => onSaveResponse(r.id)}
-                      // Empty draft = nothing to save. Disabled outright so
-                      // the button can't be tapped into a dead end (the save
-                      // handler also guards, but that's a toast, not an
-                      // affordance).
                       disabled={savingResponse || responseText.trim().length === 0}
-                      className="btn-press px-4 py-1.5 rounded-full text-ds-12 font-semibold text-white disabled:opacity-50"
-                      style={{ backgroundColor: "hsl(var(--bark))" }}
                     >
-                      {savingResponse ? "Saving…" : "Save"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onCancelResponding}
-                      className="btn-press px-4 py-1.5 rounded-ds-md text-ds-12 font-semibold"
-                      style={{ color: "hsl(var(--olivewood)/0.8)" }}
-                    >
+                      {savingResponse ? "Saving…" : "Post reply"}
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={onCancelResponding}>
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}

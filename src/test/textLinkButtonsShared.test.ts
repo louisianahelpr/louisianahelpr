@@ -5,7 +5,7 @@
  * - Series: "End series" / "Leave series", "Give up N dates".
  * - A job's schedule change: "Suggest another time", the withdraw action, "Ask for a (new|different) date or time".
  * - Shops: the daily cap's and an order card's "Try again".
- * - Reviews: "Clear" (the filter), "Add response", "Edit response".
+ * - Reviews: "Clear" (the filter), "Reply publicly", "Edit response".
  * - Lease: a missing field's jump-to-step link. A job card's nudge-to-confirm link.
  * Second slice (same night): Job confirmation's "Cancel job", Photo proof's "View all", a failed message's
  * retry, the filter sheet's "set hours", a tenancy's end link (their hand-written hover:underline goes: the shared

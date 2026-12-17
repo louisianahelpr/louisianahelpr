@@ -321,6 +321,12 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sup.orEmail": "O escríbanos a",
   "fd.legal.onThisPage": "En esta página",
   "fd.legal.backToTop": "Volver arriba",
+  // FTU-1555: the Legal page search.
+  "fd.legal.search": "Buscar",
+  "fd.legal.searchAll": "Buscar en todas las políticas",
+  "fd.legal.closeSearch": "Cerrar búsqueda",
+  "fd.legal.noMatches": "No hay resultados para “{q}”",
+  "fd.legal.noMatchesBody": "Pruebe otra palabra o borre la búsqueda.",
   "fd.sup.sendFailedEmail": "¿Sigue sin enviarse? Escriba a admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr le permite contratar a una persona de la zona para trabajos sueltos (patio, mudanzas, limpieza) y comprar o vender cosas usadas cerca de usted. Aquí le explicamos cómo funciona y cuánto cuesta.",
   "fd.sup.forgotReset": "¿Olvidó su contraseña? Cámbiela aquí",

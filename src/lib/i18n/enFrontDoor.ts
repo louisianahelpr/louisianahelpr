@@ -348,6 +348,12 @@ export const enFrontDoor = {
   "fd.sup.orEmail": "Or email us at",
   "fd.legal.onThisPage": "On this page",
   "fd.legal.backToTop": "Back to top",
+  // FTU-1555: the Legal page search.
+  "fd.legal.search": "Search",
+  "fd.legal.searchAll": "Search all policies",
+  "fd.legal.closeSearch": "Close search",
+  "fd.legal.noMatches": "No matches for “{q}”",
+  "fd.legal.noMatchesBody": "Try a different term or clear the search.",
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
   "fd.sup.forgotReset": "Forgot your password? Reset it here",

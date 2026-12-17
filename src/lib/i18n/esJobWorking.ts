@@ -340,7 +340,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dispute.askSupportCallout": "Use esto cuando usted y la persona que publicó el trabajo no puedan arreglarlo entre ustedes.",
   "jw.dispute.askSupportSent": "Enviado a nuestro equipo. Lo revisarán y decidirán.",
   "jw.dispute.askSupportFailed": "No pudimos enviarlo a nuestro equipo. Intente de nuevo.",
-  "jw.dispute.posterPlatformOpened": "Abrimos esto por usted después de su solicitud de la Garantía Helpr, o porque se pasó el plazo para arreglarlo. Nuestro equipo decide. Agregue su versión en Lo que se ha enviado, o toque Pedir que soporte decida ahora.",
+  "jw.dispute.posterPlatformOpened": "Abrimos esto por usted después de su solicitud de la Garantía Helpr, o porque se pasó el plazo para arreglarlo. Nuestro equipo decide. Agregue su versión en Ver la disputa, o toque Pedir que soporte decida ahora.",
   "jw.dispute.titleHelpr": "Reportar un problema",
   "jw.dispute.titlePoster": "Disputar este trabajo",
   "jw.dispute.posterLede": "Nuestro equipo revisa lo que pasó y decide quién recibe el dinero. Cuéntenos qué salió mal.",

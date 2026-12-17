@@ -26,7 +26,7 @@ import {
   reportDigitalProblem,
 } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { fetchHandovers } from "@/lib/shops/handover";
+import { fetchHandover } from "@/lib/shops/handoverBatch";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
 import "@/lib/i18n/enShopOrders";
 
@@ -50,7 +50,7 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
 function useDigitalHandover(order: ShopOrder) {
   return useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => fetchHandover(order.id),
     enabled: order.status === "accepted",
   });
 }

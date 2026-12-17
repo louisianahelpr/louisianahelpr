@@ -68,6 +68,9 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.closed_nothing_charged": "Cerrado (no se cobró nada)",
   "shw.withdrawn_nothing_charged": "Retirado (no se cobró nada)",
   "shw.cancelled_nothing_charged": "Cancelado (no se cobró nada)",
+  // SHO-280: a finished service is "Done", a delivered order "Delivered", never "Picked up".
+  "shw.done": "Hecho",
+  "shw.delivered": "Entregado",
   "shw.picked_up": "Recogido",
   "shw.refunded": "Devuelto",
   "shw.partly_refunded": "Devuelto en parte",

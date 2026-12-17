@@ -19,7 +19,9 @@ import { readdirSync } from "./helpers/trackedFiles";
 
 /** Every `<input type="file" … />` tag in `src`, offender or not — the INVENTORY. */
 function fileInputs(src: string): string[] {
-  return [...src.matchAll(/<input\b[^>]*?\/>/gs)]
+  // SHO-283 (Shops audit 12-03): an inline arrow handler's "=>" ended the tag early, so a hidden input with
+  // onChange={(e) => ...} escaped the guard. Arrows are blanked first (same length, so nothing else moves).
+  return [...src.replace(/=>/g, "= ").matchAll(/<input\b[^>]*?\/>/gs)]
     .map((m) => m[0])
     .filter((tag) => /type=["']file["']/.test(tag));
 }
@@ -38,6 +40,8 @@ describe("file inputs stay keyboard-reachable", () => {
     expect(offenders(`<label htmlFor="avatar"><input id="avatar" type="file" className="hidden" onChange={f} /></label>`)).toHaveLength(1);
     expect(offenders(`<input type="file" className="sr-only" />`)).toEqual([]);
     expect(offenders(`<input ref={inputRef} type="file" className="hidden" />`)).toEqual([]);
+    // SHO-283: an inline arrow handler before className no longer hides the tag from the guard.
+    expect(offenders(`<input id="x" type="file" onChange={(e) => pick(e)} className="hidden" />`)).toHaveLength(1);
   });
 
   it("no hidden, ref-less file input anywhere in src/", () => {

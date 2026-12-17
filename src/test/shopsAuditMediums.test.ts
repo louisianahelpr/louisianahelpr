@@ -58,7 +58,9 @@ describe("Shops audit 11-12 Mediums", () => {
   it("S013: the cancel rule shows only while the buyer can still cancel", () => {
     const src = read("src/components/shops/ShopOrderCard.tsx");
     expect(src).toContain('const CANCEL_RULE_VISIBLE = new Set(["held", "accepted"]);');
-    expect(src).toContain("{CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at");
+    // SHO-304: the rule is its own dated line, and cancelDateLine returns nothing once handed over.
+    expect(src).toContain('{side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine(order) && (');
+    expect(src).toContain('if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;');
   });
   it("S015: no shop \"Handed over\" on a Helpr-delivered order (server and button)", () => {
     expect(body("shops_mark_handed_over")).toContain("IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN RAISE EXCEPTION 'helpr_delivers_handover'");

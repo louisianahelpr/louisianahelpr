@@ -41,6 +41,7 @@ import { NOT_RIGHT_LABEL, releaseActionLabel } from "@/lib/releaseCopy";
 import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
 import { endSentence } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 
 // Rentals: the tenant's "Was it fixed?" answer, for a job posted from a repair
 // request. Loaded only when the sheet opens (off /posts' shared chunk) and
@@ -463,8 +464,9 @@ export function CompletionChoiceSheet({
                   >
                     <Upload className="w-3.5 h-3.5" />
                     {photos.length === 0 ? "Add photos (optional, up to 3)" : "Add more"}
-                    <input
-                      type="file"
+                    {/* SHO-283 guard fix: this display:none picker inside a label was off the keyboard path; the guard
+                        missed it (its inline arrow ended the tag). The shared HiddenFileInput is sr-only and focusable. */}
+                    <HiddenFileInput
                       accept="image/*"
                       multiple
                       onChange={(e) => {
@@ -476,7 +478,6 @@ export function CompletionChoiceSheet({
                         setPhotos((prev) => [...prev, ...files].slice(0, 3));
                         e.target.value = "";
                       }}
-                      className="hidden"
                     />
                   </label>
                 )}

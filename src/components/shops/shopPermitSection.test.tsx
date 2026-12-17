@@ -108,6 +108,21 @@ describe("ShopPermitSection (Q1952)", () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
+  it("SHO-425/SHO-438: a food permit section with a home-kitchen line, no inflatable choice, and the app's own file button", async () => {
+    renderIt();
+    await screen.findAllByTestId("shop-permit-row");
+    expect(screen.getByRole("heading", { name: "Food permit (optional)" })).toBeTruthy();
+    const help = screen.getByText(/You don't need a permit\./);
+    expect(help.textContent).toContain("Selling cooked food like plate lunches comes later.");
+    expect(help.textContent).not.toMatch(/inflatable|bounce/i);
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("option", { name: /Inflatable/ })).toBeNull();
+    expect(screen.queryByTestId("shop-permit-chosen")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Photo or PDF of the permit"), { target: { files: [new File(["%PDF"], "my permit.pdf", { type: "application/pdf" })] } });
+    expect(screen.getByRole("button", { name: "Choose a photo or PDF" })).toBeTruthy();
+    expect(screen.getByTestId("shop-permit-chosen").textContent).toBe("Chosen: my permit.pdf");
+  });
+
   it("asks for a file before sending anything", async () => {
     renderIt();
     await screen.findAllByTestId("shop-permit-row");

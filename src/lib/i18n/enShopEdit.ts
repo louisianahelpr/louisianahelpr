@@ -108,8 +108,10 @@ export const enShopEdit = {
   "sed.pk.save": "Save pickup address",
   "sed.pk.add": "Add pickup address",
   // ShopPermitSection
-  "sed.pm.title": "Permit on file (optional)",
-  "sed.pm.help": "Have a food permit or an inflatable (bounce house) registration? Send a copy. Once we check it, your shop shows \"Permit on file\" until it expires. Only our team sees the copy.",
+  "sed.pm.title": "Food permit (optional)",
+  "sed.pm.help": "Selling only cottage foods from your home kitchen? You don't need a permit. Have a food permit? Send a copy. Once we check it, your shop shows \"Permit on file\" until it expires. Selling cooked food like plate lunches comes later. Only our team sees the copy.",
+  "sed.pm.choose": "Choose a photo or PDF",
+  "sed.pm.chosen": "Chosen: {name}",
   "sed.pm.expired": "Expired {date}. Send the new one to keep the badge.",
   "sed.pm.checked": "Checked. Your shop shows \"Permit on file\" until {date}.",
   "sed.pm.rejected": "We couldn't check it: {note}. Send a new copy below.",

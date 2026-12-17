@@ -299,7 +299,10 @@ describe("Q1324: a ban keeps every key, and each key does what the owner decided
     expect(review).toMatch(/rpc\("admin_confirm_ban_settlement"/);
     // Q1416: every doubt-check kind (name, phone_near, identity_near), never an auto-ban kind.
     expect(review).toMatch(/from\("ban_evasion_matches"\)[\s\S]{0,260}\.in\("matched_on", \[\.\.\.DOUBT_CHECK_KINDS\]\)/);
-    const kinds = /const DOUBT_CHECK_LABEL = \{([\s\S]*?)\} as const;/.exec(review)?.[1] ?? "";
+    // FTU-1646: the labels moved to banEvasionKinds.ts so the rail count reads the same kinds.
+    const kindsSrc = readFileSync(join(ROOT, "src/components/admin/banEvasionKinds.ts"), "utf8");
+    expect(review).toMatch(/import \{ DOUBT_CHECK_KINDS, DOUBT_CHECK_LABEL \} from "@\/components\/admin\/banEvasionKinds";/);
+    const kinds = /const DOUBT_CHECK_LABEL = \{([\s\S]*?)\} as const;/.exec(kindsSrc)?.[1] ?? "";
     expect([...kinds.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]).sort()).toEqual(["identity_near", "name", "phone", "phone_near"]);
     expect(review).toMatch(/\.in\("matched_on", \[\.\.\.DOUBT_CHECK_KINDS\]\)\s*(?:\/\/[^\n]*\n\s*)*\.eq\("auto_banned", false\)/);
     expect(dash, "possible_ban_evasion is no longer a fraud_flags type").not.toMatch(/value: "possible_ban_evasion"/);

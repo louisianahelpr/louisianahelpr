@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useShopsFollowNotices } from "./useShopsFollowNotices";
+import { useShopOrdersFollowNotices } from "@/lib/shops/useShopOrdersFollowNotices";
 import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
@@ -115,6 +116,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const { user } = useCurrentUser();
   // SHO-267: the other side's tap shows here without a reload.
   useShopsFollowNotices(user?.id);
+  // SHO-278: the other side's taps show without a reload (a new Shops notice re-reads the orders).
+  useShopOrdersFollowNotices(user?.id);
   const { t } = useLanguage();
   const qc = useQueryClient();
   const now = useMinuteTick();

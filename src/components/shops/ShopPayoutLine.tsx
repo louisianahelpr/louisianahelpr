@@ -18,7 +18,7 @@ import { FailedPayoutLink } from "@/components/declutter/FailedPayoutLink";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
-const LINE = "text-ds-11 font-semibold";
+const LINE = "text-ds-13 font-semibold"; // SHO-289: body text, never the smallest line on the card
 
 export function ShopPayoutLine({ payout }: { payout: ShopPayout }) {
   useLanguage();

@@ -276,7 +276,8 @@ describe("every pop-up title is sentence case", () => {
     // the buyer when the first-name read has it (t("shb.dash.acceptTitleName")).
     // 281 (SHO-085, fix/audit-ml-1216-sho-01): -1, ShopView's own pause confirm is gone (the page shows ShopPauseRow,
     // whose "Pause your shop?" confirm was already counted).
-    expect(all.length).toBe(281);
+    // 282 (SHO-280, Shops audit 12-03): +1 "Delivered?", a shop delivery's confirm (ShopHandoverActions, t("sho.ho.deliveredQ")).
+    expect(all.length).toBe(282);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

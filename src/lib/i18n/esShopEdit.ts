@@ -84,6 +84,8 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.pk.loadFailed": "No pudimos cargar su dirección para recoger.",
   "sed.pk.loading": "Cargando su dirección para recoger",
   "sed.pk.addFirst": "Agregue su dirección para recoger y empiece a aceptar pedidos.",
+  "sed.pk.openBuyers1": "A 1 comprador con un pedido abierto se le avisará de la nueva dirección.",
+  "sed.pk.openBuyers": "A {n} compradores con pedidos abiertos se les avisará de la nueva dirección.",
   "sed.pk.taxRefused": "No pudimos calcular el impuesto de venta para esta dirección, así que los compradores no pueden pedir ahora. Revise la calle, la ciudad y el código postal, y guárdela otra vez.",
   "sed.pk.street": "Dirección",
   "sed.pk.line2": "Apartamento, suite o unidad (opcional)",

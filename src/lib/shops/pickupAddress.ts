@@ -53,6 +53,19 @@ export async function fetchMyPickupAddressProblem(): Promise<string | null> {
   return typeof data === "string" ? data : null;
 }
 
+/**
+ * SHO-075 (20261217013213): how many buyers read this shop's pickup address on an open order now, and so are told
+ * when it changes. A server without the function yet (PGRST202) reads as 0; any other error throws.
+ */
+export async function fetchMyPickupOpenOrderCount(): Promise<number> {
+  const { data, error } = await supabase.rpc("shops_my_pickup_open_order_count");
+  if (error) {
+    if (isMissingRpcNamed(error, "shops_my_pickup_open_order_count")) return 0;
+    throw Object.assign(new Error(error.message), error);
+  }
+  return typeof data === "number" ? data : 0;
+}
+
 /** Where to pick up an order: null until the maker accepted it (or for anyone but its buyer and seller). */
 export async function fetchOrderPickupAddress(orderId: string): Promise<PickupAddress | null> {
   const rows = unwrap(await supabase.rpc("shops_order_pickup_address", { p_order_id: orderId }));

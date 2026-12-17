@@ -40,6 +40,7 @@ const api = vi.hoisted(() => ({
   fetchMyPickupAddress: vi.fn(),
   fetchMyPickupAddressProblem: vi.fn(),
   saveMyPickupAddress: vi.fn(),
+  fetchMyPickupOpenOrderCount: vi.fn(async () => 0),
 }));
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/pickupAddress")>()),
@@ -190,6 +191,19 @@ describe("the owner's pickup address form", () => {
     const note = await screen.findByTestId("pickup-address-refused");
     expect(note.getAttribute("role")).toBe("alert");
     expect(note.textContent).toBe("We couldn't work out sales tax for this address, so buyers can't order right now. Check the street, city and ZIP, then save it again.");
+  });
+
+  // SHO-075 (Shops deep audit 12-03): changing a saved address with open pickup orders says, before saving, that those
+  // buyers will be told (the server tells them: 20261217013213). Nothing shows while the address is unchanged.
+  it("SHO-075: changing the address names how many buyers with open orders will be told", async () => {
+    api.fetchMyPickupAddress.mockResolvedValue(ADDRESS);
+    api.fetchMyPickupAddressProblem.mockResolvedValue(null);
+    api.fetchMyPickupOpenOrderCount.mockResolvedValue(2);
+    wrap(<ShopPickupAddressSection />);
+    await waitFor(() => expect((screen.getByLabelText("Street address") as HTMLInputElement).value).toBe("705 W University Ave"));
+    expect(screen.queryByTestId("pickup-open-buyers")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "22 Canal St" } });
+    expect((await screen.findByTestId("pickup-open-buyers")).textContent).toBe("2 buyers with open orders will be told about the new address.");
   });
 });
 

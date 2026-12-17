@@ -99,6 +99,8 @@ export const enShopEdit = {
   "sed.pk.loadFailed": "We couldn't load your pickup address.",
   "sed.pk.loading": "Loading your pickup address",
   "sed.pk.addFirst": "Add your pickup address to start taking orders.",
+  "sed.pk.openBuyers1": "1 buyer with an open order will be told about the new address.",
+  "sed.pk.openBuyers": "{n} buyers with open orders will be told about the new address.",
   "sed.pk.taxRefused": "We couldn't work out sales tax for this address, so buyers can't order right now. Check the street, city and ZIP, then save it again.",
   "sed.pk.street": "Street address",
   "sed.pk.line2": "Apt, suite or unit (optional)",

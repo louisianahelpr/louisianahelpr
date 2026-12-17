@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { fetchMyPickupAddress, fetchMyPickupAddressProblem, isLouisianaZip5, saveMyPickupAddress, type PickupAddress } from "@/lib/shops/pickupAddress";
+import { fetchMyPickupAddress, fetchMyPickupAddressProblem, fetchMyPickupOpenOrderCount, isLouisianaZip5, saveMyPickupAddress, type PickupAddress } from "@/lib/shops/pickupAddress";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { savePickupPoint } from "@/lib/shops/delivery";
 import { useLanguage } from "@/lib/i18n/language";
@@ -61,10 +61,19 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
   // S2-041: an unsaved address is named before the main save leaves the page. SHO-039: compared trimmed, as the
   // server keeps it (it btrims each part), so a trailing space from autocomplete never reads as unsaved.
   const saved = current.data;
-  useReportUnsaved(t("sed.pk.title"), loaded && (
+  const addressChanged = loaded && (
     line1.trim() !== (saved?.line1 ?? "").trim() || line2.trim() !== (saved?.line2 ?? "").trim()
     || city.trim() !== (saved?.city ?? "").trim() || zip.trim() !== (saved?.postal_code ?? "").trim()
-  ));
+  );
+  useReportUnsaved(t("sed.pk.title"), addressChanged);
+  // SHO-075: buyers with an open pickup order are told when the address changes (the server's notice); the owner is
+  // told how many before saving. Read only once an existing address is being changed.
+  const openBuyers = useQuery({
+    queryKey: ["shops", "my-pickup-open-order-count"],
+    queryFn: fetchMyPickupOpenOrderCount,
+    enabled: addressChanged && !!saved,
+    staleTime: 30_000,
+  });
   // SHO-039: a success toast never shows (toastPolicy), so the section says it saved under its own button.
   const [savedNote, showSaved] = useSavedNote();
   const save = useMutation({
@@ -152,6 +161,11 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
           </div>
           <p className="text-ds-11 text-muted-foreground">{t("sed.pk.state")}</p>
           {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
+          {addressChanged && !!saved && (openBuyers.data ?? 0) > 0 && (
+            <p className="text-ds-13 font-medium" role="status" data-testid="pickup-open-buyers">
+              {openBuyers.data === 1 ? t("sed.pk.openBuyers1") : t("sed.pk.openBuyers", { n: openBuyers.data ?? 0 })}
+            </p>
+          )}
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
             {save.isPending ? t("sed.saving") : current.data ? t("sed.pk.save") : t("sed.pk.add")}
           </Button>

@@ -25567,6 +25567,7 @@ export type Database = {
         }[]
       }
       shops_my_pickup_address_problem: { Args: never; Returns: string }
+      shops_my_pickup_open_order_count: { Args: never; Returns: number }
       shops_my_shop_id: { Args: never; Returns: string }
       shops_notify_item_held: { Args: { p_item_id: string }; Returns: undefined }
       shops_publish_item: { Args: { p_item_id: string }; Returns: string }

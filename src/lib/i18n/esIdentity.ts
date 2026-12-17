@@ -15,7 +15,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.why.post": "Los Helprs van a su casa, así que confirmamos quién contrata.",
   "idv.why.start": "Usted estará en la casa de alguien, así que confirmamos quién llega.",
   "idv.why.deliver": "Vendedores y compradores le entregan sus cosas, así que confirmamos quién maneja.",
-  "idv.privacy": "Stripe, la empresa de pagos que usa Helpr, hace la revisión. Helpr nunca ve ni guarda las fotos de su identificación; los demás miembros solo ven la insignia de identidad verificada. No se cobra nada.",
+  "idv.privacy": "Stripe, la empresa de pagos que usa Helpr, hace la revisión. Helpr nunca guarda las fotos de su identificación; los demás miembros solo ven la insignia de identidad verificada. No se cobra nada.",
   "idv.desktopPhone": "En una computadora, Stripe puede enviar los pasos de las fotos a su teléfono.",
   "idv.webHandoff": "Abre la página segura de Stripe y luego lo trae de vuelta aquí.",
   "idv.with_team.soon": "¿Su trabajo es pronto? Comuníquese con soporte y revisaremos el suyo primero.",

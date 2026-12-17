@@ -62,9 +62,10 @@ export function HiredSeriesSection({ job, userId, isPoster = false, leaveInMenu 
   const endedOn = state.data?.series_ended_on ?? null;
   const canLeave = canLeaveSeries(job, userId, endedOn, isPoster);
   const seriesJob = { ...job, status: job.status ?? "", series_ended_on: endedOn, series_split_ok: state.data?.series_split_ok ?? null };
-  // JOB-523 (audit 12-03): the poster's page had no End series and no word on the next charge. While a Helpr holds the
-  // series and a later visit is ahead, the poster gets the card's money line and its End series.
-  const posterRunning = isPoster && !!job.recurring_helper_id && !endedOn && job.status !== "cancelled" && state.isSuccess &&
+  // JOB-523 (audit 12-03): the poster's page had no End series and no word on the next charge. While a later visit is
+  // ahead, the poster gets the card's money line and its End series. JOB-530 (audit 1216): with or without a committed
+  // Helpr, as on the Posted card (end_recurring_series lets the poster end it at any time).
+  const posterRunning = isPoster && !endedOn && job.status !== "cancelled" && state.isSuccess &&
     seriesHasFutureVisit(seriesJob);
   const visits = posterRunning && job.date_needed && job.recurrence_weeks
     ? recurringVisitDates(job.date_needed, job.recurrence_days ?? [], job.recurrence_weeks).length

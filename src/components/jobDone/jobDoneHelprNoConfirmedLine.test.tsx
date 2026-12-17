@@ -37,7 +37,7 @@ describe("F288: the Helpr's Job done sheet", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><JobDoneSummary jobId="j" side="helper" otherName="Erin E." viewerId="h" /></MemoryRouter></QueryClientProvider>);
     expect(await screen.findByText(/^Approved · your pay goes out /)).toBeTruthy();
-    expect(screen.getByRole("list", { name: "Payout progress" }).textContent).toContain("Confirmed");
+    expect(screen.getByRole("list", { name: "Payout progress" }).textContent).toContain("Approved");
     expect(document.body.textContent).not.toMatch(/is confirmed\./);
   });
 });

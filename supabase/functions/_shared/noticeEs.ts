@@ -653,6 +653,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} hasn\'t checked in for "{q}". Open the job to message them or report a no-show.', '{name} no ha marcado su llegada a "{q}". Abra el trabajo para escribirle o reportar que no llegó.'],
   ['{name} confirmed they\'re committed to "{q}". Tap to confirm your side too.', '{name} confirmó que se compromete con "{q}". Toque para confirmar de su lado también.'],
   ['A dispute was opened on "{q}". The payment is on hold while it is reviewed — add your side so an admin hears both.', 'Se abrió una disputa sobre "{q}". El pago está retenido mientras se revisa: agregue su versión para que un administrador escuche a los dos.'],
+  // JOB-312: a job payout reversed outside a card dispute (stripe-webhook/handlers/_payoutReversedNotice.ts).
+  ['Your pay for "{q}" is on hold', 'Su pago por "{q}" está retenido'],
+  ["Your pay for a job is on hold", "Su pago por un trabajo está retenido"],
+  ['The {amount} payout for "{q}" was taken back, so our team is checking it. You don\'t need to do anything. We\'ll message you about it.', 'El pago de {amount} por "{q}" fue retirado, así que nuestro equipo lo está revisando. No tiene que hacer nada. Le escribiremos al respecto.'],
+  ["The {amount} payout for your job was taken back, so our team is checking it. You don't need to do anything. We'll message you about it.", "El pago de {amount} por su trabajo fue retirado, así que nuestro equipo lo está revisando. No tiene que hacer nada. Le escribiremos al respecto."],
   ["Before your next job, verify your ID with Stripe. It takes about 2 minutes.", "Antes de su próximo trabajo, verifique su identidad con Stripe. Toma unos 2 minutos."],
   ['Tap "{q2}" for "{q}". If you haven\'t confirmed 2 hours before it starts, it\'s reposted to other Helprs.', 'Toque "{q2}" para "{q}". Si no confirma 2 horas antes de que empiece, se vuelve a ofrecer a otros Helprs.'],
   ['"{q}" — nobody marked this job done, so our team is reviewing it. The payment stays on hold until a person decides; nothing has been released or refunded.', '"{q}": nadie marcó este trabajo como terminado, así que nuestro equipo lo está revisando. El pago sigue retenido hasta que una persona decida; no se ha liberado ni reembolsado nada.'],

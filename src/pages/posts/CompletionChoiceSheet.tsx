@@ -30,6 +30,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { unwrapMutation } from "@/lib/mutationResult";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { PROOF_PHOTO_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { hapticSuccess, hapticError, hapticMedium } from "@/lib/haptics";
 import { notifyJobParty } from "@/lib/notifications";
@@ -204,9 +205,9 @@ export function CompletionChoiceSheet({
       // signed at display time instead (HelperRevisionCard, via
       // useProofPhotoUrls — src/lib/proofPhotoStorage.ts says why), the same
       // pattern PhotoProof.tsx uses for proof photos.
-      const photoPaths: string[] = [];
-      let uploadFailed = false;
-      for (const file of photos.slice(0, 3)) {
+      // JOB-314: the up-to-3 photos upload together (Promise.all), not one after another, so a phone on cellular
+      // is not left at "Sending…" for each photo in turn. Order is kept; a failed one is reported and skipped.
+      const uploads = await Promise.all(photos.slice(0, 3).map(async (file): Promise<string | null> => {
         // Extension from the file's MIME type, never its name (docs/OPEN.md
         // LIVE DEFECT #5).
         const ext = storageExtFor(file, "jpg");
@@ -214,7 +215,7 @@ export function CompletionChoiceSheet({
         // policies key on storage.foldername(name)[1], so the FIRST segment
         // must be either the caller's uid or a job they are party to. With
         // "revisions" in that slot it matched neither, so every revision photo
-        // was rejected by RLS — and the bare `continue` below swallowed it, so
+        // was rejected by RLS — and a bare `continue` swallowed it, so
         // a revision request was filed with zero evidence and the helper had
         // nothing to work from.
         //
@@ -225,12 +226,13 @@ export function CompletionChoiceSheet({
         const path = `${jobId}/revisions/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
         const { error: upErr } = await supabase.storage.from("proof-photos").upload(path, file, { cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
         if (upErr) {
-          uploadFailed = true;
           report(upErr, { tags: { source: "CompletionChoiceSheet.uploadPhoto" } });
-          continue;
+          return null;
         }
-        photoPaths.push(path);
-      }
+        return path;
+      }));
+      const photoPaths = uploads.filter((p): p is string => p !== null);
+      const uploadFailed = photoPaths.length < uploads.length;
 
       // Tell the user if their evidence didn't attach. The revision request
       // still goes through — it is better than losing their written
@@ -298,6 +300,8 @@ export function CompletionChoiceSheet({
       }
 
       hapticSuccess();
+      // JOB-314: the sheet used to close with only a haptic. Say it was sent, to whom, and that the money stays held.
+      confirmConsequential(revisionSentLine(groupJob ? null : helperName));
       reset();
       onClose();
       onRevisionSubmitted();
@@ -555,4 +559,12 @@ export function CompletionChoiceSheet({
       </SheetContent>
     </Sheet>
   );
+}
+
+/** JOB-314: the poster's confirmation once a fix request is sent. */
+export function revisionSentLine(helperName: string | null): string {
+  const first = (helperName ?? "").trim().split(/\s+/)[0];
+  return first
+    ? `Sent to ${first}. Your money stays held while they fix it.`
+    : "Sent to your crew. Your money stays held while they fix it.";
 }

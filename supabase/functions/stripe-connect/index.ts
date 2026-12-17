@@ -725,7 +725,19 @@ serve(async (req) => {
     };
 
     // ─── ONBOARD: Create account + return Account Link URL ───
-    if (action === "onboard") {
+    // JOB-330: update_onboarding with no account on file (the stale-account path just cleared it, or a cached
+    // screen) used to throw "No account connected" into the generic 500. It takes the onboard path instead.
+    let onboardNow = action === "onboard";
+    if (action === "update_onboarding") {
+      const { data: onFile, error: onFileErr } = await supabaseAdmin
+        .from("profiles")
+        .select("stripe_account_id")
+        .eq("user_id", user.id)
+        .single();
+      if (onFileErr) throw new Error("Could not load your profile — please try again");
+      if (!onFile?.stripe_account_id) onboardNow = true;
+    }
+    if (onboardNow) {
       const { return_url, collect } = body;
       const business = businessOrRefusal(body);
       if (business instanceof Response) return business;
@@ -889,7 +901,8 @@ serve(async (req) => {
       // every Helpr whose accept waits on setup: _shared/connectGateSync.ts.
       const gate = await syncConnectGate(stripe, supabaseAdmin, user.id, profile, account);
       if (gate.kind === "banned") {
-        return new Response(JSON.stringify({ error: "This payout account can't be used. Please contact support." }), {
+        // JOB-349: a code, so the app shows this sentence with Help instead of "couldn't reach Stripe, Retry".
+        return new Response(JSON.stringify({ error: "This payout account can't be used. Please contact support.", code: "payout_account_blocked" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 403,
         });
@@ -1220,7 +1233,7 @@ serve(async (req) => {
       }
       if (outcome === "cleared") {
         return new Response(JSON.stringify({
-          error: "Your previous payout account is no longer valid. Tap Connect again to set up a fresh one.",
+          error: "Your previous payout account is no longer valid. Tap Add your bank to set up a fresh one.",
           recoverable: true,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 });
       }

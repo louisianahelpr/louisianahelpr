@@ -155,6 +155,9 @@ const handover = vi.hoisted(() => ({
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
 const where = vi.hoisted(() => ({ fetchOrderServiceAddress: vi.fn() }));
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), ...where }));
+// SHO-246: the held order's town for the shop (answered here; null = not shown).
+const heldWhere = vi.hoisted(() => ({ fetchHeldOrderWhere: vi.fn(async (_id: string) => null as null | { kind: "delivery" | "service"; city: string; miles: number | null }) }));
+vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), ...heldWhere }));
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin: () => ({ origin: { status: "none" } }) }));
 
 import ShopPage from "@/pages/shops/ShopPage";
@@ -381,7 +384,7 @@ describe("/shops/orders: what each Stripe return says (launch pass 1)", () => {
   for (const [url, words] of [
     ["/shops/orders?bought=1", "Thanks for your order. Your download shows on the order below once the payment goes through."],
     ["/shops/orders?paid=1", "The rest of your custom order is paid."],
-    ["/shops/orders?sent=preorder", "Preorder placed. Your card was charged in full; the shop has it ready by its ready-by date."],
+    ["/shops/orders?sent=preorder", "Preorder placed and paid in full. Your order below shows the date it will be ready."],
   ] as const) {
     it(`${url} gets its own words, never the held-card line`, async () => {
       orders.fetchMyOrders.mockResolvedValue([order({ id: "o1", status: "accepted", captured_at: "2026-10-19T12:00:00Z" })]);
@@ -437,7 +440,7 @@ describe("/shops/dashboard", () => {
     orders.declineOrder.mockResolvedValue(undefined);
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(2);
-    expect(screen.getAllByTestId("shop-order-time-left")[0].textContent).toBe("5 h 1 min left to answer");
+    expect(screen.getAllByTestId("shop-order-time-left")[0].textContent).toMatch(/^Answer by \S+ \d{1,2}:\d{2}\s?[AP]M · 5h 1m left$/);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Accept" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "confirm Accept and charge" }));
@@ -537,7 +540,8 @@ describe("/shops/dashboard", () => {
   it("a member with no shop is told so", async () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     expect(await screen.findByText("Sell what you make to neighbors near you")).toBeTruthy();
-    expect(orders.fetchShopOrders).not.toHaveBeenCalled();
+    // SHO-249: the orders read runs alongside the shop id read (RLS limits it to the member's own), so it may run here.
+    expect(screen.queryByTestId("shop-order-card")).toBeNull();
   });
 });
 
@@ -648,5 +652,245 @@ describe("the dashboard entries", () => {
     const app = readFileSync(join(process.cwd(), "src/App.tsx"), "utf8");
     expect(app).toMatch(/path="\/shops\/orders" element=\{[^\n]*<ShopOrdersPage \/>/);
     expect(app).toMatch(/path="\/shops\/dashboard" element=\{[^\n]*<ShopDashboardPage \/>/);
+  });
+});
+
+/**
+ * Shops deep audit 12-03, Medium/Low lane 06 (SHO-220 .. SHO-265): the order sheet, the review bar, the shop's
+ * dashboard and the handover, each through the route page.
+ * @mutate src/components/shops/ShopOrderSheet.tsx |       {itemsCents > 0 ? ( |       {true ? (
+ * @mutate src/components/shops/ShopReviewOrderBar.tsx | <span>{t("sho.bar.plusTax", { price: formatCents(cents) })}</span> | <span>{formatCents(cents)}</span>
+ * @mutate src/components/shops/ShopOrderSheet.tsx |                 {tr("sho.sheet.helprBtn", shopHelprDeliveryWords())} |                 {tr("sho.sheet.helpr")}
+ * @mutate src/components/shops/ShopOrderOptions.tsx | <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.more" | <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more"
+ * @mutate src/components/shops/ShopDashboardView.tsx |   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline); |   const waiting = all.filter((o) => o.status === "held");
+ * @mutate src/components/shops/ShopDashboardView.tsx |   const accepted = all.filter((o) => o.status === "accepted").sort(byReadyDate); |   const accepted = all.filter((o) => o.status === "accepted");
+ * @mutate src/components/shops/ShopOrderCard.tsx |       {deadline}\n | \n
+ * @mutate src/components/shops/ShopDashboardView.tsx |             ) : all.length === 0 && newRequests === 0 ? ( |             ) : false ? (
+ * @mutate src/components/shops/ShopOrderCard.tsx | {t(side === "shop" ? "sho.yourReason" : "sho.shopReason", | {t("sho.shopReason",
+ * @mutate src/components/shops/ShopDashboardView.tsx |             emptyLine={false} |             emptyLine
+ * @mutate src/components/shops/ShopDashboardView.tsx |       if (orderMovedOn(err)) { |       if (false) {
+ * @mutate src/components/shops/ShopDashboardView.tsx |       if (status === "answer" && !othersWaiting) toggleStatus("answer"); |       void othersWaiting;
+ * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled)
+ * @mutate src/components/shops/ShopHandoverActions.tsx |           {porch && restNotYet && !h?.ready_at ? ( |           {false ? (
+ * @mutate src/components/shops/ShopMyOrdersView.tsx |       if (orderMovedOn(err)) setWithdrawing(null); |       void orderMovedOn;
+ */
+describe("Shops deep audit 12-03 lane 06: the order sheet and the review bar", () => {
+  it("SHO-220: nothing picked shows no $0.00 totals or fee words, only what to do; SHO-221: the bar says + tax; SHO-225: 48px steppers", async () => {
+    renderAt("/shops/s1", "/shops/:id", <ShopPage />);
+    expect(await screen.findByText("Free to cancel until the shop accepts")).toBeTruthy();
+    expect(screen.queryByTestId("shop-order-totals")).toBeNull();
+    expect(screen.queryByTestId("shop-order-fee-words")).toBeNull();
+    expect(screen.queryByText("$0.00")).toBeNull();
+    expect(screen.getByTestId("shop-order-missing").textContent).toBe("Pick at least one item.");
+    const more = screen.getByRole("button", { name: "One more Candle" });
+    expect(more.className).toContain("h-12");
+    expect(more.className).not.toContain("h-14");
+    fireEvent.click(more);
+    expect(screen.getByTestId("shop-order-total").textContent).toBe("$11.20");
+    expect(screen.getByTestId("shop-order-fee-words")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Review order \(1\)/ }).textContent).toContain("$11.20 + tax");
+  });
+
+  it("SHO-224: each way to get it names its cost on the button; the totals keep Shop delivery / Helpr delivery", async () => {
+    const words = (await import("@/lib/i18n/enShopOrders")).enShopOrders;
+    expect(words["sho.sheet.pickupBtn"]).toBe("Pickup · free");
+    expect(words["sho.sheet.shopDeliversFor"]).toBe("Shop delivers · {price}");
+    expect(words["sho.sheet.shopDeliversFree"]).toBe("Shop delivers · free");
+    expect(words["sho.sheet.helprBtn"]).toBe("Helpr delivery · {base} + {perMile}/mile");
+    const sheet = readFileSync(join(process.cwd(), "src/components/shops/ShopOrderSheet.tsx"), "utf8");
+    expect(sheet).toContain('tr("sho.sheet.pickupBtn")');
+    expect(sheet).toContain('tr("sho.sheet.helprBtn", shopHelprDeliveryWords())');
+    expect(sheet).toContain('<dt>{tr("sho.sheet.shopDelivery")}</dt>');
+    expect(sheet).toContain('<dt>{tr("sho.sheet.helpr")}</dt>');
+  });
+});
+
+describe("Shops deep audit 12-03 lane 06: the shop's dashboard", () => {
+  const soon = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+  beforeEach(() => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+  });
+
+  it("SHO-237 + SHO-233: the least time left comes first; the answer-by line sits under the status pill, in the alert ink in the last 2 hours", async () => {
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "late", accept_by: soon(20 * 60), created_at: "2026-10-19T12:00:00Z" }),
+      order({ id: "urgent", accept_by: soon(50), created_at: "2026-10-19T09:00:00Z" }),
+    ]);
+    orders.fetchShopOrderBuyerNames.mockResolvedValue({ late: "Ann", urgent: "Bo" });
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    await screen.findByText("Ann · 2 × Candle");
+    const cards = screen.getAllByTestId("shop-order-card");
+    expect(cards.map((c) => c.querySelector("p")?.textContent)).toEqual(["Bo · 2 × Candle", "Ann · 2 × Candle"]);
+    const first = within(cards[0]).getByTestId("shop-order-time-left");
+    expect(first.textContent).toMatch(/^Answer by .+ · (49|50)m left, or it drops$/);
+    expect(first.hasAttribute("data-urgent")).toBe(true);
+    expect(first.className).toContain("text-ds-13");
+    expect(within(cards[0]).getByTestId("shop-order-status").nextElementSibling).toBe(first);
+    const second = within(cards[1]).getByTestId("shop-order-time-left");
+    // 20 hours out reads "19h 59m" or, when the render lands inside the same minute, "20h 0m".
+    expect(second.textContent).toMatch(/^Answer by .+ · (19h \d+m|20h 0m) left$/);
+    expect(second.hasAttribute("data-urgent")).toBe(false);
+    // Decline / Accept sit before the price line's follow-ups (Message), right after the price line.
+    const accept = within(cards[0]).getByRole("button", { name: "Accept" });
+    expect(within(cards[0]).getByTestId("shop-order-your-price").compareDocumentPosition(accept) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("SHO-237: To do lists the soonest ready date first", async () => {
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "a2", status: "accepted", ready_date: "2026-10-30", created_at: "2026-10-19T12:00:00Z" }),
+      order({ id: "a1", status: "accepted", ready_date: "2026-10-24", created_at: "2026-10-19T09:00:00Z" }),
+    ]);
+    orders.fetchShopOrderBuyerNames.mockResolvedValue({ a1: "First", a2: "Second" });
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    await screen.findByText("First · 2 × Candle");
+    const cards = screen.getAllByTestId("shop-order-card");
+    expect(cards.map((c) => c.querySelector("p")?.textContent)).toEqual(["First · 2 × Candle", "Second · 2 × Candle"]);
+  });
+
+  it("SHO-234: a shop with no orders yet is told how orders work, and no head reads ' · 0'", async () => {
+    orders.fetchShopOrders.mockResolvedValue([]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    const notice = await screen.findByTestId("shop-no-orders-yet");
+    expect(notice.textContent).toContain("No orders yet");
+    expect(notice.textContent).toContain("nothing is charged if you say no");
+    expect(screen.queryByText("No new orders right now.")).toBeNull();
+    expect(screen.queryByText(/· 0$/)).toBeNull();
+  });
+
+  it("SHO-238: the shop reads its own decline reason as 'Your reason'", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "d1", status: "declined", close_reason: "declined", decline_reason: "Booked up", closed_at: "2026-10-19T12:00:00Z" })]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    expect(await screen.findByText("Your reason: Booked up")).toBeTruthy();
+    expect(screen.queryByText(/Shop's reason/)).toBeNull();
+  });
+
+  it("SHO-245: an order closed because the card couldn't be charged tells the shop not to make it", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "h1", status: "cancelled", close_reason: "hold_lost", closed_at: "2026-10-19T12:00:00Z" })]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-order-status")).textContent).toBe("Cancelled: the buyer's card couldn't be charged. Don't make it.");
+  });
+
+  it("SHO-242: a lit empty group says so once, in its own words (no 'Nothing in ... right now')", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    renderAt("/shops?tab=shop&status=make", "/shops", <ShopsPage />);
+    expect((await screen.findByTestId("shop-group-empty")).textContent).toBe("No orders to make right now.");
+    expect(screen.queryByText(/Nothing in/)).toBeNull();
+  });
+
+  it("SHO-247: Decline on an order that moved on closes the dialog", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    orders.declineOrder.mockRejectedValue(Object.assign(new Error("order_not_open"), { code: "P0001" }));
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
+    fireEvent.click(screen.getByRole("button", { name: "confirm Decline order" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order isn't waiting for an answer any more."));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("SHO-247: a refusal the shop can fix (contact details in the reason) keeps the dialog open", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    orders.declineOrder.mockRejectedValue(Object.assign(new Error("The reason does not allow contact details in Shops."), { code: "23514" }));
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
+    fireEvent.click(screen.getByRole("button", { name: "confirm Decline order" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("SHO-248 + SHO-229: Accept says where the order went and clears a lit Needs you; a refusal reads in the shop's words", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1", ready_date: "2026-10-23" })]);
+    orders.fetchShopOrderBuyerNames.mockResolvedValue({ o1: "Ana" });
+    orders.acceptOrder.mockResolvedValue({ charged: true });
+    renderAt("/shops?tab=shop&status=answer", "/shops", <ShopsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+    expect((document.querySelector('[data-status-box="answer"]') as HTMLElement).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "confirm Accept and charge" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.success.mock.calls[0][0]).toMatch(/^Accepted\. Ana's card is charged\. It's under To do now, for Fri, Oct 23\.$/);
+    await waitFor(() => expect((document.querySelector('[data-status-box="answer"]') as HTMLElement).getAttribute("aria-pressed")).toBe("false"));
+  });
+
+  it("SHO-229: Accept's out-of-stock refusal tells the shop what it can do", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    orders.acceptOrder.mockRejectedValue(Object.assign(new Error("out_of_stock"), { code: "P0001" }));
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "confirm Accept and charge" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You don't have enough left for this order. Decline it so the buyer's hold is released, or add stock and accept."));
+  });
+
+  it("SHO-249: the orders read starts beside the shop id read, and the cards wait for the names", async () => {
+    let shopId: (v: string) => void = () => undefined;
+    api.fetchMyShopId.mockReturnValue(new Promise<string>((r) => { shopId = r; }));
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    let names: (v: Record<string, string>) => void = () => undefined;
+    orders.fetchShopOrderBuyerNames.mockReturnValue(new Promise<Record<string, string>>((r) => { names = r; }));
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    await waitFor(() => expect(orders.fetchShopOrders).toHaveBeenCalledWith("u1"));
+    shopId("s1");
+    await waitFor(() => expect(orders.fetchShopOrderBuyerNames).toHaveBeenCalled());
+    expect(screen.queryByTestId("shop-order-card")).toBeNull();
+    names({ o1: "Ana" });
+    expect(await screen.findByText("Ana · 2 × Candle")).toBeTruthy();
+  });
+});
+
+describe("Shops deep audit 12-03 lane 06: the buyer's withdraw and the deposit order's ready photo", () => {
+  it("SHO-247: Withdraw on an order the shop already answered closes the dialog", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({ id: "o1" })]);
+    orders.cancelOrderRequest.mockRejectedValue(new Error("order_accepted"));
+    renderAt("/shops/orders", "/shops/orders", <ShopOrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Withdraw order" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /^confirm / }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("SHO-265: a left-out deposit order before the rest is charged offers no photo button, and says when it can", async () => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+    handover.fetchHandoverMode.mockResolvedValue("porch");
+    const d = order({
+      id: "dep", status: "accepted", captured_at: "2026-10-19T12:00:00Z", ready_date: "2026-10-01", handover_mode: "porch", fulfillment: "pickup",
+      payment_plan: "deposit_50", balance_cents: 1000, balance_captured_at: null, balance_failed_at: null,
+    } as Partial<ShopOrder>);
+    orders.fetchShopOrders.mockResolvedValue([d]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-photo-after-rest")).textContent).toMatch(/^You can take the ready photo once the rest is charged on /);
+    expect(screen.queryByRole("button", { name: "Take photo and mark ready" })).toBeNull();
+  });
+});
+
+describe("Shops deep audit 12-03 lane 06: the buyer's held order", () => {
+  // @mutate src/components/shops/ShopOrderCard.tsx |       {side === "buyer" && order.status === "held" && shopAnswerByWhen(order.accept_by) && ( |       {false && (
+  it("SHO-244: says by when the shop must answer", async () => {
+    orders.fetchMyOrders.mockResolvedValue([order({ id: "o1" })]);
+    renderAt("/shops/orders", "/shops/orders", <ShopOrdersPage />);
+    expect((await screen.findByTestId("shop-order-answer-by")).textContent).toMatch(/^The shop has until \S+ \d{1,2}:\d{2}\s?[AP]M to answer\.$/);
+  });
+});
+
+describe("Shops deep audit 12-03 lane 06: where a held order goes (SHO-246)", () => {
+  // @mutate src/components/shops/ShopOrderCard.tsx |       {side === "shop" && order.status === "held" && (delivered \|\| atBuyer) && <HeldOrderWhereLine orderId={order.id} />} |
+  it("the shop sees the town and miles of a held delivery, and the work town of a held at-home service; never the street", async () => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+    heldWhere.fetchHeldOrderWhere.mockImplementation(async (id: string) =>
+      id === "d1" ? { kind: "delivery", city: "Lafayette", miles: 7 } : id === "sv1" ? { kind: "service", city: "Scott", miles: null } : null);
+    const svc = { id: "l9", item_id: "h", title: "Couch cleaning", kind: "service", unit_cents: 12000, quantity: 1, line_cents: 12000, at_buyer: true };
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "d1", fulfillment: "shop_delivers", delivery_cents: 500 } as Partial<ShopOrder>),
+      order({ id: "sv1", shop_order_lines: [svc] }),
+      order({ id: "p1" }),
+    ]);
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    await waitFor(() => expect(screen.getAllByTestId("shop-order-held-where")).toHaveLength(2));
+    const lines = screen.getAllByTestId("shop-order-held-where").map((e) => e.textContent);
+    expect(lines).toContain("Delivers to Lafayette, about 7 mi away. You see the street after you accept.");
+    expect(lines).toContain("The work is in Scott. You see the street after you accept.");
+    // A pickup never asks.
+    expect(heldWhere.fetchHeldOrderWhere.mock.calls.map((c) => c[0]).sort()).toEqual(["d1", "sv1"]);
   });
 });

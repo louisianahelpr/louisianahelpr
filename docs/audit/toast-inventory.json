@@ -17789,19 +17789,39 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 150,
+      "line": 159,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "charged ? t(\"shb.dash.accepted\") : t(\"shb.dash.acceptedSoon\")",
+        "text": "!charged ? t(\"shb.dash.acceptedSoon\") : date ? (name ? t(\"shb.dash.acceptedNamed\", { name, date }) : t(\"shb.dash.acceptedTo\", { date })) : t(\"shb.dash.accepted\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "t(\"shb.dash.accepted\")"
+            "text": "t(\"shb.dash.acceptedSoon\")"
           },
           {
             "form": "dynamic",
-            "text": "t(\"shb.dash.acceptedSoon\")"
+            "text": "date ? (name ? t(\"shb.dash.acceptedNamed\", { name, date }) : t(\"shb.dash.acceptedTo\", { date })) : t(\"shb.dash.accepted\")",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "name ? t(\"shb.dash.acceptedNamed\", { name, date }) : t(\"shb.dash.acceptedTo\", { date })",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "t(\"shb.dash.acceptedNamed\", { name, date })"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "t(\"shb.dash.acceptedTo\", { date })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "t(\"shb.dash.accepted\")"
+              }
+            ]
           }
         ]
       },
@@ -17809,17 +17829,28 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 155,
+      "line": 167,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "shopsErrorMessage(err)"
+        "text": "shopAcceptErrorMessage(err)",
+        "from": "src/lib/shops/errors.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "words"
+          },
+          {
+            "form": "dynamic",
+            "text": "shopsErrorMessage(err)"
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 163,
+      "line": 175,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17829,7 +17860,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 169,
+      "line": 181,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19098,7 +19129,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 158,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19108,7 +19139,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 437,
+      "line": 478,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19118,7 +19149,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 439,
+      "line": 480,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

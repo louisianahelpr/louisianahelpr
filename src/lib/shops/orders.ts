@@ -318,23 +318,39 @@ export async function fetchShopOpenOrderCount(shopId: string): Promise<number> {
  */
 export const shopDashboardOrdersKey = (uid: string | null) => ["shops", "shop-orders", uid, "full"] as const;
 
+/**
+ * SHO-230 (Shops deep audit 12-03): the open orders (waiting for an answer, or accepted and still to make) are read on
+ * their own, never cut by the newest-100 window, so a bakery's Thanksgiving orders taken weeks ahead stay on "To do"
+ * however many newer orders (closed ones included) came in since. The finished ones are the newest 100, as before.
+ * OPEN_ORDERS_CAP is a safety bound far above any one shop's open orders (its daily cap times the 90-day window).
+ */
+const OPEN_ORDERS_CAP = 1000;
+const CLOSED_ORDERS_SHOWN = 100;
+
 export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
-  const rows = unwrap(
-    await supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED)
-      .order("created_at", { ascending: false }).limit(100),
-  );
-  return (rows ?? []) as unknown as ShopOrder[];
+  const mine = () => supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId);
+  const [open, closed] = await Promise.all([
+    mine().in("status", ["held", "accepted"]).or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(OPEN_ORDERS_CAP),
+    mine().not("status", "in", "(awaiting_hold,superseded,held,accepted)").or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(CLOSED_ORDERS_SHOWN),
+  ]);
+  const rows = [...((unwrap(open) ?? []) as unknown as ShopOrder[]), ...((unwrap(closed) ?? []) as unknown as ShopOrder[])];
+  return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 /**
  * Q2104: the buyer's first name for each of the shop's own orders (20261106170629). No entry for a pair that blocked
  * each other or a buyer who deleted their account; another shop's order is skipped by the server.
  */
+/** shops_my_order_buyer_names' fallback for a buyer with no first name (English, from SQL). */
+const SERVER_NO_NAME = "A shopper";
+
 export async function fetchShopOrderBuyerNames(orderIds: string[]): Promise<Record<string, string>> {
   if (orderIds.length === 0) return {};
   const rows = unwrap(await supabase.rpc("shops_my_order_buyer_names", { p_order_ids: orderIds.slice(0, 100) }));
-  return Object.fromEntries((rows ?? []).map((r) => [r.order_id, r.first_name]));
+  // SHO-231: the server's stand-in for a buyer with no name ('A shopper', 20261106170629) reads in the member's language.
+  return Object.fromEntries((rows ?? []).map((r) => [r.order_id, r.first_name === SERVER_NO_NAME ? tr("sho.aShopper") : r.first_name]));
 }
 
 /** The RPC's error with its plain-words copy (read at each call site) as userMessage. */
@@ -644,6 +660,9 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
   preorder_cancelled: { buyer: "Preorder cancelled by you (refunded in full)", shop: "Preorder cancelled by the buyer" },
   preorder_date_moved: { buyer: "Preorder cancelled after the date moved (refunded in full)", shop: "Cancelled after you moved the date (buyer refunded in full)" },
   preorder_goal_missed: { buyer: "Preorder didn't reach its goal (refunded in full)", shop: "Goal not reached (buyer refunded in full)" },
+  // SHO-245: shop_order_capture_failed closes the order when the card can't be charged; the shop must not make it.
+  hold_lost: { buyer: "Cancelled: your card couldn't be charged (nothing charged)", shop: "Cancelled: the buyer's card couldn't be charged. Don't make it." },
+  capture_gave_up: { buyer: "Cancelled: your card couldn't be charged (nothing charged)", shop: "Cancelled: the buyer's card couldn't be charged. Don't make it." },
   preorder_shop_late: { buyer: "Not ready in time (refunded in full)", shop: "Not marked ready in time (buyer refunded in full)" },
 };
 
@@ -695,14 +714,45 @@ function orderStatusWords(
   }
 }
 
-/** Hours and minutes left to answer, or null once the window has passed. */
-export function timeLeftText(acceptBy: string | null, now: number = Date.now()): string | null {
+/** "23h 12m" / "12m" (Home's to-do format) left before `acceptBy`, or null once it has passed. */
+function leftShort(acceptBy: string | null, now: number): string | null {
   if (!acceptBy) return null;
   const ms = new Date(acceptBy).getTime() - now;
   if (!(ms > 0)) return null;
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h} h ${m} min left to answer` : `${m} min left to answer`;
+  return h > 0 ? tr("sho.left.hm", { h, m }) : tr("sho.left.m", { m });
+}
+
+/** Hours and minutes left to answer, in the member's language (SHO-231), or null once the window has passed. */
+export function timeLeftText(acceptBy: string | null, now: number = Date.now()): string | null {
+  const left = leftShort(acceptBy, now);
+  return left === null ? null : tr("sho.left.toAnswer", { left });
+}
+
+/** The last 2 hours to answer a held order: the line turns to the alert ink and says the order drops (SHO-233). */
+export const ANSWER_URGENT_MS = 2 * 3_600_000;
+
+/**
+ * SHO-233: the shop's deadline line, "Answer by Fri 9:12 AM · 23h 12m left" (Louisiana time, matching the reminders'
+ * "by 9:12 AM"), with ", or it drops" in the last 2 hours. Null once the window has passed.
+ */
+export function answerByLine(acceptBy: string | null, now: number = Date.now()): { text: string; urgent: boolean } | null {
+  const left = leftShort(acceptBy, now);
+  if (left === null || !acceptBy) return null;
+  const at = new Date(acceptBy);
+  const when = at.toLocaleString(undefined, { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+  const urgent = at.getTime() - now <= ANSWER_URGENT_MS;
+  return { text: tr(urgent ? "sho.answerByUrgent" : "sho.answerBy", { when, left }), urgent };
+}
+
+/** SHO-237: waiting orders soonest deadline first; accepted orders soonest ready date first (then oldest order). */
+export function byAnswerDeadline(a: Pick<ShopOrder, "accept_by" | "created_at">, b: Pick<ShopOrder, "accept_by" | "created_at">): number {
+  const at = (o: Pick<ShopOrder, "accept_by">) => (o.accept_by ? new Date(o.accept_by).getTime() : Number.POSITIVE_INFINITY);
+  return at(a) - at(b) || a.created_at.localeCompare(b.created_at);
+}
+export function byReadyDate(a: Pick<ShopOrder, "ready_date" | "created_at">, b: Pick<ShopOrder, "ready_date" | "created_at">): number {
+  return a.ready_date.localeCompare(b.ready_date) || a.created_at.localeCompare(b.created_at);
 }
 
 const DAY_MS = 86_400_000;

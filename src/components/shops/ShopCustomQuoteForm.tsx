@@ -91,6 +91,8 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
     onError: (err) => toast.error(shopsErrorMessage(err)),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+      // SHO-241: a priced request leaves the badge and Home's To-do (my_badge_reads 'shop_requests').
+      void qc.invalidateQueries({ queryKey: ["needs-you", "badge-reads"] });
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
     },
   });

@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
-import { shopsErrorMessage } from "@/lib/shops/errors";
+import { orderMovedOn, shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
@@ -137,6 +137,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     },
     onError: (err) => {
       toast.error(shopsErrorMessage(err));
+      // SHO-247: the shop already answered (or the order dropped): close the dialog, tapping again only fails.
+      if (orderMovedOn(err)) setWithdrawing(null);
       void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
     },
   });

@@ -39,6 +39,16 @@ export interface TodoItem {
   helperStep?: { jobId: string; key: "arrived" };
 }
 
+/** SHO-241: one custom request waiting for MY SHOP's answer (my_badge_reads 'shop_requests', shop_requests_awaiting_me). */
+export interface ShopRequestAwaiting {
+  id: string;
+  created_at: string;
+  wanted_date: string | null;
+  /** When it ends unanswered (7 days, or the end of the wanted date if sooner). */
+  due: string;
+  description: string;
+}
+
 export interface NeedsYouInputs {
   postedJobs: readonly Job[];
   pendingApplicantCounts: Readonly<Record<string, number>>;
@@ -55,6 +65,8 @@ export interface NeedsYouInputs {
   declutterProblems?: readonly import("@/lib/declutter/declutterTodos").TodoProblem[];
   /** DEC-465: the seller's questions, trade offers, bundle asks and buyer reports (my_badge_reads 'seller_asks'). */
   declutterSellerAsks?: readonly import("@/lib/declutter/declutterTodos").SellerAsk[];
+  /** SHO-241: custom requests waiting for my shop's answer (my_badge_reads 'shop_requests'). */
+  shopRequests?: readonly ShopRequestAwaiting[];
   /** The active continue days of my jobs under way, by job id (useContinueDays). */
   continueDays?: Readonly<Record<string, ContinueDay>>;
   /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
@@ -221,6 +233,24 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         // SHO-228: what the shop gets (the order card's own figure), never the buyer's total.
         money: formatCents(shopGetsCents(o)),
         moneyLabel: "yourPrice",
+      },
+    });
+  }
+  // SHO-241: a custom request waiting for my shop's answer is a to-do too (the dashboard counts it in "Needs you"); it
+  // ends unanswered at its due time, so it ranks by that deadline like an order to answer.
+  for (const r of i.shopRequests ?? []) {
+    const due = Date.parse(r.due);
+    const [tier, at] = rank(Number.isFinite(due) && due >= now ? due : null, true, Infinity, now);
+    ranked.push({
+      tier,
+      at,
+      item: {
+        id: `sr-${r.id}`,
+        section: "shops",
+        title: tr("todo.answerRequest"),
+        meta: Number.isFinite(due) ? tr("todo.shopSide") + " · " + by(due) : tr("todo.shopMeta"),
+        to: "/shops/dashboard",
+        action: tr("todo.answerRequestAction"),
       },
     });
   }

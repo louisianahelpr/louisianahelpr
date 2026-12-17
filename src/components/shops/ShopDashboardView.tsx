@@ -37,9 +37,13 @@ import {
   shopDashboardOrdersKey,
   formatCents,
   timeLeftText,
+  answerByLine,
+  byAnswerDeadline,
+  byReadyDate,
   type ShopOrder,
 } from "@/lib/shops/orders";
-import { shopsErrorMessage } from "@/lib/shops/errors";
+import { orderMovedOn, shopAcceptErrorMessage, shopsErrorMessage } from "@/lib/shops/errors";
+import { parseLocalDate } from "@/lib/dateUtils";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
@@ -126,7 +130,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     // S028: its own key; the badge read seeds the shared one with shorter rows (see shopDashboardOrdersKey).
     queryKey: shopDashboardOrdersKey(user?.id ?? null),
     queryFn: () => fetchShopOrders(user!.id),
-    enabled: !!user?.id && !!myId.data,
+    // SHO-249: RLS already limits the read to seller_id = me, so it runs alongside the shop id read, not after it.
+    enabled: !!user?.id,
   });
   // Q2104: who ordered (first names only). A failed read leaves the headings without a name; the orders still show.
   const orderIds = (orders.data ?? []).map((o) => o.id);
@@ -153,13 +158,20 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const payoutSettled = useShopPayoutRowSettled();
   const accept = useMutation({
     mutationFn: (id: string) => acceptOrder(id),
-    onSuccess: ({ charged }) => {
-      toast.success(charged ? t("shb.dash.accepted") : t("shb.dash.acceptedSoon"));
+    onSuccess: ({ charged }, id) => {
+      // SHO-248: say where the order went (To do) and for when; it leaves "Needs you", which a lit chip would hide.
+      const done = (orders.data ?? []).find((o) => o.id === id);
+      const name = buyerNames.data?.[id];
+      const date = done ? parseLocalDate(done.ready_date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : null;
+      toast.success(!charged ? t("shb.dash.acceptedSoon") : date ? (name ? t("shb.dash.acceptedNamed", { name, date }) : t("shb.dash.acceptedTo", { date })) : t("shb.dash.accepted"));
       setAccepting(null);
+      const othersWaiting = (orders.data ?? []).some((o) => o.status === "held" && o.id !== id) || newRequests > 0;
+      if (status === "answer" && !othersWaiting) toggleStatus("answer");
       refresh();
     },
     onError: (err) => {
-      toast.error(shopsErrorMessage(err));
+      // SHO-229: the shop's own words for what it can do (decline, add stock, raise the daily limit).
+      toast.error(shopAcceptErrorMessage(err));
       setAccepting(null);
       refresh();
     },
@@ -174,11 +186,17 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     },
     onError: (err) => {
       toast.error(shopsErrorMessage(err));
+      // SHO-247: an order that already moved on (answered, dropped, gone) closes the dialog; tapping again only fails.
+      if (orderMovedOn(err)) {
+        setDeclining(null);
+        setReason("");
+      }
       refresh();
     },
   });
 
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {
+  // SHO-249: the names join the gate, so a title never grows from "2 × Pecan pralines" to "Ann · 2 × ..." after paint.
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || (orderIds.length > 0 && buyerNames.isLoading)))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one
@@ -209,11 +227,13 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   }
 
   const all = orders.data ?? [];
-  const waiting = all.filter((o) => o.status === "held");
-  const accepted = all.filter((o) => o.status === "accepted");
+  // SHO-237: the order with the least time left first, and the soonest ready date first (Home's to-do order).
+  const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline);
+  const accepted = all.filter((o) => o.status === "accepted").sort(byReadyDate);
   const earlier = all.filter((o) => o.status !== "held" && o.status !== "accepted");
 
-  const head = (g: ShopGroup, n: number) => ({ id: `shop-group-${g}`, label: t(SHOP_GROUP_KEY[g]), count: n });
+  // SHO-234: no " · 0" on an empty group's head.
+  const head = (g: ShopGroup, n: number) => ({ id: `shop-group-${g}`, label: t(SHOP_GROUP_KEY[g]), count: n > 0 ? n : undefined });
   const toSettings = () => document.getElementById("shop-settings")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -245,6 +265,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             onToggle={toggleStatus}
             // Area 07 M4: a chip cut at a phone's edge reads as "more to scroll" (the Jobs/Declutter fade).
             fade
+            // SHO-242: each group says its own empty line below, in the member's language; no second line here.
+            emptyLine={false}
           />
         )}
         {/* Only while payouts are not set up (SH12): an accepted order pays out to this account. */}
@@ -260,20 +282,34 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             {!paused && <ShopCustomRequestsList side="shop" />}
             {orders.isError ? (
               <ErrorState variant="inline" title={t("shb.dash.loadOrdersFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
+            ) : all.length === 0 && newRequests === 0 ? (
+              // SHO-234: a first-time shop learns how orders work here, on its first screen.
+              <div data-testid="shop-no-orders-yet">
+                <ShopsNotice title={t("shb.dash.noOrdersTitle")}>{t("shb.dash.noOrdersBody")}</ShopsNotice>
+              </div>
             ) : waiting.length === 0 ? (
               <p className="text-ds-13 text-muted-foreground">{t("shb.dash.noNew")}</p>
             ) : (
               <ul className="space-y-3">
-                {waiting.map((o) => (
-                  <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}>
-                    <p className="text-ds-11 font-semibold" data-testid="shop-order-time-left">
-                      {timeLeftText(o.accept_by, now) ?? t("shb.dash.closing")}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
+                {waiting.map((o) => {
+                  // SHO-233: the deadline sits under the status pill at 13px ("Answer by Fri 9:12 AM · 23h 12m left"),
+                  // in the alert ink with ", or it drops" in the last 2 hours; Decline / Accept come before Message.
+                  const by = answerByLine(o.accept_by, now);
+                  return (
+                  <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}
+                    deadline={
+                      <p className="text-ds-13 font-semibold" data-testid="shop-order-time-left" data-urgent={by?.urgent ? "" : undefined}
+                        style={by?.urgent ? { color: "hsl(var(--alert-ink))" } : undefined}>
+                        {by?.text ?? t("shb.dash.closing")}
+                      </p>
+                    }
+                    actions={
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
+                        className="w-full sm:w-auto"
                         disabled={accept.isPending || decline.isPending}
                         onClick={() => { setReason(""); setDeclining(o); }}
                       >
@@ -285,7 +321,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                         <Button
                           type="button"
                           size="sm"
-                          className="btn-grad-primary"
+                          className="btn-grad-primary w-full sm:w-auto"
                           disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
                           onClick={() => setAccepting(o)}
                         >
@@ -293,17 +329,32 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                         </Button>
                       )}
                     </div>
+                    }>
                     {paused && (
                       <p className="text-ds-13 text-muted-foreground" data-testid="shop-paused-held-order">{t("shb.paused.heldOrder")}</p>
                     )}
                   </ShopOrderCard>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>
         )}
         {orders.isError && !show("answer") && (
           <ErrorState variant="inline" title={t("shb.dash.loadOrdersFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
+        )}
+        {/* SHO-242: a selected empty group says so in its own words. */}
+        {!orders.isError && status === "make" && accepted.length === 0 && (
+          <section className="space-y-2" aria-labelledby="shop-group-make">
+            <ShopSectionHead {...head("make", 0)} />
+            <p className="text-ds-13 text-muted-foreground" data-testid="shop-group-empty">{t("shb.dash.noMake")}</p>
+          </section>
+        )}
+        {!orders.isError && status === "earlier" && earlier.length === 0 && (
+          <section className="space-y-2" aria-labelledby="shop-group-earlier">
+            <ShopSectionHead {...head("earlier", 0)} />
+            <p className="text-ds-13 text-muted-foreground" data-testid="shop-group-empty">{t("shb.dash.noDone")}</p>
+          </section>
         )}
         {!orders.isError && accepted.length > 0 && show("make") && (
           <section className="space-y-2" aria-labelledby="shop-group-make">

@@ -615,6 +615,10 @@ export const SHOPS_RPC_ERROR_COPY = {
   shops_order_delivery_address: {
     not_authenticated: SC.not_authenticated,
   },
+  // SHO-246: the town (and miles) of a held order, for its shop (20261215120500).
+  shops_held_order_where: {
+    not_authenticated: SC.not_authenticated,
+  },
   // The order's Helpr task, for the shop owner or the buyer (20261107164311).
   shops_order_helpr_task: {
     feature_disabled: SC.feature_disabled,

@@ -617,7 +617,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/shops/ShopDailyCap.tsx` | input×1 | number |  | shop-daily-cap · shop-daily-cap-locked |
-| `src/components/shops/ShopDashboardView.tsx` | textarea×1 |  |  | shop-dashboard-columns · shop-settings-jump · shop-order-time-left · shop-paused-held-order · shop-settings · shop-settings-head · shop-settings-hours-link · shop-decline-reason |
+| `src/components/shops/ShopDashboardView.tsx` | textarea×1 |  |  | shop-dashboard-columns · shop-settings-jump · shop-no-orders-yet · shop-order-time-left · shop-paused-held-order · shop-group-empty · shop-settings · shop-settings-head |
 | `src/components/shops/ShopDeliveryPicker.tsx` | input×2 | text |  | shop-delivery-offer · shop-delivery-price · shop-delivery-price-help · shop-delivery-radius · shop-delivery-radius-help · shop-delivery-save · shop-helpr-delivery |
 
 ## /shops/mine

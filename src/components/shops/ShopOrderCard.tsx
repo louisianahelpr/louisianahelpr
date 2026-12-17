@@ -18,7 +18,7 @@ import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrde
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
-import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
+import { fetchHeldOrderWhere, fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
 import { fetchHandovers } from "@/lib/shops/handover";
 import { toast } from "sonner";
@@ -104,6 +104,25 @@ function ServiceAddress({ orderId }: { orderId: string }) {
         {a.city}, {a.state} {a.postal_code}
       </p>
     </div>
+  );
+}
+
+/**
+ * SHO-246: on a held order the shop sees the town (and, for its own delivery, the miles) before it says yes; the street
+ * stays hidden until accept. Quiet while loading or when it can't be read (the card still works without it).
+ */
+function HeldOrderWhereLine({ orderId }: { orderId: string }) {
+  const q = useQuery({ queryKey: ["shops", "held-order-where", orderId], queryFn: () => fetchHeldOrderWhere(orderId), staleTime: 5 * 60_000 });
+  const { t } = useLanguage();
+  const w = q.data;
+  if (!w) return null;
+  return (
+    <p className="flex items-start gap-2 text-ds-13" data-testid="shop-order-held-where">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {w.kind === "service" ? t("sho.heldWorkIn", { city: w.city }) : w.miles !== null ? t("sho.heldDeliverToMiles", { city: w.city, miles: w.miles }) : t("sho.heldDeliverTo", { city: w.city })}
+      </span>
+    </p>
   );
 }
 
@@ -227,6 +246,14 @@ export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "
   return tr(order.preorder_item_id ? "sho.datePreorder" : service ? "sho.dateService" : "sho.dateReady", { date: readyDateText(order.ready_date) });
 }
 
+/** SHO-244: "Fri 3:12 PM" (Louisiana time) for a held order's answer-by time, or null once it has passed. */
+function shopAnswerByWhen(acceptBy: string | null | undefined): string | null {
+  if (!acceptBy) return null;
+  const at = new Date(acceptBy);
+  if (!(at.getTime() > Date.now())) return null;
+  return at.toLocaleString(undefined, { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
 function OrderStatusPill({ text }: { text: string }) {
   return (
@@ -240,11 +267,17 @@ export function ShopOrderCard({
   order,
   heading,
   side,
+  deadline,
+  actions,
   children,
 }: {
   order: ShopOrder;
   heading: string;
   side: "buyer" | "shop";
+  /** SHO-233: the held order's answer-by line, right under the status pill (the fact that decides everything). */
+  deadline?: ReactNode;
+  /** SHO-233: Decline / Accept, right after the price line and before Message. */
+  actions?: ReactNode;
   children?: ReactNode;
 }) {
   const delivered = order.fulfillment === "shop_delivers";
@@ -275,6 +308,11 @@ export function ShopOrderCard({
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
+      {deadline}
+      {/* SHO-244: the buyer's held order says by when the shop must answer (it drops after that, nothing charged). */}
+      {side === "buyer" && order.status === "held" && shopAnswerByWhen(order.accept_by) && (
+        <p className="text-ds-13" data-testid="shop-order-answer-by">{t("sho.shopHasUntil", { when: shopAnswerByWhen(order.accept_by)! })}</p>
+      )}
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (
@@ -292,11 +330,13 @@ export function ShopOrderCard({
         ))}
       </ul>
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
-      {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("sho.shopReason", { reason: order.decline_reason })}</p>}
+      {/* SHO-238: the reason is the shop's own words, so the shop reads "Your reason". */}
+      {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t(side === "shop" ? "sho.yourReason" : "sho.shopReason", { reason: order.decline_reason })}</p>}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
       )}
+      {side === "shop" && order.status === "held" && (delivered || atBuyer) && <HeldOrderWhereLine orderId={order.id} />}
       {delivered && (side === "buyer" || order.status === "accepted") && <DeliveryAddress orderId={order.id} side={side} />}
       {byHelpr && side === "buyer" && <DeliveryAddress orderId={order.id} side={side} />}
       {side === "buyer" ? (
@@ -331,6 +371,7 @@ export function ShopOrderCard({
       )}
       {/* SHO-295: what came back and whether it went through (nothing for an order with no refund). */}
       <ShopOrderRefundLine order={order} side={side} />
+      {actions}
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}

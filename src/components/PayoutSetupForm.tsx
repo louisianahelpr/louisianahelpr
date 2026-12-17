@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -294,6 +295,27 @@ export function PayoutSetupForm({ onSettled }: {
             ))}
           </div>
         )}
+      </div>
+    );
+  }
+
+  // JOB-349: an account stripe-connect will not use. Its own sentence and Help, never "couldn't reach Stripe" + Retry.
+  if (status?.blocked) {
+    return (
+      <div className="flex items-start gap-3" data-payout-blocked>
+        <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--burnt-sienna))" }} />
+        <div className="flex-1 min-w-0">
+          <p
+            className="font-display font-bold leading-tight text-ds-16"
+            style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
+          >
+            {wordInLang("mny.ps.blockedTitle", "This payout account can't be used")}
+          </p>
+          <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {wordInLang("mny.ps.blockedBody", "Please contact support and a real person will look at it with you.")}{" "}
+            <Link to="/help" className="font-bold" style={{ color: "hsl(var(--bark))" }}>{wordInLang("mny.ps.getHelp", "Get help")}</Link>
+          </p>
+        </div>
       </div>
     );
   }

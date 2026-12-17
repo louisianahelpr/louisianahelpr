@@ -901,7 +901,8 @@ serve(async (req) => {
       // every Helpr whose accept waits on setup: _shared/connectGateSync.ts.
       const gate = await syncConnectGate(stripe, supabaseAdmin, user.id, profile, account);
       if (gate.kind === "banned") {
-        return new Response(JSON.stringify({ error: "This payout account can't be used. Please contact support." }), {
+        // JOB-349: a code, so the app shows this sentence with Help instead of "couldn't reach Stripe, Retry".
+        return new Response(JSON.stringify({ error: "This payout account can't be used. Please contact support.", code: "payout_account_blocked" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
           status: 403,
         });

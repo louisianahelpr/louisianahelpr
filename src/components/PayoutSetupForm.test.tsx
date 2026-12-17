@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { PayoutSetupForm } from "./PayoutSetupForm";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
@@ -297,6 +298,20 @@ describe("JOB-330: a failed setup tap re-reads the payout status", () => {
     statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
     fireEvent.click(btn);
     expect(await screen.findByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
+  });
+});
+
+describe("JOB-349: a blocked payout account", () => {
+  it("shows the real sentence with Help, and no Retry or setup button", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [], blocked: true };
+    methodsFixture = [];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><PayoutSetupForm /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText("This payout account can't be used")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get help" })).toHaveAttribute("href", "/help");
+    expect(screen.queryByRole("button", { name: /Retry/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add your bank/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/couldn't reach Stripe/);
   });
 });
 

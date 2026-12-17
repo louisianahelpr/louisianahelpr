@@ -122,10 +122,13 @@ export function ScheduleChangeForJob({
   viewer,
   expanded,
   hideAsk = false,
+  otherFirst = null,
 }: {
   job: SeriesCardJob;
   userId: string | null | undefined;
   viewer: "poster" | "helper";
+  /** JOB-248: the other person's first name for the request line. */
+  otherFirst?: string | null;
   /** The card's own expand state. Required, so no card can forget it: the
    *  date-change control lives BEHIND the expand on every card (owner,
    *  2026-10-05: "Ask for a new date or time" shows only expanded, it takes
@@ -157,6 +160,7 @@ export function ScheduleChangeForJob({
           startTime={job.start_time ?? null}
           hideAsk={hideAsk || !expanded}
           askedOfMeOnly={!expanded}
+          otherFirst={otherFirst}
         />
     </>
   );

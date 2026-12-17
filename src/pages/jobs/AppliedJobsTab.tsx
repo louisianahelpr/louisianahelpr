@@ -2,6 +2,10 @@ import { ReasonRow } from "@/components/ui/ReasonRow";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { useState, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/queryKeys";
+import { wordInLang } from "@/lib/i18n/inLang";
+import type { AppliedActivity } from "@/hooks/useActivityData";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -72,6 +76,7 @@ export const AppliedJobsTab = ({
   groupByStatus = false,
 }: AppliedJobsTabProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [disputeResponse, setDisputeResponse] = useState("");
   const [respondingJobId, setRespondingJobId] = useState<string | null>(null);
   const [submittingResponse, setSubmittingResponse] = useState(false);
@@ -173,13 +178,20 @@ export const AppliedJobsTab = ({
     }
     // Best-effort log — fire-and-forget, never blocks the toast. Only when a reason was picked (JOB-138, JOB-166).
     if (withdrawReason) logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
-    // JOB-138: a withdraw that landed says so (the sheet used to just close).
+    // JOB-227 / JOB-138: say it worked. The card leaves the list now (not when the refetch lands), with a success haptic
+    // and a toast naming the job.
+    queryClient.setQueryData<AppliedActivity>(queryKeys.activity.applied(userId), (prev) =>
+      prev ? { ...prev, appliedApps: prev.appliedApps.filter((a) => a.id !== appId) } : prev,
+    );
     hapticSuccess();
-    toast.success(wordInLang("jw.withdrawn", "Application withdrawn"));
+    const title = withdrawTarget.jobTitle;
+    if (title) toast.success(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }));
+    else toast.success(wordInLang("jw.withdrawn", "Application withdrawn"));
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);
-  }, [withdrawTarget, userId, withdrawReason, onRefresh]);
+    setWithdrawDetail("");
+  }, [withdrawTarget, userId, withdrawReason, withdrawDetail, onRefresh, queryClient]);
 
   const handleAddAttachment = useCallback(async (appId: string, jobId: string, currentUrls: string[], file: File) => {
     if (!isAllowedUploadType(file, APPLICATION_ATTACHMENT_TYPES)) { toast.error(unsupportedUploadCopy(file, "a photo (JPG, PNG, WebP, HEIC) or a PDF")); return; }

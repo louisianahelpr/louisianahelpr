@@ -22,6 +22,8 @@ export const enJobWorking = {
   "jw.withdraw": "Withdraw",
   "jw.withdrawing": "Withdrawing…",
   "jw.withdrawAria": "Withdraw application",
+  "jw.withdrawnFrom": "Withdrawn from {title}.",
+  "jw.withdrawnDone": "Application withdrawn.",
   "jw.dayPassed": "The day passed without a confirm. Message {name} to sort out what happens next.",
   "jw.dayPassedNobody": "the person who posted this job",
   "jw.confirmBelow": "Tap Confirm below. I'm on my way turns on after that.",

@@ -5,6 +5,7 @@ import { JobTracking, type TrackingData } from "@/components/JobTracking";
 import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
 import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
+import { posterFirstName } from "@/lib/deletedPerson";
 
 /* `CardExpandedContext` WAS HERE and is GONE.
  *
@@ -160,6 +161,8 @@ export function HelperTrackerPanel({
       jobStatus={job.status}
       helperOnTheWayAt={job.helper_on_the_way_at}
       onCantMakeIt={onCantMakeIt}
+      // JOB-248: the nudge line names the poster ("Sam hasn't confirmed yet · Nudge"), not their role.
+      otherFirstName={posterFirstName((app as { posterName?: string | null }).posterName) || null}
       hideNotYetOpen={hideConfirmNotYetOpen}
       rescheduled={rescheduled}
     />

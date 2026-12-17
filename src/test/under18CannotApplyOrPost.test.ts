@@ -100,7 +100,7 @@ const NOT_AN_ENTRY: Record<string, string> = {
   // nav's Post button, the empty states and the job sheet's Apply are greyed.
   "src/components/notificationPanel/quickActions.ts": "the Repost pill on an expired/cancelled job's notification (picked here, drawn by NotificationPanelView); opens the gated form",
   "src/components/profile/ScheduleTab.tsx": "Post a job beside Browse on an empty calendar; opens the gated form",
-  "src/pages/posts/postedJobCard/PostedCancelledBlock.tsx": "Re-Post this job on a cancelled card (moved out of PostedJobCard, Q806); opens the gated form",
+  "src/pages/posts/postedJobCard/PostedCancelledBlock.tsx": "Post this job again on a cancelled card (moved out of PostedJobCard, Q806); opens the gated form",
   "src/pages/posts/postedJobCard/posterFaceAction.ts": "Post again on a cancelled card's face (board 14); opens the gated form",
   "src/components/job-card/PaymentProblemNotice.tsx": "Pay again on the poster's own job after a declined card (fix queue 1203 FTU-0414); opens the same gated /post-job?rebook= checkout as the job page's Pay to post",
   "src/pages/profile/GiftCard.tsx": "Use a received gift on a new job; opens the gated form",

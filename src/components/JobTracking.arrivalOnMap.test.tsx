@@ -201,7 +201,7 @@ describe("VN-20 — rendered tracker", () => {
     expect(screen.queryByTestId("tracking-map")).toBeNull();
     // Old behaviour rendered exactly "Poster confirmed" under Arrived.
     expect(screen.queryByText("Poster confirmed")).toBeNull();
-    expect(screen.getByTestId("arrival-fact-fallback").textContent).toContain("Arrival confirmed by the person who posted it");
+    expect(screen.getByTestId("arrival-fact-fallback").textContent).toContain("Arrival confirmed by you");
   });
 
   it.each(["arrived", "working"])(
@@ -222,10 +222,10 @@ describe("VN-20 — rendered tracker", () => {
         },
       });
       expect((await screen.findByTestId("tracking-map")).getAttribute("data-destination-label")).toBe(
-        "Arrival confirmed by the person who posted it",
+        "You confirmed the arrival", // JOB-271: the poster reads "you"
       );
       expect(screen.queryByText("Poster confirmed")).toBeNull();
-      expect(screen.queryByText(/Arrival confirmed by the person who posted it/)).toBeNull();
+      expect(screen.queryByText(/Arrival confirmed by (you|the person who posted it)/)).toBeNull();
       expect(screen.getByText("Location shared")).toBeTruthy();
     },
   );
@@ -253,7 +253,7 @@ describe("VN-20 — rendered tracker", () => {
     // Give the lazy map chunk every chance to appear before asserting it did not.
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByTestId("tracking-map")).toBeNull();
-    expect(screen.getByText("Arrival confirmed by the person who posted it")).toBeTruthy();
+    expect(screen.getByText("Arrival confirmed by you")).toBeTruthy();
   });
 
   it("no coordinates on the job: no map, the status line keeps the verification clause", () => {
@@ -273,7 +273,7 @@ describe("VN-20 — rendered tracker", () => {
     });
     expect(screen.queryByTestId("tracking-map")).toBeNull();
     expect(screen.queryByText("Poster confirmed")).toBeNull();
-    expect(screen.getByText(/Arrival confirmed by the person who posted it/)).toBeTruthy();
+    expect(screen.getByText(/Arrival confirmed by you/)).toBeTruthy();
   });
 
   /** ITEM 12 (owner, 2026-09-16): "remove awaiting confirmedation from under

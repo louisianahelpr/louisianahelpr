@@ -40,7 +40,7 @@ export const JobCountdown = ({ dateNeeded, startTime, label }: { dateNeeded: str
     return (
       <div className="flex items-center gap-2 p-2.5 rounded-ds-sm border border-primary/30 bg-primary/10">
         <Timer className="w-4 h-4 text-primary shrink-0" />
-        <p className="text-ds-11 font-semibold text-primary">Job time has arrived!</p>
+        <p className="text-ds-11 font-semibold text-primary">It's start time!</p>
       </div>
     );
   }

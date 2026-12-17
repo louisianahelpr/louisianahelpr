@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { Bookmark, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 
@@ -176,7 +177,7 @@ export function sheetFilterCount(filters: { activeFilterCount: number; searchQue
 
 export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTasksActionsProps, "filters" | "filtersButtonRef">) {
   const count = sheetFilterCount(filters);
-  const name = count > 0 ? `Filters (${count} active)` : "Filters";
+  const name = count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
   return (
     <Button
       /* type="button": this button sits inside SectionSearchBar's <form role="search"> on a phone, and an untyped

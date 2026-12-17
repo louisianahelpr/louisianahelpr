@@ -154,6 +154,8 @@ interface TrackingMapProps {
   destinationLabel?: string | null;
   /** True while en route (a live position); false once arrived (last ping). */
   helperLive?: boolean;
+  /** JOB-271: who is looking. The Helpr is not told the map shows "your Helpr". */
+  viewer?: "poster" | "helpr";
 }
 
 export function TrackingMap({
@@ -163,6 +165,7 @@ export function TrackingMap({
   destLng,
   destinationLabel = null,
   helperLive = true,
+  viewer = "poster",
 }: TrackingMapProps) {
   const mapKitStatus = useMapKitJs();
   const [isDark, setIsDark] = useState(readIsDark);
@@ -442,7 +445,7 @@ export function TrackingMap({
         // static map does not have. A named group with two named images is
         // exactly what is on screen.
         role="group"
-        aria-label="Map showing your Helpr and the job location"
+        aria-label={viewer === "helpr" ? "Map showing you and the job location" : "Map showing your Helpr and the job location"}
         style={{ height: "100%", width: "100%" }}
       />
       {/* Soft cover until MapKit paints, so the first frame is a transition

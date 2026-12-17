@@ -231,6 +231,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-112: a held Shops item (S009 20261112222000, shops_notify_item_held 20261206185508).
   ["Your item is waiting for a check", "Su artículo está esperando una revisión"],
   ["Still on for tomorrow?", "¿Sigue en pie para mañana?"],
+  // JOB-250 (20261216235900): the same ask for a job that is today.
+  ["Still on for today?", "¿Sigue en pie para hoy?"],
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
   ["Your crew comes tomorrow", "Su equipo viene mañana"],

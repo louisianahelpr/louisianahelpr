@@ -426,12 +426,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {/* JA-20: the hired Helpr's street opens Maps; JA-25: not once the job is cancelled. The street once,
                 here, for the hired Helpr (F7, JOBS2-39); the town for everyone else. */}
             {streetOpen && job.location && job.status !== "cancelled" ? (
-              <FactRow label="Address" data-job-address="">
+              <FactRow label={t("jobPage.addressRow")} data-job-address="">
                 <a href={mapsSearchUrl(job.location)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{job.location}</a>
               </FactRow>
             ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}{isHired && !streetOpen && job.status !== "cancelled" && <span data-job-street-later="" className="block text-ds-13 text-muted-foreground">{t("jobPage.streetAfterAccept")}</span>}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label={t("jobPage.visitsRow")} data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>
         </section>
 

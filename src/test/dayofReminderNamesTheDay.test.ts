@@ -34,7 +34,10 @@ describe("F477: the day-of reminder names the job's day and time", () => {
     expect(sweep).toContain(`'"%s" starts %s. Tap to confirm it''s still on so %s knows it''s a go.', rec.title, v_when, COALESCE(v_first, 'your Helpr')),`);
     expect(sweep).toContain(`'"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when),`);
     expect(sweep).toContain(`'"%s" starts %s. You''ll see each Helpr on the job as they head out and arrive.', rec.title, v_when),`);
-    expect(sweep.match(/'Still on for tomorrow\?'/g)?.length).toBe(2);
+    // JOB-250 (20261216235900): one title for both rows, "today" when the job is today in Louisiana.
+    expect(sweep.match(/'Still on for tomorrow\?'/g)?.length).toBe(1);
+    expect(sweep).toMatch(/v_title := CASE WHEN rec\.date_needed = \(now\(\) AT TIME ZONE 'America\/Chicago'\)::date\s+THEN 'Still on for today\?' ELSE 'Still on for tomorrow\?' END;/);
+    expect(sweep.match(/VALUES \(rec\.(helper|customer)_id, 'job_update', v_title,/g)?.length).toBe(2);
   });
 
   it("the title the readers key on, the 12-hour alert and the stamps are unchanged for a single booking", () => {

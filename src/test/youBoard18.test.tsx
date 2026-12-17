@@ -5,7 +5,7 @@
  * section not open to this viewer has no tiles; ONE line names every such
  * section (owner 2026-10-21: "Homes is opening soon").
  *
- * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const status = n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : ""; |             const status = countLine;
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const status = shopAnswer \|\| (n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : ""); |             const status = shopAnswer \|\| countLine;
  * Owner 2026-11-17 (signed-in tweaks, item 8): a count that has answered 0 says "None yet"; one still loading says nothing.
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count]; |             const none = n === 0 && !!t.count;
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |         working: !applied.loading && !applied.loadError && applied.appliedApps !== undefined, |         working: true,

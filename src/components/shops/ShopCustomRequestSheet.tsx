@@ -99,7 +99,7 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
           <div className="space-y-1.5">
             <Label htmlFor="shop-custom-request-need-by">{t("shb.sp.cr.needBy")}</Label>
             <div className="flex items-center gap-2">
-              <DatePickerField id="shop-custom-request-need-by" className="min-w-0 flex-1" value={needBy} min={bounds.min} max={bounds.max}
+              <DatePickerField id="shop-custom-request-need-by" className="min-w-0 flex-1" value={needBy} min={bounds.min} max={bounds.max} openAt={bounds.min}
                 onChange={setNeedBy} placeholder={t("shb.sp.cr.needByPick")}
                 aria-describedby="shop-custom-request-need-by-hint" aria-invalid={needByOut || undefined} />
               {/* SHO-190: DatePickerField can't clear a picked day, and this one is optional. */}

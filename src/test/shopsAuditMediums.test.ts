@@ -16,8 +16,8 @@
  *   S016 the needs-you reminder sweep reminds the shop about an order waiting on its answer (20261112075428, proof
  *        src/test/pglite/shopsAcceptReminders.pglite.mjs).
  *
- * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
- * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
+ * @mutate supabase/migrations/20261217023142_shops_change_custom_price.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
+ * @mutate supabase/migrations/20261217022201_shops_custom_request_endings.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
@@ -25,7 +25,7 @@
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups') THEN | n.type IN ('declutter_offers', 'declutter_refunds', 'declutter_pickups') THEN
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
- * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
+ * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql | (l.kind = 'service' OR COALESCE(l.at_buyer, false)) | (l.kind = 'service')
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents
@@ -33,9 +33,9 @@
  * @mutate src/components/shops/ShopDashboardView.tsx | formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) | formatCents(accepting.items_cents)
  * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
  * @mutate src/components/shops/ShopMyOrdersView.tsx |   if (o.status === "accepted") return "accepted"; |   if (o.status === "accepted" \|\| o.status === "handed_over") return "accepted";
- * @mutate src/components/shops/ShopOrderCard.tsx |           {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at | {true
+ * @mutate src/components/shops/ShopOrderCard.tsx | {side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine( | {side === "buyer" && cancelDateLine(
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && canHandOver && !h?.shop_confirmed_at && ( |               {canHandOver && !h?.shop_confirmed_at && (
- * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
+ * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
  * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
  */
 import { describe, expect, it } from "vitest";

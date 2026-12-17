@@ -9,7 +9,7 @@
  *   SHO-439/SHO-467  shops_admin_remove_review tells the reviewer, with the admin's reason, and a test review tells nobody.
  *
  * @mutate supabase/migrations/20261217022307_shops_admin_queue_test_subjects.sql |              (k.is_seed OR public.is_test_subject(k.user_id)) AS is_seed, |              k.is_seed,
- * @mutate supabase/migrations/20261217022409_shops_reports_test_subjects_shop_name_review_notice.sql |            OR public.is_test_subject(s.owner_id)), |            ),
+ * @mutate supabase/migrations/20261217022409_shops_reports_test_subjects_shop_name_review_notice.sql | emails too.\n            OR public.is_test_subject(s.owner_id)), | emails too.\n            ),
  * @mutate supabase/migrations/20261217022409_shops_reports_test_subjects_shop_name_review_notice.sql |    PERFORM public.declutter_notify(r.reviewer_id, 'info', 'Your review was removed', |    PERFORM public.declutter_notify(r.reviewee_id, 'info', 'Your review was removed',
  */
 import { describe, expect, it } from "vitest";

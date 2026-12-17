@@ -3,7 +3,7 @@
  * days after the ready day refunds the card in full on its own (shop_refund_sweep, 20261108184654). In person: the
  * money stays held until "I got it" or the shop's "Handed over". Pickup goods only, and only before that step.
  *
- * @mutate src/lib/shops/handoverWords.ts |     return h?.ready_photo_path ? null\n |     return false ? null\n
+ * @mutate src/lib/shops/handoverWords.ts |     if (h?.ready_photo_path) return null; |     if (false) return null;
  * @mutate src/lib/shops/handoverWords.ts |   return h?.shop_confirmed_at ? null\n |   return false ? null\n
  * @mutate src/lib/shops/handoverWords.ts |   if (!pickup) return null;\n |
  * @mutate src/lib/shops/handoverWords.ts |   if (isServiceOrder(order)) return null;\n  const pickup | const pickup

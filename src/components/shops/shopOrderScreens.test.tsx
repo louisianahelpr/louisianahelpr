@@ -26,7 +26,7 @@
  * address only once it accepted:
  * @mutate src/components/shops/ShopOrderSheet.tsx |     && (!atHome \|\| (svcOk && !atHomeMixed)) && (!helpring |     && (!helpring
  * @mutate src/components/shops/ShopOrderSheet.tsx |         ...(atHome ? { serviceAddress: | ...(false ? { serviceAddress:
- * @mutate src/components/shops/ShopOrderCard.tsx | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "handed_over"]); | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "handed_over", "held"]);
+ * @mutate src/components/shops/ShopOrderCard.tsx | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted"]); | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "held"]);
  * @mutate src/components/shops/ShopView.tsx |   const canOrder = !s.mine && !s.paused && !ordersOff; |   const canOrder = !s.mine && !ordersOff;
  * @mutate src/components/shops/shopCart.tsx | i.kind !== "digital" && (i.stock_count == null \|\| i.stock_count > 0) | i.kind !== "digital"
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const leadDays = chosen.reduce((m, l) => Math.max(m, l.item.lead_time_days), 0); |   const leadDays = 0;
@@ -698,14 +698,14 @@ describe("the dashboard entries", () => {
  * @mutate src/components/shops/ShopOrderSheet.tsx |                 {tr("sho.sheet.helprBtn", shopHelprDeliveryWords())} |                 {tr("sho.sheet.helpr")}
  * @mutate src/components/shops/ShopOrderOptions.tsx | <Button type="button" size="iconMd" variant="outline" aria-label={t("sho.opt.more" | <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more"
  * @mutate src/components/shops/ShopDashboardView.tsx |   const waiting = all.filter((o) => o.status === "held").sort(byAnswerDeadline); |   const waiting = all.filter((o) => o.status === "held");
- * @mutate src/components/shops/ShopDashboardView.tsx |   const accepted = all.filter((o) => o.status === "accepted").sort(byReadyDate); |   const accepted = all.filter((o) => o.status === "accepted");
+ * @mutate src/components/shops/ShopDashboardView.tsx |   const accepted = all.filter(toMake).sort(byReadyDate); |   const accepted = all.filter(toMake);
  * @mutate src/components/shops/ShopOrderCard.tsx |       {deadline}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |             ) : all.length === 0 && newRequests === 0 ? ( |             ) : false ? (
  * @mutate src/components/shops/ShopOrderCard.tsx | {t(side === "shop" ? "sho.yourReason" : "sho.shopReason", | {t("sho.shopReason",
  * @mutate src/components/shops/ShopDashboardView.tsx |             emptyLine={false} |             emptyLine
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (orderMovedOn(err)) { |       if (false) {
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (status === "answer" && !othersWaiting) toggleStatus("answer"); |       void othersWaiting;
- * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled)
+ * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead)
  * @mutate src/components/shops/ShopHandoverActions.tsx |           {porch && restNotYet && !h?.ready_at ? ( |           {false ? (
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       if (orderMovedOn(err)) setWithdrawing(null); |       void orderMovedOn;
  */

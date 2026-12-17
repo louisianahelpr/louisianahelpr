@@ -27,13 +27,13 @@
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | WHERE owner_id = v_uid AND closed_at IS NULL); | WHERE owner_id = v_uid);
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', closed_reason = 'shop_closed', closed_at = now() | SET status = 'withdrawn', closed_at = now()
- * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |                  'closed_reason', r.closed_reason) AS j |                  'closed_at', r.closed_at) AS j
+ * @mutate supabase/migrations/20261217021244_shops_audit_ml_sho05.sql |                  'closed_reason', r.closed_reason, |                  'closed_at', r.closed_at,
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', live_at = NULL, updated_at = now() | SET status = 'withdrawn', updated_at = now()
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | r.status === "withdrawn" && r.closed_reason === "shop_closed"; | false;
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopCloseCard.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.closed_at IS NULL\n     AND (p_category IS NULL |      AND (p_category IS NULL
+ * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |      AND s.closed_at IS NULL\n     -- NEW (SHO-027 |      -- NEW (SHO-027
  * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n

@@ -18,14 +18,14 @@
  * (10 PASS; NEW_MIGRATION=skip -> 6 FAIL); src/test/pglite/shopsNoticeKinds.pglite.mjs (18 PASS; skip -> 13 FAIL);
  * src/test/pglite/shopsOrderEmails.pglite.mjs (13 PASS; skip -> 9 FAIL).
  *
- * @mutate supabase/migrations/20261108195900_shops_deposit_hidden_pickup_private.sql |   IF p_mode = 'deposit_50' THEN\n    RAISE EXCEPTION 'deposit_orders_closed' |   IF p_mode = 'deposit_5O' THEN\n    RAISE EXCEPTION 'deposit_orders_closed'
+ * @mutate supabase/migrations/20261217022201_shops_custom_request_endings.sql |   IF p_mode = 'deposit_50' THEN\n    RAISE EXCEPTION 'deposit_orders_closed' |   IF p_mode = 'deposit_5O' THEN\n    RAISE EXCEPTION 'deposit_orders_closed'
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup'\n                  OR (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NOT NULL))\n |
  * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT EXISTS (SELECT 1 FROM public.shop_order_lines l WHERE l.order_id = o.id AND l.at_buyer)\n |
  * @mutate supabase/migrations/20261108200421_shops_services_in_person.sql |   IF NEW.kind IN ('service', 'rental') OR NEW.at_buyer THEN |   IF NEW.kind IN ('rental') THEN
  * @mutate supabase/migrations/20261206172127_shops_delivery_orders_hand_over_in_person.sql |     AND NOT (OLD.handover_mode = 'porch' AND NEW.handover_mode = 'in_person' AND OLD.status = 'awaiting_hold' |     AND NOT (OLD.handover_mode = 'porch' AND NEW.handover_mode = 'in_person'
  * @mutate supabase/migrations/20261212065642_declutter_notice_type_late_pay_and_answer_reminder_titles.sql |     WHEN p_link LIKE '/shops%' THEN | WHEN p_link LIKE '/shopz%' THEN
  * @mutate src/components/notificationPreferences/constants.tsx |   { key: "shops_orders", emailKey: "email_shops_orders", label: "Orders", |   { key: "new_offers", emailKey: "email_new_offers", label: "Orders",
- * @mutate supabase/migrations/20261216120000_sho235_shop_order_end_emails.sql |         (NEW.title IN ('New order', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%') |         (NEW.title IN ('Payment sent') AND NEW.link LIKE '/shops/dashboard%')
+ * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |         (NEW.title IN ('New order', 'New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%') |         (NEW.title IN ('New preorder', 'Payment sent') AND NEW.link LIKE '/shops/dashboard%')
  * @mutate supabase/migrations/20261108201655_shops_order_emails.sql |   WHEN (NEW.status = 'succeeded' AND OLD.status IS DISTINCT FROM 'succeeded') |   WHEN (NEW.status = 'failed')
  */
 import { readFileSync } from "node:fs";

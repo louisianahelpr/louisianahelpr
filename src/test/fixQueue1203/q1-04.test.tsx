@@ -12,13 +12,13 @@
  *
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer))) |             OR false)
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF v_owner IS NULL OR NOT public.shop_state_ok_for(p_shop_id, v_uid) THEN |   IF v_owner IS NULL OR NOT public.shop_state_ok(p_shop_id) THEN
- * @mutate supabase/migrations/20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
+ * @mutate supabase/migrations/20261217022619_shops_talk_open_order_while_off.sql |                            OR COALESCE(t.shop_read_at, '-infinity'::timestamptz) >= t.shop_notified_at) THEN |                            ) THEN
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
- * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
+ * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
  * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
- * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
- * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
+ * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261217022541_shops_admin_pay_tells_buyer_report_looked_at.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
  * @mutate src/components/admin/AdminShopsOrders.tsx |            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" | <ShopHandoverPhoto path={p.problem_at} alt="The shop's photo of the order"
  * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopItemsReviewCard />\n |
@@ -32,11 +32,11 @@
  * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
  * @mutate src/lib/shops/handover.ts |   return code ? t(`shb.pickupErr.${code}`) : words; |   return words;
  * @mutate src/components/admin/adminRpcErrorCopy.ts |     delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",\n |
- * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
+ * @mutate supabase/migrations/20261217022307_shops_admin_queue_test_subjects.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null; |   const helprDropoff = null as string \| null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
- * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
+ * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
  * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.hidden_at IS NULL\n |
  * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
  * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={photoRef}

@@ -3,7 +3,7 @@
  * shop's id is known, with the same reading each picker's own fetch makes.
  *
  * @mutate src/components/shops/ShopDashboardView.tsx |     if (myId.data && !paused) void prefetchShopSettings(qc, myId.data); |     void 0;
- * @mutate src/lib/shops/shopSettings.ts |   seed("delivery-offer", deliveryOfferOf(row)); |   void deliveryOfferOf;
+ * @mutate src/lib/shops/shopSettings.ts |   if (!delivery.helpr_delivery) seed("delivery-offer", delivery); |   void delivery;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";

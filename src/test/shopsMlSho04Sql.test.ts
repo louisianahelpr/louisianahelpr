@@ -3,7 +3,7 @@
  * is told, and which shop notices are emailed. Read from the effective (newest) definitions, so a later restatement
  * that drops a fix turns this red.
  *
- * @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
+ * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
  * @mutate supabase/migrations/20261217014349_shops_cancel_refund_words_and_emails.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
  */
 import { readFileSync, readdirSync } from "node:fs";

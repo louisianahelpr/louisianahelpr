@@ -235,7 +235,7 @@ describe("SHO-046: useLeaveGuard on a page that moved on", () => {
 
 // SHO-063: finishing (or cancelling) an item goes back where the item screen was opened: Edit my shop's own list comes
 // back to the list; any other way in lands on the shop page, where the new item shows live.
-// @mutate src/components/shops/ShopEditView.tsx | onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} /> | onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+// @mutate src/components/shops/ShopEditView.tsx | onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} | onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })}
 // @mutate src/components/shops/ShopEditView.tsx | navigate(to, { state: FROM_EDIT }); } | navigate(to); }
 describe("SHO-063: an item screen goes back where it was opened", () => {
   it("opened from Edit my shop's list (Edit), its Cancel comes back to the list", async () => {

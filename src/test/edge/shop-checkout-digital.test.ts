@@ -7,7 +7,7 @@
  * @mutate supabase/functions/shop-checkout/index.ts |   if (isNativeRequest(body)) return json({ error: "digital_on_website" }, 409); |
  * @mutate supabase/functions/shop-checkout/index.ts |     tax = await shopOrderTax(stripe, o.id, billing, lines, feeParts, "billing"); |     tax = await shopOrderTax(stripe, o.id, billing, lines, feeParts);
  * @mutate supabase/functions/shop-checkout/index.ts |     kind: "shop_order", digital: "1", order_id: o.id, |     kind: "shop_order", order_id: o.id,
- * @mutate supabase/functions/shop-checkout/index.ts |       payment_intent_data: { metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}` },\n      custom_text: { submit: { message: "Your download | payment_intent_data: { metadata: meta, transfer_group: `shop_order_${o.id}` },\n      custom_text: { submit: { message: "Your download
+ * @mutate supabase/functions/shop-checkout/index.ts |       payment_intent_data: { metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}` },\n      // SHO-362 | payment_intent_data: { metadata: meta, transfer_group: `shop_order_${o.id}` },\n      // SHO-362
  * @mutate supabase/functions/shop-checkout/index.ts |   if (chargedCents !== session.amount_subtotal) { |   if (false) {
  * @mutate supabase/functions/shop-checkout/index.ts | o.is_digital !== true \|\| o.status !== "awaiting_hold" | o.status !== "awaiting_hold"
  * stripe-webhook: a digital page is marked paid (shop_digital_mark_paid, never shop_mark_order_held) and captured at once.

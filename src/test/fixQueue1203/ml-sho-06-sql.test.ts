@@ -5,12 +5,12 @@
  *   SHO-264 src/test/pglite/sho264HandoverNudgeWords.pglite.mjs
  *   SHO-244 src/test/pglite/sho244OrderNoticeWords.pglite.mjs
  *
- * @mutate supabase/migrations/20261216120000_sho235_shop_order_end_emails.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
- * @mutate supabase/migrations/20261216120000_sho235_shop_order_end_emails.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
+ * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
+ * @mutate supabase/migrations/20261217024500_shops_order_emails_receipts_by_title.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
  * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
  * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
- * @mutate supabase/migrations/20261216120200_sho244_order_notice_words.sql |     format('New order: %s × "%s"%s for %s, $%s for you. | format('A new order: %s × "%s"%s for %s, $%s for you.
- * @mutate supabase/migrations/20261216120200_sho244_order_notice_words.sql |                 ELSE ' Open Shops > Orders to see where to pick it up.' END), |                 ELSE '' END),
+ * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     format('New order: %s × "%s"%s for %s, $%s for you. | format('A new order: %s × "%s"%s for %s, $%s for you.
+ * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |             ELSE ' Open Shops > Orders to see where to pick it up.' END, |             ELSE '' END,
  * @mutate supabase/functions/_shared/noticeEs.ts | 'Pedido nuevo: {n} × "{q}" para el {day}, | 'New order: {n} × "{q}" para el {day},
  */
 import { describe, expect, it } from "vitest";

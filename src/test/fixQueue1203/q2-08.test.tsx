@@ -26,7 +26,7 @@
  * @mutate src/lib/shops/preorders.ts |   return wordInLang("shw.pre.cancelBack", `You get everything you paid back: ${formatCents(back)}. The shop is told.`, { amount: formatCents(back) }); |   return `You get everything you paid back: ${formatCents(back)}. The shop is told.`;
  * @mutate src/components/shops/ShopHandoverActions.tsx | title={service ? tr("sho.ho.workDoneQ") : tr("sho.ho.gotOrderQ")} | title={service ? "Is the work done?" : "Got your order?"}
  * @mutate src/components/shops/ShopHandoverActions.tsx | {tr("sho.ho.restOwed")} | Waiting for the buyer to pay the rest.
- * @mutate src/lib/shops/handoverWords.ts |   buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), |   buyerGotIt: "I got it",
+ * @mutate src/lib/shops/handoverWords.ts | you have it. If you didn't get it, tell us within 48 hours.")}`,\n  buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), | you have it. If you didn't get it, tell us within 48 hours.")}`,\n  buyerGotIt: "I got it",
  * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "The shop leaves it out for you to pick up.") | return order.handover_mode === "porch" ? "The shop leaves it out for you to pick up."
  * @mutate src/components/shops/ShopTalk.tsx | {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")} | Only you and the shop can read this.
  * @mutate src/components/shops/ShopTalk.tsx | aria-label={send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")} | aria-label={send.isPending ? "Sending…" : "Send"}

@@ -172,6 +172,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.hire.cappedLine": "{name} tiene hasta {when}, cuando empieza el trabajo, para contestar. Si no contesta, la oferta se cierra y no habrá tiempo para contratar a otra persona.",
   "jp.hire.windowLine": "Si no contesta en {window}, el trabajo se vuelve a abrir solo.",
   "jp.hire.untilLine": "Tiene hasta {when} para contestar. Si no contesta, su trabajo se vuelve a abrir solo.",
+  "jp.hire.addMsg": "+ Agregar un mensaje (opcional)",
   "jp.hire.includeMsg": "Incluir un mensaje",
   "jp.hire.optional": "(opcional)",
   "jp.hire.msgAria": "Mensaje para el Helpr (opcional)",

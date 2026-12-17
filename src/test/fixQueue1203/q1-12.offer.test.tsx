@@ -211,6 +211,8 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
       render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={onConfirm} onClose={vi.fn()} draftKey={draftKey} /></MemoryRouter>);
 
     sheet(refused);
+    // FTU-0260: the message box opens from its link.
+    fireEvent.click(screen.getByRole("button", { name: /Add a message/ }));
     fireEvent.change(screen.getByLabelText("Message to Helpr (optional)"), { target: { value: "Gate code is 4412, see you Tuesday." } });
     fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
     await waitFor(() => expect(refused).toHaveBeenCalled());
@@ -229,7 +231,9 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     cleanup();
     sheet(sent, "app-2");
     await settle();
-    expect((screen.getByLabelText("Message to Helpr (optional)") as HTMLTextAreaElement).value).toBe("");
+    // FTU-0260: no words kept for this one, so the box stays behind its link.
+    expect(screen.queryByLabelText("Message to Helpr (optional)")).toBeNull();
+    expect(screen.getByRole("button", { name: /Add a message/ })).toBeTruthy();
     cleanup();
 
     // A send that goes out clears the draft.

@@ -41,7 +41,7 @@ describe("the hire dialog names what a held card is charged", () => {
 
   it("a crew's total is not this one Helpr's, and a paid job has no hold to read", () => {
     draw({ is_group_job: true });
-    expect(line()).toBe("Your card is charged when Hallie accepts.");
+    expect(line()).toBe("Your card is charged when Hallie accepts. Louisiana Helpr holds it and pays each Helpr on the crew their share after the job is done.");
     draw({ payment_status: "escrow" });
     expect(read).not.toHaveBeenCalled();
   });

@@ -649,6 +649,14 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       });
   }, [searchParams]);
 
+  // JOB-079: an offer to yourself is no offer (the server drops it too, jobs_no_self_offer): it posts as an open job.
+  useEffect(() => {
+    if (!authUser?.id || offerToHelperId !== authUser.id) return;
+    setOfferToHelperId(null);
+    setOfferToHelperName("");
+    toast.error("You can't send a job offer to yourself. It will post as an open job.");
+  }, [authUser?.id, offerToHelperId]);
+
   // Auto-lookup parish from zip (for Louisiana sales tax)
   useEffect(() => {
     const cleaned = zipCode.replace(/\D/g, "");

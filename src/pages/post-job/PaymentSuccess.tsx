@@ -43,6 +43,8 @@ import {
 } from "./paymentReturnCopy";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useTellPendingSetupLink } from "./useTellPendingSetupLink";
+import { useTellPostPartial } from "./useTellPostPartial";
+import { maybeFireFirstPostConfetti } from "./firstPostConfetti";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
@@ -171,6 +173,8 @@ const PaymentSuccess = () => {
   usePageTitle(paymentPageTitle(confirmState, live));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
   useTellPendingSetupLink(resolvedJobId);
+  // JOB-056: notes, pets or photos that did not attach at posting, told where they can be read.
+  useTellPostPartial(resolvedJobId);
 
   /**
    * Share the just-posted job so a neighbour can see it and apply.
@@ -417,6 +421,9 @@ const PaymentSuccess = () => {
     if (isHeld && !celebrated.current) {
       celebrated.current = true;
       hapticSuccess();
+      // JOB-076: the first-post confetti waits for money that is really held (it fired before checkout, so a
+      // failed or abandoned payment still celebrated and used up one of the three per device).
+      void maybeFireFirstPostConfetti();
       // Paid: drop the draft kept through checkout, but only when it was sent to
       // Checkout for THIS job (Q1873); a cancel keeps "Load Draft".
       if (resolvedJobId) dropDraftPaidAs(resolvedJobId);

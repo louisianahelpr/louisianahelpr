@@ -85,7 +85,7 @@ describe("gift card banner", () => {
         </MemoryRouter>,
       );
       expect(banner() !== null).toBe(shown);
-      expect(screen.queryByText(/You have \d+ open jobs/) !== null).toBe(!shown);
+      expect(screen.queryByText(/You have \d+ jobs waiting for a Helpr/) !== null).toBe(!shown);
     }
   });
 

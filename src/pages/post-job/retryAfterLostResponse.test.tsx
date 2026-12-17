@@ -22,13 +22,13 @@
 // response, (c) 2 jobs, Q270 the toast was "TypeError: Failed to fetch". The
 // 7th pins the unchanged path (a REFUSED payment still deletes the job).
 //
-// @mutate src/pages/post-job/useJobSubmit.ts | ...(withExtras ? { client_request_id: attempt.key } : {}), | ...({}),
+// @mutate src/pages/post-job/useJobSubmit.ts | client_request_id: attempt.key, | client_request_id: undefined,
 // @mutate src/pages/post-job/useJobSubmit.ts | if (error && (error as { code?: string }).code === "23505") { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | const outcomeUnknown = !paymentData?.error && isNetworkFailure(paymentError); | const outcomeUnknown = false;
 // @mutate src/pages/post-job/useJobSubmit.ts | if (attempt.jobId) { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | let sheetClosed = false;\n      await openExternalUrl(paymentUrl, () => { | let sheetClosed = false;\n      attemptRef.current = null;\n      await openExternalUrl(paymentUrl, () => {
-// @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload({ withExtras: true }));
-// @mutate src/pages/post-job/useJobSubmit.ts | ? CONNECTION_TROUBLE_COPY\n              : userFacingError( | ? String(error?.message)\n              : userFacingError(
+// @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload());
+// @mutate src/pages/post-job/useJobSubmit.ts | ? CONNECTION_TROUBLE_COPY\n              // JOB-052 | ? String(error?.message)\n              // JOB-052
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
@@ -43,6 +43,7 @@ const server = vi.hoisted(() => ({
   paymentCalls: [] as string[],
   loseNextPaymentResponse: false,
   refuseNextPayment: false,
+  nextInsertError: null as null | { code: string; message: string },
 }));
 const FETCH_FAIL = { code: "", message: "TypeError: Failed to fetch", details: "", hint: "" };
 
@@ -58,6 +59,11 @@ vi.mock("@/integrations/supabase/client", () => {
       if (table !== "jobs") return { data: [], error: null };
       if (op === "insert") {
         server.jobInserts += 1;
+        if (server.nextInsertError) {
+          const err = server.nextInsertError;
+          server.nextInsertError = null;
+          return { data: null, error: err };
+        }
         if (server.failNextJobInsertOnWire) {
           server.failNextJobInsertOnWire = false;
           return { data: null, error: FETCH_FAIL };
@@ -209,6 +215,7 @@ beforeEach(() => {
   server.paymentCalls = [];
   server.loseNextPaymentResponse = false;
   server.refuseNextPayment = false;
+  server.nextInsertError = null;
   vi.mocked(toast.error).mockClear();
   vi.mocked(openExternalUrl).mockClear();
   safeStorage.removeItem("helpr_last_job_submit");
@@ -324,5 +331,72 @@ describe("Q270: a network failure on Post shows plain connection copy", () => {
     expect(shown).toHaveLength(1);
     expect(shown[0], "the post toast showed the transport's raw error").not.toMatch(/TypeError|Failed to fetch/);
     expect(shown[0]).toBe("Connection trouble. Check your signal and try again.");
+  });
+});
+
+describe("JOB-080: a schema-cache miss is an error, never a second insert without the safety columns", () => {
+  it("PGRST204 posts nothing more and starts no payment", async () => {
+    const { result } = renderHook(() => useJobSubmit(params({ credentialTier: 2, requirePhotoProof: false })));
+    server.nextInsertError = { code: "PGRST204", message: "Could not find the 'tax_kind' column of 'jobs' in the schema cache" };
+    await press(result.current.handleSubmit);
+    expect(server.jobInserts, "the deploy-lag retry re-sent the insert without tax_kind / credential_tier").toBe(1);
+    expect(server.jobs).toHaveLength(0);
+    expect(server.paymentCalls).toEqual([]);
+    expect(errorToasts()).toHaveLength(1);
+  });
+  it("the one insert carries the licence tier, the photo-proof opt-out and the key", async () => {
+    const { result } = renderHook(() => useJobSubmit(params({ credentialTier: 2, requirePhotoProof: false })));
+    await press(result.current.handleSubmit);
+    expect(server.jobs[0].credential_tier).toBe(2);
+    expect(server.jobs[0].require_photo_proof).toBe(false);
+    expect(server.jobs[0].client_request_id).toEqual(expect.any(String));
+  });
+});
+
+describe("JOB-052: the server's 2-hour notice refusal says to pick a later time and goes back to it", () => {
+  it("job_start_too_soon reads the schedule copy, not 'give it another try', and opens When and where", async () => {
+    const setStep = vi.fn();
+    const setFormPage = vi.fn();
+    const { result } = renderHook(() => useJobSubmit(params({ setStep, setFormPage })));
+    server.nextInsertError = { code: "22023", message: "job_start_too_soon" };
+    await press(result.current.handleSubmit);
+    const { SCHEDULE_TOO_SOON_COPY } = await import("@/lib/jobScheduleCopy");
+    expect(errorToasts()).toEqual([SCHEDULE_TOO_SOON_COPY]);
+    expect(setStep).toHaveBeenCalledWith("form");
+    expect(setFormPage).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("JOB-074: backing out of checkout and paying again is not 'You recently submitted one'", () => {
+  it("a back-forward restore after the hand-off clears the 30 s guard", async () => {
+    const { result } = renderHook(() => useJobSubmit(params()));
+    await press(result.current.handleSubmit);
+    expect(server.paymentCalls).toEqual(["job-1"]);
+    await act(async () => {
+      const ev = new Event("pageshow") as PageTransitionEvent;
+      Object.defineProperty(ev, "persisted", { value: true });
+      window.dispatchEvent(ev);
+    });
+    await press(result.current.handleSubmit);
+    expect(errorToasts().join(" ")).not.toMatch(/recently submitted/);
+    expect(server.jobs, "the re-pay posted a second job").toHaveLength(1);
+    expect(server.paymentCalls).toEqual(["job-1", "job-1"]);
+  });
+});
+
+describe("JOB-056 / JOB-076: what did not attach is kept for /payment-success; no celebration before payment", () => {
+  it("photos that did not upload are remembered for the job", async () => {
+    const { takePostPartial } = await import("./postPartialProblems");
+    const { result } = renderHook(() => useJobSubmit(params({ uploadAndAttachPhotos: async () => 2 })));
+    await press(result.current.handleSubmit);
+    expect(takePostPartial("job-1")).toEqual(["photos"]);
+    expect(takePostPartial("job-1"), "told twice").toEqual([]);
+  });
+  it("the first-post confetti is not fired by the submit", async () => {
+    const confetti = await import("./firstPostConfetti");
+    const spy = vi.spyOn(confetti, "maybeFireFirstPostConfetti");
+    const { result } = renderHook(() => useJobSubmit(params()));
+    await press(result.current.handleSubmit);
+    expect(spy).not.toHaveBeenCalled();
   });
 });

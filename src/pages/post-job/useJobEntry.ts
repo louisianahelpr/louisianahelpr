@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { townNamedIn } from "@/lib/louisianaCities";
 import { track } from "@/lib/analytics";
 import type { AiGeneratedJob } from "@/components/postjob/AiJobBuilder";
 import type { SampleJob } from "@/data/sampleJobs";
@@ -62,6 +63,8 @@ export interface UseJobEntryParams {
   setRecurrenceWeeks?: (v: number) => void;
   setSeriesSplitOk?: (v: boolean) => void;
   setOfferResponseHours?: (v: number) => void;
+  /** JOB-092: the town the AI-built job's words name (When and where offers it over the last job's address). */
+  setAiTown?: (v: string | null) => void;
 }
 
 export function useJobEntry(params: UseJobEntryParams) {
@@ -142,6 +145,8 @@ export function useJobEntry(params: UseJobEntryParams) {
       setStartTime(time);
       setIsFlexibleSchedule(false);
     }
+    // JOB-092: "...in Broussard" names the place; When and where uses that town, not the last job's address.
+    params.setAiTown?.(townNamedIn(`${data.title ?? ""} ${data.description ?? ""}`));
     prefilledFrom.current = "ai";
   };
 
@@ -208,6 +213,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     setIsFlexibleSchedule(false); setDateWindowEnd?.(null); setIsUrgent(false); setUrgentFee("5");
     setCredentialTier(0); setIncludeMaterials(false); setMaterialsNote("");
     prefilledFrom.current = null;
+    params.setAiTown?.(null);
     resetOtherFields?.();
   };
 

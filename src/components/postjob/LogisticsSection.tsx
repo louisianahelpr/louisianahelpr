@@ -20,6 +20,8 @@ import { samePlace as sameAddress, type SavedAddress } from "@/pages/post-job/us
 import { GroupJobCard } from "@/components/postjob/GroupJobCard";
 
 import { FieldError } from "@/components/ui/FieldError";
+import { contactLeakFieldError } from "@/lib/contactLeakField";
+import { sameTown } from "@/lib/louisianaCities";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { GROUP_JOBS_ENABLED } from "@/lib/groupJobs";
 import { SCHEDULE_TOO_SOON_COPY, TODAY_CLOSED_COPY } from "@/lib/jobScheduleCopy";
@@ -126,6 +128,8 @@ interface LogisticsSectionProps {
   setMaterialsNote?: (v: string) => void;
   /** Board 45's saved address (the poster's last full job address) or null; the WHERE radio shows only with one. */
   savedAddress?: SavedAddress | null;
+  /** JOB-092: the town an AI-built job's words name; it wins over a saved address in another town. */
+  aiTown?: string | null;
   /** GROW-4: the poster's other places (earlier jobs), newest first; each is one more WHERE card. */
   otherSavedAddresses?: SavedAddress[];
 }
@@ -183,10 +187,12 @@ export function LogisticsSection({
   setMaterialsNote,
   savedAddress = null,
   otherSavedAddresses = NO_OTHER_PLACES,
+  aiTown = null,
 }: LogisticsSectionProps) {
   const { t: tr, lang } = useLanguage();
   const materialsToggleRelevant =
     !!category && MATERIALS_RELEVANT_CATEGORIES.has(category);
+  const accessLeak = contactLeakFieldError(specialRequirements, "access and parking notes"); // JOB-072
 
   // WHEN (board 45). The day strip is Louisiana's next days: jobs.date_needed
   // is a Louisiana calendar day (src/lib/jobDate.ts), so the strip starts on
@@ -271,11 +277,27 @@ export function LogisticsSection({
   useEffect(() => {
     if (!savedAddress || savedOffered) return;
     setSavedOffered(true);
-    if (!streetAddress.trim() && !zipCode.trim()) {
+    if (!streetAddress.trim() && !zipCode.trim() && !(aiTown && !sameTown(aiTown, savedAddress.city))) {
       applySaved(savedAddress);
     }
     // Once, when the saved address first arrives; never again over the poster's own typing.
   }, [savedAddress]);
+  // JOB-092: the AI-built job says "...in Broussard" while the last job's address is in Lafayette: start on
+  // "Somewhere else" with Broussard in the town, never the other town's street (the poster's job page shows only the
+  // town, so a wrong address was easy to miss).
+  useEffect(() => {
+    if (!aiTown || sameTown(aiTown, city)) return;
+    // The saved place IS in that town: use it.
+    if (savedAddress && sameTown(aiTown, savedAddress.city)) {
+      setWhereElse(false);
+      applySaved(savedAddress);
+      return;
+    }
+    setWhereElse(true);
+    setStreetAddress("");
+    setZipCode("");
+    setCity(aiTown);
+  }, [aiTown]);
   // GROW-4: the newest place first, then the poster's other places (a rebook for another property is one tap).
   const places = savedAddress ? [savedAddress, ...otherSavedAddresses] : NO_OTHER_PLACES;
   const placeIndex = whereElse ? -1 : places.findIndex((p) => sameAddress({ streetAddress, city, zipCode }, p));
@@ -332,7 +354,7 @@ export function LogisticsSection({
         )}
         {isFlexibleSchedule && !weekWindow && (
           <p className="text-ds-12 text-muted-foreground leading-snug">
-            Any time that day works. Add a start time if you like; the Helpr can shift it either way.
+            {tr("postJob.w.flexibleNote")}
           </p>
         )}
         {/* Q2438: same-day jobs. Not for a repeating job (a series starts on a day the cron bills ahead). */}
@@ -586,7 +608,9 @@ export function LogisticsSection({
 
       <div className="space-y-2.5">
         <Label htmlFor="requirements">{tr("postJob.w.access")}</Label>
-        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" />
+        <Textarea id="requirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} placeholder={tr("postJob.w.accessPh")} rows={2} maxLength={500} autoCapitalize="sentences" aria-invalid={!!accessLeak || undefined} aria-describedby={accessLeak ? "requirements-contact-leak" : undefined} />
+        {/* JOB-072: the same scan the server runs on these notes, inline, before Pay. */}
+        {accessLeak && <FieldError id="requirements-contact-leak">{accessLeak}</FieldError>}
       </div>
 
       {materialsToggleRelevant && setIncludeMaterials && (

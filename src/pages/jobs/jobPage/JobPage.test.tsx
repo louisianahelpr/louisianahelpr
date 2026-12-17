@@ -1735,6 +1735,9 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
     expect(offered).not.toContain("Post this job again");
     expect(offered).not.toContain("Edit job");
     expect(offered).not.toContain("Cancel job");
+    // JOB-078: it opens the finish link (keeps the day and time), not the repost copy.
+    fireEvent.click(screen.getByRole("button", { name: "Pay to post" }));
+    expect(screen.getByTestId("where").textContent).toBe(`/post-job?finish=${row().id}`);
   });
 
   // F300 (audit 11-10): the unpaid draft still offered "Copy a link to this job", a link to a job nobody can see.

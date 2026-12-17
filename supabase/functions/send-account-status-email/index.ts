@@ -9,30 +9,8 @@ import { renderEmail } from '../_shared/email-templates/render.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
 import { idCheckDoneNext, idCheckDoneOffer, type IdCheckDoneNext } from '../_shared/idCheckDoneNext.ts'
 import { serve } from "../_shared/buildStamp.ts";
+import { getGreetingName } from '../_shared/greetingName.ts'
 
-function getGreetingName(fullName?: string | null): string {
-  const normalized = (fullName || '').trim()
-  if (!normalized) return 'there'
-
-  const firstName = normalized.split(/\s+/)[0]?.replace(/[^a-zA-Z'-]/g, '') || ''
-  const lowered = firstName.toLowerCase()
-  const blockedNames = new Set([
-    'helpr',
-    'admin',
-    'support',
-    'team',
-    'user',
-    'customer',
-    'helper',
-    'test',
-  ])
-
-  if (!firstName || firstName.length < 2 || blockedNames.has(lowered)) {
-    return 'there'
-  }
-
-  return firstName
-}
 
 /**
  * The HMAC key for every tracking URL this function mints.

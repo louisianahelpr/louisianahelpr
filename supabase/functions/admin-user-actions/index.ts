@@ -14,6 +14,7 @@ import { centralDateTimeLabel } from '../_shared/centralDateTime.ts'
 import { asSentence, STRIKE_PUSH_LINK, strikePushBody, teamStrikeNextStep } from '../_shared/strikeRule.ts'
 import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
 import { ACCOUNT_ACTION_MISTAKE_LINE, accountActionNotice } from './accountActionNotice.ts'
+import { getGreetingName } from '../_shared/greetingName.ts'
 
 /** A strike email's reason line when the admin left the note blank (F182, owner's message review 11-09). */
 const STRIKE_NO_NOTE_LINE = 'Our team found a break of the community rules. Reply to this email if you\'d like to know more.'
@@ -464,6 +465,9 @@ serve(async (req) => {
     // Passed straight into JSX, which escapes it — and only once, so readers
     // never see &#39; in their mail client the way a double-escaped value would.
     const fullName = profile.full_name || 'there'
+    // FTU-1676: member emails greet by first name ("Hey Jane,"), like every other member email; fullName stays for
+    // the operator alert's 'User name'.
+    const greetingName = getGreetingName(profile.full_name)
 
     // ---- Action handlers ----
     if (action === 'grant_admin') {
@@ -527,7 +531,7 @@ serve(async (req) => {
           // F159/F166/F188 (owner's message review 11-09): plain words, the app's name on the button and subject.
           preheader: 'Our team checked your ID. You won\'t be asked again.',
           title: 'Your ID check is done',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             [
               'Our team ',
@@ -652,7 +656,7 @@ serve(async (req) => {
         React.createElement(AdminActionEmail, {
           preheader: "We couldn't read your last ID photos. Please retake them.",
           title: 'Please retake your ID photos',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             "Our team couldn't read the photos from your last ID check. Stripe will ask for a new photo of your ID and a selfie. It takes about 2 minutes.",
           ],
@@ -711,7 +715,7 @@ serve(async (req) => {
           // F162/F159/F188 (owner's message review 11-09): "Tap" like every other email, sentence-case button.
           preheader: 'Our team sent you a password reset link. It expires in 1 hour.',
           title: 'Reset your password',
-          greetingName: fullName,
+          greetingName,
           paragraphs: [
             'Our team sent you a password reset link. Tap the button below to choose a new password. This link expires in 1 hour.',
             // F471 (audit 11-10): what to do when the email was not expected.
@@ -792,7 +796,7 @@ serve(async (req) => {
           React.createElement(AdminActionEmail, {
             preheader: 'A warning from our team. No strike was added to your account.',
             title: noteTitle,
-            greetingName: fullName,
+            greetingName,
             paragraphs: [note ? 'We\'re writing about something on your account that breaks our community rules:' : STRIKE_NO_NOTE_LINE],
             callouts: [
               ...(note ? [{ tone: 'note' as const, body: note }] : []),
@@ -972,7 +976,7 @@ serve(async (req) => {
         React.createElement(AdminActionEmail, {
           preheader: emailPreheader,
           title: emailHeading,
-          greetingName: fullName,
+          greetingName,
           // F182 (owner's message review 11-09): with no admin note the colon led straight into the escalation box and
           // the email never said what the strike was for. A blank note now gets a plain sentence that offers to explain.
           paragraphs: [

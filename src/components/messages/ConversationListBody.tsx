@@ -296,9 +296,9 @@ export function ConversationListBody({
             </div>
           ) : nothingToList ? (
             <InboxLeadOr lead={emptyLead} query={query}>
-            /* V-262 (visual audit 12-3): this was a hand-made small green circle near the top, while "No messages
+            {/* V-262 (visual audit 12-3): this was a hand-made small green circle near the top, while "No messages
                yet" and the section empties use the shared EmptyState (bigger circle, centred, a button), so
-               switching chips made the page jump. One design now: the same EmptyState, always with one button. */
+               switching chips made the page jump. One design now: the same EmptyState, always with one button. */}
             <EmptyState
               icon={MessageSquare}
               title={t("msg.nothingHere")}

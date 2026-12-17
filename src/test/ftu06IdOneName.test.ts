@@ -32,7 +32,8 @@ describe("FTU-0620/0762/0763: ID wording", () => {
     for (const f of ["src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx", "src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx"]) {
       const s = read(f);
       expect(s).not.toMatch(/"ID checked"|[Nn]ot yet"/);
-      expect(s).toMatch(/label: "ID verified"/);
+      // The one wording, from IdVerifiedPill (idVerifiedOneForm), not a typed copy of it.
+      expect(s).toMatch(/label: ID_VERIFIED_LABEL/);
       expect(s).toMatch(/[Aa]fter hire"/);
     }
   });

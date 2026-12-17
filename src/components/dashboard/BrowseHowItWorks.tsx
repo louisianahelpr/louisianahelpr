@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { safeStorage } from "@/lib/safeStorage";
 import { helpTopicSlug } from "@/lib/helpSuggestions";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -39,14 +40,16 @@ export function BrowseHowItWorks({ userId }: { userId: string | null | undefined
           {wordInLang("jh.howItWorksLink", "How it works")}
         </Link>
       </p>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="iconCompact"
         onClick={dismiss}
         aria-label={wordInLang("jh.howItWorksHide", "Hide this tip")}
-        className="-my-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground"
+        className="-my-2 -mr-2 shrink-0 text-muted-foreground"
       >
         <X className="h-4 w-4" aria-hidden />
-      </button>
+      </Button>
     </div>
   );
 }

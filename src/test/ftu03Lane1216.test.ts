@@ -2,7 +2,7 @@
  * Audit lane ftu-03 (12-16): small wiring fixes, read from the source with comments blanked.
  *
  * FTU-0335: a withdraw that worked closed the sheet with nothing said, and the sheet never said the poster is told.
- * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |     confirmConsequential(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
  * @mutate src/pages/jobs/AppliedJobsTab.tsx | {`${withdrawTarget?.posterFirst \|\| "The person who posted it"} will see that you withdrew.`} |
  * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined").
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined");\n      await refresh(); |       await refresh();
@@ -19,7 +19,7 @@ describe("FTU-0335: withdrawing says it worked and who is told", () => {
     const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
     const confirm = tab.slice(tab.indexOf("const confirmWithdraw"), tab.indexOf("const handleAddAttachment"));
     const failure = confirm.indexOf("Couldn't withdraw that one");
-    const success = confirm.indexOf('toast.success(`Withdrawn from "${jobTitle}"`)');
+    const success = confirm.indexOf('confirmConsequential(`Withdrawn from "${jobTitle}"`)');
     expect(failure).toBeGreaterThan(0);
     expect(success).toBeGreaterThan(failure);
   });
@@ -63,12 +63,12 @@ describe("FTU-0360: series and crew pay say their unit", () => {
 });
 
 // FTU-0331: the hired ID notice never said what happens if the check isn't done in time.
-// @mutate supabase/functions/_shared/payoutSetupReminder.ts |  If it isn't done 24 hours before the start, the person who posted it is told and can book someone else.` | `
+// @mutate supabase/functions/_shared/payoutSetupReminder.ts |  If it isn't done 24 hours ahead of the start, the person who posted it is told and can book someone else.` | `
 describe("FTU-0331: the hired ID notice says the 24-hour deadline", () => {
   it("hired and before-start notices name the consequence; the money notice does not", async () => {
     const { identityReminderCopy } = await import("../../supabase/functions/_shared/payoutSetupReminder");
     for (const stage of ["hired", "day1"] as const) {
-      expect(identityReminderCopy(stage, "Rake leaves").message).toContain("If it isn't done 24 hours before the start, the person who posted it is told and can book someone else.");
+      expect(identityReminderCopy(stage, "Rake leaves").message).toContain("If it isn't done 24 hours ahead of the start, the person who posted it is told and can book someone else.");
     }
     expect(identityReminderCopy("money", "Rake leaves").message).not.toContain("24 hours");
   });

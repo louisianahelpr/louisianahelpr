@@ -6,6 +6,7 @@ import { Camera, Clock, IdCard, Loader2, ShieldCheck, UserRound } from "lucide-r
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
 import { openExternalUrl } from "@/lib/openExternalUrl";
@@ -322,7 +323,7 @@ export function IdentityCheckHost() {
               <p className="text-ds-15 text-foreground">
                 {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
                 {/* FTU-0744: a hired Helpr waiting on a hand review can ask support to look at theirs first. */}
-                {view === "with_team" && reason === "start" ? <> {t("idv.with_team.soon")}{" "}<button type="button" data-idv-soon-support="" className="link-standard" onClick={() => { closeIdentityCheck(); navigate("/support"); }}>{t("idv.btn.support")}</button></> : null}
+                {view === "with_team" && reason === "start" ? <> {t("idv.with_team.soon")}{" "}<InlineTextButton data-idv-soon-support="" onClick={() => { closeIdentityCheck(); navigate("/support"); }}>{t("idv.btn.support")}</InlineTextButton></> : null}
               </p>
               {view === "failed" && failShown ? (
                 <p className="text-ds-15 text-foreground" data-idv-fail-note="">{t("idv.failed.why", { note: failShown })}</p>

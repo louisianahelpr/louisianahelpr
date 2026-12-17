@@ -40,9 +40,11 @@ export function identityReminderCopy(stage: PayoutSetupReminderStage, jobTitle: 
   }
   return {
     title: stage === "hired" ? "You're hired. Verify your ID before you head out." : "Verify your ID before you head out",
-    // FTU-0331: the poster is told 24 hours before the start that the ID isn't done and may book someone else
-    // (identity_notify_posters_before_start); the Helpr hears the deadline in the notice they already get.
-    message: `You can't head out to ${named} until Stripe checks your ID. It takes about 2 minutes, once. Your pay waits for it too. If it isn't done 24 hours before the start, the person who posted it is told and can book someone else.`,
+    // FTU-0331: the poster is told once the start is 24 hours away and the ID isn't done, and may book someone else
+    // (identity_notify_posters_before_start: job_hours_until_start BETWEEN 0 AND 24); the Helpr hears that deadline in
+    // the notice they already get. This is the ID clock, not the day-before confirm (confirmDeadline.ts, 2 hours), so
+    // it is worded "ahead of the start" and is not one of that rule's readers (confirmDeadlineOneRule).
+    message: `You can't head out to ${named} until Stripe checks your ID. It takes about 2 minutes, once. Your pay waits for it too. If it isn't done 24 hours ahead of the start, the person who posted it is told and can book someone else.`,
   };
 }
 

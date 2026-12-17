@@ -1,3 +1,4 @@
+import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { useNavigate } from "react-router-dom";
 import { Camera, Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import "@/lib/i18n/enChatParts";
 export const EDIT_PROFILE_PATH = "/profile?tab=profile";
 
 /** Spec v2 §9.8: the You header names an ID-verified member this way. FTU-0762: the one ID wording (ID_VERIFIED_LABEL). */
-export const VERIFIED_NEIGHBOR = "ID verified";
+export const VERIFIED_NEIGHBOR = ID_VERIFIED_LABEL;
 
 /**
  * The line under the name on board 18: "ID verified · 5.0 · 1 review".

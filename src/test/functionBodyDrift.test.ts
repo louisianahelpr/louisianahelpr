@@ -226,11 +226,12 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-16: 14.) JOB-458 (20261217110440, refund and Guarantee notices say "our team") rewrites
     // refund_agreements_due, guarantee_escalate, rpc_guarantee_helpr_answer and rpc_guarantee_poster_answer in place
     // (rpc_answer_refund_request already carried 20261025203540's rewrite).
-    expect(rewritten.length).toBe(14);
+    // (2026-12-17, ftu train on the merged jobs train: 13.) FTU-0334 (20261217120000, audit 12-16 lane ftu-03) re-created
+    // notify_helper_application_viewed as a plain CREATE that names the poster, so 20260925143327's in-place rewrite
+    // (#30) of it is superseded.
+    expect(rewritten.length).toBe(13);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
-    expect(copy.sort()).toEqual([
-      "notify_helper_application_viewed",
-    ]);
+    expect(copy.sort()).toEqual([]);
   });
 
   it("the detector expects the same post-rewrite body the repo-side guards read, for every rewritten function", () => {

@@ -131,6 +131,7 @@ export function JobTrackingView(m: JobTrackingModel) {
         settledArrivalLabel={settledArrivalLabel}
         displaySteps={displaySteps}
         displayIdx={displayIdx}
+        viewer={_isOwner ? "poster" : "helpr"}
       />
 
       {/* THE OTHER PARTY IS NO LONGER DRAWN HERE. It sat between the rail and
@@ -157,6 +158,7 @@ export function JobTrackingView(m: JobTrackingModel) {
               destLng={jobLongitude}
               destinationLabel={arrivalOnMap ? settledArrivalLabel : null}
               helperLive={tracking.status === "on_the_way"}
+              viewer={_isOwner ? "poster" : "helpr"}
             />
           </Suspense>
         )}

@@ -61,9 +61,12 @@ export function trackingProofCaption(
    *  GPS-verified arrival read "confirmed by the person who posted it · no
    *  location shared". The location WAS shared, at the arrival. */
   gpsVerified = state === "verified",
+  /** JOB-271: who is reading. The poster IS "the person who posted it", so their line says "you". */
+  viewer: "poster" | "helpr" = "helpr",
 ): TrackingProofCaption {
+  const byPoster = viewer === "poster" ? "you" : "the person who posted it";
   const verifiedClause =
-    state === "confirmed" ? "Arrival GPS-verified and confirmed by the person who posted it" : "Arrival GPS-verified";
+    state === "confirmed" ? `Arrival GPS-verified and confirmed by ${byPoster}` : "Arrival GPS-verified";
   // NO "at the job" CLAUSE (owner, 2026-09-16: "remove the at the job text").
   // A ping inside the verification radius now says NOTHING about where — the
   // clause is dropped exactly as the no-distance branches already drop it, so
@@ -84,7 +87,7 @@ export function trackingProofCaption(
     if (gpsVerified && (state === "confirmed" || state === "verified")) return { text: verifiedClause, tone: "ok" };
     switch (state) {
       case "confirmed":
-        return { text: "Arrival confirmed by the person who posted it · no location shared", tone: "ok" };
+        return { text: `Arrival confirmed by ${byPoster} · no location shared`, tone: "ok" };
       case "verified":
         return { text: "Arrival GPS-verified · no location shared", tone: "ok" };
       case "claimed":
@@ -105,7 +108,7 @@ export function trackingProofCaption(
     // It is still shown, because hiding it would be the same sin in reverse.
     case "confirmed":
       if (gpsVerified) return { text: `${verifiedClause}${suffix}`, tone: "ok" };
-      return { text: `Arrival confirmed by the person who posted it${suffix}`, tone: "ok" };
+      return { text: `Arrival confirmed by ${byPoster}${suffix}`, tone: "ok" };
     // Verified is a statement about the MOMENT OF ARRIVAL, not about where the
     // helper is now — stepping away from a site mid-job is normal and is the
     // exact false-positive the arrival gate was built to stop punishing.

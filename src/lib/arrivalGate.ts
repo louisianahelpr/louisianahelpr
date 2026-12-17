@@ -128,10 +128,11 @@ export function arrivalStateLabel(_state: ArrivalState): string | null {
  * (owner, 2026-09-14, VN-20). `null` for the states that settle nothing — a
  * claim is not a location, and no arrival has nothing to say.
  */
-export function arrivalMapLabel(state: ArrivalState): string | null {
+export function arrivalMapLabel(state: ArrivalState, viewer: "poster" | "helpr" = "helpr"): string | null {
   switch (state) {
     case "confirmed":
-      return "Arrival confirmed by the person who posted it";
+      // JOB-271: the poster reads "you", never a stranger's role for themselves.
+      return viewer === "poster" ? "You confirmed the arrival" : "Arrival confirmed by the person who posted it";
     case "verified":
       return "Location confirmed";
     default:

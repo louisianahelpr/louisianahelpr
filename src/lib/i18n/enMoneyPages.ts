@@ -31,8 +31,9 @@ export const enMoneyPages = {
   "mny.salesOne": "1 sale",
   "mny.salesN": "{n} sales",
   "mny.tips": "Tips",
-  "mny.inTipsOne": "in tips · 1 tip",
-  "mny.inTipsN": "in tips · {n} tips",
+  // V-316 (visual audit 12-3): tips are not in the earned figure beside them; say they are extra.
+  "mny.inTipsOne": "extra in tips · 1 tip",
+  "mny.inTipsN": "extra in tips · {n} tips",
   "mny.inProgress": "In progress right now",
   "mny.loadFailed": "We couldn't load your payout data.",
   "mny.loadFailedBody": "Your money is safe — we just couldn't reach Stripe. Tap Try again.",
@@ -45,6 +46,7 @@ export const enMoneyPages = {
   "mny.taxBody": "Stripe sends a federal Form 1099-K if you pass the IRS threshold for the year. What you earn here is income you report whether or not a 1099-K is issued (IRS).",
   "mny.learnMore": "Learn more",
   "mny.howItWorks": "How does this work?",
+  "mny.howItWorksSub": "Payments, payouts, fees and refunds, in plain words", // V-312
   "mny.h.ask": "Ask how payments, payouts, fees or refunds work",
   "mny.h.example": "For example: when do I get paid after a job?",
   "mny.h.asking": "Asking…",
@@ -58,7 +60,8 @@ export const enMoneyPages = {
   "mny.payoutHistory": "Payout history",
   "mny.payoutHistorySub": "Each bank payout and what it carried",
   "mny.receipts": "Receipts",
-  "mny.receiptsSub": "What you paid, amounts owed and tax forms",
+  // V-313 (visual audit 12-3): "amounts owed" read as a debt on a $0 page.
+  "mny.receiptsSub": "What you paid and your tax forms",
   // Declutter sales (DeclutterSalesEarned)
   "mny.sales": "Declutter sales",
   "mny.salesFailed": "We couldn't load your Declutter sales.",
@@ -301,6 +304,8 @@ export const enMoneyPages = {
   "mny.w.heldBank": "Held until your bank is fixed",
   "mny.tip.title": "Thank-you tip",
   "mny.tip.notFound": "We can't find this tip payment",
+  // V-300 (visual audit 12-3): "it isn't yours to see" read as an accusation.
+  "mny.tip.notFoundBody": "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.",
   "mny.tip.seeMoney": "See my money",
   // FTU-0681 (Q3-39): Money's gift card and referral rows (MoneyRecordRows).
   "mny.giftCards": "Gift cards",

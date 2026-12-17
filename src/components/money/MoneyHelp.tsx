@@ -7,6 +7,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { ChevronRight, HelpCircle } from "lucide-react";
+import { ListRow } from "@/components/ui/ListRow";
 import { Textarea } from "@/components/ui/textarea";
 import { askSupportAiOutcome } from "@/pages/info/SupportAi";
 import { useLanguage } from "@/lib/i18n/language";
@@ -26,10 +28,16 @@ export function MoneyHelp() {
 
   if (!open) {
     return (
-      // Polish audit 11-27 #72: a 15px text link, not a 60px outline pill under the tax note.
-      <Button type="button" variant="link" size="sm" className="px-0 text-ds-15 font-semibold" onClick={() => setOpen(true)} data-money-help-open="">
-        {t("mny.howItWorks")}
-      </Button>
+      // V-312 (visual audit 12-3): the olive heading-size link read as a section whose content failed to load. It is a
+      // row like Receipts (card, icon, line under, chevron), so it reads as something to tap.
+      <ListRow onClick={() => setOpen(true)} data-money-help-open="" className="rounded-2xl liquid-glass gap-3 px-4 py-3">
+        <HelpCircle className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("mny.howItWorks")}</span>
+          <span className="block text-ds-11 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>{t("mny.howItWorksSub")}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
+      </ListRow>
     );
   }
   return (

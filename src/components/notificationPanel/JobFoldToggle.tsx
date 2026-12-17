@@ -24,6 +24,9 @@ export function JobFoldToggle({ more, open, onToggle, jobsPosted = false, simila
       // Vinted vs Declutter 12-11 #13: repeats of one Declutter notice about one item.
       : similar
       ? unread > 0 ? t("notif.fold.similarUnread", { n: more.length, unread }) : t("notif.fold.similar", { n: more.length })
+      // V-286 (visual audit 12-3): "Show 1 earlier update", one or many, never "1 more on this job (1 unread)".
+      : more.length === 1
+      ? unread > 0 ? t("notif.fold.moreOneUnread") : t("notif.fold.moreOne")
       : unread > 0
       ? t("notif.fold.moreUnread", { n: more.length, unread })
       : t("notif.fold.more", { n: more.length });

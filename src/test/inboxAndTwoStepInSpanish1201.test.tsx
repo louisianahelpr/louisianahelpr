@@ -86,17 +86,17 @@ describe("audit 12-1 #47: inbox fold, preview toast and two-step dialogs in Span
 
   it("English: the fold line reads the old words", () => {
     render(<JobFoldToggle more={[note(false), note(true)]} open={false} onToggle={() => {}} />);
-    expect(screen.getByText("2 more on this job (1 unread)")).toBeTruthy();
+    expect(screen.getByText("Show 2 earlier updates (1 unread)")).toBeTruthy(); // V-286
   });
 
   it("Spanish: the fold line counts in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
     render(<JobFoldToggle more={[note(false), note(false), note(true)]} open={false} onToggle={() => {}} />);
-    expect(screen.getByText("3 más de este trabajo (2 sin leer)")).toBeTruthy();
+    expect(screen.getByText("Ver 3 novedades anteriores (2 sin leer)")).toBeTruthy();
     cleanup();
     render(<JobFoldToggle more={[note(true)]} open={false} onToggle={() => {}} />);
-    expect(screen.getByText("1 más de este trabajo")).toBeTruthy();
+    expect(screen.getByText("Ver 1 novedad anterior")).toBeTruthy();
   });
 
   it("Spanish: the turn-on dialog has no English left", async () => {

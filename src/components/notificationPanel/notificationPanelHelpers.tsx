@@ -284,6 +284,11 @@ const PLAIN_NOTICE_WORDS: ReadonlyArray<[RegExp, string]> = [
   [/ in your profile's Earnings tab\b/g, " in You › Money"],
   // Covers both "... in Buying." and the deadline form "... in Buying, by Sat 12/5, 9:50 PM." (declutter_book_by).
   [/\bchoose your pickup time in Buying(?=[,.])/g, "choose your pickup time"],
+  // V-278 (visual audit 12-3): the contact-scan warning leaned on "off-platform" and every first warning read "This is
+  // a warning; a second one is a final warning" with no count. Same rule, everyday words (20260915030321's copy).
+  [/\blooked like contact info or taking the job off-platform\./g, "looked like a phone number, an email or a plan to pay outside Louisiana Helpr. Keep chatting and paying here."],
+  [/\bfor sharing contact info or taking the job off-platform\./g, "because it looked like a phone number, an email or a plan to pay outside Louisiana Helpr. Keep chatting and paying here."],
+  [/\bThis is a warning; a second one is a final warning\./g, "This is your first warning. A second one is a final warning."],
 ];
 
 export const plainNoticeWords = (text: string): string =>
@@ -296,4 +301,7 @@ export const plainNoticeWords = (text: string): string =>
 export const plainNoticeTitle = (title: string, message: string): string =>
   title === "Checkout closed" && /\bdidn't pay for .* (in time|within \d+ hours)/.test(message)
     ? "Time ran out to pay"
+    // V-278: "Warning — keep it on Helpr" said neither what happened nor which warning it was.
+    : title === "Warning — keep it on Helpr"
+    ? /\bhidden from the other person\b/.test(message) ? "We hid a message (first warning)" : "We blocked a message (first warning)"
     : plainNoticeWords(title);

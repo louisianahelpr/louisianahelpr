@@ -1,4 +1,4 @@
-import { Bell, Gift, Headphones, LogOut, Settings, ShieldAlert, Wallet } from "lucide-react";
+import { Bell, ChevronRight, Gift, Headphones, LogOut, Settings, ShieldAlert, Wallet } from "lucide-react";
 import { ListRow, ListRowLink } from "@/components/ui/ListRow";
 import { Suspense, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -118,7 +118,10 @@ export function YouMenuList({
   return (
     <section aria-label={t("yp.you.menu")} className="liquid-glass overflow-hidden" data-testid="you-menu">
       {youRows(showAdmin).map((row, i) => {
-        const cap = captions?.[row.key];
+        // V-305 (visual audit 12-3): with nothing coming or held, Money says what it holds (muted), like the other rows.
+        const figure = captions?.[row.key];
+        const moneyFigure = row.key === "earnings" && !!figure;
+        const cap = figure ?? (row.key === "earnings" ? t("yp.you.cap.money") : undefined);
         return (
           <ListRow
             variant="flush"
@@ -139,12 +142,17 @@ export function YouMenuList({
               <span
                 data-you-caption={row.key}
                 title={cap}
-                className={`flex-1 min-w-0 truncate text-right text-ds-13 ${row.key === "earnings" ? "font-bold tabular-nums" : "text-muted-foreground"}`}
-                style={row.key === "earnings" ? { color: "hsl(var(--accent-ink))" } : undefined}
+                // V-306 (visual audit 12-3): on the desktop website the caption sat ~900px right of its label; there it
+                // follows the label. A phone keeps it at the right edge (Q2306's measured 375 layout).
+                className={`flex-1 min-w-0 truncate text-right [.web-desktop_&]:text-left text-ds-13 ${moneyFigure ? "font-bold tabular-nums" : "text-muted-foreground"}`}
+                style={moneyFigure ? { color: "hsl(var(--accent-ink))" } : undefined}
               >
                 {cap}
               </span>
             )}
+            {/* V-306: every row ends in a chevron, so it reads as something that opens. */}
+            {!cap && <span className="flex-1" aria-hidden />}
+            <ChevronRight data-you-chevron="" className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden />
           </ListRow>
         );
       })}

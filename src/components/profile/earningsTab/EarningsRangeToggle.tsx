@@ -92,6 +92,9 @@ export function EarningsRangeToggle({
            row still scrolls sideways when a larger text size (Senior Mode)
            outgrows even those, and no pill's word is ever cut (`min-w-fit`). */
         layout="row"
+        /* V-315 (visual audit 12-3): two solid olive pill rows stacked (Earned | Spent right above) and neither stood
+           out. The period picker is the quiet one, the owner's rule for a switch that sits under another. */
+        tone="quiet"
         className="overflow-x-auto scrollbar-hide"
         options={rangeOptions(t)}
         value={value}

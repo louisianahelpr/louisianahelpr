@@ -100,7 +100,8 @@ export default function TipMoment() {
         <EmptyState
           icon={HandCoins}
           title={q.data ? "This tip isn't paid yet" : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
-          body={q.data ? "It shows here as soon as the payment goes through." : "It may have been removed, or it isn't yours to see."}
+          // V-299 (visual audit 12-3): the explainer is 16px in the full olive, as on the 404 page, not 13px light grey.
+          body={<span data-tip-missing-body="" className="text-ds-16" style={{ color: "hsl(var(--olivewood))" }}>{q.data ? "It shows here as soon as the payment goes through." : wordInLang("mny.tip.notFoundBody", "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.")}</span>}
           // V-297: never a dead end. Tips live in You › Money, and Go home is the way out, as on the profile-gone page.
           action={
             <div className="flex flex-col items-center gap-3" data-tip-missing-actions="">

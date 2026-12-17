@@ -20,13 +20,20 @@ export const enNotifications = {
   "notif.nothingNew": "Nothing here yet.",
   "notif.switchToAll": "Show all",
   "notif.landHere": "Offers, sales, job updates and payouts show up here. Chats are in Messages.",
-  "notif.showingNewest": "Showing the newest {count}. Mark all read clears all {unread}.",
-  "notif.turnOnPush": "Turn on push notifications",
-  "notif.more": "More",
-  "notif.less": "Less",
+  // V-287 (visual audit 12-3): "newest 51 ... clears all 937" read like a developer note; no totals, same promise.
+  "notif.showingNewest": "Showing your {count} most recent updates. Mark all read also clears older ones.",
+  // V-291: "push notifications" was techy, and the only way in sat under the whole list.
+  "notif.turnOnPush": "Turn on phone alerts",
+  "notif.pushWhy": "Get a phone alert when someone messages you or a payment comes in.",
+  // V-285: says what it does (the rest of the message opens in place).
+  "notif.more": "Read more",
+  "notif.less": "Show less",
   "notif.fold.hide": "Hide the other updates",
-  "notif.fold.more": "{n} more on this job",
-  "notif.fold.moreUnread": "{n} more on this job ({unread} unread)",
+  // V-286: plain words, so the fold never reads like a second "More".
+  "notif.fold.more": "Show {n} earlier updates",
+  "notif.fold.moreUnread": "Show {n} earlier updates ({unread} unread)",
+  "notif.fold.moreOne": "Show 1 earlier update",
+  "notif.fold.moreOneUnread": "Show 1 earlier update (unread)",
   "notif.fold.similar": "{n} more like this",
   "notif.fold.similarUnread": "{n} more like this ({unread} unread)",
   "notif.toastNew": "New notification",

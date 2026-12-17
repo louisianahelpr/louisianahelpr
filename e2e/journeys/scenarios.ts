@@ -103,7 +103,8 @@ function isoWeekday(date: Date) {
 /**
  * JOB-139 (audit 12-03): the run's one date. rotationFor used to read `new Date()` in every process, so a run that
  * crossed UTC midnight had workers computing the next weekday's rotation; the titles (which carry the rotation) no
- * longer matched the ones the main process collected and 118 tests failed "Test not found in the worker process".
+ * longer matched the ones the main process collected and the run failed with "Test not found in the worker process"
+ * (run 46773121800, 2026-12-01).
  * The first call pins SCENARIO_DATE in process.env (the main process collects before any worker starts, and workers
  * inherit its env), and every later call, in any process, reads that same date.
  */

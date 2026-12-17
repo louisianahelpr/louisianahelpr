@@ -119,6 +119,12 @@ export const enPublic = {
   "pub.helprs.skill": "What do you need help with?",
   "pub.helprs.anySkill": "Any skill",
   "pub.helprs.loading": "Finding Helprs…", // FTU-0206: the list is not by distance
+  // FTU-0204: the Find a Helpr card in the reader's language.
+  "pub.helprs.rating1": "{avg} (1 review)",
+  "pub.helprs.ratingN": "{avg} ({n} reviews)",
+  "pub.helprs.done1": "1 job done",
+  "pub.helprs.doneN": "{n} jobs done",
+  "pub.helprs.townPlaceholder": "e.g. Lafayette",
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
   "pub.helprs.moreSkills": "More skills",
   "pub.helprs.fewerSkills": "Fewer skills",

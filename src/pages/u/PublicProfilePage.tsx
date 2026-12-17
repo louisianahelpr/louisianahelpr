@@ -149,7 +149,7 @@ function HireMeButton({ handle, signedIn, note }: { handle: string; signedIn: bo
     void hire();
     // Runs once per arrival with ?hire=1; hire and params are read at that moment on purpose.
   }, [resume]);
-  const label = (<><Handshake className="mr-2 h-4 w-4" aria-hidden />Hire me</>);
+  const label = (<><Handshake className="mr-2 h-4 w-4" aria-hidden />{wordInLang("yp.pp.hireMe", "Hire me")}</>);
   return (
     <div className="mt-4 max-lg:contents" data-testid="pp-hire">
       <Button type="button" size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1" disabled={busy} onClick={() => void hire()}>
@@ -181,7 +181,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   // member_display_name fallback), and its first word made "Share A's profile" and "A hasn't posted anything yet".
   const unnamed = isUnnamedProfile(p.name);
   const first = unnamed ? "this member" : p.name.trim().split(/\s+/)[0];
-  const shareLabel = unnamed ? "Share this profile" : `Share ${first}'s profile`;
+  const shareLabel = unnamed ? wordInLang("yp.pp.shareThis", "Share this profile") : wordInLang("yp.pp.shareOf", `Share ${first}'s profile`, { name: first });
   const skills = skillChips(p.skills);
   const work = p.portfolio_urls ?? [];
   const listingTotal = Math.max(p.listing_count ?? 0, p.listings.length);
@@ -277,7 +277,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               aria-label={isMe ? undefined : shareLabel}
               onClick={() => void shareMyProfile(p.handle, isMe || unnamed ? null : p.name)}>
               <Share2 className="mr-2 h-4 w-4" aria-hidden />
-              {isMe ? "Share my profile" : (<><span className="max-lg:hidden">{shareLabel}</span><span className="lg:hidden">Share</span></>)}
+              {isMe ? wordInLang("yp.pp.shareMine", "Share my profile") : (<><span className="max-lg:hidden">{shareLabel}</span><span className="lg:hidden">{wordInLang("yp.share", "Share")}</span></>)}
             </Button>
           </div>}
         </div>
@@ -291,8 +291,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {skills.length > 0 && (
         <Pane hidden={hide("work")}>
-          <p className="mb-1.5 text-ds-13 font-medium text-muted-foreground lg:hidden" aria-hidden="true">Skills</p>
-          <ul className="flex flex-wrap gap-1.5 lg:hidden" aria-label="Skills" data-testid="pp-skills-phone">
+          <p className="mb-1.5 text-ds-13 font-medium text-muted-foreground lg:hidden" aria-hidden="true">{wordInLang("yp.pp.skills", "Skills")}</p>
+          <ul className="flex flex-wrap gap-1.5 lg:hidden" aria-label={wordInLang("yp.pp.skills", "Skills")} data-testid="pp-skills-phone">
             {skills.map((s) => (
               <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{s}</li>
             ))}
@@ -303,8 +303,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       <Pane hidden={hide("work")}>
         {work.length > 0 ? (
           // FTU-0226: the Work tab holds several sections, so each is a plain panel below lg with a visible heading.
-          <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-label="Work photos" data-testid="pp-work" data-pp-plain="">
-            <HelperWorkPhotos urls={work} title="Work photos" sectionHeading />
+          <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-label={wordInLang("yp.pp.workPhotos", "Work photos")} data-testid="pp-work" data-pp-plain="">
+            <HelperWorkPhotos urls={work} title={wordInLang("yp.pp.workPhotos", "Work photos")} sectionHeading />
           </section>
         ) : isMe ? (
           <section className="rounded-2xl border border-dashed border-border bg-card p-4 text-center" aria-label="Recent work" data-testid="pp-work-empty">
@@ -339,7 +339,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {p.listings.length > 0 && (
         <Pane hidden={hide("sale")}>
-          <Section id="pp-listings" title={`For sale · ${listingTotal}`} icon={ShoppingBag}>
+          <Section id="pp-listings" title={wordInLang("yp.pp.forSaleN", `For sale · ${listingTotal}`, { n: listingTotal })} icon={ShoppingBag}>
             {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />}
             {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />}
             {/* Owner 11-14 (Depop review item 10): below lg a 3-across grid of square photos, 2px apart, the price on
@@ -416,7 +416,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {((p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0) && (
         <Pane hidden={hide("work")}>
-          <Section id="pp-helpr" title="Jobs done" icon={Star} headingOnPhone>
+          <Section id="pp-helpr" title={wordInLang("yp.pp.jobsDone", "Jobs done")} icon={Star} headingOnPhone>
             {!isMe && <SectionSub text={sectionSubtitle("done", first)} />}
             <p className="text-ds-14 text-foreground">
               {(p.helpr.jobs_done ?? 0)} job{p.helpr.jobs_done === 1 ? "" : "s"} done
@@ -446,7 +446,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {p.wanted.length > 0 && (
         <Pane hidden={hide("wanted")}>
-          <Section id="pp-wanted" title="Wanted" icon={Search}>
+          <Section id="pp-wanted" title={wordInLang("yp.pp.wanted", "Wanted")} icon={Search}>
             <ul className="flex flex-col gap-2">
               {p.wanted.map((w) => (
                 <li key={w.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
@@ -461,7 +461,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                     <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
                       {/* Fix queue 1203 FTU-1325: a member answers on the Wanted tab, where a listing they already have can
                           answer it; the quick list rides along for when the post is out of their reach. */}
-                      <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined} data-testid="pp-wanted-reply">I have this</Link>
+                      <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined} data-testid="pp-wanted-reply">{wordInLang("yp.pp.iHaveThis", "I have this")}</Link>
                     </Button>
                   )}
                 </li>
@@ -555,7 +555,7 @@ export default function PublicProfilePage() {
       ) : q.isPending ? (
         <PublicProfileSkeleton column={`${PUBLIC_LINK_COLUMN} ${PROFILE_WIDE}`} />
       ) : q.isError ? (
-        <ErrorState variant="inline" title="We couldn't load this profile." onRetry={() => void q.refetch()} />
+        <ErrorState variant="inline" title={wordInLang("yp.pp.loadFailed", "We couldn't load this profile.")} onRetry={() => void q.refetch()} />
       ) : !q.data ? (
         unavailable
       ) : q.data.blocked_by_me ? (

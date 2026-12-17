@@ -99,7 +99,7 @@ import { DisputedStep } from "../../pages/posts/postedJobCard/steps/DisputedStep
 import { JobStepCard } from "./JobStepCard";
 import { JobStepRowSlot, shouldTightenJobStepRow, primaryRoomAfterTightening } from "./jobStepRow";
 // The sweep's own copy, never a retyped copy of it (owner item 7).
-import { STALLED_APPROVE_DISABLED_LABEL } from "../../../supabase/functions/_shared/stalledCompletion";
+import { stalledApproveDisabledLabel } from "../../../supabase/functions/_shared/stalledCompletion";
 import { pinJobClock } from "@/test/helpers/pinJobClock";
 
 pinJobClock();
@@ -692,7 +692,7 @@ const CASES: Array<{
     // onto the row as a quiet "Why?" chip, because the box it explains is
     // disabled and cannot receive the tap itself.
     minControls: 4,
-    primary: [STALLED_APPROVE_DISABLED_LABEL],
+    primary: [stalledApproveDisabledLabel("Hallie")], // JOB-282: names the Helpr
     primaryDisabled: true,
     // NOT the done tone: nothing here finished.
     primaryDone: false,

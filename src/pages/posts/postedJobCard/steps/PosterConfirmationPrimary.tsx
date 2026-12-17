@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import { JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { JobStepRowSlot } from "../../../../components/job-card/jobStepRow";
 import { posterConfirmationRung, type PosterStepId } from "./posterStepContract";
+import { stalledApproveDisabledLabel } from "../../../../../supabase/functions/_shared/stalledCompletion";
 import type { Job } from "../../../../components/job-card/activityConstants";
 
 /**
@@ -34,8 +35,11 @@ export function PosterConfirmationPrimary({
   onConfirmArrival,
   onConfirmWorking,
   helperWorking = false,
+  helperFirstName = null,
 }: {
   job: Job;
+  /** JOB-282: the stalled box names the Helpr ("Waiting on Lexi to mark it done"). */
+  helperFirstName?: string | null;
   step: PosterStepId;
   helperWorking?: boolean;
   confirmingArrivalJobId: string | null;
@@ -77,7 +81,7 @@ export function PosterConfirmationPrimary({
       {!rung.waiting && <JobStepRowSlot slot="primary">
         <JobStepPrimaryButton
           icon={CheckCircle2}
-          label={busy ? "…" : rung.label}
+          label={busy ? "Confirming…" : rung.stalled ? stalledApproveDisabledLabel(helperFirstName) : rung.label}
           tone={rung.done ? "done" : "primary"}
           disabled={!rung.enabled || busy}
           /* APPENDED to the visible label, never substituted

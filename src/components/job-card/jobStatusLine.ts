@@ -800,7 +800,7 @@ export function posterDeadline(id: PosterWait, job: Job, instantRelease = false)
         ? {
             source: "auto_complete",
             at,
-            consequenceText: "left to review",
+            consequenceText: "left to check it", // JOB-300: the same words as the card and the page
             expiredText: "Helpr support is stepping in",
           }
         : null;

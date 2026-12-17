@@ -36,6 +36,8 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 interface HelperRevisionCardProps {
   jobId: string;
   posterId: string | null;
+  /** JOB-305: the tips name the person who posted the job ("Message Sam"); null falls back to the role words. */
+  posterFirst?: string | null;
   /** Legacy fallback: the revision_note column on jobs */
   legacyRevisionNote: string | null;
   onAccepted: () => void;
@@ -64,12 +66,26 @@ interface RevisionRow {
   status: string;
 }
 
+/** The "How to handle this well" tips (JOB-305), naming the poster when known. */
+export function revisionTips(posterFirst: string | null): string[] {
+  const who = (posterFirst ?? "").trim();
+  const them = who || "the person who posted this job";
+  const They = who || "They";
+  return [
+    `Add a photo with the "Add photo of the fix" button. It goes on the job, where ${them} checks it before paying.`,
+    `Not sure what they mean? Message ${them}.`,
+    `Don't agree with the request? Message ${them}, or tap More > Report a problem and our team will look.`,
+    `When it's fixed, tap Mark fixed. ${They} then ${who ? "has" : "have"} 3 days to check it.`,
+  ];
+}
+
 export function HelperRevisionCard({
   jobId,
   posterId,
   legacyRevisionNote,
   onAccepted,
   onAcceptedChange,
+  posterFirst = null,
 }: HelperRevisionCardProps) {
   const [revision, setRevision] = useState<RevisionRow | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -278,10 +294,9 @@ export function HelperRevisionCard({
           className="mt-1.5 space-y-1 pl-1"
           style={{ color: "hsl(var(--olivewood) / 0.8)", lineHeight: 1.55 }}
         >
-          <li>• Message the person who posted this job before tapping "I'll fix it" — one sentence goes a long way</li>
-          <li>• Take a clear after-photo when you're done and attach it in chat</li>
-          <li>• If you disagree with the request, discuss it first via the chat, not after</li>
-          <li>• Once fixed, mark complete and wait for them to confirm</li>
+          {/* JOB-305: the photo goes on the JOB (the approve sheet reads proof_after_urls, never chat), and the
+              steps name the real buttons. */}
+          {revisionTips(posterFirst).map((tip) => <li key={tip}>• {tip}</li>)}
         </ul>
       </details>
 

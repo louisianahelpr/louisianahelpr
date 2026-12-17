@@ -159,4 +159,4 @@ describe("the schedule the copy describes is the one the cron runs", () => {
 // 2026-09-21 this exact mutation SURVIVED (terminalBranch() ran to the end of
 // the file and read the other branch's copy); it now fails on the missing
 // day inside the approved arm (STANDARD_PAYOUT_PHRASE before 2026-10-23, PAYOUT_HOLD_HOURS before Q202).
-// @mutate src/pages/jobs/appliedJobCard/steps/SubmittedStep.tsx | <>Approved. Your payout will be sent {payDay}, then lands | <>Approved. then lands
+// @mutate src/pages/jobs/appliedJobCard/steps/SubmittedStep.tsx | <>Approved. Your pay is sent {payDay} and reaches | <>Approved. and reaches

@@ -206,4 +206,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.paidNamed": "Después se le paga a {name}",
   "jp.wn.paid": "Después se le paga a su Helpr",
   "jp.wn.gotIt": "Entendido",
+  "jp.disputeClosedWaitsForHelprDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado.",
+  "jp.disputeResolvedReleased": "Disputa resuelta. El pago se liberó a su Helpr.",
 };

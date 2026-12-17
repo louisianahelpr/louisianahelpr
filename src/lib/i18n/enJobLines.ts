@@ -116,7 +116,7 @@ export const enJobLines = {
   "jl.petCaringOne": "Pet you're caring for",
   "jl.petCaringMany": "Pets you're caring for ({n})",
   // FTU-0390 review: the approve clock names the poster's two buttons.
-  "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right, then Helpr support steps in",
+  "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right. Your money stays held until you approve.",
   "jl.nowOnWayBack": "{name} is on the way back",
   "jl.nowArrivedBack": "{name} is back",
   "cd.youAsked": "You asked to finish {when}",

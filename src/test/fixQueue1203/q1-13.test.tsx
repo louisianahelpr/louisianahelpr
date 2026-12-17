@@ -160,7 +160,8 @@ describe("Q1-13 Day of the job", () => {
 
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
     // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
-    const newest: Record<string, RegExp> = { mark_helper_arrival: /^20261203220648_/, rpc_group_member_mark_arrival: /^20261206175918_/ };
+    // JOB-281 (20261216235952) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261216235952)_/, rpc_group_member_mark_arrival: /^20261206175918_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
       expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);
@@ -216,7 +217,7 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {
     const def = defs.get("notify_poster_on_status_change");
     // Restated by 20261209233500 (Q4-67 JOB-298: the done branch is checked first); the arrival lines are unchanged.
-    expect(def?.file).toMatch(/^(20261203233936|20261209233500)_/);
+    expect(def?.file).toMatch(/^(20261203233936|20261209233500|20261217001543)_/); // JOB-275/293 restated it
     const b = body("notify_poster_on_status_change");
     const arrived = b.slice(
       b.indexOf("NEW.helper_arrived_at IS DISTINCT FROM OLD.helper_arrived_at"),

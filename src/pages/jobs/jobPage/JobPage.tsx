@@ -378,7 +378,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // The review window, IN the next-step line (owner 11-01: "Next: approve Yusef's work · 23h 52m left, then Helpr
   // support steps in"); nothing releases on a timer (owner 2026-10-23), so the words say who steps in.
   // F274: a sent fix is timed by revision_acceptance_deadline, a fix not sent yet has no clock (approveDeadlineMs).
-  const approveBy = isPoster && posterWait === "approve" && !instantRelease ? approveDeadlineMs(job) : null;
+  const approveBy = isPoster && (posterWait === "approve" || posterWait === "revision_fixed") && !instantRelease ? approveDeadlineMs(job) : null; // JOB-292: fix-sent too
   const approveLeft = approveBy == null ? null : reviewTimeLeft(approveBy);
   const posterDetails = job.description?.trim() ?? "";
   // V-114: on a phone the details read up to eight lines, then "Show more"; a short one shows in full.

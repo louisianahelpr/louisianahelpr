@@ -21,6 +21,7 @@ import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
 import { SellForMeListingsWaiting } from "@/components/declutter/SellForMeListingsWaiting";
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { posterStalledNotice, recentArrivalNearMiss, type PosterStepCtx } from "./posterStepContract";
+import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { canAskForRefund } from "@/lib/refundRequests";
@@ -191,7 +192,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
         showApprove ? (
           <JobStepPrimaryButton
             icon={CheckCircle2}
-            label={job.poster_completed_at ? "Approved" : RELEASE_ACTION}
+            label={job.poster_completed_at ? "Approved" : completingJobId === job.id ? "Releasing…" : RELEASE_ACTION /* JOB-301 */}
             ariaLabel={
               job.poster_completed_at
                 ? "Approved — you already released payment for this job"
@@ -230,6 +231,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             job={job}
             step="in_progress"
             helperWorking={ctx.helperWorking}
+            helperFirstName={helperFirst}
             confirmingArrivalJobId={confirmingArrivalJobId}
             confirmingWorkingJobId={confirmingWorkingJobId}
             onConfirmArrival={onConfirmArrival}
@@ -265,7 +267,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
               // One line (owner). The Approve sheet itself walks through
               // release vs revision, so the banner only owes the deadline and
               // its consequence.
-              consequenceText="to review — then Helpr support steps in"
+              // JOB-300: one wording for the clock, and it says the money stays held.
+              consequenceText="left to check the work. Your money stays held until you approve."
               inline
               variant="warning"
             />
@@ -418,6 +421,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
             onRevisionSubmitted={onActionComplete}
             startMode={completionStartMode}
             onReportProblem={() => onDispute(job)}
+            fixOwed={workIsBackWithHelper(job)}
+            busy={completingJobId === job.id}
           />
           ) : null}
         </>

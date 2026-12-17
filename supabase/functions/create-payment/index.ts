@@ -2291,6 +2291,7 @@ serve(async (req) => {
       if (isPoster && !forPoster && job.helper_id && !helperDone) {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
+          job_id: job.id, // JOB-310: groups with and retires on its job
           title: "Job marked complete",
           // F195 (Part 3 audit 11-09): plain words, no "confirm completion to release payment".
           message: `The person who posted "${job.title}" marked it done. Check it and confirm it's finished.`,
@@ -2326,6 +2327,7 @@ serve(async (req) => {
         if (job.customer_id) {
           await insertNotifications(supabaseAdmin, {
             user_id: job.customer_id,
+            job_id: job.id, // JOB-310
             // F193 (Part 3 audit 11-09): the body says "our team". The title stays: jobs_notice_email_type matches it by
             // text (20261108214605) to send the email, so it changes only together with that function.
             title: forPoster ? "Helpr support approved your job" : "Job complete",
@@ -2448,6 +2450,7 @@ serve(async (req) => {
       if (job.helper_id) {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
+          job_id: job.id, // JOB-310
           title: "Revision requested",
           message: `The person who posted "${job.title}" has requested revisions: ${note || "Please check the details."}`,
           type: "warning", link: `/jobs?job=${job.id}`,

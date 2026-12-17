@@ -18305,6 +18305,10 @@ export type Database = {
         Args: { p_job_id: string; p_reviewed: boolean }
         Returns: boolean
       }
+      admin_lift_helper_restriction: {
+        Args: { p_helper_id: string }
+        Returns: number
+      }
       admin_cancel_job: {
         Args: {
           p_expected_status: string

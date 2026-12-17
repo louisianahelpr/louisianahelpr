@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toneTextClasses } from "@/components/admin/tones";
 import { RestrictApplicationsDialog } from "../RestrictApplicationsDialog";
+import { ActiveRestriction } from "./ActiveRestriction";
 import { AdminMessageUserDialog } from "../AdminMessageUserDialog";
 import { hasIdBadge } from "@/lib/awardGate";
 
@@ -55,6 +56,8 @@ export function ActionsTab({
   // needs a QueryClientProvider, which this dialog's tests do not mount, and
   // the answer here is one id. Same pattern as AdminUserNotes below.
   const [currentAdminId, setCurrentAdminId] = useState<string | null>(null);
+  // JOB-579: remounts ActiveRestriction (a fresh read) after the Restrict dialog closes.
+  const [restrictRead, setRestrictRead] = useState(0);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setCurrentAdminId(data.user?.id ?? null));
   }, []);
@@ -223,6 +226,9 @@ export function ActionsTab({
         </div>
       </div>
 
+      {/* JOB-579: an active application restriction, with Lift. */}
+      <ActiveRestriction key={restrictRead} userId={viewProfile.user_id} name={viewProfile.full_name?.trim() || "This member"} />
+
       {/* Internal Admin Notes */}
       <AdminUserNotes userId={viewProfile.user_id} />
 
@@ -247,7 +253,7 @@ export function ActionsTab({
 
       <RestrictApplicationsDialog
         profile={restrictProfile}
-        onClose={() => setRestrictProfile(null)}
+        onClose={() => { setRestrictProfile(null); setRestrictRead((n) => n + 1); }}
       />
       <AdminMessageUserDialog
         profile={messageProfile}

@@ -77,7 +77,7 @@ describe("FormalWarningDialog", () => {
         onSuccess={onSuccess}
       />,
     );
-    const noteField = screen.getByPlaceholderText(/left gate open/i);
+    const noteField = screen.getByPlaceholderText(/left the poster.s gate open/i);
     fireEvent.change(noteField, {
       target: { value: "Customer complaint about rude tone." },
     });
@@ -101,7 +101,7 @@ describe("FormalWarningDialog", () => {
     invokeMock.mockResolvedValue({ data: {}, error: null });
     render(<FormalWarningDialog profile={sampleProfile} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.change(screen.getByPlaceholderText(/left gate open/i), {
+    fireEvent.change(screen.getByPlaceholderText(/left the poster.s gate open/i), {
       target: { value: "Spoke to them; one-time mistake." },
     });
     fireEvent.click(
@@ -129,7 +129,7 @@ describe("FormalWarningDialog", () => {
         onSuccess={onSuccess}
       />,
     );
-    fireEvent.change(screen.getByPlaceholderText(/left gate open/i), {
+    fireEvent.change(screen.getByPlaceholderText(/left the poster.s gate open/i), {
       target: { value: "Test note" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Issue strike/i }));

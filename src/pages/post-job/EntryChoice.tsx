@@ -514,7 +514,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
           variant="link"
           size="sm"
           data-testid="discard-draft"
-          className="-mt-1 w-fit px-0 font-sans text-ds-13 text-muted-foreground underline-offset-2 hover:underline"
+          className="-mt-1 w-fit px-0 font-sans text-ds-13 text-muted-foreground underline-offset-2"
           onClick={() => form.discardDraft({ done: t("postJob.draftDiscarded"), undo: t("postJob.draftUndo") })}
         >
           {t("postJob.draftDiscard")}

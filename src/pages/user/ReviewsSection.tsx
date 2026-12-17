@@ -363,7 +363,11 @@ export const ReviewsSection = ({
                   </p>
                   <div className="flex gap-2">
                     {/* JOB-403: the shared Button, not hand-made pills (Q2709). Empty draft = nothing to save, so the
-                        button is disabled outright (the save handler also guards). */}
+                        button is disabled outright (the save handler also guards). Cancel left, the
+                        primary on the right (buttonPairsPrimaryRight). */}
+                    <Button type="button" variant="ghost" size="sm" onClick={onCancelResponding}>
+                      Cancel
+                    </Button>
                     <Button
                       type="button"
                       variant="primary"
@@ -372,9 +376,6 @@ export const ReviewsSection = ({
                       disabled={savingResponse || responseText.trim().length === 0}
                     >
                       {savingResponse ? "Saving…" : "Post reply"}
-                    </Button>
-                    <Button type="button" variant="ghost" size="sm" onClick={onCancelResponding}>
-                      Cancel
                     </Button>
                   </div>
                 </div>

@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { DirectOfferBanner, directOfferWindows } from "@/pages/post-job/DirectOfferBanner";
 import { withdrawnToast } from "@/pages/jobs/jobPage/useWithdrawOffer";
 import { continueDayBucket, postedActivityBucket, appliedActivityBucket } from "@/components/job-card/activityFilters";
@@ -243,13 +244,13 @@ describe("JOB-221: More options in the card's order", () => {
 
 describe("JOB-222: boosts only for jobs Helprs can see, and an included boost says so", () => {
   const now = Date.parse("2026-12-16T15:00:00Z");
-  const ok = { payment_status: "escrow", expires_at: "2026-12-30T00:00:00Z", date_needed: "2026-12-20", start_time: "09:00" };
+  const ok = { payment_status: "escrow", expires_at: "2026-12-30T00:00:00Z", date_needed: jobLocalDateISO(4, new Date(now)), start_time: "09:00" };
   it("refuses an unpaid, closed or started job", () => {
     expect(boostRefusal(ok, now)).toBeNull();
     expect(boostRefusal({ ...ok, payment_status: "held" }, now)).toBeNull();
     expect(boostRefusal({ ...ok, payment_status: "unpaid" }, now)).toMatch(/isn't live yet/);
     expect(boostRefusal({ ...ok, expires_at: "2026-12-16T14:00:00Z" }, now)).toMatch(/listing has closed/);
-    expect(boostRefusal({ ...ok, date_needed: "2026-12-16", start_time: "08:00" }, now)).toMatch(/start time has passed/);
+    expect(boostRefusal({ ...ok, date_needed: jobLocalDateISO(0, new Date(now)), start_time: "08:00" }, now)).toMatch(/start time has passed/);
   });
   it("the server checks it and the dialog toasts the free path", () => {
     expect(src("supabase/functions/create-boost-payment/index.ts")).toContain("const notBoostable = boostRefusal(job);");

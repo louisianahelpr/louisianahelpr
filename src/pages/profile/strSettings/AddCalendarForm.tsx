@@ -166,6 +166,8 @@ export function AddCalendarForm({
           type="url"
           value={form.ical_url}
           autoFocus={focusUrl}
+          // FTU-0638: an example of what a calendar link looks like.
+          placeholder="https://www.airbnb.com/calendar/ical/….ics"
           onChange={(e) => set("ical_url", e.target.value)}
           className="rounded-ds-md"
           aria-invalid={!!icalUrlError}

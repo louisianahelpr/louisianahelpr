@@ -24,8 +24,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { corsHeaders, jsonResponse, errorResponse } from '../_shared/cors.ts';
 import { cronError, cronResult, defectTracker } from '../_shared/cron-result.ts';
-import { BlockedUrlError, FeedTooLargeError, fetchIcalFeed } from './safeFetch.ts';
-import { lookAheadWindow, parseIcalDate } from './dates.ts';
+import { fetchIcalFeed } from './safeFetch.ts';
+import { sanitizeSyncError } from './syncError.ts';
+import { checkoutDayLabel, lookAheadWindow, parseIcalDate } from './dates.ts';
 
 // SECRET_KEY first, matching every other cron-invoked function here
 // (auto-expire-jobs, cleanup-notifications, …). Reading only the legacy
@@ -69,27 +70,8 @@ function parseIcal(icalText: string): IcalEvent[] {
   return events;
 }
 
-/**
- * Map a sync failure to a message that is safe to store where the connection's
- * OWNER can read it, and still actionable enough for the "Sync now" toast.
- *
- * The rule: the host learns THAT their feed did not load and what to do about
- * it; they never learn anything about what the platform's network can see. So
- * every transport-level outcome collapses to one string — a refused connection,
- * a timeout and a DNS failure must be indistinguishable, because telling them
- * apart is precisely the scanner primitive.
- */
-function sanitizeSyncError(err: unknown): string {
-  if (err instanceof BlockedUrlError) {
-    // Safe to be specific: this is a verdict on the URL the host typed, and
-    // saying so is the only way they can fix it.
-    return `This calendar URL was rejected: ${err.reason}. Paste the public iCal export link from Airbnb or VRBO.`;
-  }
-  if (err instanceof FeedTooLargeError) {
-    return 'That calendar feed is too large to sync. Check the link points at a single property export.';
-  }
-  return "We couldn't load that calendar feed. Check the link is the public iCal export URL and still works, then try again.";
-}
+// Map a sync failure to a message that is safe to store where the connection's
+// OWNER can read it: sanitizeSyncError in ./syncError.ts (FTU-0638).
 
 // ---------------------------------------------------------------------------
 // Handler
@@ -239,7 +221,8 @@ serve(async (req) => {
           const { error: notifyError } = await supabase.from('notifications').insert({
             user_id: conn.user_id,
             title:   'Cleaning job ready to post',
-            message: `Guests check out of ${propName} on ${checkoutDateStr}. Tap to post the cleaning job.`,
+            // FTU-0639: "Fri, Dec 5", not the ISO date.
+            message: `Guests check out of ${propName} on ${checkoutDayLabel(checkoutDate)}. Tap to post the cleaning job.`,
             // A change on the host's own posting work: the same category the
             // other poster job notices use (auto-expire-jobs).
             type:    'job_updates',

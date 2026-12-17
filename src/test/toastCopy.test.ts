@@ -131,7 +131,7 @@ const VAGUE_MAPPER_FALLBACK_KNOWN = new Set<string>([]);
 // @two-way src/test/toastCopy.test.ts:stale RAW_ERROR_EXEMPT entry
 const RAW_ERROR_EXEMPT: Record<string, string> = {
   "src/pages/profile/StrSettings.tsx: ${syncError}":
-    "connectedToastText(saved.syncError) (strSettingsHelpers.ts), from firstSyncError(): str-ical-sync's results[0].error, which is only ever sanitizeSyncError()'s copy (supabase/functions/str-ical-sync/index.ts: the rejected-URL, too-large and could-not-load sentences); the raw transport error goes to the function log only.",
+    "connectedToastText(saved.syncError) (strSettingsHelpers.ts), from firstSyncError(): str-ical-sync's results[0].error, which is only ever sanitizeSyncError()'s copy (supabase/functions/str-ical-sync/syncError.ts: the not-a-public-calendar-link, too-large and could-not-load sentences); the raw transport error goes to the function log only.",
   "src/components/guarantee/HelprGuaranteePanel.tsx: e.message":
     "guaranteeErrorText(): only a GuaranteeError's message, which is copy from GUARANTEE_RPC_ERROR_COPY (src/lib/guarantee/errorCopy.ts) or the module's own GENERIC line; any other error gets GENERIC, never its own text.",
   "src/pages/profile/Profile.tsx: phoneResult.message":

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import { PayoutStatusBones } from "./PayoutStatusBones";
 import {
-  CheckCircle, AlertCircle, Loader2, Trash2, Building2, CreditCard, ExternalLink, RefreshCw,
+  CheckCircle, AlertCircle, Loader2, Building2, CreditCard, ExternalLink, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
@@ -54,7 +54,6 @@ export function PayoutSetupForm({ onSettled }: {
   // button until the next press. Audit 2026-10-28 P4-5: a refused start (stripe-connect 403) left
   // nothing on screen after the toast faded; the words now stay where the member is looking.
   const [startError, setStartError] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
   // M14 (audit 1105): an LLC or corporation sets up a business payout account
   // (Stripe `company`), named for the business. Read only when a NEW account
   // is made; an account already on file keeps its type.
@@ -182,37 +181,9 @@ export function PayoutSetupForm({ onSettled }: {
     }
   };
 
-  const handleDeleteMethod = async (methodId: string) => {
-    if (methods.length <= 1) {
-      hapticError();
-      toast.error(wordInLang("mny.ps.keepOne", "Keep at least one payout method. Change it from your Stripe dashboard instead."));
-      return;
-    }
-    // Face ID / Touch ID gate before a destructive, irreversible change to where
-    // this helper gets paid. Runs AFTER the last-method guard so a blocked delete
-    // never raises an OS prompt for nothing. No-op on web. On device it prompts
-    // whenever the device can authenticate its owner at all — falling back to the
-    // passcode when biometry is unavailable or locked out (see requireBiometric).
-    const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));
-    if (!ok) return;
-    setDeleting(methodId);
-    try {
-      const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { action: "delete_payout_method", method_id: methodId },
-      });
-      // A non-2xx leaves `error` a FunctionsHttpError whose .message is
-      // "Edge Function returned a non-2xx status code"; the function's own
-      // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
-      if (data?.error) throw new Error(data.error);
-      loadData();
-    } catch (err: unknown) {
-      hapticError();
-      toast.error(userFacingError(err, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
-    } finally {
-      setDeleting(null);
-    }
-  };
+  // JOB-329: no Remove (trash) button. Stripe deletes a bank from a connected account only when the platform collects
+  // its requirements (requirement_collection "application"); these are Express accounts, so delete_payout_method
+  // could never succeed and the member got a setup error. Banks are changed on Stripe (Manage payouts on Stripe).
 
   const handleReset = async () => {
     setConfirmReset(false);
@@ -535,22 +506,13 @@ export function PayoutSetupForm({ onSettled }: {
                   )}
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDeleteMethod(m.id)}
-                disabled={deleting === m.id}
-                aria-label={wordInLang("mny.ps.removeAria", `Remove payout method ending in ${m.last4}`, { last4: m.last4 })}
-                className="text-muted-foreground hover:text-destructive-ink"
-              >
-                {deleting === m.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Trash2 className="w-4 h-4" />
-                )}
-              </Button>
             </div>
           ))}
+          {acct.payoutsOn && (
+            <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
+              {wordInLang("mny.ps.changeBankHint", "To change or remove a bank, tap Manage payouts on Stripe.")}
+            </p>
+          )}
         </div>
       )}
 

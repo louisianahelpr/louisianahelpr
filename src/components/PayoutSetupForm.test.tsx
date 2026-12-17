@@ -287,64 +287,23 @@ describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () =
   });
 });
 
-describe("PayoutSetupForm — the gate on removing a payout method", () => {
+describe("JOB-329: no Remove button on a payout method (Express banks change on Stripe)", () => {
   beforeEach(() => {
     statusFixture = FULLY_ONBOARDED;
     methodsFixture = TWO_METHODS;
   });
 
-  /** The remove button on each method row. Icon-only — no accessible name to
-   *  query by — so it is located structurally, one per method row. */
-  const trashButtons = () =>
-    [...document.querySelectorAll("div.rounded-ds-sm.liquid-glass")]
-      .map((row) => row.querySelector("button"))
-      .filter((b): b is HTMLButtonElement => !!b);
-
-  it("a passed confirmation removes the method once", async () => {
+  it("each bank row is read-only, and the card says where to change it", async () => {
     renderForm();
     await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(2));
-    fireEvent.click(trashButtons()[0]);
-
-    await waitFor(() => expect(writeCalls("delete_payout_method")).toHaveLength(1));
-    expect(writeCalls("delete_payout_method")[0][1]).toMatchObject({
-      body: { method_id: "ba_1" },
-    });
-  });
-
-  it("a refused prompt removes NOTHING", async () => {
-    requireBiometricMock.mockResolvedValue(false);
-    renderForm();
-    await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(2));
-    fireEvent.click(trashButtons()[0]);
-
-    await waitFor(() => expect(requireBiometricMock).toHaveBeenCalledTimes(1));
+    const rows = [...document.querySelectorAll("div.rounded-ds-sm.liquid-glass")];
+    expect(rows.length).toBe(2);
+    for (const row of rows) expect(row.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Remove payout method/ })).toBeNull();
+    expect(document.body.textContent).toContain("To change or remove a bank, tap Manage payouts on Stripe.");
+    expect(screen.getByRole("button", { name: /Manage payouts on Stripe/ })).toBeInTheDocument();
     await drain();
-
-    expect(writeCalls()).toHaveLength(0);
-    expect(toastSuccess).not.toHaveBeenCalled();
-    // Both methods are still on screen, and the row is not stuck on its
-    // deleting spinner.
-    expect(screen.getByText(/Chase ····6789/)).toBeInTheDocument();
-    expect(screen.getByText(/Capital One ····4321/)).toBeInTheDocument();
-    expect(trashButtons()).toHaveLength(2);
-    expect(trashButtons()[0]).toBeEnabled();
-  });
-
-  it("the last remaining method is refused BEFORE any OS prompt is raised", async () => {
-    // Ordering, not decoration: a blocked delete must not raise a Face ID
-    // sheet for an action that was never going to run.
-    methodsFixture = [TWO_METHODS[0]];
-    renderForm();
-    await screen.findByText(/Chase ····6789/);
-    await waitFor(() => expect(trashButtons().length).toBe(1));
-    fireEvent.click(trashButtons()[0]);
-    await drain();
-
-    expect(requireBiometricMock).not.toHaveBeenCalled();
-    expect(writeCalls()).toHaveLength(0);
-    expect(toastError).toHaveBeenCalled();
+    expect(writeCalls("delete_payout_method")).toHaveLength(0);
   });
 });
 
@@ -412,8 +371,8 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
 });
 
 /*
- * FOUR GATES, FOUR MUTATIONS — one per `if (!ok) return;`, because a single
- * registration would leave the other three deletable with this file green.
+ * THREE GATES, THREE MUTATIONS (JOB-329 removed the remove-method gate) — one per `if (!ok) return;`, because a single
+ * registration would leave the other two deletable with this file green.
  * Each is anchored on the line that FOLLOWS the guard so the four otherwise
  * identical `if (!ok) return;` lines stay individually addressable.
  *
@@ -422,7 +381,6 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
  */
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(bioPrompt);\n    if (!ok) return; | const ok = await requireBiometric(bioPrompt);
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioDashboard", "Confirm access to your Stripe payout dashboard"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm removing this payout method");
 // @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioReset", "Confirm resetting your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm resetting your payout account");
 
 /**

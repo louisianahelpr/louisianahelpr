@@ -1,4 +1,5 @@
 import { helpIdOn } from "./helpIdViewer";
+import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 // The escrow clock is owned by the cron that actually moves the money, not by
 // this file. Same import the legal pages, PaymentSuccess and the activity cards
 // use; `escrowTiming.copyParity.test.ts` fails if this answer ever goes back to
@@ -568,7 +569,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "Why do I need to verify my ID, and who sees it?",
         get a() {
           return helpIdOn()
-            ? "Only when you send your first offer, are hired, or take a delivery. Stripe checks a photo ID and a selfie and keeps the photos; we only get the result, and other members see an 'ID verified' badge. Buying, selling and free items on Declutter never need it. If Stripe can't confirm it, a person on our team checks it, usually within 24 hours."
+            ? `Only when you send your first offer, are hired, or take a delivery. Stripe checks a photo ID and a selfie and keeps the photos; we only get the result, and other members see an '${ID_VERIFIED_LABEL}' badge. Buying, selling and free items on Declutter never need it. If Stripe can't confirm it, a person on our team checks it, usually within 24 hours.`
             : "We don't ask for an ID right now. Buying, selling and free items on Declutter never need one.";
         },
       },

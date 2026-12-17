@@ -5,7 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 const auth = { user: { id: "acct-a" } as { id: string } | null };
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.user, isReady: true }) }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn(), hapticSuccess: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 
 import { MonthlyGoalCard, goalKey, readGoal } from "@/components/profile/MonthlyGoalCard";
 

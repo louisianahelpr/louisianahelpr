@@ -299,8 +299,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.hl.r4Line": "Usted se queda con el precio completo de lo que se vende.",
   "sf.hl.r5Title": "Lo que no se vende",
   "sf.hl.r5Line": "Sigue siendo suyo. Puede bajar el precio, regalarlo o pedir que un Helpr se lo lleve.",
-  "sf.hl.idTitle": "Como cualquier trabajo",
-  "sf.hl.idLine": "Cuando le envíe una oferta al Helpr, revisamos su identificación con foto una sola vez, si no lo ha hecho antes. Vender en Declutter por su cuenta nunca necesita identificación.",
   "sf.hl.notNow": "Ahora no",
   "sf.hl.continue": "Continuar",
   "sf.hl.postJob": "Publicar el trabajo",

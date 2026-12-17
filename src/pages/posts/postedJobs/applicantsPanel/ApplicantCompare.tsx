@@ -1,3 +1,4 @@
+import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
@@ -91,7 +92,7 @@ function compareRows(
     { label: "Rating", value: (a) => ((a.reviewCount ?? 0) > 0 ? `${(a.avgRating ?? 0).toFixed(1)} from ${a.reviewCount}` : "No reviews yet") },
     ...(completedCount ? [{ label: "Jobs done", value: (a: EnrichedApplication) => String(completedCount(a)) }] : []),
     // FTU-0762: one ID wording; nobody is checked before hire, so "After hire", not a red-flag not-yet.
-    { label: "ID verified", value: (a) => (a.profiles?.is_id_verified === true ? "Yes" : idOn ? "After hire" : "No") },
+    { label: ID_VERIFIED_LABEL, value: (a) => (a.profiles?.is_id_verified === true ? "Yes" : idOn ? "After hire" : "No") },
     { label: "Distance", value: (a) => distanceOf(a) ?? NONE },
     { label: "Their note", value: (a) => (a.message && !a.flagged_hidden ? `"${a.message}"` : NONE) },
   ];

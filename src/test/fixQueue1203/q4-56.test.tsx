@@ -444,7 +444,7 @@ describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Span
     render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
     const sheet = await waitFor(() => { const el = document.querySelector("[data-helpr-explain]"); expect(el).not.toBeNull(); return el!; });
     const titles = [...sheet.querySelectorAll("dt")].map((d) => d.textContent);
-    expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title", "sf.hl.idTitle"].map((k) => esSellForm[k as keyof typeof esSellForm]));
+    expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
     expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
     expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
     expect(screen.getByRole("button", { name: esSellForm["sf.hl.postJob"] })).toBeTruthy();

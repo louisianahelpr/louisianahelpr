@@ -168,7 +168,17 @@ function useOpenQueueCounts(enabled: boolean): { data: QueueCounts; isError: boo
     ...opts,
     queryKey: ["admin-ban-settlement-reviews", "rail-count"],
     queryFn: async () => {
-      const rows = (unwrap(await supabase.rpc("admin_ban_settlement_reviews")) ?? []) as unknown as { user_id: string }[];
+      const res = await supabase.rpc("admin_ban_settlement_reviews");
+      let rows: { user_id: string }[];
+      try {
+        rows = (unwrap(res) ?? []) as unknown as { user_id: string }[];
+      } catch (thrown) {
+        // The screen's words ride only on a failure (this hook is in every desktop rail's bundle), as the card reads them.
+        const copy = await loadModule(() => import("@/components/admin/adminRpcErrorCopy"));
+        const words = copy?.rpcErrorMessage("admin_ban_settlement_reviews", thrown);
+        if (words && thrown instanceof Error && Object.isExtensible(thrown)) Object.assign(thrown, { userMessage: words });
+        throw thrown;
+      }
       return (await realUsers(rows.map((r) => r.user_id))).length;
     },
   });

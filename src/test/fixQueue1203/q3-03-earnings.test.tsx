@@ -47,6 +47,8 @@ vi.mock("@/components/PaymentTab", () => ({
   },
 }));
 vi.mock("@/components/profile/earningsTab/SpentSection", () => ({ SpentSection: () => <p>spent section</p> }));
+// FTU-1367 (audit 12-16): Money's gift-card and referral balance row reads its own tables; not what this test covers.
+vi.mock("@/components/profile/earningsTab/MoneyBalances", () => ({ MoneyBalances: () => null }));
 vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 vi.mock("@/components/payouts/usePayoutAccountState", () => ({ usePayoutAccountState: () => null }));
 

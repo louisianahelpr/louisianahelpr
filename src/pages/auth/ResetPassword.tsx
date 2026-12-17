@@ -267,7 +267,7 @@ const ResetPassword = () => {
             <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {othersSignedOut
                 ? wl("fd.reset.othersOut", "Anywhere else you were signed in will ask for the new password next time.")
-                : wl("fd.reset.othersNotOut", "We couldn\u2019t log out your other devices. Use \u201cLog out everywhere\u201d in You \u203a Settings \u203a Account and security.")}
+                : wl("fd.reset.othersNotOut", "We couldn\u2019t log out your other devices. Use \u201cLog out of all devices\u201d in You \u203a Settings \u203a Account and security.")}
             </p>
             <Button
               variant="primary"

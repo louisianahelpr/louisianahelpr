@@ -42,6 +42,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { sessionSeenInLang, sessionSeenWords } from "@/components/profile/sessionSeenWords";
 import "@/lib/i18n/enAccount";
+import "@/lib/i18n/enSettings";
 import { t, useLanguage } from "@/lib/i18n/language";
 
 /**
@@ -70,9 +71,11 @@ const GRACE_SHORT_LABELS: Record<number, "sec.graceNow" | "sec.grace1" | "sec.gr
 interface SecurityTabProps {
   email: string | undefined;
   onBack: () => void;
+  /** V-408: opens the same Delete account dialog as Settings' last row. */
+  onRequestDelete?: () => void;
 }
 
-export function SecurityTab({ email, onBack }: SecurityTabProps) {
+export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps) {
   const { lang } = useLanguage();
   const { sessionGroups, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
   const { isLoading: factorLoading } = useVerifiedFactor();
@@ -366,7 +369,8 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               </Button>
             </div>
             {email && (
-              <p className="text-ds-12 font-medium text-foreground [overflow-wrap:anywhere] mt-0.5">{email}</p>
+              // V-405 (audit 12-16): the address is the one real fact on the card, so it reads at body size (it was 12px).
+              <p data-security-email-address="" className="text-ds-15 font-medium text-foreground [overflow-wrap:anywhere] mt-0.5">{email}</p>
             )}
             <EmailWaitingLine waitingFor={waitingFor} email={email} />
           </div>
@@ -577,22 +581,36 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
         )}
 
         {sessionGroups.length > 0 && (
+          // V-406 (audit 12-16): the button says it includes this device and wears the alert colour; the confirm
+          // dialog (SignOutConfirmDialog above) still asks first.
           <Button
             variant="outline"
             size="sm"
             onClick={() => setSignOutDialogOpen(true)}
             className="w-full"
+            data-security-logout-all=""
+            style={{ color: "hsl(var(--alert-ink))" }}
           >
-            <LogOut className="w-3.5 h-3.5 mr-1.5" /> {t("acct.everywhere")}
+            <LogOut className="w-3.5 h-3.5 mr-1.5" /> {t("sec.logOutAllDevices")}
           </Button>
         )}
       </div>
 
       </>
       )}
-      {/* Delete Account moved to the landing tab, directly under
-          Sign out — keeps all destructive account actions grouped at
-          the bottom of the profile rather than buried in Security. */}
+      {/* V-408 (audit 12-16): this is where people look to close their account. Delete account itself lives at the
+          bottom of Settings (fix queue 1203 V-320); this row opens the SAME confirm dialog, nothing new. */}
+      {onRequestDelete && securityReady && (
+        <button
+          type="button"
+          data-security-delete-account=""
+          onClick={onRequestDelete}
+          className="glass-press w-full min-h-[56px] rounded-2xl liquid-glass px-4 py-3 text-left"
+        >
+          <span className="block text-ds-15 font-semibold leading-tight" style={{ color: "hsl(var(--alert-ink))" }}>{t("settings.delete")}</span>
+          <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("settings.deleteSub")}</span>
+        </button>
+      )}
     </ProfileTabBody>
   );
 }

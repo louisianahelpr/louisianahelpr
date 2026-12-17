@@ -457,7 +457,7 @@ export const ProfileTabPanels = ({
 
       {tab === "security" && (
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
-          <SecurityTab email={user?.email} onBack={onBackFromTab} />
+          <SecurityTab email={user?.email} onBack={onBackFromTab} onRequestDelete={onRequestDelete} />
         </Suspense>
       )}
 

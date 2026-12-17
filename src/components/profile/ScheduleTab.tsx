@@ -41,7 +41,8 @@ interface ScheduleTabProps {
 
 type UpcomingFilter = "all" | "posted" | "working";
 const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
-  { value: "all", label: "All" },
+  // V-399 (audit 12-16): "All jobs", not a bare "All" (all what?).
+  { value: "all", label: "All jobs" },
   { value: "posted", label: "Posted" },
   // FTU-0651 / FTU-1396 (fix queue 12-3 Q3-28): jobs you're booked on, named as the Jobs tabs name them.
   { value: "working", label: "Working" },
@@ -178,6 +179,8 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
     upcomingFilter === "working" ? assignedJobs :
     allJobs;
   const upcomingJobs = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed)).slice(0, 10);
+  // V-399 (audit 12-16): the filter shows only once there is an upcoming job to filter.
+  const hasAnyUpcoming = allJobs.some((j) => j.date_needed >= today);
 
   return (
     // V-397: room the height of the floating bottom bar (plus a floating pill, when one shows) under the last card, so
@@ -360,13 +363,17 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                 return (jobsByDate.get(ds) ?? []).some((j) => j.status === "in_progress" || j.status === "accepted");
               });
               return (
-                <div className="mt-3 pt-3 flex items-center gap-4 flex-wrap font-sans text-ds-11" style={{ borderTop: "0.5px solid hsl(var(--olivewood) / 0.10)", color: "hsl(var(--olivewood) / 0.8)" }}>
+                // V-400 (audit 12-16): 13px in the darker ink (it was 11px light gray). The Today sample is a small copy of
+                // today's cell with a number in it (a hollow square read as an unchecked checkbox), and the job dot is 8px.
+                <div data-schedule-legend="" className="mt-3 pt-3 flex items-center gap-4 flex-wrap font-sans text-ds-13" style={{ borderTop: "0.5px solid hsl(var(--olivewood) / 0.10)", color: "hsl(var(--ink-deep) / 0.85)" }}>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded ring-2 ring-primary/70 ring-inset bg-primary/8" aria-hidden />
+                    <span data-legend-today="" className="inline-flex h-6 w-6 items-center justify-center rounded-ds-sm ring-2 ring-primary/70 ring-inset bg-primary/8 text-ds-11 font-bold text-primary" aria-hidden>
+                      {Number(today.slice(8, 10))}
+                    </span>
                     Today
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden />
+                    <span data-legend-job-dot="" className="w-2 h-2 rounded-full bg-primary" aria-hidden />
                     Has a job
                   </span>
                   {monthHasBlocked && (
@@ -440,6 +447,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     this user posted with jobs they're assigned to, with no
                     way to look at just one side. Segmented pill matches the
                     ScheduleCard's own "Posted"/"Assigned" chip labels. */}
+                {hasAnyUpcoming && (
                 <Popover>
                   <PopoverTrigger asChild>
                     <PopoverPillTrigger compact aria-label={`Filter: ${UPCOMING_FILTERS.find((f) => f.value === upcomingFilter)?.label}`}>
@@ -469,6 +477,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     })}
                   </PopoverContent>
                 </Popover>
+                )}
               </div>
               {upcomingJobs.length === 0 ? (
                 <div className="rounded-2xl liquid-glass flex flex-col items-center text-center gap-3 px-6 py-10">
@@ -497,20 +506,24 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                       to apply, Post for posters. Both routes are dock
                       destinations so users get back into the flow
                       without hunting through the bottom nav. */}
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate("/jobs")}
-                    >
-                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse jobs
-                    </Button>
+                  {/* V-401 (audit 12-16): the main action first, and on a phone both buttons the full card width (they were
+                      two ragged widths with the outline one on top). */}
+                  <div data-schedule-empty-actions="" className="flex w-full flex-col items-stretch gap-2 pt-1 sm:w-auto sm:flex-row sm:items-center sm:justify-center">
                     <Button
                       variant="primary"
                       size="sm"
+                      className="w-full sm:w-auto"
                       onClick={() => navigate("/post-job")}
                     >
                       <Plus className="w-3.5 h-3.5 mr-1.5" /> Post a job
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => navigate("/jobs")}
+                    >
+                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse jobs
                     </Button>
                   </div>
                 </div>

@@ -331,7 +331,9 @@ function HowReviewsWork({ inline = false }: { inline?: boolean }) {
             type="button"
             variant="ghost"
             size="sm"
-            className="px-0 gap-1.5 text-ds-11 font-sans font-semibold tracking-normal active:opacity-70 [&_svg]:size-3.5"
+            // V-392 (audit 12-16): 15px and underlined; size="sm" is the 44px tap box (it was 11px olive, the only action on the page).
+            data-how-reviews-link=""
+            className="px-0 gap-1.5 text-ds-15 font-sans font-semibold tracking-normal underline underline-offset-2 active:opacity-70 [&_svg]:size-4"
             style={{ color: "hsl(var(--bark))" }}
           >
             <Info /> {wordInLang("jh.r.how", "How reviews work")}

@@ -55,7 +55,7 @@ export const enAccount = {
   "acct.everywhereTitle": "Log out everywhere?",
   "acct.everywhereBody": "This logs out every device, including this one. You'll need to log back in here.",
   "acct.everywhere": "Log out everywhere",
-  "acct.everywhereFailed": "Logged out on this device. We couldn't confirm your other devices. Log in and use Log out everywhere again.",
+  "acct.everywhereFailed": "Logged out on this device. We couldn't confirm your other devices. Log in and use Log out of all devices again.",
   // Profile link panel
   "acct.linkTitle": "Public profile link",
   "acct.linkNone": "See and share the page others see about you", // V-325 (visual audit 12-3)
@@ -74,9 +74,9 @@ export const enAccount = {
   "acct.paymentMethods": "Payment methods",
   "acct.paymentMethodsBody": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card, message us from Help.",
   // Sign-in methods (Account and security)
-  "sim.title": "Sign-in methods",
+  "sim.title": "Ways to log in",
   "sim.loadFailed": "We couldn't load your sign-in methods.",
-  "sim.sameAccount": "Each one opens this same account.",
+  "sim.sameAccount": "Any of these opens the same account.",
   "sim.retryLabel": "Retry loading sign-in methods",
   "sim.retry": "Retry",
   "sim.askAny": "Connect Apple or Google below so it signs you in to this account from now on.",
@@ -141,7 +141,7 @@ export const enAccount = {
   "acct.mb.unavailable": "Memberships aren't available right now.",
   "acct.mb.back": "Back to You",
   "acct.bigger": "Bigger text and buttons",
-  "acct.biggerSub": "Larger text and bigger tap targets",
+  "acct.biggerSub": "Makes words and buttons bigger and easier to press",
   "acct.help.quick": "Quick answer?",
   "acct.help.browse": "Browse the help center",
   "acct.help.tour": "Take a quick tour",
@@ -156,7 +156,7 @@ export const enAccount = {
   "sec.checkInbox": "Check {email} to confirm your new address.",
   "sec.waiting": "Waiting for you to confirm {email}.",
   "sec.password": "Password",
-  "sec.pwBody": "Reset via secure email link.",
+  "sec.pwBody": "We'll email you a secure link to set a new one.",
   "sec.pwAria": "Email me a password reset link",
   "sec.pwFailed": "Couldn't send the reset link — try again?",
   "sec.pwSent": "Reset link sent to {email}.",
@@ -376,7 +376,7 @@ export const enAccount = {
   "acct.wrapped.people": "people worked with",
   "acct.wrapped.earned": "earned",
   "sec.whereLoggedIn": "Where you're logged in",
-  "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
+  "sec.whereLoggedInBody": "Don't recognize a device? Log out of all devices below, then change your password.",
   "ref.cashedOut": "${amount} is on its way to your bank.",
   "acct.wrapped.paidForHelp": "paid for help",
   "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
@@ -611,6 +611,8 @@ export const enAccount = {
   // Fix queue 1203 V-402: one outline pill per row action on Account and security.
   "sec.changeEmail": "Change email",
   "sec.changePassword": "Change password",
+  // V-406 (audit 12-16): the Account and security button says it includes this device.
+  "sec.logOutAllDevices": "Log out of all devices (including this one)",
   "sim.connect": "Connect",
   // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
   "gc.rp.since": "since {date}",

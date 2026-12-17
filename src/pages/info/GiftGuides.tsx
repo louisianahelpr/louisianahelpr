@@ -415,7 +415,7 @@ export default function GiftGuides() {
   useSyncExternalStore(subscribeGuidePicks, guidePicksVersion);
   const page = useRef<HTMLDivElement>(null);
   usePageMeta(
-    shared || myListPage ? { title: `${shared ? WISH.sharedLead : WISH.title} — Helpr`, description: PUBLIC_PAGE_META["/gift-guides"].description, robots: "noindex" }
+    shared || myListPage ? { title: `${shared ? WISH.sharedLead : WISH.title} | Louisiana Helpr` /* FTU-1523: GUIDE_TITLE_SUFFIX */, description: PUBLIC_PAGE_META["/gift-guides"].description, robots: "noindex" }
     : deals ? giftGuidePageMeta(deals.id) : sm && search ? sm.searchPageMeta(search) : guide ? guideHead(guide) : PUBLIC_PAGE_META["/gift-guides"],
   );
   const groupParam = params.get("group");

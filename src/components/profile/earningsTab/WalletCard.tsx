@@ -66,6 +66,11 @@ interface WalletCardProps {
   openPayoutFailure?: boolean;
   /** OWN-8: bank_transfer_fee is on for this member (free at $100 or more, $2.25 under). */
   bankTransfers?: boolean;
+  /**
+   * FTU-1464 (audit 12-3): the server holds this member's payouts until their one-time ID check
+   * (payout_waits_on_identity, via useTipWaitsOnId). Words only: the way forward is the ID reminder notice.
+   */
+  waitsOnId?: boolean;
 }
 
 export function WalletCard({
@@ -78,6 +83,7 @@ export function WalletCard({
   accountState,
   openPayoutFailure = false,
   bankTransfers = false,
+  waitsOnId = false,
 }: WalletCardProps) {
   const { t } = useLanguage();
   const [sendOpen, setSendOpen] = useState(false);
@@ -166,6 +172,14 @@ export function WalletCard({
         </div>
         )}
       </div>
+
+      {/* FTU-1464: why pay isn't moving when the ID check holds it. No button here (owner: verify links live in the
+          ID reminder notice, not on Money). */}
+      {waitsOnId && (
+        <p className="mt-2 text-ds-12 font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-wallet-waits-on-id="">
+          {t("mny.w.waitsOnId")}
+        </p>
+      )}
 
       {/* FTU-0669 / FTU-1359: one quiet line on how the three amounts relate, from the real payout timing. */}
       {stripeData.payouts_enabled && (

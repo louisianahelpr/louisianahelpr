@@ -102,7 +102,8 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
   const title = list === null ? WISH.sharedMissingTitle : many ? WISH.sharedListsTitle : named ?? WISH.sharedUnnamed;
   useEffect(() => {
     if (list === undefined) return;
-    document.title = `${many ? WISH.sharedListsTitle : named ?? WISH.sharedLead} — Helpr`;
+    // FTU-1523: the guides' own title suffix (GUIDE_TITLE_SUFFIX), not a bare "Helpr".
+    document.title = `${many ? WISH.sharedListsTitle : named ?? WISH.sharedLead} | Louisiana Helpr`;
   }, [list, named, many]);
   const { items, loading, missing } = useWishItems(list?.items ?? []);
   return (

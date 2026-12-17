@@ -244,7 +244,10 @@ export const PRICE_ALERT_COPY = {
   reminderDropped: "Price dropped",
   // FTU-1022 (audit 12-3): the planner lives on the device it was made on (unless signed in), so "See your gift list"
   // opened an empty planner on another phone. The email already lists the gifts; the button opens the guides.
+  // FTU-1503: and a line says where the planner is kept.
   button: "Open the gift guides",
+  buttonPath: "/gift-guides",
+  plannerNote: "Your planner is saved on the phone or computer where you made it.",
   was: (n: number) => `was ${money(n)}`,
   closing: "Happy shopping,",
   signOff: "Louisiana Helpr",

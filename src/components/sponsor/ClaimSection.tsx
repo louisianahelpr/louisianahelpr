@@ -5,7 +5,7 @@
  * messages with the SAME validator the server runs
  * (supabase/functions/_shared/sponsorSignup.ts); the server decides.
  */
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { daysLabel } from "@/lib/sponsor/dates";
 import type { SponsorPublicState, SponsorSignupPayload, SponsorSubmitResult } from "@/lib/sponsor/types";
@@ -119,11 +119,14 @@ export function ClaimSection({
   greetingBrand,
   refCode,
   onSubmit,
+  onDone,
 }: {
   state: SponsorPublicState;
   greetingBrand: string | null;
   refCode: string | null;
   onSubmit: (payload: SponsorSignupPayload, logo: File | null) => Promise<SponsorSubmitResult>;
+  /** FTU-1484: told once the sign-up is saved, so the page drops its "join" banner. */
+  onDone?: () => void;
 }) {
   const [form, setForm] = useState<SponsorSignupPayload>(() => ({ ...EMPTY, brandName: greetingBrand ?? "", ref: refCode }));
   const [delivery, setDelivery] = useState<PrizeDelivery>("helpr");
@@ -151,9 +154,15 @@ export function ClaimSection({
   }, [state, extraFull]);
 
   // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
-  const closedDays = useMemo(() => new Set([...closedGiveawayDays(DAYS, Date.now()), ...extraClosed]), [extraClosed]);
+  // FTU-1474: the clock is re-read every minute, so a page left open past 7 PM stops offering the day just posted.
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const closedDays = useMemo(() => new Set([...closedGiveawayDays(DAYS, nowMs), ...extraClosed]), [extraClosed, nowMs]);
   // FTU-1093 (audit 12-3): every December day is done: no calendar, no any-day box; the sign-up is for next December.
-  const over = useMemo(() => giveawaysOver(Date.now()), []);
+  const over = useMemo(() => giveawaysOver(nowMs), [nowMs]);
 
   const toggleDay = (d: number) => {
     if (fullDays.has(d) || closedDays.has(d)) return;
@@ -196,6 +205,7 @@ export function ClaimSection({
       const res = await onSubmit(payload, logo);
       if (res.ok) {
         setDone({ days: res.days, anyDay: res.anyDay, brand: form.brandName.trim(), delivery, email: form.email.trim() });
+        onDone?.();
         requestAnimationFrame(() => doneRef.current?.focus());
         return;
       }
@@ -244,6 +254,7 @@ export function ClaimSection({
         <div className="lh25-thanks" ref={doneRef} tabIndex={-1} data-testid="sponsor-thanks">
           <StarRule />
           <h2 id="lh25-thanks">{over ? C.thankYou.nextYearTitle : C.thankYou.title}</h2>
+          <p className="lh25-thanks-body" data-testid="sponsor-thanks-warm">{C.thankYou.warmThanks}</p>
           <p className="lh25-thanks-body">{over ? C.thankYou.nextYearBody : C.thankYou.body}</p>
           {done.email ? <p className="lh25-thanks-body" data-testid="sponsor-thanks-emailed">{C.thankYou.emailed.replace("{email}", done.email)}</p> : null}
           {over ? null : (
@@ -261,6 +272,10 @@ export function ClaimSection({
           {/* Area 11b M10 (owner rule 11-17: don't confirm sponsors' days yet): the picked day is only a request, so the
               page says when the final day comes and offers no "Add to calendar" for a day that may still move. */}
           {over ? null : <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p>}
+          {/* FTU-1484: one useful next step. */}
+          <p className="lh25-center">
+            <a className="lh25-btn lh25-btn-outline" href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="sponsor-thanks-facebook">{C.thankYou.followFacebook}</a>
+          </p>
         </div>
       </section>
     );

@@ -26,11 +26,12 @@ const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as { redirects: R
 const redirectFor = (source: string) => vercel.redirects.find((r) => r.source === source && !r.has);
 
 /** Where each ended page must land (Small Business Saturday: the sponsors page's Louisiana Shops & Makers, audit 11-30 #101). */
+// FTU-1512: each carries ?from=, so the page it opens says why (giftGuides.ts endedFrom).
 const EXPECTED: Record<string, string> = {
-  "black-friday": "/gift-guides/cyber-monday",
-  "sams-club-black-friday": "/gift-guides/cyber-monday",
-  "black-friday-cyber-monday": "/gift-guides/cyber-monday",
-  "small-business-saturday": "/gift-guides/25-days-sponsors#louisiana-shops",
+  "black-friday": "/gift-guides/cyber-monday?from=black-friday",
+  "sams-club-black-friday": "/gift-guides/cyber-monday?from=black-friday",
+  "black-friday-cyber-monday": "/gift-guides/cyber-monday?from=black-friday",
+  "small-business-saturday": "/gift-guides/25-days-sponsors?from=sbs#louisiana-shops",
 };
 
 describe("Black Friday, Small Business Saturday and the Thanksgiving banner are off (owner 11-29)", () => {
@@ -52,11 +53,11 @@ describe("Black Friday, Small Business Saturday and the Thanksgiving banner are 
       expect(r?.destination, slug).toBe(to);
       expect(r?.permanent, slug).toBe(true);
     }
-    expect(redirectFor("/gift-guides/black-friday/:path*")?.destination).toBe("/gift-guides/cyber-monday");
-    expect(redirectFor("/gift-guides/small-business-saturday/:path*")?.destination).toBe("/gift-guides/25-days-sponsors#louisiana-shops");
+    expect(redirectFor("/gift-guides/black-friday/:path*")?.destination).toBe(EXPECTED["black-friday"]);
+    expect(redirectFor("/gift-guides/small-business-saturday/:path*")?.destination).toBe(EXPECTED["small-business-saturday"]);
     // The short addresses go straight to the final page (no chain through an ended page).
-    expect(redirectFor("/black-friday")?.destination).toBe("/gift-guides/cyber-monday");
-    expect(redirectFor("/small-business-saturday")?.destination).toBe("/gift-guides/25-days-sponsors#louisiana-shops");
+    expect(redirectFor("/black-friday")?.destination).toBe(EXPECTED["black-friday"]);
+    expect(redirectFor("/small-business-saturday")?.destination).toBe(EXPECTED["small-business-saturday"]);
     expect(redirectFor("/shop-small")?.destination).toBe("/gift-guides");
     // No redirect anywhere lands on an ended page.
     const ended = new Set(Object.keys(EXPECTED).map((s) => `/gift-guides/${s}`));

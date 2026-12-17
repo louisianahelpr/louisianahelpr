@@ -29,7 +29,7 @@ import {
   withSetupFeeAmount,
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
-import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { helpSearchFold, helpSearchHas, helpSearchTerms } from "./helpCenter/helpSearchWords";
 import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
@@ -350,8 +350,9 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
     .map((s) => ({
       ...s,
       items: s.items.filter((i) => {
-        const text = `${s.topic} ${i.q} ${i.a}`.toLowerCase();
-        return terms.every((forms) => forms.some((w) => text.includes(w)));
+        // FTU-1535: accents folded, and each form matched at the start of a word ("id" no longer finds "paid").
+        const text = helpSearchFold(`${s.topic} ${i.q} ${i.a}`);
+        return terms.every((forms) => forms.some((w) => helpSearchHas(text, w)));
       }),
     }))
     .filter((s) => s.items.length > 0);
@@ -489,6 +490,10 @@ const HelpCenter = () => {
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
                 {es ? wl("fd.help.noMatch", `No answers match “${query.trim()}”. Try other words, or contact support below.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.</>}
+                {/* FTU-1535: a real way to a person right here, not only "below". */}
+                <Button asChild variant="outline" size="md" className="mt-3 w-full">
+                  <Link to="/support" data-help-no-match-support="">{wl("fd.help.linkSupport", "Contact support")}</Link>
+                </Button>
               </p>
             )}
           </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { userFacingError } from "@/lib/userFacingError";
 import type { useUserProfileData } from "./useUserProfileData";
 
 type ProfileData = ReturnType<typeof useUserProfileData>;
@@ -33,6 +34,12 @@ export function useReviewResponse(
         _response_text: responseText.trim(),
       });
       if (error) {
+        // JOB-378: a refusal the server words for people (contact details in a public reply, too long, not shown
+        // yet) says so, as ReviewForm does, instead of "try again" on text that will be refused again.
+        if (error.code === "23514" && error.message) {
+          toast.error(userFacingError(error, "Couldn't save your response. Try again?"));
+          return;
+        }
         toast.error(isMissingRpcNamed(error, "respond_to_review") ? "Couldn't save your response right now — try again?" : "Couldn't save your response — try again?");
         return;
       }

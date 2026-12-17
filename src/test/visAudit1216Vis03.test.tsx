@@ -108,9 +108,9 @@ describe("Payment return and tip pages", () => {
     expect(splitDontPayAgain("Not sure yet. Please don't pay again. Check below.")).toEqual({ lead: "Please don't pay again.", rest: "Not sure yet. Check below." });
     expect(splitDontPayAgain("Nothing to split.")).toEqual({ lead: null, rest: "Nothing to split." });
     expect(splitDontPayAgain("Uno. Por favor no pague otra vez. Dos.").lead).toBe("Por favor no pague otra vez.");
-    const page = src("pages/post-job/PaymentSuccess.tsx");
-    expect(page).toContain("<UnknownBody body={unknownBody} />");
-    expect(page).toContain('className="font-sans text-ds-15 leading-relaxed"');
+    // JOB-03 moved the return body (and UnknownBody) into PaymentReturnBody; the 15px wrapper stays on the page.
+    expect(src("pages/post-job/PaymentReturnBody.tsx")).toContain("<UnknownBody body={unknownBody} />");
+    expect(src("pages/post-job/PaymentSuccess.tsx")).toContain('className="font-sans text-ds-15 leading-relaxed"');
   });
 
   it("V-299 / V-300: the missing-tip line is 16px and never says 'isn't yours to see'", () => {

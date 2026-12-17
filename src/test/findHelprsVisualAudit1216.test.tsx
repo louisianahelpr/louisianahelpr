@@ -43,9 +43,9 @@ async function cards() {
 }
 
 describe("visual audit 12-3 on /helprs", () => {
-  it("V-164: Offer a job is an outline button; the name is the larger type", async () => {
+  it("V-164: Offer Rita a job (JOB-182) is an outline button; the name is the larger type", async () => {
     const [rita] = await cards();
-    const offer = within(rita).getByRole("button", { name: /Offer a job/ });
+    const offer = within(rita).getByRole("button", { name: /^Offer (Rita )?a job$/ });
     expect(offer.className).toMatch(/\bborder\b/);
     expect(offer.getAttribute("class")).not.toMatch(/bg-primary\b/);
     const name = within(rita).getAllByRole("link").find((a) => a.textContent?.startsWith("Rita T."))!;

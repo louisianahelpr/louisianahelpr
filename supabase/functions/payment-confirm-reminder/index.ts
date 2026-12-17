@@ -179,6 +179,10 @@ serve(async (req) => {
         .not("customer_id", "is", null)
         .is("payment_confirm_notif_sent", null)
         .is("poster_completed_at", null)
+        // JOB-307: a job with a fix asked for is not waiting on the first approval (the Helpr owes the fix, or the
+        // poster is checking it on its own 72 h clock), so no "approve it or request a revision" nudge. Same rule as
+        // sweep_release_last_chance.
+        .is("revision_requested_at", null)
         .not("helper_completed_at", "is", null)
         .lte("helper_completed_at", cutoffReminderStart)
         .gt("helper_completed_at", cutoffAutoRelease),
@@ -226,6 +230,7 @@ serve(async (req) => {
       .in("status", ["in_progress", "revision_requested", "completed"])
       .is("payment_confirm_notif_sent", null)
       .is("poster_completed_at", null)
+      .is("revision_requested_at", null) // JOB-307: not a missed first-approval reminder
       .not("helper_completed_at", "is", null)
       .lte("helper_completed_at", cutoffAutoRelease)
       .gte(

@@ -173,7 +173,9 @@ export function JobRemindersGroup({
                     data-always-on-pill=""
                   >
                     <Lock className="w-3 h-3 shrink-0" aria-hidden />
-                    {t("np.jr.alwaysOn")}
+                    {/* JOB-552 (audit 1216): fan_out_push_on_notification stops at the push master switch before its
+                        always-on branch, so with push off these come by email and text only; the pill says so. */}
+                    {prefs.push_enabled === false ? t("np.jr.alwaysOnNoPush") : t("np.jr.alwaysOn")}
                   </span>
                 )}
               </div>

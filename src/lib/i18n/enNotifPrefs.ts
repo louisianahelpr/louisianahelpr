@@ -62,7 +62,7 @@ export const enNotifPrefs = {
   "np.d.shops_updates": "Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).",
   "np.d.shops_following": "New items from shops you follow, at most one notice per shop a day.",
   "np.d.giveaway_reminders": "A few reminders about our 25 Days of Louisiana Giveaways in December.",
-  "np.h.app": "App",
+  "np.h.app": "Push",
   "np.h.email": "Email",
   "np.all": "All notifications",
   "np.emailMasterTitle": "Off mutes every email below. Your per-category choices are kept.",
@@ -80,9 +80,10 @@ export const enNotifPrefs = {
   "np.test.sending": "Sending",
   "np.test.aria": "Send test notification",
   "np.jr.title": "Job reminders",
-  "np.jr.desc": "Reminders about jobs you're booked on. Each switch covers app, email and text. The ones a job can't work without are always on.",
+  "np.jr.desc": "Reminders about jobs you're booked on. Each switch covers push, email and text. The ones a job can't work without are always on, but with push turned off they come by email and text only.",
   "np.jr.loadFailed": "We couldn't load your job reminders.",
   "np.jr.alwaysOn": "Always on",
+  "np.jr.alwaysOnNoPush": "On, no push",
   "np.footer.safety": "Dispute and cancellation alerts come under Changes to my jobs.",
   "np.footer.auth": "Password and sign-in emails always send.",
   // Audit 11-30 High #8: the push card, the message-text row, the Saved Helpr / quote rows and the Declutter group head.
@@ -246,7 +247,7 @@ export const enNotifPrefs = {
   "np.tr.pushOff": "the Push switch on the All notifications row is off",
   "np.tr.quietHours": "quiet hours are on until {time}",
   // Fix queue Q4-48: V-359 the Job reminders column head; V-360 the phone box's hint and example.
-  "np.jr.colHead": "App + email + text",
+  "np.jr.colHead": "Push + email + text",
   "np.sms.phonePlaceholder": "Your mobile number",
   "np.sms.phoneExample": "Example: (225) 555-0123",
   // V-365 / V-367 (fix queue Q5-37)

@@ -139,6 +139,9 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // your answer" and show at the top. Same query key as ShopCustomRequestsList: one fetch.
   const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused });
   const newRequests = (requests.data ?? []).filter((r) => r.role === "shop" && r.status === "requested").length;
+  // SHO-333: open requests sit under "Waiting for your answer", closed ones under Done.
+  const openRequests = (requests.data ?? []).filter((r) => r.role === "shop" && (r.status === "requested" || r.status === "quoted")).length;
+  const closedRequests = (requests.data ?? []).filter((r) => r.role === "shop").length - openRequests;
   const Frame = embedded ? EmbeddedFrame : AppPage;
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
 
@@ -250,11 +253,11 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         {show("answer") && (
           <section className="space-y-2" aria-labelledby="shop-group-answer">
             <ShopSectionHead {...head("answer", waiting.length + newRequests)} />
-            {!paused && <ShopCustomRequestsList side="shop" />}
+            {!paused && <ShopCustomRequestsList side="shop" part="open" />}
             {orders.isError ? (
               <ErrorState variant="inline" title={t("shb.dash.loadOrdersFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
             ) : waiting.length === 0 ? (
-              <p className="text-ds-13 text-muted-foreground">{t("shb.dash.noNew")}</p>
+              openRequests === 0 ? <p className="text-ds-13 text-muted-foreground">{t("shb.dash.noNew")}</p> : null
             ) : (
               <ul className="space-y-3">
                 {waiting.map((o) => (
@@ -311,9 +314,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             </ul>
           </section>
         )}
-        {!orders.isError && earlier.length > 0 && show("earlier") && (
+        {!orders.isError && (earlier.length > 0 || (!paused && closedRequests > 0)) && show("earlier") && (
           <section className="space-y-2" aria-labelledby="shop-group-earlier">
             <ShopSectionHead {...head("earlier", earlier.length)} />
+            {!paused && <ShopCustomRequestsList side="shop" part="closed" />}
             <ul className="space-y-3">
               {earlier.map((o) => (
                 <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}>

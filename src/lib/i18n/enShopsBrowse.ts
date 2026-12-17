@@ -124,7 +124,7 @@ export const enShopsBrowse = {
   "shb.dash.toMake": "To do",
   "shb.dash.done": "Done",
   "shb.dash.head": "{label} · {n}",
-  "shb.dash.noNew": "No new orders right now.",
+  "shb.dash.noNew": "No new orders or requests right now.",
   "shb.dash.closing": "The time to answer has passed; this order is closing.",
   "shb.dash.decline": "Decline",
   "shb.dash.accept": "Accept",

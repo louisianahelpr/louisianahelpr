@@ -37,8 +37,10 @@ beforeEach(() => {
   spy = vi.fn(async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } }));
   globalThis.fetch = spy as unknown as typeof fetch;
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // A lazy read started just before cleanup (e.g. the unconfirmed-spots RPC) must land on the spy, never the real fetch.
+  await new Promise((res) => setTimeout(res, 100));
   globalThis.fetch = realFetch;
   declutterPreviewChecks.onUnlisted = undefined;
 });

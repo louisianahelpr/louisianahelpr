@@ -60,9 +60,7 @@ import { openingSoonLine } from "@/components/mobileNav/useSectionTabs";
 import { PROFILE_PAGE_TITLE } from "@/components/profile/profileLanding/headingContract";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-// SHO-030: YourActivity reads the cached has-a-shop answer; the shop's id comes from this stub, never the network.
-const myShop = vi.hoisted(() => ({ id: "shop-1" as string | null }));
-vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => myShop.id }));
+// SHO-030: YourActivity reads the cached has-a-shop answer (useMyShopId, stubbed above), never the network.
 function QC({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -113,17 +111,19 @@ describe("You matches board 18", () => {
   // @mutate src/components/profile/profileLanding/YourActivity.tsx |             const openShop = noShop && t.label === "My shop"; |             const openShop = false;
   it("SHO-030: no shop: 'Open a shop' -> /shops/mine; a shop: 'My shop' -> its tab", async () => {
     openAnswer.value = new Set(["declutter", "shops"]);
-    myShop.id = null;
+    myShop.value = null;
     const first = render(<QC><MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter></QC>);
     fireEvent.click(await screen.findByRole("button", { name: /^Shops\s*Open a shop$/ }));
     expect(path).toBe("/shops/mine");
     first.unmount();
-    myShop.id = "shop-1";
+    myShop.value = "shop-1";
     render(<QC><MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter></QC>);
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByRole("button", { name: /Open a shop/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Shops\s*My shop$/ }));
     expect(path).toBe("/shops?tab=shop");
+  });
+
   it("SHO-500: My shop reads 'Open a shop' with no shop, and '2 to answer' for a shop with orders waiting", () => {
     openAnswer.value = new Set(["declutter", "shops"]);
     myShop.value = null;

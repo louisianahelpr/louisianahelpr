@@ -18,7 +18,7 @@ import ts from "typescript";
 // @mutate src/components/sections/AppTopBar.tsx | loadModule(() => import("@/components/inbox/InboxButton")) | loadModule(() => import("@/components/NotificationPanel"))
 // @mutate src/components/notificationPanel/NotificationBell.tsx |     const mod = await loadModule(() => import("@/components/NotificationPanel")); |     const mod = await Promise.resolve(NotificationPanelNow);
 // @mutate src/components/tour/TourReplayHost.tsx | const ShortTour = lazy(() => import("./ShortTour")); | import ShortTour from "./ShortTour";
-// @mutate src/pages/home/HomeDashboard.tsx | import { TourReplayHost } from "@/components/tour/TourReplayHost"; | import { TourReplayHost } from "@/components/tour/TourReplayHost";\nimport ShortTourNow from "@/components/tour/ShortTour";\nvoid ShortTourNow;
+// @mutate src/pages/home/HomeDashboard.tsx | import { TourReplayHost } from "@/components/tour/tourReplayOnDemand"; | import { TourReplayHost } from "@/components/tour/tourReplayOnDemand";\nimport ShortTourNow from "@/components/tour/ShortTour";\nvoid ShortTourNow;
 // @mutate src/pages/home/homeDashboard/useHomeSummary.ts | const declutterApi = () => loadModule(() => import("@/lib/declutter/myReads")); | import * as declutterApiNow from "@/lib/declutter/myReads";\nconst declutterApi = async () => declutterApiNow;
 
 const HOME_FILES = ["src/pages/home/homeDashboard/useHomeSummary.ts", "src/pages/home/homeDashboard/needsYouTodos.ts"];
@@ -100,7 +100,9 @@ describe("Home loads section data code lazily", () => {
     expect(staticValueImports(host, ["./ShortTour"])).toEqual([]);
     expect(readFileSync(resolve(__dirname, "../..", host), "utf8")).toContain('lazy(() => import("./ShortTour"))');
     expect(staticValueImports("src/pages/home/HomeDashboard.tsx", ["@/components/tour/ShortTour"])).toEqual([]);
-    expect(readFileSync(resolve(__dirname, "../..", "src/pages/home/HomeDashboard.tsx"), "utf8")).toContain('from "@/components/tour/TourReplayHost"');
+    expect(readFileSync(resolve(__dirname, "../..", "src/pages/home/HomeDashboard.tsx"), "utf8")).toContain('from "@/components/tour/tourReplayOnDemand"');
+    // Q178: the host itself loads only once /home?tour=1 arrives.
+    expect(readFileSync(resolve(__dirname, "../..", "src/components/tour/tourReplayOnDemand.tsx"), "utf8")).toContain('import("./TourReplayHost")');
   });
 
   it("the reads are still made (dynamic imports present)", () => {

@@ -7,7 +7,7 @@ import { publicPageQuery } from "@/components/profile/publicPageQuery";
 import { useHiddenPageUpTop } from "./useHiddenPageUpTop";
 import { fetchPublicProfile } from "@/lib/profileLink/api";
 import { takeHomeOwnPagePrefetch } from "./homeDashboard/homePrefetchTake";
-import { TourReplayHost } from "@/components/tour/TourReplayHost";
+import { TourReplayHost } from "@/components/tour/tourReplayOnDemand";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -39,7 +39,8 @@ import { JobProgress } from "@/components/tracker/JobProgress";
 import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
 import { useFirstJobState } from "./homeDashboard/firstJobState";
 import { profileHasTown } from "./homeDashboard/profileHasTown";
-import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
+import { usePosterFirstJob } from "./homeDashboard/posterFirstJob";
+import { PosterFirstJobCard } from "./homeDashboard/posterFirstJobOnDemand";
 import { HelprsNearYou } from "./homeDashboard/helprsNearYouOnDemand";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
 import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
@@ -90,9 +91,7 @@ const FirstJobHome = newMemberBlock((m) => m.FirstJobHome);
 const greeting = () => greetingFor(new Date(), getLang());
 
 /** "Sat, Dec 5 · 9:00 AM": when, for a Coming up row (board 7; V-080 fix queue 12-03: one line, day then time). */
-function whenLine(c: ComingUpItem) {
-  return [c.day, c.time].filter(Boolean).join(" · ");
-}
+const whenLine = (c: ComingUpItem) => [c.day, c.time].filter(Boolean).join(" · ");
 
 const sectionDef = (key: string) => SECTIONS.find((d) => d.key === key) ?? SECTIONS[0];
 /** A section's name as the member reads it (F260q: "Ventas" in Spanish); the config keeps its English label. */

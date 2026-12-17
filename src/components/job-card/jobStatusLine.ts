@@ -456,7 +456,7 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   done_tip_open: { detail: "Reviewed · add a tip if you like", tone: "them" },
   /* Not reviewed, but the review window has closed (30 days, DH-003): only the tip is left to offer. */
   done_tip_open_review_closed: { detail: "Add a tip if you like", tone: "them" },
-  done_review_open: { detail: "Tip left — review still open", tone: "them" },
+  done_review_open: { detail: "Review still open", tone: "them" },
   done_both_open: { detail: "Leave a review · tip optional", tone: "them" },
   /* A cancelled job filed under Done (owner 2026-10-25, jobs.poster_marked_done_at):
      "just have them in my done section", and no "done outside the app" wording. */
@@ -517,7 +517,8 @@ export function withDisputeSettling<J extends { id: string }>(
 }
 
 /** What the card knows of a finished job's loose ends (useActivityData's CompletedJobMeta entry). */
-type PosterCompletion = { tipped: boolean; reviewed: boolean; crewToReview?: ReadonlyArray<{ id: string }> };
+/** tipsBlocked (JOB-398): the server said this Helpr can't take a tip now (useHelprTakesTips false), so no tip loose end. */
+type PosterCompletion = { tipped: boolean; reviewed: boolean; crewToReview?: ReadonlyArray<{ id: string }>; tipsBlocked?: boolean };
 
 /**
  * Is there anyone to review or tip on this finished job? (Live bug 2026-10-29, AL-009's class.)
@@ -588,8 +589,10 @@ export function derivePosterWait(
       if (completion && hasCounterpart(job, completion)) {
         // Past the review window (or before the payout is approved) no review is offered: the server would refuse it.
         const reviewOpen = !completion.reviewed && reviewCanBeLeft(job);
-        if (!completion.tipped && !reviewOpen) return completion.reviewed ? "done_tip_open" : "done_tip_open_review_closed";
-        if (completion.tipped && reviewOpen) return "done_review_open";
+        // JOB-398: a tip that can't reach the Helpr is no loose end; the line never sits on it.
+        const tipOpen = !completion.tipped && !completion.tipsBlocked;
+        if (tipOpen && !reviewOpen) return completion.reviewed ? "done_tip_open" : "done_tip_open_review_closed";
+        if (!tipOpen && reviewOpen) return "done_review_open";
         if (reviewOpen) return "done_both_open";
       }
       return payoutNotSettled(job) ? "done_payout_pending" : "done_paid";

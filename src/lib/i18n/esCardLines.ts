@@ -41,7 +41,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.p.done_paid": "Hecho · pagado y cerrado",
   "cl.p.done_tip_open": "Reseña dejada · deje una propina si quiere",
   "cl.p.done_tip_open_review_closed": "Deje una propina si quiere",
-  "cl.p.done_review_open": "Propina dejada: reseña aún abierta",
+  "cl.p.done_review_open": "Reseña aún abierta",
   "cl.p.done_both_open": "Deje una reseña · propina opcional",
   "cl.p.done_marked": "Hecho",
   "cl.p.cancelled": "Cancelado",

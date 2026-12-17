@@ -624,7 +624,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.jobType": "Tipo de trabajo",
   "postJob.f.once": "Una vez",
   "postJob.f.repeats": "Se repite",
-  "postJob.f.group": "Grupo",
+  "postJob.f.group": "Equipo (2+ Helprs)",
   "postJob.f.setTime": "A una hora fija",
   "postJob.f.anyWeek": "Cualquier día esta semana",
   "postJob.f.needToday": "Lo necesito hoy",

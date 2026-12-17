@@ -25,7 +25,7 @@ export function GroupJobCard({
     <div className="rounded-ds-md border border-border p-4 space-y-2">
       <div className="flex items-center gap-2">
         <Users className="w-4 h-4 text-primary" />
-        <span className="text-ds-13 font-semibold text-foreground">Group job</span>
+        <span className="text-ds-13 font-semibold text-foreground">Crew job</span>
       </div>
       <Label>How many Helprs needed?</Label>
       {/* Q2615 (Jobs audit 1102b row 29): the same - / + stepper as the budget one step earlier, around the

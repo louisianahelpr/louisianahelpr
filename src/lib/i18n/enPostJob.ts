@@ -99,7 +99,7 @@ export const enPostJob = {
   "postJob.f.jobType": "Job type",
   "postJob.f.once": "One-time",
   "postJob.f.repeats": "Repeats",
-  "postJob.f.group": "Group",
+  "postJob.f.group": "Crew (2+ Helprs)", // FTU-0305: "Group" read as a group event
   "postJob.f.setTime": "A set time",
   "postJob.f.anyWeek": "Any time this week",
   "postJob.f.needToday": "Need it today",

@@ -72,3 +72,22 @@ describe("one address box (friction 4)", () => {
     expect(screen.getByRole("button", { name: "Search for it instead" })).toBeInTheDocument();
   });
 });
+
+describe("FTU-0305: Post a job's address has one visible label", () => {
+  function PostJobHost() {
+    const [s, setS] = useState(""); const [c, setC] = useState(""); const [st, setSt] = useState(""); const [z, setZ] = useState("");
+    return <AddressBlock streetAddress={s} setStreetAddress={setS} city={c} setCity={setC} addrState={st} setAddrState={setSt} zipCode={z} setZipCode={setZ} privacyLine={false} />;
+  }
+  beforeEach(() => { mk.status = "ready"; });
+
+  it("'Location' is for screen readers only and 'Address' carries the required mark", () => {
+    render(<PostJobHost />);
+    expect(document.getElementById("location-label")?.className).toContain("sr-only");
+    expect(document.querySelector('label[for="streetAddress"]')?.textContent).toBe("Address *");
+  });
+
+  it("elsewhere (privacyLine on) the Location label stays visible", () => {
+    render(<Host />);
+    expect(document.getElementById("location-label")?.className ?? "").not.toContain("sr-only");
+  });
+});

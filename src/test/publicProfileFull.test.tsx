@@ -105,6 +105,8 @@ describe("the shareable profile shows everything (owner requests 11-05)", () => 
     expect(screen.getByTestId("pp-business").textContent).toBe("Lexi Fences");
     expect(screen.getByTestId("pp-licensed")).toBeTruthy();
     expect(screen.queryByTestId("pp-insured")).toBeNull();
+    // FTU-0223: Licensed explains itself (who checked what), like the /user badge.
+    expect(screen.getByRole("button", { name: /^Licensed — what this means/ })).toBeTruthy();
     expect(screen.getByTestId("pp-bio").textContent).toBe(PAGE.bio);
     expect([...screen.getByTestId("pp-skills").querySelectorAll("li")].map((l) => l.textContent)).toEqual(["Yard work", "Handyman"]);
     expect(screen.getByTestId("pp-work").querySelectorAll("img").length).toBe(1);
@@ -169,5 +171,13 @@ describe("the shareable profile shows everything (owner requests 11-05)", () => 
     // The page reads the fields it renders.
     const page = blankComments(readFileSync(resolve(ROOT, "src/pages/u/PublicProfilePage.tsx"), "utf8"));
     for (const f of ["p.bio", "p.town", "p.skills", "p.portfolio_urls", "p.licensed", "p.business_name", "p.listing_count"]) expect(page).toContain(f);
+  });
+});
+
+describe("FTU-0211: the ID badge's meaning names no Profile ID step", () => {
+  it("says only that a government ID was checked", async () => {
+    const { ID_VERIFIED_DESCRIPTION } = await import("@/components/profile/IdVerifiedPill");
+    expect(ID_VERIFIED_DESCRIPTION).toBe("A government ID was checked and matched this member.");
+    expect(ID_VERIFIED_DESCRIPTION).not.toMatch(/Profile/);
   });
 });

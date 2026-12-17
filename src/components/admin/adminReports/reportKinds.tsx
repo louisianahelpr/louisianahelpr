@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { AdminFilterStrip } from "@/components/admin/AdminViewShell";
+import { pillLabel } from "@/components/admin/useFilterCounts";
 import { isShopReport } from "./reportedShops";
 import { HOME_LISTING_REPORT, HOME_TALK_MESSAGE_REPORT } from "./reportedHomes";
 
@@ -31,12 +32,13 @@ function reportKindOf(type: string): Exclude<ReportKind, "all"> | null {
 export const ofKind = <R extends { reported_type: string }>(rows: R[], kind: ReportKind): R[] =>
   kind === "all" ? rows : rows.filter((r) => reportKindOf(r.reported_type) === kind);
 
-export function ReportKindStrip({ kind, onChange }: { kind: ReportKind; onChange: (k: ReportKind) => void }) {
+/** Each chip counts the reports of its kind in the loaded queue (the status chips above count the same way). */
+export function ReportKindStrip<R extends { reported_type: string }>({ kind, onChange, rows }: { kind: ReportKind; onChange: (k: ReportKind) => void; rows: R[] }) {
   return (
     <AdminFilterStrip label="Filter reports by kind">
       {REPORT_KINDS.map((k) => (
         <Button key={k} variant={kind === k ? "default" : "outline"} size="sm" onClick={() => onChange(k)} aria-pressed={kind === k} className="shrink-0">
-          {KIND_LABEL[k]}
+          {pillLabel(KIND_LABEL[k], ofKind(rows, k).length)}
         </Button>
       ))}
     </AdminFilterStrip>

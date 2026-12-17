@@ -46,6 +46,7 @@ vi.mock("./UserVerificationHistory", () => ({
 vi.mock("./userDetail/DeclutterAmountsOwed", () => ({ DeclutterAmountsOwed: () => <div data-testid="declutter-amounts-owed" /> }));
 vi.mock("./userDetail/DeclutterManagers", () => ({ DeclutterManagers: () => <div data-testid="declutter-managers" /> }));
 vi.mock("./userDetail/DeclutterMemberStrikes", () => ({ DeclutterMemberStrikes: () => <div data-testid="declutter-member-strikes" /> }));
+vi.mock("./userDetail/ActiveRestriction", () => ({ ActiveRestriction: () => null }));
 
 const pendingProfile = {
   id: "profile-1",

@@ -41,6 +41,8 @@ const code = (rel: string) => blankComments(readFileSync(join(ROOT, rel), "utf8"
 const COUNTED: Record<string, RegExp[]> = {
   "src/components/admin/AdminSupport.tsx": [/\{pillLabel\(label, counts\.get\(value\)\)\}/],
   "src/components/admin/AdminReports.tsx": [/\{pillLabel\(label, counts\.get\(value\)\)\}/],
+  // JOB-593: the Reports kind chips count the loaded queue per kind.
+  "src/components/admin/adminReports/reportKinds.tsx": [/\{pillLabel\(KIND_LABEL\[k\], ofKind\(rows, k\)\.length\)\}/],
   "src/components/admin/AdminStalledJobs.tsx": [
     /label: pillLabel\("Needs you", counts\.get\(false\)\)/,
     /label: pillLabel\("Including reviewed", counts\.get\(true\)\)/,

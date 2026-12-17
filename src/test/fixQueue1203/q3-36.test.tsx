@@ -54,6 +54,7 @@ vi.mock("@/components/admin/userDetail/UserAuditLog", () => ({ UserAuditLog: () 
 vi.mock("@/components/admin/userDetail/DeclutterAmountsOwed", () => ({ DeclutterAmountsOwed: () => null }));
 vi.mock("@/components/admin/userDetail/DeclutterManagers", () => ({ DeclutterManagers: () => null }));
 vi.mock("@/components/admin/userDetail/DeclutterMemberStrikes", () => ({ DeclutterMemberStrikes: () => null }));
+vi.mock("@/components/admin/userDetail/ActiveRestriction", () => ({ ActiveRestriction: () => null }));
 vi.mock("@/components/admin/RestrictApplicationsDialog", () => ({ RestrictApplicationsDialog: () => null }));
 vi.mock("@/components/admin/AdminMessageUserDialog", () => ({ AdminMessageUserDialog: () => null }));
 

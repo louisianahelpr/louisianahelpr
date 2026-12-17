@@ -93,7 +93,8 @@ const AdminReports = () => {
     fetcher: () => fetchReports(filter),
   });
   const [kind, setKind] = useState<ReportKind>("all");
-  const reports = ofKind(showTest ? allReports : countedReports(allReports), kind);
+  const statusRows = showTest ? allReports : countedReports(allReports);
+  const reports = ofKind(statusRows, kind);
 
   // Every status tab: a status change moves a report between tabs, and each pill counts its own (useFilterCounts).
   const loadReports = () => qc.invalidateQueries({ queryKey: ["admin-reports"] });
@@ -248,7 +249,7 @@ const AdminReports = () => {
           </Button>
         ))}
       </AdminFilterStrip>
-      <ReportKindStrip kind={kind} onChange={setKind} />
+      <ReportKindStrip kind={kind} onChange={setKind} rows={statusRows} />
       <label htmlFor="reports-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer self-start">
         Show test accounts
         <Switch id="reports-show-test" checked={showTest} onCheckedChange={setShowTest} />

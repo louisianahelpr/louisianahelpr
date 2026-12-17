@@ -7,6 +7,9 @@ import "@/lib/i18n/enMessages";
  * avatar's top-left corner, the corner the unread mark took, and covered it on
  * a pinned + unread thread (Q1090, owner 2026-10-07: the unread mark keeps its
  * spot, the Pinned chip moves beside the timestamp). Hidden in select mode.
+ *
+ * V-265 (visual audit 12-3): a white pin in a filled olive disc matched the unread count pill beside it and read as a
+ * second number. A plain grey outline pin, no disc.
  */
 export function PinnedChip() {
   return (
@@ -14,14 +17,10 @@ export function PinnedChip() {
       role="img"
       aria-label={t("msg.pinnedOne")}
       data-testid="pinned-chip"
-      className="inline-flex items-center justify-center w-4 h-4 rounded-full shrink-0"
-      style={{
-        // Olive, not rust: a pin is an action state, and rust is money only
-        // (spec v2 §1.1).
-        background: "hsl(var(--bark))",
-      }}
+      className="inline-flex items-center justify-center w-4 h-4 shrink-0"
+      style={{ color: "hsl(var(--muted-foreground))" }}
     >
-      <Pin className="w-2.5 h-2.5" style={{ color: "hsl(var(--parchment))" }} aria-hidden />
+      <Pin className="w-3.5 h-3.5" strokeWidth={2} aria-hidden />
     </span>
   );
 }

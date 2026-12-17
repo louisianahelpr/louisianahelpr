@@ -27,7 +27,7 @@ import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
 import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
 import { FactRow, whenLine } from "./jobFacts"; import { OpenJobFacts, SaveJobControl } from "./openJobFacts";
-import { jobEyebrow } from "./jobEyebrow";
+import { jobEyebrow, WHEN_IS_PLAN_STATUSES } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
 import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare, DeclutterJobOrigin } from "./JobPageParts";
@@ -418,7 +418,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           </div>
           {moneyNotes}
           <dl data-job-facts="" className="border-y border-border">
-            {when && <FactRow label={t("jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
+            {when && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status) ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
             {/* JA-20: the hired Helpr's street opens Maps; JA-25: not once the job is cancelled. The street once,
                 here, for the hired Helpr (F7, JOBS2-39); the town for everyone else. */}
             {streetOpen && job.location && job.status !== "cancelled" ? (

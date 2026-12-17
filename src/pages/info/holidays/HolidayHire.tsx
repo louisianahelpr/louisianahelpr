@@ -19,6 +19,7 @@ import { HUB_COLUMN, HUB_HEADER_COLUMN, useHolidayPageView } from "./holidayPart
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
+import { TOWN_FEES_LINK, TOWN_FREE_LINE } from "@/lib/townPageWords.mjs";
 
 /** Walk 12-1 #58: the landing's three hiring steps by the landing's own keys (as the /hire town pages show them). */
 const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
@@ -56,6 +57,12 @@ export default function HolidayHire() {
               <Link to={holidayPostLink(signedIn)} data-holiday-post="">{wl("pub.postJob", "Post a job")}</Link>
             </Button>
           </div>
+          {/* V-158 (visual audit 12-3): what it costs was the #1 unanswered question. The /hire town pages' own line
+              (the Fees page's facts) and the Fees page one tap away. */}
+          <p className="text-ds-15 text-muted-foreground" data-holiday-free="">
+            {wl("pub.town.free", TOWN_FREE_LINE)}{" "}
+            <Link to="/fees" className="font-semibold underline underline-offset-2 text-[hsl(var(--bark))]" data-holiday-fees-link="">{wl("pub.town.feesLink", TOWN_FEES_LINK)}</Link>
+          </p>
           {/* V-159 (fix queue 1203 Q4-50): who these people are and how the money is kept safe, right under the buttons.
               Only true lines: the ID line while the ID check is on (as the landing's proofLine), else "You pick who helps". */}
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ds-14 text-muted-foreground" data-holiday-trust="">

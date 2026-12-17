@@ -516,6 +516,12 @@ describe("/holidays: lights and events in one list", () => {
     expect(container.querySelectorAll("[data-holiday-help]").length).toBe(7);
     expect(container.textContent).not.toMatch(/\bID\b|identity|verify your/i);
   });
+
+  it("V-158 (visual audit 12-3): /holidays/hire-a-helpr says what it costs and links the Fees page", () => {
+    const { container } = at("/holidays/hire-a-helpr", <HolidayHire />);
+    expect(container.querySelector("[data-holiday-free]")!.textContent).toMatch(/Posting is free and you set the price/);
+    expect(container.querySelector("[data-holiday-fees-link]")!.getAttribute("href")).toBe("/fees");
+  });
 });
 
 describe("the retired /holidays/lights and /holidays/events", () => {

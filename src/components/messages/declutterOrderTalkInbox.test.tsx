@@ -161,10 +161,11 @@ describe("F420: order chats are inbox rows, mixed with the threads", () => {
     show(THREADS, talks(TALKS));
     const lamp = (await screen.findByText("Brass lamp")).closest("[data-order-talk-row]")!;
     expect(lamp.textContent).toContain("You bought this · The seller wrote last");
-    expect(lamp.textContent).not.toContain("Ended");
+    expect(lamp.textContent).not.toContain("Chat closed");
     const chair = screen.getByText("Oak chair").closest("[data-order-talk-row]")!;
     expect(chair.textContent).toContain("You sold this · You wrote last");
-    expect(chair.textContent).toContain("Ended");
+    expect(chair.textContent).toContain("Chat closed"); // V-267: says what ended
+    expect(chair.textContent).not.toMatch(/\bEnded\b/);
     // AUD31-14: the who-wrote-last line is short and may wrap, never cut at 375.
     const l = lamp.querySelector("[data-order-talk-line]")!;
     expect(l.className).not.toContain("truncate");

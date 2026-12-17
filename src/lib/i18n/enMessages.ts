@@ -19,12 +19,13 @@ export const enMessages = {
   "msg.noUnread": "No unread messages",
   "msg.noUnreadBody": "You're all caught up. New messages show up here.",
   "msg.seeAll": "See all messages",
+  "msg.backToAll": "Back to all messages", // V-262
   "msg.ot.youLast": "You wrote last",
   "msg.ot.sentPhoto": "Sent a photo",
   "msg.ot.sellerLast": "The seller wrote last",
   "msg.ot.buyerLast": "The buyer wrote last",
   "msg.ot.yourOrder": "Your order",
-  "msg.ot.ended": "Ended",
+  "msg.ot.ended": "Chat closed", // V-267: "Ended" did not say what ended
   "msg.ot.unread": "Unread message",
   "msg.ot.stage.paid": "Pickup next",
   "msg.ot.stage.handed_over": "Picked up",

@@ -4,9 +4,8 @@ import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
 import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { payoutAccountReady } from "@/lib/payoutAfterHire";
-
 /** A hired Helpr's job whose payment is held: the pay waits on their payout account. */
-const PAY_HELD = new Set(["escrow", "payout_pending"]);
+import { PAY_HELD } from "./heldFaceNote";
 
 /**
  * The money notes on the Helpr's own expanded job card, in one band:

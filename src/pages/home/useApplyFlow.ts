@@ -94,9 +94,13 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       // job not already in the loaded feed.
       // Q2408: date_window_end so a window job's confirm and "Application sent" pop-up say the window, read through
       // readJobsAheadOfDb so a database without the column (db-deploy behind prod-deploy) still answers.
+      // FTU-0378: read the browse view, not public.jobs. RLS refuses public.jobs to anyone not on the job, so an
+      // out-of-feed apply (?quickApply=, a notification) lost the title and pay in the "Application sent" pop-up.
+      // open_jobs_browse is what QuickApplyHandler already opened the sheet from: no street address, no lat/lng.
       const { data, error } = await readJobsAheadOfDb(
-        "id, title, budget, category, date_needed, date_window_end, pricing_mode, is_urgent, customer_id, status",
-        (columns) => supabase.from("jobs").select(columns).eq("id", confirmApplyJobId).maybeSingle<Record<string, unknown>>(),
+        "id, title, budget, category, date_needed, date_window_end, pricing_mode, is_urgent, customer_id, status, helper_fee_flat_cents, helper_fee_percent",
+        (columns) => supabase.from("open_jobs_browse").select(columns).eq("id", confirmApplyJobId).maybeSingle<Record<string, unknown>>(),
+        { browseView: true },
       );
       // Best-effort: a miss/RLS-denial just leaves confirmApplyJob null and the
       // dialog falls back to its generic copy — the apply mutation itself only

@@ -76,7 +76,8 @@ describe("Home's section cards: live near-you counts (owner 2026-11-01)", () => 
   });
 
   it("the Jobs count is Browse's own head-only read, without the member's posts, applied or dismissed jobs", async () => {
-    localStorage.setItem("helpr_dismissed_jobs", JSON.stringify(["d1"]));
+    // FTU-0374: the dismissed list is per account.
+    localStorage.setItem(`helpr_dismissed_jobs_${UID}`, JSON.stringify(["d1"]));
     await expect(fetchOpenJobsNearCount(UID, ["a2", "a1"])).resolves.toBe(7);
     const [c] = calls;
     expect(c.table).toBe("open_jobs_browse");

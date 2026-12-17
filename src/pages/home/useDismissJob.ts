@@ -1,7 +1,7 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
-import { safeStorage } from "@/lib/safeStorage";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { writeDismissedJobIds } from "@/lib/dismissedJobsStorage";
 
 /**
  * Moved out of src/pages/home/Dashboard.tsx unchanged (Q806, the god-component ratchet).
@@ -11,12 +11,12 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * same mismatch as the attachment-remove undo in AppliedJobsTab). The job
  * drops off the feed right away; Undo puts the id back in storage + state.
  */
-export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>) {
+export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>, userId: string | null | undefined) {
   return useCallback((jobId: string) => {
     setDismissedJobIds(prev => {
       const next = new Set(prev);
       next.add(jobId);
-      safeStorage.setItem("helpr_dismissed_jobs", JSON.stringify([...next]));
+      writeDismissedJobIds(userId, next);
       return next;
     });
     toast.success(wordInLang("jh.dismissed", "Job removed from your feed"), {
@@ -26,22 +26,36 @@ export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<st
           setDismissedJobIds(prev => {
             const next = new Set(prev);
             next.delete(jobId);
-            safeStorage.setItem("helpr_dismissed_jobs", JSON.stringify([...next]));
+            writeDismissedJobIds(userId, next);
             return next;
           });
         },
       },
     });
-  }, [setDismissedJobIds]);
+  }, [setDismissedJobIds, userId]);
+}
+
+/** FTU-0373: a reported job leaves the reporter's feed quietly (no Undo toast over the report's receipt). */
+export function useHideReportedJob(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>, userId: string | null | undefined) {
+  return useCallback((jobId: string) => {
+    setDismissedJobIds((prev) => {
+      if (prev.has(jobId)) return prev;
+      const next = new Set(prev);
+      next.add(jobId);
+      writeDismissedJobIds(userId, next);
+      return next;
+    });
+  }, [setDismissedJobIds, userId]);
 }
 
 /**
  * JOB-042 (audit 12-03): hidden jobs could not be found again once the Undo toast went. Filters › Show only offers
- * "Hidden jobs (N) · Show them again", which clears this device's hidden list.
+ * "Hidden jobs (N) · Show them again", which clears this account's hidden list.
  */
-export function useShowHiddenJobs(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>) {
+export function useShowHiddenJobs(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>, userId: string | null | undefined) {
   return useCallback(() => {
-    safeStorage.removeItem("helpr_dismissed_jobs");
+    // FTU-0374: the list is this account's (dismissedJobsStorage); clearing it also drops the old shared key.
+    writeDismissedJobIds(userId, []);
     setDismissedJobIds(new Set());
-  }, [setDismissedJobIds]);
+  }, [setDismissedJobIds, userId]);
 }

@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { safeStorage } from "@/lib/safeStorage";
+import { readDismissedJobIds } from "@/lib/dismissedJobsStorage";
 import { unwrap } from "@/lib/supabaseResult";
 import { getBlockedUserIds } from "@/lib/userBlocks";
 import { isJobExcludedForViewer, type ViewerFeedExclusions } from "@/pages/home/viewerFeedExclusions";
@@ -21,13 +21,8 @@ async function moreJobsExclusions(userId: string, candidateIds: string[]): Promi
       : (async () => unwrap(await supabase.from("applications").select("job_id").eq("helper_id", userId).in("job_id", candidateIds)) ?? [])(),
     getBlockedUserIds(userId),
   ]);
-  let dismissedJobIds = new Set<string>();
-  try {
-    const stored = safeStorage.getItem("helpr_dismissed_jobs");
-    if (stored) dismissedJobIds = new Set(JSON.parse(stored) as string[]);
-  } catch {
-    // An unreadable local list hides nothing, as on the board.
-  }
+  // FTU-0374: this account's list only; an unreadable one hides nothing, as on the board.
+  const dismissedJobIds = new Set(readDismissedJobIds(userId));
   return { appliedJobIds: new Set(applied.map((a) => a.job_id)), blockedUserIds, dismissedJobIds, savedOnlyJobIds: null };
 }
 

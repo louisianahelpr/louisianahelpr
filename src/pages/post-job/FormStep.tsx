@@ -308,7 +308,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 2: DETAILS, screen 4 of 7 (board 44) */}
         <div data-form-page="2" hidden={page !== 2} className="space-y-section">
-          <PostJobStepHeader screen="details" question={t("postJob.detailsQ")} helper={t("postJob.detailsH")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="details" question={t("postJob.detailsQ")} helper={t("postJob.detailsH")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
           {/* JOBS-10: a copy was silent, and it leaves these out (useJobFormEffects' rebook load). */}
           {form.isRepost && (
             <p data-testid="repost-line" className="rounded-[20px] liquid-glass p-card text-sm">
@@ -361,7 +361,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 3: WHEN AND WHERE, step 2 of 3 (board 45; owner 11-20: When comes before Budget) */}
         <div data-form-page="3" hidden={page !== 3} className="space-y-section">
-          <PostJobStepHeader screen="where" question={t("postJob.whereQ")} helper={t("postJob.whereH")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="where" question={t("postJob.whereQ")} helper={t("postJob.whereH")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
           {/* FTU-0292: a "Finish posting your job" link stops here when its day needs a change. */}
           {form.isFinishing && <p data-testid="finish-line" className="rounded-[20px] liquid-glass p-card text-sm">{t("postJob.finishLine")}</p>}
           <LogisticsSection
@@ -417,7 +417,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? CARD_HOLD_COPY.giftRest : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? CARD_HOLD_COPY.giftRest : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} saved={form.draftSavedThisVisit} />
           {form.resumeOffersPhotos && form.imagePreviews.length === 0 && (
             <ResumePhotosCard
               onAddPhotos={() => { setPhotosAsked(true); form.dismissResumePhotos(); setPage?.(2); }}

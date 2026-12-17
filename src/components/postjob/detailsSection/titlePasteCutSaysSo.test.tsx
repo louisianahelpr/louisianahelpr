@@ -7,6 +7,8 @@
  * @mutate src/components/postjob/detailsSection/TitleField.tsx |       {!overLimit && !leak && cut && ( |       {false && (
  * Audit 11-21 (L32): the cut ended mid-word ("...house bef"); it ends at the last whole word.
  * @mutate src/components/postjob/detailsSection/TitleField.tsx | setTitle(wasCut ? atWordEnd(e.target.value) : e.target.value); | setTitle(e.target.value);
+ * FTU-0309: typing up to the limit stopped with only the counter changing; at the limit it says why.
+ * @mutate src/components/postjob/detailsSection/TitleField.tsx | {!overLimit && !leak && !cut && title.length === TITLE_MAX && ( | {false && (
  */
 import { describe, it, expect } from "vitest";
 import { useState } from "react";
@@ -48,5 +50,14 @@ describe("a pasted title that does not fit says it was cut (F306)", () => {
     fireEvent.paste(input, { clipboardData: { getData: () => "Hang shelves" } });
     fireEvent.change(input, { target: { value: "Hang shelves" } });
     expect(note()).toBeNull();
+  });
+
+  it("typing up to the limit says where the rest goes (FTU-0309)", () => {
+    render(<Harness />);
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "a".repeat(32) } });
+    expect(document.querySelector("[data-title-at-max]")?.textContent).toBe("Titles can be 32 characters. Put the rest in the description.");
+    fireEvent.change(input, { target: { value: "a".repeat(31) } });
+    expect(document.querySelector("[data-title-at-max]")).toBeNull();
   });
 });

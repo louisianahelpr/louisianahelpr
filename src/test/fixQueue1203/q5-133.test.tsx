@@ -115,7 +115,7 @@ describe("Q5-133", () => {
     const f = read("src/components/dashboard/filterSheet/jobFilterSections.tsx");
     expect(f.indexOf('label={t("jh.f.urgent")}')).toBeGreaterThan(0);
     expect(f.indexOf('label={t("jh.f.urgent")}')).toBeLessThan(f.indexOf('label={t("jh.f.boosted")}'));
-    expect(read("src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx")).toContain('title="Promoted by the person who posted it"');
+    expect(read("src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx")).toContain('title={wordInLang("jh.boostedTitle", "Promoted by the person who posted it")}'); // FTU-0376: Spanish too
   });
 
   it("FTU-0377: the swipe-to-apply sheet names the job, and its fallback says what happened", () => {

@@ -66,6 +66,12 @@ export function MuteSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHero title={t("chat.mute")} />
+        {/* JOB-555 (audit 1216): say what muting does. It stops the bell, push, email (so the text) and unread reminders
+            for this person's messages on this job (notify_message_recipient, sweep_unread_message_reminders); job
+            notices are not affected. */}
+        <p data-mute-explainer="" className="mt-1 font-sans text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+          {wordInLang("msg.mt.what", `No alerts for new messages from ${convo.otherUserName || "this person"} about this job. Messages still arrive here, and job alerts like starting soon or cancelled still reach you.`, { name: convo.otherUserName || t("msg.thisPerson") })}
+        </p>
         {isMuted && (
           <div
             className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full"

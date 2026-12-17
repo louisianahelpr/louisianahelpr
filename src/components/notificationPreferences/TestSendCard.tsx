@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Loader2, Send } from "lucide-react";
 
@@ -48,28 +49,28 @@ export function TestSendCard({ loaded, sendingTest, sendTestPush, pushTokenCount
           </p>
         </div>
       </div>
-      <button
+      {/* JOB-556 (audit 1216): a hand-made 22px button with 10px text, under the 44px tap floor; the shared Button now
+          (Q2709), outline so it doesn't compete with the settings. */}
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={sendTestPush}
         disabled={!loaded || sendingTest}
-        className="shrink-0 ml-2 inline-flex items-center gap-1 rounded-ds-sm px-2 py-1 text-ds-10 font-sans font-semibold active:scale-[0.96] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{
-          background: "hsl(var(--bark))",
-          color: "hsl(var(--parchment))",
-          border: "1px solid hsl(var(--bark))",
-        }}
+        className="shrink-0 ml-2"
         aria-label={t("np.test.aria")}
+        data-test-send=""
       >
         {sendingTest ? (
           <>
-            <Loader2 className="w-3 h-3 animate-spin" /> {t("np.test.sending")}
+            <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> {t("np.test.sending")}
           </>
         ) : (
           <>
-            <Send className="w-3 h-3" /> {t("np.test.button")}
+            <Send aria-hidden /> {t("np.test.button")}
           </>
         )}
-      </button>
+      </Button>
     </div>
     </>
   );

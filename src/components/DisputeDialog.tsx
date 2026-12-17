@@ -402,12 +402,10 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
             >
               {side === "helper" ? (
                 <>
-                  <li>Nothing moves while this is open — the payment is <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>frozen for both of you</strong>.</li>
+                  <li>Nothing moves while this is open: the payment is <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>frozen for both of you</strong>.</li>
                   <li>Filing does not speed your payout up. If nobody settles it by the deadline, our team decides, and the payment stays on hold until then.</li>
                   <li>If the person who posted this job asks support to decide, our team decides and nothing releases until then.</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
-                  <li>False or frivolous disputes can lead to warnings or suspension.</li>
-                  <li>3+ disputes in 30 days flags your account for review.</li>
                 </>
               ) : (
                 <>
@@ -417,11 +415,16 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                       execute-dispute-split keeps a first job's setup fee too (setupFeeKeptCents). */}
                   <li>{wordInLang("jw.dispute.posterRefundBullet", "Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")}</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
-                  <li>False or frivolous disputes can lead to warnings or suspension.</li>
-                  <li>3+ disputes in 30 days flags your account for review.</li>
                 </>
               )}
             </ul>
+            {/* JOB-493 (audit 1216): the two warning bullets ("False or frivolous..." and "3+ disputes...") closed both
+                lists and read as a threat to the person who was wronged. They are one closing line now, after what
+                matters (the hold, the deadline, what can come back, evidence). Same rules, same numbers
+                (consequenceCopyParity.test.ts pins "3+ disputes in 30 days" to check_dispute_velocity). */}
+            <p data-dispute-fair-use className="font-sans mt-2 leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+              Please only file for a real problem. False disputes can lead to warnings or suspension, and 3+ disputes in 30 days flags an account for review.
+            </p>
           </div>
         </div>
         <DialogFooter>

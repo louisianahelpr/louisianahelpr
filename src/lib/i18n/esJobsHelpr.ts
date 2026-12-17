@@ -100,6 +100,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.end.back": "Vuelva pronto.",
   "jh.end.alerts": "Recibir avisos de trabajos",
   "jh.end.widenBtn": "Ampliar la distancia",
+  "jh.crew.sub": "El pago se divide",
   "jh.dl.closes": "Cierra",
   "jh.dl.starts": "Empieza",
   "jh.dl.days": "en {n} días",

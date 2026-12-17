@@ -6,7 +6,7 @@
  * Email; it now lines up on the right edge like every other row, under the group's own "App + email + text" head.
  *
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx | flex justify-end w-[114px] min-[360px]:w-[126px] | flex justify-end
- * @mutate src/lib/i18n/enNotifPrefs.ts |  Each switch covers app, email and text. |
+ * @mutate src/lib/i18n/enNotifPrefs.ts |  Each switch covers push, email and text. |
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -38,6 +38,29 @@ describe("Job reminders: one switch for every channel, in a cell as wide as App 
       expect(c.className).toMatch(/(^| )w-\[114px\]( |$)/);
       expect(c.className).toMatch(/min-\[360px\]:w-\[126px\]/);
     }
-    expect(screen.getByText(/Each switch covers app, email and text\./)).toBeInTheDocument();
+    expect(screen.getByText(/Each switch covers push, email and text\./)).toBeInTheDocument();
+  });
+});
+
+// JOB-552 (audit 1216): with push off, the always-on reminders don't push (fan_out_push_on_notification stops at the
+// master switch first); the pill says "On, no push" instead of "Always on". JOB-553: the column is "Push", not "App".
+describe("Job reminders with push turned off (JOB-552, JOB-553)", () => {
+  it("the always-on pill says it comes without push; with push on it stays Always on", async () => {
+    const { unmount } = render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: false }} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    await screen.findByText("Starting soon");
+    expect(document.querySelector("[data-always-on-pill]")?.textContent).toBe("On, no push");
+    unmount();
+    render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: true }} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    await screen.findByText("Starting soon");
+    expect(document.querySelector("[data-always-on-pill]")?.textContent).toBe("Always on");
+  });
+
+  it("the column head and the group line say push, in both languages", async () => {
+    const { enNotifPrefs } = await import("@/lib/i18n/enNotifPrefs");
+    const { esNotifPrefs } = await import("@/lib/i18n/esNotifPrefs");
+    expect(enNotifPrefs["np.h.app"]).toBe("Push");
+    expect(esNotifPrefs["np.h.app"]).toBe("Push");
+    expect(enNotifPrefs["np.jr.desc"]).toMatch(/with push turned off they come by email and text only/);
+    expect(esNotifPrefs["np.jr.alwaysOnNoPush"]).toBe("Activo, sin push");
   });
 });

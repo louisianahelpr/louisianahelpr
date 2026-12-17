@@ -9,7 +9,7 @@
 // Q1169: the trigger's count charges the platform's notices to the poster again.
 // @mutate supabase/migrations/20261004001242_messages_status_notices_and_sender_writes.sql | AND NOT is_system\n |
 // Q1169: the INSERT policy's copy of the count charges them again (the two counts disagree).
-// @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql | AND NOT m.is_system\n |
+// @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql | AND NOT m.is_system\n |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -383,9 +383,26 @@ describe("no INSERT trigger on messages that can raise can abort a server notice
   });
 
   it("the INSERT policy's count and the trigger's count agree: both skip notices, same window, same cap", () => {
-    const trigger = rateCount(bodyOf(ctx.defs.get("enforce_message_rate")?.stmt ?? ""));
-    const policy = rateCount(bodyOf(ctx.defs.get("can_send_message_to_in_job")?.stmt ?? ""));
-    expect(trigger).toEqual({ skipsNotices: true, window: "1 hour", cap: "30" });
+    // JOB-561 (20261217014500): two caps, 30 an hour per conversation (sender, receiver, job) and 120 overall.
+    const tBody = bodyOf(ctx.defs.get("enforce_message_rate")?.stmt ?? "");
+    const pBody = bodyOf(ctx.defs.get("can_send_message_to_in_job")?.stmt ?? "");
+    const trigger = {
+      ...rateCount(tBody),
+      cap: /\bv_cap\s+constant\s+integer\s*:=\s*(\d+)/i.exec(tBody)?.[1] ?? null,
+      convCap: /\bv_conv_cap\s+constant\s+integer\s*:=\s*(\d+)/i.exec(tBody)?.[1] ?? null,
+      convKeys: /receiver_id IS NOT DISTINCT FROM NEW\.receiver_id AND job_id IS NOT DISTINCT FROM NEW\.job_id/.test(tBody.replace(/\s+/g, " ")),
+    };
+    const counts = [...pBody.matchAll(/SELECT\s+count\(\*\)[\s\S]*?FROM\s+public\.messages\b[\s\S]*?\)\s*<\s*(\d+)/gi)];
+    const conv = counts.find((m) => /receiver_id IS NOT DISTINCT FROM _receiver/.test(m[0]) && /job_id IS NOT DISTINCT FROM _job_id/.test(m[0]));
+    const overall = counts.find((m) => !/receiver_id/.test(m[0]));
+    const policy = {
+      skipsNotices: counts.length === 2 && counts.every((m) => /\bAND\s+NOT\s+\w+\.is_system\b/i.test(m[0])),
+      window: counts.every((m) => /interval\s+'1 hour'/i.test(m[0])) ? "1 hour" : null,
+      cap: overall?.[1] ?? null,
+      convCap: conv?.[1] ?? null,
+      convKeys: !!conv,
+    };
+    expect(trigger).toEqual({ skipsNotices: true, window: "1 hour", cap: "120", convCap: "30", convKeys: true });
     expect(policy).toEqual(trigger);
   });
 

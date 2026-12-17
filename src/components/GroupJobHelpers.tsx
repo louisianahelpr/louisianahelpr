@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
-import { CheckCircle2, MessageCircle, XCircle } from "lucide-react";
+import { CheckCircle2, MessageCircle, UserMinus, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -458,20 +458,17 @@ export function GroupJobHelpers({
                   />
                 )}
                 {canRemove && (
-                  // 44px target (Apple HIG) with a negative inset so the row's
-                  // visual rhythm is unchanged — the bare 16px icon was a
-                  // quarter of the minimum and sat next to a status pill.
-                  // Confirm first: this drops a Helpr who has already accepted.
-                  <button
-                    type="button"
-                    onClick={() => setPendingRemoval(h)}
+                  // JOB-531 (audit 1216): a bare 16px XCircle (the same icon as the no-show chip) read as "dismiss this
+                  // card". It is a labelled chip like the other actions now. Confirm first: this drops a Helpr who
+                  // has already accepted.
+                  <CrewChip
+                    icon={UserMinus}
+                    label="Remove"
+                    ariaLabel={`Remove ${h.helperName || "this Helpr"} from this crew`}
+                    tone={onMessage ? "quietDanger" : "danger"}
                     disabled={removingIds.has(h.id)}
-                    aria-label={`Remove ${h.helperName || "Helpr"} from this job`}
-                    className="-m-2.5 p-2.5 shrink-0 inline-flex items-center justify-center rounded-full transition-colors disabled:opacity-40"
-                    style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-                  >
-                    <XCircle className="w-4 h-4" />
-                  </button>
+                    onClick={() => setPendingRemoval(h)}
+                  />
                 )}
               </div>
             </div>
@@ -479,15 +476,19 @@ export function GroupJobHelpers({
         </div>
       )}
 
+      {/* JOB-534 (audit 1216): one row per unfilled seat put a wall of identical "Open spot" rows (about 560px for a
+          crew of 10) over the Applicants button. One row now: up to 4 overlapping dashed circles and the count. */}
       {remaining > 0 && (
-        <ul aria-label="Open spots" className="space-y-1">
-          {Array.from({ length: remaining }, (_, i) => (
-            <li key={i} className="flex min-h-14 items-center gap-3 py-1">
-              <span aria-hidden className="h-10 w-10 shrink-0 rounded-full border-2 border-dashed border-border" />
-              <span className="text-ds-15 font-semibold text-muted-foreground">Open spot</span>
-            </li>
-          ))}
-        </ul>
+        <div data-open-spots="" className="flex min-h-14 items-center gap-3 py-1">
+          <span aria-hidden className="flex shrink-0 -space-x-4">
+            {Array.from({ length: Math.min(remaining, 4) }, (_, i) => (
+              <span key={i} className="h-10 w-10 rounded-full border-2 border-dashed border-border bg-card" />
+            ))}
+          </span>
+          <span className="text-ds-15 font-semibold text-muted-foreground">
+            {remaining === 1 ? wordInLang("jw.crewOpenSpot", "1 open spot") : wordInLang("jw.crewOpenSpots", `${remaining} open spots`, { n: remaining })}
+          </span>
+        </div>
       )}
       {/* How a crew works, from the real rules: ONE Approve & Pay pays every member on the roster their frozen share
           (process-scheduled-payouts pays each group_job_helpers row its share_cents; no per-member confirm is read,

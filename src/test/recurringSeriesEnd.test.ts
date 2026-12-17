@@ -32,7 +32,7 @@
  * @mutate supabase/functions/charge-recurring-visits/index.ts | recurring_helper_id, helper_id, status, series_ended_on, payment_status, dispute_status, stripe_payment_intent_id, helper_fee_percent, helper_fee_flat_cents, poster_fee_flat_cents, platform_fee_percent", | recurring_helper_id, helper_id, status, payment_status, dispute_status, stripe_payment_intent_id, helper_fee_percent, helper_fee_flat_cents, poster_fee_flat_cents, platform_fee_percent",
  * @mutate supabase/functions/charge-recurring-visits/index.ts | Can't make it? Cancel this visit from My Jobs. | Can't make it? Release the date from My Jobs.
  * @mutate src/components/series/JobSeriesCardControls.tsx | <EndSeriesControl jobId={job.id} | <span data-x={job.id}
- * @mutate src/pages/posts/PostedJobSeriesControls.tsx | canEnd={!!job.recurring_helper_id && job.status !== "cancelled"} | canEnd={false}
+ * @mutate src/pages/posts/PostedJobSeriesControls.tsx | canEnd={job.status !== "cancelled" && !job.series_ended_on} | canEnd={false}
  */
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -148,7 +148,8 @@ describe("recurring series: end + schedule lock", () => {
     // The poster's card renders its series controls; they carry the strip's End.
     expect(blankComments(readFileSync("src/pages/posts/PostedJobCard.tsx", "utf8"))).toMatch(/<PostedJobSeriesControls job=\{job\}/);
     const posted = blankComments(readFileSync("src/pages/posts/PostedJobSeriesControls.tsx", "utf8"));
-    expect(posted).toMatch(/<SeriesStrip[\s\S]*?canEnd=\{!!job\.recurring_helper_id && job\.status !== "cancelled"\}/);
+    // JOB-530 (audit 1216): the poster may end a running series whether or not a Helpr committed.
+    expect(posted).toMatch(/<SeriesStrip[\s\S]*?canEnd=\{job\.status !== "cancelled" && !job\.series_ended_on\}/);
     const strip = blankComments(readFileSync("src/pages/posts/SeriesStrip.tsx", "utf8"));
     expect(strip).toMatch(/canEnd && !seriesEndedOn && next && \([\s\S]*?<EndSeriesControl/);
     // The Helpr's card renders the recurring footer row, which carries Leave.

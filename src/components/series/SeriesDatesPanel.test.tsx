@@ -213,7 +213,7 @@ describe("SeriesDatesPanel", () => {
       jobs: { data: [], error: null },
     };
     renderPanel({ isPoster: true, userId: "poster-1", nextStep: true });
-    await screen.findByRole("button", { name: /1 of 3 upcoming dates have a Helpr · 2 open/ });
+    await screen.findByRole("button", { name: /1 of 3 have a Helpr/ });
     expect(document.querySelector('[data-next-step="you"]')?.textContent).toBe("Next: find a Helpr for the open visits · 2 still need a Helpr");
   });
 
@@ -263,9 +263,12 @@ describe("SeriesDatesPanel", () => {
       ),
     );
     renderPanel({ isPoster: true, userId: "poster-1" });
-    fireEvent.click(await screen.findByRole("button", { name: /1 of 3 upcoming dates have a Helpr · 2 open/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /1 of 3 have a Helpr/ }));
     // Board 118 (restyle): a "Visits" list, each day with its real state under it, in sentence case.
     expect(screen.getByText("Visits")).toBeInTheDocument();
+    // JOB-535 (audit 1216): the summary is short enough for 375; the open count sits on the list's header.
+    expect(screen.getByRole("button", { name: /1 of 3 have a Helpr/ }).textContent).toBe("Visit dates · 1 of 3 have a Helpr");
+    expect(document.querySelector("[data-series-open-count]")?.textContent).toBe(" · 2 still need a Helpr");
     expect(screen.getAllByText("Has a Helpr")).toHaveLength(1);
     expect(screen.getAllByText("Open")).toHaveLength(2);
     fireEvent.click(await screen.findByRole("button", { name: "Offer dates" }));
@@ -285,10 +288,10 @@ describe("SeriesDatesPanel", () => {
       jobs: { data: [], error: null },
     };
     const first = renderPanel({ isPoster: true, userId: "poster-1", dateNeeded: "2054-09-09" });
-    expect(await screen.findByRole("button", { name: /0 of 4 upcoming dates have a Helpr · 4 open/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /0 of 4 have a Helpr/ })).toBeInTheDocument();
     first.unmount();
     renderPanel({ isPoster: true, userId: "poster-1", dateNeeded: "2054-09-09", firstVisitHasHelpr: true });
-    expect(await screen.findByRole("button", { name: /1 of 4 upcoming dates have a Helpr · 3 open/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /1 of 4 have a Helpr/ })).toBeInTheDocument();
     // The card hands the panel whether the first visit has its Helpr (the series' own job row's helper_id).
     const { readFileSync } = await import("node:fs");
     const { blankComments } = await import("@/test/helpers/blankNonCode");

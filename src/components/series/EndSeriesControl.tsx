@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -10,6 +10,28 @@ import { hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import { endSentence } from "@/lib/utils";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { formatJobDate } from "@/lib/dateUtils";
+import { louisianaToday } from "@/lib/declutter/moveDates";
+
+const END_GENERIC =
+  "No new visits will be booked or charged. Visits already booked stay on the calendar, and each can still be cancelled from its own card. This can't be undone.";
+
+/**
+ * JOB-533 (audit 1216): the poster's End series confirm, naming the visits already paid and booked (the series'
+ * child jobs end_recurring_series counts as booked_visits_remaining: accepted or in progress, today or later), so a
+ * poster isn't surprised that money already spent stays spent. `null` (not read yet, or the read failed) keeps the
+ * general sentence.
+ */
+export function endSeriesDescription(bookedDates: readonly string[] | null): string {
+  if (bookedDates === null) return END_GENERIC;
+  const n = bookedDates.length;
+  if (n === 0) return "No new visits will be booked or charged. This can't be undone.";
+  const shown = bookedDates.slice(0, 4).map(formatJobDate).join(" · ");
+  const list = n > 4 ? `${shown} · ${n - 4} more` : shown;
+  return n === 1
+    ? `No new visits will be booked or charged. 1 visit is already paid and stays booked (${list}). Cancel it from its own card if you don't want it. This can't be undone.`
+    : `No new visits will be booked or charged. ${n} visits are already paid and stay booked (${list}). Cancel any of them from its own card if you don't want them. This can't be undone.`;
+}
 
 /**
  * "End series" — the way out of a recurring series for BOTH parties: the
@@ -56,6 +78,23 @@ export function EndSeriesControl({
   };
   const [ending, setEnding] = useState(false);
   const queryClient = useQueryClient();
+  // JOB-533: read the booked visits when the poster opens the confirm, so it can name them before they end the series.
+  const bookedVisits = useQuery({
+    queryKey: ["series-booked-visits", jobId],
+    enabled: open && mode === "end",
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("jobs")
+        .select("date_needed")
+        .eq("parent_job_id", jobId)
+        .in("status", ["accepted", "in_progress"])
+        .gte("date_needed", louisianaToday())
+        .order("date_needed");
+      if (error) throw error;
+      return ((data ?? []) as Array<{ date_needed: string | null }>).map((r) => r.date_needed).filter((d): d is string => !!d);
+    },
+  });
 
   const endSeries = async () => {
     setEnding(true);
@@ -89,7 +128,7 @@ export function EndSeriesControl({
           : "Series ended. No new visits will be booked or charged.",
         booked > 0
           ? {
-              description: `${booked} visit${booked === 1 ? " is" : "s are"} already booked and still on the calendar — cancel ${booked === 1 ? "it" : "any of them"} from ${booked === 1 ? "its" : "their"} own card.`,
+              description: `${booked} visit${booked === 1 ? " is" : "s are"} already booked and still on the calendar. Cancel ${booked === 1 ? "it" : "any of them"} from ${booked === 1 ? "its" : "their"} own card.`,
             }
           : undefined,
       );
@@ -141,7 +180,7 @@ export function EndSeriesControl({
         description={
           mode === "leave"
             ? `Your upcoming dates that aren't booked yet go back to the series: ${endSentence(splitOk ? "another Helpr on it can pick them up, or the person who posted it can offer them to someone new" : "the person who posted it can offer them to someone new")} Giving up a date that starts within 24 hours counts as a reliability strike. Visits already booked stay yours; cancel one from its own card.`
-            : "No new visits will be booked or charged. Visits already booked stay on the calendar, and each can still be cancelled from its own card. This can't be undone."
+            : endSeriesDescription(bookedVisits.isSuccess ? bookedVisits.data : null)
         }
         primaryLabel={ending ? (mode === "leave" ? "Leaving…" : "Ending…") : mode === "leave" ? "Leave series" : "End series"}
         primaryTone="sienna"

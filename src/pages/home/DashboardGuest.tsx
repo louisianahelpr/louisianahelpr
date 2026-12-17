@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useRef, lazy, Suspense } from "react";
-import { browseFilteredEmptyCopy } from "@/lib/browseEmptyCopy";
+import { browseFilteredEmptyCopy, nextRadiusRung } from "@/lib/browseEmptyCopy";
 import { usePersistedBrowseView } from "@/hooks/usePersistedBrowseView";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -319,7 +319,7 @@ const DashboardGuest = () => {
         // quote one number.
         effectiveFee={TIER_PERKS.free.platformFeePercent}
         emptyStateCta={{
-          label: wordInLang("pub.guest.notifyCta", "Get pinged when a job lands"),
+          label: wordInLang("pub.guest.notifyCta", "Get job alerts"),
           onClick: () => navigate(NOTIFY_SIGNUP_URL),
         }}
       />
@@ -384,8 +384,7 @@ const DashboardGuest = () => {
         // Only a radius that RAN (A2-B5): before location is shared it keeps every job.
         const nearbyActive = filters.nearbyApplied;
         const currentMiles = filters.nearbyMiles ?? 0;
-        const nextMiles =
-          currentMiles < 5 ? 10 : currentMiles < 10 ? 25 : currentMiles < 25 ? 50 : 100;
+        const nextMiles = nextRadiusRung(currentMiles);
         return (
         <div className={emptyWrapperClass}>
           {isError ? (
@@ -406,12 +405,12 @@ const DashboardGuest = () => {
             title={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).title
-                : wordInLang("pub.guest.emptyTitle", "Nothing today, neighbor.")
+                : wordInLang("pub.guest.emptyTitle", "No open jobs right now.")
             }
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : wordInLang("pub.guest.emptyBody", "Jobs show up here as soon as neighbors post them.")
+                : wordInLang("pub.guest.emptyBody", "New jobs show up here as people post them.")
             }
             action={
               <GuestEmptyStateActions

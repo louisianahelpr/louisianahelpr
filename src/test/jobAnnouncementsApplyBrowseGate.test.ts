@@ -245,6 +245,11 @@ describe("Q392: every job announcement applies the browse gate and the early-acc
       ["fixture", /NOT is_seed OR NOT (?:public\.)?(?:seed_jobs_hidden_publicly|seed_hidden_in_discovery)\(\)/],
       ["credential", /COALESCE\(credential_tier, 0\) = 0 OR .*my_credential_tier\(\)/],
       ["review", /^\(NOT \(EXISTS \( SELECT 1 FROM ban_settlement_queue q WHERE q\.user_id = jobs\.customer_id AND q\.review_state = 'open'::text\)\)\)/],
+      // JOB-026 (20261216234044): the feed hides a poster on either side of a block. Not a PIECE of
+      // job_announceable_to: the gate takes no viewer session, and each announcement checks the block for its own
+      // recipient (deliver_saved_search_alert and deliver_parish_match_alert, Q2275; the digest; instant-job-match,
+      // 20261115064940).
+      ["blocked", /^NOT \(EXISTS \( SELECT 1 FROM user_blocks b WHERE \(b\.blocker_id = auth\.uid\(\) AND b\.blocked_id = jobs\.customer_id\) OR \(b\.blocker_id = jobs\.customer_id AND b\.blocked_id = auth\.uid\(\)\)\)\)$/],
     ];
     const unmatched = parts.filter((p) => !MIRRORED.some(([, re]) => re.test(p)));
     expect(unmatched, "open_jobs_browse gained a gate: add it to job_announceable_to and PIECES").toEqual([]);

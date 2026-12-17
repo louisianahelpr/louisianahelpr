@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
+import { scanAll, scanDefect } from "../_shared/paginate.ts";
 import { LISTED_PAYMENT_STATUSES } from "../_shared/listedPaymentStatus.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -191,13 +192,24 @@ serve(async (req) => {
     // approval_status = 'approved' until Q205b), non-banned, not the poster. Tier-priority
     // (Elite gets matched first / more aggressively) can come back as a
     // sort dimension once the user base actually splits across tiers.
-    const { data: helpers, error: helpersError } = await supabase
-      .from("profiles")
-      .select("user_id, full_name, skills, location, subscription_tier, subscription_expires_at, ban_status, parish, latitude, longitude, available_until")
-      .eq("email_verified", true)
-      .neq("user_id", job.customer_id);
-
-    if (helpersError) throw helpersError;
+    //
+    // JOB-036 (audit 12-03): an unpaged read stops at PostgREST's 1000-row cap, so past 1000 verified members the
+    // candidates were cut arbitrarily before ranking. scanAll pages past the cap (ordered by user_id) and proves it
+    // read every row against the server's exact count; a short or failed read is an error, never a quiet subset.
+    const helperScan = await scanAll<{
+      user_id: string; full_name: string | null; skills: string | null; location: string | null;
+      subscription_tier: string | null; subscription_expires_at: string | null; ban_status: string | null;
+      parish: string | null; latitude: number | null; longitude: number | null; available_until: string | null;
+    }>("instant-job-match candidates", (countOpt) =>
+      supabase
+        .from("profiles")
+        .select("user_id, full_name, skills, location, subscription_tier, subscription_expires_at, ban_status, parish, latitude, longitude, available_until", countOpt)
+        .eq("email_verified", true)
+        .neq("user_id", job.customer_id)
+        .order("user_id", { ascending: true }));
+    const helperDefect = scanDefect("instant-job-match candidates", helperScan);
+    if (helperDefect) throw new Error(helperDefect);
+    const helpers = helperScan.rows;
 
     // Exclude anyone in a block relationship with the poster (either
     // direction). Without this, blocking a user doesn't stop them being

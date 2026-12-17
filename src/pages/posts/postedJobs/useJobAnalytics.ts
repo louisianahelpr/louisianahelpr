@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { type Job, type EnrichedApplication } from "../../../components/job-card/activityConstants";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { report } from "@/lib/errorLogger";
 
 export type JobAnalytics = {
   viewCount: number;
@@ -39,7 +40,9 @@ export function useJobAnalytics(
       if (error) {
         // PGRST202 = function not yet deployed to production — degrade gracefully
         if (isMissingRpcNamed(error, "get_job_view_counts")) return {};
-        // Other errors: swallow so the feed still renders
+        // Other errors: the feed still renders, but the failure is reported (JOB-032) so "Seen by 0" on every
+        // job is never a silent outage.
+        report(error, { severity: "warning", tags: { source: "useJobAnalytics.viewCounts" } });
         return {};
       }
       const result: Record<string, number> = {};

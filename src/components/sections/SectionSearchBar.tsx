@@ -113,7 +113,7 @@ export function SectionSearchBar(props: { noun: string; home: string } & (FieldP
     setOpened(false);
   };
   return (
-    <form role="search" aria-label={label} data-section-search-bar="" data-open="" data-search-open="" onSubmit={(e) => e.preventDefault()}
+    <form role="search" aria-label={label} data-section-search-bar="" data-open="" data-search-open="" onSubmit={(e) => { e.preventDefault(); inputRef.current?.blur(); }}
       className={`${BAR} focus-within:ring-2 focus-within:ring-ring`}>
       <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
       <span className="relative flex min-w-0 flex-1 items-center">

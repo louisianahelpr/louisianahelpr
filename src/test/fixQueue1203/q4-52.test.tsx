@@ -138,14 +138,14 @@ describe("Q4-52", () => {
   });
 
   it("FTU-0152: no claim that jobs post all day or every day, in the app, the raw HTML shell and Spanish", () => {
-    expect(enPublic["pub.guest.emptyBody"]).toBe("Jobs show up here as soon as neighbors post them.");
+    expect(enPublic["pub.guest.emptyBody"]).toBe("New jobs show up here as people post them.");
     expect(enPublic["pub.job.unavailableBody"]).toBe("It may have been filled, expired, or removed. See what’s open now.");
     const everyDay = /throughout the day|every day|todo el día|Cada día/i;
     for (const v of [enPublic["pub.guest.emptyBody"], enPublic["pub.job.unavailableBody"], esPublic["pub.guest.emptyBody"], esPublic["pub.job.unavailableBody"]]) {
       expect(v).not.toMatch(everyDay);
       plain(v);
     }
-    expect(SHELL_EMPTY_HTML).toContain(">Jobs show up here as soon as neighbors post them.</p>");
+    expect(SHELL_EMPTY_HTML).toContain(">New jobs show up here as people post them.</p>");
     expect(SHELL_EMPTY_HTML).not.toMatch(/throughout the day/);
     for (const f of ["src/pages/jobs/AppliedJobsTab.tsx", "src/pages/jobs/JobDetail.tsx", "src/pages/home/DashboardGuest.tsx"]) {
       expect(code(f)).not.toMatch(/New jobs (are posted across Louisiana every day|post throughout the day)/);

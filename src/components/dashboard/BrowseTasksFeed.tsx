@@ -1,6 +1,6 @@
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { Suspense, useCallback, useMemo, useRef, useEffect, useState } from "react";
-import { browseFilteredEmptyCopy, browseGroupEmptyTitle } from "@/lib/browseEmptyCopy";
+import { browseFilteredEmptyCopy, browseGroupEmptyTitle, nextRadiusRung } from "@/lib/browseEmptyCopy";
 import { JOB_CATEGORY_GROUPS, groupTileLabel } from "@/lib/jobCategoryGroups";
 import { Search } from "lucide-react";
 import { MapShowListPill } from "./MapShowListPill";
@@ -32,6 +32,7 @@ import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { ScrollAwaySpacer } from "@/components/sections/ScrollAwayScope";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { JobsSaveSearchRow } from "@/components/dashboard/JobsSaveSearchRow";
+import { NearbyUnavailableLine } from "@/components/dashboard/NearbyUnavailableLine";
 import type { BrowseTasksFeedProps } from "@/components/dashboard/browseTasksFeedProps";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -343,7 +344,7 @@ export function BrowseTasksFeed({
         // Owner 11-14 (Depop/Vinted audit item 5): room for Jobs' tabs and chips, which overlay the list's top on a phone
         // and slide away while it scrolls down (ScrollAway.tsx). None in the map view, so the rows stay steady there.
         // Deep audit 11-22 #29: Save this search sits right under the spacer while the chips overlay the list (a phone).
-        top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /></>}
+        top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" /><NearbyUnavailableLine unavailable={filters.nearbyUnavailable} loading={filters.userLoc?.status === "loading" || filters.userLoc?.status === "idle"} onRetry={filters.retryLocation} /></>}
       >
       {/* Job list — rendered directly in the PageScaffold panel (which is
           already a frosted liquid-glass surface), mirroring the Messages /
@@ -354,9 +355,12 @@ export function BrowseTasksFeed({
       // Owner 10-31: a failed or offline read is never "Nothing today" or "0". Jobs already loaded stay on screen.
       <div className="px-3 pt-4 flex-1 min-h-0 flex">
         <ErrorState
-          title="Can't load jobs right now."
+          // JOB-031: the guest board's title and words, so one outage reads the same signed in or out, in both languages.
+          title={wordInLang("pub.jobsLoadFailed", "We couldn't load jobs.")}
           // Audit 11-21 (P16): no "pull" or "tap" (desktop web has neither), the guest board's words.
-          body={offline ? "You're offline. Jobs will load when you're back online." : "Try again. If it sticks, our end is having a hiccup, not yours."}
+          body={offline
+            ? wordInLang("jh.feed.offline", "You're offline. Jobs will load when you're back online.")
+            : wordInLang("pub.retryBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
           onRetry={refresh}
         />
       </div>
@@ -380,7 +384,8 @@ export function BrowseTasksFeed({
         const currentMiles = filters.nearbyMiles ?? 0;
         // Next-rung suggestion — round-numbered radii (5/10/25/50) read
         // cleaner in a sentence than the previous value × 2 ("13 mi").
-        const nextMiles = currentMiles < 5 ? 10 : currentMiles < 10 ? 25 : currentMiles < 25 ? 50 : 100;
+        // JOB-039: past 50 mi the next step is every distance (no chip shows 100).
+        const nextMiles = nextRadiusRung(currentMiles);
         // J10: a search is named as a search (browseEmptyCopy.ts).
         const filtered = browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles });
         // Owner 11-13: a category chip alone on an empty group gets the group's own empty state, not "Clear filters".
@@ -422,16 +427,18 @@ export function BrowseTasksFeed({
             narrowed ? (
               nearbyActive ? (
                 <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
+                  {nextMiles !== null && (
                   <BarkPillButton onClick={() => filters.setLocationFilter(`nearby:${nextMiles}`)}>
                     {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
                   </BarkPillButton>
+                  )}
                   <Button
                     variant="ghost"
                     onClick={() => filters.setLocationFilter("")}
                     className="font-sans font-medium"
                     style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                   >
-                    {wordInLang("jh.empty.allLocations", "Show all locations")}
+                    {wordInLang("jh.empty.allLocations", "Show every distance")}
                   </Button>
                 </div>
               ) : (

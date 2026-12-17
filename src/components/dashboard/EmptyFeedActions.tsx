@@ -34,7 +34,7 @@ export function EmptyFeedActions({ onNotify }: { onNotify: () => void }) {
     <HideSectionCreateFab />
     <EmptyStateActions
       primary={{ label: wordInLang("jh.empty.postJob", "Post a job"), onClick: gate("post", () => navigate("/post-job")), buttonProps: gatedProps("post") }}
-      secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: onNotify }}
+      secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), onClick: onNotify }}
       secondaryIcon={Bell}
     />
     </>

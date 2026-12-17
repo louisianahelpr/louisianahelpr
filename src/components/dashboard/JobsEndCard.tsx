@@ -5,6 +5,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { Link, useNavigate } from "react-router-dom";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
 
 type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
 
@@ -57,6 +58,9 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       onWiden={onWiden}
       widenLabel={widenLabel}
       title={says.title}
+      // JOB-018: Browse leaves out the viewer's own jobs, so a new poster scrolling to check theirs went live never
+      // found it and was never told why. The note reads its own count and hides at 0 (and signed out).
+      footnote={<OwnOpenJobsNote userId={userId} />}
       onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
       // V-107 (visual audit 12-03): "Check back soon." left nothing to do; someone who came to hire gets a way on.
       footnote={

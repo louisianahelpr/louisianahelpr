@@ -33,7 +33,6 @@ import type { TrackingData } from "@/components/JobTracking";
 import { logWithdrawReason, type WithdrawReason } from "@/lib/applicationWithdrawAnalytics";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
-import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 
 export interface AppliedJobsTabProps {

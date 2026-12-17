@@ -36,7 +36,7 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 interface HelperRevisionCardProps {
   jobId: string;
   posterId: string | null;
-  /** JOB-305: the tips name the person who posted the job ("Message Sam"); null falls back to the role words. */
+  /** JOB-305 / JOB-319: the poster's first name, for the tips ("Message Sam") and the header ("Sam asked for a fix"); null falls back to the role words. */
   posterFirst?: string | null;
   /** Legacy fallback: the revision_note column on jobs */
   legacyRevisionNote: string | null;
@@ -52,8 +52,6 @@ interface HelperRevisionCardProps {
    * `job_revisions.status`.
    */
   onAcceptedChange?: (accepted: boolean) => void;
-  /** JOB-319: the poster's first name ("" when unknown), so the header says who asked. */
-  posterFirst?: string;
 }
 
 /** Stable empty array: a fresh `[]` each render would be a new identity, and
@@ -88,7 +86,6 @@ export function HelperRevisionCard({
   onAccepted,
   onAcceptedChange,
   posterFirst = null,
-  posterFirst = "",
 }: HelperRevisionCardProps) {
   const [revision, setRevision] = useState<RevisionRow | null>(null);
   const [accepting, setAccepting] = useState(false);

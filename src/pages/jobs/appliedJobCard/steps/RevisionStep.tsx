@@ -5,7 +5,6 @@ import { HelperRevisionCard } from "@/pages/jobs/HelperRevisionCard";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { HelperPhotoAsk } from "./HelperPhotoAsk";
-import { posterFirstName } from "@/lib/deletedPerson";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -55,7 +54,6 @@ export function RevisionStep({
       legacyRevisionNote={job.revision_note ?? null}
       onAccepted={() => { /* optimistically keep showing the card — parent refetches */ }}
       onAcceptedChange={onRevisionAcceptedChange}
-      posterFirst={posterFirstName(app.posterName)}
     />
   );
 

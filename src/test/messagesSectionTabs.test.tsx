@@ -46,7 +46,7 @@
  * @mutate src/components/messages/SectionInboxEmpty.tsx |   return empty.Lead ? <empty.Lead empty={box} /> : box; |   return box;
  * Q2663: Unread with nothing unread has its own empty line, not "No messages yet".
  * @mutate src/pages/messages/useMessageSections.tsx |   if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0 && !noChatsAtAll) { |   if (section === "unread" && shown.length < 0 && orderTalkUnread.length === 0 && !noChatsAtAll) {
- * @mutate src/components/messages/ConversationListBody.tsx | <div className="space-y-2">{sectionEmpty?.Lead && !searchQuery.trim() && !selectMode && <sectionEmpty.Lead empty={null} />} | <div className="space-y-2">{null}
+ * @mutate src/components/messages/ConversationListBody.tsx | <div className="space-y-2">{sectionEmpty?.Lead && !selectMode && <sectionEmpty.Lead empty={null} query={query} />} | <div className="space-y-2">{null}
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

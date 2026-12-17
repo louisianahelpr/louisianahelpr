@@ -435,7 +435,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.po.readyHint": "Hasta {n} días desde hoy.",
   "sed.po.goalOn": "Hacerlo solo si lo piden suficientes personas (una meta)",
   "sed.po.goalCount": "Cuántos tienen que pedir",
-  "sed.po.goalBy": "Para el",
+  "sed.po.goalBy": "Alcanzar la meta para el",
   "sed.po.goalPlaceholder": "Fecha de la meta",
   "sed.po.capOn": "Poner un límite de pedidos",
   "sed.po.capMost": "Lo más que acepto",

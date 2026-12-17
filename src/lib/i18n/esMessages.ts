@@ -288,6 +288,26 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.blockCancel": "Cancelar",
   "msg.shop.blocked": "Bloqueado. Este chat ya está cerrado.",
   "msg.shop.blockSharedJob": "Tiene un trabajo con esta persona, así que nada cambió. Para bloquearla, abra ese trabajo. Verá cualquier cargo primero.",
+  // SHO-392: shop chat refusals.
+  "msg.shop.errNotFound": "Este chat no está disponible.",
+  "msg.shop.errClosed": "Esta tienda no está en Helpr ahora, así que el chat está cerrado.",
+  "msg.shop.errBlocked": "No puede enviar mensajes en este chat ahora.",
+  "msg.shop.errInvalidMessage": "Escriba un mensaje de hasta 1,000 caracteres.",
+  "msg.shop.errRateLimited": "Espere un poco y vuelva a enviarlo.",
+  // SHO-393 / SHO-394: the chat composer and the contact filter's words.
+  "msg.shop.date": "Fecha: {day}",
+  "msg.shop.writeShop": "Escriba a la tienda",
+  "msg.shop.writeTo": "Escriba a {name}",
+  "msg.shop.leakPhone": "Quite el número de teléfono para enviarlo. Mantener el chat en la app protege su pedido.",
+  "msg.shop.leakEmail": "Quite el correo electrónico para enviarlo. Mantener el chat en la app protege su pedido.",
+  "msg.shop.leakPay": "Los pedidos de tiendas se pagan con el pago de Helpr, así que el chat no puede acordar otra forma de pago. Quite esa parte para enviarlo.",
+  "msg.shop.leakContact": "Quite los datos de contacto para enviarlo. Mantener el chat en la app protege su pedido.",
+  // SHO-392: Messages -> Shops list.
+  "msg.shop.inboxFailed": "No pudimos cargar sus chats con tiendas.",
+  "msg.shop.inboxLoading": "Cargando sus chats con tiendas",
+  "msg.shop.inboxLabel": "Chats con tiendas",
+  // SHO-403: the shop dashboard's Messages row.
+  "msg.shop.dashNew": "Mensajes · {n} nuevos",
   "msg.empty.declutter.goSelling": "Ir a Vendiendo",
   "msg.notifWaitingOne": "Tiene 1 notificación nueva.",
   "msg.notifWaitingN": "Tiene {n} notificaciones nuevas.",

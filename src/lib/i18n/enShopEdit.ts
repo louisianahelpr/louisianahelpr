@@ -455,7 +455,7 @@ export const enShopEdit = {
   "sed.po.readyHint": "Up to {n} days out.",
   "sed.po.goalOn": "Only make it if enough people order (a goal)",
   "sed.po.goalCount": "How many need to be ordered",
-  "sed.po.goalBy": "By",
+  "sed.po.goalBy": "Reach the goal by",
   "sed.po.goalPlaceholder": "Goal date",
   "sed.po.capOn": "Limit how many I take",
   "sed.po.capMost": "Most I'll take",

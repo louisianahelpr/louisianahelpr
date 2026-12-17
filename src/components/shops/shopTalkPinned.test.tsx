@@ -2,7 +2,7 @@
  * S2-036 (Shops audit 2): the shop chat sheet is a chat. Only the messages scroll (the title, the reply box and Send
  * stay put), and it opens at the newest message.
  * S2-025: a message from the other side that arrives while it is open is read out (polite live region), and the
- * message box shows its n/1000 count.
+ * message box shows its n/1000 count (SHO-393: from 900 characters).
  *
  * @mutate src/components/shops/ShopTalk.tsx |     if (el) el.scrollTop = el.scrollHeight; |     void el;
  */
@@ -76,9 +76,12 @@ describe("S2-025: live announcements and the character count", () => {
     await act(async () => { await qc.refetchQueries({ queryKey: ["shops", "talk", TALK] }); });
     await waitFor(() => expect(live.textContent).toBe("New message from Mae's Bakery: message m4"));
     const box = screen.getByLabelText("Message");
-    expect(document.querySelector("[data-shop-talk-count]")?.textContent).toBe("0/1000");
+    // SHO-393: the count shows only near the limit (from 900 characters).
+    expect(document.querySelector("[data-shop-talk-count]")).toBeNull();
     fireEvent.change(box, { target: { value: "Hello" } });
-    expect(document.querySelector("[data-shop-talk-count]")?.textContent).toBe("5/1000");
+    expect(document.querySelector("[data-shop-talk-count]")).toBeNull();
+    fireEvent.change(box, { target: { value: "a".repeat(950) } });
+    expect(document.querySelector("[data-shop-talk-count]")?.textContent).toBe("950/1000");
     expect(box.getAttribute("aria-describedby")).toContain("shop-talk-count-");
   });
 });

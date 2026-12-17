@@ -299,6 +299,26 @@ export const enMessages = {
   "msg.shop.blockCancel": "Cancel",
   "msg.shop.blocked": "Blocked. This chat is closed now.",
   "msg.shop.blockSharedJob": "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
+  // SHO-392: shop chat refusals.
+  "msg.shop.errNotFound": "This chat isn't available.",
+  "msg.shop.errClosed": "This shop isn't on Helpr right now, so the chat is closed.",
+  "msg.shop.errBlocked": "You can't message in this chat right now.",
+  "msg.shop.errInvalidMessage": "Write a message of up to 1,000 characters.",
+  "msg.shop.errRateLimited": "Slow down a little, then send again.",
+  // SHO-393 / SHO-394: the chat composer and the contact filter's words.
+  "msg.shop.date": "Date: {day}",
+  "msg.shop.writeShop": "Write to the shop",
+  "msg.shop.writeTo": "Write to {name}",
+  "msg.shop.leakPhone": "Take the phone number out to send this. Keeping the chat in the app keeps your order protected.",
+  "msg.shop.leakEmail": "Take the email address out to send this. Keeping the chat in the app keeps your order protected.",
+  "msg.shop.leakPay": "Shop orders are paid through Helpr checkout, so the chat can't arrange another way to pay. Take that part out to send.",
+  "msg.shop.leakContact": "Take the contact details out to send this. Keeping the chat in the app keeps your order protected.",
+  // SHO-392: Messages -> Shops list.
+  "msg.shop.inboxFailed": "We couldn't load your shop chats.",
+  "msg.shop.inboxLoading": "Loading your shop chats",
+  "msg.shop.inboxLabel": "Shop chats",
+  // SHO-403: the shop dashboard's Messages row.
+  "msg.shop.dashNew": "Messages · {n} new",
   // Fix queue Q3-16 FTU-0472: a seller with a live listing goes to Selling from the empty Declutter chip.
   "msg.empty.declutter.goSelling": "Go to Selling",
   "msg.notifWaitingOne": "You have 1 new notification.",

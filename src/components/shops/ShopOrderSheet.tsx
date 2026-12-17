@@ -61,6 +61,7 @@ import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
 import { fetchHandoverMode } from "@/lib/shops/handover";
+import { useShopsPausedForMe } from "./ShopEditNotices";
 import { HandoverModeNote } from "./ShopHandoverModePicker";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { chosenLines, isItemKey, markShopCartSent, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
@@ -120,6 +121,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const qc = useQueryClient();
   // One heading id per instance (A0-L1), for whichever state is showing.
   const headId = useId();
+  // SHO-420: at the strike limit Shops is paused for the member; the sheet says so and offers nothing to fill in
+  // (the server still refuses shop_strikes_blocked on its own).
+  const struck = useShopsPausedForMe();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId), enabled: !!shopId });
   // Items with option lists (variants): their combinations, prices and stock.
@@ -158,6 +162,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // A preorder is ordered on its own: one item, no day to pick, pickup only (v1).
   const preorder = chosen.length === 1 ? preorders.data?.get(chosen[0].item.id) ?? null : null;
   const preorderChosen = chosen.some((l) => preorders.data?.has(l.item.id));
+  const orderablePreorders = orderable.filter((i) => preorders.data?.has(i.id)).length;
   const leadDays = chosen.reduce((m, l) => Math.max(m, l.item.lead_time_days), 0);
   const itemsCents = chosen.reduce((sum, l) => sum + l.unit * l.n, 0);
   const t = terms.data ? withClosedForToday(terms.data, hours) : undefined;
@@ -337,12 +342,19 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
     <section className={`space-y-4 ${SHEET_CARD} ${SHEET_WIDTH}`} aria-labelledby={headId}>
       <div className="space-y-1">
         <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
-        {preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p> : (
-          <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">{shopWords(ORDER_HOLD_TEXT)}</p>
+        {/* SHO-382: a shop whose only orderable items are preorders never promises a card hold (a preorder is paid
+            in full); a mix says so beside the hold line. */}
+        {preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p>
+          : orderablePreorders === orderable.length ? <p className="text-ds-14 text-foreground" data-order-sheet-all-preorders="">{tr("sho.sheet.allPreorders")}</p> : (
+          <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">
+            {shopWords(ORDER_HOLD_TEXT)}
+            {orderablePreorders > 0 && <> {tr("sho.sheet.somePreorders")}</>}
+          </p>
         )}
       </div>
       {/* Q2110: a buyer with Shops strikes sees them here, and at the strike limit the day Shops opens again. */}
       <ShopMyStrikes />
+      {struck ? null : (<>
 
       <ul className="space-y-3">
         {orderable.map((i) => {
@@ -561,6 +573,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         </p>
       )}
       {missing && <p id="shop-order-missing" className="text-center text-ds-11 text-muted-foreground" data-testid="shop-order-missing">{missing}</p>}
+      </>)}
     </section>
   );
 }

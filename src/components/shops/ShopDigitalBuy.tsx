@@ -15,6 +15,7 @@
  *
  * The server re-checks every rule; nothing here is the protection.
  */
+import { useShopsPausedForMe } from "./ShopEditNotices";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -71,6 +72,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
     if (buyParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
   };
 
+  // SHO-420: at the Shops strike limit there is no Buy (the order card above says why and until when).
+  const struck = useShopsPausedForMe();
   // SHO-358: in the app nothing shows until StoreKit has said which storefront this is.
   if (downloads.length === 0 || mode === "pending") return null;
 
@@ -121,7 +124,7 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
               <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
               <p className="text-ds-11 text-muted-foreground">{t("shb.sp.dl.kind")}</p>
             </div>
-            {mode === "none" ? (
+            {mode === "none" || struck ? (
               <span className="text-ds-13 font-semibold">{formatItemPrice(d.price_cents)}</span>
             ) : (
               <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
@@ -132,7 +135,7 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
         ))}
       </ul>
       {mode === "none" && <p className="text-ds-13 text-muted-foreground" data-testid="shop-digital-not-in-app">{t("shb.items.notInApp")}</p>}
-      {picked && !isNativePlatform && (
+      {picked && !struck && !isNativePlatform && (
         <div className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
           {/* SHO-380: a real heading for the step. */}
           <h3 className="text-base font-bold [overflow-wrap:anywhere]">{t("shb.sp.dl.buyTitle", { title: picked.title })}</h3>

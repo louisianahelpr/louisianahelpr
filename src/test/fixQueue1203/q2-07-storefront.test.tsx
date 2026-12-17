@@ -5,7 +5,7 @@
  * when it can't tell, the downloads show with no Buy and "Downloads aren't sold in the app." The website is unchanged.
  *
  * @mutate src/hooks/useDownloadBuyMode.ts |   return code === "USA" \|\| code === "US"; |   return true;
- * @mutate src/components/shops/ShopDigitalBuy.tsx |             {mode === "none" ? ( |             {false ? (
+ * @mutate src/components/shops/ShopDigitalBuy.tsx |             {mode === "none" \|\| struck ? ( |             {false ? (
  * @mutate src/components/shops/ShopItemsList.tsx | && (buyMode === "web" \|\| buyMode === "app") ? buyDigital | ? buyDigital
  * @mutate src/components/shops/ShopItemSheet.tsx | (buyMode === "none" ? t("shb.items.notInApp") : t("sho.item.buyBelow")) | t("sho.item.buyBelow")
  */

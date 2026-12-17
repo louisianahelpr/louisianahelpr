@@ -62,7 +62,7 @@ describe("JOB-579: active application restriction", () => {
     const buttons = screen.getAllByRole("button", { name: "End restriction" });
     fireEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("admin_lift_helper_restriction", { p_helper_id: "u-1" }));
-    await waitFor(() => expect(h.success).toHaveBeenCalledWith("Restriction lifted. Sam can apply to jobs again."));
+    await waitFor(() => expect(h.success).toHaveBeenCalledWith("Restriction lifted. Sam can apply to jobs again.", undefined));
   });
 
   it("a refused lift says why in plain words", async () => {

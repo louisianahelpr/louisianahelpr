@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import "@/lib/i18n/enJobsHelpr";
 import { t } from "@/lib/i18n/language";
 import { Bookmark, Rocket, Zap } from "lucide-react";
@@ -244,9 +245,9 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
           {onShowHidden && hiddenCount > 0 && (
             <div data-filter-hidden-jobs="" className="flex items-center justify-between gap-3 text-ds-13">
               <span className="text-foreground">{t("jh.f.hiddenN", { n: hiddenCount })}</span>
-              <button type="button" onClick={onShowHidden} className="font-medium text-foreground underline underline-offset-2">
+              <InlineTextButton onClick={onShowHidden} className="font-medium text-foreground underline underline-offset-2">
                 {t("jh.f.showHidden")}
-              </button>
+              </InlineTextButton>
             </div>
           )}
           {savedSearchesButton}

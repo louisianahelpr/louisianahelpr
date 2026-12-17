@@ -17,6 +17,8 @@ const rpcMock = vi.fn();
 const invokeMock = vi.fn();
 let disputedRows: unknown[] = [];
 
+// JOB-465 (jobs train): the card asks whether the dispute came from a Guarantee request (its own query); not this test.
+vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
 vi.mock("@/integrations/supabase/client", () => {
   const build = (table: string) => {
     const b: Record<string, unknown> = {};

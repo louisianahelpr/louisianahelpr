@@ -1,4 +1,5 @@
 import { ReasonRow } from "@/components/ui/ReasonRow";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { useState, useCallback } from "react";
@@ -179,8 +180,8 @@ export const AppliedJobsTab = ({
     );
     hapticSuccess();
     const title = withdrawTarget.jobTitle;
-    if (title) toast.success(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }));
-    else toast.success(wordInLang("jw.withdrawn", "Application withdrawn"));
+    if (title) confirmConsequential(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }));
+    else confirmConsequential(wordInLang("jw.withdrawn", "Application withdrawn"));
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);

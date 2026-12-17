@@ -1,4 +1,5 @@
 import { wordInLang } from "@/lib/i18n/inLang";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 /**
  * JOB-019 (audit 12-03): with a distance picked but no position (location declined or failed), the list keeps every
@@ -15,9 +16,9 @@ export function NearbyUnavailableLine({ unavailable, loading, onRetry }: {
   return (
     <p role="status" data-nearby-unavailable="" className="px-4 pt-2 font-sans text-ds-13 text-muted-foreground">
       {wordInLang("jh.f.noLocList", "We can't see your location, so this list shows every distance.")}{" "}
-      <button type="button" onClick={onRetry} className="font-medium text-foreground underline underline-offset-2">
+      <InlineTextButton onClick={onRetry} className="font-medium text-foreground underline underline-offset-2">
         {wordInLang("jh.f.tryAgain", "Try again")}
-      </button>
+      </InlineTextButton>
     </p>
   );
 }

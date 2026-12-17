@@ -305,7 +305,7 @@ const DISPUTES_PATH = "/admin?view=disputes";
 
 /** JOB-581: Admin > Disputes. The dialog is also rendered outside a router (its own tests), so a plain link there. */
 function OpenDisputesButton() {
-  return useInRouterContext() ? <RoutedOpenDisputes /> : <OpenDisputesBody onOpen={() => window.location.assign(DISPUTES_PATH)} />;
+  return useInRouterContext() ? <RoutedOpenDisputes /> : <OpenDisputesBody onOpen={() => window.location.assign("/admin?view=disputes")} />;
 }
 function RoutedOpenDisputes() {
   const navigate = useNavigate();

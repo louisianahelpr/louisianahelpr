@@ -80,7 +80,7 @@ describe("the consequential call sites still use it", () => {
     ["src/components/profile/PasswordResetCard.tsx", 't("sec.pwSent"'],
     ["src/components/profile/SecurityTab.tsx", 't("sec.checkInbox"'],
     ["src/components/profile/SubscriptionTab.tsx", "Membership status refreshed."],
-    ["src/pages/posts/postedJobCard/PostedJobActions.tsx", "Dispute resolved — payment released"],
+    ["src/pages/posts/postedJobCard/PostedJobActions.tsx", "t(\"jp.disputeResolvedReleased\")"], // its words moved to enJobPoster ("Dispute resolved. The payment is released to your Helpr.")
     ["src/pages/jobs/appliedJobCard/DisputedSection.tsx", "the payment is off hold"],
     ["src/components/admin/AdminDisputes.tsx", "Dispute settled"],
   ];

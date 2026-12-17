@@ -109,9 +109,11 @@ describe("the to-do list (Next up and the badges)", () => {
 });
 
 describe("A3-119: the 'Set a day to finish' sheet", () => {
+  // JOB-283: the sheet reads Louisiana's clock, so the test's hour is a Chicago hour (CST on 2026-11-01), whatever the
+  // machine's zone.
   const sheet = (helprMarkedDone: boolean, hour: number) => render(
     <ContinueDaySheet open onOpenChange={() => {}} jobId="7b1da54b" side="poster" otherFirst="Yusef" onSaved={() => {}}
-      helprMarkedDone={helprMarkedDone} today={new Date(2026, 10, 1, hour, 0)} />,
+      helprMarkedDone={helprMarkedDone} today={new Date(`2026-11-01T${String(hour).padStart(2, "0")}:00:00-06:00`)} />,
   );
   it("after the Helpr marked it done: tomorrow onward, and it says the 'done' is cleared and the payment waits", () => {
     const { unmount } = sheet(true, 9);

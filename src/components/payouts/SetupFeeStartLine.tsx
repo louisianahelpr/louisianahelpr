@@ -12,7 +12,7 @@ export function SetupFeeStartLine() {
   if (cents <= 0) return null;
   return (
     <li data-payout-setup-fee className="flex items-start gap-1.5 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+      <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--accent-ink))" }} aria-hidden />
       {wordInLang("mny.ps.setupFee", `A one-time ${formatCents(cents)} setup fee comes out of your first payout.`, { amount: formatCents(cents) })}
     </li>
   );

@@ -7,7 +7,7 @@
  * @mutate src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx | {app.message \|\| (app.flagged_hidden | {app.message \|\| (false
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |     if (violations.length > 0) { |     if (false) {
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |       .select("id, flagged_hidden"); |       .select("id");
- * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(wordInLang("jw.withdrawn", "Application withdrawn")); |
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx | else confirmConsequential(wordInLang("jw.withdrawn", "Application withdrawn")); | else void 0;
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -65,7 +65,7 @@ describe("JOB-138: the withdraw sheet asks nothing it throws away", () => {
   it("no required reason, no 'Other' text box, a success toast", () => {
     expect(tab).not.toMatch(/Pick a reason to continue|Add a bit more detail|withdrawDetail/);
     expect(tab).toContain('wordInLang("jw.withdrawReasonOptional", "Choose a reason (optional)")');
-    expect(tab).toContain('toast.success(wordInLang("jw.withdrawn", "Application withdrawn"))');
+    expect(tab).toContain('confirmConsequential(wordInLang("jw.withdrawn", "Application withdrawn"))');
     expect(tab).toContain('wordInLang("jw.withdrawWhat"');
   });
   it("every new line has its Spanish twin", () => {

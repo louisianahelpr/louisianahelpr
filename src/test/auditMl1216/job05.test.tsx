@@ -254,6 +254,6 @@ describe("JOB-222: boosts only for jobs Helprs can see, and an included boost sa
   it("the server checks it and the dialog toasts the free path", () => {
     expect(src("supabase/functions/create-boost-payment/index.ts")).toContain("const notBoostable = boostRefusal(job);");
     expect(raw("supabase/functions/create-boost-payment/index.ts")).not.toContain("Job boosted —");
-    expect(src("src/components/JobBoostDialog.tsx")).toContain('toast.success(typeof data.message === "string" && data.message ? data.message : "Job boosted for 24 hours.");');
+    expect(src("src/components/JobBoostDialog.tsx")).toContain('confirmConsequential(typeof data.message === "string" && data.message ? data.message : "Job boosted for 24 hours.");');
   });
 });

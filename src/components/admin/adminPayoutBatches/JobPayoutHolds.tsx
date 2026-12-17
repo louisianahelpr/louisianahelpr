@@ -7,6 +7,7 @@
  * Test jobs' holds are not shown (owner 2026-11-04). Nothing shows when there are none.
  */
 import { useState } from "react";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Play } from "lucide-react";
@@ -41,7 +42,7 @@ export function JobPayoutHolds() {
   const release = useMutation({
     mutationFn: async (jobId: string) => unwrap(await supabase.rpc("admin_release_job_payout_hold", { p_job_id: jobId })),
     onSuccess: (released) => {
-      if (released) toast.success("Hold released. This job's payout can run now.");
+      if (released) confirmConsequential("Hold released. This job's payout can run now.");
       else toast.error("That hold was already released. The list is up to date now.");
     },
     onError: (e) => toast.error(rpcErrorMessage("admin_release_job_payout_hold", e) ?? userFacingError(e, "Couldn't release the hold. Try again.")),

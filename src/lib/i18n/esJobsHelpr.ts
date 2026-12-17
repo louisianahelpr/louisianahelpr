@@ -178,7 +178,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ss.unmute": "Activar avisos",
   "jh.ss.on": "Avisos activados",
   "jh.ss.off": "Avisos desactivados",
-  "jh.ss.emailMe": "Enviarme coincidencias nuevas por correo, una al día como máximo",
   "jh.ss.confirmDelete": "¿Eliminar?",
   "jh.ss.delete": "Eliminar búsqueda guardada",
   "jh.ap.addrAfterAccept": "Recibirá la dirección después de aceptar el trabajo.",

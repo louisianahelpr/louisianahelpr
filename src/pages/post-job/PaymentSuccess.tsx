@@ -26,6 +26,7 @@ import { dropDraftPaidAs } from "@/hooks/useDraftJob";
 import { PaidAmountLine } from "./PaidAmountLine";
 import { GoToDashboardButton } from "./GoToDashboardButton";
 import { ContactSupportButton } from "./ContactSupportButton";
+import { UnknownBody } from "./UnknownBody";
 import { MaterialsPanel } from "@/components/postjob/MaterialsPanel";
 import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { shareNative } from "@/lib/nativeShare";
@@ -446,9 +447,10 @@ const PaymentSuccess = () => {
               where the user most needs the whole sentence. Wrapping is the
               lesser evil, same call as DashboardBlockedScreen. */}
           <h1 className="text-page-title leading-tight mt-2 text-balance">{heading}</h1>
+          {/* V-296 (visual audit 12-3): 15px in the full olive, not 13px light grey: this is the line people need. */}
           <p
-            className="font-sans text-ds-13 leading-relaxed"
-            style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+            className="font-sans text-ds-15 leading-relaxed"
+            style={{ color: "hsl(var(--olivewood))" }}
             aria-live="polite"
           >
             {/* `formatPriceExact`, NOT `formatPrice`. These two sentences assert
@@ -474,7 +476,7 @@ const PaymentSuccess = () => {
                 here. If you posted it, sign in to that account to see it.
               </>
             ) : (
-              unknownBody
+              <UnknownBody body={unknownBody} />
             )}
           </p>
         </div>

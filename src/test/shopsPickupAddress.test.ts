@@ -97,7 +97,7 @@ describe("Shops pickup address stays private (20261018210400)", () => {
         // SHO-038 (20261203182427, moved into a helper by 20261204072422): service-only yes/no "does this shop have a
         // pickup address" (the order trigger's own rule) that shops_get_shop calls for takes_orders; a boolean, never the address.
         "shop_takes_orders",
-        // SHO-093 (20261216191500): yes/no "is this shop's Helpr delivery ready" (on, and its pickup point is on the map)
+        // SHO-093 (20261216191530): yes/no "is this shop's Helpr delivery ready" (on, and its pickup point is on the map)
         // for the order sheet; a boolean, never the address or the point.
         "shops_helpr_delivery_ready"], name).toContain(name);
     }

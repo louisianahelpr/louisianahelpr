@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120500_sho246_held_order_where.sql (Shops deep audit 12-03, SHO-246).
+ * PGlite proof for 20261216120500_sho246_held_order_where.sql (Shops deep audit 12-03, SHO-246).
  *
  *   - the shop of a HELD shop-delivery order gets the drop-off town and the measured miles, never the street or ZIP;
  *   - the shop of a HELD at-home service order gets the work town (no miles);
@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const MIG = new URL("../../../supabase/migrations/20261215120500_sho246_held_order_where.sql", import.meta.url).pathname;
+const MIG = new URL("../../../supabase/migrations/20261216120500_sho246_held_order_where.sql", import.meta.url).pathname;
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

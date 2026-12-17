@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216031130_shops_reorder_item_photos.sql (SHO-121): the owner of a draft or live item puts its
+ * PGlite proof for 20261216121300_shops_reorder_item_photos.sql (SHO-121): the owner of a draft or live item puts its
  * photos in a new order (the first is the cover) in one call; the ids must be exactly the item's photos; another
  * member, a waiting item and a changed set are refused; the AI verdict stands (no INSERT or DELETE).
  *
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216031130_shops_reorder_item_photos.sql";
+const NEW = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216121300_shops_reorder_item_photos.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

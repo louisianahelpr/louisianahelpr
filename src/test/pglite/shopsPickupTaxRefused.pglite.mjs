@@ -10,7 +10,7 @@
  *
  *   node src/test/pglite/shopsPickupTaxRefused.pglite.mjs                 # ALL PASS (migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsPickupTaxRefused.pglite.mjs   # RED
- *   SHO105=skip node src/test/pglite/shopsPickupTaxRefused.pglite.mjs          # RED: without 20261216024131 (SHO-105)
+ *   SHO105=skip node src/test/pglite/shopsPickupTaxRefused.pglite.mjs          # RED: without 20261216121200 (SHO-105)
  *   MIGRATION_PATH=<planted copy> node src/test/pglite/shopsPickupTaxRefused.pglite.mjs
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -95,8 +95,8 @@ INSERT INTO public.shop_pickup_addresses (shop_id, owner_id, line1, city, postal
   ('${SHOP}', '${OWNER}', '12 Bayou Rd', 'Lafayette', '70501'), ('${SHOP2}', '${ORDINARY}', '9 Oak St', 'Erath', '70533');`);
 
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
-// SHO-105 (20261216024131): the notice says Edit my shop and opens #pickup. SHO105=skip runs without it (RED below).
-const SHO105 = readFileSync(`${MIG_DIR}20261216024131_shops_refused_address_notice_lands_on_pickup.sql`, "utf8");
+// SHO-105 (20261216121200): the notice says Edit my shop and opens #pickup. SHO105=skip runs without it (RED below).
+const SHO105 = readFileSync(`${MIG_DIR}20261216121200_shops_refused_address_notice_lands_on_pickup.sql`, "utf8");
 if (!skip && process.env.SHO105 !== "skip") for (let i = 0; i < 3; i++) await db.exec(SHO105);
 
 let pass = 0, fail = 0;

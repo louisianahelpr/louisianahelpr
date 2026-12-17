@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { rpcErrorMessage } from "@/lib/shops/rpcErrorCopy";
 
-// The NEWEST migration that creates the download-has-no-options trigger (SHO-118's 20261216015519 restates
+// The NEWEST migration that creates the download-has-no-options trigger (SHO-118's 20261216120600 restates
 // shops_record_item_ai_check from the same file, so the file is not pinned by name; the triggers are what is graded).
 const MIGS = resolve(__dirname, "../../supabase/migrations");
 const SQL = readdirSync(MIGS).filter((f) => f.endsWith(".sql")).sort().reverse()

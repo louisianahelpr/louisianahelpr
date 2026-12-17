@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216022817_shops_follower_notice_opens_the_item.sql (Shops audit 12-03, SHO-149, lane
+ * PGlite proof for 20261216121100_shops_follower_notice_opens_the_item.sql (Shops audit 12-03, SHO-149, lane
  * ml-sho-04): the "New from <shop>" notice links to /shops/<shop>?item=<item>; a second new item within 24 hours
  * still collapses into "<shop> added new items." (also across a notice written under the old /shops/<shop> link), and
  * the collapsed notice links to the shop.
@@ -20,7 +20,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
 const BASE = readFileSync(MIG_DIR + "20261112070000_shops_follow_alerts.sql", "utf8");
-const THIS = readFileSync(process.env.MIGRATION_PATH ?? MIG_DIR + "20261216022817_shops_follower_notice_opens_the_item.sql", "utf8");
+const THIS = readFileSync(process.env.MIGRATION_PATH ?? MIG_DIR + "20261216121100_shops_follower_notice_opens_the_item.sql", "utf8");
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
 const MAKER = "11111111-0000-0000-0000-000000000001", ANN = "11111111-0000-0000-0000-000000000002";

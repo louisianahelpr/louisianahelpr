@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120000_sho235_shop_order_end_emails.sql (SHO-235): an order that ended without a charge is
+ * PGlite proof for 20261216120000_sho235_shop_order_end_emails.sql (SHO-235): an order that ended without a charge is
  * emailed to the buyer, and one the shop may be making that ended is emailed to the shop. Built on the chain of
  * shopsDownloadReceiptEmail.pglite.mjs: the trigger as 20261206171832 left it, then this migration.
  *
@@ -25,7 +25,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
-const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261215120000_sho235_shop_order_end_emails.sql"), "utf8");
+const MIGRATION = readFileSync(process.env.MIGRATION_PATH ?? url("20261216120000_sho235_shop_order_end_emails.sql"), "utf8");
 
 function cutFn(file, name) {
   const s = readFileSync(url(file), "utf8");

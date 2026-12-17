@@ -1,5 +1,5 @@
 /**
- * Parts of the shared shop link page (PublicShopView) that read 20261216020842's shops_public_shop additions (Shops
+ * Parts of the shared shop link page (PublicShopView) that read 20261216120800's shops_public_shop additions (Shops
  * audit 12-03, lane ml-sho-04). Each one shows nothing when an older server leaves its field out.
  *
  * SHO-170: the shop's public buyer reviews, read-only (stars, words, month; never a name or an id). A guest is asked

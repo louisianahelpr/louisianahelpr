@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql | VALUES ('shop-digital', 'shop-digital', false, 104857600, | VALUES ('shop-digital', 'shop-digital', true, 104857600,
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF o.is_digital AND NOT COALESCE(p_allow_problem, false) THEN |   IF false THEN
  * @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |   IF o.is_digital AND p_how = 'auto' AND o.captured_at + interval '72 hours' > now() THEN |   IF false THEN
- * @mutate supabase/migrations/20261215120100_sho264_handover_nudge_words.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
+ * @mutate supabase/migrations/20261216120100_sho264_handover_nudge_words.sql |          OR (o.is_digital AND o.captured_at + interval '72 hours' <= now())) |          OR (o.is_digital AND o.captured_at + interval '24 hours' <= now()))
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.status IN ('accepted', 'handed_over')\n       AND o.captured_at IS NOT NULL | AND o.status IN ('accepted', 'handed_over', 'refunded')\n       AND o.captured_at IS NOT NULL
  * Review 11-08 (money BLOCK): the snapshot trigger is restated from its NEWEST body; a paid-not-captured order counts
  * as bought; the card that pays is the address taxed; a hand refund or a chargeback ends the download.
@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)); |        );
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.digital_access_revoked_at IS NULL\n |
- * @mutate supabase/migrations/20261216021119_shops_request_one_unpaid_order_per_pair.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
+ * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
  * @mutate supabase/migrations/20261111025213_shops_gift_hold_steps.sql |   IF p_billing_matches IS NOT TRUE THEN |   IF false THEN
  * @mutate supabase/migrations/20261204085809_shops_chargeback_on_every_order.sql |   UPDATE public.shop_orders SET digital_access_revoked_at = COALESCE(digital_access_revoked_at, now()) WHERE id = o.id; |   NULL;
  *

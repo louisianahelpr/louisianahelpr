@@ -1,15 +1,15 @@
 /**
  * SHO-213 (Shops deep audit 12-03): two order requests at once from the same buyer to the same seller (two tabs) each
  * inserted an awaiting_hold row (two payable pages), and the next request's UPDATE ... RETURNING ... INTO raised
- * "query returned more than one row". 20261216021119 restates the four requesters with a transaction advisory lock on
+ * "query returned more than one row". 20261216120900 restates the four requesters with a transaction advisory lock on
  * (buyer, seller) taken before the supersede, the same key in all four, and nothing else changed.
  *
  * Behaviour: src/test/pglite/shopsSameDayAfterClosing.pglite.mjs run with MIGRATION_PATH = its migration plus this
  * migration's shops_request_order (12 PASS, 2026-12-15): the locked body orders, supersedes and refuses as before in
  * real Postgres. PGlite is one connection, so the two-session wait itself is not shown there.
  *
- * @mutate supabase/migrations/20261216021119_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity;\n  -- SHO-213 (deep audit 12-03): one buyer's requests to one seller run one at a time, so two tabs asking at the\n  -- same instant cannot each insert an unpaid order (two payable pages), and the next ask never meets two rows here\n  -- ("query returned more than one row"). The same key in all four requesters.\n  PERFORM pg_advisory_xact_lock(hashtextextended('shop_request:' \|\| v_uid::text \|\| ':' \|\| s.owner_id::text, 0)); |   v_items := v_unit * p_quantity;
- * @mutate supabase/migrations/20261216021119_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity; |   v_items := v_unit * p_quantity + 0;
+ * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity;\n  -- SHO-213 (deep audit 12-03): one buyer's requests to one seller run one at a time, so two tabs asking at the\n  -- same instant cannot each insert an unpaid order (two payable pages), and the next ask never meets two rows here\n  -- ("query returned more than one row"). The same key in all four requesters.\n  PERFORM pg_advisory_xact_lock(hashtextextended('shop_request:' \|\| v_uid::text \|\| ':' \|\| s.owner_id::text, 0)); |   v_items := v_unit * p_quantity;
+ * @mutate supabase/migrations/20261216120900_shops_request_one_unpaid_order_per_pair.sql |   v_items := v_unit * p_quantity; |   v_items := v_unit * p_quantity + 0;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const MIG_DIR = join(process.cwd(), "supabase/migrations");
 const DEFS = effectiveDefs(MIG_DIR);
-const NEW = "20261216021119_shops_request_one_unpaid_order_per_pair.sql";
+const NEW = "20261216120900_shops_request_one_unpaid_order_per_pair.sql";
 const FNS: Record<string, string> = {
   shops_request_order: "20261118055433_shops_same_day_after_closing.sql",
   shops_request_preorder: "20261108184654_shops_preorders.sql",

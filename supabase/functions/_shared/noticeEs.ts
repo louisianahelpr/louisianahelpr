@@ -752,7 +752,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
-  // SHO-244 (20261215120200): the shop's New order names the item, the shop's amount and the answer-by time; the buyer's
+  // SHO-244 (20261216120200): the shop's New order names the item, the shop's amount and the answer-by time; the buyer's
   // Order accepted says where to look next. "and more" first, so the one-line shape's {q} never swallows it.
   ['New order: {n} × "{q}" and more for {day}, {amount} for you. Accept or decline by {wd} {time}, or it\'s cancelled and the buyer isn\'t charged.', 'Pedido nuevo: {n} × "{q}" y más para el {day}, {amount} para usted. Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador.'],
   ['New order: {n} × "{q}" for {day}, {amount} for you. Accept or decline by {wd} {time}, or it\'s cancelled and the buyer isn\'t charged.', 'Pedido nuevo: {n} × "{q}" para el {day}, {amount} para usted. Acéptelo o rechácelo antes del {wd} a las {time}, o se cancela y no se le cobra al comprador.'],

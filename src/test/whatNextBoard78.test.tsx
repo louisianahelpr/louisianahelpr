@@ -5,7 +5,7 @@
  *
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |   if (side === "poster") return <PosterWhatNext who={who ?? null} onClose={onClose} />; |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx | {who?.cardHeld ? wordInLang("jp.wn.cardHeld", | {false ? wordInLang("jp.wn.cardHeld",
- * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: selectedJob.date_needed ?? null, cardHeld: selectedJob.payment_status === "held" }); |
+ * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: selectedJob.date_needed ?? null, startTime: selectedJob.start_time ?? null, cardHeld: selectedJob.payment_status === "held" }); |
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | who={actions.paymentHeldWho} |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |   if (side === "helpr") return <HelprWhatNext who={who ?? null} onClose={onClose} />; |
  * @mutate src/components/whatNext/WhatNextSheet.tsx | ? <DialogAcknowledgeAction>{primary.label}</DialogAcknowledgeAction> | ? <SheetPrimaryAction onClick={() => {}}>{primary.label}</SheetPrimaryAction>
@@ -54,7 +54,7 @@ describe("board 78: what next after sending the offer", () => {
   });
 
   it("the sent offer carries the Helpr's name and the job's date to the sheet", () => {
-    expect(code("src/components/job-card/activityActions/useOfferHandlers.ts")).toMatch(/setPaymentHeldWho\(\{ name: deadlineDialogApp\.profiles\?\.full_name \?\? null, dateNeeded: selectedJob\.date_needed \?\? null, cardHeld: selectedJob\.payment_status === "held" \}\)/);
+    expect(code("src/components/job-card/activityActions/useOfferHandlers.ts")).toMatch(/setPaymentHeldWho\(\{ name: deadlineDialogApp\.profiles\?\.full_name \?\? null, dateNeeded: selectedJob\.date_needed \?\? null, startTime: selectedJob\.start_time \?\? null, cardHeld: selectedJob\.payment_status === "held" \}\)/);
     expect(code("src/components/job-card/ActivityOfferDialogs.tsx")).toMatch(/who=\{actions\.paymentHeldWho\}/);
   });
 });

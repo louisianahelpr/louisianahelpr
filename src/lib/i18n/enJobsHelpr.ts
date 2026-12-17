@@ -410,10 +410,10 @@ export const enJobsHelpr = {
   "jh.hired.title": "You're hired",
   "jh.hired.picked": "{name} picked you.",
   // JOB-178 (Q4-58): the double-booking line on a job card (scheduleClashes.ts).
-  "jh.clash.namedWhen": "You're also booked for \"{title}\" ({when}) at an overlapping time. Please get one of these jobs rescheduled.",
-  "jh.clash.named": "You're also booked for \"{title}\" at an overlapping time. Please get one of these jobs rescheduled.",
-  "jh.clash.otherWhen": "You're also booked for another job ({when}) at an overlapping time. Please get one of these jobs rescheduled.",
-  "jh.clash.other": "You're also booked for another job at an overlapping time. Please get one of these jobs rescheduled.",
+  "jh.clash.namedWhen": "You're also booked for \"{title}\" ({when}) at an overlapping time. Open either job and tap \"Ask for a new date or time\".",
+  "jh.clash.named": "You're also booked for \"{title}\" at an overlapping time. Open either job and tap \"Ask for a new date or time\".",
+  "jh.clash.otherWhen": "You're also booked for another job ({when}) at an overlapping time. Open either job and tap \"Ask for a new date or time\".",
+  "jh.clash.other": "You're also booked for another job at an overlapping time. Open either job and tap \"Ask for a new date or time\".",
 } as const;
 
 addEnglish(enJobsHelpr);

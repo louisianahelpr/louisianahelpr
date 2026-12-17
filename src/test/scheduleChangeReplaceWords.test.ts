@@ -6,8 +6,8 @@
  * src/test/pglite/scheduleChangeReplaceWords.pglite.mjs (AFTER passes; the live definition, a count after the UPDATE,
  * an always-"your" clause and a missing anon revoke each FAIL).
  *
- * @mutate supabase/migrations/20261102061755_schedule_change_replace_words_your_own.sql |                 WHEN v_replaced_theirs > 0 THEN ' This replaces your earlier request.' |                 WHEN false THEN ' This replaces your earlier request.'
- * @mutate supabase/migrations/20261102061755_schedule_change_replace_words_your_own.sql |    WHERE r.job_id = v_job.id AND r.status = 'pending' AND r.requested_by = v_other; |    WHERE r.job_id = v_job.id AND r.status = 'pending' AND r.requested_by = v_uid;
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                 WHEN v_replaced_theirs > 0 THEN ' This replaces your earlier request.' |                 WHEN false THEN ' This replaces your earlier request.'
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |    WHERE r.job_id = v_job.id AND r.status = 'pending' AND r.requested_by = v_other; |    WHERE r.job_id = v_job.id AND r.status = 'pending' AND r.requested_by = v_uid;
  */
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";
@@ -18,7 +18,7 @@ const body = blankSqlComments(fn.body);
 
 describe("Q2297: a schedule-change notice says whose request it replaces", () => {
   it("reads the newest definition", () => {
-    expect(fn.file).toMatch(/20261102061755_schedule_change_replace_words_your_own\.sql$/);
+    expect(fn.file).toMatch(/(20261102061755_schedule_change_replace_words_your_own|20261217011158_job14_notice_words_say_the_next_step)\.sql$/); // JOB-618 restated it
     expect(body.length).toBeGreaterThan(2000);
   });
 

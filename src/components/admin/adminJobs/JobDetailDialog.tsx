@@ -240,26 +240,6 @@ export const JobDetailDialog = ({
                 {!viewerIsParty && disputed && (
                   <OpenDisputesButton />
                 )}
-                {!viewerIsParty && adminCanCancelJob(detailJob) && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={onOpenDelete}
-                  className="gap-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Remove Job
-                </Button>
-                )}
-                {!viewerIsParty && !disputed && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onOpenOverride(detailJob)}
-                  className="gap-1.5"
-                >
-                  <HistoryIcon className="w-3.5 h-3.5" /> Manual Override
-                </Button>
-                )}
                 {/* Refund only relevant when money has actually changed
                     hands. payment_status='escrow' = captured but held.
                     payment_status='released' = transferred to helper.
@@ -287,6 +267,28 @@ export const JobDetailDialog = ({
                 )}
                 {/* Q2170: billing the Helpr at fault failed after the refund; retry it. */}
                 {detailJob.payment_status === "refunded" && <BillHelprFaultButton jobId={detailJob.id} />}
+                {/* JOB-599: money first (above), then the status override, then Remove last and quieter (outline).
+                    JOB-581: no Override on a disputed job (its money is decided in Disputes). */}
+                {!viewerIsParty && !disputed && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onOpenOverride(detailJob)}
+                  className="gap-1.5"
+                >
+                  <HistoryIcon className="w-3.5 h-3.5" /> Manual Override
+                </Button>
+                )}
+                {!viewerIsParty && adminCanCancelJob(detailJob) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onOpenDelete}
+                  className="gap-1.5 text-destructive-ink border-destructive/40 hover:bg-destructive/5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Remove Job
+                </Button>
+                )}
               </div>
             )}
             {/* Q417 (c): end a recurring series as the platform (renders only

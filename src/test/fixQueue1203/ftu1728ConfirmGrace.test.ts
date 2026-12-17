@@ -30,7 +30,7 @@ describe("FTU-1728: every Helpr deadline on a card counts the hire time", () => 
   it("the confirm card takes acceptedAt from each page that mounts it", () => {
     const card = code("src/components/JobConfirmation.tsx");
     expect(card).toMatch(/confirmDeadlineMs\(dateNeeded, startTime, acceptedAt\)/);
-    expect([...card.matchAll(/confirmDeadlineSentence\(dateNeeded, startTime, [^,]+, acceptedAt\)/g)].length).toBe(2);
+    expect([...card.matchAll(/confirmDeadlineSentence\(dateNeeded, startTime, [^,]+, acceptedAt, reposts\)/g)].length).toBe(2);
     for (const f of ["src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx", "src/pages/posts/postedJobCard/steps/ScheduledStep.tsx", "src/pages/jobs/jobPage/posterPageActions.tsx"]) {
       const c = code(f);
       const at = c.indexOf("<JobConfirmation");

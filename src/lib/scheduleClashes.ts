@@ -52,7 +52,8 @@ export function scheduleClashText(c: ScheduleClash): string {
   const date = c.otherDate ? (es ? formatJobDateShort(c.otherDate) : formatShortDate(c.otherDate)) : "";
   const when = [date, jobStartTimeLabel(c.otherStartTime)].filter(Boolean).join(es ? ", " : " at ");
   const other = c.otherTitle ? `"${c.otherTitle}"` : "another job";
-  const english = `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Please get one of these jobs rescheduled.`;
+  // JOB-631: says who acts and how, as the push already does (20261111190845).
+  const english = `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Open either job and tap "Ask for a new date or time".`;
   const key = c.otherTitle ? (when ? "jh.clash.namedWhen" : "jh.clash.named") : (when ? "jh.clash.otherWhen" : "jh.clash.other");
   return wordInLang(key, english, { title: c.otherTitle ?? "", when });
 }

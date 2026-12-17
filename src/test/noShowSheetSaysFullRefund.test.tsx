@@ -7,7 +7,7 @@
  *
  * @mutate src/components/job-card/NoShowDialog.tsx | void fetchPosterCancelQuote(jobId, { asNoShow: true }) | void fetchPosterCancelQuote(jobId)
  * @mutate src/components/job-card/NoShowDialog.tsx | ? `If you don't pick a new date, you get a full refund of $${formatPriceExact(backCents / 100)}.` | ? `If you don't pick a new date, you get a full refund.`
- * @mutate src/components/job-card/NoShowDialog.tsx |   const who = helperName?.trim() \|\| "The Helpr"; |   const who = "The Helpr";
+ * @mutate src/components/job-card/NoShowDialog.tsx |   const who = helperName?.trim().split(/\s+/)[0] \|\| "The Helpr"; |   const who = "The Helpr";
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { render, screen, cleanup, waitFor } from "@testing-library/react";
@@ -34,7 +34,7 @@ describe("F272: the no-show sheet states the full refund and the strike", () => 
     render(<NoShowDialog jobId="j1" job={job} helperName="Eli R." onClose={() => {}} onConfirm={() => {}} reporting={false} />);
     expect(quoteMock).toHaveBeenCalledWith("j1", { asNoShow: true });
     await waitFor(() => expect(screen.getByTestId("no-show-outcome").textContent)
-      .toBe("If you don't pick a new date, you get a full refund of $120.96. Eli R. gets a strike."));
+      .toBe("If you don't pick a new date, you get a full refund of $120.96. Eli gets a strike.")); // JOB-630: first name
   });
 
   it("no quote: no number, and no name falls back to The Helpr", async () => {

@@ -15,6 +15,9 @@ export const SERIES_VISITS_KEY = "series_visits";
 export const PREVIEW_STAGES = [
   // The tracker's eight steps, named by the one step list (jobProgressState.ts JOB_PROGRESS_STEPS; oneJobTracker).
   { key: "posted", label: JOB_PROGRESS_STEPS[0] },
+  // Q2616 (audit 1102b row 30): the Helpr has applied and waits on the poster. JOB-596: step 2, so it sits between
+  // Posted and Offered in the pill row.
+  { key: "applied", label: "Applied" },
   { key: "offered", label: JOB_PROGRESS_STEPS[1] },
   { key: "hired", label: JOB_PROGRESS_STEPS[2] },
   { key: "confirmed", label: JOB_PROGRESS_STEPS[3] },
@@ -48,8 +51,6 @@ export const PREVIEW_STAGES = [
   { key: "continue_day_evening", label: "Another day: evening, not done" },
   { key: "continue_day_lapsed", label: "Another day: day passed" },
   { key: "continue_day_declined", label: "Another day declined" },
-  // Q2616 (audit 1102b row 30): the Helpr has applied and waits on the poster.
-  { key: "applied", label: "Applied" },
 ] as const;
 
 export type PreviewStage = (typeof PREVIEW_STAGES)[number]["key"];

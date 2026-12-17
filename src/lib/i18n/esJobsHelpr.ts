@@ -390,8 +390,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.hired.title": "Ya tiene el trabajo",
   "jh.hired.picked": "{name} le dio el trabajo.",
   // JOB-178 (Q4-58): the double-booking line on a job card (scheduleClashes.ts).
-  "jh.clash.namedWhen": "También tiene \"{title}\" ({when}) a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.",
-  "jh.clash.named": "También tiene \"{title}\" a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.",
-  "jh.clash.otherWhen": "También tiene otro trabajo ({when}) a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.",
-  "jh.clash.other": "También tiene otro trabajo a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.",
+  "jh.clash.namedWhen": "También tiene \"{title}\" ({when}) a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque \"Pedir otra fecha u hora\".",
+  "jh.clash.named": "También tiene \"{title}\" a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque \"Pedir otra fecha u hora\".",
+  "jh.clash.otherWhen": "También tiene otro trabajo ({when}) a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque \"Pedir otra fecha u hora\".",
+  "jh.clash.other": "También tiene otro trabajo a una hora que se cruza con esta. Abra cualquiera de los dos trabajos y toque \"Pedir otra fecha u hora\".",
 };

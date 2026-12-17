@@ -61,6 +61,7 @@ export function JobConfirmation({
   rescheduled = false,
   jobTitle = null,
   openNow = false,
+  reposts = true,
 }: {
   jobId: string;
   isOwner: boolean;
@@ -125,6 +126,8 @@ export function JobConfirmation({
   /** Open the confirm sheet as soon as it can (the job page's "Confirm it's still on", LEAD-JOBPAGE-LAYOUT): the
    *  caller remounts it per tap. Same owed-and-open rule as the card's face request. */
   openNow?: boolean;
+  /** JOB-633: false for a series visit or a crew job (repostsOnMissedConfirm): the sweep never reposts those. */
+  reposts?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -257,7 +260,7 @@ export function JobConfirmation({
             {!isOwner && (
               <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
                 {/* JOB-616: no start time means due the night before, never "2 hours before it starts". */}
-                {confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt)}
+                {confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt, reposts)}
               </p>
             )}
           </div>
@@ -371,7 +374,7 @@ export function JobConfirmation({
               void-cancelled-payments); before the Helpr confirms there is no fee. A Helpr keeps the
               no-show line. */}
           <DialogCallout>
-            {posterConfirmWarning(isOwner, helperConfirmedAt)}
+            {posterConfirmWarning(isOwner, helperConfirmedAt, otherFirstName)}
           </DialogCallout>
         </div>
         <DialogFooter>
@@ -418,8 +421,8 @@ export function JobConfirmation({
     >
       {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
-        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt)
-        : confirmReposts(deadlineMs, dateNeeded, startTime)
+        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt, reposts)
+        : reposts && confirmReposts(deadlineMs, dateNeeded, startTime)
           ? "Confirmation is past due — this job is being reposted to other Helprs."
           // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted.
           : "Confirmation is past due. Tap Confirm so the person who posted it knows you're coming."}

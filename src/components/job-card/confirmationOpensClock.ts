@@ -35,6 +35,8 @@ export function confirmationOpensClock(
   now: Date = new Date(),
   /** The job's start time: the confirm is owed until 2 hours before it. */
   startTime: string | null = null,
+  /** JOB-633: false for a series visit or a crew job, which the sweep never reposts. */
+  reposts = true,
 ): { clock: CountdownClock; note: string } | null {
   if (!dateNeeded || (jobStatus !== "accepted" && jobStatus !== "in_progress")) return null;
   // Opens at midnight the day before; owed until 2 hours before the start, then
@@ -52,8 +54,12 @@ export function confirmationOpensClock(
       ? "The day before, we ask you both to confirm you're still on."
       // JOB-615: the tracker line already says "the day before", so the Helpr's note is only the deadline.
       // JOB-616: no start time means due the night before, never "2 hours before it starts".
-      : startTime
-        ? wordInLang("jw.confirmBy", `Confirm by ${confirmBy}, or it's reposted to other Helprs.`, { when: confirmBy })
-        : wordInLang("jw.confirmByNight", `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`, { when: confirmBy }),
+      : !reposts
+        ? startTime
+          ? wordInLang("jw.confirmByNoRepost", `Confirm by ${confirmBy}.`, { when: confirmBy })
+          : wordInLang("jw.confirmByNightNoRepost", `Confirm by ${confirmBy}, the night before.`, { when: confirmBy })
+        : startTime
+          ? wordInLang("jw.confirmBy", `Confirm by ${confirmBy}, or it's reposted to other Helprs.`, { when: confirmBy })
+          : wordInLang("jw.confirmByNight", `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`, { when: confirmBy }),
   };
 }

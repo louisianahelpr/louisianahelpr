@@ -170,7 +170,7 @@ export const enNotifPrefs = {
   "np.jr.l.morning_of": "You have a job today",
   "np.jr.d.morning_of": "At 8 AM on the day of a job that starts at 10 AM or later.",
   "np.jr.l.two_hours": "Your job starts in 2 hours",
-  "np.jr.d.two_hours": "2 hours before, with the address and directions.",
+  "np.jr.d.two_hours": "2 hours before, with the address. Open the job, then More, then Directions.",
   "np.jr.l.head_out": "Time to head out",
   "np.jr.d.head_out": "Tells you when to leave, based on your drive time (or 30 minutes before if we can't tell). Not sent once you tap On my way.",
   "np.jr.l.dayof_crew": "Your crew job is tomorrow",

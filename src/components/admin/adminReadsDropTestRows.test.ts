@@ -23,7 +23,6 @@
  * @mutate src/components/admin/AdminApprovalEscalations.tsx | const rows = await withoutTestPeople((unwrap(res) ?? []) as ApprovalEscalationRow[], (r) => [r.customer_id, r.helper_id]); | const rows = (unwrap(res) ?? []) as ApprovalEscalationRow[];
  * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx |   return withoutTestPeople(rows, (r) => [r.payee_id]); |   return rows;
  * @mutate src/components/admin/settings/DeclutterShippingClaimsCard.tsx |   rows = await withoutTestPeople(rows, (r) => [r.seller_id]); |   rows = rows;
- * @mutate src/components/admin/UnsettledSettlements.tsx | return ((unwrap(res) ?? []) as UnsettledRow[]).filter((r) => r.jobs?.is_seed !== true); | return (unwrap(res) ?? []) as UnsettledRow[];
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

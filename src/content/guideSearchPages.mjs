@@ -112,7 +112,7 @@ const DEFS = [
     title: "Gifts for mom 2026: home & kitchen ideas | Louisiana Helpr",
     description: "Home and kitchen Christmas gifts for mom: cookware, cookbooks, candles and coffee from our Gifts for Her guide, each with its price.",
     intro: "These home, kitchen and coffee gifts from our Gifts for Her guide are for the mom who loves her kitchen. Each one links to the store." },
-  { slug: "jewelry-and-bag-gifts-for-her", lead: "jewelry & bags", name: "For Her", h1: "Jewelry and bag gifts for her", match: { types: JEWELRY_BAGS },
+  { slug: "jewelry-and-bag-gifts-for-her", lead: "jewelry, bags & accessories", name: "For Her", h1: "Jewelry, bag and accessory gifts for her", match: { types: JEWELRY_BAGS },
     title: "Jewelry & bag gifts for her 2026: wife or girlfriend | Louisiana Helpr",
     description: "Jewelry, handbags, wallets and accessories for your wife, girlfriend or mother, from our Gifts for Her guide, each with its price.",
     intro: "These are the jewelry, bags, wallets and accessories from our Gifts for Her guide. Each one shows its price and links straight to the store." },

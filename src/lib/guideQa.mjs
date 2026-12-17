@@ -87,10 +87,31 @@ function priceText(p, today) {
   return p.priceFrom ? `from $${d}` : `~$${d}`;
 }
 
+/**
+ * V-489 (audit 12-3): an answer names a gift the way a person would, not by its full catalog title. The name stops at
+ * its first ", ", " with ", " - " or " (" when at least two words come before it ("Big Chill Women's Quilted Puffer Coat
+ * with Faux Fur Hood" reads "Big Chill Women's Quilted Puffer Coat").
+ */
+export function shortName(name) {
+  const full = String(name ?? "").trim();
+  const cut = full.search(/,\s|\s+with\s|\s+[-–]\s+|\s+\(|\s+\|\s+/i);
+  if (cut <= 0) return full;
+  const head = full.slice(0, cut).trim();
+  return head.split(/\s+/).length >= 2 ? head : full;
+}
+
 const named = (p, today) => {
   const price = priceText(p, today);
-  return price ? `${p.name} (${price})` : p.name;
+  const name = shortName(p.name);
+  return price ? `${name} (${price})` : name;
 };
+
+/**
+ * V-510 (audit 12-3): party supplies (plates, napkins, cups) stay on the page but are not the gifts an answer leads with;
+ * the answer names real gifts first.
+ */
+const PARTY_SUPPLY = /\b(?:plates?|napkins?|cups?|tablecloths?|table ?covers?|balloons?|party favors?|centerpieces?|cutlery)\b/i;
+const giftsFirst = (xs) => [...xs.filter((p) => !PARTY_SUPPLY.test(p.name)), ...xs.filter((p) => PARTY_SUPPLY.test(p.name))];
 
 /**
  * A catalog pick (src/content/giftGuideCatalog.ts CatalogPick) as the Q&A reads it: the page and the pre-JS data
@@ -161,7 +182,7 @@ function pricesCheckedAnswer(priced) {
 function themeGuideQa(theme, rows, priced, today) {
   const qa = [];
   const bandOf = (id) => priced.filter((p) => priceSectionId(p.price) === id);
-  const few = (xs) => `${xs.length > NAMED ? "A few: " : ""}${list(xs.slice(0, NAMED).map((p) => named(p, today)))}.`;
+  const few = (xs) => `${xs.length > NAMED ? "A few: " : ""}${list(giftsFirst(xs).slice(0, NAMED).map((p) => named(p, today)))}.`;
   const small = bandOf("stocking-stuffers");
   if (small.length) qa.push({ q: `What are good ${theme} stocking stuffers under $10?`, a: `This guide has ${plural(small.length, "stocking stuffer", "stocking stuffers")} under $10. ${few(small)}` });
   const upTo25 = bandOf("under-25");
@@ -236,7 +257,7 @@ export function catalogGuideQa(slug, picks, today) {
   if (stocking.length) {
     qa.push({
       q: `What are good stocking stuffers for ${who} under $10?`,
-      a: `This guide opens with ${plural(stocking.length, "stocking stuffer", "stocking stuffers")} under $10. ${stocking.length > NAMED ? "A few: " : ""}${list(stocking.slice(0, NAMED).map((p) => named(p, today)))}.`,
+      a: `This guide opens with ${plural(stocking.length, "stocking stuffer", "stocking stuffers")} under $10. ${stocking.length > NAMED ? "A few: " : ""}${list(giftsFirst(stocking).slice(0, NAMED).map((p) => named(p, today)))}.`,
     });
   }
   const under25 = band("under-25");
@@ -244,15 +265,15 @@ export function catalogGuideQa(slug, picks, today) {
     qa.push({
       q: `What are good gifts for ${who} under $25?`,
       a: stocking.length
-        ? `Besides the stocking stuffers under $10, this guide has ${plural(under25.length, "gift", "gifts")} from $10 to $25. ${under25.length > NAMED ? "A few: " : ""}${list(under25.slice(0, NAMED).map((p) => named(p, today)))}.`
-        : `This guide has ${plural(under25.length, "gift", "gifts")} under $25. ${under25.length > NAMED ? "A few: " : ""}${list(under25.slice(0, NAMED).map((p) => named(p, today)))}.`,
+        ? `Besides the stocking stuffers under $10, this guide has ${plural(under25.length, "gift", "gifts")} from $10 to $25. ${under25.length > NAMED ? "A few: " : ""}${list(giftsFirst(under25).slice(0, NAMED).map((p) => named(p, today)))}.`
+        : `This guide has ${plural(under25.length, "gift", "gifts")} under $25. ${under25.length > NAMED ? "A few: " : ""}${list(giftsFirst(under25).slice(0, NAMED).map((p) => named(p, today)))}.`,
     });
   }
   const to50 = band("25-to-50");
   if (to50.length) {
     qa.push({
       q: `What are good gifts for ${who} under $50?`,
-      a: `Besides the under-$25 picks, this guide has ${plural(to50.length, "gift", "gifts")} from $25 to $50. ${to50.length > NAMED ? "A few: " : ""}${list(to50.slice(0, NAMED).map((p) => named(p, today)))}.`,
+      a: `Besides the under-$25 picks, this guide has ${plural(to50.length, "gift", "gifts")} from $25 to $50. ${to50.length > NAMED ? "A few: " : ""}${list(giftsFirst(to50).slice(0, NAMED).map((p) => named(p, today)))}.`,
     });
   }
   const la = rows.filter((p) => p.la);

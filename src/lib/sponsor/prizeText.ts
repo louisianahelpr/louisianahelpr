@@ -49,3 +49,13 @@ export function dedupePrizes(prizes: string[]): string[] {
   }
   return [...kept.values()];
 }
+
+/**
+ * V-587 (audit 12-3): the prize as a shopper reads it. The tracker's own notes ("per winner", a "~" before a count)
+ * drop, then the brand comes off the front (prizeWithoutBrand). The lineup data itself stays the owner's tracker; only
+ * the display changes. Prize values the tracker does not have ("Gift card" with no amount) are the owner's to add.
+ */
+export function prizeForEntrant(brand: string, prize: string): string {
+  const clean = prize.replace(/\s+per winner\b/gi, "").replace(/~\s*(?=\d)/g, "").replace(/\s{2,}/g, " ").trim();
+  return prizeWithoutBrand(brand, clean);
+}

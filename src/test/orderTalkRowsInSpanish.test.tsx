@@ -42,7 +42,7 @@ describe("Messages' order-chat rows follow the member's language (F260q)", () =>
 
   it("English: the old words", () => {
     const en = text();
-    for (const w of ["Your order", "Ended", "You bought this · The seller wrote last", "We couldn't load your order chats."]) expect(en).toContain(w);
+    for (const w of ["Your order", "Chat closed", "You bought this · The seller wrote last", "We couldn't load your order chats."]) expect(en).toContain(w);
     expect(orderTalkRowLine({ side: "seller", last_mine: false })).toBe("The buyer wrote last");
   });
 
@@ -50,7 +50,7 @@ describe("Messages' order-chat rows follow the member's language (F260q)", () =>
     setLang("es");
     await ensureLangLoaded();
     const sp = text();
-    for (const w of ["Su pedido", "Terminado", "Usted compró esto · Último mensaje: el vendedor", "No pudimos cargar sus chats de pedidos."]) expect(sp).toContain(w);
+    for (const w of ["Su pedido", "Chat cerrado", "Usted compró esto · Último mensaje: el vendedor", "No pudimos cargar sus chats de pedidos."]) expect(sp).toContain(w);
     expect(orderTalkRowTitle({ title: null })).toBe("Su pedido");
     expect(orderTalkRowLine({ side: "seller", last_mine: true })).toBe("Último mensaje: usted");
   });

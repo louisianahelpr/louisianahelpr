@@ -105,6 +105,19 @@ describe("the Inbox icon: one control, one combined badge", () => {
     expect(icon.className).toMatch(/\bh-11\b/); // iconCompact: 44px
   });
 
+  it("V-141: a 99+ badge grows outward from the icon (left-pinned), and sits after the word when the word shows", () => {
+    unread.messages = 150;
+    const { unmount } = at("/home", <InboxButton />);
+    const badge = screen.getByTestId("top-bar-inbox").querySelector('[data-top-bar-badge="inbox"]')!;
+    expect(badge.textContent).toBe("99+");
+    expect(badge.className).toMatch(/\bleft-1\/2\b/);
+    expect(badge.className).not.toMatch(/-right-/);
+    unmount();
+    at("/home", <InboxButton showLabel />);
+    const labelled = screen.getByTestId("top-bar-inbox").querySelector('[data-top-bar-badge="inbox"]')!;
+    expect(labelled.className).not.toMatch(/\babsolute\b/);
+  });
+
   it("no badge at 0, and a notification store bound to another account counts nothing", () => {
     act(() => { setNotificationUser("someone-else"); setUnreadTotal(5); });
     at("/home", <InboxButton />);

@@ -421,7 +421,7 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
-      <AdminCard title="Active Shops strikes" subtitle="Shops has its own count; 3 active strikes pause Shops for that member. Each ends after a year.">
+      <AdminCard title="Active Shops strikes" subtitle="Shops has its own count; at 3 active strikes that member can't order or sell in Shops. Each ends after a year.">
         {q.strikes.length === 0 ? <p className="text-sm text-muted-foreground">No active strikes.</p> : (
           <ul className="space-y-2">
             {q.strikes.map((s) => (

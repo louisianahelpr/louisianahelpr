@@ -35,7 +35,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
-    "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
+    // SHO-433: "paused" is the shop's own Pause button, so the strike limit says what it stops instead.
+    "You have 3 Shops strikes, so you can't order or sell in Shops right now. My orders shows when that ends.",
   payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
   invalid_name: "Give your shop a name of 2 to 60 characters.",
   about_too_long: "Keep the About section under 2,000 characters.",

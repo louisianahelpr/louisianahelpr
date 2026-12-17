@@ -399,9 +399,9 @@ export const enShopsBrowse = {
   "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos, links, questions and items stay locked until we show your shop again.",
   "shb.edit.contactSupport": "Contact support",
   "shb.edit.lockedHidden": "Not available while your shop is hidden.",
-  "shb.edit.lockedPaused": "Not available while Shops is paused for you.",
-  "shb.edit.pausedOpen": "You can't open a shop while Shops is paused for you. The date it opens again is at the top.",
-  "shb.edit.pausedSave": "You can't change your shop while Shops is paused for you. Orders you already have still need to be finished.",
+  "shb.edit.lockedPaused": "Not available while your Shops strikes are at 3.",
+  "shb.edit.pausedOpen": "You can't open a shop while your Shops strikes are at 3. The date you can again is at the top.",
+  "shb.edit.pausedSave": "You can't change your shop while your Shops strikes are at 3. Orders you already have still need to be finished.",
   "shb.unsaved.items": "Items",
   // SHO-036 (12-03): closing is a soft close now, so the confirm says what stays.
   "shb.edit.closeBody": "Your shop page and items come down and followers are removed. Your reviews and messages are kept, and come back if you open again.",

@@ -48,7 +48,7 @@ describe("a member's own Shops strikes (Q2110)", () => {
   it("at 3 strikes it says the day Shops opens again: the soonest end", async () => {
     rpc.mockResolvedValue({ data: [strike("a", "no_ready_photo", day(2)), strike("b", "admin_strike", day(9)), strike("c", "something_new", day(40))], error: null });
     show();
-    expect(await screen.findByText(`Shops is paused for you until ${formatShortDate(day(2))}`)).toBeTruthy();
+    expect(await screen.findByText(`You can't order or sell in Shops until ${formatShortDate(day(2))}`)).toBeTruthy();
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(screen.getByText(`A Shops order problem. Ends ${formatShortDate(day(40))}.`)).toBeTruthy();
   });
@@ -56,8 +56,8 @@ describe("a member's own Shops strikes (Q2110)", () => {
   it("S046: at 4 strikes the day Shops opens is when the second one ends", async () => {
     rpc.mockResolvedValue({ data: [strike("a", "no_ready_photo", day(2)), strike("b", "admin_strike", day(9)), strike("c", "buyer_no_show", day(40)), strike("d", "shop_cancelled", day(50))], error: null });
     show();
-    expect(await screen.findByText(`Shops is paused for you until ${formatShortDate(day(9))}`)).toBeTruthy();
-    expect(screen.getByText(/Shops opens again when 2 of them have ended\./)).toBeTruthy();
+    expect(await screen.findByText(`You can't order or sell in Shops until ${formatShortDate(day(9))}`)).toBeTruthy();
+    expect(screen.getByText(/You can use Shops again when 2 of them have ended\./)).toBeTruthy();
   });
 
   it("S046: the strike notice never reads 4 of 3 (newest shop_give_strike)", () => {
@@ -65,7 +65,10 @@ describe("a member's own Shops strikes (Q2110)", () => {
     const body = blankSqlComments(defs.get("shop_give_strike")?.stmt ?? "").replace(/\s+/g, " ");
     // SHO-418 (20261206202741): the notice also names the reason (": %s").
     expect(body).toContain("CASE WHEN v_count < 3 THEN format('You got a Shops strike (%s of 3): %s.");
-    expect(body).toContain("ELSE format('You got a Shops strike: %s. You now have %s, so Shops is closed for you until you are back under 3.");
+    expect(body).toContain("ELSE format('You got a Shops strike: %s. You now have %s, so you can''t order or sell in Shops until you are back under 3.");
+    // SHO-433 (20261217022211): the limit says what it stops, never "Shops closes for you" (the shop's own Pause is "paused").
+    expect(body).toContain("At 3 strikes you can''t order or sell in Shops until one ends.");
+    expect(body).not.toMatch(/closes for you|is closed for you/);
   });
 
   it("shows nothing with no strikes or when the read fails", async () => {

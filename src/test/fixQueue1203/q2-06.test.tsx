@@ -172,7 +172,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     strikes.fetchMyShopStrikes.mockResolvedValue([strike(3), strike(4), strike(5)]);
     renderEdit();
     const save = await ready();
-    expect((await screen.findByTestId("shop-my-strikes")).textContent).toMatch(/Shops is paused for you until/);
+    expect((await screen.findByTestId("shop-my-strikes")).textContent).toMatch(/You can't order or sell in Shops until/);
     await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(true));
     expect(screen.getByTestId("shop-save-paused").textContent).toBe(enShopsBrowse["shb.edit.pausedSave"]);
     expect(screen.getByTestId("shop-photos-locked").textContent).toBe(enShopsBrowse["shb.edit.lockedPaused"]);
@@ -185,7 +185,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     strikes.fetchMyShopStrikes.mockResolvedValue([strike(3), strike(4), strike(5)]);
     renderEdit();
     const open = await screen.findByRole("button", { name: "Open my shop" }, { timeout: 8000 });
-    expect((await screen.findByTestId("shop-my-strikes")).textContent).toMatch(/Shops is paused for you until/);
+    expect((await screen.findByTestId("shop-my-strikes")).textContent).toMatch(/You can't order or sell in Shops until/);
     await waitFor(() => expect((open as HTMLButtonElement).disabled).toBe(true));
     expect(screen.getByTestId("shop-save-paused").textContent).toBe(enShopsBrowse["shb.edit.pausedOpen"]);
   });

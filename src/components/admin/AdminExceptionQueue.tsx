@@ -28,7 +28,6 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { AdminViewShell, AdminCard } from "@/components/admin/AdminViewShell";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { userFacingError } from "@/lib/userFacingError";
-import { UnsettledSettlements } from "./UnsettledSettlements";
 import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 
 // Maps DB exception_type values to human-readable labels
@@ -228,12 +227,7 @@ const ExceptionQueueInner = () => {
 
   return (
     <AdminViewShell>
-      {/* The Exception Queue covered verification and nothing else, so a
-          dispute whose decision was recorded but whose escrow never moved
-          landed in no queue at all — not this one, and not the dispute queue,
-          which had already stopped showing it. Stuck money is the most
-          expensive exception this console can hold, so it goes first. */}
-      <UnsettledSettlements />
+      {/* JOB-597: the Unsettled Settlements money card moved off this ID queue; Disputes names stuck money at its top. */}
 
       {/* The lead sentence and its count chip sat on the bare page background
           above an untitled list. They describe the queue, so they become its

@@ -41,3 +41,14 @@ export function unsettledReason(record: Pick<DisputeRecord, "execution_status" |
       return "The decision is recorded but the escrow has NOT moved. Nobody has been paid or refunded.";
   }
 }
+
+/**
+ * JOB-597: the one line at the top of Disputes when decided disputes have not moved money (the card that said so sat
+ * on the ID Exception queue). Null when there are none.
+ */
+export function unsettledSummary(count: number): string | null {
+  if (count <= 0) return null;
+  return count === 1
+    ? "1 decided dispute hasn't moved money. It's in Open with an Unsettled badge."
+    : `${count} decided disputes haven't moved money. They're in Open with an Unsettled badge.`;
+}

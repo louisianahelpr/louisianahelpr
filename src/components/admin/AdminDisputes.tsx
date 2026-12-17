@@ -34,6 +34,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { settlementEscapes } from "./adminDisputes/settlementEscapes";
+import { isUnsettled, unsettledSummary } from "./adminDisputes/unsettled";
 
 const AdminDisputes = () => {
   const [disputes, setDisputes] = useState<DisputedJob[]>([]);
@@ -510,8 +511,15 @@ const AdminDisputes = () => {
     setCategoryFilter("all");
   };
 
+  const unsettledLine = unsettledSummary(disputes.filter((j) => isUnsettled(disputeRecords[j.id])).length);
   return (
     <AdminViewShell>
+      {/* JOB-597: stuck money is named here, where it is settled (it used to sit on the ID Exception queue). */}
+      {unsettledLine && (
+        <p role="status" data-testid="disputes-unsettled-summary" className="rounded-ds-sm border border-destructive/30 bg-destructive/10 p-3 text-ds-13 text-destructive-ink">
+          {unsettledLine}
+        </p>
+      )}
       {/* Filter tabs — Open queue vs. Decided audit log. */}
       <DisputeTabs filter={filter} setFilter={setFilter} openCount={openFiltered.length} decidedCount={decidedJobs.length} />
 

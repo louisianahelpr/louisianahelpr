@@ -1,10 +1,11 @@
+import { useContext, type ReactNode } from "react";
 import { ID_ONCE_PER_ACCOUNT, useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 import { Link } from "react-router-dom";
 import {
   Building2, Wallet, ShieldAlert, Receipt, FileText, Scale, AlertTriangle,
   DollarSign, Clock, ShieldCheck, Siren, Handshake, Users, Camera, Sofa, Truck, Star, Ban, MessageSquareText,
 } from "lucide-react";
-import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
+import { PolicyDocHrefContext, PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
 import { POSTER_FEE_ON_DEFAULT_CENTS, POSTER_PAYS_SENTENCE, POSTER_PAYS_SHORT } from "./termsPosterPays";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { URGENT_FEE_FLOOR_DOLLARS, FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel, formatDollarsWhole } from "@/lib/moneyLimits";
@@ -25,6 +26,15 @@ import { TERMS_SHIPPING_GET_ITEM, TERMS_SHIPPING_PARAGRAPHS } from "../declutter
 // 2026-10-23: nothing is paid without the poster's approval.
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../../supabase/functions/_shared/escrowTiming";
 
+/** One rule on its own line inside a Terms paragraph (V-627): a bulleted line that is still phrasing content, so a
+ *  long rule paragraph can be broken up without leaving its <p>. */
+const TermsStep = ({ children }: { children: ReactNode }) => (
+  <span className="flex gap-2 mt-1" data-terms-step="">
+    <span aria-hidden="true">•</span>
+    <span>{children}</span>
+  </span>
+);
+
 /* ─────────────────────────────  TERMS  ───────────────────────────── */
 export const TermsContent = () => {
   // ID verification is off (switch `identity_check`, owner 2026-10-23): the
@@ -33,6 +43,7 @@ export const TermsContent = () => {
   // ID rule here as off while identity_check is on for everyone).
   const idOn = useIdCheckOnForViewer();
   const { lang } = useLanguage();
+  const docHref = useContext(PolicyDocHrefContext);
   const shippingOn = useFeature("declutter_shipping"); // Shipping rules only where the switch is on (declutterShippingCopy.ts).
   return (
   <div className="space-y-3">
@@ -45,7 +56,8 @@ export const TermsContent = () => {
         // F236 (audit 11-10): the short version names the amounts (the buyer's fee from checkout's numbers). The one-time
         // account setup fee is retired (owner 2026-12-15, audit V-006: "It's gone, fix the words"; onboarding_fee_cents 0).
         `On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
-        "Cancellations, disputes, and behavior rules live in the Community Rules tab. They’re part of this agreement.",
+        // V-608 (audit 12-16): the tab at the top is labelled "Rules", so the bullet names it that way and opens it.
+        <>Cancellations, disputes, and behavior rules live in the <Link to={docHref("community")} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-tldr-rules-link="">Rules tab (our Community Rules)</Link>. They’re part of this agreement.</>,
         "Helprs are independent contractors, not employees.",
         "You use Helpr at your own risk. We’re the marketplace, not a party to any job. We’re not liable for loss, theft, property damage, or injury, and you agree to indemnify us.",
       ]}
@@ -104,7 +116,7 @@ export const TermsContent = () => {
     <PolicySection
       icon={Wallet}
       title="Payment, escrow & fees"
-      subtitle="How money moves on the platform"
+      subtitle="We hold the money until the job is approved, then pay the Helpr"
       anchorId="payment-escrow-fees" rowAnchors={[GUARANTEE_ROW_ANCHOR]}
     >
       <PolicyRowItem
@@ -183,7 +195,7 @@ export const TermsContent = () => {
     <PolicySection
       icon={Camera}
       title="Photos from jobs"
-      subtitle="Before and after photos on our website, social media and ads"
+      subtitle="When we may share job photos (never your address), and how to say no"
       anchorId="photos-from-jobs"
     >
       <PolicyRowItem
@@ -225,10 +237,25 @@ export const TermsContent = () => {
             <p>Declutter is where members sell their own used household items to other members. Each item has a price set by the seller. A buyer can buy it at that price or send the seller a private offer, and the seller decides.</p>
             <p><strong className="text-foreground">Declutter is not an auction.</strong> There is no bidding, no countdown and no &ldquo;highest bid wins&rdquo;. An item sells to the first buyer whose purchase or offer is accepted and who then pays.</p>
             <p>Each listing says which of these it offers: <strong className="text-foreground">Porch pickup</strong> (the default: the seller leaves it on a porch or another safe place), <strong className="text-foreground">Meet at a safe spot</strong> (a public place; no home address is shared), <strong className="text-foreground">Helpr delivery</strong>, or <strong className="text-foreground">Seller delivers</strong> when the seller offers it. Some older listings may also be picked up at the seller’s door. {shippingOn ? TERMS_SHIPPING_GET_ITEM : "Shipping is not offered."}</p>
-            <p><strong className="text-foreground">Free items.</strong> A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you. The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup. Free items are picked up from the seller’s porch (some older listings also allow pickup at the door); if you don’t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items. You can ask for or hold up to 3 free items at a time. The usual strike rules apply if you don’t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</p>
+            {/* V-627 (first-time audit 12-16): the Free items and Trades rules were one dense paragraph each, so the
+                48-hour and strike rules were easy to skim past. Same words, one rule per line (TermsStep), and still
+                one <p> each, so the guards that read each paragraph whole keep reading the whole rule. */}
+            <p><strong className="text-foreground">Free items.</strong>
+              <TermsStep>A seller can give an item away free. You ask for a free item with &ldquo;Ask for it&rdquo;; it is never bought or offered on, and nothing is charged to either of you.</TermsStep>
+              <TermsStep>The seller picks who gets it from the people who asked. If you are picked, you have 48 hours to set up the pickup.</TermsStep>
+              <TermsStep>Free items are picked up from the seller’s porch (some older listings also allow pickup at the door); if you don’t set it up in time, the item goes back up and you get no strike. Delivery is not offered for free items.</TermsStep>
+              <TermsStep>You can ask for or hold up to 3 free items at a time.</TermsStep>
+              <TermsStep>The usual strike rules apply if you don’t show up for a pickup, and a missed free pickup also pauses asking for free items for 30 days.</TermsStep>
+            </p>
             {/* Audit S-T3 (11-23): trades were live with no rules written anywhere. Transcribed from the trade migrations (20261106163703,
                 20261106184913, 20261108195151: 48-hour offer window, both items held at $0, the free pickup, a lapse or a back-out before a pickup ends it with no strike, a sold or removed item voids it). */}
-            <p><strong className="text-foreground">Trades.</strong> A seller can mark a listing open to trades. You can offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no; if nobody answers, the offer expires. Once a trade is accepted, both items are held and each of you sets up the pickup of the other’s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side lets that time run out, or backs out before a pickup is booked, the trade ends, both items go back up and nobody gets a strike. Not showing up for a booked pickup follows the usual strike rules. Free items can’t be traded, and an item that sells or is removed ends every open trade it is part of.</p>
+            <p><strong className="text-foreground">Trades.</strong>
+              <TermsStep>A seller can mark a listing open to trades. You can offer one of your own live listings for it, item for item: no money changes hands and no fee is charged.</TermsStep>
+              <TermsStep>The seller has 48 hours to accept or say no; if nobody answers, the offer expires.</TermsStep>
+              <TermsStep>Once a trade is accepted, both items are held and each of you sets up the pickup of the other’s item within 48 hours, from the porch or at the door, whichever that listing offers.</TermsStep>
+              <TermsStep>If either side lets that time run out, or backs out before a pickup is booked, the trade ends, both items go back up and nobody gets a strike. Not showing up for a booked pickup follows the usual strike rules.</TermsStep>
+              <TermsStep>Free items can’t be traded, and an item that sells or is removed ends every open trade it is part of.</TermsStep>
+            </p>
             <p>Louisiana Helpr is the place where the sale happens. We are not the seller.</p>
           </>
         }
@@ -506,7 +533,7 @@ export const TermsContent = () => {
     <PolicySection
       icon={Receipt}
       title="Tax responsibilities"
-      subtitle="Platform, posters, and Helprs"
+      subtitle="Who handles taxes: us, people who hire, and Helprs"
       anchorId="tax-responsibilities"
     >
       <PolicyRowItem

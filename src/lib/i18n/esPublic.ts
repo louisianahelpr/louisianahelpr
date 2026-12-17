@@ -46,6 +46,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "legal.tab.terms": "Términos",
   "legal.tab.community": "Reglas",
   "legal.tab.privacy": "Privacidad",
+  "legal.pageTitle": "Términos, reglas y privacidad",
   "pub.nf.title": "Página no encontrada",
   "pub.nf.body": "Esta página no existe o se movió. Puede que el enlace sea viejo.",
   "pub.nf.msgTitle": "No encontramos esa conversación",

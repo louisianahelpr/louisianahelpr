@@ -39,9 +39,12 @@ function collectLine(): string {
   expect(shortCard).toBeTruthy();
   const items = [...shortCard.querySelectorAll("li")].map((li) => li.textContent ?? "");
   expect(items.length).toBeGreaterThan(2);
-  const collect = items.find((t) => /We collect/.test(t));
-  expect(collect).toBeTruthy();
-  return collect as string;
+  // V-615/V-617 (audit 12-16): with the check on, the ID rule is its own bullet right after the collect line, so the
+  // "collect line" read here is the two together (the rule is still stated in the short version, word for word).
+  const at = items.findIndex((t) => /We collect/.test(t));
+  expect(at).toBeGreaterThanOrEqual(0);
+  const next = items[at + 1] ?? "";
+  return /^We also ask for /.test(next) ? `${items[at]} ${next}` : items[at];
 }
 
 // Owner 2026-11-20: Declutter (list, buy) never asks for the ID check.

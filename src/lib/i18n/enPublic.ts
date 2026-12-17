@@ -59,6 +59,8 @@ export const enPublic = {
   "legal.tab.terms": "Terms",
   "legal.tab.community": "Rules",
   "legal.tab.privacy": "Privacy",
+  // V-605/V-614 (audit 12-16): the /legal page heading names the three documents (was "Legal").
+  "legal.pageTitle": "Terms, rules & privacy",
   // Design audit areas 11-18 #1: guest pages that were English for a Spanish reader (Not found, the job's not-found
   // and guest cards, the password meter, Find a Helpr, the town page, Contact support). Drawn through wordInLang.
   "pub.nf.title": "Page not found",

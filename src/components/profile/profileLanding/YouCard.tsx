@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Check, Pencil } from "lucide-react";
+import { Camera, Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -68,12 +68,16 @@ export function YouCard({
   // the facts line becomes a link to Edit profile.
   const openEdit = () => navigate(EDIT_PROFILE_PATH);
   const needsBasics = !facts && !!profile && (!profile.avatar_url || !profile.bio?.trim());
+  // V-307 (visual audit 12-3): grey initials looked like a placeholder and nothing asked for a photo once the card had
+  // facts. No photo: a camera badge on the circle, the circle opens Edit profile, and (when the line above is not
+  // already asking for one) a line says why a face helps.
+  const needsPhoto = !!profile && !profile.avatar_url;
   return (
     <div data-testid="you-card" className="liquid-glass shrink-0 w-full flex items-center gap-4 px-4 py-4 min-w-0">
       {/* The photo repeats the "View my public profile" button beside it, so it is out of the tab order and the
           accessibility tree: its only visible text is the monogram, which an aria-label could not contain
           (axe label-content-name-mismatch, WCAG 2.5.3; ui-sweep #3491). */}
-      <button type="button" onClick={open} disabled={!userId} aria-label={t("yp.you.publicProfile")} className="btn-press relative shrink-0 rounded-full" aria-hidden="true" tabIndex={-1}>
+      <button type="button" onClick={needsPhoto ? openEdit : open} disabled={!userId} aria-label={t("yp.you.publicProfile")} className="btn-press relative shrink-0 rounded-full" aria-hidden="true" tabIndex={-1}>
         <UserAvatar userId={userId ?? undefined} src={profile?.avatar_url} name={displayName} pixelSize={128} alt="" className="w-16 h-16" />
         {verified && (
           <span
@@ -83,6 +87,16 @@ export function YouCard({
             style={{ background: "hsl(var(--bark))", boxShadow: "0 0 0 2px hsl(var(--ivory-sand))" }}
           >
             <Check className="w-3 h-3" style={{ color: "hsl(var(--primary-foreground))" }} />
+          </span>
+        )}
+        {needsPhoto && (
+          <span
+            data-testid="you-card-camera"
+            aria-hidden
+            className={`absolute -bottom-0.5 ${verified ? "-left-0.5" : "-right-0.5"} w-6 h-6 rounded-full flex items-center justify-center`}
+            style={{ background: "hsl(var(--card))", boxShadow: "0 0 0 1px hsl(var(--olivewood) / 0.2)" }}
+          >
+            <Camera className="w-3.5 h-3.5" style={{ color: "hsl(var(--bark))" }} />
           </span>
         )}
       </button>
@@ -101,6 +115,11 @@ export function YouCard({
         {needsBasics && (
           <InlineTextButton data-testid="you-card-add-basics" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
             {t("yp.you.addBasics")}
+          </InlineTextButton>
+        )}
+        {needsPhoto && !needsBasics && (
+          <InlineTextButton data-testid="you-card-add-photo" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
+            {t("yp.you.addPhoto")}
           </InlineTextButton>
         )}
         <Button type="button" variant="ghost" size="sm" onClick={open} disabled={!userId} className="-my-2 px-0 text-ds-13 tracking-normal disabled:opacity-100" style={{ color: "hsl(var(--bark))" }}>

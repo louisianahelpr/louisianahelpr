@@ -123,7 +123,7 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
       </MemoryRouter>,
     );
     const text = container.textContent ?? "";
-    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 2 jobs · 1 sale", "No tips yet", "Payout history", "Receipts", "What you paid, amounts owed and tax forms"]) expect(text).toContain(w);
+    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 2 jobs · 1 sale", "No tips yet", "Payout history", "Receipts", "What you paid and your tax forms"]) expect(text).toContain(w);
   });
 
   it("Spanish: the same screen has no English left", async () => {

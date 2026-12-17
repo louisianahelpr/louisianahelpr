@@ -80,7 +80,7 @@ export const enSettings = {
   // Design audit r2 #37: the account line's "Password" and the profile link row.
   "settings.password": "Password",
   "settings.profileLink": "Your profile link",
-  "settings.profileLinkSub": "One link to what you post and do",
+  "settings.profileLinkSub": "See and share the page others see about you", // V-325
   // Fix queue 1203 Q4-07 (V-318, V-319, V-321).
   "settings.gettingPaid": "Getting paid",
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",

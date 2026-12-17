@@ -46,10 +46,10 @@
 // digest routing (postSlackOpsAlert `seed`) still wrote those rows, so a seed
 // job now skips both sends instead of being routed lower.
 //
-// Auth: CRON_SECRET or service-role bearer. Schedule: daily at 13:46 UTC
-// (8:46am CDT / 7:46am CST; moved off :00 by Q786) — see the migrations. A daily run is deliberate: the
-// anchor is the end of a calendar day, so a finer cron would only buy the
-// ability to push someone at 2am.
+// Auth: CRON_SECRET or service-role bearer. Schedule: hourly through the Louisiana day, '46 13-23,0-2 * * *'
+// (7:46am-8:46pm CST; JOB-592, 20261217013405). Each rung is measured from the job's SCHEDULED END
+// (jobScheduledEndMs), so a once-a-day run delivered the "+2h" reminder up to ~26h late. Nights stay quiet, and the
+// per-job ledger keeps every hourly re-run from sending a stage twice.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";

@@ -1365,7 +1365,7 @@ serve(async (req) => {
               } is on its way back to your card.`
               : `The visit on ${listVisitDates([String(row.visit_date)])} wasn't booked because the series ended or the date changed hands after it was paid. Nothing from the $${
                 (Number(row.amount_cents) / 100).toFixed(2)
-              } payment could come back to your card. Questions: admin@louisianahelpr.com.`)
+              } payment could come back to your card. Questions? Tap Helpr support in the app.`)
             : `The visit on ${listVisitDates([String(row.visit_date)])} couldn't be booked, so we refunded what you paid for it.`,
           type: "job_updates",
           link,
@@ -2749,7 +2749,7 @@ serve(async (req) => {
                 } after it was charged. $${(refundedCents / 100).toFixed(2)} is on its way back to your card.`
                 : `The visit on ${listVisitDates([visitDate])} wasn't booked because ${
                   seriesEndedMidRun ? "the series ended" : "the date changed hands"
-                } after it was charged. Nothing from the $${(withheldCents / 100).toFixed(2)} charge could come back to your card. Questions: admin@louisianahelpr.com.`,
+                } after it was charged. Nothing from the $${(withheldCents / 100).toFixed(2)} charge could come back to your card. Questions? Tap Helpr support in the app.`,
               type: "job_updates",
               link,
             }).select("id");
@@ -2862,7 +2862,7 @@ serve(async (req) => {
             user_id: holderId,
             job_id: child.id,
             title: "Your next visit is booked",
-            message: `"${parent.title}" on ${visitDate} is confirmed and paid. Can't make it? Cancel this visit from My Jobs.`,
+            message: `"${parent.title}" on ${listVisitDates([visitDate])} is confirmed and paid. Can't make it? Cancel this visit from My Jobs.`,
             type: "job_updates",
             // THIS visit, not the My Jobs default bucket — a confirmed booking
             // is `scheduled`, and /jobs opens on "Needs you".
@@ -2872,7 +2872,7 @@ serve(async (req) => {
             user_id: parent.customer_id,
             job_id: child.id,
             title: "Next visit funded",
-            message: `"${parent.title}" on ${visitDate} is booked and its payment is held.`,
+            message: `"${parent.title}" on ${listVisitDates([visitDate])} is booked and its payment is held.`,
             type: "job_updates",
             link: `/posts?job=${child.id}`,
           },

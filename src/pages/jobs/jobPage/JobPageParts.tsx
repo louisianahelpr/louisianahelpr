@@ -185,6 +185,10 @@ export function PosterMoneyNotes({ job, total, loading }: { job: JobPageRow; tot
   const refund = usePosterJobRefund(job);
   const refundLine = status === "refunded" ? `${refundedWords(refund).replace(/\.$/, "")}.` : null;
   const line = released ? (waitsOnBank ? paidWaitsOnBankLine(waitsOnBank.firstName) : releasedLine(job)) : refundInTracker ? null : refundLine ?? heldWords[status] ?? HELD_LINE[status] ?? null;
+  // JOB-464: a released job that also refunded part (an agreed refund, a split) says what came back, from the refund
+  // ledger (payment_refunds), so "Paid to your Helpr" never stands alone over the full price.
+  const partRefundCents = useJobRefundedCents(job.id, released);
+  const partBack = released && partRefundCents ? `$${formatPriceExact(partRefundCents / 100)} of it came back to you.` : null;
   // Polish audit 11-27 #9: no applicant count on a job nobody can see yet (never paid for).
   const unposted = (NEVER_PAID_STATUSES as readonly string[]).includes(status);
   const count = job.status === "open" && !loading && total > 0 && !unposted;
@@ -192,6 +196,7 @@ export function PosterMoneyNotes({ job, total, loading }: { job: JobPageRow; tot
   return (
     <div data-poster-money-notes="" className="space-y-1.5">
       {line && <p className="text-ds-13 text-muted-foreground">{line}</p>}
+      {partBack && <p className="text-ds-13 text-muted-foreground" data-part-refund="">{partBack}</p>}
       {released && (
         <Link data-receipt-link="" to={`/profile?tab=receipts&job=${job.id}`} className="inline-block text-ds-14 font-semibold text-primary underline underline-offset-2">
           {t("jp.seeReceipt")}

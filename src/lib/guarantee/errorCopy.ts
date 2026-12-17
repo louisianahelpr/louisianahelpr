@@ -27,7 +27,7 @@ export const GUARANTEE_RPC_ERROR_COPY = {
     guarantee_needs_note: "Say what wasn't done right, in a sentence or two.",
     guarantee_note_too_long: "Keep it to 1,000 characters.",
     guarantee_too_many_photos: "Add up to 6 photos.",
-    guarantee_bad_photo: "One of the photos didn't upload. Remove it and add it again.",
+    guarantee_bad_photo: "One photo didn't upload. Tap the X on it and add it again.", // JOB-473: each photo has an X now
   },
   rpc_guarantee_helpr_answer: {
     ...COMMON,

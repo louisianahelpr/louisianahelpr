@@ -31,6 +31,12 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
  * handlers, same confirms, same gates (`canResolve` / `canEscalate`) — only the
  * arrangement moved.
  */
+/** JOB-488: "Jolie's side", as the Helpr's own card names the other side; "Their side" with no name. */
+export function helprSideLabel(name: string | null | undefined): string {
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return first && first !== "Helpr" ? `${first}'s side` : "Their side";
+}
+
 export function DisputedStep(ctx: PosterStepCtx) {
   const [photosOpen, setPhotosOpen] = useState(false);
   const {
@@ -76,7 +82,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
             Our team is deciding this dispute. You'll be told the outcome, and nothing is charged or released until then.
           </p>
         )}
-        {job.dispute_reason && <p className="text-ds-11 text-muted-foreground mt-1">"{job.dispute_reason}"</p>}
+        {/* JOB-488: the poster, whose money is held, reads this at a readable size (13 px body, 12 px labels). */}
+        {job.dispute_reason && <p className="text-ds-13 text-muted-foreground mt-1">"{job.dispute_reason}"</p>}
         {/* JOB-456: the poster who did not file adds their side and photos in the dispute itself. */}
         {!isDisputer && disputeStatus !== "resolved" && (
           <Button type="button" size="sm" variant="ghost" className="mt-1 -ml-3 gap-1.5" onClick={() => onViewDispute(job)}>
@@ -85,8 +92,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
         )}
         {job.dispute_helper_response && (
           <div className="mt-2 p-2 rounded bg-muted/50">
-            <p className="text-ds-10 text-muted-foreground font-medium">Helpr's response:</p>
-            <p className="text-ds-11 text-foreground mt-0.5">"{job.dispute_helper_response}"</p>
+            <p className="text-ds-12 text-muted-foreground font-semibold">{helprSideLabel(job.helper_id ? helperNames[job.helper_id] : null)}</p>
+            <p className="text-ds-13 text-foreground mt-0.5">"{job.dispute_helper_response}"</p>
           </div>
         )}
         {showDeadline && job.dispute_deadline && (
@@ -110,7 +117,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
               shared prefix and the branches say only what THIS poster can do
               inside it. Three copies of "72 hours" in one paragraph would also
               trip escrowTiming.copyParity.test.ts. */}
-          <p className="text-ds-10 text-muted-foreground leading-relaxed">
+          <p className="text-ds-13 text-muted-foreground leading-relaxed">
             <strong>Policy:</strong> {policyText} You have 72 hours; if nobody settles it, our team decides and the payment stays on hold until then.
           </p>
         </div>

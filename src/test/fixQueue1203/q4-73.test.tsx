@@ -260,6 +260,7 @@ describe("fix queue 12-03 Q4-73", () => {
       "src/components/disputeTimeline/DisputeDecisionCard.tsx",
       "src/components/DisputeTimelineDialog.tsx",
       "src/components/guarantee/HelprGuaranteePanel.tsx",
+      "src/lib/i18n/enJobs.ts",
       "src/components/refund/RefundRequestPanel.tsx",
       "src/components/refund/RefundRequestDialog.tsx",
       "src/lib/refundRequests/errorCopy.ts",
@@ -277,7 +278,8 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(scanned).toBeGreaterThan(150);
     const dialog = readFileSync(resolve(ROOT, "src/components/DisputeDialog.tsx"), "utf8");
     expect(dialog).toContain("Our team reads this to decide.");
-    expect(readFileSync(resolve(ROOT, "src/components/guarantee/HelprGuaranteePanel.tsx"), "utf8")).toContain('"Send to our team"');
+    // JOB-490: the Guarantee panel's words moved to enJobs gu.* (with Spanish).
+    expect(readFileSync(resolve(ROOT, "src/lib/i18n/enJobs.ts"), "utf8")).toContain('"gu.p.sendTeam": "Send to our team"');
 
     // Review: the decider line on the decision card is in Spanish for a Spanish reader.
     const decided: DecisionDispute = { status: "decided", decided_by: "a", execution_status: "executed", execution_helper_cents: 0, execution_refund_cents: 7612 };

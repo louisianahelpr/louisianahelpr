@@ -29,7 +29,7 @@
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { netUrgentFeeDollars, stripeProcessingCostCents } from "@/lib/stripeFees";
 import { helperDisplayFeePercent, helperShareCount, type HelperEarningsJob } from "@/lib/helperEarnings";
-import { cardCostFeeCents, refundToPayerCents } from "@/lib/refundAmount";
+import { cardCostFeeCents, priceRefundWithTaxCents, refundToPayerCents } from "@/lib/refundAmount";
 import { helprFlatFeeCents, isFlatFeeJob } from "@/lib/helprFlatFee";
 
 export interface DisputeSplitJob extends HelperEarningsJob {
@@ -85,6 +85,8 @@ export function previewDisputeSplit(
   job: DisputeSplitJob,
   helperShare: number,
   helperTier: string | null | undefined,
+  /** JOB-465: the dispute came from a Helpr Guarantee request: the executor refunds the PRICE share (plus its tax), fees kept. */
+  opts: { guaranteeClaim?: boolean } = {},
 ): SplitPreview {
   const share = Math.min(1, Math.max(0, helperShare));
   const posterShare = 1 - share;
@@ -138,8 +140,22 @@ export function previewDisputeSplit(
   }).ceilingCents;
   // `Math.round` to whole cents, mirroring the executor's
   // `refundCents = Math.max(0, Math.round(refundableCents * posterShare))`.
-  const posterNet = Math.round(refundableCents * posterShare) / 100;
-  const posterGross = Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100;
+  // JOB-465: a Guarantee dispute refunds min(what the charge can return, the price share + the tax on it), as
+  // execute-dispute-split's guaranteePriceOnly does. Gross and net are the same figure there: the fees are kept,
+  // not deducted from it.
+  const taxCents = Math.round((job.sales_tax_amount ?? 0) * 100);
+  const guaranteeCents =
+    opts.guaranteeClaim && posterShare > 0
+      ? Math.max(0, Math.min(refundableCents, priceRefundWithTaxCents({
+        priceCents: Math.round((budget / shares) * 100 * posterShare),
+        taxCents,
+        taxableCents: Math.max(0, capturedCents - taxCents - keptSetupFeeCents),
+      })))
+      : null;
+  const posterNet = (guaranteeCents ?? Math.round(refundableCents * posterShare)) / 100;
+  const posterGross = guaranteeCents != null
+    ? guaranteeCents / 100
+    : Math.round(Math.max(0, capturedCents - keptSetupFeeCents) * posterShare) / 100;
 
   return {
     helperGross: budgetShare + urgentShare,

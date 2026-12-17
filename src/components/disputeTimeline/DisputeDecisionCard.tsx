@@ -11,6 +11,8 @@ import "@/lib/i18n/enJobWorking";
 export interface DecisionDispute {
   status: string;
   decided_by: string | null;
+  /** JOB-478: 'agreement' = both sides agreed (decided_by null); never signed as our team or "after the deadline". */
+  decided_via?: string | null;
   execution_status: string | null;
   execution_helper_cents: number | null;
   execution_refund_cents: number | null;
@@ -176,7 +178,13 @@ export function DisputeDecisionCard({
                   did (auto-resolve-disputes, decided_by null). Never a
                   staff name (lead 10-21). */}
               {/* JOB-467: the decider is "our team" everywhere in this flow. */}
-              <span className="text-muted-foreground">{dispute?.decided_by ? wordInLang("jw.dispute.decidedByTeam", "From our team") : wordInLang("jw.dispute.decidedAfterDeadline", "From our team, after the deadline")}</span>
+              <span className="text-muted-foreground">
+                {dispute?.decided_via === "agreement"
+                  ? wordInLang("jw.dispute.signedAgreed", "Agreed by you both")
+                  : dispute?.decided_by
+                    ? wordInLang("jw.dispute.decidedByTeam", "From our team")
+                    : wordInLang("jw.dispute.decidedAfterDeadline", "From our team, after the deadline")}
+              </span>
             </p>
           )}
         </div>

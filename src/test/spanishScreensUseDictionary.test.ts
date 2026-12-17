@@ -203,9 +203,16 @@ const CONVERTED = [
   "src/components/OfflineBanner.tsx",
   // SHO-511 (fix queue 12-03, Q2-08): the rest of Shops a buyer reads (a shop's page, its policies, Report, a visitor's
   // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
-  // Still English and so not listed: the item editor (ShopItemEditor, ShopItemOptionsEditor, ShopItemPreorderEditor,
-  // ShopItemPhotosSection, ShopItemStartPhotos, ShopItemHeldNotice), the custom-order inbox and forms and the download
-  // files and orders (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  // Still English and so not listed: the custom-order inbox and forms and the download files and orders
+  // (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  // SHO-135 (12-16): the item editor a Spanish owner opens from Productos reads every word through the dictionary
+  // (wordInLang / t), so it is listed and stays that way.
+  "src/components/shops/ShopItemEditor.tsx",
+  "src/components/shops/ShopItemOptionsEditor.tsx",
+  "src/components/shops/ShopItemPreorderEditor.tsx",
+  "src/components/shops/ShopItemPhotosSection.tsx",
+  "src/components/shops/ShopItemStartPhotos.tsx",
+  "src/components/shops/ShopItemHeldNotice.tsx",
   "src/components/shops/OptionalMark.tsx",
   "src/components/shops/PublicShopGuestSoon.tsx",
   "src/components/shops/PublicShopItemSheet.tsx",
@@ -305,6 +312,20 @@ const CONVERTED = [
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // SHO-135 (12-16): the item editor's English fallbacks built from a count (wordInLang with {n}: the Spanish key has
+  // the same words), and the source name an error report carries (never shown).
+  "src/components/shops/ShopItemEditor.tsx": [
+    "ShopItemEditor.cottageLimit",
+    "Add ${less} more photo${less === 1 ? \"\" : \"s\"} (3 to 12).",
+    "Remove ${more} photo${more === 1 ? \"\" : \"s\"} (3 to 12).",
+    "Tick ${x.unticked === 1 ? \"the confirmation\" : ",
+  ],
+  "src/components/shops/ShopItemStartPhotos.tsx": ["An item can have up to 12 photos. ${over} of them ${over === 1 ? \"was\" : \"were\"} left out."],
+  // The quoted words inside a wordInLang English fallback (sed.po.blockedStock has its Spanish).
+  "src/components/shops/ShopItemPreorderEditor.tsx": ["Turn off \\"],
+  // The server's exact English held reasons, used only as lookup keys into shb.held.reason.* (REASON_KEYS), and the
+  // time zone the dates are read in.
+  "src/components/shops/ShopItemHeldNotice.tsx": ["America/Chicago", "Mentions alcohol (not allowed in Shops).", "Mentions CBD, THC or hemp (not allowed in Shops).", "Mentions vapes or tobacco (not allowed in Shops).", "Mentions raw or unpasteurized milk (not allowed in Shops).", "Mentions medicines or supplements (not allowed in Shops).", "Mentions live animals (not allowed in Shops).", "Mentions weapons (not allowed in Shops).", "Sounds used. Shops sell new things the maker made; used things go in Declutter.", "Sounds like a children's item (not at launch: federal safety testing).", "Sounds like a skin product (soap, lotion and balms are not at launch).", "Sounds like plants or flowers (not at launch: plant dealer permit).", "Home-kitchen food cannot contain meat or fish (needs a health permit).", "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).", "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later)."],
   // The time zone the clock formats in (a code, never shown).
   "src/components/declutter/DeclutterSellSteps.tsx": ["America/Chicago"],
   // The keyboard key the suggestion box submits on, not words.

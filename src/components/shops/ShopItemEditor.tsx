@@ -568,7 +568,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, onLis
           )}
           {d.kind === "home_food" && cottage.isError && (
             <ShopsNotice title={wordInLang("sed.ie.capLoadFailed", "We couldn't load this year's home-kitchen limit.")} tone="warn">
-              <ReportErrorScreen source="ShopItemEditor.cottageLimit" title="We couldn't load this year's home-kitchen limit." />
+              <ReportErrorScreen source="ShopItemEditor.cottageLimit" title={wordInLang("sed.ie.capLoadFailed", "We couldn't load this year's home-kitchen limit.")} />
               <p>{shopsErrorMessage(cottage.error)}</p>
               <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => void cottage.refetch()}>
                 {wordInLang("sed.tryAgain", "Try again")}

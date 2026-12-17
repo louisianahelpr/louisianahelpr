@@ -264,6 +264,7 @@ export const PrivacyContent = () => (
       <PolicyRowItem
         icon={MessageSquareText}
         title="Text messages"
+        anchorId="text-messages"
         body={<p>If you choose to get text alerts from Louisiana Helpr, we use your mobile number only to send the alerts you asked for. We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes. That covers your mobile number, and affiliates as well as third parties. Our texting provider (Twilio) processes the number only to deliver our texts. Reply STOP to stop at any time.</p>}
       />
     </PolicySection>

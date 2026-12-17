@@ -511,7 +511,8 @@ const HelpCenter = () => {
               this page is public, and /support serves guests and members. */}
           {/* F232 (audit 11-10): the 88x19 "Report a bug" text link is a full-width outline button (44px tap box). */}
           <div className="space-y-2">
-            <p className="text-center text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>{wl("fd.help.notWorking", "Something not working?")}</p>
+            {/* V-644 (audit 12-03): left-aligned like the rest of the column, not a lone centred line. */}
+            <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }} data-help-not-working="">{wl("fd.help.notWorking", "Something not working?")}</p>
             <Button asChild variant="outline" size="md" className="w-full">
               <Link to="/support?topic=report" data-help-report-bug="">{wl("fd.help.reportBug", "Report a bug")}</Link>
             </Button>

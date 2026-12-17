@@ -641,16 +641,42 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
   preorder_shop_late: { buyer: "Not ready in time (refunded in full)", shop: "Not marked ready in time (buyer refunded in full)" },
 };
 
+/**
+ * SHO-269: a paid, accepted order's stage after accept, from its handover row (a problem first, then the shop's
+ * "Handed over" / "Mark complete", then ready). null: still just accepted.
+ */
+function acceptedStageWords(
+  o: Partial<Pick<ShopOrder, "handover_mode" | "fulfillment" | "helpr_unfilled_at" | "shop_order_lines">>,
+  side: "buyer" | "shop",
+  h: { ready_at: string | null; shop_confirmed_at?: string | null; problem_at: string | null },
+): string | null {
+  if (h.problem_at) return side === "buyer" ? "Problem reported. Money on hold" : "Buyer reported a problem. Money on hold";
+  const service = (o.shop_order_lines ?? []).some((l) => l.kind === "service" || !!l.at_buyer);
+  if (h.shop_confirmed_at) {
+    if (side === "buyer") return service ? "The shop says it's done" : "The shop says you have it";
+    return service ? "Marked done. Paid in 48 hours unless there's a problem" : "Handed over. Paid in 48 hours unless there's a problem";
+  }
+  if (h.ready_at && !service) {
+    const delivery = o.fulfillment === "shop_delivers" || (o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at);
+    if (delivery) return "Ready for delivery";
+    if (side === "shop") return "Ready. Waiting for the buyer";
+    return o.handover_mode === "porch" ? "Left out for you" : "Ready for pickup";
+  }
+  return null;
+}
+
 /** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words, in the member's language (SHO-197). */
 export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): string {
   return shopWords(orderStatusWords(...args));
 }
 
 function orderStatusWords(
-  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
+  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id" | "handover_mode" | "fulfillment" | "helpr_unfilled_at" | "shop_order_lines">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
   /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
   confirmedHow?: "buyer" | "auto" | "admin" | null,
+  /** SHO-269: the open order's handover row, so the pill follows ready, "Handed over" and a reported problem. */
+  stage?: { ready_at: string | null; shop_confirmed_at?: string | null; problem_at: string | null } | null,
 ): string {
   const closed = o.close_reason ? CLOSE_WORDS[o.close_reason] : undefined;
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
@@ -668,6 +694,10 @@ function orderStatusWords(
     case "held": return side === "buyer" ? "Waiting for the shop (card held, not charged)" : "Waiting for your answer (card held, not charged)";
     case "accepted":
       if (o.preorder_item_id) return o.captured_at ? (side === "buyer" ? "Preorder, paid in full" : "Preorder, paid") : "Preorder (charging the card)";
+      if (o.captured_at && stage) {
+        const later = acceptedStageWords(o, side, stage);
+        if (later) return later;
+      }
       return o.captured_at ? "Accepted and paid" : side === "buyer" ? "Accepted (charging your card)" : "Accepted (charging the buyer's card)";
     case "declined": return "Declined (nothing charged)";
     // S031 (Shops audit 11-12): say why the order closed, not only "Closed".

@@ -255,7 +255,8 @@ export function ShopOrderCard({
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
     queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
-    enabled: order.status === "handed_over" && !order.is_digital,
+    // SHO-269: a paid, accepted order reads it too, for its pill (ShopHandoverActions reads the same key: no extra request).
+    enabled: (order.status === "handed_over" || (order.status === "accepted" && !!order.captured_at)) && !order.is_digital,
   });
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
@@ -274,7 +275,7 @@ export function ShopOrderCard({
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
-      <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
+      <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how, order.status === "accepted" ? handover.data : null)} />
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (

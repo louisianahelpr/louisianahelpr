@@ -98,7 +98,7 @@ export function HomeMoneyTiles({
   // F266a (owner 11-11): on You > Money the Helpr's tile is ONE stack: "On its way" (the approved pay, comingToYou),
   // then "Waiting for approval" and "Held in a dispute" (earningsTabHelpers.moneyStack), each row only when it holds
   // money. Home's strip keeps "Coming to you" alone.
-  const stack = placement === "money" && money.stack && (money.stack.waitingCents > 0 || money.stack.disputeCents > 0) ? money.stack : null;
+  const stack = placement === "money" && money.stack && (money.stack.waitingCents > 0 || money.stack.disputeCents > 0 || (money.stack.inProgressCents ?? 0) > 0) ? money.stack : null;
   // Q3-24 (V-309): on You > Money the tile says what is coming and where to ("On its way" left both open).
   const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou");
   const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet");
@@ -162,7 +162,7 @@ function MoneyTile({ kind, span, label, cents, caption, note = null, stack, disa
   /** V-309 review: what the money is, under the caption (You > Money only). */
   note?: string | null;
   /** F266a: the rest of the Helpr's stack on You > Money; a row only when it holds money. */
-  stack?: { waitingCents: number; disputeCents: number } | null;
+  stack?: { waitingCents: number; disputeCents: number; inProgressCents?: number } | null;
   /** The half this tile opens is already on screen (openKind): drawn the same, not pressable. */
   disabled?: boolean;
   onClick: () => void;
@@ -192,14 +192,21 @@ function MoneyTile({ kind, span, label, cents, caption, note = null, stack, disa
       <span data-money-amount className="text-ds-24 font-bold tabular-nums leading-tight" style={{ color: cents === 0 || kind === "held" ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }}>{amount}</span>
       <span className="text-ds-13 text-muted-foreground leading-snug">{caption}</span>
       {note && <span data-money-note className="text-ds-13 text-muted-foreground leading-snug">{note}</span>}
+      {/* FTU-1736: pay held for a job still under way, so a Helpr mid-job never reads only "$0.00". */}
+      {stack && (stack.inProgressCents ?? 0) > 0 && (
+        <span data-money-stack="in-progress" className="mt-2 flex justify-between gap-2 text-ds-13">
+          <span className="text-muted-foreground">{t("mt.inProgress")}</span>
+          <span className="font-semibold tabular-nums">{formatCents(stack.inProgressCents ?? 0)}</span>
+        </span>
+      )}
       {stack && stack.waitingCents > 0 && (
-        <span data-money-stack="waiting" className="mt-2 flex justify-between gap-2 text-ds-13">
+        <span data-money-stack="waiting" className={`${(stack.inProgressCents ?? 0) > 0 ? "mt-1" : "mt-2"} flex justify-between gap-2 text-ds-13`}>
           <span className="text-muted-foreground">{t("mt.waiting")}</span>
           <span className="font-semibold tabular-nums">{formatCents(stack.waitingCents)}</span>
         </span>
       )}
       {stack && stack.disputeCents > 0 && (
-        <span data-money-stack="dispute" className={`${stack.waitingCents > 0 ? "mt-1" : "mt-2"} flex justify-between gap-2 text-ds-13`}>
+        <span data-money-stack="dispute" className={`${stack.waitingCents > 0 || (stack.inProgressCents ?? 0) > 0 ? "mt-1" : "mt-2"} flex justify-between gap-2 text-ds-13`}>
           <span className="text-muted-foreground">{t("mt.dispute")}</span>
           <span className="font-semibold tabular-nums">{formatCents(stack.disputeCents)}</span>
         </span>

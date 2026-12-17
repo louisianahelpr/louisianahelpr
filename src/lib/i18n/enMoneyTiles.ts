@@ -21,6 +21,8 @@ export const enMoneyTiles = {
   "mt.onItsWay": "On its way",
   "mt.comingToYou": "Coming to you",
   "mt.nothingYet": "Nothing on its way yet",
+  // FTU-1736 (audit 12-16): pay held for a job the Helpr is booked on or working, before they mark it done.
+  "mt.inProgress": "Held for jobs in progress",
   "mt.waiting": "Waiting for approval",
   "mt.dispute": "Held in a dispute",
   // Area 11 M13 (11-18): Home's "Your payout didn't go through" card (PayoutFailedCard.tsx) and its bank reasons.

@@ -8,10 +8,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * within 24 hours of the start (is_late_cancellation, owner decisions Q407 (6) and (11)) and otherwise returns
  * { action: "none" }; the dialog and the toast said it was a strike either way.
  */
-export function helperCancelCallout(dateNeeded: string | null | undefined, startTime: string | null | undefined, nowMs = Date.now()): string {
+export function helperCancelCallout(
+  dateNeeded: string | null | undefined,
+  startTime: string | null | undefined,
+  nowMs = Date.now(),
+  /** JOB-431: the Helpr's own counted job_denial strikes (apply_job_denial_consequence's v_prior_count); null = unknown. */
+  priorStrikes: number | null = null,
+): string {
   const start = jobStartDateTime(dateNeeded, startTime);
   if (start && start.getTime() - nowMs >= DAY_MS) {
     return CANCEL_OVER_24H_NOT_A_STRIKE;
+  }
+  // JOB-431: say which strike this cancel would be, from the same count the server ladders on.
+  if (priorStrikes != null && Number.isFinite(priorStrikes) && priorStrikes >= 0) {
+    if (priorStrikes === 0) return "Inside 24 hours this is your 1st reliability strike. Nothing happens yet, but a 2nd is a final warning.";
+    if (priorStrikes === 1) return "This would be your 2nd strike: a final warning. A 3rd suspends your account for 7 days.";
+    if (priorStrikes === 2) return "This would be your 3rd strike: your account is suspended for 7 days.";
+    return "This would restrict your account for 7 days while our team reviews it.";
   }
   return `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
 }

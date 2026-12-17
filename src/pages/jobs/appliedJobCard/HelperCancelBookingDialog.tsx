@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { CalendarX2 } from "lucide-react";
 import { toast } from "sonner";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -19,6 +21,23 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
   onCancelled: () => void;
 }) {
   const [cancelling, setCancelling] = useState(false);
+  const { user } = useCurrentUser();
+  // JOB-431: which strike this cancel would be. The same count apply_job_denial_consequence ladders on (every
+  // job_denial row but an Elite-forgiven one). Unreadable = the generic ladder sentence.
+  const strikes = useQuery({
+    queryKey: ["helper-cancel-strikes", user?.id],
+    enabled: open && !!user?.id,
+    staleTime: 60_000,
+    queryFn: async (): Promise<number | null> => {
+      const { count, error } = await supabase
+        .from("user_violations")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id)
+        .eq("violation_type", "job_denial")
+        .or("action_taken.is.null,action_taken.neq.forgiven_elite_shield");
+      return error ? null : (count ?? null);
+    },
+  });
 
   // The sanctioned exit (owner, 2026-08-24): cancelling a committed booking
   // reopens the job and counts a reliability strike on the shared ladder
@@ -76,7 +95,7 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
         // automatic permanent ban on the SANCTIONED exit is what pushes a
         // helper to ghost instead, which is the behaviour this exit exists to
         // replace.
-        text: helperCancelCallout(job.date_needed, job.start_time),
+        text: helperCancelCallout(job.date_needed, job.start_time, Date.now(), strikes.data ?? null),
       }}
       primaryLabel={cancelling ? "Cancelling…" : "Cancel job"}
       primaryTone="sienna"

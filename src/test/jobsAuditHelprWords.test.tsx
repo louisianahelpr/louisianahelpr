@@ -46,6 +46,12 @@ describe("a Helpr's cancel says what it costs (JOBS-13)", () => {
   it("inside 24 hours, or with no date to measure from: the strike and the ladder", () => {
     expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime())).toMatch(/counts as a reliability strike/);
     expect(helperCancelCallout(null, null, NOW.getTime())).toMatch(/counts as a reliability strike/);
+    // JOB-431: with the Helpr's own strike count, it says which strike this tap would be.
+    expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 0)).toMatch(/your 1st reliability strike/);
+    expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 1)).toMatch(/2nd strike: a final warning/);
+    expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 2)).toMatch(/3rd strike: your account is suspended for 7 days/);
+    expect(helperCancelCallout("2026-10-31", "09:00", NOW.getTime(), 3)).toMatch(/restrict your account for 7 days/);
+    expect(helperCancelCallout("2026-11-05", "09:00", NOW.getTime(), 2)).toMatch(/isn't a strike/);
     expect(helperCancelToast({ action: "warning", prior_count: 1 })).toMatch(/final warning/);
     expect(helperCancelToast(undefined)).toMatch(/reliability strike/);
   });

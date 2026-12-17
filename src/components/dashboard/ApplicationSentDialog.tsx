@@ -7,6 +7,8 @@ import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../
 import { getLang } from "@/lib/i18n/language";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobsHelpr";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 
 /** What the pop-up reports: the job, and whether the server held the note back. The
  *  poster's name and the job's date are optional: each step leaves out what it lacks. */
@@ -52,17 +54,25 @@ export function ApplicationSentDialog({
   sent,
   onClose,
   onView,
+  onSeeApplications,
 }: {
   sent: ApplicationSent | null;
   onClose: () => void;
   onView: (jobId: string) => void;
   /** Kept for callers; the take-home now reads the viewer's tier itself (useHelprTakeHome). */
   platformFee?: number;
+  /** FTU-1748: opened over the job page itself, where "See the job" only reopened the page behind the sheet. There the
+   *  second button is "See my applications" and runs this. */
+  onSeeApplications?: () => void;
 }) {
   const job = sent?.job && Number(sent.job.budget) > 0 ? sent.job : null;
   const name = first(sent?.posterName);
   const who = name ?? w("jh.sent.whoFallback", "The person who posted this job");
   const paidWhen = payoutWhen();
+  // FTU-1744 (audit 12-16): the steps after "picks you" (accept, confirm, and the first time, payout setup) came as a
+  // surprise. A member with no payout account yet is told the one-time setup, in the hired sheet's words.
+  const { profile } = useCurrentUser();
+  const setupLine = profile && !payoutAccountReady(profile) ? ` ${w("jh.sent.setupLine", "The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once).")}` : "";
   return (
     <WhatNextSheet
       open={!!sent}
@@ -72,7 +82,7 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: w("jh.sent.applied", "You applied"), detail: w("jh.sent.today", "Today"), state: "done" },
         { key: "pick", label: w("jh.sent.picks", `${who} picks a Helpr`, { who }), detail: w("jh.sent.letYouKnow", "We'll let you know if you're picked"), state: "now" },
-        { key: "picked", label: name ? w("jh.sent.ifNamePicks", `If ${name} picks you`, { name }) : w("jh.sent.ifPicked", "If you're picked"), detail: w("jh.sent.pickedDetail", "You can message them, and you get the street address once you accept"), state: "later" },
+        { key: "picked", label: name ? w("jh.sent.ifNamePicks", `If ${name} picks you`, { name }) : w("jh.sent.ifPicked", "If you're picked"), detail: `${w("jh.sent.pickedDetail", "Accept the offer in Jobs > Working, then confirm the day before. You can message them, and you get the street address once you accept.")}${setupLine}`, state: "later" },
         {
           key: "do",
           label: doLabel(sent),
@@ -83,7 +93,10 @@ export function ApplicationSentDialog({
       ]}
       primary={{ label: w("jh.sent.gotIt", "Got it"), acknowledge: true }}
       // FTU-0379: onView opens the application in Working (/jobs?job=<id>), so the label says Working, not "the job".
-      secondary={{ label: w("jh.sent.seeWorking", "See it in Working"), onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
+      // FTU-1748: on the job page the page passes onSeeApplications (the Applied chip) instead.
+      secondary={onSeeApplications
+        ? { label: w("jh.sent.seeApps", "See my applications"), onClick: () => { onSeeApplications(); onClose(); } }
+        : { label: w("jh.sent.seeWorking", "See it in Working"), onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
     >
       {sent?.noteWithheld ? (
         <p className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground">

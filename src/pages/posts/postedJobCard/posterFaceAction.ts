@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { PosterWait } from "@/components/job-card/jobStatusLine";
 import type { MineFaceAction } from "@/components/job-card/MineJobFace";
 import type { Job } from "../../../components/job-card/activityConstants";
@@ -192,13 +192,15 @@ export function usePosterFaceAction(a: {
   onViewDispute: (job: Job) => void;
   /** FTU-0382: the card's Edit job, for "Pick a new date". */
   onEdit?: (job: Job) => void;
-}): { faceAction: MineFaceAction; completionRequest: number; revisionRequest: number } {
+}): { faceAction: MineFaceAction; completionRequest: number; revisionRequest: number; openMore: { n: number; take: () => boolean } } {
   const { job, toggle } = a;
   const tipsReady = useHelprTakesTips(job.helper_id, (a.wait === "done_tip_open" || a.wait === "done_tip_open_review_closed") && !job.is_group_job);
   // Bumped by "Approve and release": PostedJobActions opens its completion sheet.
   const [completionRequest, setCompletionRequest] = useState(0);
   // Bumped by "Something's not right": the same sheet, at the fix form.
   const [revisionRequest, setRevisionRequest] = useState(0);
+  // FTU-1709: bumped by "More options": the card opens and its own More sheet (Edit, Copy link, Boost, Cancel) opens with it.
+  const [moreRequest, setMoreRequest] = useState(0);
   const [opensSheet] = useState(deviceOpensShareSheet);
   const refundsOn = useRefundsOn();
   const refundWaiting = useRefundWaiting(job.id, refundsOn && a.wait === "approve" && !job.is_group_job);
@@ -223,7 +225,10 @@ export function usePosterFaceAction(a: {
     tipsReady,
     postAgain: () => a.navigate(`/post-job?rebook=${job.id}`),
     message: () => a.navigate(job.helper_id ? `/messages?jobId=${job.id}&userId=${job.helper_id}` : "/messages"),
-    manage: () => toggle(job.id),
+    manage: () => {
+      if (!a.isExpanded) toggle(job.id);
+      setMoreRequest((n) => n + 1);
+    },
     confirm: () => {
       requestFaceAction(job.id, "confirm");
       if (!a.isExpanded) toggle(job.id);
@@ -239,5 +244,15 @@ export function usePosterFaceAction(a: {
     startPassed: a.job.status === "open" && hasJobStarted(a.job.date_needed, a.job.start_time ?? null),
     edit: a.onEdit ? () => a.onEdit?.(job) : undefined,
   });
-  return { faceAction, completionRequest, revisionRequest };
+  // FTU-1709: the card hands this down (OpenMoreSheetContext); its More sheet takes each ask once when it draws.
+  const moreTaken = useRef(0);
+  const openMore = useMemo(() => ({
+    n: moreRequest,
+    take: () => {
+      if (moreRequest <= moreTaken.current) return false;
+      moreTaken.current = moreRequest;
+      return true;
+    },
+  }), [moreRequest]);
+  return { faceAction, completionRequest, revisionRequest, openMore };
 }

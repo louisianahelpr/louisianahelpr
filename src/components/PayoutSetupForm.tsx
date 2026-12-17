@@ -403,7 +403,8 @@ export function PayoutSetupForm({ onSettled }: {
             <ul data-payout-start-list className="mt-2 space-y-1">
               {PAYOUT_START_POINTS.map(([key, english]) => (
                 <li key={key} className="flex items-start gap-1.5 font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+                  {/* FTU-1735: a plain dot, so what setup asks for never reads as a step already done. */}
+                  <span data-payout-start-dot="" className="mt-[0.45em] h-1 w-1 shrink-0 rounded-full" style={{ background: "hsl(var(--bark))" }} aria-hidden />
                   {wordInLang(key, english)}
                 </li>
               ))}

@@ -17,10 +17,13 @@
  * button, owner).
  * @mutate src/pages/user/ProfileDeclutterSections.tsx |       <SellingNowRow sellerId={userId} /> |
  * @mutate src/components/declutter/SellingNowRow.tsx | const SELLING_NOW_FIRST = 2; | const SELLING_NOW_FIRST = 12;
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |         {!isOwnProfile && currentUserId && !declutterFirst && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
+ * FTU-1775: from a Declutter listing there is no Hire bar.
+ * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
+ * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
  * V-188: from lg up the Hire button is inside the masthead card under the bio; the sticky bar is phones only.
- * @mutate src/pages/user/UserProfile.tsx |             showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName} |             inviteFirstName={inviteFirstName}
+ * @mutate src/pages/user/UserProfile.tsx |             showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} inviteFirstName={inviteFirstName} |             inviteFirstName={inviteFirstName}
  * @mutate src/pages/user/ProfileHeaderCard.tsx |             {afterBio}\n |
  * @mutate src/pages/user/InviteToJobBar.tsx | pt-3 pb-2 mt-6 lg:hidden | pt-3 pb-2 mt-6
  * F359i (owner 11-12): opened from a Declutter listing (?from=declutter), the seller's Declutter (moving sale, Selling
@@ -271,6 +274,14 @@ describe("F359i: from a Declutter listing the seller's Declutter comes first", (
     expect(before(selling, glance)).toBe(true);
     expect(before(sale, glance)).toBe(true);
     expect(sellerReads).toEqual(["s1"]);
+  });
+
+  it("FTU-1775: from a Declutter listing there is no Hire / Invite to a job button, phone bar or masthead", async () => {
+    renderProfile(`/user/s1?${PROFILE_FROM_PARAM}=${PROFILE_FROM_DECLUTTER}`);
+    await screen.findByText("Selling now · 3");
+    expect(document.querySelector("[data-invite-bar]")).toBeNull();
+    expect(document.querySelector("[data-invite-inline]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hire Sam" })).toBeNull();
   });
 
   it("from anywhere else the order is unchanged: the masthead first, Declutter under it", async () => {

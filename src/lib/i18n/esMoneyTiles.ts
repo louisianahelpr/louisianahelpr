@@ -17,6 +17,7 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.onItsWay": "En camino",
   "mt.comingToYou": "Por recibir",
   "mt.nothingYet": "Aún no hay nada en camino",
+  "mt.inProgress": "Retenido por trabajos en curso",
   "mt.waiting": "Esperando aprobación",
   "mt.dispute": "Retenido en una disputa",
   "mt.pf.needsYou": "Requiere su atención",

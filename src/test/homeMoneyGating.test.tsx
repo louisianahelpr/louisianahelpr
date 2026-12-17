@@ -13,7 +13,7 @@
  * @mutate src/hooks/useOnboardingFee.ts |       const data = unwrap(res); |       const data = res.error ? null : res.data;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | hasPayoutAccount: !!profile.stripe_account_id | hasPayoutAccount: true
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const failed = !!uid && (spend.isError \|\| earnings.isError); |   const failed = false;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |     if (st.waitingCents > 0 \|\| st.disputeCents > 0) stack = st; |
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |     if (st.waitingCents > 0 \|\| st.disputeCents > 0 \|\| st.inProgressCents > 0) stack = st; |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
@@ -67,7 +67,7 @@ describe("F266a: the Money page's stack comes from the same earnings read", () =
     const waiting = { id: "w", status: "in_progress", payment_status: "escrow", budget: 100, helper_fee_percent: 10, helper_completed_at: "2026-11-10T18:00:00Z", poster_completed_at: null };
     const disputed = { id: "d", status: "disputed", payment_status: "escrow", budget: 200, helper_fee_percent: 10 };
     state.earnings = { data: { jobs: [approved, waiting, disputed], tips: [] }, isError: false };
-    expect(renderHook(() => useHomeMoney(user)).result.current.stack).toEqual({ waitingCents: 8800, disputeCents: 17600 }); // priced as On its way is (the viewer's tier fee)
+    expect(renderHook(() => useHomeMoney(user)).result.current.stack).toEqual({ waitingCents: 8800, disputeCents: 17600, inProgressCents: 0 }); // priced as On its way is (the viewer's tier fee)
     state.earnings = { data: { jobs: [approved], tips: [] }, isError: false };
     expect(renderHook(() => useHomeMoney(user)).result.current.stack).toBeUndefined();
   });

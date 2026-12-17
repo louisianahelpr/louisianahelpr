@@ -247,7 +247,10 @@ export const enJobsHelpr = {
   "jh.sent.letYouKnow": "We'll let you know if you're picked",
   "jh.sent.ifNamePicks": "If {name} picks you",
   "jh.sent.ifPicked": "If you're picked",
-  "jh.sent.pickedDetail": "You can message them, and you get the street address once you accept",
+  "jh.sent.pickedDetail": "Accept the offer in Jobs > Working, then confirm the day before. You can message them, and you get the street address once you accept.",
+  // FTU-1744 / FTU-1748.
+  "jh.sent.setupLine": "The first time, you set up payouts with Stripe (your details and your bank, a few minutes, once).",
+  "jh.sent.seeApps": "See my applications",
   "jh.sent.doJob": "Do the job",
   "jh.sent.doJobOn": "Do the job, {date}",
   "jh.sent.doSeries": "Do the job: {series}",

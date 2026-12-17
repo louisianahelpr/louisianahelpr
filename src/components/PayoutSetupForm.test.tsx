@@ -451,6 +451,22 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(screen.getByRole("button", { name: /Set up payouts/ })).toBeInTheDocument();
   });
 
+  // FTU-1755 / FTU-1735 (audit 12-16): the start card wore the rust warning mark, and its what-to-expect lines wore
+  // check marks, so an ordinary first step read as a problem and its descriptions as steps already done.
+  // @mutate src/components/PayoutSetupForm.tsx | <Landmark data-payout-where-icon="" | <AlertCircle data-payout-where-icon=""
+  it("START: a neutral bank icon, and plain dots (not check marks) before what setup asks for", async () => {
+    statusFixture = { connected: false, details_submitted: false, payouts_enabled: false, requirements: [] };
+    const { container } = renderForm();
+    await screen.findByText("Where should we send your money?");
+    const icon = container.querySelector("[data-payout-where-icon]")!;
+    // Train merge with ftu-10 (FTU-1460): the neutral bank is Landmark in bark, as on the You row.
+    expect(icon.getAttribute("class")).toMatch(/lucide-landmark/);
+    expect(icon.getAttribute("style")).toContain("bark");
+    const list = container.querySelector("[data-payout-start-list]")!;
+    expect(list.querySelectorAll("svg")).toHaveLength(0);
+    expect(list.querySelectorAll("[data-payout-start-dot]")).toHaveLength(3);
+  });
+
   // Audit 2026-10-28 P4-1: the line named Jobs, Declutter and your shop for
   // every member while Declutter and Shops were still hidden from them.
   it("START: names Declutter and your shop only while their switch is on for the viewer", async () => {

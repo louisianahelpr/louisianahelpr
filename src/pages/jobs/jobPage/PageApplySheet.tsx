@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useApplyFlow } from "@/pages/home/useApplyFlow";
 import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDialog";
@@ -30,6 +31,7 @@ export function usePageApply(job: JobPageRow | null | undefined, poster: { name:
 
 export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageApply> }) {
   const { flow, sheetJob, platformFee } = apply;
+  const navigate = useNavigate();
   const open = !!sheetJob && flow.confirmApplyJobId === sheetJob.id;
   return (
     <>
@@ -51,7 +53,9 @@ export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageAppl
           />
         </Suspense>
       )}
-      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} onView={flow.viewApplication} platformFee={platformFee} />
+      {/* FTU-1748: on the job page "See the job" reopened the page behind the sheet; here it is the member's applications. */}
+      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} onView={flow.viewApplication} platformFee={platformFee}
+        onSeeApplications={() => navigate("/jobs?tab=working&filter=applied")} />
     </>
   );
 }

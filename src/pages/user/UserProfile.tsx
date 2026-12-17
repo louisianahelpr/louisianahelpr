@@ -398,7 +398,7 @@ const UserProfile = () => {
             onTimeArrivalRate={onTimeArrivalRate} revisionFrequency={revisionFrequency} replyBucket={replyBucket}
             mutualJobsCount={mutualJobsCount} showReviews={showReviews} showPostedJobs={showPostedJobs} showWorkedJobs={showWorkedJobs}
             setShowReviews={setShowReviews} setShowPostedJobs={setShowPostedJobs} setShowWorkedJobs={setShowWorkedJobs}
-            showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName}
+            showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} inviteFirstName={inviteFirstName}
           />
           {!declutterFirst && <ProfileDeclutterSections userId={userId!} />}
 
@@ -571,7 +571,8 @@ const UserProfile = () => {
 
         {/* Every member can be invited, a new one included: every account posts and does jobs (app audit A3-C9). */}
         {/* V-188: phones only (lg:hidden on the bar); from lg up the button is in the masthead under the bio. */}
-        {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
+        {/* FTU-1775 (audit 12-16): opened from a Declutter listing (?from=declutter), no Hire bar; the seller's Declutter leads. */}
+        {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
       </div>
 
       {showReport && userId && (

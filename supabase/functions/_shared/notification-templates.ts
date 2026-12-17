@@ -286,10 +286,12 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
   },
   arrival_confirmed: {
     sender: "poster",
-    needs: ["senderName"],
+    // "tracking": the Helpr's job_tracking status. FTU-1746 (audit 12-16): the notice said "Next: start the work" to a
+    // Helpr who had started 3 minutes before; once their tracker is past Arrived it asks only for Mark it done.
+    needs: ["senderName", "tracking"],
     build: (f) => !f.job.poster_confirmed_arrival_at ? null : ({
       title: "Arrival confirmed",
-      message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}". Next: start the work, and mark it done when you finish.`,
+      message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}". ${f.trackingStatus === "working" || f.trackingStatus === "done" ? "Next: mark it done when you finish." : "Next: start the work, and mark it done when you finish."}`,
       type: "success",
       link: jobPage(f),
     }),

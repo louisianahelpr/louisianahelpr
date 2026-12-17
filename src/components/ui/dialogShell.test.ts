@@ -1064,6 +1064,9 @@ describe("Popup grammar — footer", () => {
     // Opt-out prompts, not confirms. Adding a name here is a deliberate
     // statement that the surface is an invitation being declined.
     const DECLINE_LABELS = new Set([
+      // JOB-196 (audit 12-03, OfferedActions): the Helpr's "Decline <name>'s offer?" confirm; "Keep the offer" says the
+      // offer stays theirs, where "Cancel" beside "Decline offer" read as cancelling the offer.
+      "Keep the offer",
       // S2-003 (ShopItemOptionsEditor, 2026-11-12): "Remove all options?" on switching an item to a download; "Keep them" keeps the
       // option lists (the switch is not made), which "Cancel" would not say.
       "Keep them",

@@ -79,7 +79,7 @@ describe("JOB-166: the withdraw sheet", () => {
     expect(src).toMatch(/if \(withdrawReason\) logWithdrawReason\(/);
   });
   it("says the poster is told and that applying again works", () => {
-    expect(src).toContain("The person who posted this job gets a notice that you withdrew. You can apply again while the job is open.");
+    expect(src).toContain("The person who posted it gets a notice that you withdrew. You can apply again while the job is open.");
   });
 });
 
@@ -123,8 +123,9 @@ describe("JOB-183: admin ID review names members, not Helprs", () => {
   it("subtitle, empty state and approve toast say members", () => {
     expect(src).not.toMatch(/"Helprs (Stripe billed|land here)/);
     expect(src).not.toContain("Approved ${ok} Helpr");
-    expect(src).toContain("Members Stripe couldn't verify on its own.");
-    expect(src).toContain("Members land here only when Stripe charged for a check and couldn't verify it.");
-    expect(src).toContain("Approved ${ok} member${ok === 1 ? \"\" : \"s\"}.");
+    // JOB-584 (job-13 lane, same train) then said "people" (posters need ID to send an offer too).
+    expect(src).toContain("People Stripe charged for an ID check and couldn't verify.");
+    expect(src).toContain("People land here only when Stripe charged them for an ID check and could not verify it.");
+    expect(src).toContain("Approved ${ok} ${ok === 1 ? \"person\" : \"people\"}.");
   });
 });

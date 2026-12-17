@@ -711,7 +711,7 @@ AS $fn$
                                                 'A crew Helpr hasn''t confirmed yet')
       THEN NULL
     -- JOB-632: the day-before confirm asks (missing them reposts the job) get their own words, ahead of the catch-all.
-    WHEN p_type IN ('job_update', 'job_updates') AND p_title IN ('Still on for tomorrow?', 'Confirm you''ll be there', 'Please confirm')
+    WHEN p_type IN ('job_update', 'job_updates') AND p_title IN ('Still on for tomorrow?', 'Still on for today?', 'Confirm you''ll be there', 'Please confirm')
       THEN 'confirm_day'
     -- Other updates on the member's own job.
     WHEN p_type IN ('job_updates', 'job_update', 'work_status', 'expired') AND p_job_id IS NOT NULL THEN 'job_update'

@@ -4,6 +4,8 @@ import AdminDisputes from "./AdminDisputes";
 // The Helpr Guarantee note (Q2450) reads its request through React Query; this suite renders the dispute card
 // without a QueryClient and is about other controls, so the note renders nothing here.
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
+// JOB-465 / JOB-474: DisputeCard asks the same guarantee read (React Query); not this file's subject.
+vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
 
 /**
  * The Open tab count and the two empty states.

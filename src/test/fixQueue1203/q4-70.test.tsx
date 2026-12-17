@@ -160,6 +160,9 @@ describe("Q4-70", () => {
     expect(new Set(messages).size).toBe(1);
     expect(messages[0]).toMatch(/^No-show reported\. Bea is off your job\. To hire someone else/);
     expect(messages[0]).not.toMatch(/restricted|banned|warned|admin/i);
+    // JOB-433: the sheet and void-cancelled-payments give a full refund; the toast says the same.
+    expect(messages[0]).toContain("Otherwise it's cancelled and you get a full refund.");
+    expect(messages[0]).not.toMatch(/most of your payment/);
   });
 
   it("JOB-297 JOB-287 JOB-428: every new line has its Spanish", () => {

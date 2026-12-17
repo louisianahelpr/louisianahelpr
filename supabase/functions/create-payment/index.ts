@@ -3150,8 +3150,11 @@ serve(async (req) => {
         }
       }
       let feePercent: number | null = null;
+      // JOB-435: why a fee the ladder would charge is waived (the Helpr's ID check is outstanding, or their account
+      // is on hold), so the sheet gives the real reason instead of "the start is more than 24 hours away".
+      let waiverReason: "id_pending" | "payee_frozen" | null = null;
       const unquoted = (reason: string, feeCents: number | null) =>
-        quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: null, unquoted_reason: reason, charge_state: null, quoted_at: nowIso });
+        quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: null, unquoted_reason: reason, charge_state: null, waiver_reason: waiverReason, quoted_at: nowIso });
       // A crew prices from its roster ledger, written only by the cancel itself, so no "Back to you". Q2557: its fee
       // is quoted the way poster_cancel_job prices it (a member waiting on their ID or frozen by a ban counts 0), so
       // the dialog never shows a higher fee than the cancel records. The total only: no member is named. Any failed
@@ -3176,7 +3179,9 @@ serve(async (req) => {
         ? await supabaseAdmin.rpc("cancel_fee_payee_frozen", { p_user: qJob.helper_id })
         : { data: false, error: null };
       if (qFrozenErr && qFrozenErr.code !== "PGRST202") return unquoted("unreadable", null);
-      const feeCents = qIdWaits === true || qFrozen === true ? 0 : Math.round(computeCancellationFee({ ...qJob, cancelled_at: nowIso }) * 100);
+      const ladderFeeCents = Math.round(computeCancellationFee({ ...qJob, cancelled_at: nowIso }) * 100);
+      const feeCents = qIdWaits === true || qFrozen === true ? 0 : ladderFeeCents;
+      if (ladderFeeCents > 0 && feeCents === 0) waiverReason = qIdWaits === true ? "id_pending" : "payee_frozen";
       // Its tier, from the same ladder (0 when no fee is recorded).
       feePercent = feeCents > 0 && qJob.date_needed
         ? cancellationFeePercent(helperIsCommitted(qJob), hoursUntilJob(qJob.date_needed, nowIso, qJob.start_time ?? null))
@@ -3239,7 +3244,7 @@ serve(async (req) => {
             },
           });
           if (holdSplit.state !== "hold" || holdSplit.feesExceedHold) return unquoted("fees_exceed_payment", feeCents);
-          return quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: holdSplit.backCents, unquoted_reason: null, charge_state: "hold", quoted_at: nowIso });
+          return quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: holdSplit.backCents, unquoted_reason: null, charge_state: "hold", waiver_reason: waiverReason, quoted_at: nowIso });
         }
         if (qPi.status !== "succeeded") return unquoted("payment_state", feeCents);
         const capturedCents = qPi.amount_received ?? qPi.amount;
@@ -3261,7 +3266,7 @@ serve(async (req) => {
           charge: { state: "captured", capturedCents, actualFeeCents: realFeeCents, alreadyRefundedCents, taxCents, taxableCents: jobSiteTaxableCents(qPi.metadata as Record<string, string> | null) },
         });
         if (capturedSplit.state !== "captured" || !capturedSplit.feesFitCard) return unquoted("fees_exceed_payment", feeCents);
-        return quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: capturedSplit.backCents, unquoted_reason: null, charge_state: "captured", quoted_at: nowIso });
+        return quoteJson({ can_cancel: true, fee_cents: feeCents, fee_percent: feePercent, back_to_you_cents: capturedSplit.backCents, unquoted_reason: null, charge_state: "captured", waiver_reason: waiverReason, quoted_at: nowIso });
       } catch (quoteErr) {
         // A quote that cannot read Stripe shows no number; the cancel itself still works.
         console.warn(`[create-payment] cancel_quote could not read the payment for job ${jobId}: ${caughtMessage(quoteErr)}`);

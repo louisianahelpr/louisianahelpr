@@ -144,6 +144,10 @@ export const enCardLines = {
   // Fix queue 12-03 Q3-27 JOB-502
   "cl.p.crew_confirm": "A crew member needs your OK",
   // Fix queue 12-03 Q4-12 V-128
+  "cl.holdRestReleased": "Rest of the hold released",
+  "cl.holdReleased": "Card hold released, nothing more to pay",
+  "cl.refundOnItsWay": "Refund on its way, within the hour",
+  "cl.holdBeingReleased": "Card hold let go within the hour",
   "cl.ageDays": "{n} days ago",
   "cl.ageWeeks": "{n} weeks ago",
   // Fix queue 12-03 Q3-27 JOB-457: an open Helpr Guarantee request

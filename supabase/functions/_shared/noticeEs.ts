@@ -275,6 +275,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["You're booked for two jobs at the same time", "Tiene dos trabajos a la misma hora"],
   ["{name} confirmed the job", "{name} confirmó el trabajo"],
   ["Job auto-cancelled", "Trabajo cancelado automáticamente"],
+  ["Your job expired", "Su trabajo venció"],
   ["Arrival confirmed", "Llegada confirmada"],
   ["✅ Arrival confirmed", "✅ Llegada confirmada"],
   ["Your listings are live", "Sus anuncios están publicados"],
@@ -576,6 +577,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes, and you\'ll get a notice with what comes back to you.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio, y recibirá un aviso con lo que se le devuelve.'],
   ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio.'],
   ['{name} didn\'t confirm "{q}" in time, so it\'s open again. Pick another applicant or share it.', '{name} no confirmó "{q}" a tiempo, así que está abierto otra vez. Elija a otro solicitante o compártalo.'],
+  // JOB-436: the auto-expire step-1 notice (the Helpr never finished accepting).
+  ['{name} didn\'t finish accepting "{q}" by the deadline, so it\'s open again. Pick another applicant or share it.', '{name} no terminó de aceptar "{q}" antes del plazo, así que está abierto otra vez. Elija a otro solicitante o compártalo.'],
   ['"{q}" starts in about 30 minutes. Your helpr should be on the way.', '"{q}" empieza en unos 30 minutos. Su Helpr debería ir en camino.'],
   ['"{q}" starts in about 30 minutes. Head out so you arrive on time.', '"{q}" empieza en unos 30 minutos. Salga para llegar a tiempo.'],
   ['"{q}" — your Helpr still hasn\'t marked it done, so your payment is still on hold. Message them, or report a problem and our team will review it.', '"{q}": su Helpr todavía no lo ha marcado como terminado, así que su pago sigue retenido. Escríbale, o reporte un problema y nuestro equipo lo revisará.'],

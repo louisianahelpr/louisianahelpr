@@ -149,9 +149,16 @@ export default function TipMoment() {
         {/* F272a (audit 11-10): the tipper asked who got it and when. The tip is charged on its own with card
             processing on top (tipChargeBreakdown), so the Helpr gets the whole amount shown. */}
         {isHelpr ? null : (
-          <p className="text-ds-14 text-foreground" data-testid="tip-to-when">
-            {helprName ? `To ${helprName} · ${tipWhen(tip.created_at)} · ${helprName} got all of it` : `${tipWhen(tip.created_at)} · your Helpr got all of it`}
-          </p>
+          <>
+            {/* JOB-404: the name once on the first line; the second says what the Helpr got and what the card paid
+                (tipChargeBreakdown, the function the server charges with). No fee words. */}
+            <p className="text-ds-14 text-foreground" data-testid="tip-to-when">
+              {helprName ? `To ${helprName} · ${tipWhen(tip.created_at)}` : tipWhen(tip.created_at)}
+            </p>
+            <p className="text-ds-13 text-muted-foreground" data-testid="tip-charged">
+              {`${helprName ? helprName.split(" ")[0] : "Your Helpr"} got all ${dollars(tipCents)}. Your card was charged ${dollars(tipChargeBreakdown(Math.round(Number(tip.amount) * 100)).chargeCents)}.`}
+            </p>
+          </>
         )}
       </div>
       {isHelpr && (

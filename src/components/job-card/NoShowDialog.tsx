@@ -16,6 +16,8 @@ import {
 import { NO_SHOW_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import { noShowOpensAt, noShowOpensLine } from "@/lib/noShowOpens";
 import { fetchPosterCancelQuote } from "@/lib/posterCancelQuote";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 import { formatPriceExact } from "@/lib/format";
 
 /** The job the sheet is about: its date and start decide when a report opens (F284). */
@@ -56,9 +58,11 @@ function useOpensAt(opensAtMs: number | null, active: boolean): boolean {
  * quote of that refund (create-payment cancel_quote, asNoShow); with no quote, no number is shown.
  */
 export function noShowRefundLine(backCents: number | null): string {
-  return backCents !== null && backCents > 0
-    ? `If you don't pick a new date, you get a full refund of $${formatPriceExact(backCents / 100)}.`
-    : "If you don't pick a new date, you get a full refund.";
+  if (backCents !== null && backCents > 0) {
+    const amount = `$${formatPriceExact(backCents / 100)}`;
+    return wordInLang("jw.ns.refundAmount", `If you don't pick a new date, you get a full refund of ${amount}.`, { amount });
+  }
+  return wordInLang("jw.ns.refund", "If you don't pick a new date, you get a full refund.");
 }
 
 function useNoShowRefundCents(jobId: string | null): number | null {
@@ -84,29 +88,33 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
   const waitLine = known && !open ? noShowOpensLine(job.date_needed, job.start_time) : null;
   const refundCents = useNoShowRefundCents(jobId);
   const who = helperName?.trim() || "The Helpr";
+  const named = who !== "The Helpr";
 
   return (
     <Dialog open={!!jobId} onOpenChange={onClose}>
       <DialogContent>
-        <DialogHero title="Report no-show" />
+        <DialogHero title={wordInLang("jw.ns.title", "Report no-show")} />
         {/* THE HOUSE VOICE, not shadcn's grey default: the serif italic every
             other popup uses. A serif-italic bulleted consequence list is not
             new here: BlockUserDialog renders its effects list the same way. */}
         <DialogBody>
           {waitLine && <p data-testid="no-show-opens-line"><strong>{waitLine}</strong></p>}
-          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {who} gets a strike.</p>
+          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {named ? wordInLang("jw.ns.strikeName", `${who} gets a strike.`, { name: who }) : wordInLang("jw.ns.strike", "The Helpr gets a strike.")}</p>
           {/* Audit 11-21 (G16): the sheet told the poster to pick a new date but offered no way to; the date is picked
               AFTER the report, on the reopened job. Say that plainly, and fold the strike policy behind one line. */}
-          <p data-testid="no-show-next">Reporting takes {who === "The Helpr" ? "them" : who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.</p>
+          <p data-testid="no-show-next">{named
+            ? wordInLang("jw.ns.nextName", `Reporting takes ${who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.`, { name: who })
+            : wordInLang("jw.ns.next", "Reporting takes them off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.")}</p>
           <details className="text-ds-13">
-            <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">How strikes work</summary>
+            <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">{wordInLang("jw.ns.howStrikes", "How strikes work")}</summary>
             <p>{NO_SHOW_LADDER_SENTENCE}</p>
           </details>
         </DialogBody>
         <DialogFooter>
-          <DialogSecondaryAction onClick={onClose}>Cancel</DialogSecondaryAction>
+          {/* JOB-448: "Cancel" beside a sheet about cancelling read as cancelling the job. */}
+          <DialogSecondaryAction onClick={onClose}>{wordInLang("jw.ns.notNow", "Not now")}</DialogSecondaryAction>
           <DialogDestructiveAction onClick={() => jobId && onConfirm(jobId)} disabled={reporting || !open}>
-            {reporting ? "Reporting…" : "Confirm no-show"}
+            {reporting ? wordInLang("jw.ns.reporting", "Reporting…") : wordInLang("jw.ns.confirm", "Confirm no-show")}
           </DialogDestructiveAction>
         </DialogFooter>
       </DialogContent>

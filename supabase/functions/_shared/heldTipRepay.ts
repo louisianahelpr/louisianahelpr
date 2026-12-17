@@ -123,17 +123,32 @@ async function markReversed(supabase: Db, tipId: string, reversalId: string): Pr
 /**
  * Tell the Helpr a held tip reached them: kept (the hold was released before it was pulled back) or
  * re-paid. Owner 2026-10-21: say who tipped, as "First L." (one notice text for every path).
+ * JOB-399: the same words and link as the paid-tip notice (trg_notify_helper_tip): "<Name> tipped you $X",
+ * "All of it is yours, for "<job>".", opening /tips/<id>.
  */
-async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null): Promise<void> {
+export function keptTipNotice(tipperName: string, tipId: string, amount: number | null, jobTitle: string | null): { title: string; message: string; link: string } {
+  const amt = amount != null && Number.isFinite(amount) ? ` $${amount.toFixed(2)}` : "";
+  return {
+    title: `${tipperName} tipped you${amt}`,
+    message: `All of it is yours, for "${jobTitle || "your work"}".`,
+    link: `/tips/${tipId}`,
+  };
+}
+
+async function notifyKept(supabase: Db, helperId: string, jobId: string | null, tipperId: string | null, tipId: string): Promise<void> {
   const tipperName = await memberDisplayNameOf(supabase, tipperId, helperId, "Someone");
+  const { data: tip } = await supabase.from("tips").select("amount").eq("id", tipId).maybeSingle();
+  const { data: job } = jobId ? await supabase.from("jobs").select("title").eq("id", jobId).maybeSingle() : { data: null };
+  const amount = tip?.amount == null ? null : Number(tip.amount);
+  const notice = keptTipNotice(tipperName, tipId, amount, (job?.title as string | undefined) ?? null);
   await insertNotifications(supabase, {
     user_id: helperId,
     ...(jobId ? { job_id: jobId } : {}),
-    title: "You received a tip!",
-    message: `${tipperName} tipped you for a completed job. Thanks for the great work!`,
+    title: notice.title,
+    message: notice.message,
     // NOID-15: same row as the paid-tip notice (checkoutSessionCompleted).
     type: "financial_alerts",
-    link: "/profile?tab=earnings",
+    link: notice.link,
   });
 }
 
@@ -182,7 +197,7 @@ export async function holdBackPaidTip(
     // Second review of Q1222: the delivery that wrote 'owed' told nobody, so
     // the Helpr is told here, once (the row moves to 'kept' once).
     // A delivery tip's Helpr was told when it was paid (helpr_task_tip_paid).
-    if (k && k.length > 0 && source === "job") await notifyKept(supabase, args.helperId, args.jobId, args.tipperId ?? null);
+    if (k && k.length > 0 && source === "job") await notifyKept(supabase, args.helperId, args.jobId, args.tipperId ?? null, args.tipId);
     return { kind: "kept" };
   }
 
@@ -336,7 +351,7 @@ export async function redriveHeldTips(
             // A delivery tip's Helpr was told when it was paid (helpr_task_tip_paid).
             if (r.tip_source !== "delivery") {
               const { data: tipRow } = await supabase.from("tips").select("job_id, tipper_id").eq("id", r.tip_id).maybeSingle();
-              await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null);
+              await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id);
             }
           }
           continue;
@@ -522,7 +537,7 @@ async function repayOne(stripe: Stripe, supabase: Db, r: RedriveRow, out: Redriv
   }
   // The same notice as a kept tip (it was insertNotifications with the same row, inline). A delivery tip's
   // Helpr was told when it was paid (helpr_task_tip_paid).
-  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null);
+  if (!isDelivery) await notifyKept(supabase, r.helper_id, (tipRow?.job_id as string | undefined) ?? null, (tipRow?.tipper_id as string | undefined) ?? null, r.tip_id);
   return true;
 }
 

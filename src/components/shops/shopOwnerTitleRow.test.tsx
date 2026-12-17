@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopView.tsx |               {s.mine && !titleInDesktopBar && ownerButtons("default", " rounded-full")} | {null}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -42,10 +42,11 @@ vi.mock("./ShopOrderSheet", () => ({ default: () => null }));
 vi.mock("./ShopFaqs", () => ({ default: () => null }));
 vi.mock("./ShopPolicies", () => ({ default: () => null }));
 
-const api = vi.hoisted(() => ({ fetchShop: vi.fn() }));
+const api = vi.hoisted(() => ({ fetchShop: vi.fn(), setShopPaused: vi.fn(async (p: boolean) => p) }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
   fetchShop: api.fetchShop,
+  setShopPaused: api.setShopPaused,
   fetchShopCategories: async () => [{ slug: "bakery", label: "Bakery", group_label: "Food" }],
   shopPhotoUrl: (p: string) => `https://cdn/${p}`,
 }));
@@ -126,5 +127,22 @@ describe("the shop page's title row on a phone holds the name, not the owner's b
     expect(within(screen.getByTestId("title-row")).getByRole("heading").textContent).toBe("Shop");
     expect(screen.getAllByText("Bayou Pottery DD4-AUDIT-1028")).toHaveLength(1);
     expect(screen.getByTestId("shop-hero-name").textContent).toBe("Bayou Pottery DD4-AUDIT-1028");
+  });
+});
+
+// SHO-085 (Shops deep audit 12-03): the owner's pause at the foot of the shop page says what pausing does and asks
+// before it pauses (Shop settings' "Take a break" row); one tap never pauses the shop.
+describe("SHO-085: pausing from the shop page", () => {
+  it("names what a pause does, and asks first", async () => {
+    api.fetchShop.mockResolvedValue(page());
+    api.setShopPaused.mockClear();
+    renderShop();
+    const row = await screen.findByTestId("shop-pause-row");
+    expect(row.textContent).toContain("Take a break");
+    expect(screen.queryByText("Pause my shop (vacation)")).toBeNull();
+    fireEvent.click(within(row).getByRole("button", { name: "Pause my shop" }));
+    expect(api.setShopPaused).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog").catch(() => screen.findByRole("dialog"));
+    expect(dialog.textContent).toContain("New orders and custom requests stop until you open it again. Orders you already accepted still need to be made and handed over.");
   });
 });

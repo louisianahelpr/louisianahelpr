@@ -13,7 +13,7 @@
  * NOT here yet (docs/NOT-LAUNCHED.md): request-a-quote (L53) and a map for
  * the pin (L50).
  */
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -21,13 +21,13 @@ import { Plus, Printer, Share2 } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { useHeaderInDesktopBar } from "@/components/header/PageTitleBar";
 import { Button } from "@/components/ui/button";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 // ShopUnavailable's words (audit 12-1 #49).
 import "@/lib/i18n/enShopsBrowse";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl, type ShopPage as ShopPageData } from "@/lib/shops/api";
+import { fetchShop, setShopFollow, shopPhotoUrl, type ShopPage as ShopPageData } from "@/lib/shops/api";
+import ShopPauseRow from "./ShopPauseRow";
 import { fetchShopItems } from "@/lib/shops/items";
 import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
@@ -112,17 +112,6 @@ export default function ShopView() {
       void qc.invalidateQueries({ queryKey: ["shops", "page", id] });
       void qc.invalidateQueries({ queryKey: ["shops", "following"] });
     },
-  });
-  // SHO-177: pausing asks first (it stops new orders); opening again does not.
-  const [confirmPause, setConfirmPause] = useState(false);
-  const pause = useMutation({
-    mutationFn: (next: boolean) => setShopPaused(next),
-    onSuccess: (paused) => {
-      setConfirmPause(false);
-      toast.success(paused ? t("shv.pausedToast") : t("shv.openAgainToast"));
-      void qc.invalidateQueries({ queryKey: ["shops"] });
-    },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
   });
 
   // SHO-181: the browser tab names the shop ("Bayou Bakes — Helpr"), as the public page does. After AppPage's own
@@ -341,26 +330,9 @@ export default function ShopView() {
             {!s.mine && <ShopReportShop shopId={s.id} />}
           </div>
         </div>
-        {s.mine && (
-          <Button type="button" variant="outline" disabled={pause.isPending} onClick={() => (s.paused ? pause.mutate(false) : setConfirmPause(true))}>
-            {s.paused ? t("shv.openAgain") : t("shv.pause")}
-          </Button>
-        )}
-        {s.mine && (
-          <BrandConfirmDialog
-            open={confirmPause}
-            onOpenChange={(open) => { if (!open) setConfirmPause(false); }}
-            title={t("shv.pauseConfirmTitle")}
-            description={t("shv.pausedBody")}
-            primaryLabel={t("shv.pauseConfirm")}
-            primaryDisabled={pause.isPending}
-            onPrimary={(e) => {
-              e.preventDefault();
-              pause.mutate(true);
-            }}
-            secondaryLabel={t("shv.keepOpen")}
-          />
-        )}
+        {/* SHO-085 (Shops deep audit 12-03): the owner's pause at the foot of the page is Shop settings' own "Take a
+            break" row (says what pausing does, asks before it pauses), not a bare one-tap "Pause my shop (vacation)". */}
+        {s.mine && <ShopPauseRow shopId={s.id} />}
       </div>
       </ShopCartProvider>
     </AppPage>

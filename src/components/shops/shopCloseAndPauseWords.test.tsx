@@ -56,7 +56,8 @@ describe("SHO-062: Close my shop waits for open orders", () => {
 
 describe("SHO-060: pause words say what stops and what doesn't", () => {
   it("the button, the row and both notices", () => {
-    expect(enShopOrders["shv.pause"]).toBe("Pause new orders");
+    // SHO-085: the shop page's own pause button is gone; the page shows Shop settings' "Take a break" row (ShopPauseRow).
+    expect(enShopOrders).not.toHaveProperty("shv.pause");
     expect(enShopOrders["shv.pausedBody"]).toMatch(/New orders and custom requests are stopped\. Orders you already have still need to be made and handed over\./);
     expect(enShopOrders["shv.pausedBody"]).toMatch(/shared link says it's paused/);
     expect(enShopOrders["shv.pausedVisitorBody"]).toMatch(/isn't taking new orders right now/);

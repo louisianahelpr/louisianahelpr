@@ -157,7 +157,6 @@ const CLASSIFIED: Record<string, string> = {
   "components/sponsor/EntrantAbout.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/EntrantWinnersNote.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts (the FTU-1087 winners note, split out of Sections.tsx)",
   "pages/sponsor/SponsorPage.tsx::C.links.facebookPage": "FTU-1143 ended state: a constant https:// URL in src/content/sponsorPage.ts",
-  "components/sponsor/Sections.tsx::C.links.website": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/Sections.tsx::site": "filledUrl(sponsor website): a sponsor-entered value shown only after an admin confirms the sponsor, and only when it matches ^https?:// (no javascript:/data:); rel noopener noreferrer nofollow",
   // --- stored values, sanitized upstream of the sink ---
   // The document viewer's own Download / Open in new tab (owner 2026-11-15): url is the document it shows, which

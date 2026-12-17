@@ -202,6 +202,8 @@ export const enJobsHelpr = {
   "jh.ss.unmute": "Enable notifications",
   "jh.ss.on": "Notifications on",
   "jh.ss.off": "Notifications off",
+  "jh.ss.emailMe": "Email me new matches, at most one a day",
+  "jh.ss.confirmDelete": "Delete?",
   "jh.ss.delete": "Delete saved search",
   "jh.ap.addrAfterAccept": "You'll get the street address after you accept the job.",
   // JOB-143 (audit 12-03): applying is free and books nothing; the note is where to ask a question.

@@ -41,7 +41,7 @@ describe("the guest feed's gutter is the members' (sim check 11-16)", () => {
 
   it("the guest skeleton's header row pads 16px on a phone, as the real header does", () => {
     const sk = src("src/components/GuestBrowseSkeleton.tsx");
-    const row = sk.split("\n").find((l) => l.includes("flex h-14 items-center justify-between"));
+    const row = sk.split("\n").find((l) => l.includes("flex h-14 items-center")); // FTU-0164: the compact bar's row
     expect(row).toBeDefined();
     expect(row).toMatch(/\bpx-4\b/);
     expect(row).not.toMatch(/\bpx-5\b/);

@@ -109,6 +109,17 @@ export function confirmLinkUrl(appUrl: string, tokenHash: string, type: ConfirmL
   return url.toString();
 }
 
+/** FTU-0017: where the scanner-safe password-reset link opens (src/pages/auth/ResetPassword.tsx claims it on tap). */
+export const RESET_LINK_PATH = "/reset-password";
+
+/** FTU-0017: the scanner-safe reset link: the app's reset page with the token as data, spent only by the member's tap. */
+export function resetLinkUrl(appUrl: string, tokenHash: string): string {
+  const url = new URL(RESET_LINK_PATH, appUrl);
+  url.searchParams.set("token_hash", tokenHash);
+  url.searchParams.set("type", "recovery");
+  return url.toString();
+}
+
 /** FTU-1572: the confirm link of a sign-up made in the app says so, so the page (opened in Safari) sends the person back. */
 export function withConfirmLinkFromApp(link: string, fromApp: boolean): string {
   if (!fromApp) return link;

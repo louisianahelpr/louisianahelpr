@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { goSignedInOr } from "./goSignedInOr";
 import { SEARCH_PARAM, heroSearchTargets } from "./heroSearch";
-import { useHeroWords } from "./useHeroWords";
+import { useHeroSpanishPending, useHeroWords } from "./useHeroWords";
 import { removeLandingShellOncePainted } from "./landingShell";
 
 /**
@@ -33,6 +33,9 @@ const HeroSection = () => {
   const inputId = useId();
   // Spanish only when the visitor's language is Spanish; English (null) is the locked copy below, unchanged.
   const es = useHeroWords();
+  // FTU-0055: a Spanish reader's hero holds its space, hidden, until the Spanish words arrive (or fail: English).
+  const esPending = useHeroSpanishPending(es);
+  const held = esPending ? { visibility: "hidden" as const } : undefined;
   // B100: index.html drew this hero before the app loaded (#lh-landing-shell); take that copy away once this one is painted.
   useEffect(() => removeLandingShellOncePainted(), []);
   // Owner 11-18 ("remove this on the landing and the search just be used for both"): no Jobs | Declutter tabs; the one
@@ -64,7 +67,7 @@ const HeroSection = () => {
           <div data-testid="landing-hero-column" className="flex flex-col items-center text-center min-w-0">
             <h1
               className="landing-h1 relative z-10 landing-serif-text font-bold leading-[1] text-balance break-words text-[3.25rem] min-[400px]:text-[3.5rem] sm:text-[4.75rem] lg:text-[6.5rem] xl:text-[7.75rem]"
-              style={{ color: "var(--lp-ink)", letterSpacing: "-0.03em" }}
+              style={{ color: "var(--lp-ink)", letterSpacing: "-0.03em", ...held }}
             >
               {es ? es.titleLead : <>Louisiana&rsquo;s local</>}{" "}
               <span className="landing-h1-accent">{es ? es.titleAccent : "partner."}</span>
@@ -73,7 +76,7 @@ const HeroSection = () => {
             <p
               // eslint-disable-next-line no-restricted-syntax -- the LOCKED landing hero subhead keeps its own sizes (CLAUDE.md), exempt from the Q2027 five-size scale
               className="mt-6 lg:mt-7 text-[16px] sm:text-[17px] lg:text-[20px] leading-relaxed lg:whitespace-nowrap"
-              style={{ fontFamily: "Montserrat, system-ui, sans-serif", fontWeight: 400, color: "var(--lp-body)" }}
+              style={{ fontFamily: "Montserrat, system-ui, sans-serif", fontWeight: 400, color: "var(--lp-body)", ...held }}
             >
               {es ? es.subhead : "Hire help, find work, or buy and sell. One account, real neighbors."}
             </p>
@@ -88,6 +91,7 @@ const HeroSection = () => {
               aria-label={es ? es.searchLabel : "Search Helpr"}
               className="landing-search mt-8 lg:mt-10 w-full max-w-xl lg:max-w-[640px] text-left flex items-center gap-1.5 p-1.5"
               data-testid="landing-search"
+              style={held}
             >
               {/* Audit 11-30 Medium #17: the whole field is the input's label, so a tap anywhere on the pill's left part
                   (its padding, the icon) focuses the input, not only on its 24px text line. No visual change. */}

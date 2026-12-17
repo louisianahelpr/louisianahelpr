@@ -15,7 +15,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { toast } from "sonner";
 import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
 import { FieldError } from "@/components/ui/FieldError";
-import { AlertCircle, Check, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { CityAutocomplete } from "@/components/postjob/CityAutocomplete";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,8 @@ import { userFacingError } from "@/lib/userFacingError";
 import { useLanguage } from "@/lib/i18n/language";
 import { StillNeededList } from "./completeProfile/StillNeededList";
 import { CheckingProfileCard } from "./completeProfile/CheckingProfileCard";
+import { AuthCardHead } from "@/components/auth/AuthCardHead";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { CompleteProfileAvatar, useCompleteProfileAvatar } from "./completeProfile/CompleteProfileAvatar";
 
 // Q292: an incomplete account cannot reach /profile (the gate sends it here),
@@ -348,26 +350,18 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
   //  • `hideHeader`: the page has its own heading, so the brand block competed with it (owner).
   //  • `centerColumn` + the wider measure: `items-start` pinned the 448px column to the left edge at 1534.
   return (
-    <AuthShell hideBack hideHeader centerColumn maxWidth="lg" noWebChrome>
+    <AuthShell hideBack hideHeader centerColumn maxWidth="sm" noWebChrome>
       <div className="pb-12">
-          <div className="text-center mb-7">
-            <h1
-              // One page-title size everywhere (Q236(e)): text-headline-hero.
-              className="font-display font-bold text-headline-hero leading-tight mt-2"
-              style={{
-                color: "hsl(var(--ink-deep))",
-                letterSpacing: "-0.025em",
-              }}
-            >
-              {t(nameAsked && !providerGaveName ? "profileGate.titleName" : "profileGate.title")}
-            </h1>
-            <CompleteProfileIntro nameShown={nameAsked && !providerGaveName} />
-          </div>
-
+          {/* FTU-0024 / FTU-0124: the same auth card as the Terms step before it (and Log in, Sign up): the H mark row,
+              the 16px heading, frameless below 480px, and English / Español under it. */}
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-border/60 bg-card shadow-[var(--card-shadow)] p-6 sm:p-7 space-y-5"
+            className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-5"
           >
+            <div className="text-center" data-profile-card-head="">
+              <AuthCardHead noBack title={t(nameAsked && !providerGaveName ? "profileGate.titleName" : "profileGate.title")} />
+              <CompleteProfileIntro nameShown={nameAsked && !providerGaveName} />
+            </div>
             {/* Always shown, pre-filled when already known (sign-up asks it
                 nowhere since owner 11-23; an older email sign-up may have it)
                 — so the person can double-check what came
@@ -545,17 +539,12 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
 
             <Button
               type="submit"
-              size="lg"
-              className={cn(
-                "w-full",
-                // Fits 320px: narrow padding + a permitted wrap; `!min-h-[60px]` beats index.css's bare
-                // `button { min-height: 44px }` (unlayered), which otherwise rendered 49.5px beside Sign Out.
-                "h-auto !min-h-[60px] whitespace-normal min-[360px]:whitespace-nowrap text-balance px-4 py-3 sm:px-8 sm:py-0",
-                allComplete && !submitting && "btn-grad-primary",
-              )}
+              size="authMain"
+              // FTU-0024: the auth cards' main button size (authMain), no shield icon.
+              className={cn("w-full rounded-full", allComplete && !submitting && "btn-grad-primary")}
               disabled={submitting}
             >
-              {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
+              {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {submitting ? t("profileGate.saving") : t("profileGate.finish")}
             </Button>
 
@@ -588,6 +577,9 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
               </a>
             </p>
           </form>
+          <div className="flex justify-center pt-3" data-profile-language="">
+            <LanguageToggle />
+          </div>
       </div>
       {avatarCropDialog}
       {deleteDialog}

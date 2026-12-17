@@ -369,15 +369,6 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     );
   }
 
-  // Prefer the profile's stored full name, then auth metadata, then the email
-  // local-part — never fall back to the literal word "User" in greetings.
-  const rawName =
-    (profile?.full_name && profile.full_name.trim()) ||
-    (user?.user_metadata?.full_name && String(user.user_metadata.full_name).trim()) ||
-    (user?.user_metadata?.name && String(user.user_metadata.name).trim()) ||
-    "";
-  const emailLocal = user?.email ? user.email.split("@")[0] : "";
-  const firstName = (rawName || emailLocal || "there").split(" ")[0];
   const banStatus = profile?.ban_status || "active";
 
   // Block banned users. FTU-0365: the same rule ProtectedRoute and the server use (isLockedOut), so a temp
@@ -560,7 +551,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
       )}
 
       <DashboardDialogs
-        reportJobId={reportJobId} setReportJobId={setReportJobId} dateOfBirth={profile?.date_of_birth} firstName={firstName}
+        reportJobId={reportJobId} setReportJobId={setReportJobId}
         searchParams={searchParams} user={user} allJobs={allJobs} openDetailJob={openDetailJob} clearQuickApplyParam={clearQuickApplyParam}
         applicationSent={applicationSent} closeApplicationSent={closeApplicationSent} viewApplication={viewApplication} platformFee={platformFee}
         confirmApplyJobId={confirmApplyJobId} detailJobId={detailJob?.id} setConfirmApplyJobId={setConfirmApplyJobId} confirmApplyJob={confirmApplyJob}

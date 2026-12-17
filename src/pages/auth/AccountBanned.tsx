@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
 import AuthShell from "@/components/auth/AuthShellChrome";
+import { AuthCardMarkRow } from "@/components/auth/AuthCardHead";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -183,16 +184,18 @@ const AccountBanned = () => {
       // (4a8690448) and Signup. 375 is unaffected (the column is full-width there).
       // `hideHeader` / `hideFooter`: no Helpr · LA wordmark above the card and
       // no marketing footer under it (owner, 2026-10-03).
-      <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">
-        <div className="liquid-glass p-7 sm:p-8 min-h-[16rem] animate-pulse" aria-busy="true" />
+      <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>
+        <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 min-h-[16rem] animate-pulse" aria-busy="true" />
       </AuthShell>
     );
   }
 
   if (!user) {
     return (
-      <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">
-        <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center" data-account-banned-guest="">
+      <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>
+        <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center" data-account-banned-guest="">
+          {/* FTU-0024: the auth cards' H mark row, like Log in and Sign up. */}
+          <AuthCardMarkRow noBack />
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto"
             style={{ background: "hsl(var(--burnt-sienna) / 0.12)" }}
@@ -219,8 +222,10 @@ const AccountBanned = () => {
   }
 
   return (
-    <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="md">
-      <div className="liquid-glass p-7 sm:p-8 space-y-6 text-center">
+    <AuthShell hideBack hideHeader hideFooter centerColumn maxWidth="sm" noWebChrome>
+      <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6 text-center">
+        {/* FTU-0024: the auth cards' H mark row, like Log in and Sign up. */}
+        <AuthCardMarkRow noBack />
         <div
           className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto"
           style={{ background: "hsl(var(--burnt-sienna) / 0.12)" }}

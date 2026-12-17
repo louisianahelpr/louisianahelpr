@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type Dispatch, type SetStateAction } from "re
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
-import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, BirthdayPopup, JobDetailDialog, QuickApplyHandler, ReportDialog } from "./dashboardLazyParts";
+import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, JobDetailDialog, QuickApplyHandler, ReportDialog } from "./dashboardLazyParts";
 import type { useApplyFlow } from "./useApplyFlow";
 import type { useDetailJob } from "./useDetailJob";
 import type { useSaveJob } from "./useSaveJob";
@@ -150,8 +150,6 @@ export function DashboardDetailSheet({
 export function DashboardDialogs({
   reportJobId,
   setReportJobId,
-  dateOfBirth,
-  firstName,
   searchParams,
   user,
   allJobs,
@@ -170,8 +168,6 @@ export function DashboardDialogs({
 }: {
   reportJobId: string | null;
   setReportJobId: Dispatch<SetStateAction<string | null>>;
-  dateOfBirth: NonNullable<DashboardData["profile"]>["date_of_birth"] | undefined;
-  firstName: string;
   searchParams: URLSearchParams;
   user: DashboardData["user"];
   allJobs: EnrichedJob[];
@@ -221,17 +217,7 @@ export function DashboardDialogs({
       </Suspense>
     )}
 
-    {/* Birthday greeting — a popup, not chrome. It used to be mounted as a
-        sibling of the (now removed) app bar inside PageScaffold's `header`
-        slot; it lives with the other overlays now. Still mounted on every
-        Dashboard render — it self-hides unless today is the user's birthday. */}
-    <Suspense fallback={null}>
-      <BirthdayPopup
-        dateOfBirth={dateOfBirth}
-        firstName={firstName}
-        deferred={false}
-      />
-    </Suspense>
+    {/* FTU-0130 (audit 12-16): the birthday greeting moved to Home (HomeDashboard.tsx), where a member lands. */}
 
     {/* A job-match notification opens THE JOB SHEET, not a toast (owner,
         2026-09-11). `openDetailJob` is the exact same entry point a tap on

@@ -289,7 +289,9 @@ describe("every pop-up title is sentence case", () => {
     // JOB-586).
     // 291 (same lane): +2 "Lift this restriction?" (ActiveRestriction, JOB-579) and "Release this job's payout hold?"
     // (JobPayoutHolds, JOB-577).
-    expect(all.length).toBe(291);
+    // 292 (FTU-0130, audit 12-16, ftu train on the merged jobs train): +1 "Happy birthday", the birthday greeting when no
+    // name is saved (fd.bday.titleNoName).
+    expect(all.length).toBe(292);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

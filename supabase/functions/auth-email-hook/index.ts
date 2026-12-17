@@ -18,7 +18,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { carriesStandardWebhookHeaders } from "../_shared/standardWebhookHeaders.ts";
 import { HOOK_ANSWER_BY_MS, answerBudgetMs, answerOrFinishInBackground } from "../_shared/answerWithin.ts";
 import { authEmailLang, authEmailSubject, type EmailLang } from '../_shared/email-templates/authEmailWords.ts'
-import { confirmLinkFromAppRedirect, confirmLinkItemFromRedirect, confirmLinkJobFromRedirect, confirmLinkResumeFromRedirect, confirmLinkUrl, withConfirmLinkFromApp, withConfirmLinkResume } from "../_shared/confirmLink.ts";
+import { confirmLinkFromAppRedirect, confirmLinkItemFromRedirect, confirmLinkJobFromRedirect, confirmLinkResumeFromRedirect, confirmLinkUrl, resetLinkUrl, withConfirmLinkFromApp, withConfirmLinkResume } from "../_shared/confirmLink.ts";
 
 
 // ED-002: every failure branch here blocks a signup confirmation, password
@@ -298,7 +298,11 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     ? withConfirmLinkResume(withConfirmLinkFromApp(confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', confirmLinkJobFromRedirect(emailData.redirect_to),
         confirmLinkItemFromRedirect(emailData.redirect_to)), confirmLinkFromAppRedirect(emailData.redirect_to)),
         confirmLinkResumeFromRedirect(emailData.redirect_to))
-    : verifyUrl.toString()
+    // FTU-0017: the reset email gets the same scanner-safe shape, on for everyone: /reset-password carries the token
+    // and only the member's tap spends it (GoTrue's GET verify link was burned by Outlook/Gmail scanners).
+    : emailType === 'recovery' && !!emailData.token_hash
+      ? resetLinkUrl(getAppUrl(), emailData.token_hash)
+      : verifyUrl.toString()
 
   // F260q (owner 11-11 "Spanish everything"; lead 11-11): the email follows the recipient's language. A brand-new
   // sign-up has no saved language yet (its profile row is not committed while Auth waits on this hook), so the sign-up

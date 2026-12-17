@@ -20,6 +20,8 @@ export interface PosterFirstJobState {
   hireJobId?: string;
   /** JOB-216: the booked job "Approve the work" opens. */
   bookedJobId?: string;
+  /** FTU-0076: their oldest paid open job with nobody hired yet (where "Pick a Helpr" points), or null. */
+  openJobId: string | null;
 }
 
 type FirstJobRow = {
@@ -50,6 +52,8 @@ export function posterFirstJobState(jobs: FirstJobRow[]): PosterFirstJobState {
     finished: paid.some((j) => !!j.poster_completed_at || j.status === "completed"),
     hireJobId: newest(paid.filter((j) => j.status === "open")),
     bookedJobId: newest(paid.filter((j) => !!j.helper_id && !ENDED_UNDONE.has(j.status ?? "") && j.status !== "completed")),
+    openJobId:
+      [...paid.filter((j) => !!j.id && j.status === "open" && !j.helper_id)].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""))[0]?.id ?? null,
   };
 }
 

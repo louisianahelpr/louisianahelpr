@@ -44,6 +44,8 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  /** FTU-0547: notices this run's release flip made (trg notify_on_payment_escrowed) are newer than this. */
+  const runStartedIso = new Date(Date.now() - 1000).toISOString();
 
   // Defects are things that BROKE (a read rejected, a write refused, a transfer
   // that threw) — never business outcomes like "this helper has no Connect
@@ -2347,7 +2349,33 @@ serve(async (req) => {
           helprFaultFeeDeductedClause(helprFaultFeeCents),
         ].filter(Boolean);
         const feeNote = feeParts.length > 0 ? ` (${feeParts.join("; ")})` : "";
-        await insertNotifications(supabaseAdmin, {
+        // FTU-0547: ONE payout notice. When this run's flip released the job, the jobs trigger
+        // (notify_on_payment_escrowed) already wrote "Payout released" with the amount for this Helpr; a second
+        // "Payout sent" for the same money is the double release-payout removed for the same reason. The fee
+        // clause, which only this run knows, goes onto that row instead. No trigger row (a crew member paid
+        // before the last one, or the job was already released): "Payout sent" is the notice.
+        const { data: releasedRows, error: releasedErr } = await supabaseAdmin
+          .from("notifications")
+          .select("id, message")
+          .eq("user_id", helperId)
+          .eq("job_id", job.id)
+          .eq("title", "Payout released")
+          .gte("created_at", runStartedIso)
+          .order("created_at", { ascending: false })
+          .limit(1);
+        const triggerRow = !releasedErr && Array.isArray(releasedRows) && releasedRows.length > 0
+          ? releasedRows[0] as { id: string; message: string | null }
+          : null;
+        if (triggerRow) {
+          const msg = String(triggerRow.message ?? "");
+          if (feeNote && msg.includes(" is on its way to your bank.")) {
+            const { error: feeErr } = await supabaseAdmin
+              .from("notifications")
+              .update({ message: msg.replace(" is on its way to your bank.", ` is on its way to your bank${feeNote}.`) })
+              .eq("id", triggerRow.id);
+            if (feeErr) console.error(`[process-scheduled-payouts] fee clause not added to payout notice for job ${job.id}: ${feeErr.message}`);
+          }
+        } else await insertNotifications(supabaseAdmin, {
           user_id: helperId,
           job_id: job.id,
           // F202 (Part 3 audit 11-09): one plain title, no "!", and where the money is going.

@@ -19,7 +19,7 @@
  * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
  * @mutate supabase/migrations/20261209050000_shops_paused_helpr_no_show_answer.sql |           AND so.status = 'accepted') THEN | AND false) THEN
  * @mutate src/lib/lifecycleErrorCopy.ts |     feature_disabled: "Shops is paused for now. Orders you already have still finish.",\n    no_show_answer_late | feature_disabled: "Shops isn't open for your account yet.",\n    no_show_answer_late
- * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
+ * @mutate supabase/migrations/20261217013356_shops_service_address_ends_at_handover.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -34,6 +34,8 @@ import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+// SHO-278: the Shops views follow new notices on the realtime bus; these screens test the cards, not the bus.
+vi.mock("@/lib/shops/useShopOrdersFollowNotices", () => ({ useShopOrdersFollowNotices: () => undefined }));
 // Shops switched off for this member, and that answer has settled.
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
 vi.mock("@/lib/featureSwitchQuery", async (orig) => ({ ...(await orig<Record<string, unknown>>()), featureSwitchSettled: () => true }));
@@ -144,7 +146,8 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
     const carve = "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.shop_orders so WHERE so.id = p_order_id";
     const open = "AND (so.buyer_id = v_uid OR so.seller_id = v_uid) AND so.status IN ('held', 'accepted', 'handed_over')) THEN PERFORM public.require_feature('shops'); END IF;";
     for (const fn of ["shops_order_service_address", "shops_order_helpr_task"]) {
-      expect(DEFS.get(fn)?.file ?? "", fn).toContain("20261207102228_shops_paused_order_reads.sql");
+      // SHO-281 (20261217013356) restated the service address read (the shop's read ends at the handover).
+      expect(DEFS.get(fn)?.file ?? "", fn).toContain(fn === "shops_order_service_address" ? "20261217013356_shops_service_address_ends_at_handover.sql" : "20261207102228_shops_paused_order_reads.sql");
       const f = flat(fn);
       expect(f, fn).toContain(carve);
       expect(f, fn).toContain(open);

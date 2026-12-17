@@ -354,9 +354,9 @@ export function BrowseTasksFeed({
       // Owner 10-31: a failed or offline read is never "Nothing today" or "0". Jobs already loaded stay on screen.
       <div className="px-3 pt-4 flex-1 min-h-0 flex">
         <ErrorState
-          title="Can't load jobs right now."
-          // Audit 11-21 (P16): no "pull" or "tap" (desktop web has neither), the guest board's words.
-          body={offline ? "You're offline. Jobs will load when you're back online." : "Try again. If it sticks, our end is having a hiccup, not yours."}
+          title={wordInLang("jh.cantLoad", "Can't load jobs right now.")}
+          // Audit 11-21 (P16): no "pull" or "tap" (desktop web has neither), the guest board's words. FTU-0376: Spanish too.
+          body={offline ? wordInLang("jh.cantLoadOffline", "You're offline. Jobs will load when you're back online.") : wordInLang("jh.cantLoadBody", "Try again. If it sticks, our end is having a hiccup, not yours.")}
           onRetry={refresh}
         />
       </div>
@@ -547,7 +547,7 @@ export function BrowseTasksFeed({
                 {isFetchingNextPage ? (
                   <span className="text-ds-11 text-muted-foreground inline-flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin" />
-                    Loading more jobs…
+                    {wordInLang("jh.loadingMore", "Loading more jobs…")}
                   </span>
                 ) : (
                   <Button
@@ -556,7 +556,7 @@ export function BrowseTasksFeed({
                     onClick={() => fetchNextPage()}
                     className="text-ds-11 text-muted-foreground hover:text-foreground btn-press"
                   >
-                    Load more
+                    {wordInLang("jh.loadMore", "Load more")}
                   </Button>
                 )}
               </div>

@@ -3,7 +3,10 @@ import { jobDayLabel } from "@/lib/jobDateWindow";
 import { seriesSummary } from "@/lib/format";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { JobPriceTakeHome } from "@/components/dashboard/helprTakeHome";
-import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { getLang } from "@/lib/i18n/language";
+import { wordInLang as w } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobsHelpr";
 
 /** What the pop-up reports: the job, and whether the server held the note back. The
  *  poster's name and the job's date are optional: each step leaves out what it lacks. */
@@ -26,8 +29,14 @@ const first = (n: string | null | undefined) => n?.trim().split(/\s+/)[0] || nul
 function doLabel(sent: ApplicationSent | null): string {
   const series = sent?.job ? seriesSummary(sent.job) : null;
   const date = sent?.dateNeeded ? jobDayLabel({ date_needed: sent.dateNeeded, date_window_end: sent.dateWindowEnd }) : null;
-  if (series) return date ? `Do the job: ${series}, starting ${date}` : `Do the job: ${series}`;
-  return date ? `Do the job, ${date}` : "Do the job";
+  // FTU-0376: in the reader's language.
+  if (series) return date ? w("jh.sent.doSeriesFrom", `Do the job: ${series}, starting ${date}`, { series, date }) : w("jh.sent.doSeries", `Do the job: ${series}`, { series });
+  return date ? w("jh.sent.doJobOn", `Do the job, ${date}`, { date }) : w("jh.sent.doJob", "Do the job");
+}
+
+/** "3 days after the job is approved", in the reader's language (the apply sheet's own words, jh.ap.paidWhen). */
+function payoutWhen(): string {
+  return getLang() === "es" ? `${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que se apruebe el trabajo` : STANDARD_PAYOUT_PHRASE;
 }
 
 /**
@@ -52,33 +61,33 @@ export function ApplicationSentDialog({
 }) {
   const job = sent?.job && Number(sent.job.budget) > 0 ? sent.job : null;
   const name = first(sent?.posterName);
-  const who = name ?? "The person who posted this job";
+  const who = name ?? w("jh.sent.whoFallback", "The person who posted this job");
+  const paidWhen = payoutWhen();
   return (
     <WhatNextSheet
       open={!!sent}
       onClose={onClose}
-      title="Application sent"
-      lead={sent?.title ? <>{who} can now see your application for <strong>{sent.title}</strong>.</> : <>{who} can now see your application.</>}
+      title={w("jh.sent.title", "Application sent")}
+      lead={sent?.title ? <>{w("jh.sent.leadTitled", `${who} can now see your application for`, { who })} <strong>{sent.title}</strong>.</> : <>{w("jh.sent.lead", `${who} can now see your application.`, { who })}</>}
       steps={[
-        { key: "applied", label: "You applied", detail: "Today", state: "done" },
-        { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You can message them, and you get the street address once you accept", state: "later" },
+        { key: "applied", label: w("jh.sent.applied", "You applied"), detail: w("jh.sent.today", "Today"), state: "done" },
+        { key: "pick", label: w("jh.sent.picks", `${who} picks a Helpr`, { who }), detail: w("jh.sent.letYouKnow", "We'll let you know if you're picked"), state: "now" },
+        { key: "picked", label: name ? w("jh.sent.ifNamePicks", `If ${name} picks you`, { name }) : w("jh.sent.ifPicked", "If you're picked"), detail: w("jh.sent.pickedDetail", "You can message them, and you get the street address once you accept"), state: "later" },
         {
           key: "do",
           label: doLabel(sent),
           // F293: the apply sheet's timing ("3 days after the job is approved"), never a vaguer third wording.
-          detail: job ? <JobPriceTakeHome job={job} after={`, paid ${STANDARD_PAYOUT_PHRASE}`} fallback={`Then you're paid ${STANDARD_PAYOUT_PHRASE}`} /> : `Then you're paid ${STANDARD_PAYOUT_PHRASE}`,
+          detail: job ? <JobPriceTakeHome job={job} after={getLang() === "es" ? `, se paga ${paidWhen}` : `, paid ${paidWhen}`} fallback={w("jh.sent.thenPaid", `Then you're paid ${paidWhen}`, { when: paidWhen })} /> : w("jh.sent.thenPaid", `Then you're paid ${paidWhen}`, { when: paidWhen }),
           state: "later",
         },
       ]}
-      primary={{ label: "Got it", acknowledge: true }}
+      primary={{ label: w("jh.sent.gotIt", "Got it"), acknowledge: true }}
       // FTU-0379: onView opens the application in Working (/jobs?job=<id>), so the label says Working, not "the job".
-      secondary={{ label: "See it in Working", onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
+      secondary={{ label: w("jh.sent.seeWorking", "See it in Working"), onClick: () => { if (sent) onView(sent.jobId); onClose(); } }}
     >
       {sent?.noteWithheld ? (
         <p className="mt-3 rounded-xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground">
-          Your note wasn't included: it looked like contact or payment details, which can't be shared
-          before a job is confirmed. They see your application without it.
+          {w("jh.sent.noteWithheld", "Your note wasn't included: it looked like contact or payment details, which can't be shared before a job is confirmed. They see your application without it.")}
         </p>
       ) : null}
     </WhatNextSheet>

@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,7 +32,7 @@ function useOwnOpenJobCount(userId: string | null | undefined): number {
 
 function ownOpenJobsLine(count: number): string | null {
   if (count <= 0) return null;
-  return count === 1 ? "Your own open job doesn't show here." : `Your ${count} open jobs don't show here.`;
+  return count === 1 ? wordInLang("jh.own.one", "Your own open job doesn't show here.") : wordInLang("jh.own.many", `Your ${count} open jobs don't show here.`, { count });
 }
 
 export function OwnOpenJobsNote({ userId }: { userId: string | null | undefined }) {
@@ -42,7 +43,7 @@ export function OwnOpenJobsNote({ userId }: { userId: string | null | undefined 
     <p data-own-open-jobs="" className="font-sans text-ds-14 text-muted-foreground">
       {line}{" "}
       <Link to="/jobs?tab=posted" className="font-medium text-foreground underline underline-offset-2">
-        {count === 1 ? "See it under Posted" : "See them under Posted"}
+        {count === 1 ? wordInLang("jh.own.seeOne", "See it under Posted") : wordInLang("jh.own.seeMany", "See them under Posted")}
       </Link>
     </p>
   );

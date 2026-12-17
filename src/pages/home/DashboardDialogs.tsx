@@ -30,6 +30,7 @@ export function DashboardDetailSheet({
   savedJobIds,
   handleToggleSave,
   userLoc,
+  profileLoc,
   userId,
   setConfirmApplyJobId,
   closeDetailJob,
@@ -47,6 +48,8 @@ export function DashboardDetailSheet({
   savedJobIds: Set<string>;
   handleToggleSave: ReturnType<typeof useSaveJob>["handleToggleSave"];
   userLoc: ReturnType<typeof useDashboardFilters>["userLoc"];
+  /** FTU-0355: the profile-derived point, when no device or chip location is known. */
+  profileLoc?: ReturnType<typeof useDashboardFilters>["profileLoc"];
   userId: string | undefined;
   setConfirmApplyJobId: ApplyFlow["setConfirmApplyJobId"];
   closeDetailJob: DetailJob["closeDetailJob"];
@@ -65,8 +68,8 @@ export function DashboardDetailSheet({
         recommended={recommended}
         isSaved={detailJob ? savedJobIds.has(detailJob.id) : false}
         onToggleSave={handleToggleSave}
-        userLat={userLoc?.status === "ready" ? userLoc.lat : null}
-        userLng={userLoc?.status === "ready" ? userLoc.lng : null}
+        userLat={userLoc?.status === "ready" ? userLoc.lat : profileLoc?.lat ?? null}
+        userLng={userLoc?.status === "ready" ? userLoc.lng : profileLoc?.lng ?? null}
         /* Dismissing the sheet abandons the apply too. Without clearing
            the pending id, closing from the apply step left
            confirmApplyJobId set with no detail sheet to host it — and the

@@ -550,7 +550,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
       {detailJob && (
         <DashboardDetailSheet
           detailJob={detailJob} effectiveFee={effectiveFee} allJobs={sheetOrder.jobs} recommended={detailJob.id === sheetOrder.recommendedId} savedJobIds={savedJobIds} handleToggleSave={handleToggleSave}
-          userLoc={filters.userLoc} userId={user?.id} setConfirmApplyJobId={setConfirmApplyJobId} closeDetailJob={closeDetailJob}
+          userLoc={filters.userLoc} profileLoc={filters.profileLoc} userId={user?.id} setConfirmApplyJobId={setConfirmApplyJobId} closeDetailJob={closeDetailJob}
           handleApplyRequest={handleApplyRequest} handleApplyConfirm={handleApplyConfirm} setReportJobId={setReportJobId} openDetailJob={openDetailJob}
           applyFieldProps={applyFieldProps}
         />

@@ -105,7 +105,8 @@ export function BrowseTasksFeed({
   const filterLoc = filters.userLoc?.status === "ready"
     ? { lat: filters.userLoc.lat, lng: filters.userLoc.lng }
     : null;
-  const fallbackLoc = filterLoc ?? getCachedUserLocation();
+  // FTU-0355: then the profile's own point (stored coordinates, signup ZIP or parish), so a first visit shows "~12 mi".
+  const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? filters.profileLoc ?? null;
   const userLat = fallbackLoc?.lat ?? null;
   const userLng = fallbackLoc?.lng ?? null;
   const notifyWhenWorkLands = useNotifyWhenWorkLands();

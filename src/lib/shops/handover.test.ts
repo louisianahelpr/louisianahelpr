@@ -82,10 +82,16 @@ describe("handover choices", () => {
     expect(HANDOVER_MODES.sort()).toEqual(["in_person", "porch"]);
     for (const m of HANDOVER_MODES) {
       expect(HANDOVER_MODE_TEXT[m].label.length).toBeGreaterThan(5);
-      expect(HANDOVER_MODE_TEXT[m].detail).toMatch(/paid 48 hours (later|after the photo).* unless the buyer reports a problem/);
+      expect(HANDOVER_MODE_TEXT[m].shop.detail).toMatch(/paid 48 hours (later|after the photo).* unless (the buyer|they) reports? a problem/);
     }
     // H5 review note: a porch order is paid 48 h after the LATER of the photo and the ready day's start (the sweep's rule).
-    expect(HANDOVER_MODE_TEXT.porch.detail).toMatch(/after the ready day starts, if that is later/);
+    expect(HANDOVER_MODE_TEXT.porch.shop.detail).toMatch(/after the ready day starts if that is later/);
+    // SHO-073: the left-out choice names what a missed ready photo costs (shop_refund_sweep), before the shop picks it.
+    expect(HANDOVER_MODE_TEXT.porch.shop.detail).toMatch(/If there.s no ready photo 3 days after the ready date, the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a strike\./);
+    // SHO-083: the choice is for pickups (deliveries and services are in person on the server), and the buyer's own
+    // heading before paying is unchanged.
+    expect(HANDOVER_MODE_TEXT.porch.label).toBe("Left out for pickup");
+    expect(HANDOVER_MODE_TEXT.in_person.shop.label).toBe("Hand it over in person (default)");
   });
 
   it("reads the shop's mode, and a shop with none set is in person", async () => {

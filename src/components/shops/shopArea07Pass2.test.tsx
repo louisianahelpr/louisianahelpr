@@ -66,7 +66,7 @@ describe("M5: one radio-card look and one save for the shop settings", () => {
     expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0);
     // Nothing typed differs from what is saved: no Save button.
     expect(screen.queryByTestId("shop-delivery-save")).toBeNull();
-    fireEvent.click(within(groups[0]).getByRole("radio", { name: /Pickup only/ }));
+    fireEvent.click(within(groups[0]).getByRole("radio", { name: /I don.t deliver/ }));
     await waitFor(() => expect(delivery.setDeliveryOffer).toHaveBeenCalledWith({ delivers: false, fee_cents: 500, radius_miles: 12 }));
     expect(await screen.findByText("Saved. New orders use it.")).toBeTruthy();
   });
@@ -81,6 +81,8 @@ describe("M5: one radio-card look and one save for the shop settings", () => {
   });
 
   it("the handover choice says Saved inline, not in a toast", async () => {
+    // SHO-089: "Saved" waits for the refetched choice, so the server answers with what was saved.
+    handover.setHandoverMode.mockImplementationOnce(async (m: string) => { handover.fetchHandoverMode.mockResolvedValue(m as never); });
     wrap(<HandoverModePicker shopId="s1" />);
     const radios = await screen.findAllByRole("radio");
     const other = radios.find((r) => r.getAttribute("aria-checked") !== "true")!;
@@ -160,7 +162,7 @@ describe("H1: the dashboard in Spanish", () => {
     wrap(<><ShopDashboardProducts shopId="s1" /><ShopDeliveryPicker shopId="s1" /></>);
     expect(await screen.findByRole("heading", { name: "Productos · 1" })).toBeTruthy();
     expect(screen.getByText("Publicado · $12")).toBeTruthy();
-    expect(await screen.findByRole("radio", { name: /Solo recogida/ })).toBeTruthy();
-    expect(screen.queryByText("Pickup only")).toBeNull();
+    expect(await screen.findByRole("radio", { name: /Yo no hago entregas/ })).toBeTruthy();
+    expect(screen.queryByText("I don't deliver")).toBeNull();
   });
 });

@@ -45,6 +45,9 @@ import { ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink } from "./ShopTalk";
 import CancelPolicyPicker from "./ShopCancelPolicyPicker";
 import ShopPayoutRow, { useShopPayoutRowSettled } from "./ShopPayoutRow";
+import { queryKeys } from "@/lib/queryKeys";
+import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
+import ShopAcceptMoneyNotes from "./ShopAcceptMoneyNotes";
 import ShopMyStrikes from "./ShopMyStrikes";
 import HandoverModePicker from "./ShopHandoverModePicker";
 import ShopDeliveryPicker from "./ShopDeliveryPicker";
@@ -139,6 +142,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // your answer" and show at the top. Same query key as ShopCustomRequestsList: one fetch.
   const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused });
   const newRequests = (requests.data ?? []).filter((r) => r.role === "shop" && r.status === "requested").length;
+  // SHO-090 (Shops deep audit 12-03): at the strike limit shops_accept_order refuses (shop_owner_sell_block_reason), so
+  // Accept is off and says why; Decline still works. Same key as ShopMyStrikes: one fetch.
+  const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false, enabled: !!myId.data });
+  const strikeBlocked = (strikes.data?.length ?? 0) >= SHOP_STRIKE_LIMIT;
   const Frame = embedded ? EmbeddedFrame : AppPage;
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
 
@@ -150,6 +157,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       toast.success(charged ? t("shb.dash.accepted") : t("shb.dash.acceptedSoon"));
       setAccepting(null);
       refresh();
+      // SHO-077 (Shops deep audit 12-03): the first captured order is what makes payout setup offered
+      // (payout_setup_hire_allowed_for_me), so the payout row is re-asked now instead of after its 60 s staleTime.
+      void qc.invalidateQueries({ queryKey: queryKeys.activity.payoutSetupHire(user?.id) });
+      void qc.invalidateQueries({ queryKey: queryKeys.payoutSetup.status(user?.id) });
     },
     onError: (err) => {
       toast.error(shopsErrorMessage(err));
@@ -279,13 +290,16 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                           type="button"
                           size="sm"
                           className="btn-grad-primary"
-                          disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now)}
+                          disabled={accept.isPending || decline.isPending || !timeLeftText(o.accept_by, now) || strikeBlocked}
                           onClick={() => setAccepting(o)}
                         >
                           {t("shb.dash.accept")}
                         </Button>
                       )}
                     </div>
+                    {!paused && strikeBlocked && (
+                      <p className="text-ds-11 text-muted-foreground" data-testid="shop-accept-strike-blocked">{t("shb.dash.strikeBlockedAccept")}</p>
+                    )}
                     {paused && (
                       <p className="text-ds-13 text-muted-foreground" data-testid="shop-paused-held-order">{t("shb.paused.heldOrder")}</p>
                     )}
@@ -362,7 +376,12 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           accepting
             // S047 (Shops audit 11-12): a shop-delivered order also pays the shop its delivery fee (the order card's amount).
             // Area 07 H1: the words come from the dictionary; the amount is the same expression as before.
-            ? t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) })
+            ? (
+              <>
+                {t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) })}
+                <ShopAcceptMoneyNotes />
+              </>
+            )
             : ""
         }
         primaryLabel={accept.isPending ? t("shb.dash.accepting") : t("shb.dash.acceptCharge")}

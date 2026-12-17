@@ -8,7 +8,7 @@
  * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), | void (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -32,13 +32,23 @@ vi.mock("@/components/AppPage", () => ({
 const faqDirty = vi.hoisted(() => ({ on: false }));
 vi.mock("./ShopFaqsEditor", async () => {
   const { useReportUnsaved } = await import("./unsavedSections");
+  const { useState } = await import("react");
   function FaqsStub() {
-    useReportUnsaved("Questions buyers ask", faqDirty.on);
-    return <p>FAQs</p>;
+    const [dirty, setDirty] = useState(faqDirty.on);
+    useReportUnsaved("Questions buyers ask", dirty);
+    return <><p>FAQs</p><button type="button" onClick={() => setDirty(false)}>Save FAQs</button></>;
   }
   return { default: FaqsStub };
 });
-vi.mock("./ShopPickupAddressSection", () => ({ default: () => null }));
+const pickupDirty = vi.hoisted(() => ({ on: false }));
+vi.mock("./ShopPickupAddressSection", async () => {
+  const { useReportUnsaved } = await import("./unsavedSections");
+  function PickupStub() {
+    useReportUnsaved("Pickup address", pickupDirty.on);
+    return null;
+  }
+  return { default: PickupStub };
+});
 vi.mock("./ShopPermitSection", () => ({ default: () => null }));
 vi.mock("./ShopItemsSection", () => ({ default: () => null }));
 
@@ -84,7 +94,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.fetchShop.mockResolvedValue(page());
   faqDirty.on = false;
+  pickupDirty.on = false;
   orders.mode = "off";
+  api.fetchMyShopId.mockImplementation(async () => "s1");
 });
 
 const beforeUnloadBlocked = () => {
@@ -154,5 +166,34 @@ describe("S2-034: the Custom orders box is the one switch", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[2]).toBe("full_hold");
+  });
+});
+
+// SHO-066 (Shops deep audit 12-03): the note names the parts unsaved NOW (a part saved after the main save leaves it),
+// and the page title is right while the shop loads (myId lands first), so it never changes when the form arrives.
+describe("SHO-066: the still-unsaved note and the loading title", () => {
+  it("a part saved after the main save drops out of the note", async () => {
+    faqDirty.on = true;
+    pickupDirty.on = true;
+    renderEdit();
+    await screen.findByText("FAQs");
+    fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes Two" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
+    const note = await screen.findByTestId("shop-still-unsaved");
+    expect(note.textContent).toContain("Questions buyers ask");
+    expect(note.textContent).toContain("Pickup address");
+    fireEvent.click(screen.getByRole("button", { name: "Save FAQs" }));
+    await waitFor(() => expect(screen.getByTestId("shop-still-unsaved").textContent).not.toContain("Questions buyers ask"));
+    expect(screen.getByTestId("shop-still-unsaved").textContent).toContain("Pickup address");
+  });
+
+  it("an owner's page says Edit my shop while the shop loads; a new member's says Open a shop", async () => {
+    api.fetchShop.mockImplementation(() => new Promise(() => {}));
+    renderEdit();
+    expect(await screen.findByRole("heading", { name: "Edit my shop" })).toBeTruthy();
+    cleanup();
+    api.fetchMyShopId.mockImplementation(async () => null as unknown as string);
+    renderEdit();
+    expect(await screen.findByRole("heading", { name: "Open a shop" })).toBeTruthy();
   });
 });

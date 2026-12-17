@@ -25,7 +25,7 @@
  * @mutate src/lib/shops/orders.ts |    ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } : {}), |
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -193,10 +193,59 @@ describe("the dashboard Helpr delivery switch", () => {
   it("turns Helpr delivery on", async () => {
     delivery.fetchDeliveryOffer.mockResolvedValue({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false });
     delivery.setHelprDelivery.mockResolvedValue(true);
+    pickup.fetchMyPickupAddress.mockResolvedValue({ line1: "1 Main St", line2: null, city: "Thibodaux", state: "LA", postal_code: "70301" });
     renderIt(<ShopDeliveryPicker shopId="s1" />);
     // Area 07 M5: a radio card, as every shop setting.
     fireEvent.click(await screen.findByRole("radio", { name: /Offer it/ }));
     await waitFor(() => expect(delivery.setHelprDelivery).toHaveBeenCalledWith(true));
+  });
+
+  // SHO-082 (Shops deep audit 12-03): with no pickup address, "Offer it" sends nothing and the line above the cards
+  // says what to do, with a link to the address on Edit my shop (not a toast pointing at another page).
+  it("SHO-082: with no pickup address, Offer it sends nothing and links to the address", async () => {
+    delivery.fetchDeliveryOffer.mockResolvedValue({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false });
+    delivery.setHelprDelivery.mockClear();
+    pickup.fetchMyPickupAddress.mockResolvedValue(null);
+    renderIt(<ShopDeliveryPicker shopId="s1" />);
+    const line = await screen.findByTestId("shop-helpr-needs-address");
+    expect(line.textContent).toContain("Add your pickup address first, so a Helpr knows where to pick up.");
+    expect(within(line).getByRole("link", { name: "Add pickup address" }).getAttribute("href")).toBe("/shops/mine#pickup");
+    fireEvent.click(screen.getByRole("radio", { name: /Offer it/ }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(delivery.setHelprDelivery).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalledWith(expect.stringContaining("Save your pickup address first"));
+  });
+
+  it("SHO-082: an address saved but not found on the map says so inline, with the same link", async () => {
+    delivery.fetchDeliveryOffer.mockResolvedValue({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: false });
+    pickup.fetchMyPickupAddress.mockResolvedValue({ line1: "1 Main St", line2: null, city: "Thibodaux", state: "LA", postal_code: "70301" });
+    delivery.setHelprDelivery.mockRejectedValue(Object.assign(new Error("pickup_point_missing"), { userMessage: "Save your pickup address first, so a Helpr knows where to pick up." }));
+    renderIt(<ShopDeliveryPicker shopId="s1" />);
+    fireEvent.click(await screen.findByRole("radio", { name: /Offer it/ }));
+    const line = await screen.findByTestId("shop-helpr-needs-address");
+    expect(line.textContent).toContain("We couldn't find your pickup address on the map. Check the street and ZIP, then save it again.");
+    expect(within(line).getByRole("link").getAttribute("href")).toBe("/shops/mine#pickup");
+    // The card goes back to "Don't offer" (the save was refused).
+    expect(screen.getByRole("radio", { name: /Don.t offer/ }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  // SHO-088: the Helpr save refetches the same row; the typed price and miles and "I deliver" stay as typed.
+  it("SHO-088: saving the Helpr choice keeps a typed, unsaved delivery price and miles", async () => {
+    let helprOn = false;
+    delivery.fetchDeliveryOffer.mockImplementation(async () => ({ delivers: false, fee_cents: 0, radius_miles: 10, helpr_delivery: helprOn }));
+    delivery.setHelprDelivery.mockImplementation(async (on: boolean) => { helprOn = on; return on; });
+    pickup.fetchMyPickupAddress.mockResolvedValue({ line1: "1 Main St", line2: null, city: "Thibodaux", state: "LA", postal_code: "70301" });
+    renderIt(<ShopDeliveryPicker shopId="s1" />);
+    fireEvent.click(await screen.findByRole("radio", { name: /I deliver/ }));
+    fireEvent.change(screen.getByLabelText(/price/i), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText(/miles/i), { target: { value: "15" } });
+    fireEvent.click(screen.getByRole("radio", { name: /Offer it/ }));
+    await waitFor(() => expect(delivery.setHelprDelivery).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(delivery.fetchDeliveryOffer.mock.calls.length).toBeGreaterThan(1));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /Offer it/ }).getAttribute("aria-checked")).toBe("true"));
+    expect(screen.getByRole("radio", { name: /I deliver/ }).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText(/price/i) as HTMLInputElement).value).toBe("10");
+    expect((screen.getByLabelText(/miles/i) as HTMLInputElement).value).toBe("15");
   });
 });
 

@@ -4,47 +4,45 @@
  * dashboard keeps one loading gate (oneLoadingGatePerScreen): this section
  * loads on its own, as the cancel rule does.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { fetchHandoverMode, HANDOVER_MODES, HANDOVER_MODE_TEXT, setHandoverMode, type HandoverMode } from "@/lib/shops/handover";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
-import { ShopSettingSaved } from "./shopSettingsUi";
+import { SettingBusy, SettingLoading, ShopSettingSaved, useShopSetting } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
 export default function HandoverModePicker({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
-  const qc = useQueryClient();
-  const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
-  const save = useMutation({
-    mutationFn: (m: HandoverMode) => setHandoverMode(m),
-    // Area 07 M5: the shared inline "Saved" line (ShopSettingSaved), as every shop setting shows; no toast.
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["shops", "handover-mode", shopId] });
-    },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
-  });
+  const key = ["shops", "handover-mode", shopId] as const;
+  const mode = useQuery({ queryKey: key, queryFn: () => fetchHandoverMode(shopId) });
+  // Area 07 M5: the shared inline "Saved" line (ShopSettingSaved), as every shop setting shows; no toast. SHO-089.
+  const setting = useShopSetting<HandoverMode>(key, mode.data, setHandoverMode);
+  const options = HANDOVER_MODES.map((m) => ({ value: m, label: shopWords(HANDOVER_MODE_TEXT[m].shop.label), sub: shopWords(HANDOVER_MODE_TEXT[m].shop.detail) }));
   return (
     <section className="space-y-2" aria-labelledby="shop-handover-mode">
       <h3 id="shop-handover-mode" className="text-ds-13 font-semibold">{t("shb.set.howTitle")}</h3>
       <p className="text-ds-11 text-muted-foreground">{t("shb.set.howSub")}</p>
       {mode.isLoading ? (
-        <Skeleton className="h-24 w-full rounded-2xl" />
+        // SHO-087: the placeholder is the two cards, invisible under one bone (not a 96px bar for a ~150px list).
+        <SettingLoading testId="shop-handover-mode-loading">
+          <RadioCardList label={t("shb.set.howTitle")} options={options} value="" onChange={() => {}} />
+        </SettingLoading>
       ) : mode.isError ? (
         <ErrorState variant="inline" title={t("shb.set.loadFailed")} body={shopsErrorMessage(mode.error)} onRetry={() => void mode.refetch()} />
       ) : (
-        <RadioCardList
-          label={t("shb.set.howTitle")}
-          options={HANDOVER_MODES.map((m) => ({ value: m, label: HANDOVER_MODE_TEXT[m].label, sub: HANDOVER_MODE_TEXT[m].detail }))}
-          value={mode.data ?? ""}
-          onChange={(m) => { if (m !== mode.data && !save.isPending) save.mutate(m as HandoverMode); }}
-        />
+        <SettingBusy busy={setting.busy}>
+          <RadioCardList
+            label={t("shb.set.howTitle")}
+            options={options}
+            value={setting.value}
+            onChange={(m) => setting.pick(m as HandoverMode)}
+          />
+        </SettingBusy>
       )}
-      <ShopSettingSaved show={save.isSuccess} />
+      <ShopSettingSaved show={setting.saved} />
     </section>
   );
 }

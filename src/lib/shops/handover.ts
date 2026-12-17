@@ -31,15 +31,26 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
 
-/** The two choices in the words a shop reads when it picks, and a buyer before paying. */
-export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: string }> = {
+/**
+ * The two choices. `label` is the buyer's heading before paying (HandoverModeNote); `shop` is the shop's own settings
+ * words. SHO-083 (Shops deep audit 12-03): the shop's words say the choice is for pickups (a delivery and a service are
+ * always in person on the server: 20261206172127, 20261108200421). SHO-073: the left-out choice names what a missed
+ * ready photo costs (shop_refund_sweep: full refund, the card processing cost from the next payout, a strike).
+ */
+export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; shop: { label: string; detail: string } }> = {
   in_person: {
     label: "Pick up in person",
-    detail: "The buyer picks the order up from you and taps \"I got it\". Or you tap \"Handed over\", and you're paid 48 hours later unless the buyer reports a problem.",
+    shop: {
+      label: "Hand it over in person (default)",
+      detail: "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
+    },
   },
   porch: {
     label: "Left out for pickup",
-    detail: "You leave the order out and take a photo of it. The buyer taps \"I got it\". With your photo, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.",
+    shop: {
+      label: "Leave it out with a photo",
+      detail: "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that is later, unless the buyer reports a problem. If there's no ready photo 3 days after the ready date, the buyer is refunded in full, the card processing cost comes out of your next payout, and it counts as a strike.",
+    },
   },
 };
 export const HANDOVER_MODES = Object.keys(HANDOVER_MODE_TEXT) as HandoverMode[];

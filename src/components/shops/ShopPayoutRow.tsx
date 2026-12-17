@@ -7,6 +7,8 @@
  * second one.
  */
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { useFeatureStatus } from "@/hooks/useFeature";
@@ -27,6 +29,7 @@ import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatu
 
 export default function ShopPayoutRow() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { payoutPrompt, refetchStatus } = useStripeConnectStatus();
   // Owner ruling 2026-10-23: payout setup is paused; the row says so instead of "Set up".
   const setupBlock = usePayoutSetupBlock();
@@ -47,6 +50,8 @@ export default function ShopPayoutRow() {
       onSetUp={() => navigate("/profile?tab=payment")}
       onRetry={refetchStatus}
       setupPaused={setupBlock === "paused"}
+      // SHO-084: the row shows only once a sale is owed, so it says money is waiting (not "Finish setting up").
+      setupWords={{ lead: t("shb.payoutRow.lead"), rest: t("shb.payoutRow.rest"), action: t("shb.payoutRow.action"), leadClass: "text-ds-13" }}
     />
   );
 }

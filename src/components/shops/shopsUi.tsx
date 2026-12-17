@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -169,7 +169,26 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
     queryFn: () => fetchHasOpenShopOrder(uid!),
     enabled: allowOpenOrders && settled && !!uid,
   });
-  if (enabled) return <>{children}</>;
+  // SHO-067 (Shops deep audit 12-03): once this screen has shown, the switch turning off mid-visit never swaps it for
+  // "Coming soon" (typed edits were lost, and an owner was told Shops opens "soon"). The screen stays, under a notice
+  // that says the shop and orders are safe; every save is refused by the server meanwhile (feature_disabled's words).
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (enabled) setShown(true);
+  }, [enabled]);
+  if (enabled || shown) {
+    // One shape either way (the notice slot, then the screen), so the screen is never remounted when it appears.
+    return (
+      <>
+        {enabled ? null : (
+          <div className="sticky top-0 z-30 px-4 pt-2" data-testid="shops-closed-mid-visit">
+            <ShopsNotice tone="warn" title={tr("shb.gate.closedTitle")}>{tr("shb.gate.closedBody")}</ShopsNotice>
+          </div>
+        )}
+        {children}
+      </>
+    );
+  }
   if (settled && allowOpenOrders && uid && openOrder.data === true) {
     return <ShopsPausedContext.Provider value>{children}</ShopsPausedContext.Provider>;
   }

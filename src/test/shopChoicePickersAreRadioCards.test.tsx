@@ -56,7 +56,7 @@ describe("source: no multi-line pill choice in Shops", () => {
 
 const PICKERS: Array<{ name: string; C: ComponentType<{ shopId: string }>; checked: string; options: Array<{ label: string; sub: string }> }> = [
   { name: "Cancel rule", C: CancelPolicyPicker, checked: CANCEL_POLICY_TEXT.until_accept.shop.label, options: Object.values(CANCEL_POLICY_TEXT).map((t) => ({ label: t.shop.label, sub: t.shop.hint })) },
-  { name: "How buyers get their orders", C: HandoverModePicker, checked: HANDOVER_MODE_TEXT.porch.label, options: Object.values(HANDOVER_MODE_TEXT).map((t) => ({ label: t.label, sub: t.detail })) },
+  { name: "How you hand orders over", C: HandoverModePicker, checked: HANDOVER_MODE_TEXT.porch.shop.label, options: Object.values(HANDOVER_MODE_TEXT).map((t) => ({ label: t.shop.label, sub: t.shop.detail })) },
   { name: "Custom orders", C: CustomOrdersPicker, checked: CUSTOM_ORDER_TEXT.off.label, options: PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint })) },
   { name: "If you mark an order ready early", C: ReadyTapCancelPicker, checked: READY_TAP_CANCEL_TEXT.from_day_before.label, options: Object.values(READY_TAP_CANCEL_TEXT).map((t) => ({ label: t.label, sub: t.hint })) },
 ];

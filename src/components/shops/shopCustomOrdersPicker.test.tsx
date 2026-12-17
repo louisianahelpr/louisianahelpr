@@ -68,8 +68,10 @@ describe("the shop's custom orders setting", () => {
     fireEvent.click(await screen.findByRole("radio", { name: /No custom orders/ }));
     expect(db.rpc).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("radio", { name: /Custom orders, paid in full/ }));
-    await waitFor(() => expect(db.rpc).toHaveBeenCalledTimes(1));
-    expect(db.rpc.mock.calls).toEqual([["shops_set_custom_orders", { p_mode: "full_hold" }]]);
+    // SHO-089: the tapped card shows at once, so the "needs setup" page read (shops_get_shop) may start beside it.
+    const saves = () => db.rpc.mock.calls.filter((c) => c[0] === "shops_set_custom_orders");
+    await waitFor(() => expect(saves()).toHaveLength(1));
+    expect(saves()).toEqual([["shops_set_custom_orders", { p_mode: "full_hold" }]]);
   });
 
   it("a refusal reads in plain words", async () => {

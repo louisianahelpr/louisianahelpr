@@ -121,6 +121,9 @@ vi.mock("@/components/ui/BrandConfirmDialog", () => ({
     </div>
   ) : null),
 }));
+// SHO-090: the shop's strikes (ShopMyStrikes and the dashboard's Accept read the same key).
+const strikes = vi.hoisted(() => ({ rows: [] as Array<{ id: string; reason: string; expires_at: string; member_note: string | null }> }));
+vi.mock("@/lib/shops/strikes", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/strikes")>()), fetchMyShopStrikes: async () => strikes.rows }));
 const ext = vi.hoisted(() => ({ openExternalUrl: vi.fn(async (_url: string, _onReturn?: () => void) => undefined) }));
 vi.mock("@/lib/openExternalUrl", () => ext);
 
@@ -448,6 +451,41 @@ describe("/shops/dashboard", () => {
     expect(await screen.findByRole("radio", { name: /Free cancel until you accept/ })).toBeTruthy();
   });
 
+  // SHO-077 (Shops deep audit 12-03): the first accept is what offers payout setup, so the payout row is re-asked at once.
+  it("SHO-077: Accept re-asks the payout setup answers right away", async () => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    orders.acceptOrder.mockResolvedValue({ charged: true });
+    const spy = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "confirm Accept and charge" }));
+    await waitFor(() => expect(orders.acceptOrder).toHaveBeenCalledWith("o1"));
+    await waitFor(() => {
+      const keys = spy.mock.calls.map((c) => JSON.stringify((c[0] as { queryKey?: unknown })?.queryKey));
+      expect(keys).toContain(JSON.stringify(["activity", "payoutSetupHire", "u1"]));
+      expect(keys).toContain(JSON.stringify(["payout-setup", "status", "u1"]));
+    });
+    spy.mockRestore();
+  });
+
+  // SHO-090: at the strike limit the server refuses Accept, so it is off and says why; Decline still works.
+  it("SHO-090: with 3 Shops strikes, Accept is off and says to decline; Decline still works", async () => {
+    api.fetchMyShopId.mockResolvedValue("s1");
+    orders.fetchCancelPolicy.mockResolvedValue("until_accept");
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
+    strikes.rows = [1, 2, 3].map((n) => ({ id: `k${n}`, reason: "no_ready_photo", expires_at: "2027-01-0" + n + "T00:00:00Z", member_note: null }));
+    try {
+      renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
+      expect((await screen.findByTestId("shop-accept-strike-blocked")).textContent).toBe("Shops is paused for you, so you can't accept new orders. Decline so the buyer's hold drops.");
+      expect((screen.getByRole("button", { name: "Accept" }) as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole("button", { name: "Decline" }) as HTMLButtonElement).disabled).toBe(false);
+    } finally {
+      strikes.rows = [];
+    }
+  });
+
   it("says who ordered and what: the buyer's first name and the first item, just the item when the server gives no name (Q2104, Area 07 M3)", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");
@@ -507,17 +545,17 @@ describe("/shops/dashboard", () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     const toggle = await screen.findByTestId("shop-handover-settings-toggle");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("How buyers get their orders")).toBeNull();
+    expect(screen.queryByText("How you hand orders over")).toBeNull();
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(await screen.findByText("How buyers get their orders")).toBeTruthy();
+    expect(await screen.findByText("How you hand orders over")).toBeTruthy();
   });
   it("with an order: the handover choice shows open, with no extra row", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     orders.fetchCancelPolicy.mockResolvedValue("until_accept");
     orders.fetchShopOrders.mockResolvedValue([order({ id: "o1" })]);
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
-    expect(await screen.findByText("How buyers get their orders")).toBeTruthy();
+    expect(await screen.findByText("How you hand orders over")).toBeTruthy();
     expect(screen.queryByTestId("shop-handover-settings-toggle")).toBeNull();
   });
   // One name (F12): the page is "Shop", the tab this same view fills; never "Shop dashboard".

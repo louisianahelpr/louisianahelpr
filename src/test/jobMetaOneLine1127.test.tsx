@@ -8,7 +8,7 @@
  * @mutate src/components/job-card/JobCardMetaRow.tsx |         <Calendar className="w-3 h-3 shrink-0" />\n        {oneLine ? ( |         {!oneLine && <Calendar className="w-3 h-3 shrink-0" />}\n        {oneLine ? (
  * @mutate src/components/job-card/JobCardMetaRow.tsx |           <Clock className="w-3 h-3 shrink-0" /> |           {!oneLine && <Clock className="w-3 h-3 shrink-0" />}
  * @mutate src/components/job-card/JobCardMetaRow.tsx |             <span className="sm:hidden">{jobDayLabelShort( |             <span className="sm:hidden">{jobDayLabel(
- * @mutate src/components/dashboard/JobCardMedia.tsx | text-muted-foreground">Flexible</span> | text-muted-foreground">Flexible time</span>
+ * @mutate src/components/dashboard/JobCardMedia.tsx | text-muted-foreground" title="Flexible time">Flexible</span> | text-muted-foreground" title="Flexible time">Flexible time</span>
  * @mutate src/components/job/JobMetaLine.tsx |   const CHUNK = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap"; |   const CHUNK = "inline-flex items-center gap-1";
  * @mutate src/components/job/JobMetaLine.tsx | <Clock className={ICON} aria-hidden />{time} | {time}
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |                   <JobMetaLine className="text-ds-13 | <span className="text-ds-13

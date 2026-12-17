@@ -7,7 +7,7 @@
  * @mutate src/components/money/MoneyHelp.tsx |         setUnreachable(outcome.unreachable); |         setUnreachable(false);
  * @mutate src/components/money/MoneyHelp.tsx |       {answer === null && !unreachable && ( |       {answer === "never" && (
  * Polish audit 11-27 #72: the closed helper is a 15px text link, not a 60px outline pill.
- * @mutate src/components/money/MoneyHelp.tsx |       <Button type="button" variant="link" size="sm" className="px-0 text-ds-15 font-semibold" | <Button type="button" variant="outline" className="rounded-full"
+ * @mutate src/components/money/MoneyHelp.tsx | data-money-help-open="" className="rounded-2xl liquid-glass gap-3 px-4 py-3"> | data-money-help-open="" className="link-standard gap-3 px-4 py-3">
  * @mutate src/pages/profile/ProfileTabPanels.tsx |           <div className="mt-4"><MoneyHelp /></div> |
  */
 import { readFileSync } from "node:fs";

@@ -19,7 +19,7 @@
  * the 8 s statement timeout; the account holds 9.4 MB of test history), and shard 12's 312 rows not reached.
  *
  * @mutate scripts/audit/pressProdSafety.mjs |   "/rest/v1/rpc/shops_my_custom_requests": | "/rest/v1/rpc/shops_my_custom_requestz":
- * @mutate src/components/LanguageToggle.tsx |             data-account-setting\n |
+ * @mutate src/components/LanguageToggle.tsx | data-account-setting\n            onClick={() => choose(l)}\n            className="px-1.5 | onClick={() => choose(l)}\n            className="px-1.5
  * @mutate src/components/profile/EarningsTab.tsx |         openKind={view === "spent" ? "held" : moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount ? undefined : "coming"} |
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       disabled={disabled}\n |
  * @mutate scripts/audit/press-every-control.mjs |             (after.prints ?? 0) > (before.prints ?? 0) ? "opened the print dialog" :\n |

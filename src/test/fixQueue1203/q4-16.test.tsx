@@ -6,7 +6,7 @@
  * @mutate src/components/notificationPanel/quickActions.ts | href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") | href: "/post-job"
  * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: viewLabel, href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
  * @mutate supabase/functions/send-push-notification/index.ts | const webTag = payload.link ?? crypto.randomUUID() | const webTag = payload.thread_id ?? null
- * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {markAllButton}\n
+ * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n        {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n        {markAllButton}\n
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
  * @mutate src/components/messages/ConversationRowMenu.tsx |         {onTogglePin && ( |         {false && onTogglePin && (
  * @mutate src/pages/post-job/GiftCardTeaser.tsx | {count === 1 && useHereId && onUseHere ? ( | {false ? (

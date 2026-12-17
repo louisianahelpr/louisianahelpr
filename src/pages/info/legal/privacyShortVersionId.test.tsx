@@ -10,7 +10,7 @@
  * ID, checked once per account, at the first job posted, hire or delivery, listing or purchase. The Terms short version
  * says the same (src/test/legalIdOncePerAccount.test.tsx).
  *
- * @mutate src/pages/info/legal/PrivacySection.tsx | usage data, and ${idCheckOn ? ID_ONCE_PER_ACCOUNT : "ID, if you choose to verify it"}. | usage data, and ID, if you choose to verify it.
+ * @mutate src/pages/info/legal/PrivacySection.tsx | ...(idCheckOn ? [`We also ask for ${ID_ONCE_PER_ACCOUNT}.`] : []), | ...[`We also ask for ID, if you choose to verify it.`],
  * @mutate src/lib/useIdCheckOnForViewer.ts |   if (!user) return guestAnswer ?? ID_CHECK_BEFORE_ANSWER; |   if (!user) return memberAnswer ?? false;
  */
 import { afterEach, describe, it, expect, vi } from "vitest";

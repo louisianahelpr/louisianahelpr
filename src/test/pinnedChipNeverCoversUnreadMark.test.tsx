@@ -18,7 +18,7 @@
  *      second half of the old defect), read from source with comments blanked.
  *
  * @mutate src/components/messages/ConversationRow.tsx |                 {pinned && !selectMode && <PinnedChip />} |                 {false && pinned && !selectMode && <PinnedChip />}
- * @mutate src/components/messages/PinnedChip.tsx |       className="inline-flex items-center justify-center w-4 h-4 rounded-full shrink-0" |       className="absolute top-2 left-2 z-10 inline-flex items-center justify-center w-4 h-4 rounded-full shrink-0"
+ * @mutate src/components/messages/PinnedChip.tsx |       className="inline-flex items-center justify-center w-4 h-4 shrink-0" |       className="absolute top-2 left-2 z-10 inline-flex items-center justify-center w-4 h-4 shrink-0"
  * @mutate src/components/messages/ConversationListBody.tsx |                             pinned={pinned} |                             pinned={false}
  */
 import { describe, expect, it, afterEach, vi } from "vitest";

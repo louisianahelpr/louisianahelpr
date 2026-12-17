@@ -27,7 +27,6 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.ot.sold": "Usted vendió esto",
   "msg.ot.loadFailed": "No pudimos cargar sus chats de pedidos.",
   "msg.seeAll": "Ver todos los mensajes",
-  "msg.backToAll": "Volver a todos los mensajes",
   "msg.nothingHere": "No hay nada aquí por ahora",
   "msg.nonePinned": "No hay conversaciones fijadas. Fije una desde su menú ⋯, o deslícela a la derecha en un teléfono.",
   "msg.noneHidden": "No hay nada archivado. Archive una conversación desde su menú ⋯, o deslícela a la izquierda en un teléfono. Puede recuperarla cuando quiera.",

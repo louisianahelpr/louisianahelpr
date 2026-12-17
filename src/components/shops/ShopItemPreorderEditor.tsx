@@ -213,7 +213,7 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
                   placeholder="20" onChange={(e) => set("goal", e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={`${headId}-goal-by`}>{wordInLang("sed.po.goalBy", "By")}</Label>
+                <Label htmlFor={`${headId}-goal-by`}>{wordInLang("sed.po.goalBy", "Reach the goal by")}</Label>
                 <DatePickerField
                   id={`${headId}-goal-by`}
                   value={f.goalBy}

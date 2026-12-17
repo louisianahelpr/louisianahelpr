@@ -54,7 +54,7 @@ function ShopMeta({ shop, id }: { shop: PublicShop | PausedPublicShop | null | u
 function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolean }) {
   const { t } = useLanguage();
   // SHO-161: the way back keeps the query (?buy=<item> from the app's Buy, ?talk= from a notice), so after signing in the
-  // member lands on the same step, not the top of the shop.
+  // member lands on the same step, not the top of the shop (SHO-411: ?talk=<id> lands back on the chat).
   const { search } = useLocation();
   const back = encodeURIComponent(`/shops/${shop.id}${search}`);
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a

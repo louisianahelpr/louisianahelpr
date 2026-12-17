@@ -109,7 +109,7 @@ export const enShopsBrowse = {
   "shb.pub.opensSoon": "Ordering from shops opens to everyone soon.",
   "shb.pub.signUp": "Sign up to order or message",
   "shb.pub.member": "Already a member?",
-  "shb.pub.signIn": "Sign in",
+  "shb.pub.signIn": "Log in", // FTU-1600: the app says Log in everywhere else
   "shb.pub.about": "About",
   "shb.pub.items": "Items",
   "shb.pub.parishes": "Parishes served",
@@ -126,7 +126,7 @@ export const enShopsBrowse = {
   // SHO-167
   "shb.pub.how": "Order ahead from a local shop. On most orders your card is only held until the shop says yes; preorders and downloads are paid when you order.",
   "shb.pub.paused": "{name} is paused for now",
-  "shb.pub.pausedBody": "The shop isn't taking orders right now. Check back later, or find another local shop.",
+  "shb.pub.pausedBody": "The shop isn't taking orders right now. Check back later.", // FTU-1598: no "find another shop" where the buttons can't go to Shops
   "shb.un.title": "This shop link isn't working.",
   "shb.un.body": "The shop may have closed, or the link may be wrong. Find another local shop.",
   "shb.un.browseShops": "Browse shops",
@@ -699,7 +699,7 @@ export const enShopsBrowse = {
   "shb.sp.downloads": "Downloads",
   "shb.sp.downloadLine": "You pay when you buy. Your download is in Shops > Orders as soon as you pay.",
   "shb.sp.reportAsk": "Something wrong with this shop?",
-  "shb.sp.reportSignIn": "Sign in to report it",
+  "shb.sp.reportSignIn": "Log in to report it",
   "shb.sp.reportShop": "Report this shop",
   "shb.sp.reportItem": "Report {title}",
   "shb.sp.loadingItems": "Loading items",

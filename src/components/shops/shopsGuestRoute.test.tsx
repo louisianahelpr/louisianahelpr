@@ -59,7 +59,7 @@ describe("SHO-001: /shops for a signed-out visitor", () => {
     expect(screen.getByText("Local shops near you")).toBeTruthy();
     expect(screen.getByText("Ordering from shops opens to everyone soon.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Join Louisiana Helpr free" }).getAttribute("href")).toBe("/signup");
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login?redirect=%2Fshops");
+    expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fshops");
   });
 
   it("once Shops is open to everyone, a guest is asked to sign up and comes back to /shops", () => {
@@ -67,7 +67,7 @@ describe("SHO-001: /shops for a signed-out visitor", () => {
     show();
     expect(screen.queryByText("Ordering from shops opens to everyone soon.")).toBeNull();
     expect(screen.getByRole("link", { name: "Sign up to see shops" }).getAttribute("href")).toBe("/signup?redirect=%2Fshops");
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login?redirect=%2Fshops");
+    expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fshops");
   });
 
   it("a guest on an order link (?tab=orders, ?tab=shop) still signs in first", () => {

@@ -34,6 +34,8 @@ export const enIdentity = {
   "idv.with_team.body": "Stripe couldn't confirm it on its own, so a person on our team is looking at it. We'll let you know when it's done, usually within 24 hours. You can also start a fresh check with Stripe now.",
   "idv.failed.title": "We couldn't verify this ID",
   "idv.failed.body": "You can still browse, post jobs and buy and sell on Declutter. Sending offers, working jobs and taking deliveries need a verified ID. Contact support and we'll help you sort it out.",
+  // FTU-1641: the reason our team gave when it couldn't approve the ID.
+  "idv.failed.why": "Why: {note}",
   "idv.verified.title": "Your ID is verified",
   "idv.verified.body": "Thanks. You're all set, and you won't be asked again.",
   "idv.stale.title": "Try your ID check again",

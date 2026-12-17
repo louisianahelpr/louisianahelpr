@@ -36,7 +36,10 @@ describe("Help describes Declutter price drops as they start for a new seller", 
     expect(sell!.a).toContain(`Price drops start off. Turn them on and an unsold item's price drops each evening by ${DEFAULT_DROP_PCT}%`);
     expect(sell!.a).toContain(`(up to ${DROP_PCT_CHOICES[DROP_PCT_CHOICES.length - 1]}%)`);
     expect(sell!.a).toContain("turn drops off again in Declutter settings");
-    expect(sell!.a).toContain("never goes below your lowest price, which starts at half your asking price");
+    expect(sell!.a).toContain("never goes below a private lowest price, which starts at half your asking price");
+    // FTU-1557: the lowest price is only asked when drops are on (SellDropsCard), so it is not a listing step.
+    expect(sell!.a).toContain("1 to 12 photos you took and a price from $1 to $1,000. The listing goes live");
+    expect(sell!.a).not.toContain("a private lowest price you'll accept");
     expect(sell!.a).not.toContain("stopping above");
   });
 });

@@ -122,6 +122,7 @@ describe("no test or seed recipient reaches Resend (Q840)", () => {
       "auth-email-hook/index.ts",
       "come-back-emails/index.ts",
       "confirm-reminders/index.ts",
+      "contact-support/index.ts",
       "declutter-money/index.ts",
       "engagement-automations/index.ts",
       "gift-price-alerts/index.ts",

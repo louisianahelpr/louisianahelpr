@@ -225,7 +225,7 @@ describe("SHO-511: English is unchanged, and every new key has its Spanish", () 
     expect(await screen.findByRole("heading", { name: "Ask for a custom order" })).toBeTruthy();
     expect(screen.getByText("Tell the shop what you'd like made. Asking is free and nothing is charged. The shop has up to 7 days to answer with a price, and then you choose whether to order it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Report Fig candle" }).textContent).toBe("Report");
-    expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Something wrong with this shop? Sign in to report it")).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Something wrong with this shop? Log in to report it")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Buy · $5" }));
     expect(screen.getByTestId("shop-digital-billing").textContent).toMatch(/You pay \$5\.\d\d plus sales tax where you live\. Includes a small Louisiana Helpr service fee\. Your download is in Shops > Orders as soon as you pay\./);
     expect(shopPolicyLines({ cancel_policy: "until_accept", ready_tap_cancel: "ends_at_tap" }).map((l) => l.label)).toEqual(["Cancelling", "Paying"]);

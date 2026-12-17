@@ -96,10 +96,14 @@ describe("admin queue rows show a live count (Q1071)", () => {
     expect(hook).toMatch(/rows\.filter\(\(r\) => r\.is_seed !== true\)\.length/);
     // Test accounts out (fetchSeedUserIds), a failed read throws (unwrap).
     expect(rail).toMatch(/return userIds\.filter\(\(id\): id is string => !!id && !seed\.has\(id\)\);/);
-    expect((hook.match(/realUsers\(/g) ?? []).length).toBe(4);
-    expect((hook.match(/unwrap\(/g) ?? []).length).toBe(5);
+    // FTU-1646: +2, the Fraud screen's settlement reviews and doubt-check matches (AdminBanEvasionReview's reads).
+    expect((hook.match(/realUsers\(/g) ?? []).length).toBe(6);
+    expect((hook.match(/unwrap\(/g) ?? []).length).toBe(7);
+    expect(hook).toMatch(/supabase\.rpc\("admin_ban_settlement_reviews"\)/);
+    expect(hook).toMatch(/\.from\("ban_evasion_matches"\)[\s\S]{0,120}\.in\("matched_on", \[\.\.\.DOUBT_CHECK_KINDS\]\)[\s\S]{0,80}\.eq\("auto_banned", false\)[\s\S]{0,40}\.eq\("resolved", false\)/);
+    expect(hook).toMatch(/fraud: fraudTotal/);
     // Each key under its screen's prefix, so the screen's refresh moves the number.
-    for (const key of ["admin-ban-review", "admin-credential-queue", "admin-exception-queue", "admin-fraud-flags", "admin-idv-review"]) {
+    for (const key of ["admin-ban-review", "admin-credential-queue", "admin-exception-queue", "admin-fraud-flags", "admin-idv-review", "admin-ban-settlement-reviews", "admin-ban-evasion-name-matches"]) {
       expect(hook).toContain(`queryKey: ["${key}", "rail-count"]`);
     }
   });

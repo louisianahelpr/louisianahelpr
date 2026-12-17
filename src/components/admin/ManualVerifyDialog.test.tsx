@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
-import { ManualVerifyDialog } from "./ManualVerifyDialog";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ManualVerifyDialog, MANUAL_VERIFY_NOTE_PROMPT } from "./ManualVerifyDialog";
 import type { Database } from "@/integrations/supabase/types";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -22,6 +22,10 @@ vi.mock("sonner", () => ({
     error: (...args: unknown[]) => toastError(...args),
   }),
 }));
+
+/** FTU-1643: the button waits for what the admin checked. */
+const typeChecked = (text = "Matched the license photo in the Stripe session") =>
+  fireEvent.change(screen.getByLabelText(MANUAL_VERIFY_NOTE_PROMPT), { target: { value: text } });
 
 const sampleProfile = {
   id: "profile-id-1",
@@ -62,13 +66,14 @@ describe("ManualVerifyDialog", () => {
         onSuccess={onSuccess}
       />,
     );
+    typeChecked();
     screen.getByRole("button", { name: /Manually Verify/ }).click();
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock).toHaveBeenCalledWith("admin-user-actions", {
       body: {
         action: "manual_verify",
         userId: "user-id-1",
-        note: "",
+        note: "Matched the license photo in the Stripe session",
         reasonCategory: "",
         bypassStrike: false,
       },
@@ -77,10 +82,24 @@ describe("ManualVerifyDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("FTU-1643: needs what was checked, and never invites verifying someone you know", () => {
+    render(<ManualVerifyDialog profile={sampleProfile} onClose={vi.fn()} />);
+    const button = screen.getByRole("button", { name: /Manually Verify/ });
+    expect(button).toBeDisabled();
+    typeChecked("   ");
+    expect(button).toBeDisabled();
+    typeChecked();
+    expect(button).not.toBeDisabled();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/know personally/);
+    expect(text).not.toMatch(/approval will be set/);
+  });
+
   it("toasts an error when the edge function fails", async () => {
     invokeMock.mockResolvedValue({ data: null, error: new Error("That user could not be changed right now.") });
     const onClose = vi.fn();
     render(<ManualVerifyDialog profile={sampleProfile} onClose={onClose} />);
+    typeChecked();
     screen.getByRole("button", { name: /Manually Verify/ }).click();
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     expect(toastError).toHaveBeenCalledWith(expect.stringContaining("That user could not be changed right now."));
@@ -100,6 +119,7 @@ describe("ManualVerifyDialog", () => {
     const onClose = vi.fn();
     const onSuccess = vi.fn();
     render(<ManualVerifyDialog profile={sampleProfile} onClose={onClose} onSuccess={onSuccess} />);
+    typeChecked();
     const button = screen.getByRole("button", { name: /Manually Verify/ });
     button.click();
     await waitFor(() => expect(toastError).toHaveBeenCalled());

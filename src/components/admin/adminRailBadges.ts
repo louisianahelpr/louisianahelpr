@@ -8,6 +8,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { reportsQueueKey, supportQueueKey } from "@/components/admin/adminQueueKeys";
 import { withoutTestPeople } from "@/components/admin/seedRows";
 import { useFeature } from "@/hooks/useFeature";
+import { DOUBT_CHECK_KINDS } from "@/components/admin/banEvasionKinds";
 
 /**
  * The admin rows that are queues of work waiting on a person (adminNavGroups'
@@ -160,6 +161,32 @@ function useOpenQueueCounts(enabled: boolean): { data: QueueCounts; isError: boo
       return (await realUsers(rows.map((r) => r.user_id))).length;
     },
   });
+  // FTU-1646: the Fraud screen also lists auto-ban settlement reviews and possible-match doubt checks
+  // (AdminBanEvasionReview), whose jobs and payouts wait on a decision. Same reads, test people left out, under the
+  // screen's own query keys so a decision there refreshes the number.
+  const banSettlements = useQuery({
+    ...opts,
+    queryKey: ["admin-ban-settlement-reviews", "rail-count"],
+    queryFn: async () => {
+      const rows = (unwrap(await supabase.rpc("admin_ban_settlement_reviews")) ?? []) as unknown as { user_id: string }[];
+      return (await realUsers(rows.map((r) => r.user_id))).length;
+    },
+  });
+  const doubtMatches = useQuery({
+    ...opts,
+    queryKey: ["admin-ban-evasion-name-matches", "rail-count"],
+    queryFn: async () => {
+      const rows = unwrap(
+        await supabase
+          .from("ban_evasion_matches")
+          .select("user_id")
+          .in("matched_on", [...DOUBT_CHECK_KINDS])
+          .eq("auto_banned", false)
+          .eq("resolved", false),
+      ) ?? [];
+      return (await realUsers(rows.map((r) => r.user_id))).length;
+    },
+  });
   // AdminIDVReview: the people in manual_review (the screen's "waiting"; `failed` is its rescue list).
   const idvreview = useQuery({
     ...opts,
@@ -171,20 +198,25 @@ function useOpenQueueCounts(enabled: boolean): { data: QueueCounts; isError: boo
       return rows.filter((r) => r.is_seed !== true).length;
     },
   });
+  // The Fraud row counts everything its screen lists as waiting: open flags, settlement reviews and doubt checks.
+  const fraudTotal = fraud.data === undefined && banSettlements.data === undefined && doubtMatches.data === undefined
+    ? undefined
+    : (fraud.data ?? 0) + (banSettlements.data ?? 0) + (doubtMatches.data ?? 0);
   // Memoized on the five numbers so the rail's publish effect runs only when one moves.
   const data = useMemo<QueueCounts>(
     () => ({
       banreview: banreview.data,
       credentials: credentials.data,
       exceptions: exceptions.data,
-      fraud: fraud.data,
+      fraud: fraudTotal,
       idvreview: idvreview.data,
     }),
-    [banreview.data, credentials.data, exceptions.data, fraud.data, idvreview.data],
+    [banreview.data, credentials.data, exceptions.data, fraudTotal, idvreview.data],
   );
   return {
     data,
-    isError: banreview.isError || credentials.isError || exceptions.isError || fraud.isError || idvreview.isError,
+    isError: banreview.isError || credentials.isError || exceptions.isError || fraud.isError || idvreview.isError
+      || banSettlements.isError || doubtMatches.isError,
   };
 }
 

@@ -21,6 +21,8 @@ import { formatName } from "@/lib/utils";
 const pageTitle = () => wordInLang("mny.tip.title", "Thank-you tip");
 const TIP_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MONEY = { color: "hsl(var(--sienna-ink))" };
+/** A finished job's chat stays open this long (job_messaging_closes_at: completed_at + 24 h). */
+const CHAT_OPEN_AFTER_DONE_MS = 24 * 60 * 60 * 1000;
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** F272a: when the tip was left, in Louisiana time ("Tue, Nov 10, 1:11 AM"). */
 const tipWhen = (iso: string) =>
@@ -28,7 +30,7 @@ const tipWhen = (iso: string) =>
 
 interface TipMomentData {
   tip: { id: string; amount: number; job_id: string; tipper_id: string; helper_id: string; payment_status: string; created_at: string };
-  job: { title: string; budget: number; urgent_fee: number | null; helpers_needed: number | null; is_group_job: boolean | null; status: string; payment_status: string | null; disputed_at: string | null; helper_fee_flat_cents: number | null; helper_fee_percent: number | null } | null;
+  job: { title: string; budget: number; urgent_fee: number | null; helpers_needed: number | null; is_group_job: boolean | null; status: string; completed_at?: string | null; payment_status: string | null; disputed_at: string | null; helper_fee_flat_cents: number | null; helper_fee_percent: number | null } | null;
   paidCents: number | null;
   tipperFirst: string;
   /** The Helpr's name as "First L." (formatName), for the tipper's view; null when unknown. */
@@ -60,7 +62,7 @@ export default function TipMoment() {
       const tip = unwrap(await supabase.from("tips").select("id, amount, job_id, tipper_id, helper_id, payment_status, created_at").eq("id", tipId!).maybeSingle());
       if (!tip) return null;
       const [jobRes, paidRes, tipperRes] = await Promise.all([
-        supabase.from("jobs").select("title, budget, urgent_fee, helpers_needed, is_group_job, status, payment_status, disputed_at, helper_fee_flat_cents, helper_fee_percent").eq("id", tip.job_id).maybeSingle(),
+        supabase.from("jobs").select("title, budget, urgent_fee, helpers_needed, is_group_job, status, completed_at, payment_status, disputed_at, helper_fee_flat_cents, helper_fee_percent").eq("id", tip.job_id).maybeSingle(),
         supabase.from("payout_transfers").select("amount_cents").eq("job_id", tip.job_id).eq("helper_id", tip.helper_id).eq("status", "paid"),
         supabase.rpc("get_safe_profiles", { user_ids: [tip.tipper_id, tip.helper_id] }),
       ]);
@@ -133,6 +135,10 @@ export default function TipMoment() {
       ).netEarnings) * 100
     : null);
 
+  // JOB-383: a job's chat closes 24 hours after it is done (job_messaging_closes_at), and a tip has no time limit,
+  // so a later tip sends the Helpr to their money instead of a thread they can't type in.
+  const chatClosed = isHelpr && !!job?.completed_at && Date.parse(job.completed_at) + CHAT_OPEN_AFTER_DONE_MS <= Date.now();
+
   return (
     <AppPage title={pageTitle()} backTo="/home">
       <div className="flex flex-col items-center text-center gap-2 pt-6" data-testid="tip-moment">
@@ -163,13 +169,18 @@ export default function TipMoment() {
       )}
       {/* A deleted tipper's id is NULL: no thread to open, so no button (AL-009). The tipper's one button is See the job
           (F272a); one button element serves both, so the hand-made count stays at its baseline. */}
+      {chatClosed && tip.tipper_id != null && (
+        <p className="text-ds-13 text-muted-foreground text-center mt-6" data-tip-chat-closed="">
+          {wordInLang("mny.tip.chatClosed", `This job's chat has closed, so you can't message ${tipperFirst} here anymore.`, { name: tipperFirst })}
+        </p>
+      )}
       {(!isHelpr || tip.tipper_id != null) && (
         <button
           type="button"
-          onClick={() => navigate(isHelpr ? `/messages?jobId=${tip.job_id}&userId=${tip.tipper_id}` : `/jobs/${tip.job_id}`)}
-          className="btn-grad-primary btn-press w-full rounded-full min-h-14 mt-6 text-ds-16 font-semibold"
+          onClick={() => navigate(!isHelpr ? `/jobs/${tip.job_id}` : chatClosed ? "/profile?tab=earnings" : `/messages?jobId=${tip.job_id}&userId=${tip.tipper_id}`)}
+          className={`btn-grad-primary btn-press w-full rounded-full min-h-14 ${chatClosed ? "mt-3" : "mt-6"} text-ds-16 font-semibold`}
         >
-          {isHelpr ? "Say thanks" : "See the job"}
+          {!isHelpr ? "See the job" : chatClosed ? wordInLang("mny.tip.seeEarnings", "See your earnings") : "Say thanks"}
         </button>
       )}
     </AppPage>

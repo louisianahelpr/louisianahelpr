@@ -304,6 +304,8 @@ export const enMoneyPages = {
   "mny.tip.title": "Thank-you tip",
   "mny.tip.notFound": "We can't find this tip payment",
   "mny.tip.seeMoney": "See my money",
+  "mny.tip.chatClosed": "This job's chat has closed, so you can't message {name} here anymore.",
+  "mny.tip.seeEarnings": "See your earnings",
   // FTU-0681 (Q3-39): Money's gift card and referral rows (MoneyRecordRows).
   "mny.giftCards": "Gift cards",
   "mny.giftCardsSub": "Send one, or use one sent to you",

@@ -76,4 +76,33 @@ describe("F272a: the tipper sees who got the tip and when", () => {
     expect(screen.queryByTestId("tip-to-when")).toBeNull();
     expect(screen.queryByRole("button", { name: "See the job" })).toBeNull();
   });
+
+  it("JOB-383: a tip left after the job's chat closed sends the Helpr to their earnings, not a closed thread", async () => {
+    me = HELPR;
+    const job = rows.jobs as Record<string, unknown>;
+    rows.jobs = { ...job, completed_at: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() };
+    try {
+      renderTip();
+      const btn = await screen.findByRole("button", { name: "See your earnings" });
+      expect(screen.queryByRole("button", { name: "Say thanks" })).toBeNull();
+      expect(document.querySelector("[data-tip-chat-closed]")?.textContent).toBe("This job's chat has closed, so you can't message Lexi here anymore.");
+      fireEvent.click(btn);
+      expect(screen.getByTestId("where").textContent).toBe("/profile");
+    } finally {
+      rows.jobs = job;
+    }
+  });
+
+  it("JOB-383: inside the 24 hours the Helpr can still say thanks", async () => {
+    me = HELPR;
+    const job = rows.jobs as Record<string, unknown>;
+    rows.jobs = { ...job, completed_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() };
+    try {
+      renderTip();
+      expect(await screen.findByRole("button", { name: "Say thanks" })).toBeTruthy();
+      expect(document.querySelector("[data-tip-chat-closed]")).toBeNull();
+    } finally {
+      rows.jobs = job;
+    }
+  });
 });

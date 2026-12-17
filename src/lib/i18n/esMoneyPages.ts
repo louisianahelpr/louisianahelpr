@@ -276,6 +276,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.tip.title": "Propina de agradecimiento",
   "mny.tip.notFound": "No encontramos este pago de propina",
   "mny.tip.seeMoney": "Ver mi dinero",
+  "mny.tip.chatClosed": "El chat de este trabajo ya se cerró, así que ya no puede escribirle a {name} aquí.",
+  "mny.tip.seeEarnings": "Ver sus ganancias",
   "mny.giftCards": "Tarjetas de regalo",
   "mny.giftCardsSub": "Envíe una, o use una que le enviaron",
   "mny.referrals": "Referidos",

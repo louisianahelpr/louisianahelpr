@@ -146,6 +146,8 @@ export const enNotifPrefs = {
   "np.sms.stopped": "Texts are off because you replied STOP. To turn them back on, reply START to any text from us.",
   "np.jr.l.dayof_confirm": "Still on for tomorrow?",
   "np.jr.d.dayof_confirm": "The day before, so you can confirm you'll be there.",
+  "np.jr.l.dayof_confirm_today": "Still on for today?",
+  "np.jr.d.dayof_confirm_today": "The morning of a job booked for today, so you can confirm you'll be there.",
   "np.jr.l.confirm_be_there": "Confirm you'll be there",
   "np.jr.d.confirm_be_there": "Every 3 hours from the day before until you confirm. If you still haven't confirmed two hours before the start, the job is reposted to other Helprs.",
   "np.jr.l.job_reposted": "Job reposted",

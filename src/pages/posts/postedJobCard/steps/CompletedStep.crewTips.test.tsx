@@ -6,7 +6,6 @@ import type { ReactElement } from "react";
 import type { Job } from "@/components/job-card/activityConstants";
 import { CompletedStep } from "./CompletedStep";
 import type { PosterStepCtx } from "./posterStepContract";
-import { openMore } from "@/test/helpers/openMore";
 
 // The single-Helpr Tip asks whether the Helpr can take tips (F29,
 // useHelprTakesTips; its own guard is tipNeverOfferedWhenPayoutNotReady):
@@ -73,8 +72,9 @@ describe("CompletedStep: one Tip per crew member", () => {
   it("a single-Helpr job keeps its one job-level Tip and no member list", async () => {
     const single = { ...crewJob, is_group_job: false, helper_id: A } as unknown as Job;
     wrap(<CompletedStep {...ctx(single, { "job-crew": { tipped: false, reviewed: false } })} />);
-    await openMore(); // Tip may sit under More beside the primary (owner, 2026-10-08)
     expect(screen.queryByRole("list", { name: "Tip your crew" })).toBeNull();
+    // Tip is the row's primary, beside More (owner, 2026-10-08); with More open (FTU-0405 gave it a receipt chip)
+    // the sheet hides the row, so the primary is read first.
     expect(screen.getAllByRole("button", { name: /^Tip/ }).length).toBeGreaterThan(0);
   });
 });

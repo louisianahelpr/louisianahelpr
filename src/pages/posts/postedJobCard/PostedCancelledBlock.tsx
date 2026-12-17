@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PosterCancelFeeLine } from "./PosterCancelFeeLine";
 import type { PostedJobCardProps } from "./types";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** A cancelled posted job, expanded: the fee line (when a fee was recorded) and Re-Post. Moved out of PostedJobCard (Q806). */
 export function PostedCancelledBlock({ job, userId }: { job: PostedJobCardProps["job"]; userId: string }) {
@@ -31,6 +32,17 @@ export function PostedCancelledBlock({ job, userId }: { job: PostedJobCardProps[
       {/* Q1916: "charged" only when a card paid it; a gift-funded fee says so (PosterCancelFeeLine). */}
       {job.cancellation_fee != null && job.cancellation_fee > 0 && job.cancellation_fee_status && (
         <PosterCancelFeeLine jobId={job.id} fee={job.cancellation_fee} status={job.cancellation_fee_status} posterId={userId} />
+      )}
+      {/* FTU-0405: a refund or a kept fee is money the poster will want to check: the receipt shows what came back. */}
+      {(job.payment_status === "refunded" || (job.cancellation_fee != null && job.cancellation_fee > 0)) && (
+        <Link
+          data-receipt-link=""
+          to={`/profile?tab=receipts&job=${job.id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center min-h-11 text-ds-14 font-semibold text-primary underline underline-offset-2"
+        >
+          {wordInLang("jp.seeReceipt", "See your receipt")}
+        </Link>
       )}
       {/* Re-post CTA — all cancelled / expired jobs.
           Navigates to /post-job?rebook=<id> which pre-fills

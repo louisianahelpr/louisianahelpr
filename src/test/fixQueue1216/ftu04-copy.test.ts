@@ -103,3 +103,13 @@ describe("FTU-0403: a blocked cancel says who is coming and what to do instead",
     expect(code("src/components/job-card/activityActions/useLifecycleHandlers.ts")).not.toContain("the Helpr is already on the way or working");
   });
 });
+
+describe("FTU-0405: the Done card and a refunded or fee-kept cancelled card link to the job's receipt", () => {
+  it("CompletedStep has a See your receipt chip and PostedCancelledBlock a receipt link, both to /profile?tab=receipts&job=", () => {
+    const done = code("src/pages/posts/postedJobCard/steps/CompletedStep.tsx");
+    expect(done).toMatch(/key="receipt"[\s\S]{0,300}navigate\(`\/profile\?tab=receipts&job=\$\{job\.id\}`\)/);
+    const cancelled = code("src/pages/posts/postedJobCard/PostedCancelledBlock.tsx");
+    expect(cancelled).toContain('job.payment_status === "refunded"');
+    expect(cancelled).toContain("to={`/profile?tab=receipts&job=${job.id}`}");
+  });
+});

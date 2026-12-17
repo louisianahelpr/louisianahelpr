@@ -37,6 +37,7 @@ export const enJobPoster = {
   "jp.unpaid": "Not posted yet. Pay to post it so Helprs can see it.",
   "jp.heldLine": "Your card isn't charged until you hire a Helpr.",
   "jp.seeReceipt": "See your receipt",
+  "jp.seeReceiptAria": "See your receipt: what this job cost",
   // M8: the confirm before "Confirm" arrival on the Posted card.
   "jp.arriveTitle": "Did {name} arrive?",
   "jp.arriveTitleNoName": "Did your Helpr arrive?",

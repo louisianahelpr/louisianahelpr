@@ -30,6 +30,7 @@ import { useActivityUrlMirror } from "./useActivityUrlMirror";
 import { useTipReturn } from "./useTipReturn";
 import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
 import { toast } from "sonner";
+import { linkedJobNotOnListToast } from "./linkedJobNotOnListToast";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
 import SectionBoundary from "@/components/SectionBoundary";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -248,14 +249,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // FTU-0362: on Working, a job never held (tab-less legacy links land here) opens its own page instead.
     // JOB-095: on Posted, a live job whose card hold failed opens its page too (failedHoldOpensItsPage).
     if (deepLinkJobId && !onList && (tab !== "posted" || failedHoldOpensItsPage(postedJobs.find((j) => j.id === deepLinkJobId)))) return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
-    if (deepLinkJobId && !onList) {
-      // JOB-223/231: an unpaid draft says so (not "no longer in Posted"), in the reader's language, and the toast opens
-      // the job's own page, which can still show it (or JobClosedForMe explains why not).
-      const linkedId = deepLinkJobId;
-      toast(notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), {
-        action: { label: wordInLang("dl.openJob", "Open job"), onClick: () => navigate(`/jobs/${encodeURIComponent(linkedId)}`) },
-      });
-    } else if (tab === "posted" && highlightJobId && !onList) {
+    if (deepLinkJobId && !onList) linkedJobNotOnListToast(postedJobs.find((j) => j.id === deepLinkJobId), deepLinkJobId, navigate); // JOB-223/231
+    else if (tab === "posted" && highlightJobId && !onList) {
       toast(notOnPostedCopy(postedJobs.find((j) => j.id === highlightJobId)));
     }
     const next = new URLSearchParams(searchParams);

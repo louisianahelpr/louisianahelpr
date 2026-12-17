@@ -28,6 +28,8 @@ describe("JOB-278", () => {
   });
   it("the job page's read refreshes on the same clock", () => {
     expect(readFileSync("src/pages/jobs/jobPage/useContinueDayActions.tsx", "utf8")).toContain("refetchInterval: CONTINUE_DAY_REFRESH_MS");
+    expect(readFileSync("src/pages/jobs/jobPage/useContinueDayActions.tsx", "utf8")).toContain("const CONTINUE_DAY_REFRESH_MS = 20_000;");
+    expect(CONTINUE_DAY_REFRESH_MS).toBe(20_000);
     expect(CONTINUE_DAY_REFRESH_MS).toBeLessThanOrEqual(30_000);
   });
 });

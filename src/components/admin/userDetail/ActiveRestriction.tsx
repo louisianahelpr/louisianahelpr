@@ -64,7 +64,7 @@ export function ActiveRestriction({ userId, name }: { userId: string; name: stri
         </p>
         <p className="text-ds-11 text-muted-foreground">Reason: {latest.reason}</p>
         <Button size="sm" variant="outline" onClick={() => setConfirming(true)} disabled={lift.isPending}>
-          Lift Restriction
+          End restriction
         </Button>
       </div>
       <BrandConfirmDialog
@@ -72,7 +72,7 @@ export function ActiveRestriction({ userId, name }: { userId: string; name: stri
         onOpenChange={(open) => { if (!open && !lift.isPending) setConfirming(false); }}
         title="Lift this restriction?"
         description={`${name} can apply, accept direct offers and be booked again right away. It's logged for every admin.`}
-        primaryLabel={lift.isPending ? "Lifting…" : "Lift Restriction"}
+        primaryLabel={lift.isPending ? "Ending…" : "End restriction"}
         primaryTone="sienna"
         primaryDisabled={lift.isPending}
         onPrimary={(e) => { e.preventDefault(); lift.mutate(); }}

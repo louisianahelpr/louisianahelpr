@@ -254,7 +254,7 @@ describe("PaymentSuccess", () => {
     });
 
     // JOB-126: a slow webhook is not a dead end; the page keeps checking and switches to held when the row lands.
-    // @mutate src/pages/post-job/PaymentSuccess.tsx | const BACKGROUND_POLL_ATTEMPTS = 14; | const BACKGROUND_POLL_ATTEMPTS = 0;
+    // @mutate src/pages/post-job/paymentReturnPolling.ts | export const BACKGROUND_POLL_ATTEMPTS = 14; | export const BACKGROUND_POLL_ATTEMPTS = 0;
     it("keeps checking in the background and switches to held when the webhook lands", async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "unpaid", customer_id: POSTER }, error: null };

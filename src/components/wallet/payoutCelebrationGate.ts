@@ -25,7 +25,7 @@ export const LAST_SEEN_PAYOUT_KEY = "helpr_last_seen_payout_at";
  * device) only payouts from the last 7 days count as new, so a fresh install
  * doesn't greet a Helpr with months of old pay at once (audit JOB-354).
  */
-export const FRESH_PAYOUT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const FRESH_PAYOUT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The marker is per account: one account's marker never hides or replays another's pay. */
 export function lastSeenPayoutKey(userId: string | null | undefined): string {

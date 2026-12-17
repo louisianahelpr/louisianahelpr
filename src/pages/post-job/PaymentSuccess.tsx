@@ -43,6 +43,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { useTellPendingSetupLink } from "./useTellPendingSetupLink";
 import { useTellPostPartial } from "./useTellPostPartial";
 import { maybeFireFirstPostConfetti } from "./firstPostConfetti";
+import { BACKGROUND_POLL_ATTEMPTS, BACKGROUND_POLL_MAX_MS, PENDING_POLL_ATTEMPTS, PENDING_POLL_INTERVAL_MS, sleep } from "./paymentReturnPolling";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
@@ -103,24 +104,6 @@ const SmsPhonePrompt = optionalLazy(() => import("@/components/notificationPrefe
 
 /** States that mean this job never got funded. */
 const NOT_HELD_STATUSES = new Set(["failed", "cancelled", "abandoned"]);
-
-/**
- * Stripe bounces the browser to `success_url` the instant checkout completes;
- * the webhook that flips `payment_status` off 'unpaid' lands a beat later. So
- * a row that still reads 'unpaid' is a RACE, not a failure — poll briefly
- * before admitting we can't confirm.
- *
- * A read ERROR is deliberately NOT retried on this timer: it tells us nothing
- * about the payment either way, so the honest move is to say so immediately
- * and hand the user a Try again button, rather than sit on a spinner.
- */
-const PENDING_POLL_ATTEMPTS = 4;
-const PENDING_POLL_INTERVAL_MS = 1_500;
-// JOB-126 (audit 12-03): after the quick polls the page says so calmly and keeps checking (backing off to 30 s, ~5 min).
-const BACKGROUND_POLL_MAX_MS = 30_000;
-const BACKGROUND_POLL_ATTEMPTS = 14;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

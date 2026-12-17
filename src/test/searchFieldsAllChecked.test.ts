@@ -61,6 +61,9 @@ const TITLE_SPEC = "e2e/prod-audit/search-keeps-title.spec.ts";
 /** Search fields that render no ✕ of their own, and why that is fine. Exact:
  * a stale entry fails, and so does a new ✕-less field missing from here. */
 const NO_X: Record<string, string> = {
+  // Jobs train (audit 12-16): JOB-567's admin job search is new; no ✕ of its own yet (the browser's native clear on
+  // type="search" only). Giving it the Q913 "Clear search" ✕ and a press-spec row is follow-up work.
+  "src/components/admin/adminJobs/AdminJobsSearch.tsx": "JOB-567 admin job search (12-16): native type=search clear only; Q913 ✕ and press-spec row to follow",
   // Q913 (owner, 2026-10-07): the six admin fields listed here got a clear ✕
   // and joined the press spec.
   // Landing redesign (2026-10-20): the hero search is signed-out only (a signed-in
@@ -260,7 +263,8 @@ describe("every search field is driven in a real browser (inventory minus checke
     // 2026-11-21 (owner, holiday fixes 1121d): +1, the Holiday Hub's "Search lights and events" (HolidayHub), opened from
     // its plain magnifier, with a "Close search" ✕.
     // 2026-12-03 (fix queue Q4-05, FTU-1617): +1, the 404 page's copy of the landing hero search (NotFound, on NO_X).
-    expect(SEARCH_FIELD_FILES.length, SEARCH_FIELD_FILES.join("\n")).toBe(23);
+    // 2026-12-16 (jobs train, JOB-567): +1, Admin > Jobs search by title or id (AdminJobsSearch, on NO_X).
+    expect(SEARCH_FIELD_FILES.length, SEARCH_FIELD_FILES.join("\n")).toBe(24);
     expect(X_FILES, "files rendering a search ✕").toEqual([
       "src/components/admin/AdminCommandPalette.tsx",
       "src/components/admin/AdminNotificationLogs.tsx",

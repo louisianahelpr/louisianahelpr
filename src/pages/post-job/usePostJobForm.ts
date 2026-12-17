@@ -29,6 +29,7 @@ import { useSavedJobAddress } from "./useSavedJobAddress";
 import type { DonationPartner } from "./donationLine";
 import { useHaulAwayPrefill } from "./useHaulAwayPrefill";
 import { postScreenDepth, usePostStepHistory } from "./usePostStepHistory";
+import { hasInAppHistory } from "@/lib/inAppHistory";
 import { SELL_FOR_ME_PARAM } from "@/lib/declutter/sellForMe";
 import { MOVING_DAY_PARAM } from "@/lib/declutter/movingDayJob";
 import { prefillOpensDetails } from "./usePrefillOpensDetails";
@@ -754,7 +755,8 @@ export function usePostJobForm() {
       setFormPage(1);
       setCategoryGroup(null);
       setStep("entry");
-      navigate(-1);
+      if (hasInAppHistory()) navigate(-1);
+      else navigate("/post-job");
     } else {
       navigate("/home");
     }

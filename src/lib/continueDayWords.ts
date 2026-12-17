@@ -52,7 +52,7 @@ export function continueDayLabel(date: string, time: string): string {
  * reader gets "jue, 5 nov a las 9:00 a. m." from the same date and time (the day is a calendar day, read in UTC so no
  * zone can move it). Notices and the parity test keep continueDayLabel.
  */
-export function continueDayWhen(date: string, time: string): string {
+function continueDayWhen(date: string, time: string): string {
   if (getLang() !== "es") return continueDayLabel(date, time);
   const [y, m, d] = date.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);

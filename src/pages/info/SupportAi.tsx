@@ -81,8 +81,9 @@ export function AiSuggestion({ suggestion, sending, onAnswered, onSend }: {
     <div
       role="region"
       aria-label={wl("fd.sup.ai.region", "Suggested answer")}
-      className="rounded-xl border border-border/60 p-4 space-y-3"
-      style={{ background: "hsl(var(--burnt-sienna) / 0.06)" }}
+      // FTU-0964: a neutral muted box; rust is for money only (spec v2).
+      className="rounded-xl border border-border bg-muted/40 p-4 space-y-3"
+      data-support-ai-box=""
     >
       <p className="font-sans text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-support-ai-unsent="">
         {wl("fd.sup.ai.notSent", "Your message hasn’t been sent yet.")}

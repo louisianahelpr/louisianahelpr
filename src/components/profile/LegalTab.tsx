@@ -13,6 +13,7 @@ import {
 } from "@/pages/info/legal/legalSections";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { SharedLayoutPill } from "@/components/ui/SharedLayoutPill";
+import { InAppLegalContext } from "@/pages/info/legal/CommunityRulesLink";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -187,7 +188,7 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
                     shared-layout (`layoutId`) — only the active trigger mounts
                     it, so switching documents animates the sliding border+shadow
                     across. `btn-grad-primary` is the shared primary-CTA surface,
-                    so the selected document reads as a glossy primary control and
+                    so the selected document reads as the solid primary control and
                     can never drift from the canonical gradient. Distinct layoutId
                     from /legal's `legalTabPill`: the two bands are never mounted
                     together, and a shared id across routes is how a pill flies in
@@ -196,15 +197,7 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
                   <SharedLayoutPill
                     layoutId="legalDirectoryTabPill"
                     transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full btn-grad-primary"
-                    style={{
-                      border: "1px solid hsl(var(--bark-border))",
-                      boxShadow:
-                        "inset 0 1px 0 hsl(var(--parchment) / 0.22), " +
-                        "0 1px 1px hsl(var(--ink-deep) / 0.10), " +
-                        "0 2px 6px hsl(var(--ink-deep) / 0.12), " +
-                        "0 4px 12px -2px hsl(var(--ink-deep) / 0.08)",
-                    }}
+                    className="absolute inset-0 rounded-full btn-grad-primary shadow-[0_1px_2px_hsl(var(--ink-deep)/0.10),0_2px_6px_-2px_hsl(var(--ink-deep)/0.12)]"
                   />
                 )}
                 <Icon className="relative w-3.5 h-3.5 shrink-0" aria-hidden />
@@ -238,7 +231,8 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
         {VALID_TABS.map((key) => (
           <TabsContent key={key} value={key} className="mt-3">
             <motion.div key={`${key}-panel`} {...fadeMotion}>
-              {POLICY_CONTENT[key]}
+              {/* FTU-0971: "Community rules" links in the Terms switch this tab, not the route. */}
+              <InAppLegalContext.Provider value={true}>{POLICY_CONTENT[key]}</InAppLegalContext.Provider>
             </motion.div>
           </TabsContent>
         ))}

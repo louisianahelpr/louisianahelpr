@@ -441,7 +441,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // page. Since card_hold_at_post (Q2399) a card is held or saved at posting and charged
         // at the Helpr's accept (src/lib/cardHoldCapture.ts); a bank payment or gift is paid at
         // posting (JOBS-15). Either way nobody starts work on an unfunded job.
-        a: `A card is held or saved when the job is posted and charged when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. Louisiana Helpr holds that money (via Stripe) until the job is done, and you're paid ${STANDARD_PAYOUT_PHRASE}. Neither side can touch it mid-job.`,
+        a: `A card is held or saved when the job is posted and charged when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. Louisiana Helpr holds that money (via Stripe) until you approve the work. The Helpr is paid ${STANDARD_PAYOUT_PHRASE}. Neither side can touch it mid-job.`, // FTU-0960: the payer's question, the payer's view
       },
       {
         q: "What does Louisiana Helpr charge?", // FTU-1547
@@ -546,7 +546,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // Dropped "within 24 hours" — an SLA nothing in the product measures,
         // tracks or guarantees. Promising a review window we don't instrument
         // is a trust claim we can only ever break.
-        a: 'Yes — the "Report" option is in every job detail and profile. We review every report.',
+        // FTU-0961: name the controls as they look (the job's flag icon, the ⋮ menu's Report on a profile or chat).
+        a: "Yes. On a job, tap the flag icon (Report this job). On a profile or in a chat, tap the ⋮ menu, then Report. We review every report.",
       },
       // FTU-1528: the Guarantee had no Help answer (the Terms row and GUARANTEE_RULES, said plainly; the Helpr's
       // 48 hours to pick a day is the Terms row's own number, which GUARANTEE_RULES does not carry).

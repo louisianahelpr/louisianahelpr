@@ -98,3 +98,7 @@ export const CANCELLATION_LADDER_RUNGS = [
  */
 export const NO_SHOW_LADDER_SENTENCE =
   "a first report is a final warning, and a second one from a different person who posted a job restricts their account for 7 days while an admin decides whether to ban it permanently";
+
+/** FTU-0956: the Community rules row "No-show: final warning, then admin review" (in "What you owe each other"), so a
+ *  link can open that row itself. /rules#no-show opens the section and the row. */
+export const NO_SHOW_ROW_ANCHOR = "no-show";

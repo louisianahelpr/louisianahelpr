@@ -3,6 +3,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { SMS_OPT_IN_TITLE, SmsOptInBody } from "./SmsOptInBody";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { NARROW_HEADER_COLUMN } from "@/lib/publicContainer";
 
 /**
  * HOW TO OPT IN TO LOUISIANA HELPR TEXT ALERTS (owner, 2026-10-23: Twilio's A2P 10DLC campaign form needs a public
@@ -16,7 +17,7 @@ export default function SmsOptIn() {
   // Review: no button until auth has settled, so a member never flashes the guest log-in button.
   const { user, isReady } = useAuthReady();
   return (
-    <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8" hideGuestJoinCard>
+    <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8" hideGuestJoinCard headerWrapperClassName={NARROW_HEADER_COLUMN}>
       <SmsOptInBody signedIn={!!user} authReady={isReady} />
     </PublicHeaderPage>
   );

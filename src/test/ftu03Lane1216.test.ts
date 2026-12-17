@@ -61,3 +61,15 @@ describe("FTU-0360: series and crew pay say their unit", () => {
     expect(src("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: wordInLang("jw.payPerPerson", "pay is per person"),');
   });
 });
+
+// FTU-0331: the hired ID notice never said what happens if the check isn't done in time.
+// @mutate supabase/functions/_shared/payoutSetupReminder.ts |  If it isn't done 24 hours before the start, the person who posted it is told and can book someone else.` | `
+describe("FTU-0331: the hired ID notice says the 24-hour deadline", () => {
+  it("hired and before-start notices name the consequence; the money notice does not", async () => {
+    const { identityReminderCopy } = await import("../../supabase/functions/_shared/payoutSetupReminder");
+    for (const stage of ["hired", "day1"] as const) {
+      expect(identityReminderCopy(stage, "Rake leaves").message).toContain("If it isn't done 24 hours before the start, the person who posted it is told and can book someone else.");
+    }
+    expect(identityReminderCopy("money", "Rake leaves").message).not.toContain("24 hours");
+  });
+});

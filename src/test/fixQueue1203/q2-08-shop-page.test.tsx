@@ -148,7 +148,7 @@ describe("SHO-511: a shop's page in Spanish", () => {
     expect(screen.getByTestId("shop-policy-payment").textContent).toMatch(/^Pagar: Su tarjeta queda retenida/);
     expect(await screen.findByRole("heading", { name: "Pedir algo a la medida" })).toBeTruthy();
     expect(screen.getByLabelText("Lo que quiere").getAttribute("placeholder")).toBe("Tamaño, colores, sabores y para cuándo lo necesita");
-    expect(screen.getByText("0/1000. Sin teléfonos, correos ni enlaces.")).toBeTruthy();
+    expect(screen.getByText("0/1000. Por su seguridad, no ponga teléfonos, correos ni enlaces. La tienda le escribe aquí.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reportar esta tienda" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Inicie sesión para reportarlo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reportar Vela" }).textContent).toBe("Reportar");

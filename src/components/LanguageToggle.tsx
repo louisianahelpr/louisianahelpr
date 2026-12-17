@@ -1,6 +1,7 @@
 import { Check, Languages } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ToggleChip } from "@/components/ui/ToggleChip";
 import { LANGS, ensureLangLoaded, useLanguage, type Lang } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 
@@ -23,23 +24,22 @@ export function LanguageToggle({ className = "", variant = "links" }: { classNam
     setLang(l);
     void ensureLangLoaded().then(() => toast(t("lang.saved")));
   };
-  // V-329 (audit 12-16): in Settings the choice is a two-pill segmented control at full tap size, the chosen one
+  // V-329 (audit 12-16): in Settings the choice is a two-pill segmented control at full tap size (the shared ToggleChip), the chosen one
   // filled, so "Español" reads as something to tap (the small link pair looked like plain text there).
   if (variant === "segmented") {
     return (
       <div role="group" aria-label={t("lang.label")} data-testid="language-toggle" data-lang-variant="segmented" className={`inline-flex shrink-0 items-center rounded-full border border-[hsl(var(--sand))] p-0.5 font-sans ${className}`}>
         {LANGS.map((l) => (
-          <button
+          <ToggleChip
             key={l}
-            type="button"
             lang={l}
-            aria-pressed={lang === l}
+            pressed={lang === l}
             data-account-setting
             onClick={() => choose(l)}
-            className={`min-h-[44px] min-w-[44px] rounded-full px-3.5 text-ds-15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${lang === l ? "bg-[hsl(var(--bark))] font-semibold text-white" : "font-medium text-foreground"}`}
+            className={`min-h-[44px] min-w-[44px] px-3.5 text-ds-15 ${lang === l ? "" : "border-transparent bg-transparent font-medium"}`}
           >
             {t(NAME[l])}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     );

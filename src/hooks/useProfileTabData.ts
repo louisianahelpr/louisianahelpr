@@ -332,7 +332,11 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
   });
 }
 
-/** Schedule tab — upcoming posted + assigned jobs. */
+/** FTU-0652: the Schedule tab's job states. "completed" keeps past work days on the calendar (Upcoming leaves it out). */
+export const SCHEDULE_POSTED_STATUSES = ["open", "accepted", "in_progress", "completed"];
+export const SCHEDULE_ASSIGNED_STATUSES = ["accepted", "in_progress", "completed"];
+
+/** Schedule tab — posted + assigned jobs (upcoming, plus finished ones for past days). */
 export function useProfileSchedule(userId: string | undefined, enabled: boolean) {
   return useQuery<{ posted: Job[]; assigned: Job[] }>({
     queryKey: profileKey(userId ?? "", "schedule"),
@@ -341,9 +345,10 @@ export function useProfileSchedule(userId: string | undefined, enabled: boolean)
       const id = userId!;
       // JOB-242: an offer the Helpr has not accepted yet (helper_confirmed_at null) is not booked work, and a crew
       // seat lives in group_job_helpers (a crew job has no lead, Q407), so the crew Helpr's work days read it there.
+      // FTU-0652: finished jobs too, so a past day you worked shows that job instead of "Nothing scheduled".
       const [posted, assigned, seats] = await Promise.all([
-        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("customer_id", id).in("status", ["open", "accepted", "in_progress"]).order("date_needed"),
-        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("helper_id", id).in("status", ["accepted", "in_progress"]).not("helper_confirmed_at", "is", null).order("date_needed"),
+        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("customer_id", id).in("status", SCHEDULE_POSTED_STATUSES).order("date_needed"),
+        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("helper_id", id).in("status", SCHEDULE_ASSIGNED_STATUSES).not("helper_confirmed_at", "is", null).order("date_needed"),
         supabase.from("group_job_helpers").select("job_id").eq("helper_id", id).eq("status", "accepted").is("helper_completed_at", null),
       ]);
       const solo = readableJobRows<Job>(unwrap(assigned));

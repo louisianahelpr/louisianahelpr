@@ -113,3 +113,15 @@ describe("SHO-480: the Shops notices still in English read in Spanish", () => {
     expect(DEFS.get("shops_report_no_show")?.stmt).toContain("format('The shop says you did not pick up your order for %s. A missed pickup counts as a late cancel: nothing is refunded and the shop is paid. If you did pick it up, contact Louisiana Helpr support.',");
   });
 });
+
+describe("SHO-481: Download my data carries the Shops money and shop details", () => {
+  // Backend proof: src/test/pglite/exportShopsMoneyAndDetails.pglite.mjs (NEW_MIGRATION=skip is red).
+  it("the newest export_my_data has each section, without the Stripe ids", () => {
+    const body = blankSqlComments(effectiveDefs("supabase/migrations").get("export_my_data")?.stmt ?? "").replace(/\s+/g, " ");
+    for (const k of ["shop_payouts", "shop_refunds", "shop_hand_refunds", "shop_delivery_refunds", "shop_hours", "shop_faqs", "shop_item_variants"]) {
+      expect(body, k).toContain(`jsonb_build_object('${k}',`);
+    }
+    expect(body).toContain("to_jsonb(t) - 'stripe_transfer_id' - 'last_error' - 'review_reason'");
+    expect(body).toContain("FROM public.shop_payouts t WHERE t.order_id IN (SELECT o.id FROM public.shop_orders o WHERE o.seller_id = v_uid))");
+  });
+});

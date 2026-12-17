@@ -276,6 +276,16 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   // No person column: the lines of the member's own orders, through the order
   // (the exact sub-select the scope test spells out, like job_pets through the job).
   shop_order_lines: { by: [] },
+  // SHO-481 (exported by 20261217024427): the money on those orders, through the order (no person column of their own;
+  // shop_hand_refunds.recorded_by is a staff id, EXEMPT and dropped). Payouts go to the shop only (seller sub-select).
+  shop_payouts: { by: [] },
+  shop_refunds: { by: [] },
+  shop_hand_refunds: { by: [] },
+  shop_delivery_refunds: { by: [] },
+  // SHO-481: the member's own shop's hours and FAQs (through the shop) and item options (through the item).
+  shop_hours: { by: [] },
+  shop_faqs: { by: [] },
+  shop_item_variants: { by: [] },
   // Shops' own strikes (20261018164444, per section), exported by 20261018164443.
   shop_strikes: { by: ["user_id"] },
   // The shop's private pickup address (M1b part 2, 20261018210400), exported by

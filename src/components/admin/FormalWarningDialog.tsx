@@ -173,7 +173,7 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
               aria-label="Note to the member (they'll see it)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Poster complaint: Helpr left gate open. Verified via phone call."
+              placeholder="e.g. You left the poster's gate open. Please close gates when you leave a job."
               rows={3}
             />
           </div>

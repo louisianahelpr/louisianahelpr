@@ -70,8 +70,8 @@ describe("needs-you deadline reminders (A3-85)", () => {
     expect(quiet).toContain("< time '08:00'");
   });
 
-  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                                                                   'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you' |                                                                   'Choose a pickup within 24 hours') THEN 'needs_you'
-  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
+  // @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                                                                   'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you' |                                                                   'Choose a pickup within 24 hours') THEN 'needs_you'
+  // @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales')) |                      'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales'))
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
   it("every needs-you notice is texted as 'needs_you', the trigger wakes for its types, and a late text is dropped", () => {

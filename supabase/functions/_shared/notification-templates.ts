@@ -50,6 +50,9 @@
 // 409" case per template, keyed by this registry, both directions exact.
 
 /** The row facts a template may read. Loaded server-side by job id. */
+import { confirmDeadlineMs, confirmReposts } from "./confirmDeadline.ts";
+import { jobLocalStartMs } from "./cancellationFee.ts";
+
 interface TemplateJob {
   id: string;
   title: string | null;
@@ -63,6 +66,11 @@ interface TemplateJob {
   helper_dayof_confirmed_at?: string | null;
   /** The job's day (YYYY-MM-DD), for "You're both confirmed for <date>." (job_confirmed). */
   date_needed?: string | null;
+  /** JOB-628: the confirm deadline and the start, for job_confirmed's "Next: ... by <when>". */
+  start_time?: string | null;
+  accepted_at?: string | null;
+  parent_job_id?: string | null;
+  is_group_job?: boolean | null;
   poster_confirmed_arrival_at?: string | null;
   poster_confirmed_working_at?: string | null;
   payment_status?: string | null;
@@ -236,20 +244,41 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       if (!(byPoster ? f.job.poster_confirmed_at : f.job.helper_dayof_confirmed_at)) return null;
       // Owner 10-31 (job 7b1da54b): the OTHER side had already confirmed, and was still told "Tap to confirm your
       // side too". When both stamps are set the notice only says so, with no ask.
+      const who = sender(f, byPoster ? "The person who posted this job" : "Your Helpr");
       if (byPoster ? f.job.helper_dayof_confirmed_at : f.job.poster_confirmed_at) {
         const day = bothConfirmedDay(f.job.date_needed);
+        // JOB-628: the both-confirmed notice ends with the next step too (owner 11-01). To the Helpr (the poster
+        // confirmed last): head out; to the poster: nothing until the Helpr is on the way.
+        const next = byPoster ? "Next: tap I'm on my way when you leave." : `Next: nothing to do until ${sender(f, "your Helpr")} is on the way.`;
         return {
           title: "You're both confirmed",
-          message: `You're both confirmed for "${jobTitle(f)}"${day ? ` on ${day}` : ""}.`,
+          message: `You're both confirmed for "${jobTitle(f)}"${day ? ` on ${day}` : ""}. ${next}`,
           type: "info",
           link: jobPage(f),
         };
       }
-      const who = sender(f, byPoster ? "The person who posted this job" : "Your Helpr");
-      const day = bothConfirmedDay(f.job.date_needed);
+      // JOB-628: the deadline is the real one, not "before <the job day>". To the Helpr (the poster confirmed): the
+      // confirm deadline (2 hours before the start, or the late-hire grace) and the repost, which a series visit or a
+      // crew job never has. To the poster (the Helpr confirmed): theirs stays open until the start and gates nothing.
+      const date = f.job.date_needed ?? "";
+      const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+      if (byPoster) {
+        const deadlineMs = hasDate ? confirmDeadlineMs(date, f.job.start_time ?? null, f.job.accepted_at ?? null) : NaN;
+        const by = Number.isFinite(deadlineMs) ? noticeWhen(new Date(deadlineMs).toISOString()) : "";
+        const reposts = hasDate && f.job.parent_job_id == null && f.job.is_group_job !== true
+          && confirmReposts(deadlineMs, date, f.job.start_time ?? null);
+        return {
+          title: `${who} confirmed the job`,
+          message: `${who} confirmed "${jobTitle(f)}". Next: tap Confirm you'll be there${by ? ` by ${by}` : ""}${reposts ? ", or the job is reposted to other Helprs" : ""}.`,
+          type: "info",
+          link: jobPage(f),
+        };
+      }
+      const startMs = hasDate && f.job.start_time ? jobLocalStartMs(date, f.job.start_time) : NaN;
+      const starts = Number.isFinite(startMs) ? noticeWhen(new Date(startMs).toISOString()) : "";
       return {
         title: `${who} confirmed the job`,
-        message: `${who} confirmed "${jobTitle(f)}". Next: confirm your side${day ? ` before ${day}` : ""}.`,
+        message: `${who} confirmed they'll be at "${jobTitle(f)}". Next: tap Confirm it's still on${starts ? ` before it starts ${starts}` : ""}.`,
         type: "info",
         link: jobPage(f),
       };

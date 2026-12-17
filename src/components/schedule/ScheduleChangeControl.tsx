@@ -10,6 +10,7 @@ import { hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import { queryKeys } from "@/lib/queryKeys";
 import { fetchPendingScheduleChange, requestScheduleChange, respondScheduleChange, withdrawScheduleChange } from "@/lib/scheduleChange";
+import { askChangeDescription, askedByMeLine, clashWarning, type ScheduleViewer } from "./scheduleChangeCopy";
 
 const when = (date: string, time: string | null) =>
   `${formatJobDate(date)}${time ? ` at ${jobStartTimeLabel(time) ?? time.slice(0, 5)}` : ""}`;
@@ -89,6 +90,8 @@ export function ScheduleChangeAskDialog({
   userId,
   dateNeeded,
   startTime,
+  viewer,
+  otherFirst,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -97,6 +100,10 @@ export function ScheduleChangeAskDialog({
   userId: string;
   dateNeeded: string;
   startTime: string | null;
+  /** JOB-618: who reads it, so the Helpr is told to keep confirming the current time. */
+  viewer?: ScheduleViewer;
+  /** JOB-618: the other person's first name, or null when it is not loaded. */
+  otherFirst?: string | null;
 }) {
   const [date, setDate] = useState(dateNeeded);
   const [time, setTime] = useState((startTime ?? "").slice(0, 5));
@@ -113,7 +120,7 @@ export function ScheduleChangeAskDialog({
           if (!busy) onOpenChange(next);
         }}
         title={`New date or time for "${jobTitle ?? "this job"}"`}
-        description="The other person has to accept before anything changes. If they decline or don't answer before the current start, the job stays as it is and the usual cancellation rules apply. Pay doesn't change."
+        description={askChangeDescription(viewer, otherFirst, when(dateNeeded, startTime))}
         primaryLabel={busy ? "Sending…" : "Send request"}
         primaryDisabled={busy || !date || unchanged}
         onPrimary={(e) => {
@@ -175,6 +182,8 @@ export function ScheduleChangeControl({
   hideAsk = false,
   askedOfMeOnly = false,
   otherFirst = null,
+  viewer,
+  otherFirst,
 }: {
   jobId: string;
   jobTitle: string | null;
@@ -188,6 +197,10 @@ export function ScheduleChangeControl({
   /** The card draws the ask as a button in its own action row (the poster's
    *  ScheduledStep), so this block shows only the request's state. */
   hideAsk?: boolean;
+  /** JOB-618/JOB-625: who reads it ("helper" or "poster"). */
+  viewer?: ScheduleViewer;
+  /** JOB-618/JOB-625: the other person's first name, or null when it is not loaded. */
+  otherFirst?: string | null;
 }) {
   const [asking, setAsking] = useState(false);
   const { busy, act } = useScheduleChangeAct(jobId, userId);
@@ -197,6 +210,8 @@ export function ScheduleChangeControl({
   const askedByMe = !!pending && pending.requested_by === userId;
   if (hideAsk && !pending) return null;
   if (askedOfMeOnly && !askedOfMe) return null;
+  // JOB-618: the job's current slot, through the one start-time rule (when -> jobStartTimeLabel).
+  const currentWhen = when(dateNeeded, startTime);
 
   return (
     <div className="px-4 py-2 border-t border-border/20 space-y-2" data-schedule-change onClick={(e) => e.stopPropagation()}>
@@ -215,7 +230,7 @@ export function ScheduleChangeControl({
                 act(async () => {
                   const s = await respondScheduleChange(pending.id, true);
                   if (s === "accepted") return "Accepted. The job has the new date and time.";
-                  if (s === "clash") return { warn: "The Helpr is already booked at that time, so this change couldn't be accepted. The original date and time stay." };
+                  if (s === "clash") return { warn: clashWarning(viewer, otherFirst) };
                   return { warn: expiredMessage(s) };
                 })
               }
@@ -259,8 +274,7 @@ export function ScheduleChangeControl({
       {askedByMe && pending && (
         <div className="space-y-1">
           <p className="text-ds-11 text-muted-foreground leading-snug">
-            You asked to move this to {when(pending.new_date, pending.new_start_time)}. Waiting for an answer; it lapses at the
-            current start time.
+            {askedByMeLine(when(pending.new_date, pending.new_start_time), otherFirst, currentWhen)}
           </p>
           {/* Board 66/172 slice 3: whoever asked can take it back while it is pending. */}
           <InlineTextButton
@@ -300,6 +314,8 @@ export function ScheduleChangeControl({
           userId={userId}
           dateNeeded={dateNeeded}
           startTime={startTime}
+          viewer={viewer}
+          otherFirst={otherFirst}
         />
       )}
     </div>

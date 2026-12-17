@@ -164,7 +164,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.jr.l.morning_of": "Tiene un trabajo hoy",
   "np.jr.d.morning_of": "A las 8 AM el día de un trabajo que empieza a las 10 AM o más tarde.",
   "np.jr.l.two_hours": "Su trabajo empieza en 2 horas",
-  "np.jr.d.two_hours": "2 horas antes, con la dirección y cómo llegar.",
+  "np.jr.d.two_hours": "2 horas antes, con la dirección. Abra el trabajo, luego Más, luego Cómo llegar.",
   "np.jr.l.head_out": "Hora de salir",
   "np.jr.d.head_out": "Le avisa cuándo salir, según su tiempo de manejo (o 30 minutos antes si no lo sabemos). No se envía cuando toca En camino.",
   "np.jr.l.dayof_crew": "Su trabajo en equipo es mañana",

@@ -18,7 +18,7 @@ export function HelprPageExitDialogs({ job, userId, askOpen, onAskOpenChange, ca
     <>
       {job.date_needed && (
         <ScheduleChangeAskDialog open={askOpen} onOpenChange={onAskOpenChange} jobId={job.id} jobTitle={job.title}
-          userId={userId} dateNeeded={job.date_needed} startTime={job.start_time ?? null} />
+          userId={userId} dateNeeded={job.date_needed} startTime={job.start_time ?? null} viewer="helper" />
       )}
       <HelperCancelBookingDialog open={cancelOpen} onOpenChange={onCancelOpenChange} job={job} onCancelled={onCancelled} />
     </>

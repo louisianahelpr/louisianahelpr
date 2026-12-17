@@ -1502,7 +1502,7 @@ describe("job page, one screen in the owner's order (LEAD-JOBPAGE-LAYOUT)", () =
   });
 
   // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       ? { label: tr("jp.confirmStillOn"), go: () => setConfirmAsk((n) => n + 1) } |       ? { label: tr("jp.confirmStillOn"), go: flows.approve }
-  // @mutate src/components/posterConfirmWarning.ts |   if (!isOwner) return "No-shows | if (true) return "No-shows
+  // @mutate src/components/posterConfirmWarning.ts |   if (!isOwner) { |   if (true) {
   // @mutate src/components/posterConfirmWarning.ts |   return helperConfirmedAt\n    ? | return !helperConfirmedAt\n    ?
   // @mutate src/components/JobConfirmation.tsx |     if (owed && (openNow \|\| takeFaceAction(jobId, "confirm"))) setShowConfirmDialog(true); |     if (owed && takeFaceAction(jobId, "confirm")) setShowConfirmDialog(true);
   it("the poster's day-before step is the big button: Confirm it's still on opens its confirm sheet ON the page", async () => {
@@ -1519,8 +1519,9 @@ describe("job page, one screen in the owner's order (LEAD-JOBPAGE-LAYOUT)", () =
     expect(within(sheet).getByRole("button", { name: "Yes, it's still on" })).toBeTruthy();
     // LEAD-CONFIRM-WORDS (owner 10-31): the poster's own consequence, true to the cancel rules (the Helpr confirmed,
     // so a cancel inside 24 hours pays them 25-50%: computeCancellationFee), never the Helpr's no-show line.
-    expect(within(sheet).getByText("If you cancel late, your Helpr is paid for their trouble.")).toBeTruthy();
-    expect(sheet.textContent ?? "").not.toMatch(/No-shows/);
+    // JOB-629: "late" said as within 24 hours of the start.
+    expect(within(sheet).getByText(/^If you cancel within 24 hours of the start, part of the price goes to .+ for holding the time\.$/)).toBeTruthy();
+    expect(sheet.textContent ?? "").not.toMatch(/counts as a strike/);
     // Still on the job page: no trip to the Posted card, no request left for it.
     expect(screen.queryByTestId("where")).toBeNull();
     expect(faceRequests).toEqual([]);

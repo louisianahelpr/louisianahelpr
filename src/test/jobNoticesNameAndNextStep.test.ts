@@ -10,7 +10,7 @@
  * The offer says WHEN to answer by (a clock time, not "within N hours"), and "Issue resolved" carries no symbol
  * and says whose pay (JA-60).
  *
- * @mutate supabase/functions/_shared/notification-templates.ts |       message: `${who} confirmed "${jobTitle(f)}". Next: confirm your side | message: `The person who posted this job confirmed "${jobTitle(f)}". Next: confirm your side
+ * @mutate supabase/functions/_shared/notification-templates.ts |           message: `${who} confirmed "${jobTitle(f)}". Next: tap Confirm | message: `The person who posted this job confirmed "${jobTitle(f)}". Next: tap Confirm
  * @mutate supabase/functions/_shared/notification-templates.ts |         message: `${who} picked you for "${jobTitle(f)}". Next: accept ${by ? `by ${by}` : "soon"}, or the offer expires.`, |         message: `You've been selected for "${jobTitle(f)}". Respond soon or the offer expires.`,
  * @mutate supabase/functions/_shared/notification-templates.ts |   return `/jobs/${f.job.id}`; |   return `/jobs?job=${f.job.id}`;
  * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |       '/jobs/' \|\| NEW.id::text, |       '/jobs?job=' \|\| NEW.id::text,

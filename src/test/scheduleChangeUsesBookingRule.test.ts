@@ -11,8 +11,8 @@
  * Behaviour, red then green: src/test/pglite/scheduleChangeUsesBookingRule.pglite.mjs
  * (applied 3x: ALL CHECKS PASSED; NEW_MIGRATION=skip: 4 FAILED).
  *
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |             AND o.helper_completed_at IS NULL)\n            OR (o.status::text IN ('open', 'accepted', 'in_progress') |             AND o.helper_completed_at IS NULL)\n            OR (o.status::text IN ('accepted', 'in_progress')
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |                                  AND g.status = 'accepted'\n                                 AND g.helper_completed_at IS NULL))) |                                  AND g.status = 'accepted')))
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |             AND o.helper_completed_at IS NULL)\n            OR (o.status::text IN ('open', 'accepted', 'in_progress') |             AND o.helper_completed_at IS NULL)\n            OR (o.status::text IN ('accepted', 'in_progress')
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                                  AND g.status = 'accepted'\n                                 AND g.helper_completed_at IS NULL))) |                                  AND g.status = 'accepted')))
  */
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";

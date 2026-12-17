@@ -18,6 +18,7 @@ import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import { HelperTrackerPanel } from "./HelperTrackerPanel";
 import type { TrackingData } from "@/components/JobTracking";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
+import { repostsOnMissedConfirm } from "@/components/jobConfirmationWords";
 
 interface ConfirmedSectionProps {
   app: AppliedApp;
@@ -53,7 +54,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
   // direct calls / stale tabs. Past start, the in-progress abort exit is the
   // right affordance, not cancel.
   const startPassed = hasJobStarted(job.date_needed, job.start_time);
-  const confirmOpens = confirmationOpensClock(job.date_needed, job.status, false, undefined, job.start_time ?? null);
+  const confirmOpens = confirmationOpensClock(job.date_needed, job.status, false, undefined, job.start_time ?? null, repostsOnMissedConfirm(job));
 
 
   /* No "Add to Calendar" (owner, twice — here and on the offer card): "once
@@ -184,6 +185,8 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
           userId={userId}
           dateNeeded={job.date_needed}
           startTime={job.start_time ?? null}
+          viewer="helper"
+          otherFirst={posterFirst}
         />
       )}
       {canSayLate && job.customer_id && (

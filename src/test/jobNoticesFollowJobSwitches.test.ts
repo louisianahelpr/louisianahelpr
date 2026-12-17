@@ -96,7 +96,7 @@ describe("job notices follow the job switches (#17)", () => {
     // auto-expire-jobs' 'Job auto-cancelled' (job_updates).
     const panel = blankComments(readFileSync(resolve(ROOT, "src/components/notificationPanel/quickActions.ts"), "utf8"));
     expect(panel).toContain('if (n.title === "Your Helpr cancelled") {');
-    expect(panel).toContain('if (n.title === "Job auto-cancelled") {');
+    expect(panel).toContain('if (n.title === POSTER_EXPIRY_TITLE || n.title === "Job auto-cancelled") {');
     expect(panel).not.toContain('includes("auto-cancel")');
   });
 });

@@ -37,6 +37,9 @@ export const NOT_POSTER_EXPIRED_TITLES: ReadonlySet<string> = new Set([
   "Offer expired",
 ]);
 
+/** FTU-0242: the poster's own expiry notice (auto-expire-jobs, type job_updates). */
+export const POSTER_EXPIRY_TITLE = "Your job expired";
+
 /** V-281: the English words of the two action pills; the panel shows them through t() (notif.choosePickup / notif.setUpPayouts). */
 export const CHOOSE_PICKUP_LABEL = "Choose pickup time";
 export const SET_UP_PAYOUTS_LABEL = "Set up payouts";
@@ -56,7 +59,8 @@ export function quickActionFor<T extends Row>(
   }
   // JOB-409: the poster's real expiry notice (auto-expire-jobs, type job_updates). Its words say "expired", not
   // "auto-cancel", so it is matched by title and opens the job filled in from its own rebook link (/post-job?rebook=<id>).
-  if (n.title === "Job auto-cancelled") {
+  // FTU-0242: titled "Your job expired" from 12-16; older rows keep "Job auto-cancelled".
+  if (n.title === POSTER_EXPIRY_TITLE || n.title === "Job auto-cancelled") {
     const to = destinationOf(n);
     const rebook = to?.startsWith("/post-job?rebook=") ? to : null;
     return { label: postAgainLabel, href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") };

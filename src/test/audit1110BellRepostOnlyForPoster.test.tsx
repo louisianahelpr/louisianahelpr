@@ -35,6 +35,9 @@ describe("F486: the bell's Repost pill reaches only the poster", () => {
     // auto-expire-jobs: title "Job auto-cancelled", type job_updates, link /post-job?rebook=<id>; its words say "expired".
     const rebook = () => "/post-job?rebook=j1";
     expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" expired: the scheduled time passed with no Helpr hired. You can repost anytime.'), rebook)).toEqual({ label: "Post again", href: "/post-job?rebook=j1" });
+    // FTU-0242 (audit 12-16): the same notice titled "Your job expired" from now on; the Helpr's "Job expired" stays View.
+    expect(quickActionFor(row("job_updates", "Your job expired", '"Rake" expired: the scheduled time passed with no Helpr hired. You can repost anytime.'), rebook)).toEqual({ label: "Post again", href: "/post-job?rebook=j1" });
+    expect(quickActionFor(row("expired", "Job expired", "x"), rebook)?.label).not.toBe("Post again");
     // helper_cancel_booking: "Your Helpr cancelled", type warning, link /posts?job=<id>. The job is open again and still paid for.
     const toPost = () => "/posts?job=j1";
     expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toPost)).toEqual({ label: "See applicants", href: "/posts?job=j1" });

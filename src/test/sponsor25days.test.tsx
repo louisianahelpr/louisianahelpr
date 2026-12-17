@@ -221,7 +221,7 @@ describe("four prize delivery options, shipping to us first (owner 11-09, 11-17)
     expect(withDelivery(base, "helpr")).toMatchObject({ shipTo: "helpr", notes: "Call first" });
     expect(withDelivery(base, "winner")).toMatchObject({ shipTo: "winner", notes: "Call first" });
     expect(withDelivery(base, "digital")).toMatchObject({ shipTo: "winner", notes: "Prize delivery: Email a digital gift card\nCall first" });
-    expect(withDelivery({ ...EMPTY_SIGNUP }, "pickup")).toMatchObject({ shipTo: "winner", notes: "Prize delivery: Local pickup (will call)" });
+    expect(withDelivery({ ...EMPTY_SIGNUP }, "pickup")).toMatchObject({ shipTo: "winner", notes: "Prize delivery: Winner picks it up from you" });
     for (const d of ["helpr", "winner", "digital", "pickup"] as const) {
       const v = validateSponsorSignup({ ...withDelivery(base, d) });
       expect(v.ok).toBe(false); // the blank form misses required fields, but never a shipTo error

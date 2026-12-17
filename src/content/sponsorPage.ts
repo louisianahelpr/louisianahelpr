@@ -110,8 +110,11 @@ export const sponsorPage = {
      * the database, sponsor_settings.entry_url (20261119200128), and changes with no app build. Until it is set, the
      * button opens links.facebookPage.
      */
-    subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.",
-    enterCta: "Entry details on our Facebook page",
+    // V-578 (audit 12-3): some sponsors are brands from out of state.
+    subhead: "Every day from December 1 to 25, Louisiana businesses and brands are giving away gifts to Louisiana neighbors.",
+    // V-573 / V-574 (audit 12-3): short and sentence case, one line beside "See the sponsors"; "Facebook" alone, so it
+    // never says "page" right under a line that says "post" (the line above stays, owner 2026-11-21).
+    enterCta: "Entry details on Facebook",
     sponsorsCta: "See the sponsors",
     /** The one line about entering (owner 2026-11-21): the entry method is on the Facebook post only. No rules (12-01). */
     enterOnFacebook: "How to enter is on our Facebook post.",
@@ -836,7 +839,8 @@ export const sponsorPage = {
           { value: "helpr", label: "Ship or drop off to Louisiana Helpr (easiest)", hint: "We'll send you our address. We deliver it to the winner." },
           { value: "winner", label: "Ship straight to the winner", hint: "We send you the winner's name and shipping address within 24 hours of picking the winner. Please ship within a week and send us a photo of the prize for the post." },
           { value: "digital", label: "Email a digital gift card", hint: "To us or straight to the winner." },
-          { value: "pickup", label: "Local pickup (will call)", hint: "The winner picks it up from you." },
+          // V-592 (audit 12-3): no "will call" jargon.
+          { value: "pickup", label: "Winner picks it up from you", hint: "We'll put you in touch to set a time." },
         ],
       },
       notes: "Anything else? (optional)",

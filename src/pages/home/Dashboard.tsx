@@ -286,7 +286,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
 
   const {
     confirmApplyJobId, setConfirmApplyJobId, confirmApplyJob,
-    applyMessage, setApplyMessage, applyLoading, applyFiles, setApplyFiles,
+    applyMessage, setApplyMessage, applyLoading,
     applyTimeSuggestion, setApplyTimeSuggestion,
     handleApplyRequest, handleApplyConfirm,
     applicationSent, closeApplicationSent, viewApplication,
@@ -394,7 +394,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   // need it (IDV-before-accept in Activity.tsx, payout setup).
 
   // The apply step's fields, the same for the detail sheet's ApplyBody and the ApplyConfirmDialog.
-  const applyFieldProps = { platformFee, applyMessage, setApplyMessage, applyTimeSuggestion, setApplyTimeSuggestion, applyFiles, setApplyFiles, applyLoading };
+  const applyFieldProps = { platformFee, applyMessage, setApplyMessage, applyTimeSuggestion, setApplyTimeSuggestion, applyLoading };
 
   return (
     <>

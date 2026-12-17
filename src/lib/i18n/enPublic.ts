@@ -409,6 +409,14 @@ export const enPublic = {
   "safety.reportHelpLink": "How reporting works",
   // JOB-012 (fix queue 1203): the guest save button.
   "pub.job.saveGuest": "Save this job. You’ll sign up to keep it.",
+  // JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): one name for "offer this Helpr a job".
+  "pub.helprs.offerNamed": "Offer {name} a job",
+  "pub.helprs.offerAny": "Offer a job",
+  "pub.offerBanner.title": "Offering this job to {name}",
+  // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
+  "pub.offerBanner.body": "They'll have {window} to accept before this job opens to all Helprs.",
+  "pub.offerBanner.cancel": "Stop offering this job to {name}",
+  "pub.offerBanner.firstLook": "First look for",
 } as const;
 
 addEnglish(enPublic);

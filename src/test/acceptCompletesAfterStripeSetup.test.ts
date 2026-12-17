@@ -17,7 +17,7 @@
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |   INSERT INTO public.job_accept_pending (job_id, helper_id)\n  VALUES (p_job_id, v_uid) |   PERFORM 1; -- (job_id, helper_id)\n  -- VALUES (p_job_id, v_uid)
 // @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |                ELSE public.complete_job_accept(r.job_id) END) THEN |                ELSE false END) THEN
 // @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |     v_name \|\| ' accepted your offer', |     'Offer update',
-// @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | v_setup_unfinished := false
+// @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | v_setup_unfinished := false
 // @mutate supabase/migrations/20261211190200_q4_128_no_show_notice_says_how_to_dispute.sql |     RAISE EXCEPTION 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer |     RAISE NOTICE 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer
 // @mutate supabase/migrations/20261012184444_offer_free_to_refuse.sql |      OR v_job_status IS DISTINCT FROM 'accepted'\n     OR v_job_confirmed IS NOT NULL THEN |      OR false THEN
 // @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |     EXCEPTION WHEN OTHERS THEN\n      -- A seed/E2E job logs under the '-seed' source, which |     EXCEPTION WHEN division_by_zero THEN\n      -- A seed/E2E job logs under the '-seed' source, which
@@ -43,7 +43,7 @@
 // @mutate supabase/migrations/20261102110120_hire_offer_pending_accept_cleared_on_reopen.sql | AND NEW.offered_to_helper_id IS NOT DISTINCT FROM p.helper_id AND | AND NEW.offered_to_helper_id = p.helper_id AND
 // @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     if (accept && answer.action === "pending_setup") { |     if (false) {
 // @mutate src/lib/awardGate.ts |     missing.includes("stripe_id") ? "verify your ID with Stripe (a photo ID and a selfie)" : null, |     "verify your ID with Stripe (a photo ID and a selfie)",
-// @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike." | Your Stripe setup isn't finished yet, so declining now isn't a strike."
+// @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | picked you. Declining isn't a strike." | picked you. Your Stripe setup isn't finished yet, so declining now isn't a strike."
 // @mutate src/lib/lifecycleErrorCopy.ts |   accept_required:\n |   accept_required_retired:\n
 // @mutate src/lib/seriesDates.ts | rpcErrorMessage("claim_series_dates", error) ?? awardBlockMessage(error) | rpcErrorMessage("claim_series_dates", error)
 // @mutate supabase/migrations/20261102110120_hire_offer_pending_accept_cleared_on_reopen.sql |           NEW.recurrence_end_date, NEW.series_split_ok, NEW.materials_note) THEN |           NEW.recurrence_end_date, NEW.series_split_ok, NEW.materials_note) AND false THEN
@@ -272,7 +272,7 @@ describe("the app: the thank-you pop-up asks only for what is missing (Q1180)", 
     // so unconditionally (src/test/offerFreeToRefuse.test.ts pins the rest).
     expect(card).toContain("const gate = useAcceptGate();");
     // Q2605 (c24fc7d513): one confirm for both kinds; each description still says no strike.
-    expect(card).toContain(`: "You applied for this one and the person who posted it picked you. Declining isn't a strike."}`);
+    expect(card).toContain(`: wordInLang("jh.offer.appliedBody", "You applied for this one and the person who posted it picked you. Declining isn't a strike.")}`);
     expect(card).toContain("Declining isn't a strike.`");
     expect(card).not.toMatch(/setupUnfinished|noStrike/);
   });

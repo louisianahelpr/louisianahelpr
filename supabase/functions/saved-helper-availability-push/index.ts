@@ -162,7 +162,9 @@ serve(async (req) => {
       notifications.push({
         user_id: fav.customer_id,
         title: `${helperName} updated availability`,
-        message: `${helperName} has new openings. Tap to send a direct offer.`,
+        // JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): the one name for it, "offer ... a job". Its
+        // Spanish shape is in _shared/noticeEs.ts.
+        message: `${helperName} has new openings. Tap to offer them a job.`,
         type: "info",
         link: `/post-job?offerTo=${fav.helper_id}`,
         read: false,

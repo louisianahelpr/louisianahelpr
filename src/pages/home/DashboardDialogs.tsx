@@ -1,4 +1,4 @@
-import { Suspense, useState, type Dispatch, type SetStateAction } from "react";
+import { lazy, Suspense, useState, type Dispatch, type SetStateAction } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -6,6 +6,10 @@ import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, BirthdayPopup, Jo
 import type { useApplyFlow } from "./useApplyFlow";
 import type { useDetailJob } from "./useDetailJob";
 import type { useSaveJob } from "./useSaveJob";
+
+// JOB-165: the Browse sheet's Report offers "Also block <name>" like the job page's ReportJobControl, so it hands over
+// to the same Block sheet.
+const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
 
 /*
  * Jobs > Browse's dialogs, moved out of src/pages/home/Dashboard.tsx unchanged (Q806, the god-component
@@ -19,7 +23,7 @@ type DetailJob = ReturnType<typeof useDetailJob>;
 /** The apply step's fields, the same for the detail sheet's ApplyBody and the ApplyConfirmDialog. */
 export type ApplyFieldProps = { platformFee: DashboardData["platformFee"] } & Pick<
   ApplyFlow,
-  "applyMessage" | "setApplyMessage" | "applyTimeSuggestion" | "setApplyTimeSuggestion" | "applyFiles" | "setApplyFiles" | "applyLoading"
+  "applyMessage" | "setApplyMessage" | "applyTimeSuggestion" | "setApplyTimeSuggestion" | "applyLoading"
 >;
 
 export function DashboardDetailSheet({
@@ -193,11 +197,27 @@ export function DashboardDialogs({
   // one link per visit, as before.
   const [quickApplyMounted, setQuickApplyMounted] = useState(false);
   if (searchParams.get("quickApply") && !quickApplyMounted) setQuickApplyMounted(true);
+  // JOB-165: the reported job's poster, for "Also block <name>" (the job page's ReportJobControl offers the same).
+  const reportedJob = reportJobId ? allJobs.find((j) => j.id === reportJobId) ?? null : null;
+  const reportedPosterId = reportedJob?.customer_id ?? null;
+  const reportedPosterName = reportedJob?.posterName?.trim().split(/\s+/)[0] || "the person who posted it";
+  const [blockTarget, setBlockTarget] = useState<{ id: string; name: string } | null>(null);
   return (
     <>
     {reportJobId && (
       <Suspense fallback={null}>
-        <ReportDialog open={!!reportJobId} onClose={() => setReportJobId(null)} reportedType="job" reportedId={reportJobId} />
+        <ReportDialog
+          open={!!reportJobId}
+          onClose={() => setReportJobId(null)}
+          reportedType="job"
+          reportedId={reportJobId}
+          alsoBlock={reportedPosterId ? { name: reportedPosterName, onBlock: () => setBlockTarget({ id: reportedPosterId, name: reportedPosterName }) } : undefined}
+        />
+      </Suspense>
+    )}
+    {blockTarget && (
+      <Suspense fallback={null}>
+        <BlockUserDialog open onClose={() => setBlockTarget(null)} blockedUserId={blockTarget.id} blockedUserName={blockTarget.name} />
       </Suspense>
     )}
 

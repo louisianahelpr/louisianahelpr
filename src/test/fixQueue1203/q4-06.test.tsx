@@ -236,7 +236,7 @@ describe("Q4-06 suggested time", () => {
         <ApplyBody open confirmApplyJob={{ id: "job-1", budget: 35, date_needed: "2099-01-10", start_time: "09:00:00" } as never}
           platformFee={12} applyMessage={msg} setApplyMessage={setMsg} applyLoading={false}
           handleApplyConfirm={() => { onApply(); setMsg(""); }} hideEarnings onClose={() => {}}
-          applyFiles={[]} setApplyFiles={() => {}} applyTimeSuggestion={s} setApplyTimeSuggestion={setS} />
+          applyTimeSuggestion={s} setApplyTimeSuggestion={setS} />
       </MemoryRouter>
     );
   }

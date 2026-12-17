@@ -22,18 +22,20 @@ describe("Area 11b gap re-walk", () => {
     expect("addToCalendar" in sponsorPage.thankYou).toBe(false);
   });
 
-  // @mutate src/components/ResponseDeadlineDialog.tsx | { value: "24", label: "24 hours (recommended)" }, | { value: "24", label: "24 hours" },
+  // @mutate src/lib/i18n/enJobPoster.ts | "jp.hire.recommended": "{window} (recommended)", | "jp.hire.recommended": "{window}",
   // @mutate src/components/ResponseDeadlineDialog.tsx | <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-deadline-line=""> | <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-deadline-line="">
-  // @mutate src/components/ResponseDeadlineDialog.tsx | .replace(/\s*\(recommended\)$/, ""); | ;
+  // @mutate src/components/ResponseDeadlineDialog.tsx | const selectedLabel = options.find((o) => o.value === hours)?.window ?? | const selectedLabel = options.find((o) => o.value === hours)?.label ??
   it("M9: the hire sheet marks 24 hours as recommended and its key rules are 13px, not 11px", () => {
     const src = code("src/components/ResponseDeadlineDialog.tsx");
-    expect(src).toContain('{ value: "24", label: "24 hours (recommended)" }');
-    // The server default is untouched: 24 is still the preselected value when it fits.
-    expect(src).toContain('options.some((o) => o.value === "24") ? "24"');
+    // JOB-178 (Q4-58): the windows come from the jp.hire.* keys; 24 hours wears the "(recommended)" tag.
+    expect(code("src/lib/i18n/enJobPoster.ts")).toContain('"jp.hire.recommended": "{window} (recommended)",');
+    expect(src).toContain('label: h === 24 ? t("jp.hire.recommended", { window }) : window');
+    // JOB-181 (Q4-58): 24 is still preselected when it ends at least 2 hours before the start.
+    expect(src).toContain("filter((h) => h <= 24 && h <= hoursLeft - 2)");
     const tags = [...src.matchAll(/<p className="([^"]*)"[^>]*data-offer-(deadline-line|no-strike)=""/g)];
     expect(tags.length).toBe(2);
     // The line under the picker never repeats the tag ("within 24 hours (recommended)").
-    expect(src).toMatch(/selectedLabel =[\s\S]{0,120}\.replace\(\/\\s\*\\\(recommended\\\)\$\/, ""\)/);
+    expect(src).toMatch(/selectedLabel = options\.find\(\(o\) => o\.value === hours\)\?\.window \?\?/);
     for (const [, cls] of tags) expect(cls).toContain("text-ds-13");
   });
 

@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { ApplyTimeSuggestion } from "./ApplyTimeQuestion";
 
@@ -14,8 +13,6 @@ export interface ApplyConfirmDialogProps {
   platformFee: number;
   applyMessage: string;
   setApplyMessage: (value: string) => void;
-  applyFiles: File[];
-  setApplyFiles: Dispatch<SetStateAction<File[]>>;
   /** True while the application is being submitted — disables the controls. */
   applyLoading: boolean;
   /** The Helpr's answer to "Does <day> at <time> work for you?": null = yes (owner 2026-10-23).

@@ -75,7 +75,6 @@ const SITES: Site[] = [
   { file: "src/pages/posts/CompletionChoiceSheet.tsx", bucket: "proof-photos", gate: [UT, "PROOF_PHOTO_TYPES"], via: ["isAllowedUploadType", "PROOF_PHOTO_TYPES"] },
   { file: "src/components/profile/SupportInline.tsx", bucket: "user-documents", gate: [UT, "SUPPORT_SCREENSHOT_TYPES"], via: ["isAllowedUploadType", "SUPPORT_SCREENSHOT_TYPES"] },
   { file: "src/pages/jobs/AppliedJobsTab.tsx", bucket: "application-attachments", gate: [UT, "APPLICATION_ATTACHMENT_TYPES"], via: ["isAllowedUploadType", "APPLICATION_ATTACHMENT_TYPES"] },
-  { file: "src/pages/home/useApplyFlow.ts", bucket: "application-attachments", gate: [UT, "APPLICATION_ATTACHMENT_TYPES"], via: ["isAllowedUploadType", "APPLICATION_ATTACHMENT_TYPES"] },
   { file: "src/components/profile/CredentialsTab.tsx", bucket: "user-documents", gate: ["src/components/profile/CredentialsTab.tsx", "ALLOWED_TYPES"], via: ["ALLOWED_TYPES"] },
   { file: "src/lib/messageAttachments.ts", bucket: "message-attachments", gate: ["src/lib/messageAttachments.ts", "MESSAGE_ATTACHMENT_MIME_WHITELIST"], via: ["MESSAGE_ATTACHMENT_MIME_WHITELIST"] },
   { file: "src/lib/messageAttachments.ts", bucket: "message-attachments", gate: ["src/lib/messageAttachments.ts", "VOICE_NOTE_MIME_TYPES"], via: ["VOICE_NOTE_MIME_TYPES"] },

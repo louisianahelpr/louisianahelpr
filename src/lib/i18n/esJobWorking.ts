@@ -21,7 +21,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dayPassedNobody": "la persona que publicó este trabajo",
   "jw.confirmBelow": "Toque Confirmar abajo. Voy en camino se activa después.",
   "jw.jobDesc": "Descripción del trabajo",
-  "jw.page.apply": "Postularme",
+  // JOB-164: the line under the Date tile, which opens the calendar.
+  "jw.addToCalendar": "Agregar al calendario",
+  "jw.page.apply": "Postularme ahora",
   "jw.page.viewApp": "Ver la postulación",
   "jw.page.browse": "Explorar trabajos",
   "jw.page.openInJobs": "Abrir en Trabajos",

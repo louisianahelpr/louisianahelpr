@@ -4,7 +4,7 @@
  * (Q997), the Helpr named (never a pronoun), no address promised and no amount printed.
  *
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |   if (side === "poster") return <PosterWhatNext who={who ?? null} onClose={onClose} />; |
- * @mutate src/components/job-card/PaymentHeldDialog.tsx | {who?.cardHeld ? `Your card is charged when ${name ?? "your Helpr"} accepts. Then Louisiana Helpr holds the payment until the job is done.` : PAYMENT_HELD_SENTENCE} | {PAYMENT_HELD_SENTENCE}
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx | {who?.cardHeld ? wordInLang("jp.wn.cardHeld", | {false ? wordInLang("jp.wn.cardHeld",
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: selectedJob.date_needed ?? null, cardHeld: selectedJob.payment_status === "held" }); |
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | who={actions.paymentHeldWho} |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |   if (side === "helpr") return <HelprWhatNext who={who ?? null} onClose={onClose} />; |

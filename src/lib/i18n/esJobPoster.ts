@@ -63,8 +63,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.bulkHidden": "Se ocultó de esta lista",
   "jp.bulkUndo": "Deshacer",
   "jp.idFirstOffer": "Su primera oferta: Stripe revisa una identificación con foto y una selfie antes de enviarla. Toma unos 2 minutos, una sola vez.",
-  "jp.idNoteHelprs": "Los Helprs verifican su identificación cuando aceptan su oferta.",
-  "jp.idNoteWithPoster": "Los Helprs verifican su identificación cuando aceptan su oferta. Usted verifica la suya una vez, cuando envía su primera oferta.",
+  "jp.idNoteHelprs": "Cada Helpr verifica una identificación con foto con Stripe antes de salir hacia su trabajo.",
+  "jp.idNoteWithPoster": "Cada Helpr verifica una identificación con foto con Stripe antes de salir hacia su trabajo. Usted verifica la suya una vez, cuando envía su primera oferta.",
   "jp.adminRemoveRefund": "Se le devuelve el dinero al cliente dentro de una hora, sin cargo por cancelación. No se devuelven la tarifa de servicio, la de la tarjeta ni la de configuración, si la hubo.",
   "jp.adminRemoveHold": "Se libera la retención en la tarjeta del cliente. No se le cobra.",
   "jp.adminNoCancelPaid": "El dinero de este trabajo ya se pagó o está por pagarse, así que no se puede quitar ni cancelar aquí. Use Refund Poster.",
@@ -133,4 +133,16 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.approveGuarantee": "¿Aprobó y luego encontró un problema? Tiene 48 horas para decirnos (Garantía Helpr).",
   // Q4-67 JOB-288
   "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
+  // FTU-1454
+  "jp.gate.payoutTitle": "Configure sus pagos para cobrar",
+  "jp.gate.payoutBody": "Helpr paga a través de Stripe, así que este trabajo es todo suyo una vez que su cuenta de pagos esté lista. Toma unos dos minutos y solo se hace una vez.",
+  "jp.gate.payoutCta": "Configurar pagos",
+  "jp.gate.idTitle": "Verifique su identidad con Stripe",
+  "jp.gate.idBody": "Stripe revisa una identificación con foto y una selfie antes de reservar su primer trabajo. Toma unos 2 minutos, una sola vez, y el trabajo es todo suyo en cuanto termine.",
+  "jp.gate.idCta": "Verificar mi identidad",
+  "jp.gate.unknownTitle": "No pudimos revisar su cuenta",
+  "jp.gate.unknownBody": "Algo pasa con su cuenta: no pudimos leer el estado de verificación que este trabajo necesita. Intente de nuevo en un momento y escríbanos si sigue pasando.",
+  "jp.gate.unknownCta": "Abrir ajustes de pagos",
+  "jp.gate.applyHeadline": "Puede postularse y aceptar ofertas. Configure sus pagos para cobrar.",
+  "jp.gate.applyBody": "Helpr paga a través de Stripe. Si acepta una oferta primero, el trabajo es suyo en cuanto su cuenta de pagos esté lista. Toma unos dos minutos, una sola vez.",
 };

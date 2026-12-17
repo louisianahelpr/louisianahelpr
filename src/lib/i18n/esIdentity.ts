@@ -64,5 +64,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.card.failedBody": "Escríbanos y le ayudamos a resolverlo.",
   "idv.card.failedCta": "Ver qué hacer",
   "idv.card.aria": "Verifique su identidad",
+  "idv.card.compactStartTitle": "Verifique su identidad antes de salir",
+  "idv.card.compactCheckingTitle": "Stripe está revisando su identidad. Le avisaremos cuando pueda salir.",
   "idv.err.unavailable": "No pudimos abrir la verificación de identidad. Vuelva a cargar la página e intente de nuevo.",
 };

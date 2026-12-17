@@ -18,6 +18,7 @@
  * steps. Turning it off would change nothing about who can accept a job.
  */
 import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 export type AwardBlockReason =
   | "helper_payout_setup_incomplete"
   | "helper_identity_unverified"
@@ -154,28 +155,35 @@ export function awardBlockCopy(reason: AwardBlockReason): AwardBlockCopy {
       return {
         // Accept-first (owner, 2026-10-06/07, Q1399): the accept is never the
         // barrier; the job is fully theirs once payouts are set up.
-        title: "Set up payouts to get paid",
-        body:
+        // FTU-1454: in the member's language (jp.gate.* in enJobPoster / esJobPoster).
+        title: wl("jp.gate.payoutTitle", "Set up payouts to get paid"),
+        body: wl(
+          "jp.gate.payoutBody",
           "Helpr pays through Stripe, so this job is fully yours once your payout account is set up. It takes about two minutes, and you only do it once.",
-        ctaLabel: "Set up payouts",
+        ),
+        ctaLabel: wl("jp.gate.payoutCta", "Set up payouts"),
         collect: "eventually_due",
       };
     case "helper_identity_unverified":
       return {
-        title: "Verify your ID with Stripe",
-        body:
+        title: wl("jp.gate.idTitle", "Verify your ID with Stripe"),
+        body: wl(
+          "jp.gate.idBody",
           "Stripe checks a photo ID and a selfie before your first job is booked. It takes about 2 minutes, once, and the job is fully yours as soon as it's done.",
-        ctaLabel: "Verify my ID",
+        ),
+        ctaLabel: wl("jp.gate.idCta", "Verify my ID"),
         // Not a Connect link: the CTA opens the Stripe Identity sheet
         // (AwardGateDialog). `collect` only matters for the payout step.
         collect: "eventually_due",
       };
     case "helper_unknown":
       return {
-        title: "We couldn't check your account",
-        body:
-          "Something's off with your account — we couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
-        ctaLabel: "Open payout settings",
+        title: wl("jp.gate.unknownTitle", "We couldn't check your account"),
+        body: wl(
+          "jp.gate.unknownBody",
+          "Something's off with your account: we couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
+        ),
+        ctaLabel: wl("jp.gate.unknownCta", "Open payout settings"),
         collect: "eventually_due",
       };
   }
@@ -224,10 +232,12 @@ export function helperApplyBlockNotice(
   switch (reason) {
     case "helper_payout_setup_incomplete":
       return {
-        headline: "You can apply and accept offers. Set up payouts to get paid.",
-        body:
+        headline: wl("jp.gate.applyHeadline", "You can apply and accept offers. Set up payouts to get paid."),
+        body: wl(
+          "jp.gate.applyBody",
           "Helpr pays through Stripe. If you accept an offer first, the job becomes yours as soon as your payout account is set up. It takes about two minutes, once.",
-        ctaLabel: "Set up payouts",
+        ),
+        ctaLabel: wl("jp.gate.payoutCta", "Set up payouts"),
         href: "/profile?tab=payment",
       };
   }
@@ -287,13 +297,14 @@ export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headli
  * gendered pronoun.
  */
 /** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). */
-export const APPLICANTS_ID_NOTE = "Helprs verify their ID when they accept your offer.";
+// FTU-1438: under payout_after_hire the accept waits on nothing; the ID is enforced before On the way.
+export const APPLICANTS_ID_NOTE = "Every Helpr verifies a photo ID with Stripe before heading out to your job.";
 /** FTU-1701 (audit 12-03): the same line for a poster whose own ID is not verified yet (owner 2026-11-20: at the offer). */
-export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
+export const APPLICANTS_ID_NOTE_WITH_POSTER = "Every Helpr verifies a photo ID with Stripe before heading out to your job. You verify yours once, when you send your first offer.";
 
 export function applicantIdNote(helperName?: string | null): string {
   const who = helperName?.trim() || "This Helpr";
-  return `${who} verifies their ID when they accept.`;
+  return `${who} verifies their ID with Stripe before heading out.`;
 }
 
 /**

@@ -101,7 +101,7 @@ export function ApplicantsDesktopTable({
   onReport: (app: EnrichedApplication) => void;
   onBlock: (app: EnrichedApplication) => void;
 }) {
-  // The "verifies their ID when they accept" note only while the ID check is on (owner 2026-10-23: off).
+  // The "verifies their ID before heading out" note only while the ID check is on (owner 2026-10-23: off).
   const completed = (a: EnrichedApplication) => completedCountsMap.get(a.helper_id) ?? 0;
   const inCategory = (a: EnrichedApplication) => (categoryCounts ? categoryCounts.get(a.helper_id) ?? 0 : undefined);
   const distanceOf = (a: EnrichedApplication) => rows.find((r) => r.app.id === a.id)?.distanceBand?.label ?? null;

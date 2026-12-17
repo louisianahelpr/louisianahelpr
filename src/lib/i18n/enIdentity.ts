@@ -70,6 +70,8 @@ export const enIdentity = {
   "idv.card.failedBody": "Get in touch and we'll help you sort it out.",
   "idv.card.failedCta": "See what to do",
   "idv.card.aria": "Verify your ID",
+  "idv.card.compactStartTitle": "Verify your ID before you head out",
+  "idv.card.compactCheckingTitle": "Stripe is checking your ID. You'll be told when you can head out.",
   "idv.err.unavailable": "We couldn't open the ID check. Reload the page and try again.",
 } as const;
 

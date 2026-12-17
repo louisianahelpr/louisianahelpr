@@ -56,10 +56,17 @@ export function IdentityPromptCard({
   const line = lineFor(view);
   const open = () => openIdentityCheckOrSay(reason);
   if (compact) {
+    // FTU-1452: the compact line has no body, so its title says why and by when (the button already says "Verify my ID").
+    const title =
+      view === "start"
+        ? wl("idv.card.compactStartTitle", "Verify your ID before you head out")
+        : view === "checking"
+          ? wl("idv.card.compactCheckingTitle", "Stripe is checking your ID. You'll be told when you can head out.")
+          : line.title;
     return (
       <div data-testid="identity-prompt-line" className="flex items-center gap-2 text-ds-13 text-foreground">
         <ShieldCheck className="w-4 h-4 shrink-0 text-primary" aria-hidden />
-        <span className="flex-1 min-w-0">{line.title}</span>
+        <span className="flex-1 min-w-0">{title}</span>
         {line.cta && (
           <Button type="button" variant="ghost" size="sm" onClick={open} className="-my-2 px-1 text-ds-13 tracking-normal text-primary">
             {line.cta}

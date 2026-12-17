@@ -40,8 +40,9 @@ export const ID_VERIFIED_PILL_STYLE: CSSProperties = {
  */
 export const ID_VERIFIED_LABEL = "ID verified";
 
+// FTU-1448: there is no ID step in Profile (owner rule); say when it is asked instead.
 export const ID_VERIFIED_DESCRIPTION =
-  "A government ID was checked and matched this member. Earned by completing ID verification in Profile.";
+  "A government photo ID was checked and matched this member. It's asked once: when they send their first offer, get hired, or take a delivery.";
 
 /**
  * "Payouts set up" (owner, 2026-10-21): Stripe Connect payout setup is done

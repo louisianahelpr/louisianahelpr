@@ -84,8 +84,8 @@ export const enJobPoster = {
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
-  "jp.idNoteHelprs": "Helprs verify their ID when they accept your offer.",
-  "jp.idNoteWithPoster": "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.",
+  "jp.idNoteHelprs": "Every Helpr verifies a photo ID with Stripe before heading out to your job.",
+  "jp.idNoteWithPoster": "Every Helpr verifies a photo ID with Stripe before heading out to your job. You verify yours once, when you send your first offer.",
   // JOB-562 (deep audit 12-03): Admin > Jobs, Remove Job and Manual Override > Cancel go through admin_cancel_job.
   "jp.adminRemoveRefund": "The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.",
   "jp.adminRemoveHold": "The hold on the poster's card is let go. They aren't charged.",
@@ -163,6 +163,18 @@ export const enJobPoster = {
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
   // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
   "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
+  // FTU-1454: the accept-step dialog and apply-step notice (awardGate awardBlockCopy / helperApplyBlockNotice).
+  "jp.gate.payoutTitle": "Set up payouts to get paid",
+  "jp.gate.payoutBody": "Helpr pays through Stripe, so this job is fully yours once your payout account is set up. It takes about two minutes, and you only do it once.",
+  "jp.gate.payoutCta": "Set up payouts",
+  "jp.gate.idTitle": "Verify your ID with Stripe",
+  "jp.gate.idBody": "Stripe checks a photo ID and a selfie before your first job is booked. It takes about 2 minutes, once, and the job is fully yours as soon as it's done.",
+  "jp.gate.idCta": "Verify my ID",
+  "jp.gate.unknownTitle": "We couldn't check your account",
+  "jp.gate.unknownBody": "Something's off with your account: we couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
+  "jp.gate.unknownCta": "Open payout settings",
+  "jp.gate.applyHeadline": "You can apply and accept offers. Set up payouts to get paid.",
+  "jp.gate.applyBody": "Helpr pays through Stripe. If you accept an offer first, the job becomes yours as soon as your payout account is set up. It takes about two minutes, once.",
 } as const;
 
 addEnglish(enJobPoster);

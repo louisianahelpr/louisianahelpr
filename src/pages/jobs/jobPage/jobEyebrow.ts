@@ -30,3 +30,9 @@ export function jobEyebrow(category: string): string {
   const own = stems(label);
   return [...stems(group)].some((w) => own.has(w)) ? word : `${wordInLang(`postJob.group.${id}`, group)} · ${word}`;
 }
+
+/**
+ * V-143 (visual audit 12-3): from these statuses on, the job page's When row is the PLAN and reads "Scheduled for"
+ * ("Finished 3:36 PM" under "When 6:00 PM" read as an error; an early finish is a fact).
+ */
+export const WHEN_IS_PLAN_STATUSES: ReadonlySet<string> = new Set(["in_progress", "completed", "revision_requested", "disputed", "paid"]);

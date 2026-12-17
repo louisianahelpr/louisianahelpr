@@ -90,7 +90,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-vi.mock("@/lib/biometricGate", () => ({ requireBiometric: vi.fn(async () => true) }));
+vi.mock("@/lib/biometricGate", () => ({ requireBiometric: vi.fn(async () => true), getBiometryLabel: async () => null }));
 vi.mock("@/lib/appLock", () => ({
   isAppLockSupported: () => true,
   isAppLockEnabled: () => false,

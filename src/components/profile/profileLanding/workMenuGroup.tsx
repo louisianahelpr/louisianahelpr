@@ -50,7 +50,7 @@ export const ACCOUNT_MENU_GROUP: { title: string; items: MenuItem[] } = {
   title: "Account",
   items: [
     { key: "security", label: TAB_TITLES.security, icon: <Shield className="w-5 h-5" />, desc: "Email, password and login", tint: SECTION_TINT.account },
-    { key: "notifications", label: "Notifications", icon: <Bell className="w-5 h-5" />, desc: "Choose what alerts you get", tint: SECTION_TINT.account },
+    { key: "notifications", label: TAB_TITLES.notifications, icon: <Bell className="w-5 h-5" />, desc: "What we tell you, and how", tint: SECTION_TINT.account },
     { key: "accessibility", label: "Color and text", icon: <Type className="w-5 h-5" />, desc: "Color mode and bigger text", tint: SECTION_TINT.account },
     {
       key: "sections",

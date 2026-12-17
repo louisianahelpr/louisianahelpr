@@ -12,7 +12,7 @@
  * @mutate src/components/tracker/jobProgressState.ts | atBy(6, !poster, "Working", text, t("jl.by", { when: when(due) }), held); | atBy(6, !poster, "Working", text, t("jl.by", { when: when(due - 30 * 60_000) }), held);
  * @mutate src/components/job-card/activityFilters.ts |   if (j.revision_completed_at && Date.parse(j.revision_completed_at) >= sentBack) return false; |
  * @mutate src/pages/jobs/jobPage/hiredHelprFace.ts |   if (fixOwed && o.markFixDone) return | if (false) return
- * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | {side === "poster" ? "The fix is due by" : "Fix it and mark it done by"} | {side === "poster" ? "The fix is due by" : "Send the fix by"}
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | {side === "poster" ? "The fix is due by" : "Fix it, then tap Mark fix done by"} | {side === "poster" ? "The fix is due by" : "Send the fix by"}
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | , revision_requested_at, revision_completed_at, revision_acceptance_deadline, no_show_reported_at, estimated_hours, accepted_at"; | , no_show_reported_at, estimated_hours, accepted_at";
  */
 import { describe, it, expect, beforeAll, afterAll, vi, afterEach } from "vitest";
@@ -60,7 +60,7 @@ describe("Fix asked for: the step line, the box and the button agree (Q2668)", (
   it("the Helpr's step is the fix, by the server's revision_deadline, never 'You marked it done'", () => {
     const h = line(job, "helpr");
     expect(h.p.waitingOnYou).toBe(true);
-    expect(h.words).toBe("Next: Fix it and mark it done · by Fri 4:28 AM");
+    expect(h.words).toBe("Next: Fix it, then tap Mark fix done · by Fri 4:28 AM");
     expect(h.words).not.toMatch(/has until|You marked it done/);
   });
 
@@ -73,7 +73,7 @@ describe("Fix asked for: the step line, the box and the button agree (Q2668)", (
 
   it("the box names the same deadline as the step line", () => {
     const t = render(<RevisionAsk job={job as unknown as JobPageRow} side="helpr" posterFirst="Lexi" />).container.textContent ?? "";
-    expect(t).toContain("Fix it and mark it done by Fri, Oct 23, 4:28 AM.");
+    expect(t).toContain("Fix it, then tap Mark fix done by Fri, Oct 23, 4:28 AM.");
     cleanup();
     const p = render(<RevisionAsk job={job as unknown as JobPageRow} side="poster" />).container.textContent ?? "";
     expect(p).toContain("The fix is due by Fri, Oct 23, 4:28 AM.");
@@ -83,13 +83,13 @@ describe("Fix asked for: the step line, the box and the button agree (Q2668)", (
     expect(s).not.toContain("by Fri, Oct 23");
   });
 
-  it("the Helpr's page button is a primary 'Mark it done' while the fix is owed, and it marks the fix done", () => {
+  it("the Helpr's page button is a primary 'Mark fix done' while the fix is owed, and it marks the fix done", () => {
     const mark = vi.fn();
     const f = face(job, mark);
-    expect(f).toMatchObject({ label: "Mark it done", tone: "primary" });
+    expect(f).toMatchObject({ label: "Mark fix done", tone: "primary" });
     f!.onClick();
     expect(mark).toHaveBeenCalledTimes(1);
-    expect(face(sent, mark)?.label).not.toBe("Mark it done");
+    expect(face(sent, mark)?.label).not.toBe("Mark fix done");
   });
 
   it("fix sent: the Helpr waits on the poster's check (revision_acceptance_deadline); the poster checks it", () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
@@ -24,7 +24,7 @@ import {
   setAppLockEnabled,
   setAppLockGraceMs,
 } from "@/lib/appLock";
-import { requireBiometric } from "@/lib/biometricGate";
+import { getBiometryLabel, requireBiometric } from "@/lib/biometricGate";
 import { supabase } from "@/integrations/supabase/client";
 import { SignOutConfirmDialog } from "@/components/auth/SignOutConfirmDialog";
 import { toast } from "sonner";
@@ -153,6 +153,14 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
   };
 
   const [appLockOn, setAppLockOn] = useState(() => isAppLockEnabled());
+  // FTU-0612: the card names what THIS phone asks for (Face ID, Touch ID, a fingerprint), as the lock screen does
+  // (AppLockGate); null (no biometry, or not read yet) reads neutral words, never "Face ID" on an Android phone.
+  const [biometryLabel, setBiometryLabel] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void getBiometryLabel().then((label) => { if (!cancelled) setBiometryLabel(label); });
+    return () => { cancelled = true; };
+  }, []);
 
   /**
    * How long the app may sit in the background before it re-locks.
@@ -192,7 +200,7 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
     // own money with no in-app remedy. Here that reasoning inverts: returning
     // true on such a device would ARM a lock the user cannot then pass, which
     // is the exact brick this prove-it-first flow exists to prevent.
-    const ok = await requireBiometric("Turn on the Face ID lock for Helpr", {
+    const ok = await requireBiometric(biometryLabel ? `Turn on the ${biometryLabel} lock for Helpr` : "Turn on the lock for Helpr", {
       onUnsecurableDevice: "deny",
     });
     if (!ok) {
@@ -386,16 +394,16 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-                {t("sec.faceTitle")}
+                {biometryLabel ? t("sec.faceTitleNamed", { method: biometryLabel }) : t("sec.faceTitle")}
               </h2>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {t("sec.faceBody")}
+                {biometryLabel ? t("sec.faceBodyNamed", { method: biometryLabel }) : t("sec.faceBody")}
               </p>
             </div>
             <Switch
               checked={appLockOn}
               onCheckedChange={handleAppLockToggle}
-              aria-label={t("sec.faceAria")}
+              aria-label={biometryLabel ? t("sec.faceAriaNamed", { method: biometryLabel }) : t("sec.faceAria")}
             />
           </div>
 

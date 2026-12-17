@@ -135,7 +135,7 @@ describe("FTU-0560: a direct job offer's email says what to do", () => {
     expect(notificationActionLabel("/jobs/abc", "You got a direct job offer!")).toBe("See the offer");
     expect(actionLabelInLanguage("See the offer", "es")).toBe("Ver la oferta");
     // Other job notices are unchanged.
-    expect(notificationActionLabel("/jobs/abc", "New application")).toBe("See the job");
+    expect(notificationActionLabel("/jobs/abc", "Job starts soon")).toBe("See the job"); // FTU-0574: "New application" is "See who applied" now
     // The SQL half (JOB-169, Q1-13): the newest jobs_notice_email_type sends the direct offer under Job offers.
     const def = effectiveDefs("supabase/migrations").get("jobs_notice_email_type");
     expect(def?.stmt).toBeTruthy();

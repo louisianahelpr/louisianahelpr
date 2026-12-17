@@ -82,6 +82,7 @@ export function revisionTips(posterFirst: string | null): string[] {
 export function HelperRevisionCard({
   jobId,
   posterId,
+  posterName = null,
   legacyRevisionNote,
   onAccepted,
   onAcceptedChange,
@@ -197,7 +198,7 @@ export function HelperRevisionCard({
       // eventually re-reads it, and under load that has taken 10s+, during
       // which the button read "I'll fix it" again as if nothing had happened.
       setRevision((r) => (r ? { ...r, status: "accepted" } : r));
-      confirmConsequential("Got it — the person who posted this job knows you'll fix it. Tap Mark fixed when it's done.");
+      confirmConsequential("Got it — the person who posted this job knows you'll fix it. Tap Mark fix done when it's fixed.");
       onAccepted();
     } catch (err: unknown) {
       hapticError();

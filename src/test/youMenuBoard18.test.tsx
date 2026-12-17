@@ -25,12 +25,12 @@ afterEach(cleanup);
 
 describe("You tab, board 18", () => {
   it("one list of exactly four rows, in the board's order", () => {
-    expect(YOU_ROWS.map((r) => r.label)).toEqual(["Money", "Notifications", "Settings", "Help"]);
+    expect(YOU_ROWS.map((r) => r.label)).toEqual(["Money", "Notification settings", "Settings", "Help"]);
     const picked: string[] = [];
     render(<YouMenuList captions={{ earnings: "$96.55 coming", settings: "Account, look, sections" }} onSelect={(k) => picked.push(k)} />);
     const rows = screen.getAllByRole("button");
     expect(rows.map((r) => r.textContent)).toEqual([
-      "Money$96.55 coming", "Notifications", "SettingsAccount, look, sections", "Help",
+      "Money$96.55 coming", "Notification settings", "SettingsAccount, look, sections", "Help",
     ]);
     fireEvent.click(rows[2]);
     fireEvent.click(rows[3]);

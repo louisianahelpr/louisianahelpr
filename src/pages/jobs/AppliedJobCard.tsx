@@ -279,7 +279,7 @@ function AppliedJobCardInner({
           <BackoutBanner job={job} />{/* the poster backed out: until Got It (Q1575) */}
           <MineJobFace
             jobId={job.id}
-            title={job.title || "a job"}
+            title={job.title || "Untitled job"} /* FTU-0556: a heading, never a lowercase "a job" */
             category={job.category}
             photo={job.photos?.[0] ?? null}
             // A hired Helpr's collapsed card keeps the full street address
@@ -545,7 +545,7 @@ function AppliedJobCardInner({
             <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} onOpenDispute={() => onDispute(job)} />
           )}
           {/* JOBS2-44: "Finish payout setup to get paid" (owner 10-25, payout_after_hire) sits under the step, never above it. */}
-          {isExpanded && app.status !== "rejected" && <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={`$${formatPriceFloor(payout)}`} only="setup" />}
+          {isExpanded && app.status !== "rejected" && <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={`$${formatPriceFloor(payout)}`} only="setup" firstPayoutFee={firstPayoutFee} />}
           {/* Disputed */}
           {isDisputed && isExpanded && (
             <DisputedSection

@@ -16,13 +16,15 @@
  * @mutate supabase/functions/contact-support/index.ts |     if (!testSubmitter && (!userId \|\| !reportLogged)) { |     if (!testSubmitter && !userId) {
  * @mutate supabase/functions/contact-support/index.ts |           if (!reportLogged) {\n            return new Response(\n              JSON | if (false) {\n            return new Response(\n              JSON
  * @mutate supabase/functions/_shared/supportGuest.ts |   if (reporterId) return { body: description, guest: null } |
+ * @mutate supabase/functions/contact-support/index.ts |     if (!testSubmitter) {\n      try {\n        const { html: rHtml | if (false) {\n      try {\n        const { html: rHtml
+ * @mutate supabase/functions/contact-support/index.ts |     if (!testSubmitter) {\n      try {\n        const { html: rHtml | if (true) {\n      try {\n        const { html: rHtml
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "./harness";
 import { resetEnv, setEnv } from "./mocks/deno-runtime";
 import { resetSupabaseMock, scenario } from "./mocks/supabase";
 import { postSlackOpsAlert, rateLimitCalls, rateLimitRefusedBuckets, recordOpsAlertLedger, resetSharedMocks } from "./mocks/shared";
-import { resetEmailMocks, sendWithResend } from "./mocks/email";
+import { queuedEmails, resetEmailMocks, sendWithResend } from "./mocks/email";
 import { splitSupportGuest } from "../../../supabase/functions/_shared/supportGuest";
 
 const GUEST = {
@@ -103,6 +105,20 @@ describe("contact-support: a guest's message reaches the Support inbox", () => {
     await send({ ...GUEST, email: "guest@mailinator.com" });
     expect(reportWrites()).toEqual([]);
     expect(recordOpsAlertLedger).toHaveBeenCalledTimes(1);
+  });
+
+  // FTU-0585 (audit ml-1216): the sender gets a receipt with fixed words, at the address they typed; nothing they
+  // typed is echoed, and a fixture address gets none.
+  it("FTU-0585: a guest gets a fixed-words receipt; a fixture address gets none", async () => {
+    await send(GUEST);
+    const receipts = queuedEmails.filter((e) => e.templateName === "support_receipt");
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toMatchObject({ to: "dana@bayoumail.net", subject: "We got your message" });
+    const all = JSON.stringify(receipts[0]);
+    for (const typed of ["Dana", "Cannot log in", "password reset"]) expect(all).not.toContain(typed);
+    resetEmailMocks();
+    await send({ ...GUEST, email: "guest@mailinator.com" });
+    expect(queuedEmails.filter((e) => e.templateName === "support_receipt")).toEqual([]);
   });
 
   it("the row fails to write: the request is still a tracked item, never lost", async () => {

@@ -72,8 +72,8 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     const row = work?.items.find((i) => i.key === "job-reminders");
     // FTU-0487: it opens at the Job reminders group, not the top of the screen.
     expect(row?.href).toBe("/profile?tab=notifications&show=job-reminders");
-    expect(row?.label).toBe("Notifications");
-    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Notificaciones");
+    expect(row?.label).toBe("Notification settings"); // FTU-0604
+    expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Ajustes de notificaciones");
     expect(draw()).toContain("Choose which job reminders you get");
     cleanup();
     await act(async () => { setLang("es"); await ensureLangLoaded(); });

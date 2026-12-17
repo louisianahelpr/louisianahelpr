@@ -209,3 +209,15 @@ describe("FTU-0442: review reminders name the person and the job, never 'Last re
     expect(sql).toContain("p_title LIKE 'How was working for %?'");
   });
 });
+
+describe("FTU-0479: the chat's small labels are sentence case and say what they mean", () => {
+  it("new-message pill, load earlier, replying to your own message, message options", async () => {
+    const { enMessages } = await import("@/lib/i18n/enMessages");
+    const { enScreens } = await import("@/lib/i18n/enScreens");
+    expect(enMessages["msg.jumpNewOne"]).toBe("1 new message");
+    expect(enMessages["msg.jumpNewN"]).toBe("{n} new messages");
+    expect(enMessages["msg.loadEarlier"]).toBe("Load earlier messages");
+    expect(enMessages["msg.replyingSelf"]).toBe("Replying to your message");
+    expect(enScreens["chat.whatNext"]).toBe("Message options");
+  });
+});

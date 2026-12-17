@@ -26,7 +26,8 @@ import "@/lib/i18n/enShopOrders";
 // ShopUnavailable's words (audit 12-1 #49).
 import "@/lib/i18n/enShopsBrowse";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchShop, setShopFollow, setShopPaused, shopPhotoUrl } from "@/lib/shops/api";
+import { fetchShop, setShopFollow, shopPhotoUrl } from "@/lib/shops/api";
+import ShopPauseRow from "./ShopPauseRow";
 import { fetchShopItems } from "@/lib/shops/items";
 import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
@@ -89,14 +90,6 @@ export default function ShopView() {
   const follow = useMutation({
     mutationFn: (next: boolean) => setShopFollow(id, next),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["shops", "page", id] }),
-    onError: (err) => toast.error(shopsErrorMessage(err)),
-  });
-  const pause = useMutation({
-    mutationFn: (next: boolean) => setShopPaused(next),
-    onSuccess: (paused) => {
-      toast.success(paused ? t("shv.pausedToast") : t("shv.openAgainToast"));
-      void qc.invalidateQueries({ queryKey: ["shops"] });
-    },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
 
@@ -267,11 +260,9 @@ export default function ShopView() {
         {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
         <ShopFaqs shopId={s.id} />
         {!s.mine && <ShopReportShop shopId={s.id} />}
-        {s.mine && (
-          <Button type="button" variant="outline" disabled={pause.isPending} onClick={() => pause.mutate(!s.paused)}>
-            {s.paused ? t("shv.openAgain") : t("shv.pause")}
-          </Button>
-        )}
+        {/* SHO-085 (Shops deep audit 12-03): the owner's pause at the foot of the page is Shop settings' own "Take a
+            break" row (says what pausing does, asks before it pauses), not a bare one-tap "Pause my shop (vacation)". */}
+        {s.mine && <ShopPauseRow shopId={s.id} />}
       </div>
       </ShopCartProvider>
     </AppPage>

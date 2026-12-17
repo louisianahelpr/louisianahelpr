@@ -12,6 +12,7 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl, type PublicShop } from "@/lib/shops/publicShop";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 
 type PublicItem = PublicShop["items"][number];
 
@@ -54,8 +55,9 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
               <SheetFooter>
                 <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>{t("shb.sp.signUpToOrder")}</SheetPrimaryAction>
               </SheetFooter>
-            ) : (
+            ) : hideUnopenedInApp() ? null : (
               // FTU-0884: ordering isn't open to everyone yet, so signing up would not let them order: a note, no button.
+              // SHO-032: never in the iPhone app (owner 10-31: nothing "coming soon" there).
               <p className="rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground" data-public-item-soon="">
                 {t("shb.pub.opensSoon")}
               </p>

@@ -56,7 +56,7 @@ export const ACCOUNT_MENU_GROUP: { title: string; items: MenuItem[] } = {
       key: "sections",
       label: "Your sections",
       icon: <LayoutGrid className="w-5 h-5" />,
-      desc: "Show or hide Jobs, Declutter, Shops and Homes",
+      desc: "Show or hide the sections on your Home", // SHO-028: names no section a member may not see
       tint: SECTION_TINT.account,
       href: "/home?customize=1",
     },

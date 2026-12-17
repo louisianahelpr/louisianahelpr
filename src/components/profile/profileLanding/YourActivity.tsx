@@ -1,4 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { openingSoonLine } from "@/components/mobileNav/useSectionTabs";
 import { useOpenActivitySections } from "./openActivitySections";
@@ -27,6 +29,10 @@ const TILE_KEY: Record<string, MsgKey> = {
   Renting: "yp.you.tile.renting",
   Owning: "yp.you.tile.owning",
 };
+// SHO-030: the has-a-shop read loads the Shops data code only when Shops is open here (the same cached key as /shops
+// and the Create sheet), never on every /profile load. Only the import goes through loadModule (JAVASCRIPT-54).
+const shopsApi = () => loadModule(() => import("@/lib/shops/api"));
+
 /** V-301: one gray line under YOUR ACTIVITY says what each open section is. */
 const SECTION_HINT: Partial<Record<SectionKey, MsgKey>> = {
   jobs: "yp.you.activityHint.jobs",
@@ -103,6 +109,11 @@ export function YourActivity() {
   const applied = useActivityData(user, "applied", { lean: true });
   const counts = { ...summary.counts, working: bookedWorkCount(applied.appliedApps ?? []) };
   const { open, closed } = useOpenActivitySections();
+  // SHO-030: with no shop, "My shop" landed on "You don't have a shop yet"; the tile says "Open a shop" and opens the
+  // form instead. Until the answer is in it stays "My shop" (its place and height never change).
+  const shopsOpen = open.some((s) => s.key === "shops");
+  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: () => shopsApi().then((m) => (m ? m.fetchMyShopId() : untilReload())), enabled: shopsOpen });
+  const noShop = myShop.isSuccess && !myShop.data;
   const { t: tr } = useLanguage();
   const sectionName = (s: { path: string; label: string }) => { const k = navKey(s.path, s.label); return k ? tr(k) : s.label; };
 
@@ -121,7 +132,8 @@ export function YourActivity() {
           ACTIVITY_TILES[s.key].map((t) => {
             const n = t.count ? counts[t.count] ?? 0 : 0;
             const word = t.count ? COUNT_WORD[t.count] : "";
-            const label = TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
+            const openShop = noShop && t.label === "My shop";
+            const label = openShop ? tr("yp.you.tile.openShop") : TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
             const countLine = t.count ? tr(COUNT_KEY[t.count], { n }) : `${n} ${word}`;
             const section = sectionName(s);
             const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count];
@@ -131,7 +143,7 @@ export function YourActivity() {
               <GlassTileButton
                 key={`${s.key}-${t.label}`}
                 data-activity-tile={`${s.key}:${t.label}`}
-                onClick={() => navigate(next ? next.to : t.to)}
+                onClick={() => navigate(openShop ? "/shops/mine" : next ? next.to : t.to)}
                 title={`${section} ${label}${status ? ` · ${status}` : ""}`}
                 className="px-4 py-3"
               >

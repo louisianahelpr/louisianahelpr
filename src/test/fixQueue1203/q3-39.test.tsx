@@ -7,7 +7,7 @@
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
  * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",
  * @mutate src/components/profile/SettingsTab.tsx | <Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link> | {t("acct.paymentMethodsRemoveLink")}
- * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(next ? next.to : t.to)} | onClick={() => navigate(t.to)}
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(openShop ? "/shops/mine" : next ? next.to : t.to)} | onClick={() => navigate(openShop ? "/shops/mine" : t.to)}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) | tr("yp.you.count.none")
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.group.post": "When you hire help", | "jset.group.post": "When you post",
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.availability.desc": "Your weekly hours and 'Available right now'", | "jset.availability.desc": "Weekly hours & the available-now signal",

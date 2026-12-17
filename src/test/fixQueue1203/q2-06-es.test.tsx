@@ -216,10 +216,10 @@ describe("SHO-049: Open a shop / Edit my shop in Español", () => {
     render(<MemoryRouter><ShopHero name="Pan Dulce" categoryLabel="Panadería" areaLabel="Broussard" storefront photos={[]} badges={null} hours={[]} rating={null} reviewCount={0} /></MemoryRouter>);
     expect(document.body.textContent).toContain("Broussard · Local abierto al público");
     // The flyer draws its two lines through the member's language.
-    expect(wordInLang("shb.flyer.search", "x", { name: "Pan Dulce" })).toBe('O busque "Pan Dulce" en la app');
+    expect(wordInLang("shb.flyer.search", "x", { name: "Pan Dulce" })).toBe('Abra Louisiana Helpr, toque Tiendas y busque "Pan Dulce"');
     const flyer = blankComments(readFileSync(resolve(__dirname, "../../lib/shops/shopFlyer.ts"), "utf8"));
     expect(flyer).toContain('wordInLang("shb.flyer.order", "Order and message us on Louisiana Helpr")');
-    expect(flyer).toContain('wordInLang("shb.flyer.search", `Or search');
+    expect(flyer).toContain('wordInLang("shb.flyer.search", `Open Louisiana Helpr, tap Shops and search');
   });
 });
 

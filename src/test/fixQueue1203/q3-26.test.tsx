@@ -209,7 +209,7 @@ describe("Q3-26 open-a-shop form", () => {
 
   it("V-466: Category says to pick what you mostly sell and that it can change later", async () => {
     await form();
-    expect(screen.getByText("Pick what you mostly sell. You can change this later.")).toBeTruthy();
+    expect(screen.getByText("Buyers browse shops by this. Pick what you mostly sell; you can change it later.")).toBeTruthy();
   });
 
   it("V-467: under Open my shop, a line says what happens next", async () => {
@@ -222,7 +222,7 @@ describe("Q3-26 open-a-shop form", () => {
   it("V-466: a service chip (Cleaning) shows with the existing boxes naming services, and no second box for one setting", async () => {
     await form();
     expect(screen.getByRole("radio", { name: "Cleaning" })).toBeTruthy();
-    expect(screen.getByText("Pick what you mostly sell. You can change this later.")).toBeTruthy();
+    expect(screen.getByText("Buyers browse shops by this. Pick what you mostly sell; you can change it later.")).toBeTruthy();
     // A set-price service is on the price list; a job with no set price is the custom box, whose hint names services.
     expect(screen.getByRole("checkbox", { name: /Buy from your price list/ })).toBeTruthy();
     const custom = screen.getByRole("checkbox", { name: /Ask you for something custom/ });
@@ -255,7 +255,7 @@ describe("Q3-26 open-a-shop form", () => {
 
   it("V-469: the business number is a plain text link that says it is optional, who it is for and what it adds", async () => {
     await form();
-    const ask = screen.getByRole("button", { name: "Add your Louisiana business number (optional)" });
+    const ask = screen.getByRole("button", { name: "Registered with the Louisiana Secretary of State? Add the number (optional)" });
     expect(ask.className).toContain("link-standard");
     expect(ask.className).toContain("min-h-11");
     expect(screen.getByText(enShopEdit["sed.sosHelp"])).toBeTruthy();

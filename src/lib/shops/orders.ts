@@ -295,6 +295,18 @@ export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
   return (rows ?? []).length > 0;
 }
 
+/**
+ * SHO-062: how many of the shop's orders keep it from closing, the same statuses shops_close_my_shop refuses on
+ * (awaiting_hold, held, accepted; newest 20261207112408). The owner reads their shop's orders (seller_id RLS), so this
+ * is the server's own test, asked before "Close my shop" is offered.
+ */
+export async function fetchShopOpenOrderCount(shopId: string): Promise<number> {
+  const res = await supabase.from("shop_orders").select("id", { count: "exact", head: true })
+    .eq("shop_id", shopId).in("status", ["awaiting_hold", "held", "accepted"]);
+  if (res.error) throw res.error;
+  return res.count ?? 0;
+}
+
 /** The orders of the member's own shop (the dashboard), newest first. */
 /**
  * S028 (Shops audit 11-12, dashboard CLS 0.63): the shop dashboard's OWN key for the full order rows. The nav badge's

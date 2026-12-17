@@ -41,6 +41,7 @@ export function SectionSearchRow({
   filtersButtonRef,
   testId,
   pinned = false,
+  openOnArrive = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -61,16 +62,21 @@ export function SectionSearchRow({
   testId?: string;
   /** Always open: a list filter inside a panel, not a page header (Declutter's Manager panel). */
   pinned?: boolean;
+  /**
+   * SHO-023: start open and focused, because another tab's search icon brought the member here to search
+   * (SectionSearchBar's link mode sends { focusSectionSearch: true }). Read once, on mount.
+   */
+  openOnArrive?: boolean;
 }) {
   const active = filterCount > 0;
   // Owner 11-08 (the Vinted header): on a phone section screen that opened its bar's search slot, the row draws there.
   const slot = useHeaderSearchSlot();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(openOnArrive);
   const open = pinned || opened || value.length > 0;
   const inputRef = useRef<HTMLInputElement>(null);
   const iconRef = useRef<HTMLButtonElement>(null);
   // Focus follows the tap that opened it, and goes back to the icon after a close; never on a load that carries words.
-  const focusOnOpen = useRef(false);
+  const focusOnOpen = useRef(openOnArrive);
   const iconOnClose = useRef(false);
   useEffect(() => {
     if (open && focusOnOpen.current) {
@@ -81,6 +87,13 @@ export function SectionSearchRow({
       iconRef.current?.focus({ preventScroll: true });
     }
   }, [open]);
+  // SHO-023: arriving to search, the field takes focus where it finally sits: the phone bar's slot registers after this
+  // row's first paint, which moves the row (and its input) into the bar, so the focus follows the slot.
+  useEffect(() => {
+    if (!openOnArrive) return;
+    const id = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id);
+  }, [openOnArrive, slot]);
   const close = () => {
     if (value) onChange("");
     iconOnClose.current = true;

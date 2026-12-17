@@ -30,6 +30,8 @@
  * @mutate src/components/declutter/SellOneScreen.tsx |         {!form.free && ai.state.status !== "done" && !s.keptWork.restored && <SellItForMeEntry />}\n | \n
  * @mutate src/pages/post-job/usePostJobForm.ts |   const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) \|\| | const skipEntry = !!(
  * @mutate src/lib/declutter/sellForMe.ts | const SELL_FOR_ME_TITLE = "Help me list my things to sell"; | const SELL_FOR_ME_TITLE = "Help me list my things to sell, please";
+ * SHO-024: the member's own estate-sale shop is not offered back to them.
+ * @mutate src/components/declutter/SellItForMe.tsx | (shops.data ?? []).filter((s) => !myShop.data \|\| s.id !== myShop.data) | (shops.data ?? [])
  * Audit 10-30 #14: a reload keeps what was typed; the template only fills an empty start.
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setDescription(kept?.description \|\| p.description); |     setDescription(p.description);
  */
@@ -50,6 +52,7 @@ const state = vi.hoisted(() => ({
   fail: false,
   underAge: false,
   explained: [] as string[],
+  myShop: null as string | null,
 }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => !!state.switches[k] }));
@@ -71,6 +74,7 @@ vi.mock("@/lib/shops/api", () => ({
     { slug: "declutter_estate_sales", group_slug: "home_services", group_label: "Home services", label: "Declutter and estate sale services", position: 211 },
   ],
   shopPhotoUrl: (p: string) => `https://x/${p}`,
+  fetchMyShopId: async () => state.myShop,
 }));
 const talk = vi.hoisted(() => ({ opened: [] as string[] }));
 vi.mock("@/lib/shops/talk", () => ({
@@ -234,6 +238,18 @@ describe("Sell it for me: B, ask a local business", () => {
     // The member's one chat with THAT shop, opened over its page with the quote line started (ShopTalk quoteDraft).
     expect(await screen.findByTestId("where")).toHaveTextContent("/shops/s1?talk=00000000-0000-4000-8000-0000000000aa&ask=quote");
     expect(talk.opened).toEqual(["s1"]);
+  });
+
+  it("SHO-024: the member's own shop is left out (its Request a quote could only say 'This is your own shop.')", async () => {
+    state.myShop = "s1";
+    state.shops = [shop("s1", "My Own Estate Sales"), shop("s2", "Red Stick Estate Sales")];
+    show();
+    open();
+    await waitFor(() => expect(screen.queryByText("My Own Estate Sales")).toBeNull());
+    const cards = await screen.findAllByTestId("sell-for-me-shop");
+    expect(cards).toHaveLength(1);
+    expect(within(cards[0]).getByText("Red Stick Estate Sales")).toBeInTheDocument();
+    state.myShop = null;
   });
 
   // DEC-567: six stacked shops ran past a phone screen. The sheet shows three, then "See all on Shops" in that group;

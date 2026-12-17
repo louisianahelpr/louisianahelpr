@@ -436,11 +436,11 @@ serve(async (req) => {
       const autoCancelNotice = {
         user_id: job.customer_id,
         job_id: job.id,
-        title: "Job auto-cancelled",
+        // JOB-449: an expired listing is not a cancellation (owner 10-31), so the title says so too. sms_kind_for
+        // (20261217005648) and the bell's Post again pill (quickActions.ts) take this title and the old one.
+        title: "Your job expired",
         // Q2399: a held card was never charged; card-hold-sweep cancels the
         // hold and, told here already, does not say it a second time.
-        // Owner 10-31: an expired listing is not a cancellation, so the words say
-        // "expired". The title stays: SMS kinds and the Repost action key on it.
         message: `"${job.title}" expired: the scheduled time passed with no Helpr hired. You can repost anytime.${job.payment_status === "held" ? " Your card was not charged." : ""}`,
         // 61 of the 71 prod rows under this title went to ordinary posters,
         // not admins — a job-lifecycle event, not a platform alert.

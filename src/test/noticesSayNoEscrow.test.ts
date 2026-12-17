@@ -79,7 +79,7 @@ describe("notice titles carry no emoji", () => {
 describe("the links a notice opens", () => {
   it("an auto-cancelled job reposts itself", () => {
     const src = fn("auto-expire-jobs/index.ts");
-    const at = src.indexOf('title: "Job auto-cancelled"');
+    const at = src.indexOf('title: "Your job expired"');
     expect(at).toBeGreaterThan(0);
     const notice = src.slice(at, at + 900);
     expect(notice).toContain("link: `/post-job?rebook=${job.id}`");

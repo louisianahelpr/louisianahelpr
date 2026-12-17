@@ -86,7 +86,7 @@ describe("Q1-23 JOB-412: an expired listing tells its applicants", () => {
       );
     }
     // The poster still gets their own expiry notice.
-    expect(notices().filter((n) => n.user_id === "poster-1").map((n) => n.title)).toEqual(["Job auto-cancelled"]);
+    expect(notices().filter((n) => n.user_id === "poster-1").map((n) => n.title)).toEqual(["Your job expired"]);
     // It reads only the applications this cancel closed, uncapped.
     const q = scenario.readQueries.find((r) => r.table === "applications");
     expect(q?.limit ?? null).toBeNull();

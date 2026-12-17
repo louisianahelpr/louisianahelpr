@@ -239,6 +239,8 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   // reads, so no second request.
   const savedHelpers = useSavedHelpersLite();
   const savedHelpersSettled = savedHelpers.fetchStatus === "idle" || savedHelpers.status !== "pending";
+  // A failed read keeps the link (the panel says it could not load), so only a real empty list hides it.
+  const hasSavedHelpers = savedHelpers.isError || (savedHelpers.data?.length ?? 0) > 0;
   // The gift card banner sits at the very top of the column, so whether it is
   // there is primary data too (owner, 2026-10-01: moved here from /home).
   const giftCards = useSpendableGiftCards();
@@ -539,7 +541,9 @@ export function EntryChoice({ form }: EntryChoiceProps) {
           form.setEntryPanel("templates");
         })}
         {/* 3 — OFFER TO A SAVED HELPR */}
-        {!form.isGuest && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), () => form.setEntryPanel("offer"))}
+        {/* FTU-1721 (audit 12-16): with no saved Helprs the link led to an empty list, a dead end for a first-time
+            poster. It shows once there is someone to offer to (the same read OfferToSavedHelpr paints from). */}
+        {!form.isGuest && hasSavedHelpers && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), () => form.setEntryPanel("offer"))}
         {/* 6 — REPOST A RECENT TASK */}
         {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), () => {
           track("post_job_entry_choice", { choice: "repost_open" });

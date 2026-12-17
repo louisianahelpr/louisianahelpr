@@ -34,6 +34,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.browse": "Explorar trabajos",
   "jw.page.openInJobs": "Abrir en Trabajos",
   "jw.page.addrLater": "Recibirá la dirección después de aceptar el trabajo.",
+  "jw.page.payHeld": "El pago de este trabajo ya está retenido por Helpr. Se le paga 3 días después de que se aprueba el trabajo.",
   "jw.page.applyTitle": "Postularse a este trabajo",
   "jw.postedBy": "Publicado por",
   "jw.directions": "Cómo llegar",

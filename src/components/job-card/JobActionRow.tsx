@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { buttonLabel } from "@/components/ui/pairLabel";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -489,6 +489,14 @@ export function JobStepPrimaryButton({
  * the card's `dialogs` slot, outside this panel, so they open against the card
  * as usual.)
  */
+/**
+ * FTU-1709 (audit 12-16): the collapsed Posted card's "More options" opened the card and showed no options; the real
+ * list sat behind a second control, "More". The card now leaves a one-shot ask here and the card's own More sheet
+ * opens itself when it draws (or at once, when the card is already open). `n` re-runs the check; `take` answers
+ * true once per ask.
+ */
+export const OpenMoreSheetContext = createContext<{ n: number; take: () => boolean } | null>(null);
+
 export function JobStepOverflowChip({
   count,
   children,
@@ -497,6 +505,11 @@ export function JobStepOverflowChip({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const openAsk = useContext(OpenMoreSheetContext);
+  const askN = openAsk?.n ?? 0;
+  useEffect(() => {
+    if (openAsk?.take()) setOpen(true);
+  }, [askN]);
   // Audit 12-1 High #3: the More button and its sheet read the member's language.
   const { t } = useLanguage();
   // Area 03 M11 (design audit 11-18): More opens THE SAME BOTTOM SHEET the job page's "..." does (JobPageActionRow:

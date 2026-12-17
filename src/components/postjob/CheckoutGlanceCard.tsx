@@ -190,10 +190,12 @@ export function CheckoutGlanceCard({
         ))}
 
         {/* Special requirements */}
+        {/* FTU-1719 (audit 12-16): Notes was a right-aligned value clamped to 2 lines with no way to read the rest.
+            Like Details it is a multi-line value, so it sits left-aligned under its label, and Review shows all of it. */}
         {specialRequirements && (
-          <div className="px-4 py-3 flex items-start gap-3">
-            {rowLabel("where", tr("postJob.f.row.notes"), "text-ds-12 w-20 shrink-0 pt-0.5")}
-            <p className="flex-1 text-ds-13 text-foreground text-right line-clamp-2">
+          <div data-glance-notes="" className="px-4 py-3 flex flex-col gap-1">
+            {rowLabel("where", tr("postJob.f.row.notes"), "text-ds-12 self-start")}
+            <p className="text-ds-13 text-foreground leading-relaxed text-left whitespace-pre-line" style={{ wordBreak: "break-word" }}>
               {specialRequirements}
             </p>
           </div>

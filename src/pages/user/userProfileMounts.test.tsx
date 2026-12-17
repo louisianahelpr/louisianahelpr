@@ -273,6 +273,14 @@ describe("F359i: from a Declutter listing the seller's Declutter comes first", (
     expect(sellerReads).toEqual(["s1"]);
   });
 
+  it("FTU-1775: from a Declutter listing there is no Hire / Invite to a job button, phone bar or masthead", async () => {
+    renderProfile(`/user/s1?${PROFILE_FROM_PARAM}=${PROFILE_FROM_DECLUTTER}`);
+    await screen.findByText("Selling now · 3");
+    expect(document.querySelector("[data-invite-bar]")).toBeNull();
+    expect(document.querySelector("[data-invite-inline]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hire Sam" })).toBeNull();
+  });
+
   it("from anywhere else the order is unchanged: the masthead first, Declutter under it", async () => {
     renderProfile();
     const selling = await screen.findByText("Selling now · 3");

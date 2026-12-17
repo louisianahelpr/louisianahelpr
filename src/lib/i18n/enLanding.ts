@@ -45,7 +45,7 @@ export const enLanding = {
   "landing.how.work2Title": "Get picked",
   "landing.how.work2Desc": "The person who posted the job picks you, and you accept.",
   "landing.how.work3Title": "Get paid when it’s done",
-  "landing.how.work3Desc": "Their payment is held safely, then released to you once the work is approved.",
+  "landing.how.work3Desc": "The pay is held before you start. You’re paid 3 days after the work is approved. The first time you’re hired, you add your bank for payouts (a few minutes, once).",
   "landing.how.sell1Title": "Find it or list it",
   "landing.how.sell1Desc": "Browse used things near you, or list yours with photos and a garage-sale price.",
   "landing.how.sell2Title": "Buy now or make an offer",

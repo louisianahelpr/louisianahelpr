@@ -333,8 +333,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               dots. The category is tinted (its tile's colour), then a pin before the town, a calendar before the day
               ("Sun 11/29" on a phone) and a clock before the time, 10px apart, no "·". Replaces 11-25's no-icon line.
               10px, not 12: at 375 a long category ("Handyman") with "10 AM" left the town at "New Ib…" with 12px.
-              Guard: src/test/jobRowsPriceAlone1127.test.tsx. */}
-          <div className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap max-[359px]:flex-wrap overflow-hidden`}>
+              Guard: src/test/jobRowsPriceAlone1127.test.tsx. FTU-1749: with the distance pill it breaks below 400px ("10 A"). */}
+          <div className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>
             {row && (
               // No icon before the label (owner 2026-11-17): the row's thumbnail tile already shows it.
               <JobCategoryTab category={job.category} icon={false} tinted className="shrink-0" />
@@ -408,8 +408,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             )}
             {/* The line break below 360px: a full-width, 2px-tall item, so the
                 "when" group starts line two on every card (Q2222). */}
-            <span aria-hidden data-meta-break className="hidden max-[359px]:block basis-full h-0.5" />
-            {!row && <span data-meta-dot className="shrink-0 opacity-30 max-[359px]:hidden">·</span>}
+            <span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} />
+            {!row && <span data-meta-dot className={`shrink-0 opacity-30 ${distanceLabel ? "max-[399px]:hidden" : "max-[359px]:hidden"}`}>·</span>}
             {/* Date + time + duration live in ONE no-wrap group so the "when"
                 of a job can never be split across lines — the trio moves
                 together. "Due" is dropped — the date is self-evidently the day

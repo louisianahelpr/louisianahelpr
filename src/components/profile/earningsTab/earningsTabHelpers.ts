@@ -173,12 +173,23 @@ export const isWaitingForApproval = (j: StackJob): boolean =>
   !!j.helper_completed_at &&
   !j.poster_completed_at &&
   AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status);
+/**
+ * FTU-1736 (audit 12-16): a Helpr hired and working saw "$0.00 · Nothing on its way yet" while the job card said their
+ * pay was held. Held for a job in progress: the poster's payment is held, the Helpr is booked or at work and has not
+ * marked it done yet (that is Waiting for approval), and there is no dispute. Display only; no money moves on it.
+ */
+export const isHeldInProgress = (j: StackJob): boolean => j.payment_status === "escrow" && !isHeldInDispute(j)
+  && !j.helper_completed_at && !j.poster_completed_at && AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status);
 export function moneyStack(
   jobs: readonly (HelperEarningsJob & StackJob)[],
   feeFallbackPercent: number,
-): { waitingCents: number; disputeCents: number } {
+): { waitingCents: number; disputeCents: number; inProgressCents: number } {
   const cents = (set: readonly HelperEarningsJob[]) => Math.round(sumHelperTakeHomeDollars(set, feeFallbackPercent, 0) * 100);
-  return { waitingCents: cents(jobs.filter(isWaitingForApproval)), disputeCents: cents(jobs.filter(isHeldInDispute)) };
+  return {
+    waitingCents: cents(jobs.filter(isWaitingForApproval)),
+    disputeCents: cents(jobs.filter(isHeldInDispute)),
+    inProgressCents: cents(jobs.filter(isHeldInProgress)),
+  };
 }
 
 /**

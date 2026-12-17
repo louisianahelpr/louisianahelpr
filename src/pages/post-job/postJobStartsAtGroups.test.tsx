@@ -22,8 +22,9 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 vi.mock("@/hooks/useSpendableGiftCards", () => ({ useSpendableGiftCards: () => ({ userId: "u1", ids: [], settled: true }) }));
 vi.mock("@/hooks/useRecentPostedJobs", () => ({ useRecentPostedJobs: () => [], usePostedBefore: () => false }));
 vi.mock("./useDraftCheckoutState", () => ({ useDraftCheckout: () => ({ state: null, settled: true }) }));
+const saved = vi.hoisted(() => ({ list: [{ helper_id: "h1", full_name: "Eli" }] as unknown[] }));
 vi.mock("./OfferToSavedHelpr", () => ({
-  useSavedHelpersLite: () => ({ data: [], fetchStatus: "idle", status: "success" }),
+  useSavedHelpersLite: () => ({ data: saved.list, fetchStatus: "idle", status: "success", isError: false }),
   OfferToSavedHelpr: () => null,
 }));
 vi.mock("@/components/postjob/AiJobBuilder", () => ({ AiJobBuilder: () => null }));
@@ -94,6 +95,19 @@ describe("JA-41: Post a job opens on the group grid", () => {
     fireEvent.click(screen.getByRole("button", { name: /Offer a job to a saved Helpr/ }));
     fireEvent.click(screen.getByRole("button", { name: /Describe it in your own words/ }));
     expect(vi.mocked(form.setEntryPanel).mock.calls.map((c) => c[0])).toEqual(["templates", "offer", "ai"]);
+  });
+
+  // FTU-1721 (audit 12-16): with nobody saved the link led to an empty list, a dead end for a first-time poster.
+  // @mutate src/pages/post-job/EntryChoice.tsx | {!form.isGuest && hasSavedHelpers && entryLink("offer" | {!form.isGuest && entryLink("offer"
+  it("FTU-1721: no saved Helprs, no 'Hire a saved Helpr' link", () => {
+    saved.list = [];
+    try {
+      mount(make());
+      expect(screen.queryByRole("button", { name: /Hire a saved Helpr/ })).toBeNull();
+      expect(screen.getByRole("button", { name: /Use a template/ })).toBeTruthy();
+    } finally {
+      saved.list = [{ helper_id: "h1", full_name: "Eli" }];
+    }
   });
 
   it("a group tap goes straight to its kinds; a one-category group goes straight to Details", () => {

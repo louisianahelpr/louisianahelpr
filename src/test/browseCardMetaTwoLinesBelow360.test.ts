@@ -11,8 +11,10 @@
  * (src/index.css, Q2043) is pinned here at source level instead, with the
  * spec's @mutate.
  *
- * @mutate src/components/dashboard/JobCard.tsx | flex-nowrap max-[359px]:flex-wrap overflow-hidden | flex-nowrap overflow-hidden
- * @mutate src/components/dashboard/JobCard.tsx | <span aria-hidden data-meta-break className="hidden max-[359px]:block basis-full h-0.5" /> | <span aria-hidden data-meta-break className="hidden" />
+ * @mutate src/components/dashboard/JobCard.tsx | flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden | flex-nowrap overflow-hidden
+ * @mutate src/components/dashboard/JobCard.tsx | <span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} /> | <span aria-hidden data-meta-break className="hidden" />
+ * FTU-1749 (audit 12-16): with the distance pill a 375 row clipped the time ("10 A"), so with the pill it breaks below 400px.
+ * @mutate src/components/dashboard/JobCard.tsx | flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : | flex-nowrap ${distanceLabel ? "max-[359px]:flex-wrap" :
  * @mutate src/components/ui/skeletons/JobCardSkeleton.tsx | <div className="job-meta-row flex items-center gap-x-2 flex-nowrap max-[359px]:flex-wrap overflow-hidden"> | <div className="flex items-center gap-x-2">
  * @mutate src/index.css |   .job-card-media-col .job-meta-row { flex-wrap: wrap; } |   .job-card-media-col .job-meta-row { flex-wrap: nowrap; }
  * @mutate src/index.css | .job-card-media-col { container-type: inline-size; }\n@container (max-width: 459px) { | @media (max-width: 767px) {
@@ -29,19 +31,19 @@ const BONE = code("src/components/ui/skeletons/JobCardSkeleton.tsx");
 const CSS = blankComments(readFileSync(join(process.cwd(), "src/index.css"), "utf8"));
 
 describe("the Browse card meta row takes two lines below 360px (Q2222)", () => {
-  it("the row wraps only below 360px", () => {
+  it("the row wraps only below 360px (below 400px with the distance pill, FTU-1749)", () => {
     // Owner 2026-11-27: a feed ROW spaces its icon groups 10px apart (gap-x-2.5); the photo hero keeps gap-x-2.
-    expect(CARD).toContain('<div className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap max-[359px]:flex-wrap overflow-hidden`}>');
+    expect(CARD).toContain('className={`job-meta-row flex items-center ${row ? "gap-x-2.5" : "gap-x-2"} flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>');
   });
 
   it("an unconditional full-width break sits between the place and the when group, and the dot before the date drops there", () => {
-    const brk = CARD.indexOf('<span aria-hidden data-meta-break className="hidden max-[359px]:block basis-full h-0.5" />');
+    const brk = CARD.indexOf('<span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} />');
     const place = CARD.indexOf("{cityState}");
     const when = CARD.indexOf("{jobDayLabel(job)}"); // Q2408: the day reads through the window formatter
     expect(brk).toBeGreaterThan(place);
     expect(when).toBeGreaterThan(brk);
     // The photo hero's dot (a feed ROW has none since owner 2026-11-27: its icons separate the groups).
-    expect(CARD.slice(brk, when)).toMatch(/<span data-meta-dot className="shrink-0 [^"]*max-\[359px\]:hidden">·<\/span>/);
+    expect(CARD.slice(brk, when)).toMatch(/<span data-meta-dot className=\{`shrink-0 [^`$]*\$\{distanceLabel \? "max-\[399px\]:hidden" : "max-\[359px\]:hidden"\}`\}>·<\/span>/);
     // Not behind a condition: every card breaks, so every card is one height.
     expect(CARD.slice(Math.max(0, brk - 120), brk)).not.toMatch(/&&\s*\(?\s*$/);
   });

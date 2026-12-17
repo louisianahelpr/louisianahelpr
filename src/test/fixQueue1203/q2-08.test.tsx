@@ -10,7 +10,7 @@
  * @mutate src/components/shops/shopOrderSheetWords.ts |   if (now.getTime() >= cutoff) { |   if (false) {
  * @mutate src/components/shops/shopOrderSheetWords.ts |   const tapEndsIt = terms.cancel_policy === "until_handover" && terms.ready_tap_cancel !== "never_shortens"; |   const tapEndsIt = false;
  * @mutate src/components/shops/ShopOrderSheet.tsx | {delivering \|\| helpring ? null : service ? ( | {delivering \|\| helpring ? null : false ? (
- * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : delivering \|\| helpring ? tr("sho.sheet.deliveryDay") : tr("sho.sheet.pickupDay")}</Label> | >{tr("sho.sheet.pickupDay")}</Label>
+ * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : delivering \|\| helpring | >{false ? tr("sho.sheet.serviceDay") : delivering \|\| helpring
  * @mutate src/components/shops/ShopOrderSheet.tsx | placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")} | placeholder={tr("sho.sheet.notePh")}
  * @mutate src/components/shops/ShopOrderCard.tsx | : service ? "sho.dateService" : "sho.dateReady" | : "sho.dateReady"
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const atHome = order.shop_order_lines.some((l) => !!l.at_buyer); |   const atHome = false;
@@ -195,6 +195,7 @@ describe("SHO-196: a service reads as a service", () => {
     fireEvent.click(screen.getByRole("button", { name: "One less Rug cleaning" }));
     await add("Fig candle");
     expect(await screen.findByTestId("shop-order-handover-mode")).toBeTruthy();
+    // SHO-203: a pickup's day is the "Pickup day".
     expect(screen.getByText("Pickup day")).toBeTruthy();
     expect(screen.queryByTestId("shop-order-service-how")).toBeNull();
   });

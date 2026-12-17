@@ -138,14 +138,14 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
           <p className="text-ds-14 text-foreground" data-testid="shop-parishes-list">{shop.parishes_served.join(", ")}</p>
         </ShopCard>
       )}
-      <ShopGallery photos={shop.photos} />
+      <ShopGallery photos={shop.photos} name={shop.name} />
       {/* FTU-0884: its "Paying" line describes a checkout nobody can reach until ordering opens to everyone. */}
       {ordersOpen && <>
       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}
       </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
-      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} onClose={() => setOpenId(null)} />}
+      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} signinTo={`/login?redirect=${back}`} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

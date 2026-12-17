@@ -189,7 +189,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_pickup_address: "Enter the street and city where buyers pick up.",
   pickup_address_not_in_louisiana: "Enter a Louisiana ZIP code. Shops are for Louisiana pickups only.",
   pickup_address_missing: "This shop isn't taking orders yet. It still needs to add its pickup address.",
-  pickup_address_unusable: "This shop's pickup address needs fixing before it can take orders. Try again later.",
+  // SHO-202: the buyer is told the shop was told (shops_mark_pickup_address_refused) and that nothing was charged.
+  pickup_address_unusable: "This shop can't take orders right now. We've let the shop know. Nothing was charged.",
   // H8 (b): carpet or furniture cleaning done at the buyer's place (shop-checkout, 20261106164313).
   service_address_needed: "Add the address where the work will be done.",
   invalid_service_address: "Check the address: a street address, a city and a Louisiana ZIP code.",

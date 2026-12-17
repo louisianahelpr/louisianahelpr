@@ -582,6 +582,8 @@ export const enShopsBrowse = {
   // SHO-049 (fix queue 12-03): the shop page's Storefront line, logo, Questions card and flyer in the member's language.
   "shb.profile.storefront": "Storefront",
   "shb.profile.logoAlt": "{name} logo",
+  "shb.profile.galleryAlt": "Photo {n} from {name}",
+  "shb.following.title": "Shops you follow",
   "shb.faqs.title": "Questions",
   "shb.faqs.loadFailed": "We couldn't load this shop's questions.",
   "shb.flyer.order": "Order and message us on Louisiana Helpr",
@@ -671,6 +673,8 @@ export const enShopsBrowse = {
   "shb.sp.cr.count": "{n}/{max}. For your safety, leave out phone numbers, emails and links. The shop messages you here.",
   "shb.sp.cr.needBy": "Need it by (optional)",
   "shb.sp.cr.needByHint": "If the shop hasn't answered by then, the request ends.",
+  "shb.sp.cr.pickDay": "Pick a day (optional)",
+  "shb.sp.cr.clearDate": "Clear the date",
   "shb.sp.cr.sending": "Sending…",
   "shb.sp.cr.send": "Send to the shop",
   "shb.sp.dl.title": "Downloads",

@@ -99,3 +99,15 @@ describe("admin bell: every member activity notifies admins, never for test data
     expect(sql).toMatch(/\('admin_activity', 'admin_activity', /);
   });
 });
+
+describe("JOB-585: the report bell names the kind and skips support tickets", () => {
+  it("the newest admin_activity_on_report skips 'support', says 'an application', and links the report", () => {
+    const body = flat(DEFS.get("admin_activity_on_report")?.stmt ?? "");
+    expect(body).toMatch(/IF NEW\.reported_type = 'support' THEN RETURN NULL;/);
+    expect(body).toContain("WHEN 'application' THEN 'an application'");
+    expect(body).toContain("WHEN 'job' THEN 'a job'");
+    expect(body).toContain("' reported ' || v_noun");
+    expect(body).not.toContain("' reported a '");
+    expect(body).toContain("'/admin?view=reports&report=' || NEW.id::text");
+  });
+});

@@ -821,8 +821,11 @@ describe("Shops deep audit 12-03 lane 06: the shop's dashboard", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
     fireEvent.click(screen.getByRole("button", { name: "confirm Decline order" }));
     // (train) fix/audit-ml-1216-sho-04 reworded order_not_open.
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This order is already closed or answered. Refresh to see where it stands."));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // One wait: the refusal's toast has landed AND the dialog is gone (a lone "is gone" wait passes on its first poll).
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith("This order is already closed or answered. Refresh to see where it stands.");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 
   it("SHO-247: a refusal the shop can fix (contact details in the reason) keeps the dialog open", async () => {
@@ -881,8 +884,10 @@ describe("Shops deep audit 12-03 lane 06: the buyer's withdraw and the deposit o
     fireEvent.click(await screen.findByRole("button", { name: "Withdraw order" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: /^confirm / }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 
   it("SHO-265: a left-out deposit order before the rest is charged offers no photo button, and says when it can", async () => {

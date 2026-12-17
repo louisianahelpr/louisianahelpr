@@ -158,6 +158,8 @@ const LENIENT_PARTY_CALLS = [
   // reads the order's mode first so a TEST-mode settle never pages the owner; the same read-only refund lookup as before.
   'shop-checkout/index.ts: return stripeFor(await stripeModeForOrder(admin, o, kind));',
   'shop-checkout/index.ts: const mode = await stripeModeForOrder(admin, o, "read");',
+  // Shops train 12-16: the shop's pickup-address tax check (a Stripe Tax calculation for $1, no money moves) reads by the caller's own mode.
+  'shop-checkout/index.ts: const mode = await stripeModeForParties(admin, [user.id], { kind: "read", caller: user.id });',
   'stripe-payouts/index.ts: const stripe = new Stripe(stripeSecretKeyFor(await stripeModeForParties(supabaseAdmin, [user.id], { kind: "read" })), {',
 ];
 const LENIENT_CALL = /\b(?:stripeModeForParties|modeForParties|clientForParties|stripeForOrder|stripeModeForOrder|shopClient)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;

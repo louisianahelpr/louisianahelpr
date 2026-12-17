@@ -187,8 +187,10 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     // SHO-420 (fix/audit-ml-1215-sho-10): at the limit the sheet keeps the strikes notice and drops the steppers,
     // the calendar and Send (ml-sho-10-sheet.test.tsx proves the notice's words).
     await screen.findByRole("heading", { name: "Your order" });
-    await waitFor(() => expect(strikes.fetchMyShopStrikes).toHaveBeenCalled());
-    await waitFor(() => expect(screen.queryByRole("button", { name: "One more Fig candle" })).toBeNull());
+    // The strikes read has landed (its notice is drawn), THEN the steppers' absence is asserted.
+    expect(await screen.findByTestId("shop-my-strikes")).toBeTruthy();
+    expect(strikes.fetchMyShopStrikes).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "One more Fig candle" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hold my card and send the order" })).toBeNull();
   });
 

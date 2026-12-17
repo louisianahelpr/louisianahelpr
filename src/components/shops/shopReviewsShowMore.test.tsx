@@ -6,7 +6,7 @@
  * @mutate supabase/migrations/20261217022503_shops_reviews_show_more.sql |                       OR r.created_at < p_before_at |                       OR r.created_at > p_before_at
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { resolve } from "node:path";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
@@ -41,7 +41,8 @@ describe("SHO-432: Show more reviews", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show more reviews" }));
     expect(await screen.findByText("Review 101")).toBeTruthy();
     expect(calls.rpc[1]).toEqual(["shops_shop_reviews", { p_shop_id: "s1", p_before_at: rev(99).created_at, p_before_id: "r99" }]);
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Show more reviews" })).toBeNull());
+    // The second page has landed (above), so the button's absence is the end of the list, not a first paint.
+    expect(screen.queryByRole("button", { name: "Show more reviews" })).toBeNull();
   });
 
   it("the server reads the page after the cursor, newest first", () => {

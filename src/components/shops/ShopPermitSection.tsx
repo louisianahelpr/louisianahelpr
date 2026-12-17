@@ -13,6 +13,7 @@ import "@/lib/i18n/enShopEdit";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -119,7 +120,7 @@ export default function ShopPermitSection({ userId, lockedNote = null }: { userI
             <div className="space-y-1.5">
               <Label htmlFor={ids.file}>{tp("sed.pm.file")}</Label>
               {/* SHO-438: the app's own button in place of the browser's "Choose File / No file chosen". */}
-              <input ref={fileInput} id={ids.file} type="file" className="sr-only" tabIndex={-1}
+              <HiddenFileInput ref={fileInput} id={ids.file} tabIndex={-1}
                 accept="application/pdf,image/png,image/jpeg,image/webp,image/heic"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <Button type="button" variant="outline" className="w-full" onClick={() => fileInput.current?.click()} aria-describedby={file ? `${ids.file}-chosen` : undefined}>

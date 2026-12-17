@@ -381,12 +381,6 @@
     "src/components/shops/ShopDashboardView.tsx": {
       "button": 1
     },
-    "src/components/shops/ShopHandoverActions.tsx": {
-      "input": 1
-    },
-    "src/components/shops/ShopPermitSection.tsx": {
-      "select": 1
-    },
     "src/components/tracker/JobProgress.tsx": {
       "button": 1
     },
@@ -411,9 +405,6 @@
     },
     "src/pages/posts/BulkDismissBar.tsx": {
       "button": 1
-    },
-    "src/pages/posts/CompletionChoiceSheet.tsx": {
-      "input": 1
     },
     "src/pages/posts/postedJobs/BulkDismissibleWrapper.tsx": {
       "button": 1

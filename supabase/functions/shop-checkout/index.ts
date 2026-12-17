@@ -867,7 +867,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       { idempotencyKey: `shop-order-${o.id}${walletRetry ? ":new-wallet" : ""}` },
     ));
   } catch (pageErr) {
-    console.error(`[shop-checkout] order ${o.id} payment page failed: ${pageErr instanceof Error ? pageErr.message : String(pageErr)}`);
+    console.error(`[shop-checkout] order ${o.id} payment page failed: ${caughtMessage(pageErr)}`);
     await closeFrozen("the payment page failed");
     return json({ error: TRY_AGAIN }, 503);
   }

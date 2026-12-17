@@ -11,7 +11,7 @@
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null; |  if (!/^\d+(\.\d+)?$/.test(t)) return null;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within, waitForElementToBeRemoved } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const db = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -143,7 +143,7 @@ describe("the shop's price form", () => {
     fireEvent.change(screen.getByLabelText("What kind of order"), { target: { value: "home_food" } });
     expect(await screen.findByText("Checking this year's home-kitchen total…")).toBeTruthy();
     release({ data: { confirmed: true, reached: false, cap_cents: 2000000 }, error: null });
-    await waitFor(() => expect(screen.queryByText("Checking this year's home-kitchen total…")).toBeNull());
+    await waitForElementToBeRemoved(() => screen.queryByText("Checking this year's home-kitchen total…"));
   });
 
   it("SHO-345: a new price starts on the kind and type the shop usually sells, else the last one it sent", async () => {

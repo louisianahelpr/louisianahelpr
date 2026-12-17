@@ -13,6 +13,9 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * Tags are toggled into the free text as "A, B" (the shape both writers have
  * always stored in `reviews.feedback`).
  */
+/** reviews_feedback_length (20261217005500). */
+export const REVIEW_TEXT_MAX = 1000;
+
 export function ReviewQuestionCard({
   question,
   rating,
@@ -76,6 +79,8 @@ export function ReviewQuestionCard({
         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")}
         value={feedback}
         onChange={(e) => onFeedback(e.target.value)}
+        // JOB-396: the server caps review text at 1,000 characters (reviews_feedback_length).
+        maxLength={REVIEW_TEXT_MAX}
         rows={2}
         className="rounded-ds-md font-sans text-ds-16"
       />

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { payNextInLang } from "@/lib/walletsLive";
+import { holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -92,6 +93,11 @@ export function CheckoutStep({
   };
   // JOB-099: a gift-shortfall checkout charges the rest when it posts (no hold), so the hold words never show over a gift.
   const holdSave = cardHoldOn && !isRecurring && !hasGift;
+  // FTU-0298 (audit 12-16): a job more than 6 days out, untaxed and under the 3D Secure line, opens Stripe in setup mode
+  // (create-payment: holdPlanFor + offSessionAllowed), which only saves a card: no bank, no payment. Same test here.
+  const savesCardOnly = holdSave && holdPlanFor(dateNeeded, startTime).kind === "schedule"
+    && offSessionAllowed(Math.round(totalCharge * 100), category, taxKind).ok;
+  const nextLine = savesCardOnly ? tr("postJob.m.saveCardNext") : payNextInLang();
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();
@@ -519,7 +525,7 @@ export function CheckoutStep({
         <p className="flex items-center justify-center gap-1.5 text-ds-11 text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--bark))" }} />
           {/* F304: a plain job's card already says the money is held, so this line does not say it twice. */}
-          {giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNextInLang() : `${payNextInLang()} ${tr("postJob.m.heldDone")}`}
+          {giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? nextLine : `${nextLine} ${tr("postJob.m.heldDone")}`}
         </p>
         {/* A second "Back to edit" ghost button used to sit under the CTA. Removed on owner instruction: the
             page-header arrow already goes back, and a back control under the pay button competes with it. */}

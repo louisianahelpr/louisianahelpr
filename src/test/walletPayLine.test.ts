@@ -7,7 +7,8 @@
 // audit 11-10 F299: one money promise on the price step, the review step and the Stripe page.
 // @mutate src/pages/post-job/CheckoutStepView.tsx | ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) }) | ? tr("postJob.m.checkThenPost")
 // @mutate supabase/functions/create-payment/index.ts | ...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}), |
-// @mutate src/components/postjob/CheckoutStep.tsx | `${payNextInLang()} ${tr("postJob.m.heldDone")}` | tr("postJob.m.heldDone")
+// @mutate src/components/postjob/CheckoutStep.tsx | `${nextLine} ${tr("postJob.m.heldDone")}` | tr("postJob.m.heldDone")
+// @mutate src/components/postjob/CheckoutStep.tsx |   const nextLine = savesCardOnly ? tr("postJob.m.saveCardNext") : payNextInLang(); |   const nextLine = payNextInLang();
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { LIVE_WALLETS, payNextInLang, payNextLine } from "@/lib/walletsLive";
@@ -29,7 +30,18 @@ describe("board 186: the pay line names only live wallets", () => {
   it("the Post a Job pay button carries it (not on a gift-covered post, which has no payment page)", () => {
     const src = blankComments(readFileSync("src/components/postjob/CheckoutStep.tsx", "utf8"));
     // F304 (owner 2026-11-11): a plain job's card says "Held safely until you approve the work.", so its line is the pay line alone.
-    expect(src).toContain('giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNextInLang() : `${payNextInLang()} ${tr("postJob.m.heldDone")}`');
+    expect(src).toContain('giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? nextLine : `${nextLine} ${tr("postJob.m.heldDone")}`');
+  });
+
+  // FTU-0298 (audit 12-16): a far-out job's Stripe page only saves a card, so the line says that, decided by the same
+  // test create-payment uses (holdPlanFor + offSessionAllowed).
+  it("a job more than 6 days out (untaxed, under $300) says the next page saves a card", () => {
+    const src = blankComments(readFileSync("src/components/postjob/CheckoutStep.tsx", "utf8"));
+    expect(src).toContain('const savesCardOnly = holdSave && holdPlanFor(dateNeeded, startTime).kind === "schedule"');
+    expect(src).toContain("&& offSessionAllowed(Math.round(totalCharge * 100), category, taxKind).ok;");
+    expect(src).toContain('const nextLine = savesCardOnly ? tr("postJob.m.saveCardNext") : payNextInLang();');
+    expect(enPostJob["postJob.m.saveCardNext"]).toBe("Next: save a card on a secure page. We hold it about 4 days before the job.");
+    expect(enPostJob["postJob.m.saveCardNext"]).not.toMatch(/bank|Apple Pay/);
   });
 
   it("the charge moment is said early (owner 2026-10-21, friction 2): price screen, review screen, button", () => {

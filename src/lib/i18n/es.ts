@@ -654,6 +654,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.m.saveCardStripe": "Stripe la guarda de forma segura. Solo se cobra cuando usted paga, o automáticamente donde activó los cobros automáticos.",
   "postJob.m.saveCardRepeat": "Un trabajo que se repite guarda su tarjeta: cada visita posterior se cobra a esa tarjeta unos días antes. También se cobra automáticamente donde activó los cobros automáticos.",
   "postJob.m.payNext": "Siguiente: pague con {ways} o cuenta bancaria en una página segura.",
+  "postJob.m.saveCardNext": "Siguiente: guarde una tarjeta en una página segura. La retenemos unos 4 días antes del trabajo.",
   "postJob.m.card": "tarjeta",
   "postJob.tax.row": "Impuesto de venta:",
   "postJob.tax.none": "ninguno",

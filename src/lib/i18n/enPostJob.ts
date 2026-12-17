@@ -238,6 +238,8 @@ export const enPostJob = {
   "postJob.m.saveCardStripe": "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges.",
   "postJob.m.saveCardRepeat": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also charged automatically where you turned on automatic charges.",
   "postJob.m.payNext": "Next: pay by {ways} or bank on a secure page.",
+  // FTU-0298: a far-out job's Stripe page only saves a card (setup mode); the hold comes about 4 days before.
+  "postJob.m.saveCardNext": "Next: save a card on a secure page. We hold it about 4 days before the job.",
   "postJob.m.card": "card",
   "postJob.tax.row": "Sales tax:",
   "postJob.tax.none": "none",

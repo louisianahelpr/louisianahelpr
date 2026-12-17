@@ -59,6 +59,13 @@ export const enPublic = {
   "legal.tab.terms": "Terms",
   "legal.tab.community": "Rules",
   "legal.tab.privacy": "Privacy",
+  // FTU-0955 (audit 12-3): /legal's own chrome, for a Spanish reader too.
+  "legal.title": "Legal",
+  "legal.search": "Search",
+  "legal.searchAll": "Search all policies",
+  "legal.closeSearch": "Close search",
+  "legal.noMatches": "No matches for “{query}”",
+  "legal.noMatchesHint": "Try a different term or clear the search.",
   // Design audit areas 11-18 #1: guest pages that were English for a Spanish reader (Not found, the job's not-found
   // and guest cards, the password meter, Find a Helpr, the town page, Contact support). Drawn through wordInLang.
   "pub.nf.title": "Page not found",
@@ -380,6 +387,14 @@ export const enPublic = {
   "pub.sms.loginButton": "Log in to turn on text alerts",
   "pub.sms.newHere": "New here?",
   "pub.sms.joinFree": "Join free",
+  // FTU-0955: the opening lines and steps for a Spanish reader; the compliance text below stays English for Twilio.
+  "pub.sms.lead": "Text alerts are optional. Turn them on in You › Notifications › Text alerts.",
+  "pub.sms.stepsTitle": "Three steps",
+  "pub.sms.step1": "Log in, then open You › Notifications › Text alerts.",
+  "pub.sms.step2": "Type your mobile number and tick the consent box.",
+  "pub.sms.step3": "Tap Turn on text alerts and reply YES with the 4-digit code we text you.",
+  "pub.sms.turnOn": "Turn on text alerts",
+  "pub.sms.restInEnglish": "The rest of this page stays in English because it is the text our messaging provider reviews.",
   "pub.sms.popup": "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.",
   // FTU-0939: the closing card for a signed-out phone visitor (GuestJoinCard).
   "pub.guestJoin.lead": "New to Louisiana Helpr?",

@@ -52,9 +52,9 @@ export const LEGAL_PAGE_META = {
     canonical: `${SITE_ORIGIN}/legal`,
   },
   community: {
-    title: "Community Rules — Helpr",
+    title: "Community rules — Helpr",
     description:
-      "Helpr's Community Rules — cancellation windows, escrow release, the revision-and-dispute process, strikes, bans, and money-and-taxes guidance.",
+      "Helpr's community rules: cancellation windows, escrow release, the revision-and-dispute process, strikes, bans, and money-and-taxes guidance.",
     canonical: `${SITE_ORIGIN}/legal?tab=community`,
   },
   privacy: {

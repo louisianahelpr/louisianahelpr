@@ -363,14 +363,9 @@ const Support = () => {
                 className="rounded-2xl px-6 py-12 flex flex-col items-center text-center gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300"
                 style={PANEL_STYLE}
               >
-                <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center"
-                  style={{ background: "hsl(var(--burnt-sienna) / 0.12)" }}
-                >
-                  <CheckCircle2
-                    className="w-7 h-7"
-                    style={{ color: "hsl(var(--burnt-sienna))" }}
-                  />
+                {/* FTU-0964: olive like SupportInline's sent state; rust is for money only (spec v2). */}
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center" data-support-sent-icon="">
+                  <CheckCircle2 className="w-7 h-7 text-primary" />
                 </div>
                 <div className="space-y-2">
                   <h3

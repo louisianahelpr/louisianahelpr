@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { SMS_CONSENT_TEXT_BEFORE_LINKS } from "@/lib/smsConsent";
 import { wordInLang as w } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
+import { NARROW_COLUMN } from "@/lib/publicContainer";
 
 /** V-652 (first-time audit 12-3): a corner tag, so a screenshot never reads as a form to type in. */
 function ExampleTag() {
@@ -31,24 +33,24 @@ export const SMS_OPT_IN_TITLE = "How to opt in to Louisiana Helpr text alerts";
 // nothing and keeps the guest button for readers with no JavaScript.
 export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?: boolean; authReady?: boolean } = {}) {
   return (
-    <div className="page-measure mx-auto space-y-section font-sans text-ds-15 leading-relaxed text-foreground">
+    <div className={`${NARROW_COLUMN} page-measure mx-auto space-y-section font-sans text-ds-15 leading-relaxed text-foreground`} data-sms-opt-in-body="">
       {/* F417 (audit 11-10): the page opened on a wall of compliance text with nothing to do. Three short steps and
           the one button come first; every sentence Twilio's review reads is still below, unchanged. */}
       {/* F250 (audit 11-10): the one-line answer first; a first-timer could not tell from the compliance wording
           whether alerts were on, required, or where the switch lives. */}
       <p className="font-semibold" data-sms-opt-in-lead="">
-        Text alerts are optional. Turn them on in You › Notifications › Text alerts.
+        {w("pub.sms.lead", "Text alerts are optional. Turn them on in You › Notifications › Text alerts.")}
       </p>
       {/* V-649 (audit 12-03): what the texts are for and what they cost, in plain words, before any compliance text. */}
       <p data-sms-opt-in-what="">
         {w("pub.sms.what", "Get a text when a neighbor messages you, makes an offer, or something changes with your job. We don’t charge for texts. Your phone plan’s normal message and data rates may apply. Reply STOP any time to turn them off.")}
       </p>
       <section className="space-y-3" aria-labelledby="sms-opt-in-steps">
-        <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">Three steps</h2>
+        <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">{w("pub.sms.stepsTitle", "Three steps")}</h2>
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Log in, then open You › Notifications › Text alerts.</li>
-          <li>Type your mobile number and tick the consent box.</li>
-          <li>Tap Turn on text alerts and reply YES with the 4-digit code we text you.</li>
+          <li>{w("pub.sms.step1", "Log in, then open You › Notifications › Text alerts.")}</li>
+          <li>{w("pub.sms.step2", "Type your mobile number and tick the consent box.")}</li>
+          <li>{w("pub.sms.step3", "Tap Turn on text alerts and reply YES with the 4-digit code we text you.")}</li>
         </ol>
         {/* V-651: a signed-out reader's button says it logs them in first, so it never reads as the example pictures'
             button below; a member's goes straight to the box. */}
@@ -56,7 +58,7 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
           <div className="min-h-11" aria-hidden data-sms-opt-in-pending="" />
         ) : signedIn ? (
           <Button asChild size="wrap" className="rounded-full">
-            <Link to="/profile?tab=notifications">Turn on text alerts</Link>
+            <Link to="/profile?tab=notifications">{w("pub.sms.turnOn", "Turn on text alerts")}</Link>
           </Button>
         ) : (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -70,6 +72,8 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
           </div>
         )}
       </section>
+      {/* FTU-0955: a Spanish reader is told why the compliance text below is English (Twilio reviews it as written). */}
+      {getLang() === "es" ? <p className="text-ds-13 text-muted-foreground" data-sms-opt-in-rest-english="">{w("pub.sms.restInEnglish", "The rest of this page stays in English because it is the text our messaging provider reviews.")}</p> : null}
       <section className="space-y-3" aria-labelledby="sms-opt-in-how">
         <h2 id="sms-opt-in-how" className="font-display text-ds-20 font-semibold">How the opt-in works</h2>
         <p>

@@ -10,8 +10,8 @@
  * applications_closed_reason_check admits it (applicantBadgeCoversClosedReasons keeps the badge map exact
  * both ways). The poster's badge says "No-show"; the Helpr's closed card and job page say "The poster
  * reported you didn't show up for this job" (the collapsed card's one-line status: "Reported as a no-show",
- * since the whole sentence needs 246px of a 194px line at 320), and the job page links the strikes rules (/rules#strikes-bans,
- * the "Strikes and bans" section of CommunitySection).
+ * since the whole sentence needs 246px of a 194px line at 320), and the job page links the no-show rule (FTU-0956: /rules#no-show,
+ * the "No-show: final warning, then admin review" row of CommunitySection's "What you owe each other").
  *
  * PGlite proof (old body RED, new migration 3x GREEN): src/test/pglite/noShowClosesTheApplication.pglite.mjs
  *
@@ -20,7 +20,7 @@
  * @mutate src/components/job-card/jobStatusLine.ts |   if (app.status === "rejected" && app.closed_reason === "no_show") return "reported_no_show"; |
  * @mutate src/pages/jobs/appliedJobCard/appliedJobCardHelpers.ts |   if (app.closed_reason === "no_show") return "This job was reported as a no-show"; |
  * @mutate src/pages/jobs/jobPage/viewerState.ts |     if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: "This job was reported as a no-show" }; |
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {myApplication.data?.closed_reason === "no_show" && <Link to="/rules#strikes-bans" | {false && <Link to="/rules#strikes-bans"
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {myApplication.data?.closed_reason === "no_show" && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`} | {false && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -76,9 +76,9 @@ describe("a no-show report closes the reported Helpr's application as a no-show"
     expect(v.status).toBe(SAID);
   });
 
-  it("the job page links the strikes rules, and that anchor exists", () => {
+  it("the job page links the no-show rule, and that anchor exists (FTU-0956)", () => {
     expect(blankComments(readFileSync(join(ROOT, "src/pages/jobs/jobPage/JobPage.tsx"), "utf8")))
-      .toMatch(/\{myApplication\.data\?\.closed_reason === "no_show" && <Link to="\/rules#strikes-bans"/);
-    expect(readFileSync(join(ROOT, "src/pages/info/legal/CommunitySection.tsx"), "utf8")).toContain('anchorId="strikes-bans"');
+      .toMatch(/\{myApplication\.data\?\.closed_reason === "no_show" && <Link to=\{`\/rules#\$\{NO_SHOW_ROW_ANCHOR\}`\}/);
+    expect(readFileSync(join(ROOT, "src/pages/info/legal/CommunitySection.tsx"), "utf8")).toContain("anchorId={NO_SHOW_ROW_ANCHOR}");
   });
 });

@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { useLanguage } from "@/lib/i18n/language";
@@ -23,7 +24,6 @@ import {
   fetchOrderTerms,
   firstOpenReadyDate,
   formatCents,
-  ORDER_HOLD_TEXT,
   readyDateProblem,
   type OrderTerms,
   requestCustomOrder,
@@ -32,9 +32,12 @@ import {
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 
-/** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date. */
+/** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date.
+ * SHO-343: the shop already set the price, so what it confirms is the buyer's ready date (the same 24-hour or
+ * ready-date-ends window as ORDER_HOLD_TEXT, SHO-191). */
 export const CUSTOM_ORDER_PAY_TEXT: Record<CustomRequest["payment_plan"], string> = {
-  full_hold: ORDER_HOLD_TEXT,
+  full_hold:
+    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
   deposit_50: "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
 };
 
@@ -62,7 +65,8 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const setupFeeKnown = useFirstPayoutFeeKnown();
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
-  if (terms.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">Loading the shop's days…</p>;
+  // SHO-343: the date field's own height while the shop's days load, not a text line.
+  if (terms.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label="Loading the shop's days" />;
   if (terms.isError || !t) {
     return (
       <div className="space-y-2" role="alert">
@@ -99,6 +103,8 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
 
   return (
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-order-form">
+      {/* SHO-343: the form opens under the card, so it says what it is. */}
+      <p className="text-ds-13 font-semibold">{request.shop_name ? `Order ${request.shop_name}'s price` : "Order the shop's price"}</p>
       <div className="space-y-1">
         <Label htmlFor={id("date")}>Ready date</Label>
         <DatePickerField
@@ -137,6 +143,12 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
       </div>
       <p className="text-ds-11 text-muted-foreground">{CUSTOM_ORDER_PAY_TEXT[request.payment_plan]}</p>
+      {/* SHO-343: a custom order has no delivery; a service is done where the shop says, so only goods say pickup. */}
+      {request.kind && request.kind !== "service" ? (
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-custom-order-pickup">
+          Pickup only: you collect it from the shop. You see the pickup address once the shop confirms.
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={opening} onClick={onDone}>Cancel</Button>
         <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => void send()}>

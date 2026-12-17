@@ -212,7 +212,7 @@ export function SectionCreateFab({ section, text: given, add: own, round = false
     >
       <Plus aria-hidden />
       {/* FTU-1061 (fix queue 12-03): the always-round button says its word under the "+" ("+ Sell"), at the same size and spot. */}
-      {round ? <span aria-hidden className="text-ds-11 font-semibold leading-none" data-fab-word="">{text}</span> : !folded && text}
+      {round ? <span aria-hidden className="text-center text-ds-11 font-semibold leading-none" data-fab-word="">{text}</span> : !folded && text}
     </Button>,
     document.body,
   );

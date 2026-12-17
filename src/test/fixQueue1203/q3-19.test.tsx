@@ -407,7 +407,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(esNewMember["home.gs.tourSub"]).toBe("Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.");
     // The phone's round "+" is not wordless: it says its word under the "+" (FTU-1061), and its name stays on aria-label.
     const fab = src("src/components/sections/SectionCreateFab.tsx");
-    expect(fab).toMatch(/\{round \? <span aria-hidden className="text-ds-11 font-semibold leading-none" data-fab-word="">\{text\}<\/span>/);
+    expect(fab).toMatch(/\{round \? <span aria-hidden className="text-center text-ds-11 font-semibold leading-none" data-fab-word="">\{text\}<\/span>/);
     expect(fab).toMatch(/aria-label=\{add \? add\.label : text\}/);
   });
 

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { report } from "@/lib/errorLogger";
 import { CalendarX2 } from "lucide-react";
 import { toast } from "sonner";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -19,6 +22,28 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
   onCancelled: () => void;
 }) {
   const [cancelling, setCancelling] = useState(false);
+  // FTU-0531: the Helpr's strikes so far, so the callout can say which strike this would be. Counted as
+  // apply_job_denial_consequence counts them (job_denial rows, Elite-shield forgiveness excluded); the Helpr may read
+  // their own rows. Unknown (loading or a failed read): the callout keeps the general ladder sentence.
+  const { user } = useAuthReady();
+  const { data: priorStrikes = null } = useQuery({
+    queryKey: ["my-job-denial-strikes", user?.id ?? null],
+    enabled: open && !!user?.id,
+    staleTime: 60_000,
+    queryFn: async (): Promise<number | null> => {
+      const { count, error } = await supabase
+        .from("user_violations")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id)
+        .eq("violation_type", "job_denial")
+        .or("action_taken.is.null,action_taken.neq.forgiven_elite_shield");
+      if (error) {
+        report(error, { severity: "warning", tags: { source: "HelperCancelBookingDialog.strikes" } });
+        return null;
+      }
+      return count ?? null;
+    },
+  });
 
   // The sanctioned exit (owner, 2026-08-24): cancelling a committed booking
   // reopens the job and counts a reliability strike on the shared ladder
@@ -76,7 +101,7 @@ export function HelperCancelBookingDialog({ open, onOpenChange, job, onCancelled
         // automatic permanent ban on the SANCTIONED exit is what pushes a
         // helper to ghost instead, which is the behaviour this exit exists to
         // replace.
-        text: helperCancelCallout(job.date_needed, job.start_time),
+        text: helperCancelCallout(job.date_needed, job.start_time, Date.now(), priorStrikes),
       }}
       primaryLabel={cancelling ? "Cancelling…" : "Cancel job"}
       primaryTone="sienna"

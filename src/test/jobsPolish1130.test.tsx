@@ -1,6 +1,6 @@
 /**
  * Audit 11-30 Jobs, the smaller fixes:
- *   Medium #23: a Helpr who already sent the fix read "Fix it and mark it done by Thu, Nov 12" 18 days later. "Sent" is
+ *   Medium #23: a Helpr who already sent the fix read "Fix it, then tap Mark fix done by Thu, Nov 12" 18 days later. "Sent" is
  *     the tracker's own test (workIsBackWithHelper), so the box says "You sent the fix on <day>."; an unsent fix past its
  *     deadline says "This was due <day>."
  *   Low #69: a finished card's face said the scheduled day beside the status line's "Finished ..." (two dates that can
@@ -43,7 +43,7 @@ describe("audit 11-30 Jobs polish", () => {
   it("#23: a sent fix says when it was sent, never the old deadline", () => {
     const t = render(<RevisionAsk job={row({ helper_completed_at: "2026-11-11T20:00:00Z" })} side="helpr" posterFirst="E2E" />).container.textContent ?? "";
     expect(t).toContain("You sent the fix on Wed, Nov 11.");
-    expect(t).not.toMatch(/Fix it and mark it done by/);
+    expect(t).not.toMatch(/Fix it, then tap Mark fix done by/);
     cleanup();
     expect(render(<RevisionAsk job={row({ revision_completed_at: "2026-11-11T20:00:00Z" })} side="poster" />).container.textContent).toContain("The fix was sent on Wed, Nov 11.");
   });
@@ -51,7 +51,7 @@ describe("audit 11-30 Jobs polish", () => {
   it("#23: an unsent fix past its deadline says it was due, a future one keeps the step's words", () => {
     expect(render(<RevisionAsk job={row({})} side="helpr" />).container.textContent).toContain("This was due Thu, Nov 12.");
     cleanup();
-    expect(render(<RevisionAsk job={row({ revision_deadline: "2037-10-21T14:30:00Z" })} side="helpr" />).container.textContent).toContain("Fix it and mark it done by Wed, Oct 21, 9:30 AM.");
+    expect(render(<RevisionAsk job={row({ revision_deadline: "2037-10-21T14:30:00Z" })} side="helpr" />).container.textContent).toContain("Fix it, then tap Mark fix done by Wed, Oct 21, 9:30 AM.");
   });
 
   it("#69: a finished card's face row is category and town, no second date", () => {

@@ -277,7 +277,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       const who = sender(f, "The person who posted this job");
       return {
         title: `${who} asked for a fix`,
-        message: `${who} asked for a small fix on "${jobTitle(f)}": "${d.slice(0, 80)}${d.length > 80 ? "…" : ""}". Next: fix it, then mark the job done again.`,
+        message: `${who} asked for a fix on "${jobTitle(f)}": "${d.slice(0, 80)}${d.length > 80 ? "…" : ""}". Next: fix it, then tap Mark fix done.`,
         // Jobs audit 11-08 #5: Work status, not System alerts (a member who turns System alerts off still hears it).
         type: "work_status",
         link: jobPage(f),
@@ -360,7 +360,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
           ? "Your account has been permanently banned for repeated no-shows."
           : restricted
             ? "A second no-show was reported against you. Your account is restricted for 7 days while an admin reviews it. If you think this is wrong, email admin@louisianahelpr.com."
-            : `You received a no-show warning for "${jobTitle(f)}". If this is wrong, tell us from Warnings and strikes.`,
+            : `You received a no-show warning for "${jobTitle(f)}". A second no-show restricts your account for 7 days. If this is wrong, tell us from Warnings and strikes.`,
         // Jobs audit 11-08 #5/#7: a warning is a Jobs notice; a ban or restriction is about the account. The same row
         // report_helper_no_show (20261108202000) now writes itself, so an older app's call is an exact duplicate.
         type: legacyBanned || restricted ? "warning" : "job_updates",

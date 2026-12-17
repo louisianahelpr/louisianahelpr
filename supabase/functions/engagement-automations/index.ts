@@ -16,6 +16,7 @@ import {
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { centralDayLabel } from "../_shared/centralDateTime.ts";
+import { greetingFirstName } from "../_shared/greetingFirstName.ts";
 
 // Declared because line 163 already used it. That reference was the only one
 // in the file and resolved to nothing, so the CAN-SPAM fail-closed branch —
@@ -675,7 +676,7 @@ serve(async (_req) => {
           { user_id: person.user_id, email: person.email, full_name: person.full_name },
           (unsubscribeUrl) =>
             React.createElement(step.component, {
-              greetingName: person.full_name || '',
+              greetingName: greetingFirstName(person.full_name), // FTU-0575
               dashboardUrl: `${getAppUrl()}${step.path}`,
               unsubscribeUrl,
             }),
@@ -791,7 +792,7 @@ serve(async (_req) => {
         user,
         (unsubscribeUrl) =>
           React.createElement(step.component, {
-            greetingName: user.full_name || '',
+            greetingName: greetingFirstName(user.full_name), // FTU-0575
             dashboardUrl: `${getAppUrl()}${step.path}`,
             unsubscribeUrl,
           }),
@@ -889,7 +890,7 @@ serve(async (_req) => {
         user,
         (unsubscribeUrl) =>
           React.createElement(ReEngagementEmail, {
-            greetingName: user.full_name || '',
+            greetingName: greetingFirstName(user.full_name), // FTU-0575
             // FTU-0132: the button says "See open jobs", so it opens Jobs, not Home.
             dashboardUrl: `${getAppUrl()}/jobs`,
             unsubscribeUrl,

@@ -228,7 +228,7 @@ describe("the collapsed strip names the tracker's next step (Start working)", ()
     const job = arrivedJob({ require_photo_proof: true, proof_before_urls: ["before.jpg"], helper_arrival_verified_at: ago(1) });
     const line = helperStatusLine(app(job), false, { workUnderway: helperProgress(job, "arrived").workUnderway });
     expect(line.id).toBe("start_working");
-    expect(line.detail).toBe("Tap Start when you begin");
+    expect(line.detail).toBe("Tap Start working when you begin");
     expect(line.eyebrow).toBe("Needs You");
   });
 });

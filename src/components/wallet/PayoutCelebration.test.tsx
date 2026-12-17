@@ -37,14 +37,17 @@ vi.mock("framer-motion", async () => {
 });
 
 const STORAGE_KEY = "helpr_last_seen_payout_at";
+/** Inside the no-marker lookback (FTU-0548): an hour ago. */
+const ago = (hours: number) => new Date(Date.now() - hours * 3600e3).toISOString();
+const RECENT = ago(1);
 
 function makePayout(overrides: Partial<CelebratablePayout> = {}): CelebratablePayout {
   return {
     id: "p1",
     amount_cents: 5000,
     status: "paid",
-    paid_at: "2026-05-19T12:00:00.000Z",
-    created_at: "2026-05-19T12:00:00.000Z",
+    paid_at: RECENT,
+    created_at: RECENT,
     jobs: { title: "Mow the lawn" },
     ...overrides,
   };
@@ -96,7 +99,7 @@ describe("PayoutCelebration", () => {
 
     // Marker advanced to the paid_at timestamp.
     const stored = parseInt(localStorage.getItem(STORAGE_KEY) ?? "0", 10);
-    expect(stored).toBe(new Date("2026-05-19T12:00:00.000Z").getTime());
+    expect(stored).toBe(new Date(RECENT).getTime());
   });
 
   it("does NOT re-celebrate a payout already seen (suppression)", () => {
@@ -114,12 +117,13 @@ describe("PayoutCelebration", () => {
   });
 
   it("sums multiple new payouts into a single celebration with the total", () => {
+    const s14 = ago(1);
     render(
       <PayoutCelebration
         payouts={[
-          makePayout({ id: "a", amount_cents: 4000, paid_at: "2026-05-19T10:00:00.000Z", jobs: { title: "Trim hedges" } }),
-          makePayout({ id: "b", amount_cents: 6000, paid_at: "2026-05-19T14:00:00.000Z", jobs: { title: "Fix fence" } }),
-          makePayout({ id: "c", amount_cents: 2500, paid_at: "2026-05-19T08:00:00.000Z", jobs: { title: "Weed bed" } }),
+          makePayout({ id: "a", amount_cents: 4000, paid_at: ago(5), jobs: { title: "Trim hedges" } }),
+          makePayout({ id: "b", amount_cents: 6000, paid_at: s14, jobs: { title: "Fix fence" } }),
+          makePayout({ id: "c", amount_cents: 2500, paid_at: ago(7), jobs: { title: "Weed bed" } }),
         ]}
       />,
     );
@@ -133,7 +137,7 @@ describe("PayoutCelebration", () => {
 
     // Marker advanced to the LATEST paid_at across the batch.
     const stored = parseInt(localStorage.getItem(STORAGE_KEY) ?? "0", 10);
-    expect(stored).toBe(new Date("2026-05-19T14:00:00.000Z").getTime());
+    expect(stored).toBe(new Date(s14).getTime());
   });
 
   it("renders without particles when reduced motion is preferred", () => {
@@ -160,13 +164,17 @@ describe("PayoutCelebration", () => {
     expect(screen.queryByTestId("payout-celebration-particles")).not.toBeInTheDocument();
   });
 
-  it("auto-dismisses after 4s", () => {
+  it("auto-dismisses after 8s, not 4s (FTU-0548)", () => {
     vi.useFakeTimers();
     try {
       render(<PayoutCelebration payouts={[makePayout()]} />);
       expect(screen.getByRole("status")).toBeInTheDocument();
       act(() => {
         vi.advanceTimersByTime(4100);
+      });
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(4000);
       });
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     } finally {
@@ -181,3 +189,17 @@ describe("PayoutCelebration", () => {
 // when and if it lands — is then suppressed as already-seen. Two wrongs from
 // one line, which is why this is the registered one.
 // @mutate src/components/wallet/payoutCelebrationGate.ts | .filter((p) => p.status === "paid" && payoutTimestampMs(p) > lastSeen) | .filter((p) => payoutTimestampMs(p) > lastSeen)
+
+describe("FTU-0548: no marker on this device", () => {
+  beforeEach(() => localStorage.clear());
+  it("old payouts are not lumped in as new; recent ones still celebrate", () => {
+    const old = makePayout({ id: "old", amount_cents: 30000, paid_at: "2026-01-02T12:00:00.000Z", created_at: "2026-01-02T12:00:00.000Z" });
+    const { unmount } = render(<PayoutCelebration payouts={[old]} />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    unmount();
+    localStorage.clear();
+    render(<PayoutCelebration payouts={[old, makePayout({ id: "new", amount_cents: 4000 })]} />);
+    expect(screen.getByRole("status").textContent).toContain("$40");
+    expect(screen.getByRole("status").textContent).not.toContain("$340");
+  });
+});

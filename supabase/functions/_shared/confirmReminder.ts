@@ -53,3 +53,51 @@ export const CONFIRM_REMINDER_COPY: Record<ConfirmReminderStep, ConfirmReminderC
     after: "This is the only reminder we'll send. If the link has run out by the time you tap it, the page will send you a new one.",
   },
 };
+
+/**
+ * FTU-0578: the same reminder in Spanish, for a sign-up whose form was in Spanish (user metadata `lang`, the value the
+ * sign-up email itself follows, authEmailLang). Same facts, same "the only reminder" promise.
+ */
+export const CONFIRM_REMINDER_COPY_ES: Record<ConfirmReminderStep, ConfirmReminderCopy> = {
+  1: {
+    subject: "Confirme su correo para terminar de registrarse en Louisiana Helpr",
+    preheader: "Un toque y su cuenta de Louisiana Helpr está lista.",
+    heading: "Falta un paso",
+    body: [
+      "Empezó una cuenta en Louisiana Helpr, pero todavía no ha confirmado su correo.",
+      "Toque Confirmar mi correo abajo para terminar.",
+    ],
+    button: "Confirmar mi correo",
+    after: "Si el enlace ya venció cuando lo toque, la página le enviará uno nuevo.",
+  },
+  2: {
+    subject: "Su cuenta de Louisiana Helpr le está esperando",
+    preheader: "Confirme su correo y ya está dentro.",
+    heading: "Su cuenta le está esperando",
+    body: [
+      "Su cuenta de Louisiana Helpr está creada, pero su correo todavía no está confirmado, así que aún no puede publicar ni tomar trabajos, ni comprar y vender en Declutter.",
+      "Toque Confirmar mi correo abajo para terminar.",
+    ],
+    button: "Confirmar mi correo",
+    after: "Este es el único recordatorio que le enviaremos. Si el enlace ya venció cuando lo toque, la página le enviará uno nuevo.",
+  },
+};
+
+export type ConfirmReminderLang = "en" | "es";
+
+/** The footer line under the button, per language (the sign-up email's own words). */
+export const CONFIRM_REMINDER_FOOTER: Record<ConfirmReminderLang, string> = {
+  en: "If you didn't create an account on Louisiana Helpr, you can safely ignore this email.",
+  es: "Si no creó una cuenta en Louisiana Helpr, puede ignorar este correo.",
+};
+
+/** The reminder's words in the sign-up's language. */
+export function confirmReminderCopy(step: ConfirmReminderStep, lang: ConfirmReminderLang = "en"): ConfirmReminderCopy {
+  return lang === "es" ? CONFIRM_REMINDER_COPY_ES[step] : CONFIRM_REMINDER_COPY[step];
+}
+
+/** The account's language as the sign-up form wrote it (user metadata `lang`); anything else is English. */
+export function confirmReminderLang(userMetadata: unknown): ConfirmReminderLang {
+  const v = (userMetadata as { lang?: unknown } | null | undefined)?.lang;
+  return v === "es" ? "es" : "en";
+}

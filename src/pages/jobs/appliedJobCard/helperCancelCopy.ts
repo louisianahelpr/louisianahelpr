@@ -8,12 +8,35 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * within 24 hours of the start (is_late_cancellation, owner decisions Q407 (6) and (11)) and otherwise returns
  * { action: "none" }; the dialog and the toast said it was a strike either way.
  */
-export function helperCancelCallout(dateNeeded: string | null | undefined, startTime: string | null | undefined, nowMs = Date.now()): string {
+export function helperCancelCallout(
+  dateNeeded: string | null | undefined,
+  startTime: string | null | undefined,
+  nowMs = Date.now(),
+  /** FTU-0531: the Helpr's strikes so far (their counted job_denial rows), or null while unknown. */
+  priorStrikes: number | null = null,
+): string {
   const start = jobStartDateTime(dateNeeded, startTime);
   if (start && start.getTime() - nowMs >= DAY_MS) {
     return CANCEL_OVER_24H_NOT_A_STRIKE;
   }
-  return `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}.`;
+  const where = priorStrikes == null ? "" : `${nthStrikeLine(priorStrikes)} `;
+  return `${where}Cancelling a job you committed to counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}.`;
+}
+
+const ORDINAL = ["1st", "2nd", "3rd", "4th"] as const;
+
+/**
+ * FTU-0531: where THIS cancel would put the Helpr on the ladder, first, so a newcomer reads that a first strike costs
+ * nothing before the rungs that do. The count is apply_job_denial_consequence's: job_denial rows not forgiven by an
+ * Elite shield. A 5th or later strike is the 4th rung again.
+ */
+export function nthStrikeLine(priorStrikes: number): string {
+  const n = Math.max(0, Math.floor(priorStrikes));
+  if (n === 0) return `This would be your ${ORDINAL[0]} strike: recorded, no penalty.`;
+  if (n === 1) return `This would be your ${ORDINAL[1]} strike: a final warning.`;
+  if (n === 2) return `This would be your ${ORDINAL[2]} strike: your account is suspended for 7 days.`;
+  const which = n === 3 ? `your ${ORDINAL[3]} strike` : `strike ${n + 1}`;
+  return `This would be ${which}: your account is restricted for 7 days while an admin decides on a permanent ban.`;
 }
 
 /** helper_cancel_booking's answer, as it comes back (JOB-410). */

@@ -37,7 +37,7 @@ export const enYourPage = {
   "yp.you.activity": "Your activity",
   "yp.you.menu": "You",
   "yp.you.row.earnings": "Money",
-  "yp.you.row.notifications": "Notifications",
+  "yp.you.row.notifications": "Notification settings",
   "yp.you.row.settings": "Settings",
   "yp.you.row.support": "Help",
   "yp.you.row.admin": "Admin",

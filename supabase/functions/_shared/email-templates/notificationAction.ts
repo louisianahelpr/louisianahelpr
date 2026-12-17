@@ -23,7 +23,10 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   if (path.startsWith("/shops/orders")) return "See your order";
   if (path.startsWith("/shops/dashboard")) return "See your shop's orders";
   if (path.startsWith("/jobs") || path.startsWith("/posts")) return "See the job";
+  // FTU-0574: Home opening one job (a match's ?job=, a quick apply's ?quickApply=) is about that job.
+  if (path.startsWith("/home") && /[?&](job|quickApply)=/.test(link ?? "")) return "See the job";
   if (path.startsWith("/profile") && /[?&]tab=earnings\b/.test(link ?? "")) return "See your earnings";
+  if (path.startsWith("/profile") && /[?&]tab=payment\b/.test(link ?? "")) return "Set up payouts";
   return "Open Louisiana Helpr";
 }
 
@@ -45,6 +48,9 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "Offer closes soon": "Answer the offer",
   "Refund request": "Answer the request",
   "Unread message": "Read the message",
+  // FTU-0574: the daily roundup links the jobs LIST; a new application is about who applied.
+  "More jobs near you": "See new jobs",
+  "New application": "See who applied",
 };
 
 /**
@@ -52,7 +58,7 @@ const ACTION_BY_TITLE: Record<string, string> = {
  * the English label notificationActionLabel returns; one with no entry stays English. Brand names stay as they are.
  */
 const ACTION_LABEL_ES: Record<string, string> = {
-  "Confirm I'm still on": "Confirmar que sigo en pie",
+  "Confirm I'm still on": "Confirmar que sí voy",
   "Add your side": "Agregar mi versión",
   "Answer the request": "Responder la solicitud",
   "Answer the counteroffer": "Responder la contraoferta",
@@ -70,6 +76,9 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See your shop's orders": "Ver los pedidos de mi tienda",
   "See the job": "Ver el trabajo",
   "See your earnings": "Ver mis ganancias",
+  "See new jobs": "Ver trabajos nuevos",
+  "See who applied": "Ver quién aplicó",
+  "Set up payouts": "Configurar mis pagos",
   "Open Louisiana Helpr": "Abrir Louisiana Helpr",
 };
 

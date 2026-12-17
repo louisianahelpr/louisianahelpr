@@ -87,6 +87,7 @@ export const GiftPriceDropEmail = ({
       <br />
       {C.signOff}
     </Text>
+    <Text className="e-text" style={{ ...textStyle, fontSize: '12px' }}>{C.disclosure}</Text>
   </BaseLayout>
 )
 
@@ -112,5 +113,6 @@ export const GiftReminderEmail = ({
       <br />
       {C.signOff}
     </Text>
+    <Text className="e-text" style={{ ...textStyle, fontSize: '12px' }}>{C.disclosure}</Text>
   </BaseLayout>
 )

@@ -381,7 +381,7 @@ export function RevisionAsk({ job, side, posterFirst }: { job: JobPageRow; side:
       <p className="text-ds-15 font-semibold">What to fix</p>
       {note && <p className="mt-1.5 whitespace-pre-line text-ds-14 [overflow-wrap:anywhere]"><span className="font-semibold">{whose}: </span>{note}</p>}
       {sentLine && <p data-revision-sent="" className="mt-1.5 text-ds-13 text-muted-foreground">{sentLine}</p>}
-      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it and mark it done by"} ${due}.`}</p>}
+      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it, then tap Mark fix done by"} ${due}.`}</p>}
     </section>
   );
 }

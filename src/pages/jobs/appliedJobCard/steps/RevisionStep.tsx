@@ -4,6 +4,7 @@ import { HelperRevisionCard } from "@/pages/jobs/HelperRevisionCard";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { HelperPhotoAsk } from "./HelperPhotoAsk";
+import { posterFirstName } from "@/lib/deletedPerson";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -49,6 +50,7 @@ export function RevisionStep({
     <HelperRevisionCard
       jobId={app.job_id}
       posterId={job.customer_id ?? null}
+      posterName={posterFirstName(app.posterName) || null}
       legacyRevisionNote={job.revision_note ?? null}
       onAccepted={() => { /* optimistically keep showing the card — parent refetches */ }}
       onAcceptedChange={onRevisionAcceptedChange}
@@ -96,7 +98,7 @@ export function RevisionStep({
       <JobStepPrimaryButton
         icon={RefreshCw}
         iconClassName={resolving ? "animate-spin" : undefined}
-        label={resolving ? "Marking…" : "Mark fixed"}
+        label={resolving ? "Marking…" : "Mark fix done"}
         disabled={resolving}
         onClick={onMarkFixed}
       />

@@ -284,6 +284,7 @@ export const enJobWorking = {
   "jw.cx.feePending": "About {amount} for the cancelled job is on its way, usually within the hour.",
   "jw.cx.feeWaitingSetup": "About {amount} for the cancelled job is waiting on your payout setup.",
   "jw.cx.feeDelayed": "About {amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.",
+  "jw.cx.noFeeOwed": "No payment for the cancelled job",
   "jw.cx.feeUnknown": "About {amount} for the cancelled job. We'll tell you when it's sent.",
   "jw.cx.finishPayoutSetup": "Finish payout setup",
   // Q4-70 (fix queue 12-03): the card's Mark it done, a failed release, and the no-show toast (JOB-297, JOB-287, JOB-428).

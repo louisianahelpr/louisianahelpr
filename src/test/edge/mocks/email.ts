@@ -119,6 +119,8 @@ export const WelcomeEmail = inert("WelcomeEmail");
  * @public
  */
 export const AccountStatusEmail = inert("AccountStatusEmail");
+// FTU-0585: contact-support's receipt to the sender.
+export const SupportReceiptEmail = inert("SupportReceiptEmail");
 
 /** Every direct `sendWithResend(key, message)` call, in order (send-notification-email's fallback). */
 export const sendWithResend = vi.fn(async (_key: string, _message: unknown) => ({ id: "resend-mock-id" }));

@@ -260,6 +260,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.cx.feePending": "Unos {amount} por el trabajo cancelado van en camino, por lo general en una hora.",
   "jw.cx.feeWaitingSetup": "Unos {amount} por el trabajo cancelado esperan a que termine su configuración de pagos.",
   "jw.cx.feeDelayed": "Unos {amount} por el trabajo cancelado se retrasaron. Lo intentaremos otra vez y le avisaremos cuando se envíe.",
+  "jw.cx.noFeeOwed": "Sin pago por el trabajo cancelado",
   "jw.cx.feeUnknown": "Unos {amount} por el trabajo cancelado. Le avisaremos cuando se envíe.",
   "jw.cx.finishPayoutSetup": "Terminar configuración de pagos",
   "jw.markedDoneWaitOn": "Marcado como hecho. Falta que {name} lo apruebe.",

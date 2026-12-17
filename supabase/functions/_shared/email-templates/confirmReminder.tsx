@@ -6,11 +6,13 @@ import { Heading, Text } from 'npm:@react-email/components@0.0.22'
 
 import { h1, text, subtext } from './styles.ts'
 import { BaseLayout, BrandButton, TransactionalFooter } from './components.tsx'
-import { CONFIRM_REMINDER_COPY, type ConfirmReminderStep } from '../confirmReminder.ts'
+import { CONFIRM_REMINDER_FOOTER, confirmReminderCopy, type ConfirmReminderLang, type ConfirmReminderStep } from '../confirmReminder.ts'
 
 interface ConfirmReminderEmailProps {
   step: ConfirmReminderStep
   confirmationUrl: string
+  /** FTU-0578: the sign-up's language (user metadata `lang`). */
+  lang?: ConfirmReminderLang
 }
 
 /**
@@ -18,8 +20,8 @@ interface ConfirmReminderEmailProps {
  * words live in _shared/confirmReminder.ts so a vitest can hold them; the
  * button is a fresh scanner-safe link (_shared/confirmLink.ts).
  */
-export const ConfirmReminderEmail = ({ step, confirmationUrl }: ConfirmReminderEmailProps) => {
-  const copy = CONFIRM_REMINDER_COPY[step]
+export const ConfirmReminderEmail = ({ step, confirmationUrl, lang = 'en' }: ConfirmReminderEmailProps) => {
+  const copy = confirmReminderCopy(step, lang)
   return (
     <BaseLayout preheader={copy.preheader}>
       <Heading className="e-h1" style={h1}>{copy.heading}</Heading>
@@ -28,9 +30,7 @@ export const ConfirmReminderEmail = ({ step, confirmationUrl }: ConfirmReminderE
       ))}
       <BrandButton href={confirmationUrl} label={copy.button} />
       <Text className="e-text e-rule" style={subtext}>{copy.after}</Text>
-      <TransactionalFooter>
-        If you didn't create an account on Louisiana Helpr, you can safely ignore this email.
-      </TransactionalFooter>
+      <TransactionalFooter>{CONFIRM_REMINDER_FOOTER[lang]}</TransactionalFooter>
     </BaseLayout>
   )
 }

@@ -36,6 +36,8 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 interface HelperRevisionCardProps {
   jobId: string;
   posterId: string | null;
+  /** FTU-0525: the poster's first name for the header ("Lexi asked for a fix"); null reads "A fix was requested". */
+  posterName?: string | null;
   /** Legacy fallback: the revision_note column on jobs */
   legacyRevisionNote: string | null;
   onAccepted: () => void;
@@ -67,6 +69,7 @@ interface RevisionRow {
 export function HelperRevisionCard({
   jobId,
   posterId,
+  posterName = null,
   legacyRevisionNote,
   onAccepted,
   onAcceptedChange,
@@ -181,7 +184,7 @@ export function HelperRevisionCard({
       // eventually re-reads it, and under load that has taken 10s+, during
       // which the button read "I'll fix it" again as if nothing had happened.
       setRevision((r) => (r ? { ...r, status: "accepted" } : r));
-      confirmConsequential("Got it — the person who posted this job knows you'll fix it. Tap Mark fixed when it's done.");
+      confirmConsequential("Got it — the person who posted this job knows you'll fix it. Tap Mark fix done when it's fixed.");
       onAccepted();
     } catch (err: unknown) {
       hapticError();
@@ -222,7 +225,7 @@ export function HelperRevisionCard({
           className="font-display font-bold leading-snug mt-0.5 text-ds-15"
           style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
         >
-          A small fix was requested
+          {posterName ? `${posterName} asked for a fix` : "A fix was requested"}
         </p>
       </div>
 
@@ -279,9 +282,9 @@ export function HelperRevisionCard({
           style={{ color: "hsl(var(--olivewood) / 0.8)", lineHeight: 1.55 }}
         >
           <li>• Message the person who posted this job before tapping "I'll fix it" — one sentence goes a long way</li>
-          <li>• Take a clear after-photo when you're done and attach it in chat</li>
+          <li>• Add an After photo of the fix (the After photo button)</li>
           <li>• If you disagree with the request, discuss it first via the chat, not after</li>
-          <li>• Once fixed, mark complete and wait for them to confirm</li>
+          <li>• Once fixed, tap Mark fix done and wait for them to check it</li>
         </ul>
       </details>
 
@@ -301,7 +304,7 @@ export function HelperRevisionCard({
           <JobStepRowSlot slot="primary">
             <JobStepPrimaryButton
               icon={Wrench}
-              label={accepting ? "Acknowledged…" : "I'll fix it"}
+              label={accepting ? "Saving…" : "I'll fix it"}
               onClick={() => { void handleAccept(); }}
               disabled={accepting}
             />
@@ -324,7 +327,7 @@ export function HelperRevisionCard({
           }}
         >
           {acknowledged ? <Check className="w-3.5 h-3.5 mr-1" /> : <Wrench className="w-3.5 h-3.5 mr-1" />}
-          {acknowledged ? "On it" : accepting ? "Acknowledged…" : "I'll fix it"}
+          {acknowledged ? "On it" : accepting ? "Saving…" : "I'll fix it"}
         </Button>
       </div>
       )}

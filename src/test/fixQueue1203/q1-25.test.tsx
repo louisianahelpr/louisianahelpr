@@ -202,7 +202,7 @@ describe("SHO-254: after Louisiana Helpr pays the shop, both cards say so", () =
     show(order({ status: "handed_over" }), "shop", payout);
     // The handover row loads on its own; the payout line comes with the card (the dashboard's one read).
     expect((await screen.findByTestId("shop-handover-admin-paid")).textContent).toBe("Louisiana Helpr looked at the buyer's report and paid you.");
-    expect(screen.getByTestId("shop-payout-line").textContent).toBe("$24.00 sent to your payout account.");
+    expect(screen.getByTestId("shop-payout-line").textContent).toBe("$24.00 sent to your payout account on Mon, Jan 5. Most banks show it in 2 to 5 business days."); // SHO-266: the day it went out
     expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
   });
 

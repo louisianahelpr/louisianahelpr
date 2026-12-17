@@ -8,11 +8,10 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PICKABLE_CUSTOM_ORDER_MODES, CUSTOM_ORDER_TEXT, fetchCustomOrders, setCustomOrders, type CustomOrderMode } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchShop } from "@/lib/shops/api";
-import { ShopSettingSaved } from "./shopSettingsUi";
+import { SettingBusy, SettingListBone, ShopSettingSaved, useSettingPick } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
@@ -31,10 +30,13 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["shops", "custom-orders", shopId] });
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err) => { pick.reset(); toast.error(shopsErrorMessage(err)); },
   });
   // A shop still on the hidden half-up-front choice is paid in full (the server moved it).
-  const current = choice.data === "deposit_50" ? "full_hold" : choice.data ?? "";
+  const server = choice.data === "deposit_50" ? "full_hold" : choice.data;
+  const pick = useSettingPick<CustomOrderMode>(server);
+  const current = pick.shown;
+  const options = PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint }));
   // SHO-322 (12-03): custom orders are on, but buyers can't ask until the shop has a pickup address and an open day.
   const page = useShopPageWhen(shopId, current === "full_hold");
   const needsSetup = current === "full_hold" && page.data?.takes_custom === false;
@@ -47,7 +49,7 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
       <h3 id="shop-custom-orders" className="text-ds-13 font-semibold">{t("shb.set.customTitle")}</h3>
       <p className="text-ds-11 text-muted-foreground">{t("shb.set.customSub")}</p>
       {loading ? (
-        <Skeleton className="h-20 w-full rounded-2xl" />
+        <SettingListBone><RadioCardList label={t("shb.set.customTitle")} options={options} value="" onChange={() => {}} /></SettingListBone>
       ) : choice.isError ? (
         <ErrorState variant="inline" title={t("shb.set.loadFailed")} body={shopsErrorMessage(choice.error)} onRetry={() => void choice.refetch()} />
       ) : (
@@ -63,15 +65,17 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
               {t("shb.set.customHalfClosed")}
             </p>
           ) : null}
-          <RadioCardList
-            label={t("shb.set.customTitle")}
-            options={PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint }))}
-            value={current}
-            onChange={(m) => { if (m !== current && !save.isPending) save.mutate(m as CustomOrderMode); }}
-          />
+          <SettingBusy busy={save.isPending}>
+            <RadioCardList
+              label={t("shb.set.customTitle")}
+              options={options}
+              value={current}
+              onChange={(m) => { if (m !== current && !save.isPending) { pick.pick(m as CustomOrderMode); save.mutate(m as CustomOrderMode); } }}
+            />
+          </SettingBusy>
         </div>
       )}
-      <ShopSettingSaved show={save.isSuccess} text={t("shb.set.savedRequests")} />
+      <ShopSettingSaved show={save.isSuccess && pick.landed} text={t("shb.set.savedRequests")} />
     </section>
   );
 }

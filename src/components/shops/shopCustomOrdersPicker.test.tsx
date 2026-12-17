@@ -4,10 +4,10 @@
  * src/test/pglite/shopsCustomRequests.pglite.mjs). A refusal reads in plain words.
  *
  * @mutate src/lib/shops/orders.ts |   const { data, error } = await supabase.rpc("shops_set_custom_orders", { p_mode: mode }); |   const { data, error } = await supabase.rpc("shops_set_custom_orders", { p_mode: "off" });
- * @mutate src/components/shops/ShopCustomOrdersPicker.tsx | onChange={(m) => { if (m !== current && !save.isPending) save.mutate(m as CustomOrderMode); }} | onChange={(m) => { save.mutate(m as CustomOrderMode); }}
+ * @mutate src/components/shops/ShopCustomOrdersPicker.tsx | onChange={(m) => { if (m !== current && !save.isPending) { pick.pick(m as CustomOrderMode); save.mutate(m as CustomOrderMode); } }} | onChange={(m) => { save.mutate(m as CustomOrderMode); }}
  * @mutate src/lib/shops/orders.ts |   return (CUSTOM_ORDER_MODES as readonly string[]).includes(v ?? "") ? (v as CustomOrderMode) : "off"; |   return "off";
  * @mutate src/lib/shops/orders.ts | export const PICKABLE_CUSTOM_ORDER_MODES: readonly CustomOrderMode[] = ["off", "full_hold"]; | export const PICKABLE_CUSTOM_ORDER_MODES: readonly CustomOrderMode[] = CUSTOM_ORDER_MODES;
- * @mutate src/components/shops/ShopCustomOrdersPicker.tsx |   const current = choice.data === "deposit_50" ? "full_hold" : choice.data ?? ""; |   const current = choice.data ?? "";
+ * @mutate src/components/shops/ShopCustomOrdersPicker.tsx |   const server = choice.data === "deposit_50" ? "full_hold" : choice.data; |   const server = choice.data;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -68,8 +68,9 @@ describe("the shop's custom orders setting", () => {
     fireEvent.click(await screen.findByRole("radio", { name: /No custom orders/ }));
     expect(db.rpc).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("radio", { name: /Custom orders, paid in full/ }));
-    await waitFor(() => expect(db.rpc).toHaveBeenCalledTimes(1));
-    expect(db.rpc.mock.calls).toEqual([["shops_set_custom_orders", { p_mode: "full_hold" }]]);
+    await waitFor(() => expect(db.rpc.mock.calls.some((c) => c[0] === "shops_set_custom_orders")).toBe(true));
+    // SHO-089: the tapped card shows at once, so the full_hold-only page read may also run; one save, exactly it.
+    expect(db.rpc.mock.calls.filter((c) => c[0] === "shops_set_custom_orders")).toEqual([["shops_set_custom_orders", { p_mode: "full_hold" }]]);
   });
 
   it("a refusal reads in plain words", async () => {

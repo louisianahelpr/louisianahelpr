@@ -12,12 +12,27 @@ export function isServiceOrder(order: Pick<ShopOrder, "shop_order_lines">): bool
   return order.shop_order_lines.some((l) => l.kind === "service" || !!l.at_buyer);
 }
 
-/** How the order reaches the buyer, in one short line (#14: never "Pick up in person" on a delivery). */
-export function handoverIntro(order: Pick<ShopOrder, "shop_order_lines" | "handover_mode" | "fulfillment" | "helpr_unfilled_at">): string {
+/**
+ * How the order reaches the buyer, in one short line (#14: never "Pick up in person" on a delivery).
+ * SHO-268: in the reader's own words. The shop's card says what the SHOP does ("The buyer picks it up from you."), the
+ * buyer's card what happens for the BUYER; the shop never reads a buyer instruction about itself in the third person.
+ */
+export function handoverIntro(
+  order: Pick<ShopOrder, "shop_order_lines" | "handover_mode" | "fulfillment" | "helpr_unfilled_at">,
+  side: "buyer" | "shop" = "buyer",
+): string {
+  if (side === "shop") {
+    if (isServiceOrder(order)) return wordInLang("sho.ho.shopIntroService", "You mark it done when the work is finished.");
+    if (order.fulfillment === "shop_delivers") return wordInLang("sho.ho.shopIntroShopDelivers", "You deliver this order to the buyer.");
+    if (order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at) return wordInLang("sho.ho.shopIntroHelpr", "A Helpr picks it up from you and delivers it.");
+    return order.handover_mode === "porch"
+      ? wordInLang("sho.ho.shopIntroPorch", "You leave it out for the buyer and take a photo.")
+      : wordInLang("sho.ho.shopIntroInPerson", "The buyer picks it up from you.");
+  }
   if (isServiceOrder(order)) return wordInLang("sho.ho.introService", "The shop marks it done when the work is finished.");
-  if (order.fulfillment === "shop_delivers") return wordInLang("sho.ho.introShopDelivers", "The shop delivers.");
-  if (order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at) return wordInLang("sho.ho.introHelpr", "A Helpr delivers.");
-  return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "Left out for pickup.") : wordInLang("sho.ho.introInPerson", "Pick up in person.");
+  if (order.fulfillment === "shop_delivers") return wordInLang("sho.ho.introShopDelivers", "The shop delivers it to you.");
+  if (order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at) return wordInLang("sho.ho.introHelpr", "A Helpr brings it to you.");
+  return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "The shop leaves it out for you to pick up.") : wordInLang("sho.ho.introInPerson", "You pick it up from the shop.");
 }
 
 /**

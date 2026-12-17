@@ -16,7 +16,8 @@
  * @mutate supabase/functions/_shared/shopRefunds.ts |     if (mine) { |     if (false) {
  * @mutate supabase/functions/_shared/shopRefunds.ts |           metadata: { kind: "shop_refund", [t.meta]: row.refund_id, order_id: row.order_id }, |           metadata: { kind: "shop_refund", order_id: row.order_id },
  * @mutate supabase/functions/shop-checkout/index.ts |   if (typeof refundId !== "string" \|\| !UUID_RE.test(refundId)) return null; |   if (false) return null;
- * @mutate supabase/functions/shop-checkout/index.ts |     if (ft.cancel_policy !== terms.cancel_policy \|\| ft.ready_tap_cancel !== terms.ready_tap_cancel) { |     if (false) {
+ * @mutate supabase/functions/shop-checkout/index.ts |     if (ft.cancel_policy !== terms.cancel_policy \|\| ft.ready_tap_cancel !== terms.ready_tap_cancel \|\| handoverChanged) { |     if (false) {
+ * @mutate supabase/functions/shop-checkout/index.ts |     const handoverChanged = terms.handover_mode === "in_person" && ft.handover_mode === "porch"; |     const handoverChanged = terms.handover_mode !== undefined && terms.handover_mode !== ft.handover_mode;
  * @mutate supabase/functions/shop-checkout/index.ts |     return json({ error: "invalid_terms" }, 400); |
  * @mutate supabase/functions/shop-checkout/index.ts |   if (terms !== null && (typeof terms | if (true \|\| (typeof terms
  * @mutate supabase/functions/declutter-money/index.ts |     const dueRefunds = await admin.rpc("shop_refunds_due", { p_limit: BATCH }); |     const dueRefunds = { error: null, data: [] };
@@ -322,6 +323,36 @@ describe("shop-checkout order: the terms the buyer read", () => {
     const close = rpcs("shops_cancel_order_request")[0];
     expect(close?.args).toEqual({ p_order_id: ORDER });
     expect(clientOf(close)?.key).toBe("anon-key");
+  });
+
+  // SHO-074 (12-15): the handover rule the buyer read goes with the terms.
+  const frozenAs = (handover_mode: string) => ({ rows: [{ id: ORDER, buyer_id: BUYER, seller_id: MAKER, status: "awaiting_hold", items_cents: 1800,
+    premium_cents: 160, cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode }] });
+
+  it("SHO-074: read 'in person', frozen 'left out' (the shop switched): closed as the buyer, terms_changed, no Stripe page", async () => {
+    const fn = await load();
+    scenario.reads.shop_orders = frozenAs("porch");
+    const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "in_person" });
+    expect(res.status).toBe(409);
+    expect(await json(res)).toEqual({ error: "terms_changed", terms: { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "porch" } });
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(rpcs("shops_cancel_order_request")[0]?.args).toEqual({ p_order_id: ORDER });
+  });
+
+  it("SHO-074: read 'left out', frozen 'in person' (the server's own move for a service, delivery or rental): goes ahead", async () => {
+    const fn = await load();
+    scenario.reads.shop_orders = frozenAs("in_person");
+    const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "porch" });
+    expect(res.status).not.toBe(409);
+    expect(((await res.json()) as { error?: string }).error).not.toBe("terms_changed");
+  });
+
+  it("SHO-074: a handover rule that is not one is a bad request, nothing frozen", async () => {
+    const fn = await load();
+    const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "drone" });
+    expect(res.status).toBe(400);
+    expect((await json(res)).error).toBe("invalid_terms");
+    expect(rpcs("shops_request_order")).toHaveLength(0);
   });
 });
 

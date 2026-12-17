@@ -86,9 +86,9 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     expect(within(row).getByRole("group", { name: "How many Fig candle" }).textContent).toContain("2");
     const bar = document.querySelector('[data-shop-review-bar]') as HTMLElement;
     expect(bar.textContent).toBe("Review order (2)$42.70");
-    // A change in the order sheet moves the bar too (one order, not two).
-    fireEvent.click(screen.getByRole("button", { name: "One more Tea towel" }));
-    expect(bar.textContent).toBe("Review order (3)$54.78");
+    // A change in the order sheet moves the bar too (one order, not two). SHO-164: the form lists chosen lines only.
+    fireEvent.click(within(row).getByRole("button", { name: "One more Fig candle" }));
+    expect(bar.textContent).toBe("Review order (3)$63.70");
     // Area 07 M11: the bar's amount IS the order sheet's total (one sum, not items alone).
     expect(bar.textContent?.endsWith(screen.getByTestId("shop-order-total").textContent ?? "missing")).toBe(true);
   });

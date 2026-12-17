@@ -102,8 +102,10 @@ function sqlStatements(): Map<string, string[]> {
 const H8 = blankSqlComments(readFileSync(join(MIG_DIR, "20261105235833_shops_every_category_sells.sql"), "utf8"));
 // Digital downloads (20261108182917): the five digital types.
 const DIGITAL = blankSqlComments(readFileSync(join(MIG_DIR, "20261108182917_shops_digital_downloads.sql"), "utf8"));
+// SHO-147 (12-16): jewelry and bags and accessories join "Made by me".
+const JEWELRY = blankSqlComments(readFileSync(join(MIG_DIR, "20261217013748_shops_item_jewelry_accessories.sql"), "utf8"));
 function sqlSubtypes(): Map<string, string> {
-  const rows = [MIG, H8, DIGITAL].flatMap((sql) => {
+  const rows = [MIG, H8, DIGITAL, JEWELRY].flatMap((sql) => {
     const ins = /INSERT INTO public\.shop_item_subtypes \(slug, kind, label, position(?:, tax_kind)?\) VALUES([\s\S]*?)ON CONFLICT/.exec(sql)?.[1] ?? "";
     return [...ins.matchAll(/\('([a-z_]+)', '([a-z_]+)'/g)].map((m) => [m[1], m[2]] as [string, string]);
   });
@@ -127,7 +129,11 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
       expect(body(fn), `${fn} must not be STABLE/IMMUTABLE (it writes)`).not.toMatch(/\b(STABLE|IMMUTABLE)\b/i);
       expect(body(fn), `${fn} names is_caller_banned()`).toMatch(/public\.is_caller_banned\(\)/);
     }
-    for (const fn of OWNER_RPCS) expect(body(fn), fn).toContain("v_uid := public.shops_assert_owner_eligible();");
+    // SHO-090 (20261216191800): a setting starts nothing, so the daily limit runs the owner gate without the strike block.
+    const SETTINGS_GATE = new Set(["shops_set_daily_order_cap"]);
+    for (const fn of OWNER_RPCS) {
+      expect(body(fn), fn).toContain(SETTINGS_GATE.has(fn) ? "v_uid := public.shops_assert_owner_settings_eligible();" : "v_uid := public.shops_assert_owner_eligible();");
+    }
     for (const fn of ADMIN_RPCS) expect(flat(body(fn)), fn).toMatch(/NOT public\.has_role\(\(?(SELECT auth\.uid\(\)\)|v_uid), 'admin'::public\.app_role\) THEN RAISE EXCEPTION 'not_admin'/);
     expect(flat(body("shops_admin_review_item"))).toContain("IF v_owner = v_uid THEN RAISE EXCEPTION 'own_item'");
     expect(body("shops_admin_review_item")).toContain("INSERT INTO public.admin_audit_log");
@@ -179,8 +185,9 @@ describe("Shops slice 2: items, hidden and gated (20261017061157)", () => {
     expect(flat(body("shops_check_item_fields"))).not.toContain("rental_not_available");
     expect(flat(body("shops_check_item_fields"))).toContain("p_kind NOT IN ('made', 'home_food', 'farm', 'service', 'rental'");
     const subs = sqlSubtypes();
-    // 17 slice-2 types + 13 service + 2 rental types (H8, 2026-11-05) + 5 digital types (20261108182917, 2026-11-08).
-    expect(subs.size).toBe(37);
+    // 17 slice-2 types + 13 service + 2 rental types (H8, 2026-11-05) + 5 digital types (20261108182917, 2026-11-08)
+    // + jewelry and bags and accessories (SHO-147, 20261217013748).
+    expect(subs.size).toBe(39);
     expect([...subs.values()].filter((k) => k === "digital").length).toBe(5);
     expect([...subs.values()].filter((k) => k === "rental").length).toBe(2);
     for (const inflatable of ["bounce_houses", "bounce_house", "inflatables", "water_slides"]) expect(subs.has(inflatable), inflatable).toBe(false);

@@ -85,7 +85,7 @@ export { publishBlockers };
 /** SHO-123: what the SHOP still needs before any item can sell (read by Edit my shop; unknown parts are false). */
 export interface ShopSellNeeds { sellingOff: boolean; noHours: boolean; noPickup: boolean }
 
-export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDone, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [], initialKindPicked = false, newKind = "made", shopNeeds }: {
+export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDone, onListed, hasOptions = false, titleHidden = false, beforePublish, publishHolds = [], initialKindPicked = false, newKind = "made", shopNeeds }: {
   /** SHO-123: the shop-level needs, shown up front as "Before you can sell" (Edit my shop passes them). */
   shopNeeds?: ShopSellNeeds;
   /** SHO-131: the owner picked the kind or type before the first save; the remount for the saved item keeps that. */
@@ -100,6 +100,8 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
   item: ShopItem | null;
   onCreated: (itemId: string, how: { kindPicked: boolean }) => void;
   onDone: () => void;
+  /** SHO-139: a Publish that went live leaves here instead of onDone (the shop page, where the new item shows). */
+  onListed?: () => void;
   /** The page itself is titled "Add an item" / "Edit item" (shops audit 11-10 F4): the heading stays for screen readers only. */
   titleHidden?: boolean;
   /** SHO-109 (12-03): the Options and Preorder cards, shown after Photos and before "Before you publish, confirm". */
@@ -350,7 +352,9 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
       else void toastWhyHeld(id as string, tr); // SHO-112: why it waits
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
-      onDone();
+      // SHO-139: a live item is seen on the shop page, not at the top of the Edit my shop form.
+      if (next === "live" && onListed) onListed();
+      else onDone();
       // SHO-038: a live item in a shop with no pickup address says so; SHO-353: not an at-home service
       if (next === "live") void nudgePickupAddress(qc, d.kind === "service" && item?.at_buyer === true);
     },
@@ -601,6 +605,12 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
         )}
         <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>{wordInLang("sed.ie.cancel", "Cancel")}</Button>
       </div>
+      {/* SHO-139: a live item can be looked at as buyers see it. */}
+      {status === "live" && item?.shop_id ? (
+        <Button asChild variant="link" size="inlineTap" className="self-start">
+          <Link to={`/shops/${item.shop_id}`} data-testid="shop-item-view-live">{wordInLang("sed.ie.viewOnShop", "View on my shop")}</Link>
+        </Button>
+      ) : null}
       <BrandConfirmDialog
         open={confirmKind}
         onOpenChange={setConfirmKind}
@@ -659,7 +669,7 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
           )}
           {d.kind === "home_food" && cottage.isError && (
             <ShopsNotice title={wordInLang("sed.ie.capLoadFailed", "We couldn't load this year's home-kitchen limit.")} tone="warn">
-              <ReportErrorScreen source="ShopItemEditor.cottageLimit" title="We couldn't load this year's home-kitchen limit." />
+              <ReportErrorScreen source="ShopItemEditor.cottageLimit" title={wordInLang("sed.ie.capLoadFailed", "We couldn't load this year's home-kitchen limit.")} />
               <p>{shopsErrorMessage(cottage.error)}</p>
               <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => void cottage.refetch()}>
                 {wordInLang("sed.tryAgain", "Try again")}

@@ -272,7 +272,9 @@ describe("every pop-up title is sentence case", () => {
     // SheetHero t("dsl.strike.appealTitle")).
     // 281 (fix/audit-ml-1215-sho-05, 12-15): +1 "Pause your shop?", the shop owner's pause confirm (SHO-177, ShopView's
     // BrandConfirmDialog, t("shv.pauseConfirmTitle")).
-    expect(all.length).toBe(281);
+    // 282 (SHO-239, fix/audit-ml-1216-sho-02): +1 "Accept {name}'s order?", the Shop dashboard's accept confirm names
+    // the buyer when the first-name read has it (t("shb.dash.acceptTitleName")).
+    expect(all.length).toBe(282);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

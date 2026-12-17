@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useSearchParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
@@ -102,6 +102,14 @@ export function StatusBoxes<K extends string>({
   const active = boxes.find((b) => b.key === value);
   const trackRef = useRef<HTMLDivElement>(null);
   const endFade = end ? END_FADE_PX : fade ? EDGE_FADE_PX : 0;
+  // SHO-097: once the row is scrolled off its start (a lit later chip), the left edge fades too, as SectionTabs does,
+  // so the chip cut there ("All") reads as "more" instead of a hard-edged sliver.
+  const [offStart, setOffStart] = useState(false);
+  const readOffStart = useCallback(() => {
+    const t = trackRef.current;
+    // Only a row that really overflows can be off its start (a zero-size row, as before layout, never is).
+    setOffStart(!!t && t.scrollWidth > t.clientWidth && t.scrollLeft > 0);
+  }, []);
   // The lit chip is brought into view whenever the filter changes, and again when the chips change width (their
   // counts land after the first paint), so it is never left cut under the end fade (A2-L18).
   useLayoutEffect(() => {
@@ -112,12 +120,13 @@ export function StatusBoxes<K extends string>({
       if (!lit) return;
       const d = revealDelta(track.getBoundingClientRect(), lit.getBoundingClientRect(), endFade);
       if (d !== 0) track.scrollLeft += d;
+      readOffStart();
     };
     reveal();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
     for (const c of Array.from(track.children)) ro?.observe(c);
     return () => ro?.disconnect();
-  }, [value, endFade, boxes.length]);
+  }, [value, endFade, boxes.length, readOffStart]);
   const chip =(key: string, label: string, count: number, on: boolean, onClick: () => void) => (
     <ChoiceChip
       key={key}
@@ -138,10 +147,11 @@ export function StatusBoxes<K extends string>({
       <div className="flex items-center gap-2">
       <div
         ref={trackRef}
+        onScroll={readOffStart}
         // With a control at the end, the row softly fades over its last 44px (one icon wide), so the chip that runs
         // under it reads as "more", never as clipped; the same 44px of end padding lets the last chip scroll fully
         // clear of the fade (lead, 390, 2026-10-25).
-        className={`-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${end ? "pl-1 pr-11 [mask-image:linear-gradient(to_right,#000_calc(100%-44px),transparent)]" : fade ? "pl-1 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]" : "px-1"}`}
+        className={`-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${end ? (offStart ? "pl-1 pr-11 [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-44px),transparent)]" : "pl-1 pr-11 [mask-image:linear-gradient(to_right,#000_calc(100%-44px),transparent)]") : fade ? (offStart ? "pl-1 pr-10 [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-40px),transparent)]" : "pl-1 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]") : "px-1"}`}
         role="group"
         aria-label={wordInLang("sys.status.filterBy", "Filter by status")}
       >

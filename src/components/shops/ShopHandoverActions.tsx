@@ -28,13 +28,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
+import { ShopPayoutLine } from "./ShopPayoutLine";
 import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
   fetchHandovers,
   markHandedOver,
   markReady,
-  payoutText,
   shopPayoutLineShows,
   type ShopPayout,
   readyPhotoUrl,
@@ -90,15 +90,26 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     refresh();
   };
 
+  // SHO-267: the toast follows what the server did. A retake (ready_at already set) tells nobody again, and a tap
+  // after the buyer finished the order changes nothing.
   const ready = useMutation({
-    mutationFn: async (file: File | null) => markReady(order.id, file ? await uploadReadyPhoto(userId, order.id, file) : null),
-    onSuccess: () => { toast.success(tr("sho.ho.readyToast")); refresh(); },
+    mutationFn: async (file: File | null) => {
+      const retake = !!handover.data?.ready_at;
+      const result = await markReady(order.id, file ? await uploadReadyPhoto(userId, order.id, file) : null);
+      return { result, retake };
+    },
+    onSuccess: ({ result, retake }) => {
+      toast.success(result === "already_handed_over" ? tr("sho.ho.alreadyFinished") : retake ? tr("sho.ho.photoUpdated") : tr("sho.ho.readyToast"));
+      refresh();
+    },
     onError,
   });
   const handedOver = useMutation({
     mutationFn: () => markHandedOver(order.id),
-    onSuccess: () => {
-      toast(w.shopDoneToast);
+    onSuccess: (result) => {
+      toast(result === "already_handed_over" ? tr("sho.ho.alreadyFinished")
+        : result === "already_marked" ? (service ? tr("sho.ho.alreadyMarkedDone") : tr("sho.ho.alreadyMarkedHandedOver"))
+          : w.shopDoneToast);
       setHandingOver(false);
       refresh();
     },
@@ -209,7 +220,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
     if (h?.problem_at && !h.confirmed_at) return <ShopProblemSide order={order} h={h} userId={userId} canAnswer={false} onChanged={refresh} />;
-    const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    const payoutLine = p ? <ShopPayoutLine payout={p} /> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
       <div className="space-y-1">
@@ -221,7 +232,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // SHO-258: a late cancel or no-show the shop is paid for shows its payout line too (it showed nothing).
   if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) {
     const p = payout ?? null;
-    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    return p ? <ShopPayoutLine payout={p} /> : null;
   }
   // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {
@@ -238,7 +249,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   return (
     <div className="space-y-2" data-testid="shop-handover-actions">
       <p className="text-ds-11 text-muted-foreground">
-        {handoverIntro(order)}{" "}
+        {handoverIntro(order, side)}{" "}
         {h?.ready_at ? (side === "buyer" ? tr("sho.ho.shopMarkedReady") : tr("sho.ho.youMarkedReady")) : ""}
         {side === "buyer" && h?.shop_confirmed_at ? w.buyerShopSaysDone : ""}
       </p>
@@ -295,9 +306,13 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
                 {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.retake")}
               </InlineTextButton>
             ) : (
-              <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
-              </Button>
+              <>
+                <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+                  {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
+                </Button>
+                {/* SHO-073: what shop_refund_sweep does when the photo never comes. */}
+                <p className="text-ds-11 text-muted-foreground" data-testid="shop-porch-photo-rule">{tr("sho.ho.porchNoPhotoRule")}</p>
+              </>
             )
           ) : (
             <>

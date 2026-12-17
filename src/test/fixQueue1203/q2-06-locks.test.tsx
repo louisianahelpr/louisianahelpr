@@ -1,13 +1,14 @@
 /**
  * Fix queue 12-03, packet Q2-06, SHO-041 and SHO-046 with the real sections of Edit my shop (q2-06.test.tsx mocks them).
  *
- * At 3 Shops strikes every save the server refuses (shops_assert_owner_eligible) is off and says why: pickup address,
- * permit, daily limit, items. A hidden shop locks only adding and editing items (shop_hidden). What the server still
- * allows stays on: taking an item down, and removing a photo at 3 strikes.
+ * At 3 Shops strikes every save the server refuses (shops_assert_owner_eligible) is off and says why: permit, items.
+ * A hidden shop locks only adding and editing items (shop_hidden). What the server still allows stays on: taking an
+ * item down, removing a photo, and (SHO-090, 20261216191800) the pickup address and the daily limit.
  *
- * @mutate src/components/shops/ShopEditView.tsx | <ShopPickupAddressSection lockedNote={pausedNote} /> | <ShopPickupAddressSection />
+ * @mutate src/components/shops/ShopEditView.tsx | <ShopPickupAddressSection /> | <ShopPickupAddressSection lockedNote={pausedNote} />
  * @mutate src/components/shops/ShopEditView.tsx | <ShopPermitSection userId={user.id} lockedNote={pausedNote} /> | <ShopPermitSection userId={user.id} />
- * @mutate src/components/shops/ShopEditView.tsx | ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote} | ownerId={user.id}
+ * @mutate src/components/shops/ShopEditView.tsx | ownerId={user.id} lockedNote={lockedNote} | ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
+ * @mutate src/components/shops/ShopEditView.tsx | ownerId={user.id} lockedNote={lockedNote} | ownerId={user.id}
  * @mutate src/components/shops/ShopEditView.tsx | lockedNote={lockedNote} removeLocked={hidden} held= | lockedNote={lockedNote} removeLocked={!!lockedNote} held=
  * @mutate src/components/shops/ShopEditView.tsx |           {!lockedNote ? (\n |           {true ? (\n
  * @mutate src/components/shops/ShopEditView.tsx | onAdd={() => (dirtySections.length > 0 ? | onAdd={() => (false ?
@@ -89,19 +90,22 @@ beforeEach(() => {
 });
 
 describe("SHO-041: every save the server refuses is off before anything is typed", () => {
-  it("SHO-041 at 3 strikes: pickup address, permit, daily limit, Add an item and Edit are off and say why", async () => {
+  it("SHO-041 at 3 strikes: permit, Add an item and Edit are off and say why; SHO-090: the pickup address and daily limit stay on", async () => {
     strikes.fetchMyShopStrikes.mockResolvedValue(THREE);
     renderAt();
     const add = await button("Add an item");
     await waitFor(() => expect(add.disabled).toBe(true));
-    for (const id of ["shop-pickup-locked", "shop-permit-locked", "shop-daily-cap-locked", "shop-items-locked"]) {
+    for (const id of ["shop-permit-locked", "shop-items-locked"]) {
       expect((await screen.findByTestId(id)).textContent, id).toBe(PAUSED);
     }
-    expect((await button("Save pickup address")).disabled).toBe(true);
     expect((await button("Send for a check")).disabled).toBe(true);
     expect((await button("Edit")).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(/Most orders you take a day/), { target: { value: "7" } });
-    expect((await button("Save")).disabled).toBe(true);
+    // SHO-090: the server takes these at the strike limit, so they are on and carry no lock line.
+    expect((await button("Save pickup address")).disabled).toBe(false);
+    expect(screen.queryByTestId("shop-pickup-locked")).toBeNull();
+    expect(screen.queryByTestId("shop-daily-cap-locked")).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Most orders due on one day/), { target: { value: "7" } });
+    expect((await button("Save")).disabled).toBe(false);
     // Taking an item down needs no good standing on the server.
     expect((await button("Take down")).disabled).toBe(false);
     // SHO-050: at 3 strikes the owner is not in good standing (shop_owner_in_good_standing, newest 20261018164444), so

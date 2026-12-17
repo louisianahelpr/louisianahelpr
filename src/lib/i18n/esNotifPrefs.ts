@@ -72,7 +72,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.test.one": "Aviso a 1 teléfono o navegador, más correo y en la app.",
   "np.test.many": "Aviso a {n} teléfonos o navegadores, más correo y en la app.",
   "np.test.button": "Probar",
-  "np.test.sending": "Enviando",
+  "np.test.sending": "Enviando…",
   "np.test.aria": "Enviar notificación de prueba",
   "np.jr.title": "Recordatorios de trabajos",
   "np.jr.desc": "Recordatorios de los trabajos que tiene reservados. Cada interruptor cubre push, correo y texto. Los que un trabajo necesita siempre están activos, pero con push apagado llegan solo por correo y texto.",

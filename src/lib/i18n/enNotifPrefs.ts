@@ -77,7 +77,7 @@ export const enNotifPrefs = {
   "np.test.one": "Push to 1 phone or browser, plus email and in-app.",
   "np.test.many": "Push to {n} phones or browsers, plus email and in-app.",
   "np.test.button": "Test",
-  "np.test.sending": "Sending",
+  "np.test.sending": "Sending…",
   "np.test.aria": "Send test notification",
   "np.jr.title": "Job reminders",
   "np.jr.desc": "Reminders about jobs you're booked on. Each switch covers push, email and text. The ones a job can't work without are always on, but with push turned off they come by email and text only.",

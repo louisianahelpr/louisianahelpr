@@ -91,7 +91,7 @@ describe("F428: the block sheet is a short list, with Mute instead first", () =>
     const dialog = open({ onMuteInstead, onClose });
     await screen.findByText(/also cancels/);
     const names = within(dialog).getAllByRole("button").map((b) => (b.getAttribute("aria-label") || b.textContent || "").trim()).filter((n) => n !== "Close");
-    expect(names).toEqual(["Mute instead", "Cancel", "Block"]);
+    expect(names).toEqual(["Mute instead", "Don't block", "Block"]);
     fireEvent.click(within(dialog).getByRole("button", { name: "Mute instead" }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onMuteInstead).toHaveBeenCalledTimes(1);

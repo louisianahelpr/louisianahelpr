@@ -32,7 +32,7 @@ describe("a back-out keeps the card in Needs You until Got it", () => {
     expect(appliedActivityBucket(app({ backout_notice: notice("poster_cancelled", "Sam") }))).toBe("needs_you");
   });
   it("the banner names who and what", () => {
-    expect(backoutBannerText(notice("helper_cancelled") as never)).toBe("Lexi cancelled. They won't be coming.");
+    expect(backoutBannerText(notice("helper_cancelled") as never)).toBe("Lexi cancelled and won't be coming. Your job is open to everyone again. Pick someone new from your applicants.");
     expect(backoutBannerText(notice("poster_cancelled", "Sam") as never)).toBe("Sam cancelled this job. Don't go.");
     expect(backoutBannerText(notice("offer_declined") as never)).toMatch(/^Lexi declined your offer/);
     expect(backoutBannerText(notice("offer_expired", null) as never)).toMatch(/expired without an answer/);

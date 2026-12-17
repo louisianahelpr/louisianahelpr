@@ -76,4 +76,11 @@ describe("cancelled line and refunds", () => {
     expect(next).toMatch(/\$28\.83 was refunded$/);
     expect(next).not.toContain(CARD_COST_NOT_REFUNDED);
   });
+
+  it("JOB-426: a released hold, a part-released hold and a not-yet-swept cancel each say what happened to the money", () => {
+    expect(cancelledSuffix({ ...base, payment_status: "cancelled" } as Job)).toBe("Plans changed · Card hold released, nothing more to pay");
+    expect(cancelledSuffix({ ...base, payment_status: "cancelled", cancellation_fee_status: "charged" } as unknown as Job)).toBe("Plans changed · Rest of the hold released");
+    expect(cancelledSuffix({ ...base, payment_status: "escrow" } as Job)).toBe("Plans changed · Refund on its way, within the hour");
+    expect(cancelledSuffix({ ...base, payment_status: "held" } as Job)).toBe("Plans changed · Card hold let go within the hour");
+  });
 });

@@ -98,14 +98,71 @@ export function CancelFeeCallout({ fee, crew, feeTier, helperName, strike }: { f
  */
 function unquotedBackToYou(reason: string | null): string {
   switch (reason) {
+    // JOB-444: a crew's refund is designed to come in the notice (each member's share); it is not a failure.
+    case "crew":
+      return "Your refund depends on each crew member's share, so your refund notice shows the exact amount within the hour.";
+    case "fees_exceed_payment":
+      return "What's owed for your Helpr's time is more than this card payment, so nothing comes back to your card.";
     case "not_in_escrow":
     case "no_payment":
-      return "This job's payment isn't held in escrow, so there's nothing to refund from it. If your card is on hold for it, the hold is released.";
+      return "This job's payment hasn't been taken yet, so there's nothing to refund. If your card is on hold for it, the hold is let go.";
     case "earlier_refund":
       return "Part of this job was refunded earlier, so your refund notice will show the exact amount that comes back this time.";
     default:
       return "We couldn't work out your exact refund right now. Your refund notice will show it, within the hour of cancelling.";
   }
+}
+
+/**
+ * JOB-443: the tier line under the amount for the Helpr's time. cancellationFeePercent returns 50 after the start too
+ * (negative hours), so that case says so instead of "less than 2 hours before".
+ */
+export function cancelFeeTierLabel(percent: number, hoursUntilJob: number): string {
+  if (percent > 0 && hoursUntilJob < 0) return "After the start time";
+  if (percent === 50) return "Within 2 hours of the start";
+  if (percent === 25) return "Within 24 hours of the start";
+  return "24+ hours ahead of the start";
+}
+
+/**
+ * JOB-435: create-payment's cancel_quote waived a fee the ladder would charge (waiver_reason). Say the real reason,
+ * visible before Confirm, instead of "the start is more than 24 hours away".
+ */
+export function cancelWaiverLine(reason: string | null | undefined): string | null {
+  if (reason === "id_pending") return "No charge and no strike: your Helpr hasn't finished their ID check.";
+  if (reason === "payee_frozen") return "No charge and no strike: your Helpr's account is on hold.";
+  return null;
+}
+
+export function CancelWaiverNotice({ reason }: { reason: string | null | undefined }) {
+  const line = cancelWaiverLine(reason);
+  if (!line) return null;
+  return <p data-testid="cancel-waiver" className="font-sans text-ds-12 text-primary font-medium">{line}</p>;
+}
+
+/** JOB-440: the server's quote says this job can't be cancelled (can_cancel false). Say why; Confirm stays off. */
+export function CancelNotAllowed({ reason }: { reason: string | null | undefined }) {
+  return (
+    <div role="alert" data-testid="cancel-not-allowed" className="rounded-ds-md border border-destructive/30 bg-destructive/5 p-3">
+      <p className="font-sans font-semibold text-ds-13 text-foreground">
+        {reason === "work_started" ? "Your Helpr already started" : "This job can't be cancelled now"}
+      </p>
+      <p className="text-ds-12 text-muted-foreground mt-0.5">
+        {reason === "work_started"
+          ? "Close this and use Report a problem on the job instead."
+          : "It may already be finished or cancelled. Close this and check the job."}
+      </p>
+    </div>
+  );
+}
+
+/** JOB-446: an offer is out to a named Helpr who has not accepted; cancelling takes it back and tells them. */
+export function CancelOfferWithdrawnLine({ helperName }: { helperName: string }) {
+  return (
+    <p data-testid="cancel-offer-withdrawn" className="font-sans text-ds-12 text-muted-foreground">
+      {helperName}&rsquo;s offer is taken back and they&rsquo;re told.
+    </p>
+  );
 }
 
 /**
@@ -170,6 +227,30 @@ export function CancelCardHeldRow() {
   );
 }
 
+/** The three JOB-440 / JOB-435 / JOB-446 facts the dialog shows, worked out from its own props and the quote. */
+export function cancelDialogExtras(o: {
+  quote: PosterCancelQuote | null; hasHelper: boolean; fee: number; crew: boolean; helperId?: string | null; helperName?: string;
+}): { notCancellable: boolean; waiverLine: string | null; offeredName: string | null } {
+  return {
+    notCancellable: o.quote?.can_cancel === false,
+    waiverLine: o.hasHelper && o.fee === 0 ? cancelWaiverLine(o.quote?.waiver_reason) : null,
+    // hasHelper is commitment only, so an offer out to a named Helpr reads as "nobody selected" without this.
+    offeredName: !o.hasHelper && !o.crew && o.helperId && o.helperName && !/^the helpr$/i.test(o.helperName.trim()) ? o.helperName : null,
+  };
+}
+
+export function CancelExtraNotices({ quote, notCancellable, waiverLine, offeredName }: {
+  quote: PosterCancelQuote | null; notCancellable: boolean; waiverLine: string | null; offeredName: string | null;
+}) {
+  return (
+    <>
+      {notCancellable && <CancelNotAllowed reason={quote?.reason} />}
+      {waiverLine && <CancelWaiverNotice reason={quote?.waiver_reason} />}
+      {offeredName && <CancelOfferWithdrawnLine helperName={offeredName} />}
+    </>
+  );
+}
+
 /**
  * What the Helpr actually gets — the two things nothing else in the dialog
  * says, both traceable to code that runs.
@@ -189,12 +270,22 @@ export function CancelCardHeldRow() {
  * its start time), and the old window excluded exactly that case — the one
  * where the Helpr has already given up their day.
  */
-export function CancelHelprToldAndPaid({ helperName }: { helperName?: string }) {
-  // Design audit A CS1 (owner approved 11-08): one quiet line under the money rows, not a green box. Words unchanged.
+export function CancelHelprToldAndPaid({ helperName, crew = false }: { helperName?: string; crew?: boolean }) {
+  // Design audit A CS1 (owner approved 11-08): one quiet line under the money rows, not a green box.
+  // JOB-445: a crew is plural, and the page's "the Helpr" fallback never starts a sentence in lower case.
+  if (crew) {
+    return (
+      <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground">
+        <span className="font-semibold text-foreground">Your crew is told, and paid.</span>{" "}
+        Each Helpr is notified the moment you confirm, and their pay for their time is sent automatically within the hour.
+      </p>
+    );
+  }
+  const name = helperName && !/^the helpr$/i.test(helperName.trim()) ? helperName : "Your Helpr";
   return (
     <p data-cancel-helpr-told="" className="font-sans text-ds-12 text-muted-foreground">
       <span className="font-semibold text-foreground">Your Helpr is told, and paid.</span>{" "}
-      {helperName || "Your Helpr"} is notified the moment you confirm, and their pay for their time comes out of that amount and is sent to them automatically within the hour.
+      {name === "Your Helpr" ? "They are" : `${name} is`} notified the moment you confirm, and their pay for their time comes out of that amount and is sent to them automatically within the hour.
     </p>
   );
 }

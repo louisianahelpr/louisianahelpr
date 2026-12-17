@@ -56,7 +56,8 @@ export function quickActionFor<T extends Row>(
   }
   // JOB-409: the poster's real expiry notice (auto-expire-jobs, type job_updates). Its words say "expired", not
   // "auto-cancel", so it is matched by title and opens the job filled in from its own rebook link (/post-job?rebook=<id>).
-  if (n.title === "Job auto-cancelled") {
+  // JOB-449: "Your job expired" is the title now; rows already in the bell keep "Job auto-cancelled".
+  if (n.title === "Your job expired" || n.title === "Job auto-cancelled") {
     const to = destinationOf(n);
     const rebook = to?.startsWith("/post-job?rebook=") ? to : null;
     return { label: postAgainLabel, href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") };

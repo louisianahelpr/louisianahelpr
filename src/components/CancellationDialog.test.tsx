@@ -88,7 +88,7 @@ describe("CancellationDialog shows amounts, never fees", () => {
     expect(screen.getByText(/for Marie's time/)).toBeInTheDocument();
     expect(t.match(/\$25(?:\.00)?\b/g)?.length).toBe(2);
     expect(t).toContain("Cancel job · $25 to Marie"); // JOB-432 (Q4-60): never "pay"
-    expect(screen.getByText(/ before job · counts as a strike$/)).toBeInTheDocument();
+    expect(screen.getByText(/ of the start · counts as a strike$/)).toBeInTheDocument();
     expect(t.match(/Back to you/g)?.length).toBe(1);
     expect(t).not.toMatch(/most of the rest/i);
     expect(t).not.toMatch(/Before a Helpr is selected/);

@@ -759,6 +759,23 @@ export const EXPIRED_LISTING_DETAIL = "No Helpr was hired in time";
 const APPLICANT_CLOSED_EYEBROW = "Closed";
 const APPLICANT_CLOSED_DETAIL = "No longer open";
 
+/**
+ * JOB-426: what happened to the money on a cancelled job when it was not a refund. void-cancelled-payments writes
+ * payment_status 'cancelled' when it lets a card hold go (the most common case), and before that sweep runs (up to
+ * an hour) the job still reads 'escrow' or 'held'. The card said nothing about money in either case.
+ */
+export function cancelledMoneyWords(job: Job): string | null {
+  const ps = job.payment_status;
+  if (ps === "cancelled") {
+    return job.cancellation_fee_status === "charged"
+      ? inLang("cl.holdRestReleased", "Rest of the hold released")
+      : inLang("cl.holdReleased", "Card hold released, nothing more to pay");
+  }
+  if (ps === "escrow") return inLang("cl.refundOnItsWay", "Refund on its way, within the hour");
+  if (ps === "held") return inLang("cl.holdBeingReleased", "Card hold let go within the hour");
+  return null;
+}
+
 /** The cancelled line's tail for the POSTER: the reason, and that their money
  *  came back when it did (owner, 2026-10-06). Only on payment_status
  *  'refunded', the state void-cancelled-payments writes after the refund.
@@ -768,6 +785,8 @@ const APPLICANT_CLOSED_DETAIL = "No longer open";
 export function cancelledSuffix(job: Job, refund?: JobRefund | null): string | null {
   // An expired listing's fixed sweep reason is the detail's own sentence; only the refund follows.
   const reason = isExpiredListing(job) ? null : sanitizeCancellationReason(job.cancellation_reason);
+  const money = cancelledMoneyWords(job);
+  if (money) return reason ? `${reason} · ${money}` : money;
   if (job.payment_status !== "refunded") return reason;
   const words = refundedWords(refund, Number(job.cancellation_fee ?? 0) > 0);
   return reason ? `${reason} · ${words}` : words;

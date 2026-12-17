@@ -1,0 +1,31 @@
+/**
+ * Audit fix lane sho-07 (Shops deep audit 12-03, re-run 12-16). One describe per finding id.
+ */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { en } from "@/lib/i18n/en";
+import { es } from "@/lib/i18n/es";
+
+const code = (p: string) => readFileSync(p, "utf8");
+
+describe("SHO-479: account deletion refusals for Shops give the way out", () => {
+  it("a shop owed a payout is told where to fix payouts or to contact support, in English and Spanish", () => {
+    const purge = code("supabase/functions/_shared/accountPurge.ts");
+    expect(purge).toMatch(/SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =\s*"[^"]*Set up or fix payouts in Settings[^"]*contact support/);
+    expect((en as Record<string, string>)["deleteRefusal.shopPayout"]).toMatch(/Set up or fix payouts in Settings/);
+    expect((es as Record<string, string>)["deleteRefusal.shopPayout"]).toMatch(/Configure o arregle los pagos en Ajustes/);
+  });
+
+  it("a fee debt names a Shops order too (declutter_seller_fee_debts.shop_refund_id)", () => {
+    expect(code("supabase/functions/_shared/accountPurge.ts")).toMatch(/FEE_DEBT_BLOCKS_DELETION_MESSAGE =\s*"[^"]*Shops order/);
+    expect((en as Record<string, string>)["deleteRefusal.feeOwed"]).toMatch(/Shops order/);
+    expect((es as Record<string, string>)["deleteRefusal.feeOwed"]).toMatch(/pedido de Shops/);
+  });
+
+  it("the admin refusal names the order or payout and no longer mentions a payment page (closed before the check)", () => {
+    const admin = code("supabase/functions/admin-delete-user/index.ts");
+    expect(admin).not.toMatch(/a payment page open/);
+    expect(admin).toMatch(/Shops order in progress[^`]*\$\{active\.detail/);
+    expect(admin).toMatch(/still owed a payout for an order \(\$\{active\.detail/);
+  });
+});

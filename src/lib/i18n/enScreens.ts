@@ -350,14 +350,14 @@ export const enScreens = {
   "deleteRefusal.job": "You have an open job or money held for one. Finish or cancel your open jobs and let payments settle. Then you can delete your account.",
   "deleteRefusal.declutterHeld": "You have a Declutter sale with money held until the handover is confirmed. Ask the other person to confirm it, or report a problem on the order. Then you can delete your account.",
   "deleteRefusal.moneyOwed": "Money is still on its way to you, like a payment for a cancelled job, a tip, or a payout held by a bank dispute. You can delete your account once it's paid or settled.",
-  "deleteRefusal.feeOwed": "You still owe money from a refunded job or Declutter sale. It comes out of your next payout. You can delete your account once it's paid off. If no payout is coming, contact support.",
+  "deleteRefusal.feeOwed": "You still owe money from a refunded job, Declutter sale or Shops order. It comes out of your next payout. You can delete your account once it's paid off. If no payout is coming, contact support.",
   "deleteRefusal.openMyOrders": "Open my orders",
   "deleteRefusal.openShopDashboard": "Open my shop dashboard",
   "deleteRefusal.openMyJobs": "Open my jobs",
   "deleteRefusal.openDeclutter": "Open Declutter",
   "deleteRefusal.openEarnings": "Open my earnings",
   // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
-  "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
+  "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. Set up or fix payouts in Settings so we can send it, or contact support if it's being looked at. You can delete your account once it's paid.",
   "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
   // DEC-508: each Declutter block on deleting an account says its own thing, not the jobs sentence.
   "deleteRefusal.declutterCartBuyer": "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",

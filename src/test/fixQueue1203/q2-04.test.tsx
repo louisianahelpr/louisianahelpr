@@ -274,7 +274,7 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
     const purge = code("supabase/functions/_shared/accountPurge.ts");
     expect(purge).toContain('detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" };');
     expect(code("supabase/functions/delete-own-account/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE/);
-    expect(code("supabase/functions/admin-delete-user/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*"This user's shop is still owed a payout/);
+    expect(code("supabase/functions/admin-delete-user/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*`This user's shop is still owed a payout/);
 
     const { DeleteAccountDialog } = await import("@/components/profile/DeleteAccountDialog");
     const props = {

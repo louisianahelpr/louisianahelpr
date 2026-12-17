@@ -39,6 +39,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "safety.title": "Seguridad",
   "safety.idChecked": "Se verifica una sola vez la identificación con foto de cada persona que contrata, trabaja o hace entregas: quien publica, antes de su primera oferta; un Helpr, la primera vez que lo contratan; un repartidor, antes de su primera entrega.",
   "safety.moneyHeld": "Cuando usted paga, Stripe, nuestra empresa de pagos, guarda su dinero hasta que usted apruebe el trabajo. Luego se le paga a su Helpr.",
+  "safety.guarantee": "Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante {hours} horas después de terminado.",
   "safety.notCovered": "No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.",
   "safety.report": "¿Algo anda mal en un trabajo? Mientras está en curso, toque Reportar un problema. Cuando lo marquen como terminado, toque Algo no está bien antes de aprobar.",
   "safety.declutter": "En Declutter usted paga en la app. Después de recoger el artículo tiene 24 horas para pedirle un reembolso al vendedor, y puede reportar un problema hasta que la venta sea final. Comprar y vender en Declutter nunca necesita identificación.",

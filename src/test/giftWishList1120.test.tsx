@@ -361,7 +361,7 @@ describe("a shared list renders for a guest", () => {
       const view = render(<MemoryRouter><GiftGuideSharedList code="abc123defghi" read={async () => ({ name, items: [] })} /></MemoryRouter>);
       await waitFor(() => expect(view.container.querySelector("[data-gift-shared-empty]")).not.toBeNull());
       expect(view.container.querySelector("[data-gift-shared-title]")?.textContent).toBe("A wish list for you");
-      expect(document.title).toBe(`${WISH.sharedLead} — Helpr`);
+      expect(document.title).toBe(`${WISH.sharedLead} | Louisiana Helpr`);
       cleanup();
     }
   });
@@ -501,7 +501,7 @@ describe("security review 2026-11-20 (findings 2, 3, 6) and the UX audit fixes",
     // 1203 Q3-11 (FTU-1508): one list drops the lead line that repeated the banner's "shared with you".
     expect(view.container.querySelector("[data-gift-shared-lead]")).toBeNull();
     expect(view.container.textContent).toContain("shared with you");
-    expect(document.title).toBe("L — Helpr");
+    expect(document.title).toBe("L | Louisiana Helpr");
   });
 
   it("M6 + L2 + L6: a business shows its town, a deal's name never repeats its brand, a business with no link can be saved", async () => {

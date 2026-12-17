@@ -507,8 +507,9 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 className="font-sans text-ds-12 text-center leading-relaxed px-2"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                Your ID is checked once, when you&rsquo;re first hired or at your first payout. Then this record says
-                Verified.
+                {/* FTU-1461: the same three moments the Terms and Help name. */}
+                Your ID is checked once: when you send your first offer, get hired, or take a delivery. Then this
+                record says Verified.
               </p>
             )}
 

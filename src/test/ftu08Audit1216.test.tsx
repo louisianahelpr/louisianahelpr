@@ -218,7 +218,7 @@ describe("FTU-1112 + FTU-1118: the brand page's About cards and social fields", 
   it("no Homes card; Explore the site stays in the same tab", () => {
     expect(sponsorPage.about.features.map((f) => f.title)).toEqual(["Jobs", "Declutter"]);
     expect(src("src/components/sponsor/Sections.tsx")).not.toContain("<ExternalButton href={C.links.website}");
-    expect(src("src/components/sponsor/Sections.tsx")).toMatch(/<Link className="lh25-btn lh25-btn-outline" to="\/" data-testid="sponsor-explore-site">/);
+    expect(src("src/components/sponsor/Sections.tsx")).toMatch(/<Link className="lh25-btn lh25-btn-outline" to="\/"[^>]*data-testid="sponsor-explore-site">/);
   });
 
   it("the Facebook and Instagram fields say why they're asked", () => {
@@ -251,6 +251,8 @@ describe("FTU-1022: the price-alert emails never promise a list another device c
     expect(PRICE_ALERT_COPY.button).toBe("Open the gift guides");
     const tpl = src("supabase/functions/_shared/email-templates/giftPriceAlert.tsx");
     expect(tpl).not.toContain("/gift-guides/planner");
-    expect(tpl.match(/<BrandButton href=\{`\$\{appUrl\}\/gift-guides`\} label=\{C\.button\}/g)?.length).toBe(2);
+    // Train merge with ftu-10 (FTU-1503): the path is PRICE_ALERT_COPY.buttonPath.
+    expect(PRICE_ALERT_COPY.buttonPath).toBe("/gift-guides");
+    expect(tpl.match(/<BrandButton href=\{`\$\{appUrl\}\$\{C\.buttonPath\}`\} label=\{C\.button\}/g)?.length).toBe(2);
   });
 });

@@ -146,17 +146,17 @@ export { SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 /**
  * Days that can no longer be picked (audit 12-1 #12): every day whose post is already up, in Louisiana time (today and
- * earlier, and tomorrow from 7:00 PM tonight, FTU-1094). A brand that signs up now can only join a day still to
- * come. The page and sponsor-25days both use this one rule.
+ * earlier, and tomorrow from 7:00 PM tonight, FTU-1094 / FTU-1474). A brand that signs up now can only join a day still
+ * to come. The page and sponsor-25days both use this one rule.
  */
 export function closedGiveawayDays(days: readonly number[], nowMs: number): number[] {
   return days.filter((d) => dayPickClosesUtc(d) <= nowMs);
 }
 
 /**
- * FTU-1094 (audit 12-3): Day N's post goes up at about 7:05 PM the evening before, when Day N-1's entries close, so
- * Day N stops being pickable then (giveawayDayClosesUtc(N - 1)), not at midnight. Day 1 has no evening before in the
- * giveaway: it closes at Louisiana midnight on Dec 1.
+ * FTU-1094 / FTU-1474 (audit 12-3): Day N's post goes up at about 7:05 PM the evening before, when Day N-1's entries
+ * close, so Day N stops being pickable then (giveawayDayClosesUtc(N - 1)), not at midnight. Day 1 has no evening before
+ * in the giveaway: it closes at Louisiana midnight on Dec 1.
  */
 export function dayPickClosesUtc(day: number): number {
   return day > GIVEAWAY_FIRST_DAY ? giveawayDayClosesUtc(day - 1) : Date.UTC(SPONSOR_EVENT_YEAR, 11, day, 6, 0, 0);
@@ -166,7 +166,7 @@ export function dayPickClosesUtc(day: number): number {
 const ALL_GIVEAWAY_DAYS: readonly number[] = Array.from({ length: 25 }, (_, i) => i + 1);
 
 /**
- * FTU-1093 (audit 12-3): true once every December day is closed (from Louisiana midnight on Dec 25). Sign-ups never
+ * FTU-1093 (audit 12-3): true once every December day is closed (from the Day 25 post, about 7 PM on Dec 24). Sign-ups never
  * close (owner 2026-11-18), so the page then asks for next December, and sponsor-25days saves it as any day with
  * NEXT_YEAR_NOTE on the notes' first line and sends the next-year thank-you.
  */

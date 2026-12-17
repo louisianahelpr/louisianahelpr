@@ -825,7 +825,8 @@ export const sponsorPage = {
       facebook: "Facebook page link (optional, so we can tag you)",
       tiktok: "TikTok (optional)",
       prizeDescription: "Prize description",
-      prizeDescriptionHint: "e.g. a candle gift set, a $50 gift card, a holiday bundle",
+      // FTU-1483: no gift suggestions (owner 11-17: the brand chooses) and the prize is free, never a discount (owner 11-20).
+      prizeDescriptionHint: "Anything you'd like to give: a product, a gift card, a service or an experience. It should be free for the winner (not a discount).",
       logo: "Logo (optional)",
       logoHint: "PNG, JPG or SVG, up to 5 MB",
       // Owner 11-17: four ways to get the prize to the winner; shipping to us stays the first, easiest choice.
@@ -883,6 +884,9 @@ export const sponsorPage = {
     shipTo: "Where to ship:",
     anyDay: "Any day — we'll pick one together.",
     /** FTU-1093: the thank-you after every December day is done. */
+    /** FTU-1484: after the sign-up, a warm thank-you and one useful next step instead of the "join" banner. */
+    warmThanks: "Thank you so much for giving to Louisiana families this Christmas!",
+    followFacebook: "Follow along on Facebook",
     nextYearTitle: "Thanks!",
     nextYearBody: "We'll reach out before next December's giveaways.",
     calendarEventTitle: "25 Days of Louisiana Giveaways — {brand}'s giveaway day",
@@ -894,6 +898,7 @@ export const sponsorPage = {
     title: "Questions? We've got answers",
     items: [
       { q: "Is this really free?", a: "Yes. There's no fee to join; all we ask is a prize to give away." },
+      // FTU-1496: the answer links the Facebook page it points to (FaqAnswer links "our Facebook post").
       { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post." },
       // Owner 2026-12-01 ~4:20 PM: she chooses the winners herself (no random draw); they go on the Page's winners post.
       { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },

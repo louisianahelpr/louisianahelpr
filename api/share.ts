@@ -1278,7 +1278,7 @@ const WISH_LIST_CODE = /^[a-z0-9]{12}$/;
 function metaForWishList(code: string): Meta {
   const ok = WISH_LIST_CODE.test(code);
   return {
-    title: "A wish list — Helpr",
+    title: "A wish list | Louisiana Helpr", // FTU-1523: the guides' GUIDE_TITLE_SUFFIX
     ogTitle: "Someone shared their wish list with you",
     description: "See each gift on this holiday wish list and shop it, from the Louisiana Helpr gift guides.",
     url: ok ? `${SITE_ORIGIN}/gift-guides/list/${code}` : `${SITE_ORIGIN}/gift-guides`,

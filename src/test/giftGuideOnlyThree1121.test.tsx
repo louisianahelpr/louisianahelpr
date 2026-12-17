@@ -181,10 +181,11 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
       [`/gift-guides/${DEALS_SLUG}#black-friday`, "/gift-guides/cyber-monday"],
       [`/gift-guides/${DEALS_SLUG}#small-business-saturday`, "/gift-guides/cyber-monday"],
       [`/gift-guides/${DEALS_SLUG}#cyber-monday`, "/gift-guides/cyber-monday"],
-      ["/gift-guides/black-friday#cyber-monday", "/gift-guides/cyber-monday"],
-      ["/gift-guides/black-friday#codes", "/gift-guides/cyber-monday"],
-      ["/gift-guides/sams-club-black-friday", "/gift-guides/cyber-monday"],
-      ["/gift-guides/small-business-saturday", "/gift-guides/25-days-sponsors"], // audit 11-30 #101: its Louisiana Shops & Makers
+      // FTU-1512: an ended page's own address carries ?from=, so the page says why it landed there.
+      ["/gift-guides/black-friday#cyber-monday", "/gift-guides/cyber-monday?from=black-friday"],
+      ["/gift-guides/black-friday#codes", "/gift-guides/cyber-monday?from=black-friday"],
+      ["/gift-guides/sams-club-black-friday", "/gift-guides/cyber-monday?from=black-friday"],
+      ["/gift-guides/small-business-saturday", "/gift-guides/25-days-sponsors?from=sbs"], // audit 11-30 #101: its Louisiana Shops & Makers
     ]) {
       const { container } = renderAt(from);
       expect(container.querySelector("[data-test-where]")?.textContent, from).toBe(to);

@@ -50,6 +50,16 @@ describe("audit 12-1 #12: past days and today are closed", () => {
     expect(closedGiveawayDays([2], Date.UTC(2026, 11, 2, 2, 0))).toEqual([2]);
   });
 
+  it("FTU-1474: a day closes when its post goes up (7 PM the night before), not at midnight", () => {
+    // Dec 3, 6:59 PM in Louisiana: Day 4's post is not up yet.
+    expect(closedGiveawayDays([4], Date.UTC(2026, 11, 4, 0, 59))).toEqual([]);
+    // Dec 3, 7:00 PM: Day 3's entries close and Day 4's post goes up, so Day 4 can no longer be picked.
+    expect(closedGiveawayDays([4], Date.UTC(2026, 11, 4, 1, 0))).toEqual([4]);
+    // Day 2 opened with the 8 PM post on Dec 1 (Day 1 ran until 8 PM).
+    expect(closedGiveawayDays([2], Date.UTC(2026, 11, 2, 1, 59))).toEqual([]);
+    expect(closedGiveawayDays([2], Date.UTC(2026, 11, 2, 2, 0))).toEqual([2]);
+  });
+
   it("on Dec 2 the Dec 1 and Dec 2 tiles say Done and can't be picked; Dec 3 still can", () => {
     renderAt(Date.UTC(2026, 11, 2, 18));
     for (const d of [1, 2]) {

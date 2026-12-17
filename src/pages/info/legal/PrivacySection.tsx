@@ -19,6 +19,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_UPDATED } from "./legalSections";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
 import { PROFILE_NEVER_SHOWS, PROFILE_SHOWS } from "./profileVisibility";
+import { useAuthReady } from "@/hooks/useAuthReady";
 
 /** The row whose "Download your data" link points at the export card. */
 const PORTABILITY_ROW_TITLE = "Deletion & portability";
@@ -56,17 +57,31 @@ const ExportCardOnSearch = ({ children }: { children: ReactNode }) => {
  * included (useIdCheckOnForViewer), and, while it is on, say the real rule: one photo ID check per account, at the
  * first job posted, hire or delivery, listing or purchase (OWNER-DECISIONS.md "ID check + $2 setup fee").
  */
+// V-615/V-617 (first-time audit 12-16): the first bullet was one 40-word run-on (a list, two colons and the ID rule).
+// The ID rule is its own bullet now, right above the Stripe reassurance, and "usage data" says what it means.
+const COLLECT_LINE = "We collect only what we need to match jobs and process payments: name, email, phone, location and usage data (how you use the site)";
 const PrivacyShortVersion = () => {
   const idCheckOn = useIdCheckOnForViewer();
+  const { user, isReady } = useAuthReady();
+  const signedIn = isReady && !!user;
+  const link = { className: "link-standard font-semibold", style: { color: "hsl(var(--bark))" } } as const;
   return (
     <TldrCard
       items={[
-        `We collect only what we need to match jobs and process payments: name, email, phone, location, usage data, and ${idCheckOn ? ID_ONCE_PER_ACCOUNT : "ID, if you choose to verify it"}.`,
+        idCheckOn ? `${COLLECT_LINE}.` : `${COLLECT_LINE}, and ID, if you choose to verify it.`,
+        ...(idCheckOn ? [`We also ask for ${ID_ONCE_PER_ACCOUNT}.`] : []),
         // F238 (audit 11-10): the question a first-timer opens this page with. The ID images stay with Stripe
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
-        "Delete your account or download your data yourself, anytime, from the Download your data card in this policy. No waiting on support.",
+        // V-616 (audit 12-16): "the Download your data card in this policy" named a card the reader couldn't find (and a
+        // guest never sees: the card is drawn signed in only). Signed in, the words jump to the card; signed out, they
+        // open Your rights, where the deletion and download rights are written.
+        signedIn ? (
+          <>Delete your account or download your data yourself, anytime, with <a href={`#${DATA_EXPORT_ANCHOR}`} {...link} data-tldr-export-link="">Download your data</a> below. No waiting on support.</>
+        ) : (
+          <>Once you have an account, you can delete it or download your data yourself, anytime. See <a href="#data-retention" {...link} data-tldr-export-link="">Your rights</a> below. No waiting on support.</>
+        ),
       ]}
     />
   );
@@ -306,7 +321,7 @@ export const PrivacyContent = () => (
     <PolicySection
       icon={Cookie}
       title="Cookies & tracking"
-      subtitle="Essential, analytics and advertising cookies"
+      subtitle="Essential, analytics and ad cookies, and how to turn ad cookies off"
       anchorId="cookies-tracking"
     >
       <PolicyRowItem

@@ -17,6 +17,10 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { TAB_TITLES } from "@/pages/profile/types";
 import "@/lib/i18n/enPublic";
+import { PolicyDocHrefContext, type PolicyDoc } from "@/components/policy/CollapsedPolicy";
+
+/** In-profile address of a policy (V-608): this tab's own ?doc=, never the public /legal page. */
+const profileDocHref = (d: PolicyDoc, hash?: string) => `/profile?tab=legal&${DOC_PARAM}=${d}${hash ? `#${hash}` : ""}`;
 
 // THIS TAB STATES NO POLICY OF ITS OWN. It composes the three policy
 // documents (the GDPR/CCPA data export lives inside the Privacy one).
@@ -156,6 +160,7 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
           Triggers are 44px tall (`h-11`) rather than /legal's 36px: this is
           the native in-app surface, where every tap target has to clear the
           44pt minimum. */}
+      <PolicyDocHrefContext.Provider value={profileDocHref}>
       <Tabs value={doc} onValueChange={setDoc} className="w-full">
         <TabsList
           aria-label="Legal document"
@@ -243,6 +248,7 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
           </TabsContent>
         ))}
       </Tabs>
+      </PolicyDocHrefContext.Provider>
 
       {/* No "Download your data" card here any more (owner, 2026-09-14,
           VN-47). It sat under every document, below that document's own

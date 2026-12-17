@@ -8,25 +8,25 @@
 export const LEGAL_HEADS_ES: Readonly<Record<string, readonly [title: string, subtitle: string]>> = {
   // Terms
   "Eligibility & accounts": ["Requisitos y cuentas", "Quién puede usar Helpr y cómo funcionan las cuentas"],
-  "Payment, escrow & fees": ["Pagos, depósito en garantía y tarifas", "Cómo se mueve el dinero en la plataforma"],
-  "Photos from jobs": ["Fotos de los trabajos", "Fotos de antes y después en nuestro sitio web, redes sociales y anuncios"],
+  "Payment, escrow & fees": ["Pagos, depósito en garantía y tarifas", "Guardamos el dinero hasta que se aprueba el trabajo y luego le pagamos al Helpr"],
+  "Photos from jobs": ["Fotos de los trabajos", "Cuándo podemos compartir fotos de trabajos (nunca su dirección) y cómo decir que no"],
   Declutter: ["Declutter", "Comprar y vender artículos usados del hogar"],
   "Disclaimers & limitation of liability": ["Avisos y límite de responsabilidad", "Helpr es el mercado, no una parte de su trabajo"],
-  "Tax responsibilities": ["Responsabilidades de impuestos", "La plataforma, quienes publican y los Helprs"],
+  "Tax responsibilities": ["Responsabilidades de impuestos", "Quién se encarga de los impuestos: nosotros, quienes contratan y los Helprs"],
   // Privacy
   "Information we collect": ["Información que recopilamos", "Cuenta, identificación, ubicación, pagos y mensajes"],
   "How we use your information": ["Cómo usamos su información", "Prestación del servicio, seguridad y mejoras"],
   "Information sharing": ["Con quién compartimos información", "Con quién la compartimos y lo que nunca compartimos"],
   "Data security": ["Seguridad de los datos", "Cifrado, control de acceso y almacenamiento"],
   "Your rights": ["Sus derechos", "Acceso, corrección, eliminación y portabilidad"],
-  "Cookies & tracking": ["Cookies y seguimiento", "Cookies esenciales, de análisis y de publicidad"],
+  "Cookies & tracking": ["Cookies y seguimiento", "Cookies esenciales, de análisis y de anuncios, y cómo apagar las de anuncios"],
   // Community Rules
   "The basics": ["Lo básico", "Respeto, honestidad, seguridad y reportes"],
   "Posting & accepting jobs": ["Publicar y aceptar trabajos", "Cómo se arma el trabajo: límites, cambios y lo que queda fijo"],
   "What you owe each other": ["Lo que se deben unos a otros", "Plazos para cancelar, tiempos de respuesta y presentarse"],
   "Getting paid: how your payout works": ["Cobrar: cómo funciona su pago", "Cómo un trabajo terminado se convierte en un pago"],
-  "When something goes wrong": ["Cuando algo sale mal", "Correcciones → disputas → administración (en ese orden)"],
-  "When trust breaks: strikes & bans": ["Cuando se rompe la confianza: faltas y suspensiones", "Consecuencias que aumentan por mal comportamiento"],
+  "When something goes wrong": ["Cuando algo sale mal", "Primero pida una corrección, luego abra una disputa y luego decide nuestro equipo"],
+  "When trust breaks: strikes & bans": ["Cuando se rompe la confianza: faltas y suspensiones", "Qué pasa si alguien rompe las reglas"],
   "Money & taxes": ["Dinero e impuestos", "Obligaciones federales y del estado de Luisiana"],
 };
 

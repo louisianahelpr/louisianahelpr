@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
 import {
   Briefcase, Handshake, Wallet, Scale, ShieldAlert, Receipt, DollarSign,
   CheckCircle, XCircle, AlertTriangle, Ban, Clock, FileText, Shield, Siren,
 } from "lucide-react";
-import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
+import { PolicyDocHrefContext, PolicyRowItem, PolicySection, type PolicyDoc } from "@/components/policy/CollapsedPolicy";
+import { useContext, type ComponentProps } from "react";
 import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalChrome";
 import { LAST_UPDATED } from "./legalSections";
 // The reliability ladder is stated ONCE, in reliabilityLadder.ts, which
@@ -69,6 +71,12 @@ const FixTimeline = () => {
 export const fixTimelineText = (a: number, r: number, g: number): string =>
   `Before you approve: you have ${a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for ${g} hours. Tap Not done right on the job page.`;
 
+/** A link to another policy that stays inside Profile when read there (PolicyDocHrefContext). */
+const DocLink = ({ doc, hash, ...rest }: { doc: PolicyDoc; hash?: string } & Omit<ComponentProps<typeof Link>, "to">) => {
+  const href = useContext(PolicyDocHrefContext);
+  return <Link to={href(doc, hash)} {...rest} />;
+};
+
 /* ─────────────────────  COMMUNITY RULES  ───────────────────── */
 export const CommunityContent = () => (
   <div className="space-y-3">
@@ -88,6 +96,9 @@ export const CommunityContent = () => (
         // /admin?view=banreview. The steps three screens down (CANCELLATION_LADDER_RUNGS /
         // RELIABILITY_LADDER_RUNGS) say the same.
         <><strong className="font-semibold">For everyone:</strong> Breaking the rules again and again can pause your account for 7 days while our team looks at it. No one is ever banned automatically. Fraud, harassment, paying outside the app, and pretending to be someone else go straight to our team.</>,
+        // V-610 (first-time audit 12-16): every bullet was about jobs, so a Declutter buyer or seller couldn't tell which
+        // rules were theirs. The same facts the Safety page states (safety.declutter) and the Terms' Declutter section.
+        <><strong className="font-semibold">If you buy or sell on Declutter:</strong> You pay in the app. After pickup you have <strong className="font-semibold">24 hours</strong> to ask the seller for a refund if something is wrong. The full rules are in the <DocLink doc="terms" hash="declutter" className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-rules-declutter-link="">Terms, under Declutter</DocLink>.</>,
       ]}
     />
 
@@ -245,7 +256,7 @@ export const CommunityContent = () => (
     <PolicySection
       icon={Scale}
       title="When something goes wrong"
-      subtitle="Revisions → disputes → admin (must follow in order)"
+      subtitle="First ask for a fix, then open a dispute, then our team decides"
       warning
       anchorId="disputes"
     >
@@ -306,7 +317,7 @@ export const CommunityContent = () => (
     <PolicySection
       icon={ShieldAlert}
       title="When trust breaks: strikes & bans"
-      subtitle="Escalating consequences for bad behavior"
+      subtitle="What happens if someone breaks the rules"
       warning
       anchorId="strikes-bans"
     >

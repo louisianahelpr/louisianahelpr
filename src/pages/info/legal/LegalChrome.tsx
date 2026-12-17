@@ -110,8 +110,11 @@ export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?:
     className={
       cta
         ? "rounded-[20px] border border-border bg-muted/40 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        : "rounded-[20px] border border-border bg-muted/40 px-4 py-3 flex items-center justify-between gap-3"
+        // V-606 (audit 12-16): on a phone "Questions? Contact" sat on one line and "support" wrapped under it beside the
+        // date, so the link looked broken. Below `sm` the date stacks under the line, and the link never splits.
+        : "rounded-[20px] border border-border bg-muted/40 px-4 py-3 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
     }
+    data-policy-footer=""
   >
     <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--ink-deep))" }}>
       {cta ? (
@@ -128,7 +131,7 @@ export const PolicyFooter = ({ updated, cta = false }: { updated?: string; cta?:
               this link is followed by logged-OUT visitors far more often than by
               signed-in ones, and the Profile tab forces a sign-in they may not
               have. /support renders the same form for both. */}
-          <Link to="/support" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+          <Link to="/support" className="font-semibold hover:underline whitespace-nowrap" style={{ color: "hsl(var(--bark))" }}>
             {wl("fd.legal.contact", "Contact support")}
           </Link>
         </>

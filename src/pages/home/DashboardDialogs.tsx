@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type Dispatch, type SetStateAction } from "react";
+import { Suspense, useState, type Dispatch, type SetStateAction } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -6,10 +6,6 @@ import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, BlockUserDialog, 
 import type { useApplyFlow } from "./useApplyFlow";
 import type { useDetailJob } from "./useDetailJob";
 import type { useSaveJob } from "./useSaveJob";
-
-// JOB-165: the Browse sheet's Report offers "Also block <name>" like the job page's ReportJobControl, so it hands over
-// to the same Block sheet.
-const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
 
 /*
  * Jobs > Browse's dialogs, moved out of src/pages/home/Dashboard.tsx unchanged (Q806, the god-component

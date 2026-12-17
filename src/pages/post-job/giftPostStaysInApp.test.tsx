@@ -44,7 +44,8 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       from,
       auth: { getUser: async () => ({ data: { user: { id: "poster-1" } } }) },
-      functions: { invoke: async (_fn: string, { body }: { body: { jobId: string } }) => ({ data: { url: server.own ? `${window.location.origin}/payment-success?job_id=${body.jobId}&native=1` : `https://checkout.stripe.com/c/${body.jobId}` }, error: null }) },
+      // The answer create-payment gives a settled gift: our own public site's payment-success page.
+      functions: { invoke: async (_fn: string, { body }: { body: { jobId: string } }) => ({ data: { url: server.own ? `${new URL((await import("@/lib/authRedirects")).getPublicSiteUrl()).origin}/payment-success?job_id=${body.jobId}&native=1` : `https://checkout.stripe.com/c/${body.jobId}` }, error: null }) },
     },
   };
 });

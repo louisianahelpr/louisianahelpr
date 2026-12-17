@@ -12,12 +12,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { blankComments } from "@/test/helpers/blankNonCode";
 import { PendingApplicationSection } from "@/pages/jobs/appliedJobCard/PendingApplicationSection";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
 
-const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const strip = (s: string) => blankComments(s);
 
 function renderCard(app: Partial<AppliedApp>) {
   return render(

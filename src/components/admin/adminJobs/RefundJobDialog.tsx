@@ -83,7 +83,7 @@ export const RefundJobDialog = ({
               card processing fee Stripe charged (it can&apos;t be returned), and
               a full refund of a first job also keeps its one-time $2 setup fee;
               a partial can be at most what is left after those. Logged to
-              admin_audit_log.
+              the admin log.
             </p>
           </DialogBody>
           {detailJob && (

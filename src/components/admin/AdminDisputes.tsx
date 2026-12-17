@@ -16,6 +16,7 @@ import { logAdminAction } from "@/lib/adminAudit";
 import { disputeFilterCounts } from "./adminDisputes/disputeFilterCounts";
 import { DisputeListEmpty } from "./adminDisputes/DisputeListEmpty";
 import { AdminLoadFailed } from "./AdminLoadFailed";
+import { quickReleaseDescription } from "./adminDisputes/quickReleaseCopy";
 import { DisputeFilters } from "./adminDisputes/DisputeFilters";
 import { DisputeTabs } from "./adminDisputes/DisputeTabs";
 import { DisputeCard } from "./adminDisputes/DisputeCard";
@@ -123,7 +124,6 @@ const AdminDisputes = () => {
     // green badge — while the escrow has not moved. They belong in the WORK
     // queue until `execution_status` says 'executed', so they are pulled back
     // into `openJobs` here and struck out of the Decided audit list below.
-    //
     // The `.or` admits NULL as well as 'pending': the backfill in
     // 20260907194838 stamps every historical row, but a client running against
     // a database where that migration has not landed yet must still find them.
@@ -570,7 +570,7 @@ const AdminDisputes = () => {
             // the cent. Raw `${budget}` rendered a $1,200.40 job as "$1200.4"
             // — no thousands separator, a truncated cent — on the one screen
             // where an admin is asked to confirm moving that exact sum.
-            ? `This releases the escrowed $${formatPriceExact(confirm?.job.budget ?? 0)} to ${profiles[confirm?.job.helper_id || ""] || "the Helpr"} and closes the dispute. This moves real money and can't be undone here.`
+            ? quickReleaseDescription(confirm?.job, profiles[confirm?.job.helper_id || ""] || "the Helpr") // JOB-591: states the take-home
             : `This refunds what ${profiles[confirm?.job.customer_id || ""] || "the poster"} paid for this $${formatPriceExact(confirm?.job.budget ?? 0)} job, less the card processing fee (and a first job's one-time $2 setup fee), and closes the dispute. This moves real money and can't be undone here.`
         }
         primaryLabel={confirm && resolving === confirm.job.id ? "Working…" : (confirm?.action === "release" ? "Release Payment" : "Refund Poster")}

@@ -51,7 +51,7 @@ export const StatusOverrideDialog = ({
         <div className="space-y-3">
           <DialogBody>
             <p>
-              Force the job into a different status. Logged to admin_audit_log and
+              Force the job into a different status. Logged to the admin log and
               both parties are notified.
               {detailJob && <> Current: <strong className="text-foreground">{jobStatusLabel(detailJob.status)}</strong>.</>}
             </p>

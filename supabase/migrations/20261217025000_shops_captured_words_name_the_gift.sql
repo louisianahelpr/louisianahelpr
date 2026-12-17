@@ -99,7 +99,12 @@ BEGIN
       format('The shop accepted your order for %s. $%s came from your gift balance and $%s was charged to your card%s.',
              to_char(o.ready_date, 'FMMonth FMDD'), to_char(v_gift / 100.0, 'FM999999990.00'),
              to_char(v_card / 100.0, 'FM999999990.00'), v_fee_words)
-    END,
+    END
+    -- CHANGED (SHO-244): what happens next, so a newcomer knows where to look.
+    || CASE WHEN public.shop_order_is_service(o.id) THEN ' Open Shops > Orders for the details.'
+            WHEN o.fulfillment = 'helpr_delivers' THEN ' A Helpr brings it to you. Open Shops > Orders to follow it.'
+            WHEN o.fulfillment = 'shop_delivers' THEN ' The shop brings it to you. Open Shops > Orders for the details.'
+            ELSE ' Open Shops > Orders to see where to pick it up.' END,
     '/shops/orders', o.seller_id);
   -- Helpr delivery (20261106194913): the charged order gets its Helpr task now.
   IF o.fulfillment = 'helpr_delivers' THEN

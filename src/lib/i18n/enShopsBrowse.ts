@@ -649,6 +649,7 @@ export const enShopsBrowse = {
   "shb.sp.dl.state": "State",
   "shb.sp.dl.zip": "ZIP code",
   "shb.sp.dl.cancel": "Cancel",
+  "shb.sp.dl.owned": "You own this · Open in Orders",
   "shb.sp.dl.opening": "Opening…",
   "shb.sp.dl.continue": "Continue to payment",
   "shb.sp.dl.openFailed": "We couldn't open the website. Please try again.",

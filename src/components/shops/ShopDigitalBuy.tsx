@@ -15,8 +15,8 @@
  *
  * The server re-checks every rule; nothing here is the protection.
  */
-import { useEffect, useId, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FileDown } from "lucide-react";
@@ -26,14 +26,26 @@ import { Label } from "@/components/ui/label";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchShopItems, formatItemPrice, type ShopItem } from "@/lib/shops/items";
-import { buyerFeeCents, formatCents, requestDigitalPurchase, SHOP_SERVICE_FEE_INCLUDED } from "@/lib/shops/orders";
+import { buyerFeeCents, fetchMyOrders, formatCents, requestDigitalPurchase, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
 import { billingAddressProblem, digitalBuyUrl, type BillingAddress } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+
+/** SHO-370: the downloads this member already owns (a paid, not refunded download order: shops_request_digital_order's
+ * already_bought rule), so Buy is never offered for one. */
+export function ownedDownloadIds(orders: readonly Pick<ShopOrder, "is_digital" | "status" | "shop_order_lines">[] | undefined): Set<string> {
+  const owned = new Set<string>();
+  for (const o of orders ?? []) {
+    if (!o.is_digital || (o.status !== "accepted" && o.status !== "handed_over")) continue;
+    for (const l of o.shop_order_lines ?? []) if (l.item_id) owned.add(l.item_id);
+  }
+  return owned;
+}
 
 export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const headId = useId();
@@ -42,6 +54,14 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const [params, setParams] = useSearchParams();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   const downloads = (items.data ?? []).filter((i) => i.kind === "digital" && i.status === "live");
+  // SHO-370: the member's own orders (the shop page often has none cached), only when this shop sells downloads.
+  const { user } = useAuthReady();
+  const myOrders = useQuery({
+    queryKey: ["shops", "my-orders", user?.id ?? null],
+    queryFn: () => fetchMyOrders(user!.id),
+    enabled: !!user?.id && downloads.length > 0,
+  });
+  const owned = ownedDownloadIds(myOrders.data);
   const [picked, setPicked] = useState<ShopItem | null>(null);
   const [addr, setAddr] = useState<BillingAddress>({ line1: "", city: "", state: "LA", postal_code: "" });
   const [opening, setOpening] = useState(false);
@@ -52,11 +72,24 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   // The app's link-out lands here with ?buy=<item>: open that item's address step.
   const buyParam = params.get("buy");
   // SHO-154 (12-03): the item card's "Buy" sets the same param, so a second card's Buy switches the open step.
+  // SHO-369: the param is used once (then removed, so Cancel can close the step), and the step is scrolled into view with
+  // the first field focused: a buyer landing from the app otherwise sees the top of the shop and no change.
+  const billingRef = useRef<HTMLDivElement>(null);
+  const reveal = useRef(false);
   useEffect(() => {
-    if (!buyParam || picked?.id === buyParam || isNativePlatform) return;
+    if (!buyParam || isNativePlatform) return;
     const hit = downloads.find((d) => d.id === buyParam);
-    if (hit) setPicked(hit);
-  }, [buyParam, downloads, picked]);
+    if (!hit) return;
+    if (picked?.id !== hit.id) setPicked(hit);
+    reveal.current = true;
+    setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
+  }, [buyParam, downloads, picked, setParams]);
+  useEffect(() => {
+    if (!picked || !reveal.current) return;
+    reveal.current = false;
+    billingRef.current?.scrollIntoView?.({ block: "center" });
+    document.getElementById("dl-line1")?.focus({ preventScroll: true });
+  }, [picked]);
   const cancel = () => {
     setPicked(null);
     if (buyParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
@@ -112,7 +145,11 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
               <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
               <p className="text-ds-11 text-muted-foreground">{t("shb.sp.dl.kind")}</p>
             </div>
-            {mode === "none" ? (
+            {owned.has(d.id) ? (
+              <Button asChild variant="outline">
+                <Link to="/shops/orders" data-testid="shop-digital-owned">{t("shb.sp.dl.owned")}</Link>
+              </Button>
+            ) : mode === "none" ? (
               <span className="text-ds-13 font-semibold">{formatItemPrice(d.price_cents)}</span>
             ) : (
               <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
@@ -124,7 +161,7 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
       </ul>
       {mode === "none" && <p className="text-ds-13 text-muted-foreground" data-testid="shop-digital-not-in-app">{t("shb.items.notInApp")}</p>}
       {picked && !isNativePlatform && (
-        <div className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
+        <div ref={billingRef} className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
           {/* SHO-380: a real heading for the step. */}
           <h3 className="text-base font-bold [overflow-wrap:anywhere]">{t("shb.sp.dl.buyTitle", { title: picked.title })}</h3>
           <p className="text-ds-13">

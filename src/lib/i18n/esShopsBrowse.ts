@@ -609,6 +609,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.dl.state": "Estado",
   "shb.sp.dl.zip": "Código postal",
   "shb.sp.dl.cancel": "Cancelar",
+  "shb.sp.dl.owned": "Ya es suyo · Abrir en Pedidos",
   "shb.sp.dl.opening": "Abriendo…",
   "shb.sp.dl.continue": "Seguir al pago",
   "shb.sp.dl.openFailed": "No pudimos abrir la página web. Inténtelo otra vez.",

@@ -1004,7 +1004,8 @@ async function buyDigital(body: Record<string, unknown>, user: { id: string; ema
       payment_method_options: threeDSecureOptions(chargedCents),
       expires_at: Math.floor(Date.now() / 1000) + PAGE_LIFETIME_S,
       success_url: buildRedirectUrl("/shops/orders?bought=1", false),
-      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?item=${itemId}`, false),
+      // SHO-369: backing out of Stripe reopens the same address step (?buy= is what the shop page reads).
+      cancel_url: buildRedirectUrl(`/shops/${item.shop_id}?buy=${itemId}`, false),
     },
     { idempotencyKey: digitalPageKey(o.id, isRetry) },
   ));

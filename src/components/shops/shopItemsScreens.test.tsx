@@ -19,7 +19,7 @@
  *  5. ShopDailyCap: an emptied box removes a saved limit only as the named
  *     "Remove limit" action, sending NULL (should-fix 3).
  *
- * @mutate src/components/shops/ShopItemEditor.tsx | toast.success(next === "live" ? wordInLang("sed.ie.savedLive", | toast.success(next === "nope" ? wordInLang("sed.ie.savedLive",
+ * @mutate src/components/shops/ShopItemEditor.tsx | else if (next === "live") toast.success(wordInLang("sed.ie.savedLive", | else if (next === "nope") toast.success(wordInLang("sed.ie.savedLive",
  * @mutate src/components/shops/ShopItemsSection.tsx |       ) : items.isError && !items.data && editing !== "new" ? ( |       ) : items.isError && editing !== "new" ? (
  * @mutate src/components/shops/ShopItemsSection.tsx |           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}> |           <Button type="button" variant="outline" size="sm" onClick={() => undefined} disabled={items.isFetching}>
  * @mutate src/components/shops/ShopItemsSection.tsx |             <p className="text-ds-13">{t("sed.it.gone")}</p> |             <p className="text-ds-13">Loading…</p>
@@ -38,9 +38,9 @@
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |   if (!row.owner_last_rejected_at) return null; |   return null;
  * @mutate src/components/shops/shopItemEditorInputs.ts |   if (!/^\d+$/.test(t)) throw new Error(code); |   if (!/^\d*$/.test(t)) throw new Error(code);
  * @mutate src/components/shops/ShopItemEditor.tsx |   const cottageUnknown = d.kind === "home_food" && !cottage.data; |   const cottageUnknown = false;
- * @mutate src/components/shops/ShopItemEditor.tsx |   if (x.photos < 3) out.push( |   if (x.photos < 0) out.push(
+ * @mutate src/components/shops/shopItemPublishBlockers.ts |   if (x.photos < 3) out.push( |   if (x.photos < 0) out.push(
  * @mutate src/components/shops/ShopItemEditor.tsx | After a rejection, new items are checked by an admin for 30 days. | New items may be checked.
- * @mutate src/components/shops/ShopItemEditor.tsx |   const price = x.price.replace(/[$,\s]/g, ""); |   const price = x.price.replace(/[$\s]/g, "");
+ * @mutate src/components/shops/shopItemPublishBlockers.ts |   const price = x.price.replace(/[$,\s]/g, ""); |   const price = x.price.replace(/[$\s]/g, "");
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (field && document.getElementById(`item-${field}`)) {\n      setFieldError({ field, msg: shopsErrorMessage(err) }); |     if (false) {\n      setFieldError({ field, msg: shopsErrorMessage(err) });
  * @mutate src/components/shops/ShopItemEditor.tsx |     enabled: !!id && (status === "rejected" \|\| status === "draft" \|\| status === "pending_review"), |     enabled: !!id && status === "rejected",
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (merged.kindChanged) setTicked([]); |     if (false) setTicked([]);
@@ -426,7 +426,7 @@ describe("ShopItemEditor", () => {
   });
 
   // Launch pass 1: a service or rental asks for notice; made goods keep "make it".
-  // @mutate src/components/shops/ShopItemEditor.tsx | {d.kind === "service" \|\| d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : | {false ? wordInLang("sed.ie.noticeDays", "Days' notice you need") :
+  // @mutate src/components/shops/ShopItemEditor.tsx | {d.kind === "service" \|\| d.kind === "rental" \|\| d.kind === "farm" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : | {false ? wordInLang("sed.ie.noticeDays", "Days' notice you need") :
   it("a service's days box asks for notice, not days to make it", () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "draft", kind: "service", subtype: "home_service" })} onCreated={() => {}} onDone={() => {}} />);
     expect(screen.getByLabelText("Days' notice you need")).toBeTruthy();
@@ -434,18 +434,19 @@ describe("ShopItemEditor", () => {
   });
 
   // @mutate src/components/shops/ShopItemEditor.tsx |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: errorUnderFieldOrToast, |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
-  it("S041: a refused stock count from 'Save stock and ready time' shows under the stock box, not as a toast", async () => {
-    renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", stock_count: 3 })} onCreated={() => {}} onDone={() => {}} />);
+  it("S041: a refused stock count from the stock-only save shows under the stock box, not as a toast", async () => {
+    // SHO-143: that button is on a waiting item only.
+    renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "pending_review", stock_count: 3 })} onCreated={() => {}} onDone={() => {}} />);
     const stock = screen.getByLabelText("How many are ready");
     fireEvent.change(stock, { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save stock and ready time" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save stock only (keeps it in review)" }));
     await waitFor(() => expect(stock.getAttribute("aria-invalid")).toBe("true"));
     expect(document.getElementById("item-stock-error")?.textContent).toMatch(/^Type how many you have ready \(0 to 9,999\)/); // SHO-134
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  // @mutate src/components/shops/ShopItemEditor.tsx |   if (x.photos > 12) out.push( |   if (false) out.push(
-  // @mutate src/components/shops/ShopItemEditor.tsx |   if (x.digitalFiles === 0) out.push( |   if (false) out.push(
+  // @mutate src/components/shops/shopItemPublishBlockers.ts |   if (x.photos > 12) out.push( |   if (false) out.push(
+  // @mutate src/components/shops/shopItemPublishBlockers.ts |   if (x.digitalFiles === 0) out.push( |   if (false) out.push(
   it("S041: Publish says the server's price range, too many photos, and a download with no files, before it is pressed", () => {
     const base = { photos: 3, title: "Pecan pie", unticked: 0, cottageNeedsTick: false, cottageUnknown: false };
     expect(publishBlockers({ ...base, price: "0.50" })).toEqual(["Set a price from $1 to $5,000."]);
@@ -468,7 +469,8 @@ describe("ShopItemEditor", () => {
     expect(screen.getByTestId("item-price-per-option").textContent).toContain("From $18, set per option below.");
     expect(screen.queryByLabelText("How many are ready")).toBeNull();
     expect(screen.queryByLabelText("I have some ready now")).toBeNull();
-    expect(screen.getByRole("button", { name: "Save ready time" })).toBeTruthy();
+    // SHO-143: a live item's Save changes saves the ready time; the ready-time-only save is for a waiting item.
+    expect(screen.queryByRole("button", { name: /Save ready time/ })).toBeNull();
   });
 
   it("an item without options still offers How many are ready", async () => {

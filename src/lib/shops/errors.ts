@@ -501,6 +501,16 @@ function inMemberLanguage(text: string): string {
   return text;
 }
 
+/**
+ * SHO-157: shops_get_shop's "no such shop" (PT404 shop_not_found), or a malformed id the server could not read as a
+ * uuid (22P02): the only errors that mean the link is dead. Anything else (offline, timeout, 5xx) gets Try again.
+ */
+export function isShopNotFound(err: unknown): boolean {
+  const e = err as { message?: unknown; code?: unknown } | null;
+  if (e?.code === "PT404" || e?.code === "22P02") return true;
+  return typeof e?.message === "string" && /(^|[^a-z0-9_])shop_not_found($|[^a-z0-9_])/.test(e.message);
+}
+
 /** The plain-words message for any error a Shops call threw or returned. */
 export function shopsErrorMessage(err: unknown): string {
   return inMemberLanguage(shopsErrorWords(err));

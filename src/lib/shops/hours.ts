@@ -32,7 +32,8 @@ export function openStatus(hours: ShopHour[], now: Date = new Date()): { open: b
     const time = fmtTime(current.closes);
     return { open: true, label: wordInLang("shb.hours.openUntil", `Open now · until ${time}`, { time }) };
   }
-  for (let d = 0; d < 7; d++) {
+  // SHO-173: d === 7 is the same weekday next week (a shop open one day a week, after today's hours).
+  for (let d = 0; d <= 7; d++) {
     const day = (weekday + d) % 7;
     const next = hours
       .filter((h) => h.weekday === day && (d > 0 || h.opens > hhmm))

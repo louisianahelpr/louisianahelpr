@@ -27,7 +27,7 @@
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -130,7 +130,10 @@ describe("SHO-111: a save never writes back a stock count an order moved", () =>
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(api.updateShopItem).toHaveBeenCalledTimes(1));
     expect(api.updateShopItem.mock.calls[0][2]).toBe(6);
-    fireEvent.click(screen.getByRole("button", { name: "Save stock and ready time" }));
+    // SHO-143: the stock-only save is on a waiting item (a live item's Save changes saves stock too).
+    cleanup();
+    renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "pending_review" })} onCreated={() => undefined} onDone={() => undefined} />);
+    fireEvent.click(screen.getByRole("button", { name: "Save stock only (keeps it in review)" }));
     await waitFor(() => expect(api.setShopItemStock).toHaveBeenCalledTimes(1));
     expect(api.setShopItemStock.mock.calls[0][3]).toBe(6);
   });

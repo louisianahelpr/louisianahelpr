@@ -29,6 +29,16 @@ export function squarePhotoUrl(publicUrl: string, px: number): string | null {
   return `${publicUrl.slice(0, at)}/storage/v1/render/image/public/${publicUrl.slice(at + PUBLIC_OBJECT.length)}?width=${px}&height=${px}&resize=cover&quality=55`;
 }
 
+/**
+ * SHO-163 (Shops audit 12-03): the same render endpoint at a set WIDTH, keeping the photo's own shape (a shop's wide
+ * cover). Null for a URL that is not a public Storage object, as squarePhotoUrl.
+ */
+export function widePhotoUrl(publicUrl: string, px: number): string | null {
+  const at = publicUrl.indexOf(PUBLIC_OBJECT);
+  if (publicUrl.includes("?") || at < 0) return null;
+  return `${publicUrl.slice(0, at)}/storage/v1/render/image/public/${publicUrl.slice(at + PUBLIC_OBJECT.length)}?width=${px}&quality=60`;
+}
+
 /** The card's srcSet: the small square, then the 480 card photo it already asks for (`cardUrl`, photoCardUrl). */
 export function cardPhotoSrcSet(publicUrl: string, cardUrl: string, cardPx: number): string | undefined {
   const small = squarePhotoUrl(publicUrl, CARD_PHOTO_SMALL_PX);

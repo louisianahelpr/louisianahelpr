@@ -50,7 +50,7 @@ export function hiredHelprFace(
   // Q2668 (audit 1102e row 1): the step line says "Fix it and mark it done by <revision_deadline>", so the page's one
   // primary is that step, never only Message / Open in Jobs. Once marked (revision_completed_at), the poster checks it.
   const fixOwed = !ended && !job.is_group_job && job.status === "revision_requested" && workIsBackWithHelper(job);
-  if (fixOwed && o.markFixDone) return { label: "Mark it done", onClick: o.markFixDone, tone: "primary", disabled: !!o.markingFix };
+  if (fixOwed && o.markFixDone) return { label: "Mark fix done", onClick: o.markFixDone, tone: "primary", disabled: !!o.markingFix };
   const workUnderway = helperProgress(row, o.trackingStatus).workUnderway;
   const line = helperStatusLine(
     { id: `page-${job.id}`, job: row, job_id: job.id, helper_id: o.userId, status: app?.status ?? "accepted", closed_reason: app?.closed_reason ?? null, posterName: o.posterFirst } as unknown as AppliedApp,

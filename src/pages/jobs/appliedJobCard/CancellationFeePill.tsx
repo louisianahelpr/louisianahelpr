@@ -28,7 +28,7 @@ export function cancellationFeeLine(
   payoutReady: boolean | null = null,
 ): { label: string; sent: boolean; finishSetup?: boolean } {
   if (jobStatus === "waived" || row?.status === "waived" || row?.status === "reversed") {
-    return { label: "No payment for the cancelled job", sent: false };
+    return { label: wordInLang("jw.cx.noFeeOwed", "No payment for the cancelled job"), sent: false };
   }
   if (row?.status === "paid") {
     const amount = Number(row.helper_amount);
@@ -89,7 +89,17 @@ export function CancellationFeePill({
     ...payoutStatusQueryOptions,
     enabled: feeRow?.status === "failed" && !!helperId,
   });
-  if (!hasFee || job.cancellation_fee == null) return null;
+  if (!hasFee || job.cancellation_fee == null) {
+    // FTU-0523: the poster cancelled and no fee was owed, so the Helpr is told plainly that no money is coming
+    // instead of a blank space under "Cancelled by the person who posted it".
+    const posterCancelled = !!job.cancelled_by && job.cancelled_by === job.customer_id && job.helper_id !== job.cancelled_by;
+    if (!posterCancelled) return null;
+    return (
+      <p className="text-ds-11 font-medium" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+        {wordInLang("jw.cx.noFeeOwed", "No payment for the cancelled job")}
+      </p>
+    );
+  }
   const status = job.cancellation_fee_status as string;
   // NET, not gross. `jobs.cancellation_fee` is what the POSTER is charged;
   // the helper's share arrives minus the platform commission, so quoting the

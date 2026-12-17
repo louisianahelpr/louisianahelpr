@@ -24,7 +24,7 @@ import { formatUnreadBadge } from "@/lib/format";
  */
 export const YOU_ROWS = [
   { key: "earnings", label: "Money" },
-  { key: "notifications", label: "Notifications" },
+  { key: "notifications", label: "Notification settings" }, // FTU-0604: not the bell
   { key: "settings", label: "Settings" },
   // FTU-0603 (Q3-39): the row carries the title of the screen it opens ("Help"); its line says what is there.
   { key: "support", label: "Help" },
@@ -60,8 +60,8 @@ const ICON: Record<RowKey, ReactNode> = {
 
 /** The captions known before any data (the skeleton draws these too). Money's is data, so it is not here. */
 export const YOU_STATIC_CAPTIONS: Partial<Record<RowKey, string>> = {
-  // Short enough to sit whole beside "Notifications" at 375 (it was cut, audit 2026-10-29 A3-L4).
-  notifications: "Alerts and email",
+  // FTU-0604: no caption beside "Notification settings": the name says what it is, and the one caption ("What we tell
+  // you, and how", Settings) would be cut at 375 beside it.
   // Fix queue 1203 V-304: names bigger text and dark mode (Settings > Color and text), so someone who needs them finds them.
   settings: "Bigger text, dark mode, account",
   support: "Questions, the tour, a real person",
@@ -83,7 +83,6 @@ const ROW_KEY: Record<RowKey, MsgKey> = {
   admin: "yp.you.row.admin",
 };
 const CAPTION_KEY: Partial<Record<RowKey, MsgKey>> = {
-  notifications: "yp.you.cap.notifications",
   settings: "yp.you.cap.settingsLook",
   support: "yp.you.cap.support",
 };

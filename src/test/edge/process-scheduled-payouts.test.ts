@@ -286,6 +286,23 @@ describe("process-scheduled-payouts edge function", () => {
       expect((transferArg.metadata as Record<string, unknown>).onboarding_fee_first_payout).toBe("true");
     });
 
+    // FTU-0547 (audit ml-1216): the release flip's trigger already wrote "Payout released" for this Helpr, so the run
+    // adds its fee clause to that row and writes no second "Payout sent".
+    // @mutate supabase/functions/process-scheduled-payouts/index.ts |         if (triggerRow) { |         if (false) {
+    it("FTU-0547: one payout notice; the setup fee clause goes on the trigger's Payout released row", async () => {
+      seedPayableJob(scenario);
+      scenario.reads.notifications = { rows: [{ id: "n-released", message: 'Your $86.00 pay for "Mow" is on its way to your bank. It lands on your usual payout schedule.' }] };
+      const fn = await load();
+      const res = await fn.fetch(fn.request({ headers: { Authorization: `Bearer ${CRON_SECRET}` }, body: {} }));
+      expect(res.status).toBe(200);
+      const notes = scenario.writes.filter((w) => w.table === "notifications");
+      expect(notes.filter((w) => w.op === "insert" && JSON.stringify(w.payload).includes("Payout sent"))).toEqual([]);
+      const upd = notes.find((w) => w.op === "update");
+      expect((upd?.payload as { message?: string }).message).toBe(
+        'Your $86.00 pay for "Mow" is on its way to your bank (one-time $2.00 account setup fee deducted). It lands on your usual payout schedule.',
+      );
+    });
+
     it("takes a non-whole-dollar fee BEFORE the one whole-dollar floor, not between two (Q236)", async () => {
       seedPayableJob(scenario, { job: { urgent_fee: 19.5 } });
       scenario.reads.platform_settings = { rows: [{ onboarding_fee_cents: 230 }] };

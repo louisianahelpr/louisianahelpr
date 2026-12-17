@@ -37,7 +37,7 @@ export const enSettings = {
   "settings.homesBlurb": "Find a place or list one",
   "settings.comingSoon": "Coming soon",
   // Updates
-  "settings.notifications": "Notifications",
+  "settings.notifications": "Notification settings",
   "settings.notificationsSub": "What we tell you, and how",
   "settings.savedSearches": "Saved searches",
   "settings.savedSearchesSub": "Get a heads-up when something new matches a search you saved",

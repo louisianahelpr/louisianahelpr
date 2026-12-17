@@ -38,7 +38,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { seedBoundaryDropsRow } from "../_shared/seedBoundary.ts";
 import { fetchFunction, invocationDeadline } from "../_shared/functionFetch.ts";
 import {
-  IDENTITY_REMINDER_LINK,
+  identityReminderLink,
   identityReminderCopy,
   PAYOUT_SETUP_REMINDER_LINK,
   PAYOUT_SETUP_REMINDER_TYPE,
@@ -100,7 +100,7 @@ serve(async (req) => {
       if (profErr) defects.push(`profile ${c.helper_id}: ${profErr.message}`);
       const payoutReady = !!prof?.stripe_account_id && prof?.stripe_payouts_enabled === true;
       const { title, message } = payoutReady ? identityReminderCopy(c.stage, c.job_title) : payoutSetupReminderCopy(c.stage, c.job_title);
-      const link = payoutReady ? IDENTITY_REMINDER_LINK : PAYOUT_SETUP_REMINDER_LINK;
+      const link = payoutReady ? identityReminderLink(c.job_id) : PAYOUT_SETUP_REMINDER_LINK;
       const row = { user_id: c.helper_id, job_id: c.job_id, title, message, type: PAYOUT_SETUP_REMINDER_TYPE, link };
       const { data: noted, error: noteErr } = await supabase.from("notifications").insert(row).select("id");
       if (noteErr) {

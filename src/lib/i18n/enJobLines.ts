@@ -38,7 +38,7 @@ export const enJobLines = {
   "jl.waitAccept": "Waiting on {name} to accept the offer",
   "jl.offeredYou": "{name} offered you this job",
   "jl.fixWait": "Waiting on {name}'s fix",
-  "jl.fixIt": "Fix it and mark it done",
+  "jl.fixIt": "Fix it, then tap Mark fix done",
   "jl.fixSent": "{name} sent the fix. Check it and approve",
   "jl.youSentWait": "You sent the fix. Waiting on {name} to check it",
   "jl.youSentUntil": "You sent the fix. {name} has until {when} to check it",

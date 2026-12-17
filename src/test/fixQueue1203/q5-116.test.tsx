@@ -76,9 +76,10 @@ describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)",
       expect(enAccount[key].length).toBeGreaterThan(5);
       expect(esAccount[key].length).toBeGreaterThan(5);
     }
-    // FTU-1424: the lock names both Face ID and Touch ID, like the body line under it.
-    expect(enAccount["sec.faceTitle"]).toBe("Require Face ID or Touch ID to open");
-    expect(esAccount["sec.faceTitle"]).toContain("Touch ID");
+    // FTU-1424 then FTU-0612: the lock names the phone's own unlock ({method}); with none read, neutral words.
+    expect(enAccount["sec.faceTitleNamed"]).toBe("Require {method} to open");
+    expect(esAccount["sec.faceTitleNamed"]).toContain("{method}");
+    expect(enAccount["sec.faceTitle"]).not.toMatch(/Face ID|Touch ID/);
   });
 
   it("FTU-0622: Warnings history cards do not lift on hover (they are not links)", () => {

@@ -44,7 +44,8 @@ export const TAB_TITLES: Record<Exclude<Tab, "landing">, string> = {
   referral: "Referrals",
   subscription: "Membership",
   support: "Help",
-  notifications: "Notifications",
+  // FTU-0604: "Notifications" was also the bell (the inbox); this is the preferences screen.
+  notifications: "Notification settings",
   // Fix queue 1203 V-319: a calm name for a new member; the page itself still explains warnings and strikes.
   warnings: "Account standing",
   credentials: "Licenses & insurance",

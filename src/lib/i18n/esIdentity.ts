@@ -50,6 +50,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.miss.selfieMatch": "Stripe no pudo comparar su selfie con la identificación.",
   "idv.miss.selfie": "Stripe no pudo usar su selfie.",
   "idv.card.startTitle": "Verifique su identidad con Stripe",
+  "idv.card.startCompactWhy": "Hágalo ahora: sin esto no puede tocar Voy en camino. Toma unos 2 minutos, a veces hasta un día en aprobarse.",
   "idv.card.startBody": "Antes de su próximo trabajo, Stripe revisa una identificación con foto y una selfie. Toma unos 2 minutos, una sola vez.",
   "idv.card.startCta": "Verificar mi identidad",
   "idv.card.continueTitle": "Termine su verificación de identidad",

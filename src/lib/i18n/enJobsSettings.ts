@@ -36,7 +36,7 @@ export const enJobsSettings = {
   "jset.credentials.desc": "Show them for jobs that need a license",
   "jset.work-record.label": "Work record",
   "jset.work-record.desc": "A record of what you've earned here, to show a landlord or lender",
-  "jset.job-reminders.label": "Notifications",
+  "jset.job-reminders.label": "Notification settings",
   "jset.job-reminders.desc": "Choose which job reminders you get",
   // FTU-0629: the Wrapped row; its title is the screen's own, "Your 2026 Wrapped" in December and "Your 2026 so far"
   // the rest of the year (TAB_TITLES.wrapped, wrappedSeasonLabel()). Plain words with {year} (designAuditR2):

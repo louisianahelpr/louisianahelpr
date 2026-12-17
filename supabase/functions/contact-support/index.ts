@@ -59,11 +59,13 @@ import { supportRequestKey } from '../_shared/alertPolicy.ts'
 // FROM_CONTACT keeps the "Helpr Contact" display name for this INTERNAL relay
 // only — it makes the support inbox sortable at a glance and never reaches a
 // customer. It is defined in exactly one place now (_shared/resend.ts).
-import { FROM_CONTACT, SUPPORT_EMAIL, sendWithResend } from '../_shared/resend.ts'
+import { FROM_CONTACT, FROM_SUPPORT, SUPPORT_EMAIL, queueEmail, sendWithResend } from '../_shared/resend.ts'
 import { isTestRecipient } from '../_shared/testRecipient.ts'
 // The email itself is a react-email component now (see the note on
 // renderSupportEmail below), so nothing in this file builds HTML by hand.
 import { SupportRequestEmail } from '../_shared/email-templates/support-request.tsx'
+import { SupportReceiptEmail } from '../_shared/email-templates/support-receipt.tsx'
+import { SUPPORT_RECEIPT_TEMPLATE, supportReceiptCopy } from '../_shared/supportReceipt.ts'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
@@ -418,6 +420,28 @@ serve(async (req) => {
             )
           }
         }
+      }
+    }
+
+    // FTU-0585: the sender's receipt, so a newcomer has proof in their inbox that the message arrived and where the
+    // answer comes from. After the guest limits above; fixed words only (nothing typed is echoed); a guest at the
+    // address they typed, a member at their profile address. Never for a test or fixture sender. Best effort: a
+    // receipt that fails to queue never fails a request that was already recorded.
+    if (!testSubmitter) {
+      try {
+        const { html: rHtml, text: rText } = await renderEmail(React.createElement(SupportReceiptEmail, { signedIn: !!userId }))
+        const queued = await queueEmail(admin, {
+          to: email,
+          subject: supportReceiptCopy(!!userId).subject,
+          html: rHtml,
+          text: rText,
+          templateName: SUPPORT_RECEIPT_TEMPLATE,
+          from: FROM_SUPPORT,
+          replyTo: SUPPORT_EMAIL,
+        })
+        if (!queued.ok) console.error('[contact-support] receipt not queued:', queued.error)
+      } catch (receiptErr) {
+        console.error('[contact-support] receipt failed:', receiptErr instanceof Error ? receiptErr.message : String(receiptErr))
       }
     }
 

@@ -367,7 +367,7 @@ describe("the completion gate, and the one that is the SERVER's to add", () => {
       "Start working is on the row while the before photo is still owed",
     ).toBeNull();
     expect(START_WORKING_IS_SERVER_GATED, "the server must still refuse working without the photo").toBe(true);
-    expect(BEFORE_PHOTO_GATE_REASON, "the reason no longer names the control").toContain("Before photo");
+    expect(BEFORE_PHOTO_GATE_REASON, "the reason names the control by its words (JOB-281)").toContain('"Take before photo"');
   });
   it("adding the before photo clears it — Start working is ENABLED", async () => {
     const { container } = await renderStep(

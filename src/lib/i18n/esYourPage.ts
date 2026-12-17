@@ -33,7 +33,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.activity": "Su actividad",
   "yp.you.menu": "Perfil",
   "yp.you.row.earnings": "Dinero",
-  "yp.you.row.notifications": "Notificaciones",
+  "yp.you.row.notifications": "Ajustes de notificaciones",
   "yp.you.row.settings": "Ajustes",
   "yp.you.row.support": "Ayuda",
   "yp.you.row.admin": "Administración",

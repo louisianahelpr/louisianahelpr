@@ -442,7 +442,7 @@ export const ProfileTabPanels = ({
         <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
           <ProfileTabBody>
             <ProfileTabHeader
-              title={wordInLang("settings.notifications", "Notifications")}
+              title={wordInLang("settings.notifications", "Notification settings")}
               onBack={onBackFromTab}
             />
             {/* M11 (owner 11-16, replacing 11-01's texts-first): push FIRST, then Text alerts (still above the long list of

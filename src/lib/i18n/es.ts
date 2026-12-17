@@ -825,7 +825,7 @@ export const es: Record<MsgKey, string> = {
   "settings.shopsBlurb": "Compre local o abra una tienda",
   "settings.homesBlurb": "Encuentre un lugar o publique uno",
   "settings.comingSoon": "Muy pronto",
-  "settings.notifications": "Notificaciones",
+  "settings.notifications": "Ajustes de notificaciones",
   "settings.notificationsSub": "Qué le avisamos y cómo",
   "settings.savedSearches": "Búsquedas guardadas",
   "settings.savedSearchesSub": "Le avisamos cuando haya algo nuevo que coincida",

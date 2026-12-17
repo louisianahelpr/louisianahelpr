@@ -3,6 +3,7 @@ import { render, screen, within, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import postcss from "postcss";
 import tailwindcss from "tailwindcss";
 import loadConfig from "tailwindcss/loadConfig";
@@ -30,9 +31,9 @@ import { todayLocalISO } from "@/lib/dateUtils";
  *     the calendar action must not be nested inside the navigation button
  *     (a button inside a button is invalid markup).
  *
- * No Supabase behaviour is exercised or described: `userId` is empty, so the
- * tab's one query (blocked dates) is disabled and never runs. The client
- * module is stubbed only so it can be imported without VITE_* env.
+ * No Supabase behaviour is exercised or described: the tab reads nothing itself
+ * (FTU-1397 removed the blocked-dates read). The client module is stubbed only
+ * so it can be imported without VITE_* env.
  */
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
@@ -224,3 +225,22 @@ describe("Schedule card — Add to calendar sits in the meta row, no extra row",
 // the compiled `grid-template-columns` no longer names the 320-480px calendar
 // track, even though the rendered markup is identical.
 // @mutate src/components/profile/scheduleLayout.ts | min-[1024px]:grid-cols-[clamp(320px,42%,480px)_minmax(0,1fr)] | min-[1024px]:grid-cols-2
+
+// FTU-1397: past 10 upcoming jobs the list says so and links the full list; no self-marked "Blocked" is promised.
+describe("FTU-1397: Upcoming jobs cap and the legend", () => {
+  it("11 posted jobs: 10 cards, 'Showing the next 10.' and a link to Posted", () => {
+    const jobs = Array.from({ length: 11 }, (_, i) => job({ id: `j-${i}`, title: `Job ${i}`, date_needed: isoInDays(i + 1) }));
+    renderTab(jobs);
+    const more = document.querySelector("[data-schedule-more]");
+    expect(more?.textContent).toContain("Showing the next 10.");
+    expect(more?.querySelector("a")?.getAttribute("href")).toBe("/jobs?tab=posted");
+  });
+  it("10 jobs: no cap line; and the tab never names a self-marked block", () => {
+    const jobs = Array.from({ length: 10 }, (_, i) => job({ id: `j-${i}`, title: `Job ${i}`, date_needed: isoInDays(i + 1) }));
+    renderTab(jobs);
+    expect(document.querySelector("[data-schedule-more]")).toBeNull();
+    const src = readFileSync(resolve(__dirname, "ScheduleTab.tsx"), "utf8");
+    expect(src).not.toMatch(/marked yourself unavailable|helper_availability"\)/);
+  });
+});
+

@@ -157,6 +157,15 @@ export const enMoneyPages = {
   "mny.rc.taxForms": "Tax forms",
   "mny.rc.summary": "Form 1099-K",
   "mny.rc.january": "If you pass the IRS limit for the year, Stripe emails it to you in January.",
+  "mny.rc.taxExport": "Download your earnings statement",
+  // FTU-1365
+  "mny.rc.save": "Save receipt",
+  "mny.rc.saveFailed": "We couldn't make the receipt file. Try again in a moment.",
+  // FTU-1367: balances under Money's Earned | Spent switcher (MoneyBalances.tsx).
+  "mny.bal.gift": "Gift card balance",
+  "mny.bal.useIt": "Use it",
+  "mny.bal.referral": "Referral credit",
+  "mny.bal.seeIt": "See it",
   // Payout history
   "mny.ph.none": "No payouts yet. When Stripe sends money to your bank, it shows here.",
   "mny.ph.notSetUp": "Set up payouts on the Money page and your bank payouts will show here.",

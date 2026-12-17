@@ -9,6 +9,8 @@ import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { safeStorage } from "@/lib/safeStorage";
 
 interface MonthlyGoalCardProps {
   /** All completed jobs with their date and net payout */
@@ -29,6 +31,30 @@ const localMonthKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMon
 // duplicate is gone — the goal is set here, next to the take-home dollars it
 // is measured against.
 const GOAL_KEY = "helpr:earnings_goal";
+
+/**
+ * FTU-1381: the goal is per ACCOUNT on this device (`helpr:earnings_goal:<user id>`), so a second account on the same
+ * phone never sees the first one's goal. A goal saved under the old shared key is adopted once by the first account
+ * that opens the card, and the shared key is removed.
+ */
+export function goalKey(userId: string | null | undefined): string {
+  return userId ? `${GOAL_KEY}:${userId}` : GOAL_KEY;
+}
+
+export function readGoal(userId: string | null | undefined): number | null {
+  try {
+    const own = safeStorage.getItem(goalKey(userId));
+    if (own) return Number(own);
+    if (!userId) return null;
+    const legacy = safeStorage.getItem(GOAL_KEY);
+    if (!legacy) return null;
+    safeStorage.setItem(goalKey(userId), legacy);
+    safeStorage.removeItem(GOAL_KEY);
+    return Number(legacy);
+  } catch {
+    return null;
+  }
+}
 
 function getMonthlyEarnings(
   jobs: Array<{ created_at: string; netPayout: number }>
@@ -73,14 +99,14 @@ function countStreak(monthlyMap: Record<string, number>): number {
 }
 
 export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoalCardProps) {
-  const [goal, setGoal] = useState<number | null>(() => {
-    try {
-      const stored = localStorage.getItem(GOAL_KEY);
-      return stored ? Number(stored) : null;
-    } catch {
-      return null;
-    }
-  });
+  const userId = useAuthReady().user?.id ?? null;
+  const [goal, setGoal] = useState<number | null>(() => readGoal(userId));
+  const [goalOwner, setGoalOwner] = useState(userId);
+  if (goalOwner !== userId) {
+    // Another account signed in on this device: its own goal, never the last one's.
+    setGoalOwner(userId);
+    setGoal(readGoal(userId));
+  }
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [celebrated, setCelebrated] = useState(false);
@@ -117,11 +143,11 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
     }
     setGoal(val);
     try {
-      localStorage.setItem(GOAL_KEY, String(val));
+      safeStorage.setItem(goalKey(userId), String(val));
     } catch { /* best-effort */ }
     hapticLight();
     setEditing(false);
-  }, [draft, t]);
+  }, [draft, t, userId]);
 
   const monthName = new Date().toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long" });
 

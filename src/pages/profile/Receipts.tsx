@@ -39,6 +39,8 @@ import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
 import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
 import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
+import { SaveReceiptButton } from "@/pages/profile/receipts/SaveReceiptButton";
+import type { ReceiptDocumentInput } from "@/lib/receiptDocument";
 
 /**
  * Board 177, RECEIPTS, FEES OWED, TAX FORMS (You → Money → Receipts).
@@ -87,6 +89,25 @@ interface Receipt {
   detailNote?: string;
   /** V-379: what the money was for, shown as a small tag on the row (a job you paid for, a tip, something you bought). */
   kind?: ReceiptKind;
+}
+
+/** FTU-1365: the opened receipt's own rows, in the reader's words, for its PDF (SaveReceiptButton). */
+function receiptDocInput(r: Receipt, t: (k: "mny.rc.paidOn" | "mny.rc.totalPaid" | "mny.rc.refunded" | "mny.rc.youPaid" | "mny.rc.total") => string): ReceiptDocumentInput {
+  const rows: ReceiptDocumentInput["rows"] = (r.lines ?? []).map((l) => ({ label: moneyWord(l.label), value: formatCents(l.cents) }));
+  if (r.chargedCents != null) {
+    rows.push({ label: t("mny.rc.totalPaid"), value: formatCents(r.chargedCents), strong: true });
+    if (r.refundedCents) rows.push({ label: t("mny.rc.refunded"), value: `-${formatCents(r.refundedCents)}` });
+    if (r.refundedCents && r.cents != null) rows.push({ label: t("mny.rc.youPaid"), value: formatCents(r.cents), strong: true });
+  } else if (r.cents != null) {
+    rows.push({ label: r.amountCaption ? moneyWord(r.amountCaption) : t("mny.rc.total"), value: formatCents(r.cents), strong: true });
+  }
+  return {
+    title: r.title,
+    paidOn: r.ms > 0 ? formatLongDate(new Date(r.ms)) : null,
+    rows,
+    note: r.detailNote ? moneyWord(r.detailNote) : null,
+    generatedOn: formatLongDate(new Date()),
+  };
 }
 
 /** V-379: every receipt is money that left this member's card; the tag says what for. */
@@ -251,7 +272,8 @@ const card = "rounded-2xl liquid-glass";
 const ink = { color: "hsl(var(--ink-deep))" };
 const quiet = { color: "hsl(var(--olivewood) / 0.7)" };
 const rust = { color: "hsl(var(--accent-ink))" };
-const label = "text-ds-11 font-semibold uppercase tracking-wide";
+// FTU-1366: sentence-case labels like the rest of the page (the uppercase eyebrow is gone elsewhere).
+const label = "text-ds-13 font-semibold";
 
 export default function Receipts({ onBack }: { onBack?: () => void }) {
   const { user, profile } = useCurrentUser();
@@ -429,6 +451,8 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                       </dl>
                       {r.detailNote && <p className="text-ds-12" style={quiet} data-receipt-detail-note="">{moneyWord(r.detailNote)}</p>}
                       {r.detailLink && <Link to={r.detailLink.to} className="link-standard text-ds-13 font-medium">{moneyWord(r.detailLink.label)}</Link>}
+                      {/* FTU-1365: the opened receipt can be saved, shared or printed (a one-page PDF). */}
+                      <div className="pt-1"><SaveReceiptButton input={() => receiptDocInput(r, t)} /></div>
                     </div>
                   )}
                 </li>
@@ -466,6 +490,10 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             <p className={label} style={quiet}>{t("mny.rc.taxForms")}</p>
             <p className="mt-1.5 text-ds-14 font-semibold" style={ink}>{t("mny.rc.summary")}</p>
             <p className="text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.january")}</p>
+            {/* FTU-1366: the export that does exist, in Money's earnings statement dialog. */}
+            <Link to="/profile?tab=earnings&export=1" data-receipts-tax-export="" className="mt-1 inline-flex min-h-11 items-center text-ds-13 font-semibold underline" style={ink}>
+              {t("mny.rc.taxExport")}
+            </Link>
           </div>
         )}
       </div>

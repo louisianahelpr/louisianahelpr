@@ -101,6 +101,19 @@ describe("payout-setup-reminders", () => {
     expect(String(money.message)).toMatch(/held until your payout account is ready/);
   });
 
+  // FTU-1453 / FTU-0536: the ID reminder opens the sheet on the job it is about (its Working card, open), so Stripe's
+  // return lands back on that job; no job: the Working tab, never Home (owner 2026-10-30: no ID prompts on Home).
+  it("payout account ready: the ID reminder links the job's Working card with verify_id=1; no job: the Working tab", async () => {
+    scenario.reads.profiles = { rows: [{ stripe_account_id: "acct_1", stripe_payouts_enabled: true }] };
+    scenario.rpc.claim_payout_setup_reminders = [claim("day1"), { ...claim("day3"), job_id: null }];
+    const res = await run();
+    expect(res.status).toBe(200);
+    const [withJob, noJob] = notices();
+    expect(withJob.title).toBe("Verify your ID before you head out");
+    expect(withJob.link).toBe(`/jobs?tab=working&job=${JOB}&open=1&verify_id=1&verify_reason=start`);
+    expect(noJob.link).toBe("/jobs?tab=working&verify_id=1&verify_reason=start");
+  });
+
   it("a notice the database refuses releases the claim, sends no email, and is a defect", async () => {
     scenario.rpc.claim_payout_setup_reminders = [claim("day1")];
     scenario.writeErrors.notifications = { message: "permission denied", code: "42501" };

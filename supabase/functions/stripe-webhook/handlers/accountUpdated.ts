@@ -325,8 +325,9 @@ export async function handleAccountUpdated(
     // notice when it gets there first (Q873), so exactly one writer sends it.
     await insertNotifications(supabase, {
       user_id: helperProfile.user_id,
-      title: "Payout account verified",
-      message: "Your payout account is fully set up! You can now get paid for jobs, Declutter sales and deliveries.",
+      // FTU-1446: "verified" is the ID badge's word, and "You can now get paid" was false while the ID check held job pay.
+      title: "Payouts are on",
+      message: "Your bank is added. Pay for jobs, Declutter sales and deliveries goes there.",
       type: "success",
       // Name the tab. Bare "/profile" opens the LANDING tab (resolveTab,
       // src/pages/profile/types.ts), which says nothing about payouts.

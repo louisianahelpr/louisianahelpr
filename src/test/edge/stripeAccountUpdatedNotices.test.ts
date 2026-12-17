@@ -131,7 +131,7 @@ describe("Q872/Q874/Q875 — account.updated re-confirms enabled, de-dupes needs
       ]),
     );
     expect(writes[1].selectCols).toBe("id");
-    expect(noticeTitles()).not.toContain("Payout account verified");
+    expect(noticeTitles()).not.toContain("Payouts are on");
   });
 
   it("Q872: a re-check that finds the account gone also reverts", async () => {
@@ -145,7 +145,7 @@ describe("Q872/Q874/Q875 — account.updated re-confirms enabled, de-dupes needs
 
     expect(res.status).toBe(200);
     expect(cacheWrites()).toHaveLength(2);
-    expect(noticeTitles()).not.toContain("Payout account verified");
+    expect(noticeTitles()).not.toContain("Payouts are on");
   });
 
   it("Q872: a re-check that agrees keeps the write and sends one verified notice", async () => {
@@ -155,7 +155,7 @@ describe("Q872/Q874/Q875 — account.updated re-confirms enabled, de-dupes needs
 
     expect(res.status).toBe(200);
     expect(cacheWrites()).toHaveLength(1);
-    expect(noticeTitles()).toEqual(["Payout account verified"]);
+    expect(noticeTitles()).toEqual(["Payouts are on"]);
   });
 
   it("Q872: a revert that errors answers 500 so Stripe redelivers", async () => {

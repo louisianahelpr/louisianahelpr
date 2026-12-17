@@ -213,7 +213,9 @@ describe("Q4-23 / Q4-53", () => {
     expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' WHEN v_reopen THEN 'Delivery near you is open again' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
     // The newest statement about the raise trigger creates it, on raised_cents going up, running that function.
     const stmts = migrationFiles(dir).flatMap((f) => blankSqlComments(readFileSync(resolve(dir, f), "utf8")).replace(/\s+/g, " ")
-      .split(";").filter((x) => /\btrg_helpr_tasks_offer_raise\b/.test(x)).map((x) => x.trim()));
+      .split(";").map((x) => x.trim())
+      // FTU-1283: a later restatement of the function names the trigger in its body; only trigger statements count.
+      .filter((x) => /\btrg_helpr_tasks_offer_raise\b/.test(x) && /^(CREATE|DROP) TRIGGER\b/i.test(x)));
     expect(stmts.length).toBeGreaterThan(1);
     expect(stmts[stmts.length - 1]).toBe("CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents ON public.helpr_tasks FOR EACH ROW WHEN (NEW.raised_cents > OLD.raised_cents) EXECUTE FUNCTION public.helpr_task_offer_online()");
     // The Helpr's notice reads in Spanish too.

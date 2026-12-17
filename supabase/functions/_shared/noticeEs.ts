@@ -255,6 +255,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Unread message", "Mensaje sin leer"],
   ["You're both confirmed", "Los dos confirmaron"],
   ["Payout account verified", "Cuenta de pagos verificada"],
+  // FTU-1446
+  ["Payouts are on", "Los pagos están activos"],
+  ["Your bank is added. Pay for jobs, Declutter sales and deliveries goes there.", "Su banco está agregado. Ahí llega el pago de trabajos, ventas de Declutter y entregas."],
   ["Has this job been finished?", "¿Se terminó este trabajo?"],
   ["Did you finish this job?", "¿Terminó este trabajo?"],
   ["Verification Successful", "Verificación exitosa"],

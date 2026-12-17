@@ -133,4 +133,16 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.approveGuarantee": "¿Aprobó y luego encontró un problema? Tiene 48 horas para decirnos (Garantía Helpr).",
   // Q4-67 JOB-288
   "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
+  // FTU-1454
+  "jp.gate.payoutTitle": "Configure sus pagos para cobrar",
+  "jp.gate.payoutBody": "Helpr paga a través de Stripe, así que este trabajo es todo suyo una vez que su cuenta de pagos esté lista. Toma unos dos minutos y solo se hace una vez.",
+  "jp.gate.payoutCta": "Configurar pagos",
+  "jp.gate.idTitle": "Verifique su identidad con Stripe",
+  "jp.gate.idBody": "Stripe revisa una identificación con foto y una selfie antes de reservar su primer trabajo. Toma unos 2 minutos, una sola vez, y el trabajo es todo suyo en cuanto termine.",
+  "jp.gate.idCta": "Verificar mi identidad",
+  "jp.gate.unknownTitle": "No pudimos revisar su cuenta",
+  "jp.gate.unknownBody": "Algo pasa con su cuenta: no pudimos leer el estado de verificación que este trabajo necesita. Intente de nuevo en un momento y escríbanos si sigue pasando.",
+  "jp.gate.unknownCta": "Abrir ajustes de pagos",
+  "jp.gate.applyHeadline": "Puede postularse y aceptar ofertas. Configure sus pagos para cobrar.",
+  "jp.gate.applyBody": "Helpr paga a través de Stripe. Si acepta una oferta primero, el trabajo es suyo en cuanto su cuenta de pagos esté lista. Toma unos dos minutos, una sola vez.",
 };

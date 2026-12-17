@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // Shops train audit-ml-1216 (12-16): the "your pickup address could not be used for tax" notice lands on the pickup
+  // section of My shop (/shops/mine#pickup) instead of the top of the page, where the shop fixes it.
+  "20261216121200_shops_refused_address_notice_lands_on_pickup.sql::shops_mark_pickup_address_refused",
   // JOB-236 (owner Q1 A, 12-15): a Helpr hired or moved inside the last 2.5 hours is asked to confirm every 30 minutes
   // instead of being reposted; the new ask links the same /jobs?job=<id> as the 3-hourly one.
   "20261215232828_confirm_repost_spares_late_hires.sql::sweep_confirm_reminders_and_repost",

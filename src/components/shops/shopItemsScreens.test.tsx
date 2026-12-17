@@ -333,13 +333,13 @@ describe("ShopItemsReviewCard (admin)", () => {
     await waitFor(() => expect(api.fetchPendingShopItems).toHaveBeenCalledTimes(2));
   });
 
-  it("SHO-472: a multi-line reason box, a hint while it is empty, a View shop link, Approve before Reject", async () => {
+  it("SHO-472: a multi-line reason box, a hint while it is empty, a View shop link, Reject then Approve (green primary on the right, buttonPairsPrimaryRight)", async () => {
     api.fetchPendingShopItems.mockResolvedValue([row]);
     api.reviewShopItem.mockResolvedValue("rejected");
     renderWith(<ShopItemsReviewCard />);
     const approve = await screen.findByRole("button", { name: "Approve" });
     const reject = screen.getByRole("button", { name: "Reject" });
-    expect(approve.compareDocumentPosition(reject) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(reject.compareDocumentPosition(approve) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "View shop" }).getAttribute("href")).toBe("/shops/s1");
     const box = screen.getByLabelText("Reason, if you reject it (the owner sees this)");
     expect(box.tagName).toBe("TEXTAREA");

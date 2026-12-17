@@ -179,7 +179,8 @@ serve(async (req) => {
       // a job that has been re-opened and may already be someone else's.
       const { data: rejectedApps, error: rejectErr } = await supabase
         .from("applications")
-        .update({ status: "rejected" })
+        // JOB-436: with a reason, so the Helpr's card says the offer expired, never "Not selected".
+        .update({ status: "rejected", closed_reason: "offer_expired" })
         .eq("job_id", job.id)
         .eq("status", "accepted")
         .select("id");
@@ -201,7 +202,7 @@ serve(async (req) => {
       const { error: notifyErr } = await supabase.from("notifications").insert({
         user_id: job.customer_id,
         title: "Job re-opened",
-        message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`,
+        message: `${helprName} didn't finish accepting "${job.title}" by the deadline, so it's open again. Pick another applicant or share it.`,
         // A change of status on the poster's own job — `job_updates`, the
         // category this event belongs to. `warning` routed it through
         // `system_alerts`, so muting platform alerts muted it.

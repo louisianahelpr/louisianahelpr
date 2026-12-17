@@ -220,7 +220,7 @@ export function usePosterPageActions({
           onOpenChange={setChangeOpen}
           jobId={job.id}
           jobTitle={job.title}
-          helperName={helperFull || "your Helpr"}
+          helperName={helperFull || null}
           userId={userId}
           dateNeeded={job.date_needed}
           startTime={job.start_time ?? null}

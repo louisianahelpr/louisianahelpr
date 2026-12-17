@@ -161,6 +161,7 @@ export function ScheduleChangeForJob({
           hideAsk={hideAsk || !expanded}
           askedOfMeOnly={!expanded}
           otherFirst={otherFirst}
+          viewer={viewer}
         />
     </>
   );

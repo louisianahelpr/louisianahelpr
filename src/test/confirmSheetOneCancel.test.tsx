@@ -59,7 +59,8 @@ describe("F11: the day-of confirm sheet", () => {
     expect(within(sheet).getByRole("button", { name: "Yes, I'll be there" })).toBeTruthy();
     expect(sheet.textContent ?? "").not.toMatch(/commit/i);
     // The Helpr keeps the no-show line; the poster's late-cancel line is theirs only (JobPage.test.tsx).
-    expect(within(sheet).getByText(/^No-shows or last-minute cancellations after confirming/)).toBeTruthy();
+    // JOB-629: plain words, true to the strike rule (any cancel inside 24 hours, or a no-show).
+    expect(within(sheet).getByText(/Not showing up, or cancelling within 24 hours of the start, counts as a strike\.$/)).toBeTruthy();
     expect(sheet.textContent ?? "").not.toMatch(/paid for their trouble/);
   });
 

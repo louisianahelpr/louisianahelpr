@@ -104,7 +104,7 @@ const MASKED_RESTATED_LATER: Record<string, string> = {
 
 const RESTATED_LATER: Record<string, string> = {
   // Q2390 packet 3: only the not-found ERRCODE changed (P0002 -> PT404); the name read is verbatim.
-  nudge_confirm: "20261216235000_nudge_waits_for_the_confirm_window.sql", // JOB-247 (12-16): restated with the window check, same first-name read
+  nudge_confirm: "20261217011158_job14_notice_words_say_the_next_step.sql", // JOB-633 (12-16): restated again (no repost line for a series visit or crew job), same first-name read
   // Whole-dollar delivery take-home (owner 2026-10-21); only take_home_cents changed.
   // Audit 1c #1/#4 (2026-10-29): handed_over_at and problem_open added; the name read is verbatim.
   // BUY-36 (20261031231150): the stuck/return fields added; the name read is verbatim (member_display_name).

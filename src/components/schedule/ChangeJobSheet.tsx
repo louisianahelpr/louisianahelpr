@@ -52,7 +52,8 @@ export function ChangeJobSheet({
   onOpenChange: (open: boolean) => void;
   jobId: string;
   jobTitle: string | null;
-  helperName: string;
+  /** The hired Helpr's name, or null while it loads or for a deleted Helpr (JOB-624: never a fallback phrase). */
+  helperName: string | null;
   userId: string;
   dateNeeded: string;
   startTime: string | null;
@@ -74,7 +75,8 @@ export function ChangeJobSheet({
   const [nh, nm] = nowHm.split(":").map(Number);
   const hourOut = `${String(Math.min(nh + 1, 24)).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
   const tooSoon = date === startYmd && (!time || time < hourOut);
-  const first = helperName.split(" ")[0] || helperName;
+  // JOB-624: a name not loaded yet read "your gets the new time" (the callers passed "your Helpr" as a name).
+  const first = helperName?.trim().split(/\s+/)[0] || null;
   const now = [formatJobDate(dateNeeded), jobStartTimeLabel(startTime)].filter(Boolean).join(" · ");
   const unchanged = date === dateNeeded && time === (startTime ?? "").slice(0, 5);
   const card = (on: boolean) =>
@@ -97,7 +99,7 @@ export function ChangeJobSheet({
             <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${choice === "time" ? "border-primary bg-primary" : "border-border"}`} />
             <span className="min-w-0">
               <span className="block text-ds-15 font-semibold">Pick a new time</span>
-              <span className="block text-ds-13 text-muted-foreground">{first} gets the new time and says yes or no. Nothing is charged, and the pay stays the same.</span>
+              <span className="block text-ds-13 text-muted-foreground">{first ?? "Your Helpr"} gets the new time and says yes or no. Nothing is charged, and the pay stays the same.</span>
             </span>
           </button>
           <button type="button" role="radio" aria-checked={choice === "cancel"} className={card(choice === "cancel")} onClick={() => setChoice("cancel")}>
@@ -133,11 +135,11 @@ export function ChangeJobSheet({
                 void act(async () => {
                   await requestScheduleChange(jobId, date, time ? `${time}:00` : null);
                   onOpenChange(false);
-                  return `Sent. Nothing changes unless ${first} says yes.`;
+                  return `Sent. Nothing changes unless ${first ?? "your Helpr"} says yes.`;
                 })
               }
             >
-              {busy ? "Sending…" : `Send new time to ${first}`}
+              {busy ? "Sending…" : `Send new time to ${first ?? "your Helpr"}`}
             </SheetPrimaryAction>
             </SheetFooter>
           </div>

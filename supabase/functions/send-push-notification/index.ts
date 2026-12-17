@@ -336,10 +336,15 @@ serve(async (req) => {
     .select('quiet_start, quiet_end')
     .eq('user_id', payload.user_id)
     .maybeSingle()
+  // JOB-622 (audit 12-03): an OPERATOR alert in an admin's quiet hours still reaches the no-device Slack fallback
+  // below (the only place it is mirrored to #ops-alerts); quiet hours then hold back only the device push.
+  let quietOperatorAlert = false
   if (quietErr) {
     console.warn('Failed to load quiet-hours prefs — failing open', quietErr)
   } else if (quietPrefs?.quiet_start && quietPrefs?.quiet_end) {
-    if (isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())) {
+    const inQuiet = isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())
+    if (inQuiet) quietOperatorAlert = isOperatorNotification(payload.thread_id)
+    if (inQuiet && !quietOperatorAlert) {
       console.log('In quiet hours — skipping push', {
         user_id: payload.user_id,
         quiet_start: quietPrefs.quiet_start,
@@ -470,6 +475,16 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ sent: 0, failed: 0, no_tokens: true }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    )
+  }
+
+  // JOB-622: an operator alert held for quiet hours. It had no device-less fallback to take (that branch returned
+  // above), so only the device push is held, as for every other notice.
+  if (quietOperatorAlert) {
+    await logOutcome('skipped', `quiet_hours ${quietPrefs?.quiet_start}–${quietPrefs?.quiet_end} ${QUIET_HOURS_TIME_ZONE}`)
+    return new Response(
+      JSON.stringify({ sent: 0, failed: 0, no_tokens: false, skipped: 'quiet_hours' }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
   }

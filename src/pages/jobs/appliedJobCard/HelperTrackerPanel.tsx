@@ -6,6 +6,7 @@ import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
 import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { posterFirstName } from "@/lib/deletedPerson";
+import { repostsOnMissedConfirm } from "@/components/jobConfirmationWords";
 
 /* `CardExpandedContext` WAS HERE and is GONE.
  *
@@ -165,6 +166,7 @@ export function HelperTrackerPanel({
       otherFirstName={posterFirstName((app as { posterName?: string | null }).posterName) || null}
       hideNotYetOpen={hideConfirmNotYetOpen}
       rescheduled={rescheduled}
+      reposts={repostsOnMissedConfirm(job)}
     />
   );
 

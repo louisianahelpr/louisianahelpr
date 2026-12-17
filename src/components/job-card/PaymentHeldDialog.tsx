@@ -7,6 +7,7 @@ import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import { useLanguage } from "@/lib/i18n/language";
+import { confirmDeadlineSentence } from "@/components/jobConfirmationWords";
 
 /**
  * Q997 (owner, 2026-10-07): a hired, funded job tells both sides that the
@@ -16,7 +17,14 @@ import { useLanguage } from "@/lib/i18n/language";
  */
 export type PaymentHeldSide = "poster" | "helpr";
 /** Board 78: the Helpr the poster offered the job to, and the job's date. Either may be unknown. */
-export type PaymentHeldWho = { name: string | null; dateNeeded: string | null; jobId?: string; cardHeld?: boolean };
+export type PaymentHeldWho = {
+  name: string | null;
+  dateNeeded: string | null;
+  jobId?: string;
+  cardHeld?: boolean;
+  /** JOB-619: the job's start time, so the Helpr's confirm step names its deadline (confirmDeadlineMs). */
+  startTime?: string | null;
+};
 
 /** The owner's sentence. One place, so both sides read the same words. */
 export const PAYMENT_HELD_SENTENCE = "The payment is held by Louisiana Helpr until the job is done.";
@@ -57,7 +65,13 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
         },
         // FTU-0248: the two confirmations the card asks for later (the day-before "still on", and "they arrived"),
         // named here so neither is a surprise.
-        { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), detail: wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before"), state: "later" },
+        {
+          key: "still-on",
+          label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"),
+          // JOB-619: the Helpr confirms the day before too; a missed confirm reopens the job, so it is said here first.
+          detail: `${wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before")}. ${wordInLang("jp.wn.repostIfNoConfirm", `If ${whoLower} doesn't confirm in time, we repost your job so you can hire someone else.`, { who: whoLower })}`,
+          state: "later",
+        },
         {
           key: "day",
           label: who?.dateNeeded
@@ -108,6 +122,18 @@ function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: 
 }
 
 /**
+ * JOB-619: the confirm step names its deadline and what missing it does, from the one deadline rule
+ * (confirmDeadlineSentence: confirmDeadlineMs, a late hire's grace and the no-repost window). The hire is now, so the
+ * accept time is now. Before the window opens it also says when it opens. No date: the plain rule.
+ */
+export function helprConfirmDetail(who: PaymentHeldWho | null, now: Date = new Date()): string {
+  if (!who?.dateNeeded) return wordInLang("jw.hired.confirmDetail", "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs.");
+  const acceptedAt = now.toISOString();
+  if (confirmIsOpen(who.dateNeeded, now)) return confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, now.getTime(), acceptedAt);
+  return `${wordInLang("jw.hired.opensDayBefore", "It opens on the job card the day before.")} ${confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, undefined, acceptedAt)}`;
+}
+
+/**
  * FTU-0510 / FTU-0323 (fix queue 12-03 Q3-23): the whole job day, in the order the card asks for it, so a first-time
  * Helpr can plan it instead of finding each rule when a button is greyed out. Every number is the one the app enforces:
  * ON_MY_WAY_LEAD_MS, the 30-minute done floor (doneFloor.ts), APPROVAL_WINDOW_HOURS and the standard payout timing.
@@ -125,7 +151,7 @@ function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckO
       label: who?.dateNeeded
         ? wordInLang("jw.hired.confirmOn", `Confirm the day before ${formatJobDate(who.dateNeeded)}`, { date: formatJobDate(who.dateNeeded) })
         : wordInLang("jw.hired.confirm", "Confirm the day before"),
-      detail: wordInLang("jw.hired.confirmDetail", "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs."),
+      detail: helprConfirmDetail(who),
       // "Now" only once the confirm is open (design audit area 04 #29, 11-18): a badge saying Now over a step that
       // opens days later told the Helpr to do something they could not. Before then nothing is the Helpr's move.
       state: confirmIsOpen(who?.dateNeeded) ? "now" : "later",

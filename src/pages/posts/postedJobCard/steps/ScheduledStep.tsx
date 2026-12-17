@@ -166,7 +166,7 @@ export function ScheduledStep({
             onOpenChange={setAskOpen}
             jobId={job.id}
             jobTitle={job.title}
-            helperName={(job.helper_id && helperNames?.[job.helper_id]) || "your Helpr"}
+            helperName={(job.helper_id && helperNames?.[job.helper_id]) || null}
             userId={userId}
             dateNeeded={job.date_needed}
             startTime={job.start_time ?? null}

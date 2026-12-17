@@ -36,6 +36,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { settlementEscapes } from "./adminDisputes/settlementEscapes";
+import { UnsettledSummaryLine } from "./adminDisputes/UnsettledSummaryLine";
 
 const AdminDisputes = () => {
   const [disputes, setDisputes] = useState<DisputedJob[]>([]);
@@ -513,7 +514,8 @@ const AdminDisputes = () => {
 
   return (
     <AdminViewShell>
-      {/* Filter tabs — Open queue vs. Decided audit log. */}
+      <UnsettledSummaryLine disputes={disputes} disputeRecords={disputeRecords} />
+      {/* Filter tabs: Open queue vs. Decided audit log. JOB-597: the unsettled line above names stuck money. */}
       <DisputeTabs filter={filter} setFilter={setFilter} openCount={openFiltered.length} decidedCount={decidedJobs.length} />
 
       {/* Cross-cutting filters — only meaningful on the Open queue (DisputeFilters; closed on a phone, AUD31-45). */}
@@ -524,11 +526,9 @@ const AdminDisputes = () => {
           clearFilters={clearFilters} />
       )}
 
-      {/* surface="none": every dispute below is its own bordered `bg-card`
-          (DisputeCard), so the default card drew a box inside the box that
-          already was the card. Owner, 2026-09-11: keep the groups, drop the
-          outer card. The inline EmptyState stays painted — with no outer card
-          it IS the card. */}
+      {/* surface="none": every dispute below is its own bordered `bg-card` (DisputeCard), so the default card drew a
+          box inside the box that already was the card. Owner, 2026-09-11: keep the groups, drop the outer card. The
+          inline EmptyState stays painted — with no outer card it IS the card. */}
       <AdminCard
         surface="none"
         title={filter === "open" ? "Open queue" : "Decided"}

@@ -158,6 +158,7 @@ export const enJobPoster = {
   "jp.wn.yourHelpr": "your Helpr",
   "jp.wn.dayBefore": "The day before: confirm it's still on",
   "jp.wn.dayBeforeDetail": "It shows on your job card the day before",
+  "jp.wn.repostIfNoConfirm": "If {who} doesn't confirm in time, we repost your job so you can hire someone else.",
   "jp.wn.arrived": "On the day: confirm {who} arrived",
   "jp.wn.arrivedOn": "{date}: confirm {who} arrived",
   "jp.wn.otw": "You'll see when {who} is on the way",

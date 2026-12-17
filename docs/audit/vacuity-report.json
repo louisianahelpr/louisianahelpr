@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-16T09:18:19.809Z",
-  "guards": 5353,
-  "registered": 5333,
+  "generated": "2026-12-16T23:54:24.427Z",
+  "guards": 5375,
+  "registered": 5355,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -31,6 +31,7 @@
     "src/components/declutter/ftudM2PayoutsRefunds.test.tsx",
     "src/lib/browseEmptyCopy.test.ts",
     "src/lib/disputeEvidencePhotos.test.ts",
+    "src/pages/profile/receiptRefundLines.test.ts",
     "src/test/authCardBackArrow1121.test.tsx",
     "src/test/confirmLinePointsAtAButton1122.test.tsx",
     "src/test/decOrders1213/dec267SiblingFormsOneLayout.test.ts",
@@ -107,6 +108,12 @@
       ]
     },
     {
+      "file": "src/test/cardHoldNoticeOpensThePayButton.test.ts",
+      "why": [
+        "words (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
       "file": "src/test/declutterOwnerFactsCopy1212.test.tsx",
       "why": [
         "en (literal declared in this file) is both input and oracle",
@@ -166,6 +173,12 @@
       "file": "src/test/noInstantCashOut.test.ts",
       "why": [
         "words (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/payoutAfterHire.test.ts",
+      "why": [
+        "all (literal declared in this file) is both input and oracle"
       ]
     },
     {

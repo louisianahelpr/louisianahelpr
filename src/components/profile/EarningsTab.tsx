@@ -440,6 +440,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
           {!earnedFailed && range === "month" && (
             <MonthlyGoalCard
+              userId={helperId}
               completedJobs={completedJobs.map((j) => ({
                 // helper_completed_at so the month bucket matches when the
                 // job was done, not when it was posted

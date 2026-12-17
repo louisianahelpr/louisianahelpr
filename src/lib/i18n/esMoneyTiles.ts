@@ -4,6 +4,7 @@ import type { enMoneyTiles } from "./enMoneyTiles";
 export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.kept": "Guardado para usted",
   "mt.addPayout": "Guardado para usted hasta que agregue una cuenta de pagos",
+  "mt.payoutsOff": "Guardado para usted hasta que Stripe active sus pagos",
   "mt.notSent": "Aprobado, aún no enviado",
   "mt.reaches": "En su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles",
   "mt.firstReaches": "El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles",

@@ -6,7 +6,7 @@
  *   SHO-340 only one unpaid (awaiting_hold) order per buyer and shop: a second concurrent insert is refused, the
  *           writers' UPDATE ... RETURNING INTO never sees two rows, and old duplicates are superseded (newest kept).
  *   SHO-366 clearing an item's option lists brings back its own price and stock, not the cheapest combination's.
- *   SHO-376 a preorder already marked ready can be marked handed over before its ready-by date; nothing else can.
+ *   SHO-376 (reverted in the landing train) a preorder marked ready still waits for its ready-by date like every order.
  *
  *   node src/test/pglite/auditMlSho05.pglite.mjs                     # ALL PASS
  *   NEW_MIGRATION=skip node src/test/pglite/auditMlSho05.pglite.mjs  # RED: the bodies before it
@@ -159,7 +159,8 @@ await db.exec(`INSERT INTO public.shop_orders (id, buyer_id, seller_id, status, 
 await db.exec(`INSERT INTO public.shop_handovers (order_id, ready_at) VALUES ('${U(201)}', now()), ('${U(203)}', now())`);
 await as(SELLER);
 const early = await tryQ(`SELECT public.shops_mark_handed_over('${U(201)}') AS r`);
-check(early.row?.r?.result === "marked", "SHO-376 a preorder marked ready is handed over before ready-by", early.err ?? early.row);
+// SHO-376 was reverted in the landing train: a preorder marked ready still waits for ready-by too.
+check(/not_ready_date_yet/.test(early.err ?? ""), "SHO-376 (reverted) a preorder marked ready still waits for ready-by", early.err ?? early.row);
 const notReady = await tryQ(`SELECT public.shops_mark_handed_over('${U(202)}') AS r`);
 check(/not_ready_date_yet/.test(notReady.err ?? ""), "SHO-376 a preorder not marked ready still waits for ready-by", notReady.err ?? notReady.row);
 const plain = await tryQ(`SELECT public.shops_mark_handed_over('${U(203)}') AS r`);

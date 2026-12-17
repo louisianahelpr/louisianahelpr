@@ -749,7 +749,8 @@ export const es: Record<MsgKey, string> = {
   // Job cards and the job page (A3-3 part 3, 11-01). Money and next-step sentences stay English (enJobs.ts).
   "jobCard.justIn": "Nuevo",
   "jobCard.justPosted": "Recién publicado",
-  "jobCard.recommended": "Recomendado",
+  "jobCard.recommended": "Buena opción",
+  "jobCard.recommendedWhy": "Buena opción: coincide con sus habilidades o su ciudad",
   "jobCard.boosted": "Destacado",
   "jobCard.urgent": "Urgente",
   "jobCard.today": "Hoy",

@@ -23,8 +23,8 @@ describe("the Recommended tag never hangs off the card's edge (owner 2026-10-28;
 
   it("the one badge is found, and Recommended is one of its words (else this checks nothing)", () => {
     expect(cls.length).toBeGreaterThan(5);
-    expect(badges).toContain('? { key: "recommended", text: t("jobCard.recommended") }');
-    expect(enJobCard["jobCard.recommended"]).toBe("Recommended");
+    expect(badges).toContain('? { key: "recommended", text: t("jobCard.recommended"), label: t("jobCard.recommendedWhy") }');
+    expect(enJobCard["jobCard.recommended"]).toBe("Good match"); // V-104: was "Recommended"
     // ONE <span> per card: the file draws no other chip.
     expect(badges.match(/<span\b/g)?.length).toBe(1);
   });

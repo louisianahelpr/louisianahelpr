@@ -3,6 +3,8 @@ import { categoryLabels } from "@/components/job-card/activityConstants";
 import { formatCategory } from "@/lib/format";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
 import type { EnrichedJob } from "../types";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobCard";
 
 /* Moved verbatim from JobDetailDialog.tsx (Q806 god-component ratchet, a pure move: the sheet's DOM is byte-identical). */
 
@@ -12,6 +14,7 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
   railIsCrowded: boolean;
   iconLaneReservePx: number;
 }) {
+  const { t } = useLanguage();
   return (
     <>
         {/* ── FRAME CHROME, RENDERED AFTER THE HERO ─────────────────────────
@@ -157,8 +160,10 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
               className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-ds-12 font-semibold leading-none"
               style={{ color: "hsl(var(--sage-ink))", borderColor: "hsl(var(--bark) / 0.45)" }}
             >
-              <Star className="w-3.5 h-3.5 shrink-0" />
-              Recommended
+              <Star className="w-3.5 h-3.5 shrink-0" aria-hidden />
+              {/* V-104: the same words as the card's tag, and it says why on hover / to a screen reader. */}
+              <span aria-hidden title={t("jobCard.recommendedWhy")} data-recommended-word="">{t("jobCard.recommended")}</span>
+              <span className="sr-only">{t("jobCard.recommendedWhy")}</span>
             </span>
           )}
           {/* Urgent/Boosted — right of category, same top-left cluster

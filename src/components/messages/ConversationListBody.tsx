@@ -291,80 +291,41 @@ export function ConversationListBody({
               ))}
             </div>
           ) : nothingToList ? (
-            <div className="flex flex-col items-center text-center py-14 gap-2">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center"
-                style={{
-                  background: "hsl(var(--success-ink) / 0.10)",
-                  border: "0.5px solid hsl(var(--success-ink) / 0.24)",
-                }}
-              >
-                <MessageSquare className="w-5 h-5" style={{ color: "hsl(var(--success-ink))" }} />
-              </div>
-              <p
-                className="font-display font-bold text-ds-16"
-                style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
-              >
-                {/* The "You're all caught up" variant went with the Unread
-                    tab on 2026-09-19 — it was that tab's empty state and
-                    nothing else can reach it now. */}
-                {t("msg.nothingHere")}
-              </p>
-              <p
-                className="font-sans text-ds-13 max-w-[240px]"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-              >
-                {/* NAME THE NUMBER, the way My Jobs does ("you have 3 in
-                    Waiting and 2 in Done"). This is the one place the counts
-                    the collapsed header folds away are genuinely owed to the
-                    reader: the list below is empty, so it cannot show them,
-                    and "Switch to All" without a number asks you to go and
-                    check whether there is anything over there at all. */}
-                {inboxTab === "pinned"
+            /* V-262 (visual audit 12-3): this was a hand-made small green circle near the top, while "No messages
+               yet" and the section empties use the shared EmptyState (bigger circle, centred, a button), so
+               switching chips made the page jump. One design now: the same EmptyState, always with one button. */
+            <EmptyState
+              icon={MessageSquare}
+              title={t("msg.nothingHere")}
+              bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
+              body={
+                /* NAME THE NUMBER, the way My Jobs does: the list below is empty, so it cannot show them. */
+                inboxTab === "pinned"
                   ? (isWebDesktop ? t("msg.nonePinned") : t("msg.nonePinnedPhone"))
                   : inboxTab === "recentlyDeleted"
                     ? (isWebDesktop ? t("msg.noneHidden") : t("msg.noneHiddenPhone"))
                     : inboxTab === "active"
-                      /* THE ACTIVE EMPTY STATE, and the one the Active
-                         default made common: a user whose jobs have all
-                         finished now LANDS here, where All would have shown
-                         them threads. It has to read as "nothing is running",
-                         never as "your inbox is broken" — so it names the
-                         reason, and the button beneath it names the number
-                         waiting under Any status. */
+                      /* The Active empty state names the reason ("nothing is running"), and the button names the
+                         number waiting under All. */
                       ? t("msg.noneActive")
-                      : t("msg.noneMatchView")}
-              </p>
-              {/* THE COUNT, and a way to ACT on it — the "Show Waiting (3)"
-                  button My Jobs puts under the same copy, which is where that
-                  screen surfaces the numbers its own collapsed header folds
-                  away. This is the one place Messages' counts are genuinely
-                  owed to the reader: the list is empty, so it cannot show them,
-                  and "switch to All" without a number asks you to go and check
-                  whether there is anything over there at all. Carrying the
-                  number HERE rather than in the sentence also keeps the prose
-                  from saying "All" twice in one line.
-
-                  Only for Active, the one tab whose fix really is "switch to
-                  All" (Unread, the other one, was removed on 2026-09-19).
-                  Pinned and Recently Deleted are told to swipe instead: there
-                  is nothing under All to send them to.
-
-                  The count is `allTabConversations`, the same number the All
-                  tab prints — promising "Show All (12)" and then rendering 9
-                  because the age rule trimmed three would be a fresh lie.
-
-                  UNFILTERED_INBOX_TAB, not DEFAULT_INBOX_TAB. Those were the
-                  same constant until 2026-09-19, when the landing tab became
-                  Active; a button labelled "Show All" that set the default
-                  would, from the Active empty state, set Active again and do
-                  nothing at all. */}
-              {inboxTab === "active" && allTabConversations.length > 0 && (
-                <BarkPillButton onClick={() => { hapticLight(); setInboxFilter(UNFILTERED_INBOX_TAB); }}>
-                  {t("msg.showFinished", { n: allTabConversations.length })}
-                </BarkPillButton>
-              )}
-            </div>
+                      : t("msg.noneMatchView")
+              }
+              action={
+                /* THE COUNT, and a way to ACT on it: only Active's fix is "switch to All", and its count is
+                   `allTabConversations`, the same number the All tab prints. UNFILTERED_INBOX_TAB, not
+                   DEFAULT_INBOX_TAB: from Active, setting the default would set Active again and do nothing. */
+                inboxTab === "active" && allTabConversations.length > 0 ? (
+                  <BarkPillButton onClick={() => { hapticLight(); setInboxFilter(UNFILTERED_INBOX_TAB); }}>
+                    {t("msg.showFinished", { n: allTabConversations.length })}
+                  </BarkPillButton>
+                ) : inboxTab === "pinned" || inboxTab === "recentlyDeleted" ? (
+                  /* V-262: Pinned and Archived get the way back too, so every empty view has one button. */
+                  <BarkPillButton data-empty-back-to-all="" onClick={() => { hapticLight(); setInboxFilter(UNFILTERED_INBOX_TAB); }}>
+                    {t("msg.backToAll")}
+                  </BarkPillButton>
+                ) : undefined
+              }
+            />
           ) : nothingFound ? (
             /* Active search filtered every thread out — a tidy in-place
                message rather than an empty list. */

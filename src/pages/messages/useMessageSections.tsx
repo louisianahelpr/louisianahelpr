@@ -202,7 +202,10 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   }
   // Q2663 (account audit 1102d row 23): Unread with nothing unread said "No messages yet", even beside a full
   // All tab. It says what is true and goes back to All.
-  if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0) {
+  // V-268 (visual audit 12-3): a member with no conversations at all was told "You're all caught up" and sent to an
+  // All that is just as empty. Then Unread shows the inbox's own "No messages yet" (Post a job / Find jobs) instead.
+  const noChatsAtAll = conversations.length === 0 && (allConversations?.length ?? 0) === 0 && !hasOrderTalks && !hasShopTalks;
+  if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0 && !noChatsAtAll) {
     empty = { icon: MailCheck, title: t("msg.noUnread"), body: t("msg.noUnreadBody"), action: { label: t("msg.seeAll"), to: "/messages" } };
     if (shopUnread > 0) empty.Lead = ShopTalkUnreadLead;
   }

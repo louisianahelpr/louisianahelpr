@@ -45,7 +45,7 @@
  * @mutate src/pages/messages/useMessageSections.tsx |     homes: homesOn && !!openToEveryone?.has("rentals"), |     homes: homesOn,
  * @mutate src/components/messages/SectionInboxEmpty.tsx |   return empty.Lead ? <empty.Lead empty={box} /> : box; |   return box;
  * Q2663: Unread with nothing unread has its own empty line, not "No messages yet".
- * @mutate src/pages/messages/useMessageSections.tsx |   if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0) { |   if (section === "unread" && shown.length < 0 && orderTalkUnread.length === 0) {
+ * @mutate src/pages/messages/useMessageSections.tsx |   if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0 && !noChatsAtAll) { |   if (section === "unread" && shown.length < 0 && orderTalkUnread.length === 0 && !noChatsAtAll) {
  * @mutate src/components/messages/ConversationListBody.tsx | <div className="space-y-2">{sectionEmpty?.Lead && !searchQuery.trim() && !selectMode && <sectionEmpty.Lead empty={null} />} | <div className="space-y-2">{null}
  */
 import { readFileSync } from "node:fs";
@@ -232,8 +232,11 @@ describe("the hook", () => {
     const none = renderHook(() => useMessageSections([TEAM], [TEAM]), { wrapper: wrap("/messages?section=unread") });
     expect(none.result.current.conversations).toEqual([]);
     expect(none.result.current.sectionEmpty).toMatchObject({ title: "No unread messages", action: { label: "See all messages", to: "/messages" } });
+    // V-268 (visual audit 12-3): with no conversations at all, "See all messages" was a dead end to an empty All;
+    // Unread shows the inbox's own "No messages yet" (Post a job / Find jobs) instead.
     const empty = renderHook(() => useMessageSections([], []), { wrapper: wrap("/messages?section=unread") });
-    expect(empty.result.current.sectionEmpty?.title).toBe("No unread messages");
+    expect(empty.result.current.conversations).toEqual([]);
+    expect(empty.result.current.sectionEmpty).toBeNull();
     const some = renderHook(() => useMessageSections([JOB, TEAM], [JOB, TEAM]), { wrapper: wrap("/messages?section=unread") });
     expect(some.result.current.conversations).toEqual([JOB]);
     expect(some.result.current.sectionEmpty).toBeNull();

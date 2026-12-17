@@ -84,7 +84,7 @@ describe("M5: one radio-card look and one save for the shop settings", () => {
     // SHO-089: "Saved" waits for the server's value to be the one picked, so the read answers what was saved.
     let saved = "in_person";
     handover.fetchHandoverMode.mockImplementation(async () => saved);
-    handover.setHandoverMode.mockImplementation(async (m: string) => { saved = m; });
+    handover.setHandoverMode.mockImplementation(async (...args: unknown[]) => { saved = args[0] as string; return undefined; });
     wrap(<HandoverModePicker shopId="s1" />);
     const radios = await screen.findAllByRole("radio");
     const other = radios.find((r) => r.getAttribute("aria-checked") !== "true")!;

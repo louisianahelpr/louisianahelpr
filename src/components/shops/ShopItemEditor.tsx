@@ -486,10 +486,10 @@ export default function ShopItemEditor({ ownerId, shopId, item, onCreated, onDon
         )}
         <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>{wordInLang("sed.ie.cancel", "Cancel")}</Button>
       </div>
-      {/* SHO-139: a live item can be looked at as buyers see it. */}
-      {status === "live" && item?.shop_id ? (
+      {/* SHO-139: a live item can be looked at as buyers see it (the shop id comes from the screen: shops_shop_items rows carry none). */}
+      {status === "live" && shopId ? (
         <Button asChild variant="link" size="inlineTap" className="self-start">
-          <Link to={`/shops/${item.shop_id}`} data-testid="shop-item-view-live">{wordInLang("sed.ie.viewOnShop", "View on my shop")}</Link>
+          <Link to={`/shops/${shopId}`} data-testid="shop-item-view-live">{wordInLang("sed.ie.viewOnShop", "View on my shop")}</Link>
         </Button>
       ) : null}
       <BrandConfirmDialog

@@ -638,6 +638,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     too_early: SC.too_early,
   },
   // Helpr delivery (20261106194913): the shop turns it on (needs a looked-up pickup point) or off.
+  // SHO-093 (20261216191530): a read that raises nothing of its own (a STABLE sql function); no shop words.
+  shops_helpr_delivery_ready: {},
   shops_set_helpr_delivery: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

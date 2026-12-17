@@ -65,7 +65,9 @@ describe("Q5-25", () => {
   it("DEC-323: the suggest sheet uses a plain toast and Declutter's own words (Other, Fishing gear)", () => {
     const src = code("src/components/SuggestCategory.tsx");
     expect(src).not.toContain("toast.success");
-    expect(src).toContain('area === "declutter" ? "sug.thanksDeclutter"');
+    // Shops train (12-16): Shops shares Declutter's "Other" words (otherIsOther covers both areas).
+    expect(src).toContain('const otherIsOther = area === "declutter" || area === "shops";');
+    expect(src).toContain('otherIsOther ? "sug.thanksDeclutter"');
     expect(src).toContain('"sug.placeholderDeclutter"');
     expect(enSuggest["sug.placeholderDeclutter"]).toBe("e.g. Fishing gear");
     expect(enSuggest["sug.bodyDeclutter"]).not.toContain("Something else");

@@ -345,10 +345,6 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos).\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas).\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
-        q: "¿Y si hay una disputa?",
-        a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión.\n\nEn un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES}\n\nMientras una disputa está abierta, nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, nuestro equipo decide, y el pago sigue retenido hasta que lo hagamos.`,
-      },
-      {
         q: "¿Cómo uso una tarjeta de regalo?",
         a: "Abra el enlace del correo de la tarjeta de regalo que le enviamos e inicie sesión, o regístrese gratis si es nuevo. El crédito sirve para cualquier trabajo que publique o cualquier artículo de Declutter que compre, y nunca vence. Si algo que pagó con ella se cancela o se reembolsa por completo, esa parte vuelve como crédito de tarjeta de regalo.",
       },
@@ -358,6 +354,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
     topic: "Trust & Safety",
     topicEs: "Confianza y seguridad",
     items: [
+      {
+        q: "¿Y si hay una disputa?",
+        a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión.\n\nEn un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES}\n\nMientras una disputa está abierta, nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, nuestro equipo decide, y el pago sigue retenido hasta que lo hagamos.`,
+      },
       {
         q: "¿Cómo se verifica a los Helprs?",
         get a() {

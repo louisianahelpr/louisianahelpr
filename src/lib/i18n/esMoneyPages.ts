@@ -183,6 +183,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.checkingBody": "Esto puede tardar un minuto. El dinero que gane mientras tanto se le guarda.",
   "mny.ps.onTitle": "Los pagos están activados",
   "mny.ps.bankEnding": "Banco que termina en {last4}.",
+  "mny.ps.idCheckTitle": "Stripe necesita verificar su identidad",
+  "mny.ps.idCheckBody": "Su banco está bien. Stripe pidió un dato de identidad, como una foto de su identificación o su número de Seguro Social. Sus ganancias están seguras; envíelo abajo.",
   "mny.ps.noConnectTitle": "Ese banco no se conectó",
   "mny.ps.moreStepTitle": "Un paso más",
   "mny.ps.noConnectBody": "No se cobró nada y no se perdió nada. Sus ganancias están seguras mientras lo intenta de nuevo.",

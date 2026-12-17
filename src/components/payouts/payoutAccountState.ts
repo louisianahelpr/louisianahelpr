@@ -10,7 +10,10 @@ import type { PayoutAccountStatus } from "@/lib/payoutSetupQueries";
  *  - underReview (JOB-324): Stripe is reviewing the account. Nothing to press.
  *  - checking: everything is in and Stripe is checking the bank (disabled_reason null or
  *    requirements.pending_verification), or the account is under review. Nothing to press.
- *  - needsMoreInfo: payouts off and the member has something to send Stripe (didNotConnect: sent once, Stripe wants more).
+ *  - needsMoreInfo: payouts off and the member has something to send Stripe.
+ *  - didNotConnect (JOB-331): sent once, and what Stripe wants now is the BANK (external_account). An ID photo or SSN
+ *    item after submit is not a bank that failed: that is idCheckDue.
+ *  - idCheckDue (JOB-331): sent once, and Stripe asks for an ID item (individual.verification.*, id_number, ssn_last_4).
  */
 export type PayoutAccountState = {
   ready: boolean;
@@ -21,7 +24,11 @@ export type PayoutAccountState = {
   checking: boolean;
   needsMoreInfo: boolean;
   didNotConnect: boolean;
+  idCheckDue: boolean;
 };
+
+const BANK_ITEM = /^external_account\b/;
+const ID_ITEM = /(^|\.)verification\.|(^|\.)id_number$|(^|\.)ssn_last_4$/;
 
 export function payoutAccountState(status: PayoutAccountStatus | null | undefined): PayoutAccountState {
   const connected = !!status?.connected;
@@ -35,6 +42,9 @@ export function payoutAccountState(status: PayoutAccountStatus | null | undefine
   const stripeWantsMore = payoutsOn && submitted && due > 0;
   const checking = underReview || (connected && submitted && !payoutsOn && due === 0 && (reason === null || reason === "requirements.pending_verification"));
   const needsMoreInfo = connected && !payoutsOn && !closedByStripe && !checking;
-  const didNotConnect = needsMoreInfo && submitted && due > 0;
-  return { ready, payoutsOn, stripeWantsMore, closedByStripe, underReview, checking, needsMoreInfo, didNotConnect };
+  const reqs = status?.requirements ?? [];
+  const afterSubmit = needsMoreInfo && submitted && due > 0;
+  const didNotConnect = afterSubmit && reqs.some((r) => BANK_ITEM.test(r));
+  const idCheckDue = afterSubmit && !didNotConnect && reqs.some((r) => ID_ITEM.test(r));
+  return { ready, payoutsOn, stripeWantsMore, closedByStripe, underReview, checking, needsMoreInfo, didNotConnect, idCheckDue };
 }

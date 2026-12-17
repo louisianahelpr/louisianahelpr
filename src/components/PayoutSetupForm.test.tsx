@@ -434,7 +434,8 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
 // @mutate src/components/PayoutSetupForm.tsx |               {payoutSources} |               Add a bank once. Every payout from Jobs, Declutter and your shop goes there.
 // @mutate src/components/payouts/payoutSourcesLine.ts |   if (shops) names.push("your shop"); |   names.push("your shop");
 // @mutate src/components/payouts/payoutAccountState.ts |   const checking = underReview \|\| (connected && submitted && !payoutsOn && due === 0 && (reason === null \|\| reason === "requirements.pending_verification")); |   const checking = false;
-// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = needsMoreInfo && submitted && due > 0; |   const didNotConnect = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = afterSubmit && reqs.some((r) => BANK_ITEM.test(r)); |   const didNotConnect = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = afterSubmit && reqs.some((r) => BANK_ITEM.test(r)); |   const didNotConnect = afterSubmit;
 // @mutate src/components/PayoutSetupForm.tsx |                 {wordInLang("mny.ps.bankEnding", `Bank ending ${payoutBank.last4}.`, { last4: payoutBank.last4 })} |                 Bank ending.
 // @mutate src/components/PayoutSetupForm.tsx |       {!setupPaused && !isFullyOnboarded && !checking && ( |       {!setupPaused && !isFullyOnboarded && (
 describe("PayoutSetupForm, board 87's four states", () => {
@@ -493,6 +494,24 @@ describe("PayoutSetupForm, board 87's four states", () => {
     expect(text()).toContain("Nothing was charged and nothing is lost.");
     expect(text()).toContain("Still stuck? Talk to a real person from You → Help.");
     expect(screen.getByRole("button", { name: /Complete Stripe verification/ })).toBeInTheDocument();
+  });
+
+  it("JOB-331: an ID item after submit is not a bank that failed", async () => {
+    for (const req of ["individual.verification.document", "individual.id_number", "individual.ssn_last_4"]) {
+      cleanup();
+      statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, requirements: [req] };
+      renderForm();
+      await screen.findByText("Stripe needs to check your ID");
+      expect(text()).not.toContain("That bank didn't connect");
+      expect(text()).toContain("Your bank is fine.");
+    }
+  });
+
+  it("JOB-331: any other item after submit reads One more step", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, requirements: ["tos_acceptance.date"] };
+    renderForm();
+    await screen.findByText("One more step");
+    expect(text()).not.toContain("That bank didn't connect");
   });
 
   it("an unfinished setup still reads One more step", async () => {

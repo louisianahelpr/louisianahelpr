@@ -197,6 +197,8 @@ export const enMoneyPages = {
   "mny.ps.checkingBody": "This can take a minute. Money you earn meanwhile is kept for you.",
   "mny.ps.onTitle": "Payouts are on",
   "mny.ps.bankEnding": "Bank ending {last4}.",
+  "mny.ps.idCheckTitle": "Stripe needs to check your ID",
+  "mny.ps.idCheckBody": "Your bank is fine. Stripe asked for an ID item, like a photo of your ID or your SSN. Your earnings are safe; send it below.",
   "mny.ps.noConnectTitle": "That bank didn't connect",
   "mny.ps.moreStepTitle": "One more step",
   "mny.ps.noConnectBody": "Nothing was charged and nothing is lost. Your earnings are safe while you try again.",

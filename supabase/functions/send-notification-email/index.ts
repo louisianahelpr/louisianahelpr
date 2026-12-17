@@ -14,6 +14,7 @@ import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { NOTIFICATION_TYPE_MAP, UNMAPPED_NOTIFICATION_ROUTE, declutterChatEmailPrefCol } from '../_shared/notificationTypes.ts'
+import { greetingFirstName } from "../_shared/greetingFirstName.ts";
 
 // Type -> email switch and log category: ONE table shared with the push log
 // (_shared/notificationTypes.ts, audit E2-12).
@@ -495,7 +496,7 @@ serve(async (req) => {
       heading,
       readerMessage,
       safeLink,
-      profile.full_name || '',
+      greetingFirstName(profile.full_name), // FTU-0575: first name only
       unsubscribeUrl,
       lang,
       title,

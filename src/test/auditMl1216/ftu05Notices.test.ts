@@ -24,3 +24,20 @@ describe("FTU-0545 no-show warning says what it means", () => {
     expect(sql).toContain("\". A second no-show restricts your account for 7 days. If this is wrong, tell us from Warnings and strikes.' END,");
   });
 });
+
+describe("FTU-0575 notification, drip and win-back emails greet by first name", () => {
+  it("first word only", async () => {
+    const { greetingFirstName } = await import("../../../supabase/functions/_shared/greetingFirstName");
+    expect(greetingFirstName("Payton LeBlanc")).toBe("Payton");
+    expect(greetingFirstName("  Payton   Marie LeBlanc ")).toBe("Payton");
+    expect(greetingFirstName(null)).toBe("");
+  });
+  it("the senders pass it, never the full name", () => {
+    const notify = readFileSync(resolve(root, "supabase/functions/send-notification-email/index.ts"), "utf8");
+    expect(notify).toContain("greetingFirstName(profile.full_name)");
+    expect(notify).not.toMatch(/safeLink,\s*profile\.full_name \|\| ''/);
+    const auto = readFileSync(resolve(root, "supabase/functions/engagement-automations/index.ts"), "utf8");
+    expect(auto).not.toMatch(/greetingName: (person|user)\.full_name/);
+    expect(auto.match(/greetingName: greetingFirstName\(/g)?.length).toBe(3);
+  });
+});

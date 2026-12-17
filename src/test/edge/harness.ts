@@ -334,6 +334,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/payoutSetupPause.ts";`,
   );
 
+  // FTU-0575: `_shared/greetingFirstName.ts` has ZERO imports (first word of a name), so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/greetingFirstName\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/greetingFirstName.ts";`,
+  );
+
   // Payout setup reminders (owner 2026-10-25): `_shared/payoutSetupReminder.ts`
   // has ZERO imports (the words), so the REAL module serves.
   out = out.replace(

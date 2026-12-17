@@ -32,6 +32,9 @@ export interface BrowseTasksToolbarProps {
   savedCount?: number;
   /** JOB-040: every job the member has saved, shown or not (0 = never saved). */
   savedTotal?: number;
+  /** JOB-042: jobs hidden on this device, and the way to bring them back. */
+  hiddenCount?: number;
+  onShowHidden?: () => void;
   /** The "Wants Quotes" filter (owner answer 12): passed only while the
    *  hidden 'quotes' switch is on; the sheet shows no row without it. */
   wantsQuotes?: boolean;

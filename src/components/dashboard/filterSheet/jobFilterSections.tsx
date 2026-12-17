@@ -50,6 +50,9 @@ export interface JobFilterSectionsArgs {
   savedCount?: number;
   /** JOB-040: every saved job, shown or not. 0 = never saved: the hint says how to save one, not "None open". */
   savedTotal?: number;
+  /** JOB-042: how many jobs this device hid ("Not interested"), and the way to bring them back. */
+  hiddenCount?: number;
+  onShowHidden?: () => void;
   /* ---- "Wants quotes" row: passed only while the hidden 'quotes' switch is on ---- */
   wantsQuotes?: boolean;
   onToggleWantsQuotes?: () => void;
@@ -102,7 +105,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     boostedOnly, setBoostedOnly,
     urgentOnly, setUrgentOnly,
     userLocStatus, userLocApproximate, userLocMessage,
-    savedOnly = false, onToggleSavedOnly, savedCount = 0, savedTotal,
+    savedOnly = false, onToggleSavedOnly, savedCount = 0, savedTotal, hiddenCount = 0, onShowHidden,
     wantsQuotes = false, onToggleWantsQuotes, showAvailability = true,
     showNearby = true,
     savedSearchesButton, signupHref,
@@ -236,6 +239,15 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
               setMatchAvailability={setMatchAvailability}
               hasAvailability={hasAvailability}
             />
+          )}
+          {/* JOB-042: hidden jobs ("Not interested") could not be found again once the Undo toast went. */}
+          {onShowHidden && hiddenCount > 0 && (
+            <div data-filter-hidden-jobs="" className="flex items-center justify-between gap-3 text-ds-13">
+              <span className="text-foreground">{t("jh.f.hiddenN", { n: hiddenCount })}</span>
+              <button type="button" onClick={onShowHidden} className="font-medium text-foreground underline underline-offset-2">
+                {t("jh.f.showHidden")}
+              </button>
+            </div>
           )}
           {savedSearchesButton}
           {signupHref && (

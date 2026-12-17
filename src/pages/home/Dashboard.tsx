@@ -24,7 +24,7 @@ import { isLockedOut } from "@/lib/banStatus";
 
 import { DashboardDetailSheet, DashboardDialogs } from "./DashboardDialogs";
 import { DashboardMapColumn } from "./DashboardMapColumn";
-import { useDismissJob } from "./useDismissJob";
+import { useDismissJob, useShowHiddenJobs } from "./useDismissJob";
 import SectionBoundary from "@/components/SectionBoundary";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useDashboardData } from "@/hooks/useDashboardData";
@@ -293,6 +293,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   } = useApplyFlow({ user, allJobs });
 
   const handleDismissRequest = useDismissJob(setDismissedJobIds); // optimistic dismiss + Undo toast (see the hook)
+  const showHiddenJobs = useShowHiddenJobs(setDismissedJobIds); // JOB-042: Filters › Show only › Show them again
 
   // The in-progress pill is no longer rendered in the brand row (owner:
   // "remove"). That row is logo, filter, notification. The job it pointed at is
@@ -479,6 +480,8 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     onToggleSavedOnly={toggleSavedOnly}
                     savedCount={filters.savedShownCount ?? 0}
                     savedTotal={savedRead?.failed ? undefined : savedJobIds.size}
+                    hiddenCount={dismissedJobIds.size}
+                    onShowHidden={showHiddenJobs}
                     wantsQuotes={wantsQuotes}
                     onToggleWantsQuotes={quotesOn ? toggleWantsQuotes : undefined}
                     resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: !hasNextPage, listOnScreen: !wantsQuotes && !feedShowingLoadError && (isWebDesktop || view === "list") })}

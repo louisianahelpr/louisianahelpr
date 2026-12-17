@@ -301,4 +301,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.noLocList": "No podemos ver su ubicación, así que esta lista muestra todas las distancias.",
   "jh.f.tryAgain": "Intentar de nuevo",
   "jh.slowLoad": "Todavía cargando trabajos. Su conexión parece lenta.",
+  "jh.f.hiddenN": "Trabajos ocultos ({n})",
+  "jh.f.showHidden": "Mostrarlos de nuevo",
 };

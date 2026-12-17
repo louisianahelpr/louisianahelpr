@@ -318,6 +318,8 @@ export const enJobsHelpr = {
   "jh.f.noLocList": "We can't see your location, so this list shows every distance.",
   "jh.f.tryAgain": "Try again",
   "jh.slowLoad": "Still loading jobs. Your connection looks slow.",
+  "jh.f.hiddenN": "Hidden jobs ({n})",
+  "jh.f.showHidden": "Show them again",
 } as const;
 
 addEnglish(enJobsHelpr);

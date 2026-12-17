@@ -34,3 +34,14 @@ export function useDismissJob(setDismissedJobIds: Dispatch<SetStateAction<Set<st
     });
   }, [setDismissedJobIds]);
 }
+
+/**
+ * JOB-042 (audit 12-03): hidden jobs could not be found again once the Undo toast went. Filters › Show only offers
+ * "Hidden jobs (N) · Show them again", which clears this device's hidden list.
+ */
+export function useShowHiddenJobs(setDismissedJobIds: Dispatch<SetStateAction<Set<string>>>) {
+  return useCallback(() => {
+    safeStorage.removeItem("helpr_dismissed_jobs");
+    setDismissedJobIds(new Set());
+  }, [setDismissedJobIds]);
+}

@@ -19,7 +19,7 @@ describe("F417: /sms-opt-in leads with the steps and the one action", () => {
     expect(button.getAttribute("href")).toBe("/login?redirect=%2Fprofile%3Ftab%3Dnotifications");
     expect(SMS_OPT_IN_ACTION_HREF).toBe("/login?redirect=%2Fprofile%3Ftab%3Dnotifications");
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Three steps", "How the opt-in works"]);
+    expect(headings).toEqual(["Three steps", "What you’ll see"]);
     const steps = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
     expect(steps).toHaveLength(3);
     expect(steps[0]).toMatch(/^Log in/);

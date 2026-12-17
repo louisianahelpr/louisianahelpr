@@ -213,8 +213,8 @@ describe("Q4-05: Legal, Help center, SMS opt-in", () => {
 
   it("V-652: both SMS screenshots are labelled as examples and can't be clicked", () => {
     const { container } = render(<MemoryRouter><SmsOptInBody /></MemoryRouter>);
-    expect(screen.getByText("Example: the box before you tick it")).toBeTruthy();
-    expect(screen.getByText("Example: after you tick the box, the Turn on text alerts button can be tapped")).toBeTruthy();
+    expect(screen.getByText("Example: the box before you check it")).toBeTruthy();
+    expect(screen.getByText("Example: after you check the box, the “Turn on text alerts” button can be tapped")).toBeTruthy();
     const frames = container.querySelectorAll("[data-sms-example]");
     expect(frames.length).toBe(2);
     frames.forEach((f) => {

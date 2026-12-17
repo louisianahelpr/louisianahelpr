@@ -3,6 +3,10 @@
  * link to them (only Go home, Browse Declutter, Browse jobs). It now has "Gift guides" beside the two browse links.
  *
  * @mutate src/pages/info/NotFound.tsx | <Link to="/gift-guides" className= | <Link to="/browse" className=
+ *
+ * V-660 (first-time audit 12-03): the quick links read as small olive words between dots on a phone. Each is an
+ * outlined pill with the 44px tap height, and no dot separators.
+ * @mutate src/pages/info/NotFound.tsx | <Link to="/declutter" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" | <Link to="/declutter" className="inline-flex min-h-11 items-center px-2"
  */
 import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -26,5 +30,20 @@ describe("404 page: the gift guides are one tap away", () => {
     expect(links).toContainEqual(["Gift guides", "/gift-guides"]);
     expect(EN_PUBLIC["pub.giftGuides"]).toBe("Gift guides");
     expect(ES_PUBLIC["pub.giftGuides"]).toBe("Guías de regalos");
+  });
+});
+
+describe("V-660: the 404 quick links look like buttons", () => {
+  it("each link is a 44px outlined pill, with no dots between them", () => {
+    const { container } = render(<MemoryRouter initialEntries={["/nope"]}><NotFound /></MemoryRouter>);
+    const quick = container.querySelector("[data-not-found-quick-links]")!;
+    const links = [...quick.querySelectorAll("a")];
+    expect(links.length).toBe(4);
+    for (const a of links) {
+      const cls = a.className.split(/\s+/);
+      for (const c of ["min-h-11", "rounded-full", "border"]) expect({ href: a.getAttribute("href"), c, has: cls.includes(c) }).toEqual({ href: a.getAttribute("href"), c, has: true });
+    }
+    expect(quick.textContent).not.toContain("·");
+    expect(quick.className.split(/\s+/)).toContain("gap-2");
   });
 });

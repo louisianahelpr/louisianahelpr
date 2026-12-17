@@ -29,9 +29,11 @@ export const SMS_OPT_IN_TITLE = "How to opt in to Louisiana Helpr text alerts";
  */
 // authReady: the page passes false while auth is still loading, so neither button shows yet. The prerender passes
 // nothing and keeps the guest button for readers with no JavaScript.
+// V-653 (audit 12-03): the body is a 680px reading column and each example shows at phone size (375px), not 576px
+// with consent words bigger than the page's own headings.
 export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?: boolean; authReady?: boolean } = {}) {
   return (
-    <div className="page-measure mx-auto space-y-section font-sans text-ds-15 leading-relaxed text-foreground">
+    <div className="page-measure mx-auto max-w-[680px] space-y-section font-sans text-ds-15 leading-relaxed text-foreground">
       {/* F417 (audit 11-10): the page opened on a wall of compliance text with nothing to do. Three short steps and
           the one button come first; every sentence Twilio's review reads is still below, unchanged. */}
       {/* F250 (audit 11-10): the one-line answer first; a first-timer could not tell from the compliance wording
@@ -47,8 +49,8 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
         <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">Three steps</h2>
         <ol className="list-decimal space-y-1 pl-5">
           <li>Log in, then open You › Notifications › Text alerts.</li>
-          <li>Type your mobile number and tick the consent box.</li>
-          <li>Tap Turn on text alerts and reply YES with the 4-digit code we text you.</li>
+          <li>Type your mobile number and check the consent box.</li>
+          <li>Tap <strong>“Turn on text alerts”</strong> and reply YES with the 4-digit code we text you.</li>
         </ol>
         {/* V-651: a signed-out reader's button says it logs them in first, so it never reads as the example pictures'
             button below; a member's goes straight to the box. */}
@@ -71,16 +73,16 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
         )}
       </section>
       <section className="space-y-3" aria-labelledby="sms-opt-in-how">
-        <h2 id="sms-opt-in-how" className="font-display text-ds-20 font-semibold">How the opt-in works</h2>
+        <h2 id="sms-opt-in-how" className="font-display text-ds-20 font-semibold">What you’ll see</h2>
         <p>
-          Signed-in members turn on text alerts in You › Notifications › Text alerts: they type their mobile number and
-          tick the consent box, which is never pre-checked and is not a condition of using Louisiana Helpr.
+          You type your mobile number and check the consent box. It is never checked for you, and it is not a condition
+          of using Louisiana Helpr.
         </p>
         {/* V-652: labelled as an example, and not clickable, so nobody tries to type in it. */}
         <p className="text-ds-13 font-semibold text-muted-foreground" data-sms-example-caption="before">
-          {w("pub.sms.exampleBefore", "Example: the box before you tick it")}
+          {w("pub.sms.exampleBefore", "Example: the box before you check it")}
         </p>
-        <div className="relative w-full max-w-xl pointer-events-none select-none" data-sms-example="">
+        <div className="relative w-full max-w-[375px] pointer-events-none select-none" data-sms-example="">
         <ExampleTag />
         <img
           loading="lazy"
@@ -89,27 +91,29 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
           width={700}
           height={710}
           decoding="async"
-          className="w-full max-w-xl h-auto rounded-2xl border border-border"
+          className="w-full h-auto rounded-2xl border border-border"
         />
         </div>
+        {/* V-654: the exact checkbox words once, under their own small heading (the examples show them too). */}
+        <h3 className="text-ds-13 font-semibold text-muted-foreground" data-sms-consent-heading="">Exact wording of the checkbox</h3>
         <p>
-          The box reads: <q data-sms-consent-text="">{SMS_CONSENT_TEXT_BEFORE_LINKS} Terms and Privacy Policy.</q>
+          <q data-sms-consent-text="">{SMS_CONSENT_TEXT_BEFORE_LINKS} Terms and Privacy Policy.</q>
         </p>
         {/* FTU-0940 (audit 12-03): the same box is also offered once in a pop-up (SmsPhonePrompt). */}
         <p data-sms-opt-in-popup="">
-          {w("pub.sms.popup", "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.")}
+          {w("pub.sms.popup", "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unchecked box with the same words. Closing it or tapping Not now turns nothing on.")}
         </p>
       </section>
       <section className="space-y-3">
         <p>
-          Once the member ticks the box and taps Turn on text alerts, Louisiana Helpr sends one confirmation text; alerts
-          start only after the member replies YES with the 4-digit code in that text (for example, YES 1234). Reply
-          STOP to cancel or HELP for help.
+          Once you check the box and tap “Turn on text alerts”, Louisiana Helpr sends one confirmation text. Alerts
+          start only after you reply YES with the 4-digit code in that text (for example, YES 1234). Reply STOP to
+          cancel or HELP for help.
         </p>
         <p className="text-ds-13 font-semibold text-muted-foreground" data-sms-example-caption="after">
-          {w("pub.sms.exampleAfter", "Example: after you tick the box, the Turn on text alerts button can be tapped")}
+          {w("pub.sms.exampleAfter", "Example: after you check the box, the “Turn on text alerts” button can be tapped")}
         </p>
-        <div className="relative w-full max-w-xl pointer-events-none select-none" data-sms-example="">
+        <div className="relative w-full max-w-[375px] pointer-events-none select-none" data-sms-example="">
         <ExampleTag />
         <img
           loading="lazy"
@@ -118,13 +122,15 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
           width={700}
           height={710}
           decoding="async"
-          className="w-full max-w-xl h-auto rounded-2xl border border-border"
+          className="w-full h-auto rounded-2xl border border-border"
         />
         </div>
       </section>
       <p>
-        Read the <Link to="/terms/full" className="underline">Terms of Service</Link> (SMS Terms) and the{" "}
-        <Link to="/privacy/full" className="underline">Privacy Policy</Link> (Text messages).
+        {/* V-656: one plain sentence, each link opening its text-message section. */}
+        Read the text-message sections of our{" "}
+        <Link to="/terms/full#sms-terms" className="underline">Terms of Service</Link> and{" "}
+        <Link to="/privacy/full#text-messages" className="underline">Privacy Policy</Link>.
       </p>
     </div>
   );

@@ -9,7 +9,7 @@
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |   const by = guaranteeClaimBy(job); |   const by = null as Date \| null;
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | timeZone: "America/Chicago", weekday | timeZone: "UTC", weekday
  * @mutate src/lib/i18n/enJobs.ts | If it can't be fixed, we decide whether you get a refund of the job price." | If it can't be fixed, we decide, and a refund is of the job price."
- * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | Our team is deciding this, including whether you get a refund of the job price. | An admin is deciding this. A refund, if any, is of the job price.
+ * @mutate src/lib/i18n/enJobs.ts | Our team is deciding this, including whether you get a refund of the job price. | An admin is deciding this. A refund, if any, is of the job price.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

@@ -12,7 +12,7 @@
  * app's own same-day rule (sameDayStartTime: 2 hours' notice, a start by 9:00 PM) still allows a visit today.
  *
  * @mutate src/lib/guarantee/index.ts |   return sameDayStartTime(now) === null ? days.slice(1) : days; |   return days;
- * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | Answer by {endSentence(when(claim.helpr_answer_by))} Pick the day you'll come back to fix it. | Pick a day to fix it by {endSentence(when(claim.helpr_answer_by))}
+ * @mutate src/lib/i18n/enJobs.ts |   "gu.h.answerBy": "Answer by {when}", |   "gu.h.answerBy": "Pick a day to fix it by {when}",
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

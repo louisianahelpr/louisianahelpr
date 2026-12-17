@@ -11,7 +11,7 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { endSentence } from "@/lib/endSentence";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, ShieldCheck } from "lucide-react";
+import { ImagePlus, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +22,8 @@ import {
   GUARANTEE_RULES,
   canAskForFix,
   fetchGuaranteeClaim,
+  fetchGuaranteeDispute,
+  guaranteeDisputeStage,
   fixDateChoices,
   fixDateLabel,
   guaranteeErrorText,
@@ -36,6 +38,10 @@ import {
   guaranteeClaimBy,
 } from "@/lib/guarantee";
 import { getLang, useLanguage } from "@/lib/i18n/language";
+import { rpcErrorMessage } from "@/lib/guarantee/errorCopy";
+import { shrinkDisputePhotos } from "@/lib/disputeEvidencePhotos";
+import { formatUsd } from "@/components/money/MoneyNote";
+import { outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCard";
 import "@/lib/i18n/enJobs";
 
 // The summary panel's own card style (JobPageParts CARD): a card on a phone, a ruled section inside the panel from lg.
@@ -43,8 +49,8 @@ const CARD = "space-y-3 rounded-2xl border border-border bg-card p-4 lg:rounded-
 
 const laWhen = (d: Date) =>
   new Intl.DateTimeFormat(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
-const when = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) : "";
+// JOB-483: answer-by times in Louisiana time, the clock the server enforces (laWhen), never the device's zone.
+const when = (iso: string | null) => (iso ? laWhen(new Date(iso)) : "");
 
 /** The poster's one-paragraph explainer (also in the Terms). A3-40: once the job is done, the window's end as a date. */
 function GuaranteeExplainer({ job }: { job: GuaranteeJob }) {
@@ -66,20 +72,57 @@ function GuaranteeTitle() {
 }
 
 function ClaimPhotos({ paths }: { paths: string[] }) {
+  const { t } = useLanguage();
   const urls = useProofPhotoUrls(paths);
   if (paths.length === 0) return null;
   return (
-    <div role="group" className="flex flex-wrap gap-2" aria-label="Photos">
+    <div role="group" className="flex flex-wrap gap-2" aria-label={t("gu.photos")}>
       {urls.map((u, i) =>
-        u ? <img key={paths[i]} src={u} alt={`Photo ${i + 1}`} className="h-20 w-20 rounded-xl object-cover" /> : null,
+        u ? <img key={paths[i]} src={u} alt={t("gu.photo", { n: i + 1 })} className="h-20 w-20 rounded-xl object-cover" /> : null,
       )}
     </div>
   );
 }
 
+/** JOB-473: a 56 px thumbnail of each picked photo, with an X to take it off. */
+function PickedPhotos({ files, onRemove }: { files: File[]; onRemove: (i: number) => void }) {
+  const { t } = useLanguage();
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const made = files.map((f) => (typeof URL.createObjectURL === "function" ? URL.createObjectURL(f) : ""));
+    setUrls(made);
+    return () => made.forEach((u) => u && URL.revokeObjectURL?.(u));
+  }, [files]);
+  if (files.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2" data-guarantee-picked="">
+      {files.map((f, i) => (
+        <li key={`${f.name}-${i}`} className="relative h-14 w-14">
+          {urls[i] ? <img src={urls[i]} alt={t("gu.photo", { n: i + 1 })} className="h-14 w-14 rounded-xl object-cover" /> : <span className="block h-14 w-14 rounded-xl bg-muted" />}
+          <button
+            type="button"
+            aria-label={t("gu.removePhoto", { n: i + 1 })}
+            onClick={() => onRemove(i)}
+            className="absolute -right-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card shadow-sm"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** JOB-473: while the note is short, say how much more it needs (the server's 15-character minimum). */
+function shortNoteHint(t: ReturnType<typeof useLanguage>["t"], note: string): string | null {
+  const more = GUARANTEE_RULES.noteMin - note.trim().length;
+  if (more <= 0) return null;
+  return more === 1 ? t("gu.noteMoreOne") : t("gu.noteMore", { n: more });
+}
+
 function useGuaranteeAction(jobId: string) {
   const qc = useQueryClient();
-  return (fn: () => Promise<unknown>, done: string) =>
+  return (fn: () => Promise<unknown>, done: string, failed?: (e: unknown) => string) =>
     ({
       mutationFn: fn,
       onSuccess: () => {
@@ -92,7 +135,7 @@ function useGuaranteeAction(jobId: string) {
         void qc.invalidateQueries({ queryKey: queryKeys.activity.all });
         void qc.invalidateQueries({ queryKey: ["needs-you"] });
       },
-      onError: (e: unknown) => toast.error(guaranteeErrorText(e)),
+      onError: (e: unknown) => toast.error(failed ? failed(e) : guaranteeErrorText(e)),
     }) as const;
 }
 
@@ -106,13 +149,27 @@ function AskForFix({ job, userId }: { job: GuaranteeJob; userId: string }) {
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const action = useGuaranteeAction(job.id);
+  const badPhoto = rpcErrorMessage("rpc_guarantee_open", "guarantee_bad_photo");
   const send = useMutation(
-    action(async () => {
-      const paths = await uploadGuaranteePhotos(userId, job.id, files);
-      return openGuaranteeClaim(job.id, note.trim(), paths);
-    }, "Sent. Your Helpr will answer within 48 hours."),
+    action(
+      async () => {
+        const paths = await uploadGuaranteePhotos(userId, job.id, files);
+        return openGuaranteeClaim(job.id, note.trim(), paths);
+      },
+      t("gu.sentAsk"),
+      // JOB-473: the photo failure points at the X each photo now has.
+      (e) => (guaranteeErrorText(e) === badPhoto ? t("gu.photoNotUploaded") : guaranteeErrorText(e)),
+    ),
   );
-  const short = note.trim().length < GUARANTEE_RULES.noteMin;
+  // JOB-473 / JOB-480: photos are shrunk first (as the dispute dialog does), and a second pick ADDS to the first.
+  const pick = async (input: HTMLInputElement) => {
+    const picked = Array.from(input.files ?? []);
+    input.value = "";
+    const { ready, tooBig } = await shrinkDisputePhotos(picked);
+    for (const f of tooBig) toast.error(t("gu.photoTooBig", { name: f.name }));
+    setFiles((prev) => [...prev, ...ready].slice(0, GUARANTEE_RULES.maxPhotos));
+  };
+  const hint = shortNoteHint(t, note);
   if (!open) {
     return (
       <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => setOpen(true)}>
@@ -123,78 +180,114 @@ function AskForFix({ job, userId }: { job: GuaranteeJob; userId: string }) {
   return (
     <div className="space-y-3" data-guarantee-form="">
       <div className="space-y-1.5">
-        <Label htmlFor="guarantee-note">What wasn't done right?</Label>
+        <Label htmlFor="guarantee-note">{t("gu.whatWrong")}</Label>
         <Textarea
           id="guarantee-note"
           value={note}
           maxLength={GUARANTEE_RULES.noteMax}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="For example: two of the shelves are crooked and one bracket is loose."
+          placeholder={t("gu.notePlaceholder")}
+          aria-describedby={hint ? "guarantee-note-hint" : undefined}
         />
+        {hint && <p id="guarantee-note-hint" className="text-ds-13 text-muted-foreground" data-guarantee-hint="">{hint}</p>}
       </div>
       <div className="space-y-1.5">
-        <p className="text-ds-14 font-medium">Photos (up to {GUARANTEE_RULES.maxPhotos})</p>
-        <div className="flex flex-wrap items-center gap-3">
+        <p className="text-ds-14 font-medium">{t("gu.photosUpTo", { n: GUARANTEE_RULES.maxPhotos })}</p>
+        <PickedPhotos files={files} onRemove={(i) => setFiles((prev) => prev.filter((_, k) => k !== i))} />
+        {files.length < GUARANTEE_RULES.maxPhotos && (
           <label
             htmlFor="guarantee-photos"
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-ds-14 font-semibold focus-within:ring-2 focus-within:ring-ring"
           >
             <ImagePlus className="h-4 w-4" aria-hidden />
-            Add photos
-            <HiddenFileInput
-              id="guarantee-photos"
-              accept="image/*"
-              multiple
-              onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, GUARANTEE_RULES.maxPhotos))}
-            />
+            {t("gu.addPhotos")}
+            <HiddenFileInput id="guarantee-photos" accept="image/*" multiple onChange={(e) => void pick(e.target)} />
           </label>
-          <span className="text-ds-13 text-muted-foreground" aria-live="polite">
-            {files.length === 0 ? "None yet" : `${files.length} photo${files.length === 1 ? "" : "s"} added`}
-          </span>
-        </div>
+        )}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="ghost" className="rounded-full" disabled={send.isPending} onClick={() => setOpen(false)}>
-          Cancel
+          {t("gu.cancel")}
         </Button>
-        <Button type="button" variant="primary" className="rounded-full" disabled={short || send.isPending} onClick={() => send.mutate()}>
-          {send.isPending ? "Sending…" : "Ask for a fix"}
+        <Button type="button" variant="primary" className="rounded-full" disabled={!!hint || send.isPending} onClick={() => send.mutate()}>
+          {send.isPending ? t("gu.sending") : t("gu.askFix")}
         </Button>
       </div>
     </div>
   );
 }
 
+/**
+ * JOB-460: 'disputed' is a claim's final status, so once our team took it over the panel reads the linked dispute:
+ * still deciding, decided with the money not moved yet, or settled with the amounts execute-dispute-split stamped.
+ */
+function TakenOver({ claim, side }: { claim: GuaranteeClaim; side: "poster" | "helpr" }) {
+  const { t } = useLanguage();
+  const dispute = useQuery({
+    queryKey: ["guarantee", claim.job_id, "dispute", claim.dispute_id],
+    queryFn: () => fetchGuaranteeDispute(claim.dispute_id as string),
+    enabled: claim.status === "disputed" && !!claim.dispute_id,
+  });
+  const d = claim.status === "disputed" ? dispute.data : null;
+  const stage = guaranteeDisputeStage(d);
+  if (stage === "closed") return <p className="text-ds-14">{t("gu.closed")}</p>;
+  if (stage === "processing") return <p className="text-ds-14" data-guarantee-outcome="processing">{t("gu.processing")}</p>;
+  if (stage === "settled" && d) {
+    const cents = side === "poster" ? d.execution_refund_cents : d.execution_helper_cents;
+    const line =
+      side === "poster"
+        ? cents && cents > 0 ? t("gu.p.backToYou", { amount: formatUsd(cents) }) : cents === 0 ? t("gu.p.noRefund") : null
+        : cents && cents > 0 ? t("gu.h.takeHome", { amount: formatUsd(cents) }) : cents === 0 ? t("gu.h.noPay") : null;
+    return (
+      <div className="space-y-1" data-guarantee-outcome="settled">
+        <p className="text-ds-15 font-semibold">{outcomeHeadline(side, d.payout_split, cents != null)}</p>
+        {line && <p className="text-ds-14 tabular-nums">{line}</p>}
+      </div>
+    );
+  }
+  return <p className="text-ds-14">{side === "poster" ? t("gu.p.deciding") : t("gu.h.deciding")}</p>;
+}
+
 function PosterView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
+  const { t } = useLanguage();
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const action = useGuaranteeAction(jobId);
-  const fixed = useMutation(action(() => posterAnswerGuarantee(claim.id, true, null), "Thanks. It's all settled."));
-  const reject = useMutation(action(() => posterAnswerGuarantee(claim.id, false, note.trim()), "Sent. Our team will decide."));
+  const fixed = useMutation(action(() => posterAnswerGuarantee(claim.id, true, null), t("gu.p.settledToast")));
+  const reject = useMutation(action(() => posterAnswerGuarantee(claim.id, false, note.trim()), t("gu.sentTeam")));
+  const hint = shortNoteHint(t, note);
   switch (claim.status) {
     case "awaiting_helpr":
-      return <p className="text-ds-14">You asked for a fix. Your Helpr answers by {endSentence(when(claim.helpr_answer_by))}</p>;
+      return <p className="text-ds-14">{endSentence(t("gu.p.awaiting", { when: when(claim.helpr_answer_by) }))}</p>;
     case "fix_scheduled":
-      return <p className="text-ds-14">Your Helpr will fix it on {claim.fix_date ? fixDateLabel(claim.fix_date) : "the day they picked"}. Message them in the job to set a time.</p>;
+      return <p className="text-ds-14">{t("gu.p.fixOn", { day: claim.fix_date ? fixDateLabel(claim.fix_date) : t("gu.p.dayPicked") })}</p>;
     case "fixed":
       return (
         <div className="space-y-3">
-          <p className="text-ds-14">Your Helpr says it's fixed. Take a look and tell us by {endSentence(when(claim.poster_answer_by))} If we don't hear from you, it counts as fixed.</p>
+          <p className="text-ds-14">{endSentence(t("gu.p.fixedLook", { when: when(claim.poster_answer_by) }))} {t("gu.p.fixedDefault")}</p>
           {rejecting ? (
             <div className="space-y-2">
-              <Label htmlFor="guarantee-reject">What's still not right?</Label>
-              <Textarea id="guarantee-reject" value={note} maxLength={GUARANTEE_RULES.noteMax} onChange={(e) => setNote(e.target.value)} />
-              <Button type="button" variant="primary" className="rounded-full" disabled={note.trim().length < GUARANTEE_RULES.noteMin || reject.isPending} onClick={() => reject.mutate()}>
-                {reject.isPending ? "Sending…" : "Send to our team"}
+              <Label htmlFor="guarantee-reject">{t("gu.p.stillWhat")}</Label>
+              <Textarea
+                id="guarantee-reject"
+                value={note}
+                maxLength={GUARANTEE_RULES.noteMax}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={t("gu.p.stillPlaceholder")}
+                aria-describedby={hint ? "guarantee-reject-hint" : undefined}
+              />
+              {hint && <p id="guarantee-reject-hint" className="text-ds-13 text-muted-foreground">{hint}</p>}
+              <Button type="button" variant="primary" className="rounded-full" disabled={!!hint || reject.isPending} onClick={() => reject.mutate()}>
+                {reject.isPending ? t("gu.sending") : t("gu.p.sendTeam")}
               </Button>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" className="rounded-full" onClick={() => setRejecting(true)}>
-                Still not right
+                {t("gu.p.stillNotRight")}
               </Button>
               <Button type="button" variant="primary" className="rounded-full" disabled={fixed.isPending} onClick={() => fixed.mutate()}>
-                It's fixed
+                {t("gu.p.itsFixed")}
               </Button>
             </div>
           )}
@@ -202,31 +295,32 @@ function PosterView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) 
       );
     case "escalating":
     case "disputed":
-      return <p className="text-ds-14">Our team is deciding this, including whether you get a refund of the job price.</p>;
+      return <TakenOver claim={claim} side="poster" />;
     default:
-      return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">Settled: fixed.</p>;
+      return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">{t("gu.p.settledFixed")}</p>;
   }
 }
 
 function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
+  const { t } = useLanguage();
   const days = fixDateChoices();
   const [day, setDay] = useState<string>(days[1] ?? days[0]);
   const [cantFix, setCantFix] = useState(false);
   const action = useGuaranteeAction(jobId);
-  const accept = useMutation(action(() => helprAnswerGuarantee(claim.id, true, day), "Thanks. They know when you're coming."));
-  const decline = useMutation(action(() => helprAnswerGuarantee(claim.id, false, null), "Sent. Our team will decide."));
-  const fixed = useMutation(action(() => markGuaranteeFixed(claim.id), "Thanks. They'll take a look."));
+  const accept = useMutation(action(() => helprAnswerGuarantee(claim.id, true, day), t("gu.h.acceptToast")));
+  const decline = useMutation(action(() => helprAnswerGuarantee(claim.id, false, null), t("gu.sentTeam")));
+  const fixed = useMutation(action(() => markGuaranteeFixed(claim.id), t("gu.h.fixedToast")));
   switch (claim.status) {
     case "awaiting_helpr":
       return (
         <div className="space-y-3">
-          <p className="text-ds-14 font-semibold">The person who posted this job says it wasn't done right.</p>
+          <p className="text-ds-14 font-semibold">{t("gu.h.saysNot")}</p>
           <p className="whitespace-pre-line text-ds-14 [overflow-wrap:anywhere]">{claim.note}</p>
           <ClaimPhotos paths={claim.photo_paths} />
           {/* F31: helpr_answer_by is when the ANSWER is due (the Terms: "48 hours to pick a day to fix it (within 3
               days)"); it read "fix it by <that time>" over chips running past it. */}
-          <p className="text-ds-13 text-muted-foreground">Answer by {endSentence(when(claim.helpr_answer_by))} Pick the day you'll come back to fix it. Your pay for this job waits until it's settled.</p>
-          <div role="radiogroup" aria-label="Day to fix it" className="flex flex-wrap gap-2">
+          <p className="text-ds-13 text-muted-foreground">{endSentence(t("gu.h.answerBy", { when: when(claim.helpr_answer_by) }))} {t("gu.h.pickDay")}</p>
+          <div role="radiogroup" aria-label={t("gu.h.dayToFix")} className="flex flex-wrap gap-2">
             {days.map((d) => (
               <Button key={d} type="button" size="sm" role="radio" aria-checked={day === d} variant={day === d ? "primary" : "outline"} className="rounded-full" onClick={() => setDay(d)}>
                 {fixDateLabel(d)}
@@ -235,23 +329,23 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
           </div>
           {cantFix ? (
             <div className="space-y-2">
-              <p className="text-ds-13">Our team will decide, and may refund the job price.</p>
+              <p className="text-ds-13">{t("gu.h.cantFixNote")}</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" className="rounded-full" disabled={decline.isPending} onClick={() => decline.mutate()}>
-                  Yes, I can't fix it
+                  {t("gu.h.yesCant")}
                 </Button>
                 <Button type="button" variant="ghost" className="rounded-full" onClick={() => setCantFix(false)}>
-                  Back
+                  {t("gu.back")}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" className="rounded-full" onClick={() => setCantFix(true)}>
-                Can't fix
+                {t("gu.h.cantFix")}
               </Button>
               <Button type="button" variant="primary" className="rounded-full" disabled={accept.isPending} onClick={() => accept.mutate()}>
-                Accept fix
+                {t("gu.h.acceptFix")}
               </Button>
             </div>
           )}
@@ -260,19 +354,19 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
     case "fix_scheduled":
       return (
         <div className="space-y-3">
-          <p className="text-ds-14">You're fixing it on {claim.fix_date ? fixDateLabel(claim.fix_date) : "the day you picked"}. When it's done, tap Mark fixed.</p>
+          <p className="text-ds-14">{t("gu.h.fixingOn", { day: claim.fix_date ? fixDateLabel(claim.fix_date) : t("gu.h.dayYouPicked") })}</p>
           <Button type="button" variant="primary" className="rounded-full" disabled={fixed.isPending} onClick={() => fixed.mutate()}>
-            Mark fixed
+            {t("gu.h.markFixed")}
           </Button>
         </div>
       );
     case "fixed":
-      return <p className="text-ds-14">The person who posted this job takes a look by {endSentence(when(claim.poster_answer_by))} If they don't answer, it counts as fixed.</p>;
+      return <p className="text-ds-14">{endSentence(t("gu.h.posterLooks", { when: when(claim.poster_answer_by) }))} {t("gu.h.noAnswerFixed")}</p>;
     case "escalating":
     case "disputed":
-      return <p className="text-ds-14">Our team is deciding this. Your pay for this job waits until then.</p>;
+      return <TakenOver claim={claim} side="helpr" />;
     default:
-      return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">Settled. Your pay goes out on the usual schedule.</p>;
+      return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">{t("gu.h.settled")}</p>;
   }
 }
 

@@ -5,7 +5,7 @@ import AdminDisputes from "./AdminDisputes";
 // without a QueryClient and is about other controls, so the note renders nothing here.
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
 // JOB-465 / JOB-474: DisputeCard asks the same guarantee read (React Query); not this file's subject.
-vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
+vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true }) })); // not from a Guarantee (fromGuarantee unset)
 
 /**
  * The Open tab count and the two empty states.

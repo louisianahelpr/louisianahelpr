@@ -49,7 +49,8 @@ describe("Declutter: no unprompted 'still available?' ask (owner 2026-11-20, 202
     // The policy restated last (cronCatchUpPolicy reads the newest seeding migration as the whole set) has no row for it.
     const seeding = MIGS.filter((m) => m.sql.includes("INSERT INTO public.cron_catchup_policy"));
     const policy = seeding[seeding.length - 1];
-    expect(policy.file).toBe(FILE);
+    // A later migration may restate the whole set (20261217013405, JOB-260); it still must not bring the row back.
+    expect(policy.file >= FILE, policy.file).toBe(true);
     const values = policy.sql.slice(policy.sql.indexOf("INSERT INTO public.cron_catchup_policy"));
     expect(values).not.toContain(`('${JOB}'`);
     expect(values).toContain("('gift-wish-list-prune'");

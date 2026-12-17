@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { EnrichedJob } from "../types";
 import { JobPrice } from "../JobPrice";
 import { JobPriceTakeHome } from "../helprTakeHome";
-import { seriesVisitCount } from "@/lib/format";
+import { seriesVisitCount } from "@/lib/seriesVisitCount";
 
 /* Moved verbatim from JobDetailDialog.tsx (Q806 god-component ratchet, a pure move: the sheet's DOM is byte-identical). */
 

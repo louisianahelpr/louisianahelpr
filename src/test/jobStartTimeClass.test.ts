@@ -195,11 +195,11 @@ describe("job start time — one rule, every surface", () => {
     "src/components/job-card/NoShowDialog.tsx|waitLine":
       "F284: prints when the no-show report OPENS (start + 30 minutes) through noShowOpensLine (src/lib/noShowOpens.ts), " +
       "which words a null start time as 'any time that day ... once the day is over', never 'Flexible' or a blank",
-    "src/components/JobConfirmation.tsx|confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt)":
+    "src/components/JobConfirmation.tsx|confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt, reposts)":
       "JOB-616: prints the CONFIRM-BY deadline (confirmDeadlineMs: before the start, or the night before when there is no " +
       "start time) through confirmDeadlineSentence (src/components/jobConfirmationWords.ts), which words a null start time " +
       "as 'the night before', never 'Flexible' or a blank",
-    "src/components/JobConfirmation.tsx|deadlineMs > now.getTime() ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt) : confirmReposts(deadlineMs, dateNeeded, startTime) ? \"Confirmation is past due — this job is being reposted to other Helprs.\" // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted. : \"Confirmation is past due. Tap Confirm so the person who posted it knows you're coming.\"":
+    "src/components/JobConfirmation.tsx|deadlineMs > now.getTime() ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt, reposts) : reposts && confirmReposts(deadlineMs, dateNeeded, startTime) ? \"Confirmation is past due — this job is being reposted to other Helprs.\" // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted. : \"Confirmation is past due. Tap Confirm so the person who posted it knows you're coming.\"":
       "JOB-616: the same confirm-by deadline with its countdown, or the past-due line once it has passed (JOB-236: without the repost for a Helpr hired inside the last 2.5 hours); no start time is printed",
   };
   it("every NOT_A_START_TIME entry still matches a render site", () => {

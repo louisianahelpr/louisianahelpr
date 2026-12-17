@@ -157,6 +157,7 @@ export function ScheduleChangeForJob({
           startTime={job.start_time ?? null}
           hideAsk={hideAsk || !expanded}
           askedOfMeOnly={!expanded}
+          viewer={viewer}
         />
     </>
   );

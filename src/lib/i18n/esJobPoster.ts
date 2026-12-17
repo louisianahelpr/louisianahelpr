@@ -117,6 +117,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.yourHelpr": "su Helpr",
   "jp.wn.dayBefore": "El día antes: confirme que sigue en pie",
   "jp.wn.dayBeforeDetail": "Aparece en la tarjeta del trabajo el día antes",
+  "jp.wn.repostIfNoConfirm": "Si {who} no confirma a tiempo, volvemos a publicar su trabajo para que pueda contratar a otra persona.",
   "jp.wn.arrived": "Ese día: confirme que {who} llegó",
   "jp.wn.arrivedOn": "{date}: confirme que {who} llegó",
   "jp.wn.otw": "Va a ver cuando {who} vaya en camino",

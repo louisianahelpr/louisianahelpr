@@ -494,7 +494,8 @@ export const RPC_ERROR_COPY = {
     schedule_change_too_soon: "Pick a start at least an hour from now, so they have time to answer.",
     schedule_change_same: "That's the date and time the job already has.",
     schedule_change_invalid: "Pick a date for the new time.",
-    schedule_change_clash: "The Helpr already has another booked job at that time. Pick a different time.",
+    // JOB-625: either side asks, so it names nobody (a Helpr read about "the Helpr" who was themselves).
+    schedule_change_clash: "That time overlaps another booked job. Pick a different time.",
     account_restricted: "Your account is restricted, so you can't ask for changes right now.",
     job_not_found: JOB_GONE,
     not_authenticated: "Please sign in again to ask for a change.",

@@ -1,6 +1,7 @@
 import { confirmationOpensClock } from "./confirmationOpensClock";
 import { jobStartTarget, type CountdownClock } from "./CountdownRows";
 import { jobDayStart } from "@/lib/jobDate";
+import { repostsOnMissedConfirm } from "@/components/jobConfirmationWords";
 
 /**
  * The clocks a COLLAPSED booked card draws under its status line, beside the
@@ -17,14 +18,14 @@ import { jobDayStart } from "@/lib/jobDate";
  */
 const PAST_START_DROP_MS = 12 * 60 * 60 * 1000;
 export function collapsedClocks(
-  job: { date_needed: string | null; start_time: string | null; status: string; helper_confirmed_at?: string | null; helper_on_the_way_at?: string | null },
+  job: { date_needed: string | null; start_time: string | null; status: string; helper_confirmed_at?: string | null; helper_on_the_way_at?: string | null; is_group_job?: boolean | null; parent_job_id?: string | null },
   isOwner: boolean,
 ): CountdownClock[] {
   if (!job.date_needed) return [];
   // Q2589 (Jobs audit 1102b row 3): once the Helpr has set out, "21h 0m until the job starts" under "Eli is on the
   // way" says the job starts tomorrow-ish. No start clock then.
   if (job.helper_on_the_way_at) return [];
-  const opens = job.helper_confirmed_at ? confirmationOpensClock(job.date_needed, job.status, isOwner, undefined, job.start_time ?? null) : null;
+  const opens = job.helper_confirmed_at ? confirmationOpensClock(job.date_needed, job.status, isOwner, undefined, job.start_time ?? null, repostsOnMissedConfirm(job)) : null;
   // F270 (owner 11-11): the confirm row is plain words with its own day and time, so no farLabel date swap.
   if (opens) return [opens.clock];
   const start = jobStartTarget(job.date_needed, job.start_time);

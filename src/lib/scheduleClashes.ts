@@ -44,5 +44,6 @@ export async function fetchMyScheduleClashes(): Promise<Map<string, ScheduleClas
 export function scheduleClashText(c: ScheduleClash): string {
   const when = [formatShortDate(c.otherDate), jobStartTimeLabel(c.otherStartTime)].filter(Boolean).join(" at ");
   const other = c.otherTitle ? `"${c.otherTitle}"` : "another job";
-  return `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Please get one of these jobs rescheduled.`;
+  // JOB-631: says who acts and how, as the push already does (20261111190845).
+  return `You're also booked for ${other}${when ? ` (${when})` : ""} at an overlapping time. Open either job and tap "Ask for a new date or time".`;
 }

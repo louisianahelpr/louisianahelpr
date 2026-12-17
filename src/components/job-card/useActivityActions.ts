@@ -221,7 +221,7 @@ export function useActivityActions({
     hiredPayout,
     // Board 60: a Helpr's accept names only the job; the poster's name and date come from the Working list.
     paymentHeldWho: paymentHeldWho?.jobId
-      ? (() => { const a = appliedApps.find((x) => x.job_id === paymentHeldWho.jobId); return { ...paymentHeldWho, name: a?.posterName ?? null, dateNeeded: a?.job?.date_needed ?? null }; })()
+      ? (() => { const a = appliedApps.find((x) => x.job_id === paymentHeldWho.jobId); return { ...paymentHeldWho, name: a?.posterName ?? null, dateNeeded: a?.job?.date_needed ?? null, startTime: a?.job?.start_time ?? null }; })()
       : paymentHeldWho,
     respondingHelperAppId,
     confirmingArrivalJobId,

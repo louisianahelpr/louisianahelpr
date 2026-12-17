@@ -90,7 +90,7 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
     const steps = within(sheet).getAllByRole("listitem").map((s) => s.textContent ?? "");
     expect(steps.length).toBeGreaterThan(5);
     const text = steps.join(" | ");
-    expect(text).toContain("offered to other Helprs");
+    expect(text).toContain("reposted to other Helprs"); // JOB-619: the deadline sentence (confirmDeadlineSentence)
     expect(text).toMatch(/I'm on my way.*turns on 2 hours before the start, once your ID is checked/);
     expect(text).toContain("Tap \"I've arrived\"");
     expect(text).toContain("Dana confirms it, unless your location already did.");

@@ -54,7 +54,7 @@ describe("Q1326: a double-booked Helpr is told on the card", () => {
   it("says it plainly: the other job, when, and to get one rescheduled", () => {
     const t = scheduleClashText(CLASH);
     expect(t).toMatch(/^You're also booked for "Fence" \(Nov 3 at 9:00 AM\) at an overlapping time\./);
-    expect(t).toMatch(/Please get one of these jobs rescheduled\.$/);
+    expect(t).toMatch(/Open either job and tap "Ask for a new date or time"\.$/); // JOB-631
   });
 
   it("the Helpr's card shows it COLLAPSED (it is too important to hide behind the expand)", () => {

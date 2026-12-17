@@ -83,7 +83,8 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
   const open = useOpensAt(opensAt ? opensAt.getTime() : null, !!jobId);
   const waitLine = known && !open ? noShowOpensLine(job.date_needed, job.start_time) : null;
   const refundCents = useNoShowRefundCents(jobId);
-  const who = helperName?.trim() || "The Helpr";
+  // JOB-630: the first name, as every other line on the job uses ("Bea", never "Bea T.").
+  const who = helperName?.trim().split(/\s+/)[0] || "The Helpr";
 
   return (
     <Dialog open={!!jobId} onOpenChange={onClose}>
@@ -94,13 +95,15 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
             new here: BlockUserDialog renders its effects list the same way. */}
         <DialogBody>
           {waitLine && <p data-testid="no-show-opens-line"><strong>{waitLine}</strong></p>}
-          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {who} gets a strike.</p>
           {/* Audit 11-21 (G16): the sheet told the poster to pick a new date but offered no way to; the date is picked
-              AFTER the report, on the reopened job. Say that plainly, and fold the strike policy behind one line. */}
+              AFTER the report, on the reopened job. Say that plainly, and fold the strike policy behind one line.
+              JOB-630: what reporting does comes first, so the refund line's "pick a new date" already makes sense. */}
           <p data-testid="no-show-next">Reporting takes {who === "The Helpr" ? "them" : who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.</p>
+          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {who} gets a strike.</p>
           <details className="text-ds-13">
             <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">How strikes work</summary>
-            <p>{NO_SHOW_LADDER_SENTENCE}</p>
+            {/* JOB-630: the shared fragment is written mid-sentence (CommunitySection), so it is made a sentence here. */}
+            <p data-testid="no-show-ladder">{NO_SHOW_LADDER_SENTENCE.charAt(0).toUpperCase() + NO_SHOW_LADDER_SENTENCE.slice(1)}.</p>
           </details>
         </DialogBody>
         <DialogFooter>

@@ -54,3 +54,20 @@ describe("board 66: change this job", () => {
     expect(document.body.textContent).not.toMatch(/\bhe\b|\bshe\b/i);
   });
 });
+
+// JOB-624 (audit 12-03): a Helpr name not loaded yet (or a deleted Helpr) read "your gets the new time" and
+// "Send new time to your", because the callers passed "your Helpr" as a full name and the sheet took its first word.
+// @mutate src/components/schedule/ChangeJobSheet.tsx |   const first = helperName?.trim().split(/\s+/)[0] \|\| null; |   const first = (helperName ?? "your Helpr").split(" ")[0] as string \| null;
+describe("JOB-624: no Helpr name", () => {
+  it("says Your Helpr, never a half name", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ChangeJobSheet open onOpenChange={() => {}} jobId="j1" jobTitle="Assemble a bookshelf" helperName={null} userId="u1"
+          dateNeeded="2026-10-24" startTime="13:00:00" onCancelJob={vi.fn()} today={new Date(2026, 9, 21, 12)} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText(/^Your Helpr gets the new time and says yes or no\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send new time to your Helpr" })).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/\byour gets\b|to your$/);
+  });
+});

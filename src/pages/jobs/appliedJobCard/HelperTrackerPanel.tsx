@@ -5,6 +5,7 @@ import { JobTracking, type TrackingData } from "@/components/JobTracking";
 import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
 import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
+import { repostsOnMissedConfirm } from "@/components/jobConfirmationWords";
 
 /* `CardExpandedContext` WAS HERE and is GONE.
  *
@@ -162,6 +163,7 @@ export function HelperTrackerPanel({
       onCantMakeIt={onCantMakeIt}
       hideNotYetOpen={hideConfirmNotYetOpen}
       rescheduled={rescheduled}
+      reposts={repostsOnMissedConfirm(job)}
     />
   );
 

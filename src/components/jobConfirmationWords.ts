@@ -21,6 +21,15 @@ export function confirmScheduledFor(jobDate: Date, timeLabel: string | null): st
   return `${jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
 }
 
+/**
+ * JOB-633: whether a missed day-before confirm gets the job reposted. sweep_confirm_reminders_and_repost reposts only a
+ * solo job that is not a series visit (`parent_job_id IS NULL`, never a crew job). A row that did not read
+ * parent_job_id keeps the ordinary words (only a known visit or crew job drops the promise).
+ */
+export function repostsOnMissedConfirm(job: { is_group_job?: boolean | null; parent_job_id?: string | null }): boolean {
+  return job.is_group_job !== true && !job.parent_job_id;
+}
+
 /** "Thu 7:00 AM" in Louisiana time, in the reader's language ("jue 7:00 a.m." for Spanish, like jobProgressState's when()). */
 export function confirmByWhen(deadlineMs: number): string {
   return new Date(deadlineMs).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { timeZone: JOB_TIMEZONE, weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -32,7 +41,7 @@ export function confirmByWhen(deadlineMs: number): string {
  * JOB-616: a job with no start time is due the night before, so "2 hours before it starts" is never said for it.
  * Pass `nowMs` to add the time left; leave it out for the before-window note.
  */
-export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number, acceptedAt?: string | null): string {
+export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number, acceptedAt?: string | null, reposts = true): string {
   // FTU-1728: a late hire's deadline is an hour after the hire (never past the start), as the sweep reposts.
   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null, acceptedAt ?? null);
   // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted (their deadline is the start), so
@@ -43,6 +52,18 @@ export function confirmDeadlineSentence(dateNeeded: string, startTime: string | 
     return wordInLang("jw.confirmNoRepostLeft", `Confirm before it starts (${leftToStart} left) so the person who posted it knows you're coming.`, { left: leftToStart });
   }
   const when = confirmByWhen(deadlineMs);
+  // JOB-633: a series visit or a crew job is never reposted by the sweep, so its line promises no repost.
+  if (!reposts) {
+    if (nowMs === undefined) {
+      return startTime
+        ? wordInLang("jw.confirmByNoRepost", `Confirm by ${when}.`, { when })
+        : wordInLang("jw.confirmByNightNoRepost", `Confirm by ${when}, the night before.`, { when });
+    }
+    const leftNr = compactCountdown((deadlineMs - nowMs) / 60_000);
+    return startTime
+      ? wordInLang("jw.confirmByLeftNoRepost", `Confirm by ${when} (${leftNr} left).`, { when, left: leftNr })
+      : wordInLang("jw.confirmByNightLeftNoRepost", `Confirm by ${when}, the night before (${leftNr} left).`, { when, left: leftNr });
+  }
   // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
   if (nowMs === undefined) {
     return startTime

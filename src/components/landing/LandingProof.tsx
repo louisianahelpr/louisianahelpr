@@ -27,6 +27,7 @@
 import { useEffect, useState } from "react";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useIdentityCheckLastAnswerStore } from "@/lib/identityCheckSwitch";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useGuestSpanish } from "./useGuestSpanish";
 
 /**
@@ -43,6 +44,9 @@ export function proofLine(idOn: boolean): string {
     : "You pick who helps. Paid only when it’s done.";
 }
 
+// Loaded alone, read outside Vite's import wrapper (src/test/dynamicImportThenDoesNoWork.test.ts).
+const guestIdCheckAnswerModule = () => loadModule(() => import("@/lib/guestIdCheckAnswer"));
+
 /**
  * FTU-1449: the viewer's answer, so a signed-out visitor (no IdentityCheckMount) reads the guest answer, not "off".
  * The rule is useIdCheckOnForViewer's (on until an answer, a member's own switch, a guest's server read); the guest
@@ -56,11 +60,13 @@ export function useProofLine(): string {
   useEffect(() => {
     if (!guest) return;
     let live = true;
-    void import("@/lib/guestIdCheckAnswer")
-      .then((m) => m.readGuestIdCheckAnswer())
+    void guestIdCheckAnswerModule()
+      .then((m) => (m ? m.readGuestIdCheckAnswer() : untilReload()))
       .then((v) => {
         if (live) setGuestAnswer(v);
-      });
+      })
+      // No answer (a failed read, or no stale-chunk reload followed): the line keeps ID_CHECK_BEFORE_ANSWER.
+      .catch(() => {});
     return () => {
       live = false;
     };

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216235000_nudge_waits_for_the_confirm_window (JOB-247).
+ * PGlite proof for 20261217110250_nudge_waits_for_the_confirm_window (JOB-247).
  *
  *   node src/test/pglite/nudgeWaitsForConfirmWindow.pglite.mjs                    # GREEN (the migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/nudgeWaitsForConfirmWindow.pglite.mjs # RED (20261205180016's body)
@@ -43,7 +43,7 @@ insert into public.jobs values
   ('${SOON}', '${P}', '${H}', 'Soon job', 'accepted', ((now() AT TIME ZONE 'America/Chicago')::date + 1), '23:00', now(), null, null);
 `);
 if (skip) await db.exec(cutFn("20261205180016_confirm_repost_keeps_no_strike_line.sql", "nudge_confirm"));
-else for (let i = 0; i < 3; i++) await db.exec(mig("20261216235000_nudge_waits_for_the_confirm_window.sql"));
+else for (let i = 0; i < 3; i++) await db.exec(mig("20261217110250_nudge_waits_for_the_confirm_window.sql"));
 await db.exec(`select set_config('test.uid', '${P}', false)`);
 
 let fail = 0;

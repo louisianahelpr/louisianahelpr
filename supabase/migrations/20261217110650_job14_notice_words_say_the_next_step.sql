@@ -12,9 +12,9 @@
 --   sms_kind_for                    20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql (JOB-632: the
 --                                   confirm asks text "Confirm your job is still on.", kind 'confirm_day')
 -- Train merge (audit-ml-1216 jobs train): the same functions were restated earlier in this train, so each body here
--- also carries those changes: 20261216233021 (JOB-174, request/respond_job_schedule_change), 20261216235000 and
--- 20261216235500 (JOB-247/JOB-248, nudge_confirm and the schedule-change words), 20261217001543 (JOB-275/JOB-293,
--- notify_poster_on_status_change), 20261217005648 (JOB-449) and 20261217010530 (JOB-529, sms_kind_for).
+-- also carries those changes: 20261217110120 (JOB-174, request/respond_job_schedule_change), 20261217110250 and
+-- 20261217110310 (JOB-247/JOB-248, nudge_confirm and the schedule-change words), 20261217110420 (JOB-275/JOB-293,
+-- notify_poster_on_status_change), 20261217110550 (JOB-449) and 20261217110640 (JOB-529, sms_kind_for).
 -- Spanish: supabase/functions/_shared/noticeEs.ts. Guards: src/test/auditMl1216Job14Sql.test.ts.
 -- Replay-safe: CREATE OR REPLACE with the same signatures; grants restated by role name.
 
@@ -163,7 +163,7 @@ BEGIN
     'New date or time requested',
     -- CHANGED (JOB-618): the current slot, and the answer-by time (the request lapses at the current start).
     format('%s asked to move "%s" from %s%s to %s%s. Nothing changes unless you accept. Next: accept or decline by %s.%s',
-           -- CHANGED 20261216235500 (JOB-248): the first name, the role words only when there is none.
+           -- CHANGED 20261217110310 (JOB-248): the first name, the role words only when there is none.
            COALESCE(NULLIF(split_part(public.member_display_name((SELECT pr.full_name FROM public.profiles pr WHERE pr.user_id = v_uid), NULL), ' ', 1), ''),
                     CASE WHEN v_uid = v_job.customer_id THEN 'The person who posted it' ELSE 'The Helpr doing it' END),
            COALESCE(v_job.title, 'your job'),
@@ -376,7 +376,7 @@ BEGIN
     v_req.requested_by, v_job.id,
     CASE WHEN v_status = 'accepted' THEN 'New date or time accepted' ELSE 'New date or time declined' END,
     CASE WHEN v_status = 'accepted'
-         -- CHANGED 20261216235500 (JOB-248): the move cleared the confirms, so say the next step: the day before when
+         -- CHANGED 20261217110310 (JOB-248): the move cleared the confirms, so say the next step: the day before when
          -- the new day's confirm window has not opened, else now, on the job card.
          THEN format('"%s" is now on %s%s.%s', COALESCE(v_job.title, 'Your job'),
                      to_char(v_req.new_date, 'FMDy FMMon FMDD'),
@@ -596,7 +596,7 @@ BEGIN
   IF NOT v_owes THEN
     RETURN 'already_confirmed';
   END IF;
-  -- CHANGED 20261216235000 (JOB-247): not before the confirm window opens (midnight Central the day before the job,
+  -- CHANGED 20261217110250 (JOB-247): not before the confirm window opens (midnight Central the day before the job,
   -- confirmOpensMs in supabase/functions/_shared/confirmDeadline.ts). A direct call days early sent "Please confirm"
   -- to someone whose Confirm button did not exist yet.
   IF v_job.date_needed IS NOT NULL AND now() < ((v_job.date_needed - 1)::timestamp AT TIME ZONE 'America/Chicago') THEN
@@ -699,7 +699,7 @@ AS $fn$
     WHEN p_type = 'warning' AND p_title IN ('Your payout didn''t go through', 'Payout account needs attention',
                                             'Payment failed', 'Your bank payment failed', 'Job payment failed')
       THEN 'money_problem'
-    -- CHANGED 20261217010530 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
+    -- CHANGED 20261217110640 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
     -- Helpr's to 'job_updates'); they text exactly as before.
     WHEN p_type = 'payment' AND p_title IN ('Payment failed', 'Your bank payment failed') THEN 'money_problem'
     WHEN p_type = 'job_updates' AND p_title = 'Job payment failed' THEN 'money_problem'

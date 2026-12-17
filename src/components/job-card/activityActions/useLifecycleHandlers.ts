@@ -438,7 +438,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         return;
       }
       // JOB-229: the Helpr's "Work confirmed" notice comes from the database with the stamp
-      // (trg_jobs_notify_work_confirmed, 20261216233310), so a closed tab can no longer lose it.
+      // (trg_jobs_notify_work_confirmed, 20261217110130), so a closed tab can no longer lose it.
       hapticSuccess();
       toast("Work confirmed.");
       refresh();

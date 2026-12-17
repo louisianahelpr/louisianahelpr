@@ -3,7 +3,7 @@
  * get_ranked_open_jobs and get_open_jobs_for_map do. The newest view definition carries the clause; the PGlite proof
  * (src/test/pglite/openJobsBrowseHidesBlocked.pglite.mjs) runs it.
  *
- * @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql |       WHERE (b.blocker_id = auth.uid() AND b.blocked_id = jobs.customer_id)\n         OR (b.blocker_id = jobs.customer_id AND b.blocked_id = auth.uid()))); |       WHERE (b.blocker_id = auth.uid() AND b.blocked_id = jobs.customer_id)));
+ * @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql |       WHERE (b.blocker_id = auth.uid() AND b.blocked_id = jobs.customer_id)\n         OR (b.blocker_id = jobs.customer_id AND b.blocked_id = auth.uid()))); |       WHERE (b.blocker_id = auth.uid() AND b.blocked_id = jobs.customer_id)));
  */
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";

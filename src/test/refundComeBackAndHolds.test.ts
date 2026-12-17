@@ -28,9 +28,9 @@
  * the sweep pages ops instead of asking the split; auto-resolve-disputes sets
  * it aside rather than paging every run.
  *
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                    AND rr.responder_id = v_uid\n |
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |                    AND rr.responder_id = v_uid\n |
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |     PERFORM set_config('app.refund_finish_rpc', '0', true); |     NULL;
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       UPDATE public.refund_requests SET status = 'declined' WHERE id = v_refund_id;\n    END IF;\n  END IF; |       NULL;\n    END IF;\n  END IF;
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       UPDATE public.refund_requests SET status = 'declined' WHERE id = v_refund_id;\n    END IF;\n  END IF; |       NULL;\n    END IF;\n  END IF;
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |            OR p_status = 'coming_back' |            OR false
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |      AND NOT public.refund_party_held(r.answered_by)\n |
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |     IF public.refund_party_held(v_row.requester_id) OR public.refund_party_held(v_row.answered_by) THEN |     IF false THEN
@@ -38,8 +38,8 @@
  * @mutate supabase/functions/auto-resolve-disputes/index.ts |               typeof row.execution_error === "string" && (row.execution_error as string).startsWith(REFUND_AGREEMENT_HELD_ERROR)\n |               false\n
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |              WHERE r.job_id = p_job_id\n                AND public.refund_request_is_live(r.status, r.dispute_id)) THEN |              WHERE r.job_id = p_job_id\n                AND r.status = 'open') THEN
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |     IF p_date > (now() AT TIME ZONE 'America/Chicago')::date + 7 THEN |     IF false THEN
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     v_starts_at := LEAST(v_new_at, now() + interval '1 day'); |     v_starts_at := v_new_at;
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       RETURN jsonb_build_object('status', 'expired', 'reason', 'come_back_lapsed'); |       NULL;
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     v_starts_at := LEAST(v_new_at, now() + interval '1 day'); |     v_starts_at := v_new_at;
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       RETURN jsonb_build_object('status', 'expired', 'reason', 'come_back_lapsed'); |       NULL;
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |     RAISE EXCEPTION 'completion_before_come_back' |     RAISE NOTICE 'completion_before_come_back'
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |          OR r.closed_reason = 'coming_back'\n |
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |            SET helper_completed_at = NULL, poster_completed_at = NULL |            SET helper_completed_at = NULL

@@ -35,8 +35,8 @@
 // statement text. Every group-(b) and group-(d) assertion now reads the
 // comment-BLANKED form (`DbObject.code`, `maskComments(...)`), and the
 // registered mutation below IS the comment shape, so both doors are pinned.
-// @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
-// @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261217110150_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 
 import { describe, it, expect } from "vitest";
 import { walkSource, readSource } from "./helpers/walkSource";
@@ -198,9 +198,9 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // Jobs train (audit 12-16, lander read). JOB-186: the expiry sweep returns a count; the offeree is read inside its
     // CTE only to tell that Helpr the offer lapsed (their own notice). EXECUTE is service_role (the cron).
     "function:expire_pending_direct_offers": "no-return",
-    // JOB-079 (20261216234332): a BEFORE INSERT/UPDATE trigger that clears a self-offer; returns the row to Postgres only.
+    // JOB-079 (20261217110210): a BEFORE INSERT/UPDATE trigger that clears a self-offer; returns the row to Postgres only.
     "function:jobs_no_self_offer": "no-return",
-    // JOB-115 (20261217000852): the poster's card-charged notice reads the offeree only to word it; a trigger, no return.
+    // JOB-115 (20261217110410): the poster's card-charged notice reads the offeree only to word it; a trigger, no return.
     "function:notify_on_payment_escrowed": "no-return",
     // F300 (20261111160809): reads offered_to_helper_id only to leave an offered job alone; returns
     // {deleted, skipped} counts and EXECUTE is service_role only (the hourly cron).
@@ -245,7 +245,7 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // offer (the apply gate's C4 rule); returns {visit_id, status}, never the column.
     "function:request_job_visit": "no-return",
     // V-008: deliver_saved_search_alert re-checks a live direct offer through job_announceable_to since JOB-027
-    // (20261216235044), so it no longer reads the column itself.
+    // (20261217110300), so it no longer reads the column itself.
     "function:enforce_application_job_state": "no-return",
     // Q946: refuses a direct offer on a test fixture job; a trigger, returns NEW.
     "function:enforce_test_fixture_job_never_hired": "no-return",
@@ -358,8 +358,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // 20261105102419 (Q2742) adds the private-columns override after the offeree one.
     // 20261208035957 (JOB-154) restates it verbatim but for one more override (the job text masked for a non-party).
     // 20261215234942 (JOB-501) restates it verbatim but for two more visibility branches (a series date or date offer held).
-    // 20261216234836 (JOB-160) restates it verbatim but for the poster's fee columns hidden from a non-party.
-    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261216234836_job160_applicant_reads_no_poster_fees.sql");
+    // 20261217110240 (JOB-160) restates it verbatim but for the poster's fee columns hidden from a non-party.
+    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261217110240_job160_applicant_reads_no_poster_fees.sql");
     expect(
       text,
       "the RPC returns SETOF jobs, so it must override the column rather than pass the row through",

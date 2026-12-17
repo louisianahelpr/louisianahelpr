@@ -107,7 +107,7 @@ AS $function$
       ROUND(AVG(v.rating)::numeric, 2) AS avg_rating,
       COUNT(v.rating) FILTER (WHERE v.as_poster)::integer AS poster_review_count,
       ROUND(AVG(v.rating) FILTER (WHERE v.as_poster)::numeric, 2) AS poster_avg_rating,
-      -- CHANGED 20261217014000 (JOB-397): the star histogram over the same visible reviews as review_count.
+      -- CHANGED 20261217110740 (JOB-397): the star histogram over the same visible reviews as review_count.
       COUNT(v.rating) FILTER (WHERE round(v.rating) = 5)::integer AS star_5_count,
       COUNT(v.rating) FILTER (WHERE round(v.rating) = 4)::integer AS star_4_count,
       COUNT(v.rating) FILTER (WHERE round(v.rating) = 3)::integer AS star_3_count,

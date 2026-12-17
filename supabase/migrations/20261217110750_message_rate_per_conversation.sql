@@ -4,9 +4,9 @@
 --   * 30 an hour in one conversation (sender, receiver, job), 120 an hour overall;
 --   * 'message_flooding' is raised only at the overall cap.
 -- BOTH copies change together (the trigger and the messages INSERT policy's receiver gate), or RLS would refuse at 30:
---   1. enforce_message_rate restated from 20261004001242 plus the lines marked CHANGED 20261217014500. The refusal text
+--   1. enforce_message_rate restated from 20261004001242 plus the lines marked CHANGED 20261217110750. The refusal text
 --      is unchanged, so the client's RATE_LIMIT_RAISE (src/lib/messageSendRefusal.ts) still classifies it.
---   2. can_send_message_to_in_job restated from 20261209235001 verbatim except the rate clause (CHANGED 20261217014500).
+--   2. can_send_message_to_in_job restated from 20261209235001 verbatim except the rate clause (CHANGED 20261217110750).
 -- MONEY: none. AUTHZ: the receiver gate's party rules are unchanged; only the rate clause moves (grants restated as
 -- live). REPLAY-SAFE: CREATE OR REPLACE of the same signatures.
 -- Proof: src/test/pglite/messageRatePerConversation.pglite.mjs (RED without, GREEN with).
@@ -20,7 +20,7 @@ AS $function$
 DECLARE
   msg_count   integer;
   conv_count  integer;
-  -- CHANGED 20261217014500 (JOB-561): a cap per conversation and a higher overall cap; the fraud flag reads the latter.
+  -- CHANGED 20261217110750 (JOB-561): a cap per conversation and a higher overall cap; the fraud flag reads the latter.
   v_conv_cap  constant integer := 30;
   v_cap       constant integer := 120;
 BEGIN
@@ -87,7 +87,7 @@ AS $function$
      -- trg_enforce_block_on_message_insert: the same function, either direction.
      AND NOT public.are_users_blocked(auth.uid(), _receiver)
      -- enforce_message_rate: the same source, window and caps, counting only the caller's OWN messages (a platform
-     -- notice sent in their name is not theirs, Q1169). CHANGED 20261217014500 (JOB-561): 30 an hour IN THIS
+     -- notice sent in their name is not theirs, Q1169). CHANGED 20261217110750 (JOB-561): 30 an hour IN THIS
      -- CONVERSATION (caller, receiver, job) and 120 an hour overall; it was 30 across every chat.
      AND (SELECT count(*) FROM public.messages m
            WHERE m.sender_id = auth.uid()

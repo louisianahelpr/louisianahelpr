@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217014603_admin_lift_helper_restriction.sql (Jobs audit JOB-579): an admin lifts a member's
+ * PGlite proof for 20261217110800_admin_lift_helper_restriction.sql (Jobs audit JOB-579): an admin lifts a member's
  * active application restriction; the block ends at once (is_helper_shadowbanned false), the row stays as history,
  * one audit row names the admin; an expired-only or unrestricted member is refused; a member and anon cannot call it.
  *
@@ -13,7 +13,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261217014603_admin_lift_helper_restriction.sql";
+const THIS = "20261217110800_admin_lift_helper_restriction.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [ADMIN, MEMBER, HELPR, OTHER] = [1, 2, 3, 4].map(id);

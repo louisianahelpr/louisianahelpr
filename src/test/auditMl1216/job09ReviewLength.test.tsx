@@ -10,7 +10,7 @@ describe("JOB-396: review length caps", () => {
     expect(screen.getByLabelText("A few words (optional)")).toHaveAttribute("maxLength", "1000");
   });
   it("the server holds 1,000 for feedback and 500 for a reply", () => {
-    const sql = readFileSync("supabase/migrations/20261217005500_review_text_length_caps.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261217110530_review_text_length_caps.sql", "utf8");
     expect(sql).toContain("CHECK (feedback IS NULL OR char_length(feedback) <= 1000) NOT VALID");
     expect(sql).toContain("CHECK (response_text IS NULL OR char_length(response_text) <= 500) NOT VALID");
     expect(sql).toMatch(/VALIDATE CONSTRAINT reviews_feedback_length;\s+EXCEPTION WHEN check_violation/);

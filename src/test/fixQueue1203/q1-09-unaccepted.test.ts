@@ -7,10 +7,10 @@
  * Behaviour (real Postgres, base = 20261103010231): src/test/pglite/failedBankCancelTellsUnaccepted.pglite.mjs
  * (80 PASS; 9 FAIL on the base definition; nothing else the function writes moves).
  *
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |   FOREACH v_helper IN ARRAY v_unaccepted LOOP |   FOREACH v_helper IN ARRAY ARRAY[]::uuid[] LOOP
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |      AND NOT (x.uid = ANY (v_told)) |      AND true
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |          AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL |          AND false
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |        WHERE v_job.offered_to_helper_id IS NOT NULL AND v_job.direct_offer_status = 'pending' |        WHERE false
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |   FOREACH v_helper IN ARRAY v_unaccepted LOOP |   FOREACH v_helper IN ARRAY ARRAY[]::uuid[] LOOP
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |      AND NOT (x.uid = ANY (v_told)) |      AND true
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |          AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL |          AND false
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |        WHERE v_job.offered_to_helper_id IS NOT NULL AND v_job.direct_offer_status = 'pending' |        WHERE false
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -49,8 +49,8 @@ describe("JOB-499: a failed bank payment tells everyone it cancels the job under
 
   it("the restatement keeps the grants: only service_role may call it", () => {
     const d = effectiveDefs("supabase/migrations").get(FN)!;
-    // JOB-529 (20261217010530) restates it with the notice types moved off warning; grants restated as they were.
-    expect(d.file).toContain("20261217010530_failed_bank_job_notices_off_warning.sql");
+    // JOB-529 (20261217110640) restates it with the notice types moved off warning; grants restated as they were.
+    expect(d.file).toContain("20261217110640_failed_bank_job_notices_off_warning.sql");
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${d.file.split("/").pop()}`, "utf8"));
     expect(sql).toContain(`REVOKE ALL ON FUNCTION public.${FN}(uuid, text, uuid) FROM PUBLIC, anon, authenticated;`);
     expect(sql).toContain(`GRANT EXECUTE ON FUNCTION public.${FN}(uuid, text, uuid) TO service_role;`);

@@ -45,7 +45,7 @@ BEGIN
   LOOP
     BEGIN
       v_start := rec.scheduled_start;
-      -- CHANGED 20261216235900 (JOB-250): a job that is TODAY in Louisiana (a same-day booking, a re-hire after a repost,
+      -- CHANGED 20261217110330 (JOB-250): a job that is TODAY in Louisiana (a same-day booking, a re-hire after a repost,
       -- a move) is asked "Still on for today?"; the body names the day either way.
       v_title := CASE WHEN rec.date_needed = (now() AT TIME ZONE 'America/Chicago')::date
                       THEN 'Still on for today?' ELSE 'Still on for tomorrow?' END;

@@ -181,7 +181,7 @@ describe("F260q: server-written notices in Spanish", () => {
   });
 });
 
-describe("JOB-115 / JOB-120 (20261217000852): the poster's charged and bank-arrived notices read in Spanish", () => {
+describe("JOB-115 / JOB-120 (20261217110410): the poster's charged and bank-arrived notices read in Spanish", () => {
   it("titles and every message shape the trigger writes", () => {
     expect(noticeInSpanish("Your card was charged")).toBe("Se cobró a su tarjeta");
     expect(noticeInSpanish("Your bank payment arrived")).toBe("Llegó su pago bancario");

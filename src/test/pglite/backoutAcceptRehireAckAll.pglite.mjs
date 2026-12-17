@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217004857_backout_notices_accept_rehire_ack_all (Jobs audit 12-03, lane job-10).
+ * PGlite proof for 20261217110520_backout_notices_accept_rehire_ack_all (Jobs audit 12-03, lane job-10).
  *
  *   PGLITE_DIR=~/.lh-pglite node src/test/pglite/backoutAcceptRehireAckAll.pglite.mjs
  *
@@ -12,7 +12,7 @@
 import { PGlite, readMigration, as, checker, USERS } from "./seriesWorld.mjs";
 
 const BASE = [readMigration("20261008205118_backout_notices.sql"), readMigration("20261019020032_backout_notices_close_on_closed_job.sql")];
-const FIX = readMigration("20261217004857_backout_notices_accept_rehire_ack_all.sql");
+const FIX = readMigration("20261217110520_backout_notices_accept_rehire_ack_all.sql");
 const { P, A, X } = USERS;
 const { check, failures } = checker();
 

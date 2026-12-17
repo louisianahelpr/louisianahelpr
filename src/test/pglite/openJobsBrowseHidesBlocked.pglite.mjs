@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216234044_open_jobs_browse_hides_blocked.sql (JOB-026, Jobs deep audit 12-03):
+ * PGlite proof for 20261217110150_open_jobs_browse_hides_blocked.sql (JOB-026, Jobs deep audit 12-03):
  * open_jobs_browse never lists a job whose poster blocked the caller, or whom the caller blocked; a block between two
  * OTHER members hides nothing; a guest (anon) reads every row as before; the column list and grants are unchanged.
  * The caller has NO grant on user_blocks: the view reads it as its owner.
@@ -15,7 +15,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const read = (f) => readFileSync(MIGDIR + f, "utf8");
-const NEW = read("20261216234044_open_jobs_browse_hides_blocked.sql");
+const NEW = read("20261217110150_open_jobs_browse_hides_blocked.sql");
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the state before it (expect FAILs)`);
 

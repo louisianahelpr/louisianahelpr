@@ -14,14 +14,14 @@
  * Behaviour (real Postgres): src/test/pglite/jobNoticesNextStep.pglite.mjs (23 PASS; 15 FAIL with NEW_MIGRATION=skip;
  * 7 planted defects each red).
  *
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | (NEW.helper_completed_at + interval '24 hours') | (NEW.helper_completed_at + interval '48 hours')
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | '. Next: review them and approve by ' | '. Review them and confirm. '
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | NEW.title \|\| '". Next: nothing for you to do until they arrive.' | NEW.title \|\| '"'
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.' | NEW.title \|\| '"'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | (NEW.helper_completed_at + interval '24 hours') | (NEW.helper_completed_at + interval '48 hours')
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | '. Next: review them and approve by ' | '. Review them and confirm. '
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | NEW.title \|\| '". Next: nothing for you to do until they arrive.' | NEW.title \|\| '"'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.' | NEW.title \|\| '"'
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | '". Next: review and pick a Helpr' | '"'
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | AND (job_expires IS NULL OR v_start < job_expires) | AND true
- * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql | - interval '2 hours'; | - interval '12 hours';
- * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
+ * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | - interval '2 hours'; | - interval '12 hours';
+ * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

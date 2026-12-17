@@ -6,7 +6,7 @@
  * sendHandlers fell into one bucket: "Message didn't go through — tap it to try
  * again" and a "Not Sent — Tap to Retry" bubble. For the send limit
  * (public.enforce_message_rate: 30 of the sender's own messages in one conversation, or 120 across all chats, in
- * a rolling hour; JOB-561, 20261217014500) that said nothing about why, and an immediate retry hits the same
+ * a rolling hour; JOB-561, 20261217110750) that said nothing about why, and an immediate retry hits the same
  * limit. For the block, ban and unconfirmed-email triggers a retry can never
  * work at all.
  *

@@ -7,8 +7,8 @@ const def = effectiveDefs("supabase/migrations").get("flag_suspicious_review");
 const body = blankSqlComments(def?.stmt ?? "");
 
 describe("JOB-395: the review fraud flag can fire", () => {
-  it("is the 20261217010500 definition, without the dead budget-and-duration arm", () => {
-    expect(def?.file).toMatch(/^20261217010500_/);
+  it("is the 20261217110630 definition, without the dead budget-and-duration arm", () => {
+    expect(def?.file).toMatch(/^20261217110630_/);
     expect(body).not.toMatch(/interval '30 minutes'/);
     expect(body).not.toMatch(/budget < 20/);
   });

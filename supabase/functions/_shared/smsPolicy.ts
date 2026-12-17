@@ -35,7 +35,7 @@ export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   // approve finished work). Migration 20261102002011.
   needs_you: "A reply or approval is due soon.",
   // JOB-632 (audit 12-03): the day-before confirm asks ("Still on for tomorrow?", "Confirm you'll be there", "Please
-  // confirm"); a missed confirm reposts the job, so the text says what is due. Migration 20261217011158.
+  // confirm"); a missed confirm reposts the job, so the text says what is due. Migration 20261217110650.
   confirm_day: "Confirm your job is still on.",
   confirm: "",
 };

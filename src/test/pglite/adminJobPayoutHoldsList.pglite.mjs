@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217014814_admin_job_payout_holds_list.sql (Jobs audit JOB-577): an admin lists every job payout
+ * PGlite proof for 20261217110810_admin_job_payout_holds_list.sql (Jobs audit JOB-577): an admin lists every job payout
  * hold with its job's title and budget; a member and anon cannot read it; the table stays server-only.
  *
  *   node src/test/pglite/adminJobPayoutHoldsList.pglite.mjs                    # GREEN (migration 3x)
@@ -12,7 +12,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261217014814_admin_job_payout_holds_list.sql";
+const THIS = "20261217110810_admin_job_payout_holds_list.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [ADMIN, MEMBER, JOB1, JOB2, JOB3] = [1, 2, 11, 12, 13].map(id);

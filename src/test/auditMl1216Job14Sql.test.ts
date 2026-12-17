@@ -1,13 +1,13 @@
 /**
- * Jobs deep audit 12-03, lane job-14: the server notice words (migration 20261217011158). Reads the EFFECTIVE
+ * Jobs deep audit 12-03, lane job-14: the server notice words (migration 20261217110650). Reads the EFFECTIVE
  * definitions (newest CREATE). Behaviour on real Postgres: src/test/pglite/job14NoticeWords.pglite.mjs (ALL PASS;
  * 6 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | Next: accept or decline by %s.%s | %s
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                       THEN 'you''re already booked for another job at the new time' |                       THEN 'the Helpr is already booked at the new time'
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |   v_reposts := v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE; |   v_reposts := true;
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       THEN 'confirm_day' |       THEN 'job_update'
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: tap Confirm you''ll be there' |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: confirm your side'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | Next: accept or decline by %s.%s | %s
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |                       THEN 'you''re already booked for another job at the new time' |                       THEN 'the Helpr is already booked at the new time'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |   v_reposts := v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE; |   v_reposts := true;
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       THEN 'confirm_day' |       THEN 'job_update'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: tap Confirm you''ll be there' |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: confirm your side'
  *
  * JOB-628 behaviour: src/test/pglite/job14ConfirmNotice.pglite.mjs (ALL PASS; 6 FAIL with NEW_MIGRATION=skip).
  */

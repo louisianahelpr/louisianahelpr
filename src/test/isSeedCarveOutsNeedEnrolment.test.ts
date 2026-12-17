@@ -54,7 +54,7 @@ type Kind = "money-gate" | "hides" | "tags" | "alerts" | "safety-skip" | "locks"
 const SQL_CARVE_OUTS: Record<string, Kind> = {
   // 20261121035500 (referral bonus counts Declutter): a test Declutter order never counts as the finished sale or
   // purchase that earns the $5; is_seed only keeps a bonus from paying (fails safe), it never lets one pay.
-  admin_job_payout_holds: "tags", // JOB-577 (20261217014814): returns is_seed so the admin card hides test jobs; read-only
+  admin_job_payout_holds: "tags", // JOB-577 (20261217110810): returns is_seed so the admin card hides test jobs; read-only
   check_referral_bonus_declutter: "hides",
   referral_member_has_completed_job: "hides",
   // Q2838 (20261130030445): a refunded test order never earned the bonus, so its refund takes none back; fails safe.
@@ -258,7 +258,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_wanted_point_free: "hides", // DEC-430 (20261215211502): a test listing is never told to a real poster (seed_hidden_for), as declutter_wanted_reply
   declutter_wanted_reply: "hides",
   declutter_wanted_seed_from_poster: "tags",
-  // deliver_saved_search_alert: JOB-027 (20261216235044) hides a fixture through job_announceable_to (classified above).
+  // deliver_saved_search_alert: JOB-027 (20261217110300) hides a fixture through job_announceable_to (classified above).
   deliver_saved_search_item_alerts: "hides",
   detail_change_address_in_louisiana: "safety-skip",
   detect_stuck_payments: "alerts",
@@ -274,7 +274,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   facilitated_la_sales_cents: "hides",
   find_helprs: "hides",
   flag_possible_ban_evasion_by_phone: "safety-skip",
-  flag_suspicious_review: "alerts", // JOB-395 (20261217010500): a review on a seed job never raises an admin fraud flag
+  flag_suspicious_review: "alerts", // JOB-395 (20261217110630): a review on a seed job never raises an admin fraud flag
   get_category_price_stats: "hides",
   get_fill_rate_stats: "hides",
   get_helper_analytics: "hides",

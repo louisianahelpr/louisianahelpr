@@ -9,7 +9,7 @@ const body = blankSqlComments(def?.stmt ?? "");
 
 describe("JOB-373: review removal is soft", () => {
   it("the newest admin_delete_review updates status, never deletes", () => {
-    expect(def?.file).toMatch(/^20261217012000_/);
+    expect(def?.file).toMatch(/^20261217110700_/);
     expect(body).toContain("UPDATE public.reviews SET status = 'removed' WHERE id = _review_id;");
     expect(body).not.toMatch(/DELETE FROM public\.reviews/);
   });

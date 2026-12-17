@@ -14,7 +14,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * apart and hands its caller one string, "words, Tag, Tag" (tags always trailing), which reviewSubmitFields splits
  * into reviews.feedback and reviews.tags. A tag tapped before typing used to land in the box and be saved as prose.
  */
-/** reviews_feedback_length (20261217005500). */
+/** reviews_feedback_length (20261217110530). */
 const REVIEW_TEXT_MAX = 1000;
 
 function composeReviewFeedback(words: string, tags: readonly string[]): string {

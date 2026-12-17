@@ -23,17 +23,17 @@
  * so 520 joins 502/503 and the job joins the list; proof src/test/pglite/cronGateway520StuckPaymentCheck.pglite.mjs
  * (14 PASS applied 3x, 6 FAIL on main).
  *
- * JOB-479 (20261217010238, Q2873): Envoy's text/plain "upstream connect error" 502/503 is the same gateway blip; text/plain
+ * JOB-479 (20261217110620, Q2873): Envoy's text/plain "upstream connect error" 502/503 is the same gateway blip; text/plain
  * counts only with that body, so a function's own text/plain 5xx is still filed.
  *
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |            (resp.status_code IN (502, 503, 520)\n |           (resp.status_code >= 500\n
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |             AND tag.jobname = ANY (ARRAY['declutter-money', 'refund-request-sweep', 'stuck-payment-check'])\n |            AND true\n
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |             AND resp.headers IS NOT NULL\n |            AND true\n
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |                                     AND ltrim(coalesce(resp.content::text, '')) ILIKE 'upstream connect error%'))) |                                    AND true)))
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |             AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(resp.headers) h\n                             WHERE lower(h.key) IN ('x-served-by', 'x-deno-execution-id'))) AS gateway_5xx, |            AND true) AS gateway_5xx,
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |       IF r.gateway_5xx AND r.later_success THEN | IF r.gateway_5xx THEN
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |       ELSIF r.gateway_5xx AND r.created > now() - interval '30 minutes' THEN |       ELSIF r.gateway_5xx THEN
- * @mutate supabase/migrations/20261217010238_cron_gateway_envoy_text_plain.sql |                             'gateway_5xx_skipped', v_gw, |                             'gateway_5xx_skipped_x', v_gw,
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |            (resp.status_code IN (502, 503, 520)\n |           (resp.status_code >= 500\n
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |             AND tag.jobname = ANY (ARRAY['declutter-money', 'refund-request-sweep', 'stuck-payment-check'])\n |            AND true\n
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |             AND resp.headers IS NOT NULL\n |            AND true\n
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |                                     AND ltrim(coalesce(resp.content::text, '')) ILIKE 'upstream connect error%'))) |                                    AND true)))
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |             AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(resp.headers) h\n                             WHERE lower(h.key) IN ('x-served-by', 'x-deno-execution-id'))) AS gateway_5xx, |            AND true) AS gateway_5xx,
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |       IF r.gateway_5xx AND r.later_success THEN | IF r.gateway_5xx THEN
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |       ELSIF r.gateway_5xx AND r.created > now() - interval '30 minutes' THEN |       ELSIF r.gateway_5xx THEN
+ * @mutate supabase/migrations/20261217110620_cron_gateway_envoy_text_plain.sql |                             'gateway_5xx_skipped', v_gw, |                             'gateway_5xx_skipped_x', v_gw,
  */
 import { describe, it, expect } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -47,7 +47,7 @@ const body = () => blankSqlComments(defs.get("sweep_cron_http_failures")!.stmt).
 describe("a gateway 5xx that never reached the function needs a repeat to page", () => {
   it("reads the real, newest definition (floor)", () => {
     expect(defs.size).toBeGreaterThan(400);
-    expect(defs.get("sweep_cron_http_failures")?.file).toBe("20261217010238_cron_gateway_envoy_text_plain.sql");
+    expect(defs.get("sweep_cron_http_failures")?.file).toBe("20261217110620_cron_gateway_envoy_text_plain.sql");
   });
 
   it("the candidate is a text/html 502/503/520 WITHOUT the edge runtime's stamp, on a listed catch-up sweep, and nothing wider", () => {

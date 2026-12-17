@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217014500_message_rate_per_conversation.sql (JOB-561, audit 1216): the send cap is 30 an hour
+ * PGlite proof for 20261217110750_message_rate_per_conversation.sql (JOB-561, audit 1216): the send cap is 30 an hour
  * per conversation (sender, receiver, job) and 120 an hour overall, in the trigger AND in the INSERT policy's receiver
  * gate, and 'message_flooding' is raised only at the overall cap.
  *
@@ -17,7 +17,7 @@ if (SKIP) console.log("NEW_MIGRATION=skip: the cap as it is on main (expect FAIL
 const { db } = await messagesWorld({ skip: false });
 await db.exec(`CREATE TABLE IF NOT EXISTS public.job_visits (id uuid primary key default gen_random_uuid(), job_id uuid, helper_id uuid, status text);
 GRANT SELECT ON public.job_visits TO authenticated;`);
-if (!SKIP) for (let i = 0; i < 3; i++) await db.exec(readMigration("20261217014500_message_rate_per_conversation.sql"));
+if (!SKIP) for (let i = 0; i < 3; i++) await db.exec(readMigration("20261217110750_message_rate_per_conversation.sql"));
 const { check, done } = checker();
 
 const ago = (min) => `now() - interval '${min} minutes'`;

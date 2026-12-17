@@ -2,10 +2,10 @@
 -- "System alerts", outside the Jobs notification switches (20261108200000 #5 moved the other job notices off it).
 --   * cancel_job_after_failed_bank_payment: the poster's "Bank payment failed, job cancelled" is 'payment'; the
 --     Helpr / crew / unaccepted "Job cancelled" notices are 'job_updates'. Body: 20261203202032 verbatim plus the lines
---     marked CHANGED 20261217010530. sms_kind_for already maps ('payment', 'warning', 'job_updates') "Job cancelled".
+--     marked CHANGED 20261217110640. sms_kind_for already maps ('payment', 'warning', 'job_updates') "Job cancelled".
 --   * sms_kind_for: "Payment failed" / "Your bank payment failed" as 'payment' and "Job payment failed" as
 --     'job_updates' (the stripe-webhook paymentIntentPaymentFailed.ts notices, moved in the same commit) still text as
---     money_problem. Body: 20261211030000 verbatim plus the lines marked CHANGED 20261217010530.
+--     money_problem. Body: 20261211030000 verbatim plus the lines marked CHANGED 20261217110640.
 -- MONEY: none (notice types only; no status, payment or fee line moves). AUTHZ: none (grants restated as they were).
 -- REPLAY-SAFE: CREATE OR REPLACE of the same signatures.
 
@@ -160,7 +160,7 @@ BEGIN
              CASE WHEN cardinality(v_told) > 1 THEN ' We''ve let your Helprs know.'
                   WHEN cardinality(v_told) = 1 THEN ' We''ve let your Helpr know.'
                   ELSE '' END),
-      'payment',  -- CHANGED 20261217010530 (JOB-529): was System alerts
+      'payment',  -- CHANGED 20261217110640 (JOB-529): was System alerts
       '/post-job?rebook=' || v_job.id::text
     );
   END IF;
@@ -175,7 +175,7 @@ BEGIN
              v_title,
              CASE WHEN v_job.status::text = 'in_progress' THEN ' Please stop work on it.'
                   ELSE ' Please don''t start work on it.' END),
-      'job_updates',  -- CHANGED 20261217010530 (JOB-529): was System alerts
+      'job_updates',  -- CHANGED 20261217110640 (JOB-529): was System alerts
       '/jobs?job=' || v_job.id::text
     );
   END LOOP;
@@ -209,7 +209,7 @@ BEGIN
       v_job.id,
       'Job cancelled',
       format('"%s": This job was cancelled; nothing is owed.', v_title),
-      'job_updates',  -- CHANGED 20261217010530 (JOB-529): was System alerts
+      'job_updates',  -- CHANGED 20261217110640 (JOB-529): was System alerts
       '/jobs?job=' || v_job.id::text
     );
   END LOOP;
@@ -279,7 +279,7 @@ AS $fn$
     WHEN p_type = 'warning' AND p_title IN ('Your payout didn''t go through', 'Payout account needs attention',
                                             'Payment failed', 'Your bank payment failed', 'Job payment failed')
       THEN 'money_problem'
-    -- CHANGED 20261217010530 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
+    -- CHANGED 20261217110640 (JOB-529): the failed-bank job notices moved off 'warning' (the poster's to 'payment', the
     -- Helpr's to 'job_updates'); they text exactly as before.
     WHEN p_type = 'payment' AND p_title IN ('Payment failed', 'Your bank payment failed') THEN 'money_problem'
     WHEN p_type = 'job_updates' AND p_title = 'Job payment failed' THEN 'money_problem'

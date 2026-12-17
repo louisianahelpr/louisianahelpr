@@ -437,7 +437,7 @@ serve(async (req) => {
         user_id: job.customer_id,
         job_id: job.id,
         // JOB-449: an expired listing is not a cancellation (owner 10-31), so the title says so too. sms_kind_for
-        // (20261217005648) and the bell's Post again pill (quickActions.ts) take this title and the old one.
+        // (20261217110550) and the bell's Post again pill (quickActions.ts) take this title and the old one.
         title: "Your job expired",
         // Q2399: a held card was never charged; card-hold-sweep cancels the
         // hold and, told here already, does not say it a second time.

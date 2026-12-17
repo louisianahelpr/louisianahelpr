@@ -6,7 +6,7 @@
 --   .update() on group_job_helpers; edge functions use service_role), so the policy is dropped and UPDATE is revoked
 --   from authenticated and anon. Checked: no SECURITY INVOKER function updates or locks (FOR UPDATE) the roster.
 -- JOB-527: rpc_group_member_mark_arrival refuses 'on_the_way_required' when the member never tapped On my way.
---   Body: 20261206175918 verbatim plus the lines marked CHANGED 20261217005627.
+--   Body: 20261206175918 verbatim plus the lines marked CHANGED 20261217110540.
 --
 -- MONEY: none. AUTHZ: narrows (drops a write policy, revokes a table privilege; the RPC's grants are restated as
 -- they were). REPLAY-SAFE: DROP POLICY IF EXISTS, REVOKE is idempotent, CREATE OR REPLACE of the same signature.
@@ -59,7 +59,7 @@ BEGIN
     RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',
       HINT = 'Confirm the job before marking arrival.';
   END IF;
-  -- CHANGED 20261217005627 (JOB-527): arrival needs On the way first (docs/JOB-LIFECYCLE.md row 7). The client
+  -- CHANGED 20261217110540 (JOB-527): arrival needs On the way first (docs/JOB-LIFECYCLE.md row 7). The client
   -- offers the steps in order; a direct call skipped On my way, so the poster's live map never had a tracking row.
   -- Already-settled rows (below) keep answering as before only when they already arrived.
   IF v_row.helper_on_the_way_at IS NULL AND v_row.helper_arrived_at IS NULL THEN

@@ -24,14 +24,14 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * fails until it is taken off.
  */
 
-// @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql |       AND j.is_group_job IS TRUE\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS | AND false\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS
+// @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql |       AND j.is_group_job IS TRUE\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS | AND false\n      AND j.status IN ('open', 'accepted')\n      AND j.date_needed IS NOT NULL\n      AND EXISTS
 // @mutate supabase/migrations/20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql |          OR (j.is_group_job IS TRUE\n             AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)\n             AND NOT EXISTS |          OR (false\n             AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)\n             AND NOT EXISTS
 // @mutate supabase/migrations/20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql |                               WHERE g.job_id = j.id AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL)) |                               WHERE false))
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |   JOIN public.jobs j\n    ON j.status = 'completed'\n   AND (j.helper_id = u.id\n        OR (j.is_group_job IS TRUE AND EXISTS ( |   JOIN public.jobs j\n    ON j.status = 'completed'\n   AND (j.helper_id = u.id\n        OR (false AND EXISTS (
 // @mutate supabase/migrations/20260927012241_group_crew_reminders_and_counts.sql | REVOKE ALL ON FUNCTION public.get_helper_completed_counts(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.get_helper_completed_counts(uuid[]) FROM PUBLIC;
-// @mutate supabase/migrations/20261217014000_profile_star_histogram.sql | JOIN public.jobs j ON j.id = g.job_id AND j.is_group_job IS TRUE AND j.status = 'completed'\n      AND j.is_seed | JOIN public.jobs j ON j.id = g.job_id AND false\n      AND j.is_seed
-// @mutate supabase/migrations/20261217014000_profile_star_histogram.sql |     FROM worked w\n    WHERE w.customer_id IS NOT NULL | FROM target t JOIN public.jobs j ON j.helper_id = t.user_id CROSS JOIN LATERAL (SELECT t.user_id, j.customer_id) w\n    WHERE w.customer_id IS NOT NULL
-// @mutate supabase/migrations/20261217013000_earnings_export_louisiana_day.sql |       WHERE p.job_id = j.id AND p.helper_id = g.helper_id\n |       WHERE false\n
+// @mutate supabase/migrations/20261217110740_profile_star_histogram.sql | JOIN public.jobs j ON j.id = g.job_id AND j.is_group_job IS TRUE AND j.status = 'completed'\n      AND j.is_seed | JOIN public.jobs j ON j.id = g.job_id AND false\n      AND j.is_seed
+// @mutate supabase/migrations/20261217110740_profile_star_histogram.sql |     FROM worked w\n    WHERE w.customer_id IS NOT NULL | FROM target t JOIN public.jobs j ON j.helper_id = t.user_id CROSS JOIN LATERAL (SELECT t.user_id, j.customer_id) w\n    WHERE w.customer_id IS NOT NULL
+// @mutate supabase/migrations/20261217110710_earnings_export_louisiana_day.sql |       WHERE p.job_id = j.id AND p.helper_id = g.helper_id\n |       WHERE false\n
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |            OR (j.is_group_job IS TRUE AND EXISTS (\n                 SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p_helper_id))) |            OR (false AND EXISTS (\n                 SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p_helper_id)))
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |       OR (j.is_group_job IS TRUE AND EXISTS (\n            SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p.user_id)) |       OR (false AND EXISTS (\n            SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p.user_id))
 // @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |         OR (j.is_group_job IS TRUE\n            AND j.status::text IN ('completed', 'cancelled') |         OR (false\n            AND j.status::text IN ('completed', 'cancelled')
@@ -40,13 +40,13 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     DELETE FROM public.group_job_helpers WHERE id = v_crew.slot_id; |     PERFORM 1;
 // @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |           p_violation_type            => 'cancel_with_helper',\n          p_description               => 'Removed |           p_violation_type            => 'x',\n          p_description               => 'Removed
 // @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |       ELSIF v_member_fee > 0 THEN |       ELSIF false THEN
-// @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
-// @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
+// @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
+// @mutate supabase/migrations/20261217110110_q4_58_offer_closed_at_start.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      SET response_deadline = v_crew_deadline |      SET response_deadline = NULL
 // @mutate supabase/migrations/20261005172453_crew_block_and_unanswered_spot.sql |     'proof_after_urls',\n    'response_deadline'\n  ]; |     'proof_after_urls'\n  ];
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | v_crew_deadline := LEAST(GREATEST(LEAST(COALESCE(p_deadline, now() + interval '48 hours'), now() + interval '48 hours'), now() + interval '55 minutes'), v_cutoff); | v_crew_deadline := p_deadline;
 // @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |        WHERE r.role = 'admin'\n         AND v_new_block;\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id |        WHERE r.role = 'admin';\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id
-// @mutate supabase/migrations/20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql |   IF v_row.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.'; |   IF false THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.';
+// @mutate supabase/migrations/20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql |   IF v_row.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.'; |   IF false THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.';
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       .not("is_group_job", "is", true)\n      .lte("date_needed", tomorrow) |       .lte("date_needed", tomorrow)
 const root = resolve(__dirname, "../..");
 const MIGRATIONS = resolve(root, "supabase/migrations");
@@ -58,7 +58,7 @@ const CREW_COUNTS = "20261005171601_crew_counts_exports_and_ban_alert.sql";
 const Q1979 = "20261102070622_late_cancel_notice_whole_dollars.sql";
 /** Q2082 (b) (2026-10-19) restated the export (the Helpr-fault fee added back), and Q2083 part 2
  *  (2026-11-02) again (only the Taxable/Exempt column reads the poster's tax answer; roster reads unchanged). */
-const Q2082B = "20261217013000_earnings_export_louisiana_day.sql"; // JOB-356 restates it (the Louisiana day; roster reads unchanged)
+const Q2082B = "20261217110710_earnings_export_louisiana_day.sql"; // JOB-356 restates it (the Louisiana day; roster reads unchanged)
 /** Q729 + Q1282 (2026-10-05): a block, and an unanswered spot, reach a crew member. */
 const CREW_BLOCK = "20261005172453_crew_block_and_unanswered_spot.sql";
 const EFFECTIVE = effectiveDefs(MIGRATIONS);
@@ -119,18 +119,18 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
       // lose the 24-hour accept grace; the crew pass 1c and its roster reads are unchanged.
       // 20261205202617 (Q4-08 review, JOB-617) restates it: pass 1 skips the Helpr's ask after a fresh confirm ask only.
       const want = fn === "get_public_profile_stats"
-        ? [CREW_COUNTS, "20261007033530_seed_switch_hides_test_profiles.sql", "20261015051301_declutter_shared_star_rating.sql", "20261021074131_id_badge_reads_stripe_identity_only.sql", "20261030015205_test_data_never_counts.sql", "20261031234653_public_stats_expired_is_not_cancelled.sql", "20261102040000_declutter_review_report.sql", "20261105171508_public_profile_stats_same_person.sql", "20261208040000_declutter_reviews_badges_close_and_notify.sql", "20261211020000_helpr_task_reviews.sql", "20261217014000_profile_star_histogram.sql"]
+        ? [CREW_COUNTS, "20261007033530_seed_switch_hides_test_profiles.sql", "20261015051301_declutter_shared_star_rating.sql", "20261021074131_id_badge_reads_stripe_identity_only.sql", "20261030015205_test_data_never_counts.sql", "20261031234653_public_stats_expired_is_not_cancelled.sql", "20261102040000_declutter_review_report.sql", "20261105171508_public_profile_stats_same_person.sql", "20261208040000_declutter_reviews_badges_close_and_notify.sql", "20261211020000_helpr_task_reviews.sql", "20261217110740_profile_star_histogram.sql"]
         : fn === "sweep_no_show_alerts"
-          ? [THIS, "20261029173937_no_show_alert_says_the_start_time.sql", "20261103214229_continuing_job_admin_stalled_and_crew_no_show.sql", "20261206163414_no_show_alert_reaches_hired_helpr.sql", "20261217005926_crew_no_show_alert_names_real_button.sql"]
+          ? [THIS, "20261029173937_no_show_alert_says_the_start_time.sql", "20261103214229_continuing_job_admin_stalled_and_crew_no_show.sql", "20261206163414_no_show_alert_reaches_hired_helpr.sql", "20261217110600_crew_no_show_alert_names_real_button.sql"]
           : fn === "get_helper_completed_counts"
             ? [THIS, "20261030015205_test_data_never_counts.sql"]
             : fn === "auto_start_due_jobs"
               ? [THIS, "20261102100421_no_start_time_job_is_due_at_the_end_of_its_day.sql"]
               : fn === "sweep_dayof_confirm_reminders"
-                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql", "20261203192005_confirm_reminders_say_the_deadline.sql", "20261205202617_dayof_confirm_skips_a_fresh_ask.sql", "20261216235900_dayof_ask_says_today.sql"]
+                ? [THIS, "20261110205345_push_titles_fit_lock_screen.sql", "20261110224500_dayof_reminder_names_the_day.sql", "20261203154839_crew_dayof_heads_up.sql", "20261203192005_confirm_reminders_say_the_deadline.sql", "20261205202617_dayof_confirm_skips_a_fresh_ask.sql", "20261217110330_dayof_ask_says_today.sql"]
                 : fn === "sweep_job_start_reminders"
-                  // JOB-246 (20261216234500): the solo half's words and skips only; the crew roster reads are unchanged.
-                  ? [THIS, "20261216234500_start_reminder_names_the_helpr_and_skips_left.sql"]
+                  // JOB-246 (20261217110220): the solo half's words and skips only; the crew roster reads are unchanged.
+                  ? [THIS, "20261217110220_start_reminder_names_the_helpr_and_skips_left.sql"]
                   : [THIS];
       expect(want, `${fn} is not the Q728 (or Q731/Q552) definition`).toContain(EFFECTIVE.get(fn)?.file);
     }
@@ -230,7 +230,7 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     // 20261109211412 (Part 3 F196) restates it once more, strings only; the crew rules hold.
     // 20261209120006 (FTU-0243) restates it once more, the single-offer too-late words only; the crew rules hold.
     // 20261209235900 (JOB-181) restates it once more, the capped single-offer Helpr words only; the crew rules hold.
-    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261216233011_q4_58_offer_closed_at_start.sql");
+    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261217110110_q4_58_offer_closed_at_start.sql");
     const block = body("block_user_and_settle");
     expect(block).toMatch(/WHERE j\.is_group_job IS TRUE[\s\S]*\(j\.customer_id = v_user\s+AND g\.helper_id = p_blocked\)\s+OR \(j\.customer_id = p_blocked AND g\.helper_id = v_user\)/);
     expect(block).toMatch(/DELETE FROM public\.group_job_helpers WHERE id = v_crew\.slot_id;/);
@@ -252,9 +252,9 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     expect(block).toMatch(/WHERE r\.role = 'admin'\s+AND v_new_block;/);
     expect(block).toMatch(/GET DIAGNOSTICS v_updated = ROW_COUNT;\s+v_new_block := v_updated > 0;/);
     // Restated verbatim (no-pin branch only) by 20261203220648 (JOB-253), then by 20261206175918 (JOB-494: the GPS verdict and the
-    // named notice), then by 20261217005627 (JOB-527: arrival needs On the way first); the unconfirmed-arrival refusal
+    // named notice), then by 20261217110540 (JOB-527: arrival needs On the way first); the unconfirmed-arrival refusal
     // is unchanged.
-    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql");
+    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql");
     expect(body("rpc_group_member_mark_arrival")).toMatch(/IF v_row\.helper_confirmed_at IS NULL THEN\s+RAISE EXCEPTION 'helper_not_confirmed'/);
     expect(body("rpc_group_member_mark_arrival")).toMatch(/IF v_row\.helper_on_the_way_at IS NULL AND v_row\.helper_arrived_at IS NULL THEN\s+RAISE EXCEPTION 'on_the_way_required'/);
     expect(body("enforce_group_member_lifecycle_server_owned")).toMatch(/'response_deadline'\s+\];[\s\S]*NEW\.response_deadline\s+:= NULL;/);

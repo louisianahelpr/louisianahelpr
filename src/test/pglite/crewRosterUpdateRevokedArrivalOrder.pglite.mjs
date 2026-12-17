@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql (audit ml lane job-12, 2026-12-16):
+ * PGlite proof for 20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql (audit ml lane job-12, 2026-12-16):
  *   JOB-526  the poster can no longer PATCH a crew member's roster row: the policy "Job owner can update group helpers"
  *            is gone and authenticated / anon hold no UPDATE on public.group_job_helpers.
  *   JOB-527  rpc_group_member_mark_arrival refuses on_the_way_required when the member never tapped On my way; after
@@ -16,7 +16,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const MIG = "20261217005627_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql";
+const MIG = "20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

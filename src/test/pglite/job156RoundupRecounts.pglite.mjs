@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217000713_job156_roundup_recounts_live_applicants (Jobs deep audit 12-03, JOB-156).
+ * PGlite proof for 20261217110400_job156_roundup_recounts_live_applicants (Jobs deep audit 12-03, JOB-156).
  *
  *   node src/test/pglite/job156RoundupRecounts.pglite.mjs                    # GREEN (the migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/job156RoundupRecounts.pglite.mjs # RED (the 20261025182522 roundup)
@@ -17,7 +17,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261217000713_job156_roundup_recounts_live_applicants.sql";
+const THIS = "20261217110400_job156_roundup_recounts_live_applicants.sql";
 const PREV = "20261025182522_application_email_roundup.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 

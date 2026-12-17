@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216233021_q4_58_booking_clash_after_accept (fix queue 1203 Q4-58, JOB-174): an offer the
+ * PGlite proof for 20261217110120_q4_58_booking_clash_after_accept (fix queue 1203 Q4-58, JOB-174): an offer the
  * Helpr has not accepted is not a booking. The double-booking notice and the card's clash line wait for the accept,
  * and fire when it lands.
  *
@@ -22,7 +22,7 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
 const BASE = read(`${MIGDIR}20261012171958_helpr_double_booking_notice.sql`);
-const NEWSQL = read(`${MIGDIR}20261216233021_q4_58_booking_clash_after_accept.sql`);
+const NEWSQL = read(`${MIGDIR}20261217110120_q4_58_booking_clash_after_accept.sql`);
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the previous definition (expect FAILs)`);
 

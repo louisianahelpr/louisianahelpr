@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217010238_cron_gateway_envoy_text_plain (JOB-479, Q2873).
+ * PGlite proof for 20261217110620_cron_gateway_envoy_text_plain (JOB-479, Q2873).
  *
  *   node src/test/pglite/cronGatewayEnvoyTextPlain.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/cronGatewayEnvoyTextPlain.pglite.mjs   # RED: the state on main
@@ -15,7 +15,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const PREV = readFileSync(`${MIG}20261115032241_cron_gateway_520_stuck_payment_check.sql`, "utf8");
-const NEW = readFileSync(`${MIG}20261217010238_cron_gateway_envoy_text_plain.sql`, "utf8");
+const NEW = readFileSync(`${MIG}20261217110620_cron_gateway_envoy_text_plain.sql`, "utf8");
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the state on main (expect FAILs)`);
 

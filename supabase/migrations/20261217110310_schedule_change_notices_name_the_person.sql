@@ -150,7 +150,7 @@ BEGIN
     v_other, v_job.id,
     'New date or time requested',
     format('%s asked to move "%s" to %s%s. Nothing changes unless you accept.%s',
-           -- CHANGED 20261216235500 (JOB-248): the first name, the role words only when there is none.
+           -- CHANGED 20261217110310 (JOB-248): the first name, the role words only when there is none.
            COALESCE(NULLIF(split_part(public.member_display_name((SELECT pr.full_name FROM public.profiles pr WHERE pr.user_id = v_uid), NULL), ' ', 1), ''),
                     CASE WHEN v_uid = v_job.customer_id THEN 'The person who posted it' ELSE 'The Helpr doing it' END),
            COALESCE(v_job.title, 'your job'),
@@ -225,7 +225,7 @@ BEGIN
     v_req.responder_id, v_job.id,
     'Date or time request withdrawn',
     format('%s took back their request to move "%s". It stays on %s%s.',
-           -- CHANGED 20261216235500 (JOB-248): the first name, the role words only when there is none.
+           -- CHANGED 20261217110310 (JOB-248): the first name, the role words only when there is none.
            COALESCE(NULLIF(split_part(public.member_display_name((SELECT pr.full_name FROM public.profiles pr WHERE pr.user_id = v_uid), NULL), ' ', 1), ''),
                     CASE WHEN v_uid = v_job.customer_id THEN 'The person who posted it' ELSE 'The Helpr doing it' END),
            COALESCE(v_job.title, 'your job'),
@@ -422,7 +422,7 @@ BEGIN
     v_req.requested_by, v_job.id,
     CASE WHEN v_status = 'accepted' THEN 'New date or time accepted' ELSE 'New date or time declined' END,
     CASE WHEN v_status = 'accepted'
-         -- CHANGED 20261216235500 (JOB-248): the move cleared the confirms, so say the next step: the day before when
+         -- CHANGED 20261217110310 (JOB-248): the move cleared the confirms, so say the next step: the day before when
          -- the new day's confirm window has not opened, else now, on the job card.
          THEN format('"%s" is now on %s%s.%s', COALESCE(v_job.title, 'Your job'),
                      to_char(v_req.new_date, 'FMDy FMMon FMDD'),

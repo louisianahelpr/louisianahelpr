@@ -67,9 +67,9 @@ export const WRITE_RPC = new Set([
   // SECURITY DEFINER, admin only (has_role admin first):
   // JOB-577 (Admin > Payouts calls it now; defined 20261015022636): releases one job's payout hold.
   "admin_release_job_payout_hold",
-  // JOB-579 (20261217014603): ends a Helpr's application restriction and writes admin_audit_log.
+  // JOB-579 (20261217110800): ends a Helpr's application restriction and writes admin_audit_log.
   "admin_lift_helper_restriction",
-  // JOB-572 (20261216193000): marks a flagged job reviewed or reopens it (admin_job_flag_reviews + admin_audit_log).
+  // JOB-572 (20261217110030): marks a flagged job reviewed or reopens it (admin_job_flag_reviews + admin_audit_log).
   "admin_set_job_flag_review",
   // 2026-12-07 (land #5169, JOB-562 fix queue 12-03 Q1-01; 20261206133653, restated 20261206143054): Admin > Jobs
   // Remove Job / Manual Override > Cancel. plpgsql VOLATILE (no volatility keyword) SECURITY DEFINER, admin only

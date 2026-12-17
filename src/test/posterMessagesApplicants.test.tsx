@@ -29,7 +29,7 @@
  * @mutate src/components/jobs/MessageApplicantButton.tsx | `/messages?jobId=${encodeURIComponent(jobId)}&userId=${id}` | `/messages?jobId=${encodeURIComponent(jobId)}`
  * @mutate src/components/jobs/MessageApplicantButton.tsx | ["pending", "accepted"] as const | ["pending", "accepted", "rejected"] as const
  * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |             AND m.sender_id = j.customer_id\n            AND m.receiver_id = _sender | AND m.sender_id = _sender
- * @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql |       OR (\n         EXISTS (\n           SELECT 1 FROM public.jobs j\n           WHERE j.id = _job_id AND j.customer_id = auth.uid()\n         )\n         AND ( |       OR (\n         (
+ * @mutate supabase/migrations/20261217110750_message_rate_per_conversation.sql |       OR (\n         EXISTS (\n           SELECT 1 FROM public.jobs j\n           WHERE j.id = _job_id AND j.customer_id = auth.uid()\n         )\n         AND ( |       OR (\n         (
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

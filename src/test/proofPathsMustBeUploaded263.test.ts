@@ -20,7 +20,7 @@ describe("JOB-263: proof paths must be uploaded photos", () => {
   });
 
   it("is attached to both proof columns, and PhotoProof writes the shape it accepts", () => {
-    const sql = readFileSync("supabase/migrations/20261217000500_proof_paths_must_be_uploaded_photos.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261217110350_proof_paths_must_be_uploaded_photos.sql", "utf8");
     expect(sql).toContain("BEFORE UPDATE OF proof_before_urls, proof_after_urls ON public.jobs");
     const client = readFileSync("src/components/PhotoProof.tsx", "utf8");
     expect(client).toContain("const path = `${jobId}/${type}-${Date.now()}-${Math.random().toString(36).slice(2)}.${storageExtFor(file, \"jpg\")}`;");

@@ -13,6 +13,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
+import { MemoryRouter } from "react-router-dom";
 import { resolve } from "node:path";
 
 const read = vi.hoisted(() => ({ row: null as unknown, error: null as unknown, calls: 0 }));
@@ -45,9 +46,11 @@ const show = (props: Partial<Parameters<typeof JobsEndCard>[0]> = {}) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const onAlerts = vi.fn(async () => {});
   render(
-    <QueryClientProvider client={qc}>
-      <JobsEndCard userId="u1" nearby={false} narrowed={false} onAlerts={onAlerts} {...props} />
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={qc}>
+        <JobsEndCard userId="u1" nearby={false} narrowed={false} onAlerts={onAlerts} {...props} />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
   return onAlerts;
 };
@@ -63,6 +66,14 @@ describe("the Jobs end card when alerts are already on", () => {
     });
     expect(screen.getByText("That's every open job for now.")).toBeTruthy();
     expect(screen.getByText("Check back soon.")).toBeTruthy();
+  });
+
+  // V-107 (visual audit 12-03): with alerts on, "Check back soon." left nothing to do.
+  it("always offers Post a job to someone who came to hire", async () => {
+    read.row = { job_matches: true, push_enabled: true };
+    show();
+    await waitFor(() => expect(read.calls).toBe(1));
+    expect(screen.getByRole("link", { name: "Post a job" }).getAttribute("href")).toBe("/post-job");
   });
 
   it("keeps it while job alerts are off, push is off, or there is no saved row", async () => {

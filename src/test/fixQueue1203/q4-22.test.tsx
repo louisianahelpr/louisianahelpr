@@ -33,7 +33,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
  * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {minutes} minutes late. | an alert right away with your new arrival time.
- * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | ariaLabel={hired ? t("rep.listingAria") : "Report this job"} | ariaLabel="Report this job"
+ * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | const label = hired ? t("rep.listingAria") : "Report this job"; | const label = "Report this job";
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."
@@ -178,6 +178,8 @@ describe("Q4-22", () => {
     unmount();
     // Anyone else keeps "Report this job" with no note.
     render(wrap(<ReportJobControl jobId="j9" posterId="p1" posterFirst="Rhonda" />));
+    // V-115 (visual audit 12-03): the bare flag says what it does on hover.
+    expect(screen.getByRole("button", { name: "Report this job" }).getAttribute("title")).toBe("Report this job");
     fireEvent.click(screen.getByRole("button", { name: "Report this job" }));
     await screen.findByText(/Also block Rhonda/);
     expect(screen.queryByText(/Problem with the work or pay/)).toBeNull();

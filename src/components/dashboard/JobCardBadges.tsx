@@ -24,7 +24,7 @@ export function JobCardBadge({ job, justIn, recommended }: { job: JobCardProps["
     : justIn
     ? { key: "just-in", text: t("jobCard.justIn"), label: t("jobCard.justPosted") }
     : recommended
-    ? { key: "recommended", text: t("jobCard.recommended") }
+    ? { key: "recommended", text: t("jobCard.recommended"), label: t("jobCard.recommendedWhy") }
     : null;
   if (!pick) return null;
   return (

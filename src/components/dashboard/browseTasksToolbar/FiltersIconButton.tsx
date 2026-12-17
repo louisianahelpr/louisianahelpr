@@ -37,6 +37,7 @@ export function FiltersIconButton({
     : on
       ? "bg-[hsl(var(--bark)/0.12)] hover:!bg-[hsl(var(--bark)/0.16)] text-[hsl(var(--bark))] ring-1 ring-inset ring-[hsl(var(--bark)/0.40)]"
       : "text-muted-foreground hover:text-foreground hover:!bg-[hsl(var(--bark)/0.06)]";
+  const name = count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters");
   return (
     <Button
       ref={buttonRef}
@@ -44,7 +45,9 @@ export function FiltersIconButton({
       variant="ghost"
       size={word ? "sm" : "iconCompact"}
       onClick={onClick}
-      aria-label={count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters")}
+      aria-label={name}
+      // V-100 (visual audit 12-03): the bare sliders icon says what it is on hover, as the search and map icons beside it do.
+      title={name}
       aria-expanded={open}
       data-filters-plain={plain ? "" : undefined}
       className={`relative shrink-0 ${word ? "gap-1.5 px-2" : ""} btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${look}`}

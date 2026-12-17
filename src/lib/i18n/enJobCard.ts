@@ -8,7 +8,10 @@ import { addEnglish } from "./enRegistry";
 export const enJobCard = {
   "jobCard.justIn": "Just in",
   "jobCard.justPosted": "Just posted",
-  "jobCard.recommended": "Recommended",
+  // V-104 (visual audit 12-03): "Recommended" said nothing about why. The pick is a job matching the member's skills
+  // or town (useDashboardData recommendedJobs), so the tag says it is a match and its name says what it matched on.
+  "jobCard.recommended": "Good match",
+  "jobCard.recommendedWhy": "Good match: it fits your skills or your town",
   "jobCard.boosted": "Boosted",
   "jobCard.urgent": "Urgent",
   "jobCard.today": "Today",

@@ -494,6 +494,8 @@ export const FUN_WORDS = {
   swipeNextBudget: (budget: string) => `See ${budget}`,
   swipeSavedOne: (name: string) => `Saved ${name}.`,
   swipeHelp: "Swipe right or tap Save to keep it for them. Swipe left or tap Skip to pass.",
+  // V-038 (visual audit 12-03): a mouse cannot swipe, so a computer reads click words.
+  swipeHelpDesktop: "Click Save to keep it for them. Click Skip to pass.",
   swipeDoneTitle: (n: number) => (n === 1 ? "You saved 1 gift" : `You saved ${n} gifts`),
   swipeDoneNone: "Nothing caught your eye? Try another round.",
   swipeMore: "Another round",

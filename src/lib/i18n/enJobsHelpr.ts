@@ -97,6 +97,9 @@ export const enJobsHelpr = {
   "jh.v.list": "List",
   "jh.v.map": "Map",
   "jh.end.allJobs": "That's every open job for now.",
+  // V-107 (visual audit 12-03): the end of the list gives someone who needs help a next step too.
+  "jh.end.needHelp": "Need a hand yourself?",
+  "jh.end.postJob": "Post a job",
   "jh.end.allJobsNear": "That's every open job near you.",
   "jh.end.everything": "That's everything for now.",
   "jh.end.everythingNear": "That's everything nearby.",

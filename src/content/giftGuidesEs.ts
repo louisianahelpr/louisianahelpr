@@ -119,6 +119,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   dealEnds: (ymd: string) => `Termina el ${day(ymd)}`,
   newTab: "se abre en una pestaña nueva",
   pressToCopy: "Mantenga presionado para copiar",
+  pressToCopyDesktop: "El enlace está seleccionado. Presione Ctrl+C (o Comando+C en una Mac) para copiarlo.",
   photoAlt: (name: string) => `Idea de regalo: ${name}`,
   addToAmazonCart: (name: string) => `Agregar ${name} a su carrito de Amazon (se abre en una pestaña nueva)`,
   amazonCartTitle: "Agregar a su carrito de Amazon",

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { createPortal } from "react-dom";
 import { ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -307,6 +308,7 @@ function useLongPress(onHold: (id: string) => void) {
 const emptyNames = (p: OverlayProduct): Names => Object.fromEntries(p.fields.map((f) => [f.key, ""]));
 
 export default function NameMaker({ product }: { product: OverlayProduct }) {
+  const webDesktop = useIsWebDesktop();
   const uid = useId();
   const [designId, setDesignId] = useState(product.designs[0]?.id ?? "");
   const [fontId, setFontId] = useState<NameFontId>("script");
@@ -371,7 +373,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
       <style>{MAKER_CSS}</style>
       <fieldset className="pr-set">
         <legend>{W.design}</legend>
-        <p className="pr-hint">{W.designHint}</p>
+        <p className="pr-hint" data-design-hint="">{webDesktop ? W.designHintDesktop : W.designHint}</p>
         {product.designs.some((d) => d.set) && <p className="pr-hint" data-printable-set-hint="">{W.designSetHint}</p>}
         <div className="pr-designs" data-printable-designs="">
           {pickerDesigns(product).map((d) => {

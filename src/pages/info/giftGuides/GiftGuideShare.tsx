@@ -1,6 +1,7 @@
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,6 +279,7 @@ export function GiftGuideSort<T extends string = SortOrder>({ order, onChange, c
  * Facebook and Pinterest. Escape or a tap outside closes it.
  */
 function GiftGuideShare({ path, title, image, many = false }: { path: string; title: string; image?: string; many?: boolean }) {
+  const webDesktop = useIsWebDesktop();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   // FTU-0917: no clipboard (an old in-app browser, not a secure page) or a refused write shows the link to copy by hand.
@@ -346,7 +348,7 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
           {manual && (
             <span className="gg-share-manual" data-gift-copy-manual="">
               <Input readOnly value={url} aria-label={G.copyLink} onFocus={(e) => e.currentTarget.select()} autoFocus data-gift-copy-manual-url="" />
-              <small className="gg-price-note">{G.pressToCopy}</small>
+              <small className="gg-price-note" data-gift-copy-hint="">{webDesktop ? G.pressToCopyDesktop : G.pressToCopy}</small>
             </span>
           )}
           <a role="menuitem" href={smsHref(links.url, title, typeof navigator === "undefined" ? "" : navigator.userAgent)} data-gift-text="">{many ? G.textGuides : G.textGuide}</a>

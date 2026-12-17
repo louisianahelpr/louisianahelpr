@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { Link } from "react-router-dom";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 
 type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
@@ -53,6 +54,13 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       widenLabel={widenLabel}
       title={says.title}
       onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
+      // V-107 (visual audit 12-03): "Check back soon." left nothing to do; someone who came to hire gets a way on.
+      footnote={
+        <span data-jobs-end-post="">
+          {wordInLang("jh.end.needHelp", "Need a hand yourself?")}{" "}
+          <Link to="/post-job" className="font-semibold text-primary underline underline-offset-2">{wordInLang("jh.end.postJob", "Post a job")}</Link>
+        </span>
+      }
     />
   );
 }

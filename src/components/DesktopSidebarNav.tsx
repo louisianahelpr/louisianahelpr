@@ -346,6 +346,9 @@ const DesktopSidebarRail = () => {
                 {count > 0 && (
                   <span
                     data-sidebar-badge
+                    // V-033 (visual audit 12-03): a bare red number said nothing on hover; it says what it counts
+                    // ("12 to do", "Inbox, 16 unread"). The row's own name already does for a screen reader.
+                    title={badgeKey?.startsWith("todo") ? `${formatUnreadBadge(count)} ${tr("nav.toDo")}` : tr("inbox.unread", { name: shown, n: formatUnreadBadge(count) })}
                     // Owner polish 11-20: the count sits at the right end of the row, off the icon (design audit 11-17
                     // #22 had put it on the icon's corner). Guard: src/test/desktopLeftSidebar.test.tsx.
                     className="ml-auto flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-ds-12 font-bold"

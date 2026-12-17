@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Languages } from "lucide-react";
+import { ChevronDown, Languages } from "lucide-react";
 import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
 
 /**
@@ -29,10 +29,16 @@ export function PrivacySummaryEs({ open, idOn }: { open: boolean; idOn: boolean 
   const query = useContext(PolicySearchContext);
   if (query.trim()) return null;
   return (
-    <details lang="es" open={open} data-privacy-summary-es="" className="rounded-[20px] border border-border bg-card p-5">
+    <details lang="es" open={open} data-privacy-summary-es="" className="group rounded-[20px] border border-border bg-card p-5">
       <summary className="flex cursor-pointer items-center gap-2 text-ds-13 font-sans font-semibold min-h-11" style={{ color: "hsl(var(--ink-deep))" }}>
         <Languages className="w-4 h-4 shrink-0" aria-hidden style={{ color: "hsl(var(--bark))" }} />
         Resumen de Privacidad en español
+        {/* V-040 (visual audit 12-03): closed, the card read as an empty heading. It says what a tap does and
+            wears the app's open/close chevron. */}
+        <span aria-hidden className="ml-auto inline-flex shrink-0 items-center gap-1 text-ds-12 font-semibold" data-summary-es-open="" style={{ color: "hsl(var(--bark))" }}>
+          <span className="group-open:hidden">Leer en español</span>
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+        </span>
       </summary>
       <p className="mt-2 text-ds-13 font-sans font-semibold" data-courtesy-note="" style={{ color: "hsl(var(--ink-deep))" }}>
         {PRIVACY_COURTESY_NOTE_ES}

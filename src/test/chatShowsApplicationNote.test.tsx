@@ -77,7 +77,7 @@ describe("(a) the poster sees the applicant's full note; nobody else does", () =
     render(<ApplicationNoteCard activeConvo={convo({ viewerIsPoster: true })} fetchNote={fetchNote} />);
     const card = await screen.findByTestId("chat-application-note");
     expect(fetchNote).toHaveBeenCalledWith("job-1", "helper-1");
-    expect(card.textContent).toContain("Their application");
+    expect(card.textContent).toMatch(/note when they applied/); // V-275: names the applicant
     // The full text, not a truncation of it: every line of the question.
     const body = card.querySelector("p");
     expect(body?.textContent).toBe(LONG_QUESTION);

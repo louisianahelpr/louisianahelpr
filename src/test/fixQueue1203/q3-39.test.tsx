@@ -192,11 +192,11 @@ describe("Q3-39", () => {
     const { MoneyRecordRows } = await import("@/components/profile/earningsTab/MoneyRecordRows");
     const titles = () => [...document.querySelectorAll("[data-money-record-rows] button")].map((b) => b.textContent);
     render(wrap(<MoneyRecordRows showPayouts={false} />));
-    expect(titles()).toEqual(["ReceiptsWhat you paid, amounts owed and tax forms", "Gift cardsSend one, or use one sent to you"]);
+    expect(titles()).toEqual(["ReceiptsWhat you paid and your tax forms", "Gift cardsSend one, or use one sent to you"]);
     cleanup();
     render(wrap(<MoneyRecordRows showPayouts earned />));
     expect(titles()).toEqual([
-      "Payout historyEach bank payout and what it carried", "ReceiptsWhat you paid, amounts owed and tax forms",
+      "Payout historyEach bank payout and what it carried", "ReceiptsWhat you paid and your tax forms",
       "Gift cardsSend one, or use one sent to you", "ReferralsYour code and $5 cash bonuses",
     ]);
     expect(read("src/components/profile/EarningsTab.tsx")).toContain("<MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} earned />");

@@ -367,8 +367,10 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
       {/* Audit 11-30 High #5 (owner 11-27: category · place · day · time on ONE line): the Browse row's details line,
           not "Fri, Nov 27 · 10:00 AM" alone. The place is the parish (no address here, spec v2 §1.6).
           V-272 (visual audit 12-3): the row sat between the icon and the price, so at 375 the time ("6 PM") was cut off
-          the right edge. It takes the card's full width under the title row now, still one line. */}
-      <div className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">
+          the right edge. It takes the card's full width under the title row now, still one line.
+          V-274 (visual audit 12-3): it starts at the title's left edge (the 44px icon + 12px gap = pl-14), so the
+          category reads as part of the title block, not a word that slipped out of place. */}
+      <div className="-mt-2 pl-14 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">
         <JobFaceMeta
           category={job.category}
           place={job.parish ? t("msg.dc.parish", { parish: job.parish }) : null}

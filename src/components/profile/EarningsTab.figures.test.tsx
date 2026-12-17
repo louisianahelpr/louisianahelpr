@@ -180,7 +180,7 @@ describe("the one-page Earnings tab states the same money for the same data (Q11
     // Lifetime take-home: $90 + $176, the $2 setup fee off ONCE (Q753).
     expect(text).toMatch(/\$264\.00\s*total earned · 2 jobs/);
     // The whole tip (ME-006).
-    expect(text).toMatch(/\$5\.00\s*in tips · 1 tip/);
+    expect(text).toMatch(/\$5\.00\s*extra in tips · 1 tip/); // V-316
     // Approved, transfer scheduled: $176 less the fee it will carry.
     expect(text).toContain("$174.00");
   });

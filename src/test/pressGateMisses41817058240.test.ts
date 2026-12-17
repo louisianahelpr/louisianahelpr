@@ -52,7 +52,7 @@ describe("press gate: the misses left in run 41817058240", () => {
 
   it("Download my data is a mutating control, and the sweep gates it", () => {
     expect(safety.isDataExport({ label: "Download my data A copy of what Louisiana Helpr holds about you" })).toBe(true);
-    expect(safety.isDataExport({ label: "Your profile link One link to what you post and do" })).toBe(false);
+    expect(safety.isDataExport({ label: "Your profile link See and share the page others see about you" })).toBe(false);
     const press = blankComments(readFileSync(resolve(ROOT, "scripts/audit/press-every-control.mjs"), "utf8"));
     const gateLine = press.split("\n").find((l) => l.includes("const why = await gate(label, meta, item.chainOwned)") || l.includes("isAccountSettingToggle({ persona, meta, label })"));
     expect(gateLine).toMatch(/isDataExport\(\{ label \}\)/);

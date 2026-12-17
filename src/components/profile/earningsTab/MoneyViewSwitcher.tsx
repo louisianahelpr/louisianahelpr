@@ -54,6 +54,8 @@ export function MoneyViewSwitcher({
       /* `min-w-fit` on each segment means they never truncate at large type;
          this lets the overflow become a scroll rather than a clipped word. */
       className="overflow-x-auto scrollbar-hide"
+      // V-315: the page's main choice reads at 13px, not 11px on a 570px pill.
+      labelSize="md"
       options={views}
       value={value}
       onChange={onChange}

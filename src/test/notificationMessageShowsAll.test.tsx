@@ -23,10 +23,10 @@ describe("a bell row shows its whole message on More (AUD31-19)", () => {
     render(<div role="button" onClick={rowTap}><NotificationMessage text={MISSED} /></div>);
     const p = document.querySelector("[data-notif-message]")!;
     expect(p.className).toMatch(/\bline-clamp-3\b/);
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "Read more" }));
     expect(p.className).not.toMatch(/line-clamp/);
     expect(p.textContent).toContain("Miss again and the sale is cancelled with a strike.");
-    expect(screen.getByRole("button", { name: "Less" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Show less" }).getAttribute("aria-expanded")).toBe("true");
     expect(rowTap).not.toHaveBeenCalled();
   });
 

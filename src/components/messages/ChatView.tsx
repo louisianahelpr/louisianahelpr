@@ -32,7 +32,7 @@ import { ApplicationNoteCard } from "./chatView/ApplicationNoteCard";
 import { buildTimeline, resolveLastOwnMessageId } from "./chatView/chatViewHelpers";
 import { CHAT_RULES_DISMISSED_KEY, readBannerDismissed } from "./chatView/chatRulesBanner";
 import { DealCard } from "./chatView/DealCard";
-import { ChatIntroLine } from "./chatView/ChatIntroLine";
+import { ChatIntroLine, threadStartAt } from "./chatView/ChatIntroLine";
 import { Textarea } from "@/components/ui/textarea";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
@@ -404,7 +404,9 @@ export function ChatView({
           >
           {/* The intro line, first in the thread once its first message is loaded (owner-approved polish 2026-11-20). */}
           {!hasMoreMessages && !chatLoading && !chatLoadError && messages.length > 0 && (
-            <ChatIntroLine name={activeConvo.otherUserName} firstAt={messages[0].created_at} />
+            // V-275 (visual audit 12-3): "started Dec 1" sat above job steps from Oct 12. The thread starts at its first
+            // row, a job step included, so the date is never later than what is drawn under it.
+            <ChatIntroLine name={activeConvo.otherUserName} firstAt={threadStartAt(messages[0].created_at, timeline[0]?.at)} />
           )}
           {/* The applicant's full note heads the thread and scrolls with it (owner, 2026-10-12). */}
           <ApplicationNoteCard activeConvo={activeConvo} />

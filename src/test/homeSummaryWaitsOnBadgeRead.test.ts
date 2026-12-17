@@ -19,7 +19,7 @@ import type { User as SupaUser } from "@supabase/supabase-js";
 import { useHomeSummary } from "@/pages/home/homeDashboard/useHomeSummary";
 
 const rig = vi.hoisted(() => ({ calls: [] as string[], badgeDeployed: true }));
-const ORDER = { id: "so1", status: "held", accept_by: "2099-01-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] };
+const ORDER = { id: "so1", status: "held", accept_by: "2099-01-01T00:00:00Z", created_at: "2026-12-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] };
 
 vi.mock("@/hooks/useActivityData", () => ({
   CORE_STALE: 60_000,
@@ -37,17 +37,24 @@ vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} 
 vi.mock("@/lib/routePrefetch", () => ({ whenPageSettled: () => () => {}, prefetchRoute: () => {}, prefetchRoutesWhenIdle: () => () => {} }));
 vi.mock("@/integrations/supabase/client", () => {
   const table = (name: string) => {
-    const rows = name === "shop_orders" ? [ORDER] : [];
     const q: Record<string, unknown> = {};
+    // SHO-06 (audit 12-15): the shop's orders are two reads, the open ones and the recent closed ones
+    // (.not("status", "in", ...)); the held ORDER is only in the open one.
+    let closedRead = false;
     // The side a shop_orders read is on (seller = the shop's incoming orders; buyer = my orders, another key).
     let side = "";
-    for (const m of ["select", "is", "not", "or", "order", "limit", "in"]) q[m] = () => q;
+    for (const m of ["select", "is", "or", "order", "limit", "in"]) q[m] = () => q;
+    q.not = (col: string) => {
+      if (col === "status") closedRead = true;
+      return q;
+    };
     q.eq = (col: string) => {
       if (col === "seller_id" || col === "buyer_id") side = `:${col}`;
       return q;
     };
     q.then = (res: (v: unknown) => unknown) => {
       rig.calls.push(`from:${name}${name === "shop_orders" ? side : ""}`);
+      const rows = name === "shop_orders" && !(closedRead && side === ":seller_id") ? [ORDER] : [];
       return Promise.resolve({ data: rows, error: null }).then(res);
     };
     return q;

@@ -443,7 +443,11 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-428 (20261204071406): may either side still review this Shops order (30 days, no open problem or chargeback).
   "shop_order_review_window_open",
   // Job visits (20261209235001): the caller's accepted visit on this open job opens the composer.
-  "job_visit_chat_open"];
+  "job_visit_chat_open",
+  // SHO-093 (20261216191530): can a buyer really pick Helpr delivery from this shop.
+  "shops_helpr_delivery_ready",
+  // SHO-404 (20261217022619): is this member a side of a shop talk with an open order.
+  "shop_talk_has_open_order"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).

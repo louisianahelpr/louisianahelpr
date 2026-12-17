@@ -253,7 +253,9 @@ describe("realtime channel inventory (Q105)", () => {
       "components/declutter/myItemsQuery.ts", // B41: My Items re-reads when a notice arrives
       "components/mobileNav/useNavUnreadCount.ts",
       "components/notificationPanel/notificationFeed.ts",
+      "components/shops/useShopsFollowNotices.ts", // SHO-267: a Shops notice re-reads the Shops queries
       "hooks/useActivityData.ts",
+      "lib/shops/useShopOrdersFollowNotices.ts", // Shops: an order notice re-reads the order lists
       "pages/home/homeDashboard/useNeedsYouTodos.ts",
       "pages/messages/useMessagesRealtime.ts",
     ]);

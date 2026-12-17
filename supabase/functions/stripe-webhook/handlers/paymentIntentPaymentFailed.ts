@@ -1,3 +1,4 @@
+import { checkoutNudgeLink } from "../../_shared/checkoutNudge.ts";
 import type Stripe from "https://esm.sh/stripe@18.5.0";
 import type { WebhookContext } from "../context.ts";
 import { insertNotifications } from "../../_shared/insertNotifications.ts";
@@ -265,9 +266,12 @@ async function unfundFailedEscrow(
         ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your crew know.`
         : hired
         ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your Helpr know.`
-        : `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for and Helprs can't see it or be hired for it. You haven't been charged.`,
+        : `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for and Helprs can't see it or be hired for it. You haven't been charged. Tap to post it again with a card; your details are filled in.`,
       type: "warning",
-      link: null,
+      // JOB-117 (a) (audit 12-03): a job nobody was hired on had no next step (link null, and a 'failed' job is
+      // hidden from Posts). The finish link loads the job's own row on any device. A hired job keeps no link: it
+      // cannot be checked out again.
+      link: crew.length > 0 || hired ? null : checkoutNudgeLink(String(job.id)),
     });
   }
   // Only a Helpr who had confirmed is told: an unconfirmed offer is refused
@@ -464,8 +468,10 @@ async function returnBouncedGift(
   return "held";
 }
 
+// JOB-117 (b) (audit 12-03): "load your draft" pointed at a draft that only lives on the device that made it. The
+// notices now link the job's finish link (checkoutNudgeLink), which loads the server row on any device.
 function plainFailedNotice(title: unknown): string {
-  return `Your payment for "${title}" didn't go through, so the job isn't posted. Open Post a Job and load your draft to try again.`;
+  return `Your payment for "${title}" didn't go through, so the job isn't posted. Tap to try again with another card; your details are filled in.`;
 }
 
 function cancelledGiftBackNotice(title: unknown): string {
@@ -473,7 +479,7 @@ function cancelledGiftBackNotice(title: unknown): string {
 }
 
 function bouncedGiftNotice(title: unknown): string {
-  return `Your bank payment for "${String(title ?? "your job")}" didn't go through, so the job isn't posted. Your gift card is back in your account. Open Post a Job and load your draft to try again.`;
+  return `Your bank payment for "${String(title ?? "your job")}" didn't go through, so the job isn't posted. Your gift card is back in your account. Tap to try again; your details are filled in.`;
 }
 
 /**
@@ -733,7 +739,7 @@ export async function handlePaymentIntentPaymentFailed(
             title: "Payment failed",
             message: back === "returned" ? bouncedGiftNotice(failedJob.title) : plainFailedNotice(failedJob.title),
             type: "warning",
-            link: "/post-job",
+            link: checkoutNudgeLink(String(failedJob.id)),
           });
           logStep("Retry returned the bounced job's gift card; poster notified", { jobId: failedJob.id });
           return;
@@ -766,7 +772,7 @@ export async function handlePaymentIntentPaymentFailed(
           ? bouncedGiftNotice(failedJob.title)
           : plainFailedNotice(failedJob.title),
         type: "warning",
-        link: "/post-job",
+        link: checkoutNudgeLink(String(failedJob.id)),
       });
       logStep("Job marked failed; poster notified (session closed or gone)", { jobId: failedJob.id });
     } else {

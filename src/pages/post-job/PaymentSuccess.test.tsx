@@ -158,6 +158,33 @@ describe("PaymentSuccess", () => {
   });
 
   describe("the row says the payment never landed", () => {
+    // JOB-104 / JOB-117(c): Try again opens the finish link (the server row, any device), not a device-only draft.
+    it("a failed payment's Try again opens the job's finish link", async () => {
+      jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "failed", customer_id: POSTER, title: "Yard" }, error: null };
+      renderAt();
+      await screen.findByRole("heading", { level: 1, name: /^your payment didn't go through$/i });
+      expect(screen.getByText(/nothing was charged/i)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /^try again$/i }));
+      expect(navigateMock).toHaveBeenCalledWith(`/post-job?finish=${JOB_ID}`);
+    });
+
+    // JOB-104: a card hold released because nobody was hired is not a failed payment.
+    // @mutate src/pages/post-job/PaymentSuccess.tsx | const holdReleased = status === "cancelled" && (await readCardHoldState(resolvedJobId)) === "released"; | const holdReleased = false;
+    it("a released card hold says the card was not charged, never that the payment failed", async () => {
+      cardHoldRead = { data: [{ state: "released", amount_cents: 5200, onboarding_fee_cents: 0 }], error: null };
+      jobsLookup = { data: { budget: 50, category: "cleaning", payment_status: "cancelled", customer_id: POSTER, title: "Yard" }, error: null };
+      try {
+        renderAt();
+        await screen.findByRole("heading", { level: 1, name: /^your card was not charged$/i });
+        expect(screen.queryByText(/didn't go through/i)).toBeNull();
+        expect(screen.getByText(/nobody was hired for "yard"/i)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: /^post it again$/i }));
+        expect(navigateMock).toHaveBeenCalledWith(`/post-job?rebook=${JOB_ID}`);
+      } finally {
+        cardHoldRead = { data: [], error: null };
+      }
+    });
+
     it("does not render a success claim for payment_status 'failed'", async () => {
       jobsLookup = {
         data: { budget: 120, category: "cleaning", payment_status: "failed", customer_id: POSTER },
@@ -173,7 +200,7 @@ describe("PaymentSuccess", () => {
 
   // Q2399: payment_status 'held' means the card is only HELD (nothing charged until the hire), so the
   // screen says that, with the hold's own amount, and never the escrow "held securely" copy.
-  // @mutate src/pages/post-job/PaymentSuccess.tsx |             setCardHold(line); |             void line;
+  // @mutate src/pages/post-job/PaymentSuccess.tsx | if (line) setCardHold(line); | if (line) void line;
   describe("the card is only held ('held', card hold at posting)", () => {
     afterEach(() => { cardHoldRead = { data: [], error: null }; });
     it("says the card is on hold for the hold's amount, never that money is held in escrow", async () => {
@@ -187,7 +214,7 @@ describe("PaymentSuccess", () => {
       jobsLookup = { data: { budget: 40, category: "cleaning", payment_status: "held", customer_id: POSTER }, error: null };
       cardHoldRead = { data: [{ state: "authorized", amount_cents: 4200, onboarding_fee_cents: 200 }], error: null };
       renderAt();
-      await screen.findByText(/your card is on hold for \$42, including the one-time \$2 setup fee\..*you pay the \$2 once: if it's already paid by then, you're charged \$40\./i);
+      await screen.findByText(/your card is on hold for \$42, including the one-time \$2 setup fee\..*the \$2 setup fee is charged once per account\./i);
     });
     it("a far-out job's saved card says when the hold comes", async () => {
       jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "held", customer_id: POSTER }, error: null };
@@ -221,7 +248,20 @@ describe("PaymentSuccess", () => {
         expect(screen.getByText(/double-checking your payment/i)).toBeInTheDocument();
       });
       expectNoSuccessClaim();
-      expect(screen.getByText(/hasn't been confirmed on our side yet/i)).toBeInTheDocument();
+      expect(screen.getByText(/this page updates by itself/i)).toBeInTheDocument();
+    });
+
+    // JOB-126: a slow webhook is not a dead end; the page keeps checking and switches to held when the row lands.
+    // @mutate src/pages/post-job/PaymentSuccess.tsx | const BACKGROUND_POLL_ATTEMPTS = 14; | const BACKGROUND_POLL_ATTEMPTS = 0;
+    it("keeps checking in the background and switches to held when the webhook lands", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "unpaid", customer_id: POSTER }, error: null };
+      renderAt();
+      await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
+      await waitFor(() => expect(screen.getByText(/this page updates by itself/i)).toBeInTheDocument());
+      jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "escrow", customer_id: POSTER, status: "open" }, error: null };
+      await act(async () => { await vi.advanceTimersByTimeAsync(40_000); });
+      await screen.findByRole("heading", { level: 1, name: /your job is live/i });
     });
   });
 
@@ -391,6 +431,19 @@ describe("PaymentSuccess", () => {
     // Owner, 2026-10-05: nothing on this screen says the same thing twice. The
     // wordmark's "PAYMENT AUTHORIZED" eyebrow repeated the h1, and a shield box
     // repeated the "held securely until you confirm" line and the Released step.
+    // JOB-103: the held sum is budget + urgent bonus; the total with tax and the setup fee is its own sentence.
+    // @mutate src/pages/post-job/PaymentSuccess.tsx | setEscrowAmount(data.budget + (typeof data.urgent_fee === "number" ? data.urgent_fee : 0)) | setEscrowAmount(data.budget)
+    it("an urgent, taxed first job: holds budget + bonus and says what was paid in all", async () => {
+      jobsLookup = {
+        data: { budget: 100, urgent_fee: 20, sales_tax_amount: 5.4, onboarding_fee_amount: 2, customer_fee_amount: 0, category: "cleaning", payment_status: "escrow", customer_id: POSTER, status: "open" },
+        error: null,
+      };
+      renderAt();
+      await screen.findByRole("heading", { level: 1, name: /your job is live/i });
+      expect(screen.getByText("$120")).toBeInTheDocument();
+      expect(screen.getByText(/you paid \$127\.40 in all, including the one-time \$2 setup fee and \$5\.40 sales tax\./i)).toBeInTheDocument();
+    });
+
     it("says each thing once", async () => {
       renderAt();
       await screen.findByRole("heading", { level: 1, name: /your job is live/i });
@@ -445,7 +498,7 @@ describe("PaymentSuccess", () => {
       renderAt();
       const heading = await screen.findByRole("heading", { level: 1 });
       // Paid out already: never "Your job is live" (lh-money-escrow review 2026-10-21 #1).
-      expect(heading).toHaveTextContent(/^payment confirmed\.$/i);
+      expect(heading).toHaveTextContent(/^payment confirmed$/i);
       expect(screen.getByText(/already been released/i)).toBeInTheDocument();
       expect(screen.queryByText(/released when you confirm the work is done/i)).not.toBeInTheDocument();
     });
@@ -499,17 +552,25 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
       error: null,
     };
     renderAt();
-    await screen.findByRole("heading", { level: 1, name: /^payment confirmed\.$/i });
+    await screen.findByRole("heading", { level: 1, name: /^payment confirmed$/i });
   });
 
-  it("a paid direct offer to one Helpr is not 'live' (Helprs browsing cannot see it)", async () => {
+  // JOB-102 (audit 12-03): a direct offer said "Live now. Nearby Helprs can see it." and offered "View applicants".
+  // @mutate src/pages/post-job/PaymentSuccess.tsx | (directOffer ? "View offer" : applicants | (false ? "View offer" : applicants
+  // @mutate src/components/postjob/PaymentLifecycleSteps.tsx | (directOffer ? DIRECT_OFFER_CAPTION : liveNowCaption(delayMinutes)) | liveNowCaption(delayMinutes)
+  it("a paid direct offer to one Helpr is not 'live': it says the offer is sent and offers View offer", async () => {
     offerTargets = new Map([[JOB_ID, "h1"]]);
     jobsLookup = {
       data: { budget: 120, category: "cleaning", payment_status: "escrow", customer_id: POSTER, status: "open" },
       error: null,
     };
     renderAt();
-    await screen.findByRole("heading", { level: 1, name: /^payment confirmed\.$/i });
+    await screen.findByRole("heading", { level: 1, name: /^your offer is sent$/i });
+    expect(screen.queryByText(/live now/i)).toBeNull();
+    expect(screen.getByText(/sent to your helpr\. we'll tell you when they answer\./i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /view applicants/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^view offer$/i }));
+    expect(navigateMock).toHaveBeenCalledWith(`/posts?job=${JOB_ID}`);
   });
 
   it.each(cases)("status %s marks %s and offers %s", async (status, step, primary) => {
@@ -520,7 +581,7 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
     renderAt();
     // Board 56: "live" only while the job is still open; past that, the headline is about the money only
     // (lh-money-escrow review 2026-10-21).
-    await screen.findByRole("heading", { level: 1, name: status === "open" ? /your job is live/i : /^payment confirmed\.$/i });
+    await screen.findByRole("heading", { level: 1, name: status === "open" ? /your job is live/i : /^payment confirmed$/i });
     // The one tracker (owner, 2026-10-21): the job's step on the same bar as every job surface. Owner pick 11-08
     // (item 3): the bar draws the six steps Hired..Done; a job not yet hired has no bar, only its next line.
     if (step === "Posted") expect(document.querySelector("[data-job-progress] [data-job-steps]")).toBeNull();
@@ -542,4 +603,4 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
 // @mutate src/pages/post-job/PaymentSuccess.tsx |           if (status === "payout_pending") setPayingOut(true); |
 // @mutate src/pages/post-job/PaymentSuccess.tsx | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released"]); | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released", "unpaid", "refunded"]);
 // @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   const at = Math.min(3, Math.max(0, current)); |   const at = 0;
-// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants
+// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (directOffer ? "View offer" : applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants

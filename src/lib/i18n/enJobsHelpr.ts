@@ -203,6 +203,11 @@ export const enJobsHelpr = {
   "jh.ss.off": "Notifications off",
   "jh.ss.delete": "Delete saved search",
   "jh.ap.addrAfterAccept": "You'll get the street address after you accept the job.",
+  // JOB-143 (audit 12-03): applying is free and books nothing; the note is where to ask a question.
+  "jh.ap.freeNamed": "Applying is free. Nothing is booked until {name} offers you the job and you accept.",
+  "jh.ap.free": "Applying is free. Nothing is booked until the person who posted it offers you the job and you accept.",
+  "jh.ap.askHereNamed": "Got a question about the job? Ask it here. You can message {name} once they write to you or offer you the job.",
+  "jh.ap.askHere": "Got a question about the job? Ask it here. You can message the person who posted it once they write to you or offer you the job.",
   "jh.s.appliedView": "Applied · View application",
   "jh.ap.timeSameAsJob": "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
   "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",

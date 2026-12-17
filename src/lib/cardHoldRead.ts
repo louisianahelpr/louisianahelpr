@@ -30,6 +30,13 @@ export async function readCardHoldLine(jobId: string): Promise<CardHoldLine> {
   return { scheduled: hold?.state === "scheduled", amountCents: hold && Number.isFinite(hold.amount_cents) ? hold.amount_cents : null, feeCents: hold?.onboarding_fee_cents ?? 0 };
 }
 
+/** JOB-104: the hold's state alone ("released" when nobody was hired), or null when there is none or it can't be read. */
+export async function readCardHoldState(jobId: string): Promise<string | null> {
+  const { hold, error } = await fetchMyCardHold(jobId);
+  if (error) report(error, { tags: { source: "PaymentSuccess.cardHoldState" } });
+  return hold?.state ?? null;
+}
+
 export function cardHoldSentence(line: CardHoldLine): string {
   if (line.amountCents == null) {
     // The hold could not be read (or has no row yet): never claim a hold that may not exist,

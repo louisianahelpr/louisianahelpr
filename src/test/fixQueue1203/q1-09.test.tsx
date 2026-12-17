@@ -14,7 +14,7 @@
  *   so. The unconfirmed bodies no longer send the poster to look for the job in Posts.
  *
  * @mutate src/pages/post-job/PaymentSuccess.tsx |         if (jobAwaitsBankPayment(data)) { |         if (false) {
- * @mutate src/pages/post-job/PaymentSuccess.tsx | .select("budget, category, payment_status, customer_id, status, stripe_payment_intent_id") | .select("budget, category, payment_status, customer_id, status")
+ * @mutate src/pages/post-job/PaymentSuccess.tsx | customer_id, status, stripe_payment_intent_id") | customer_id, status")
  * @mutate src/pages/post-job/PaymentSuccess.tsx | onClick={confirmState === "not_held" ? handleTryPaymentAgain : () => handleViewApplicants(false)} | onClick={() => handleViewApplicants(false)}
  * @mutate src/pages/post-job/PaymentSuccess.tsx | onClick={confirmState === "not_held" ? handleTryPaymentAgain : () => handleViewApplicants(false)} | onClick={confirmState === "not_held" ? handleTryPaymentAgain : () => handleViewApplicants()}
  * @mutate src/pages/post-job/paymentReturnCopy.ts |         : state === "bank_pending" ? t("postJob.ret.bankHeading") |         : state === "bank_pending" ? "We couldn't confirm your payment."
@@ -138,12 +138,13 @@ describe("Q1-09 checkout return", () => {
     await screen.findByText(/your payment didn't go through/i);
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/from your posted jobs/i);
-    expect(text).toMatch(/Pick up your draft/);
+    // JOB-104: the retry opens the job's finish link with its details filled in, on any device.
+    expect(text).toMatch(/your details are already filled in/);
     expect(screen.queryByRole("button", { name: /see your posted jobs/i })).toBeNull();
     const tryAgain = screen.getAllByRole("button", { name: /try again/i });
     expect(tryAgain).toHaveLength(1);
     fireEvent.click(tryAgain[0]);
-    expect(navigateMock).toHaveBeenCalledWith("/post-job");
+    expect(navigateMock).toHaveBeenCalledWith(`/post-job?finish=${JOB_ID}`);
     expect(screen.getByRole("button", { name: /contact support/i })).toBeInTheDocument();
     // The unconfirmed bodies no longer tell the poster to check the job's payment in Posts.
     for (const r of ["no-reference", "not-found", "pending", "unreachable"] as const) {

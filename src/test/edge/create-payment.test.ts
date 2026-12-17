@@ -797,7 +797,7 @@ describe("create-payment edge function", () => {
       expect(
         args.line_items.some(
           (li: { price_data: { product_data: { name: string } } }) =>
-            li.price_data.product_data.name === "One-time account setup",
+            li.price_data.product_data.name === "One-time setup fee",
         ),
       ).toBe(false);
     });
@@ -990,7 +990,7 @@ describe("create-payment edge function", () => {
       const args = stripeMock.checkout.sessions.create.mock.calls[0][0];
       const setupItem = args.line_items.find(
         (li: { price_data: { product_data: { name: string } } }) =>
-          li.price_data.product_data.name === "One-time account setup",
+          li.price_data.product_data.name === "One-time setup fee",
       );
       expect(setupItem).toBeUndefined();
       // stripe-webhook (settleOnboardingFee / cardHoldCheckout) claims and records the fee only on this flag.
@@ -1039,7 +1039,7 @@ describe("create-payment edge function", () => {
       );
       // A2-C28: the payer reads plain words on Stripe Checkout, never the slug or tax terms.
       const desc = args.line_items[0].price_data.product_data.description;
-      expect(desc).toBe("Held safely and paid to your Helpr once you both confirm the job is done.");
+      expect(desc).toBe("Held by Louisiana Helpr until you approve the work.");
       expect(desc).not.toMatch(/assembly|escrow|taxable|exempt/i);
     });
 
@@ -1432,7 +1432,7 @@ describe("create-payment edge function", () => {
           expect(names).not.toContain("Urgent tip");
           expect(names).not.toContain("Urgent bonus card fee");
           expect(names).not.toContain("Service fee");
-          const setup = items.find((li) => li.price_data.product_data.name === "One-time account setup")?.price_data.unit_amount ?? 0;
+          const setup = items.find((li) => li.price_data.product_data.name === "One-time setup fee")?.price_data.unit_amount ?? 0;
           const total = items.reduce((t, li) => t + li.price_data.unit_amount, 0);
           expect(total, `$${budget} + $${urgent}`).toBe(budget * 100 + urgent * 100 + setup);
           const stamp = scenario.writes.filter((w) => w.table === "jobs" && w.op === "update" && "customer_fee_amount" in (w.payload as object)).slice(-1)[0]?.payload as Record<string, unknown>;
@@ -1792,7 +1792,7 @@ describe("create-payment edge function", () => {
           // Every line but the job and the one-time setup (absent here, or
           // never billed on a failed profile read) would be a fee.
           const total = items
-            .filter((li) => li.price_data.product_data.name !== "One-time account setup")
+            .filter((li) => li.price_data.product_data.name !== "One-time setup fee")
             .reduce((t, li) => t + li.price_data.unit_amount, 0);
           expect(total, `$${budget} ${label}`).toBe(budget * 100);
           // The row and the PaymentIntent record the model it was charged under.
@@ -1967,7 +1967,7 @@ describe("create-payment edge function", () => {
         // $2 to somebody who already paid it.
         seedEscrowJob(200, null);
         const { items } = await escrow();
-        expect(items.some((li) => li.price_data.product_data.name === "One-time account setup")).toBe(false);
+        expect(items.some((li) => li.price_data.product_data.name === "One-time setup fee")).toBe(false);
       });
     });
   });

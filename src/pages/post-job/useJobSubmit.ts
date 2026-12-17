@@ -36,6 +36,7 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import { isOwnPaymentReturnUrl } from "./ownPaymentReturn";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { requestEscrowCheckout } from "@/lib/escrowCheckout";
 import { buildFeeQuote } from "@/lib/jobCheckout";
@@ -1311,6 +1312,14 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           new Promise((resolve) => window.setTimeout(resolve, 2500)),
         ]);
       } catch { /* best-effort — coords are non-critical */ }
+      // JOB-119 (audit 12-03): a gift-covered post's answer is our own payment-success page, not a checkout. Route
+      // there in the app: no "Taking you to secure checkout" overlay, no in-app browser flash.
+      if (isOwnPaymentReturnUrl(paymentUrl)) {
+        attemptRef.current = null;
+        handedOffRef.current = null;
+        goToPaidJob(jobId);
+        return;
+      }
       // Show the blocking overlay before the redirect so the user can't
       // re-tap submit during the navigation delay on slow networks.
       setRedirecting(true);

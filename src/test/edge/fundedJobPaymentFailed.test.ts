@@ -11,6 +11,7 @@
 // @mutate supabase/functions/stripe-webhook/handlers/paymentIntentPaymentFailed.ts | { p_job_id: job.id, p_payment_intent_id: piId, p_gift_card_id: giftCardId }, | { p_job_id: job.id, p_payment_intent_id: piId, p_gift_card_id: null },
 // @mutate supabase/functions/stripe-webhook/handlers/paymentIntentPaymentFailed.ts | if (giftCardId && gift?.outcome !== "returned" && gift?.outcome !== "not_consumed" && gift?.outcome !== "already_restored") { | if (false) {
 // @mutate supabase/functions/stripe-webhook/handlers/paymentIntentPaymentFailed.ts |  && gift?.outcome !== "already_restored") { | ) {
+// @mutate supabase/functions/stripe-webhook/handlers/paymentIntentPaymentFailed.ts | link: crew.length > 0 \|\| hired ? null : checkoutNudgeLink(String(job.id)), | link: null,
 /**
  * A bank (ACH) payment that fails on a job already marked FUNDED takes the job
  * out of escrow (ach-fix, 2026-10-17).
@@ -366,6 +367,9 @@ describe("payment_intent.payment_failed on a job marked funded", () => {
       const n = notices();
       expect(n.map((x) => x.user_id)).toEqual(["poster-1", "poster-1"]);
       expect(String(n[0].message)).toMatch(/isn't paid for/);
+      // JOB-117 (a) (audit 12-03): nobody hired, so the notice opens the job's finish link (it had no link).
+      expect(n[0].link).toBe("/post-job?finish=job-ach");
+      expect(String(n[0].message)).toMatch(/Tap to post it again with a card; your details are filled in\./);
       expect(n[1].title).toBe("Gift card returned");
       expect(String(n[1].message)).toMatch(/is back in your account/);
       expect(slackAlerts.some((a) => /NOT returned/.test(String((a as { message?: string }).message)))).toBe(false);

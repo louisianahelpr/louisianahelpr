@@ -144,7 +144,6 @@
     "e2e/journeys/abuse/idor-and-authz.spec.ts :: write is RLS answering 0 rows",
     "e2e/journeys/profile-tab-shell-parity.spec.ts :: ared class // moves all 25 tabs",
     "e2e/journeys/scenarios.ts :: evice x network x data (18 rows",
-    "e2e/journeys/scenarios.ts :: robin over the week * (18 rows",
     "e2e/journeys/stat-tile-heights.spec.ts :: ed long label makes row 1 taller than row",
     "e2e/mobile-viewports.spec.ts :: r, which is // what 20 public page",
     "e2e/prod-audit/harness.ts :: e stays // up for all 26 of its views",

@@ -100,7 +100,24 @@ function isoWeekday(date: Date) {
  * (18 rows / 7 days -> 2-3 per night), offset per journey so journeys do not all
  * take the same device on the same night. Pinned by SCENARIO / SCENARIO_ROTATION.
  */
-export function rotationFor(journeyIndex: number, date = new Date()): Rotation {
+/**
+ * JOB-139 (audit 12-03): the run's one date. rotationFor used to read `new Date()` in every process, so a run that
+ * crossed UTC midnight had workers computing the next weekday's rotation; the titles (which carry the rotation) no
+ * longer matched the ones the main process collected and the run failed with "Test not found in the worker process"
+ * (run 46773121800, 2026-12-01).
+ * The first call pins SCENARIO_DATE in process.env (the main process collects before any worker starts, and workers
+ * inherit its env), and every later call, in any process, reads that same date.
+ */
+export function scenarioDate(): Date {
+  const pinned = process.env.SCENARIO_DATE;
+  const parsed = pinned ? new Date(pinned) : null;
+  if (parsed && Number.isFinite(parsed.getTime())) return parsed;
+  const now = new Date();
+  process.env.SCENARIO_DATE = now.toISOString();
+  return now;
+}
+
+export function rotationFor(journeyIndex: number, date = scenarioDate()): Rotation {
   const rows = pairwiseRows();
   const pinned = process.env.SCENARIO_ROTATION || (process.env.SCENARIO?.split(" · ").slice(-2, -1)[0] ?? "");
   if (pinned) {

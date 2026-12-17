@@ -4,8 +4,8 @@
  * (verify_reason=post), and the done view says to send the offer again instead of "You're all set".
  * Any other entry still comes back in the general words.
  *
- * @mutate src/components/identity/IdentityCheckSheet.tsx |     const entryReason: IdentityCheckReason = params.get("verify_reason") === "post" ? "post" : "general"; |     const entryReason: IdentityCheckReason = "general";
- * @mutate src/components/identity/IdentityCheckSheet.tsx |       if (reason === "post") back.set("verify_reason", "post"); |
+ * @mutate src/components/identity/IdentityCheckSheet.tsx |     const entryReason: IdentityCheckReason = returnReason(params.get("verify_reason")); |     const entryReason: IdentityCheckReason = "general";
+ * @mutate src/components/identity/IdentityCheckSheet.tsx |       if (returnReason(reason) !== "general") back.set("verify_reason", reason); |
  * @mutate src/components/identity/IdentityCheckSheet.tsx |     : view === "verified" && reason === "post" ? VERIFIED_OFFER\n | \n
  * @mutate src/lib/i18n/enIdentity.ts |   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.", |   "idv.verified.bodyOffer": "Thanks. You're all set, and you won't be asked again.",
  */
@@ -106,5 +106,26 @@ describe("FTU-0747: the ID sheet after a refused offer", () => {
   it("the words are plain and have a Spanish shape", () => {
     expect(enIdentity["idv.verified.bodyOffer"]).toBe(SEND_AGAIN);
     expect(esIdentity["idv.verified.bodyOffer"]).toBe("Su verificación de identidad está lista. Envíe su oferta otra vez.");
+  });
+
+  // FTU-1265: a delivery Helpr's reason survives Stripe's return; the sheet says the next tap, or that it stays open.
+  it("deliver: return_path carries verify_reason=deliver, and the return says Tap Accept delivery", async () => {
+    state.profile = { idv_status: null, updated_at: null };
+    state.invoke.mockResolvedValue({ data: { url: "https://verify.stripe.com/x" }, error: null });
+    renderAt("/declutter?tab=deliver");
+    await act(async () => { openIdentityCheck("deliver"); });
+    await act(async () => { fireEvent.click(screen.getByTestId("identity-check-primary")); });
+    const body = state.invoke.mock.calls[state.invoke.mock.calls.length - 1][1].body as { return_path: string };
+    expect(new URLSearchParams(body.return_path.split("?")[1] ?? "").get("verify_reason")).toBe("deliver");
+    act(() => closeIdentityCheck());
+  });
+
+  it("deliver: back verified, the done view says Tap Accept delivery", async () => {
+    state.profile = { idv_status: "verified", updated_at: null };
+    renderAt("/declutter?tab=deliver&idv=complete&verify_reason=deliver");
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.getByText(enIdentity["idv.verified.bodyDeliver"])).toBeTruthy();
+    expect(screen.queryByText(ALL_SET)).toBeNull();
+    act(() => closeIdentityCheck());
   });
 });

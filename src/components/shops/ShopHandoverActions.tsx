@@ -367,13 +367,14 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
               shop's ready mark or its handover (the server refuses before: not_ready_yet). */}
           {(due || !!h?.ready_at || !!h?.shop_confirmed_at) && (
             <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
-              {w.buyerGotIt}
+              {/* The dictionary keys handoverWords reads, named here so the words' quoted button names resolve. */}
+              {service ? tr("sho.ho.service.buyerGotIt") : tr("sho.ho.goods.buyerGotIt")}
             </Button>
           )}
           {/* SHO-277: a left-out order can't be reported missing before the shop has put it out (its photo). */}
           {(porch ? !!h?.ready_photo_path : (due || !!h?.ready_at || !!h?.shop_confirmed_at)) && (
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
-              {w.buyerProblem}
+              {service ? tr("sho.ho.service.buyerProblem") : tr("sho.ho.goods.buyerProblem")}
             </Button>
           )}
         </div>

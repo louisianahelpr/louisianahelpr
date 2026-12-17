@@ -24,7 +24,7 @@ export const LAST_SEEN_PAYOUT_KEY = "helpr_last_seen_payout_at";
  * FTU-0548: with no marker on this device (a new phone, cleared storage) only payouts from the last few days are
  * news. Reading 0 celebrated every payout the Helpr ever had as "You earned $340" just now.
  */
-export const NO_MARKER_LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
+const NO_MARKER_LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** Returns the epoch ms timestamp the user last "saw" payouts; with no marker, the start of the lookback window. */
 export function readLastSeen(now: number = Date.now()): number {

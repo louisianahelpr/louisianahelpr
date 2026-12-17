@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import { confirmConsequential } from "@/lib/toastPolicy";
@@ -24,7 +24,8 @@ import {
   setAppLockEnabled,
   setAppLockGraceMs,
 } from "@/lib/appLock";
-import { getBiometryLabel, requireBiometric } from "@/lib/biometricGate";
+import { requireBiometric } from "@/lib/biometricGate";
+import { useBiometryLabel } from "./useBiometryLabel";
 import { supabase } from "@/integrations/supabase/client";
 import { SignOutConfirmDialog } from "@/components/auth/SignOutConfirmDialog";
 import { toast } from "sonner";
@@ -45,10 +46,7 @@ import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
 
 /**
- * Short display labels for the "Lock again" segmented control, keyed by the
- * STORED value in ms.
- *
- * The canonical labels ("Immediately" / "After 1 minute" / "After 5 minutes")
+ * Short display labels for the "Lock again" segmented control, keyed by the STORED value in ms. The canonical labels ("Immediately" / "After 1 minute" / "After 5 minutes")
  * cannot fit three-across at 320pt, and the owner's requirement is that all
  * three options sit on ONE row at every width. So the segmented control shows
  * these, and each option still carries the canonical label as its accessible
@@ -172,14 +170,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
   };
 
   const [appLockOn, setAppLockOn] = useState(() => isAppLockEnabled());
-  // FTU-0612: the card names what THIS phone asks for (Face ID, Touch ID, a fingerprint), as the lock screen does
-  // (AppLockGate); null (no biometry, or not read yet) reads neutral words, never "Face ID" on an Android phone.
-  const [biometryLabel, setBiometryLabel] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void getBiometryLabel().then((label) => { if (!cancelled) setBiometryLabel(label); });
-    return () => { cancelled = true; };
-  }, []);
+  const biometryLabel = useBiometryLabel(); // FTU-0612: Face ID, Touch ID or a fingerprint, as this phone asks
 
   /**
    * How long the app may sit in the background before it re-locks.

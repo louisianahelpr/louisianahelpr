@@ -1,5 +1,5 @@
 /**
- * Audit 1216 lane ftu-06: FTU-0620, FTU-0762, FTU-0763. One ID check, one set of words:
+ * Audit ml lane ftu-06 (2026-12-16): FTU-0620, FTU-0762, FTU-0763. One ID check, one set of words:
  * Settings and trust marks say "ID check", the You card and applicant compare say "ID verified",
  * and the Settings row gives a time frame for each wait.
  */

@@ -1,5 +1,5 @@
 /**
- * Audit 1216 lane ftu-06, the ID check moments: FTU-0744 (say when, and that a hand review can take a day),
+ * Audit ml lane ftu-06 (2026-12-16), the ID check moments: FTU-0744 (say when, and that a hand review can take a day),
  * FTU-0745 (why, and who sees the ID), FTU-0751 (the badge names no Profile step), FTU-0752 (the Help center's ID
  * answer), FTU-0753 (a direct offer says the ID comes first), FTU-0756 (a failed check says what still works),
  * FTU-0758 (applicants verify after they accept), FTU-0760 (reminder emails name the action), FTU-0766 (no Shops reason).

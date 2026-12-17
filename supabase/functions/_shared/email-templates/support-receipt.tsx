@@ -21,4 +21,3 @@ export const SupportReceiptEmail = ({ signedIn }: { signedIn: boolean }) => {
   )
 }
 
-export default SupportReceiptEmail

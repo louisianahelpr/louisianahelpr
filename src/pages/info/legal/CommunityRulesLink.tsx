@@ -15,7 +15,7 @@ export const InAppLegalContext = createContext(false);
 export const PUBLIC_COMMUNITY_RULES_HREF = "/legal?tab=community";
 export const IN_APP_COMMUNITY_RULES_HREF = "/profile?tab=legal&doc=community";
 
-export function useCommunityRulesHref(): string {
+function useCommunityRulesHref(): string {
   return useContext(InAppLegalContext) ? IN_APP_COMMUNITY_RULES_HREF : PUBLIC_COMMUNITY_RULES_HREF;
 }
 

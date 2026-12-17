@@ -74,7 +74,7 @@ export type PushCategory = 'JOB_APPLY' | 'MESSAGE' | 'JOB_ACCEPTED'
  * caller says what the push is about (fan_out_push_on_notification sends notifications.type as thread_id), a job
  * link gets Message/View only for these job-progress types; any other type is a plain tap.
  */
-export const JOB_PROGRESS_PUSH_TYPES: readonly string[] = ['job_update', 'job_updates', 'transit_updates', 'work_status']
+const JOB_PROGRESS_PUSH_TYPES: readonly string[] = ['job_update', 'job_updates', 'transit_updates', 'work_status']
 
 export function inferCategoryFromLink(link: string | null | undefined, type?: string | null): PushCategory | undefined {
   // Strip the query string first: many live links carry `?job=<uuid>`.

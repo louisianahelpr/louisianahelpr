@@ -10,8 +10,9 @@ import { Link } from "react-router-dom";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
-import { filledUrl, hasPlaceholder, httpsPageUrl, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
-import { dedupePrizes, prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
+import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
+import { prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
+import { publicPartners } from "@/lib/sponsor/lineup";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
@@ -413,41 +414,11 @@ export function PreviewCard() {
 
 /* ── I2) THE LINEUP ──────────────────────────────────────────────────── */
 
-/**
- * How many brands the published lineup lists for December `day` (0 when none). Exported for ClaimSection.
- * A brand giving more than one prize that day counts once (#81: Dec 22 lists Ripley's Crawfish three times).
- */
-export function lineupCount(day: number): number {
-  const partners = C.lineup.days.find((d) => d.day === day)?.partners ?? [];
-  return new Set(partners.map((p) => p.brand)).size;
-}
-
 // prizeWithoutBrand and withAlcoholNote live in src/lib/sponsor/prizeText.ts (pure text, moved out of this god
 // component 12-03); re-exported here for the lineup's existing readers.
 export { prizeWithoutBrand, withAlcoholNote };
-
-export type PublicPartner = { brand: string; prizes: string[]; page: string | null };
-
-/**
- * The public lineup: every brand ONCE, A to Z, with its distinct prizes and its Facebook Page link (owner
- * 2026-11-19). Owner rule 2026-11-17 ("don't tell sponsors their day until it's final"): nothing here says which
- * day a brand is on, or how many days it has; lineup.days stays internal data.
- */
-export function publicPartners(days: typeof C.lineup.days = C.lineup.days): PublicPartner[] {
-  const seen = new Map<string, Set<string>>();
-  for (const d of days) {
-    for (const p of d.partners) {
-      const prizes = seen.get(p.brand) ?? new Set<string>();
-      const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize));
-      if (prize) prizes.add(prize);
-      seen.set(p.brand, prizes);
-    }
-  }
-  const links: Record<string, string> = C.lineup.links;
-  return [...seen]
-    .map(([brand, prizes]) => ({ brand, prizes: dedupePrizes([...prizes]), page: httpsPageUrl(links[brand]) }))
-    .sort((a, b) => a.brand.localeCompare(b.brand, "en", { sensitivity: "base" }));
-}
+// lineupCount and publicPartners (and PublicPartner) live in src/lib/sponsor/lineup.ts (pure data, moved 12-16).
+export { lineupCount, publicPartners } from "@/lib/sponsor/lineup";
 
 /** This many partners show before the "Show all" button (V-572, V-582: on every screen, not just a phone). */
 const PHONE_FIRST = 12;

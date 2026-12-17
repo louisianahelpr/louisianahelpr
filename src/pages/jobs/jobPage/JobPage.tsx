@@ -263,8 +263,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // The poster's own step on this page, over posterPageActions' (undefined: theirs).
   // Area 03 H1 (design audit 11-18, money safety): a Helpr who never arrived (No-show? / hasn't checked in) puts
   // "Report no-show" in the sticky main button, never "Mark done and release" (that paid the no-show Helpr in one
-  // tap); the release moves into the "..." menu below. The report is the card's own NoShowDialog (posterFlows.noShow).
-  // Guard: src/test/area03JobsPoster.test.tsx.
+  // tap); the release moves into the "..." menu below (guard: src/test/area03JobsPoster.test.tsx). The report is the card's own NoShowDialog (posterFlows.noShow).
   const noShowLead = !job.is_group_job && NO_ARRIVAL_WAITS.has(posterWait ?? "");
   const posterStep = posterWait === "confirm_arrival"
     ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: arrival.ask, disabled: arrival.confirming }

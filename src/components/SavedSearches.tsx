@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { mutationErrorMessage, unwrapMutation } from "@/lib/mutationResult";
-import { savedSearchSaveError } from "@/lib/savedSearches";
-import { parseNearbyFilter } from "@/lib/geo";
 import { report } from "@/lib/errorLogger";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,9 +12,7 @@ import {
   DialogFooter,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AlertTriangle, Bell, BellOff, Bookmark, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, Bell, BellOff, Bookmark, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { toast } from "sonner";
@@ -68,20 +64,6 @@ function describeRadius(miles: number | null): string | null {
 
 interface Props {
   /** Current dashboard filters — used to pre-fill "Save current search" */
-  currentFilters: {
-    selectedCategory: string | null;
-    // BOTH bounds. `min_budget` is a real column that used to be written by
-    // nobody and read by nobody: handleSave inserted only max_budget, and
-    // BrowseTasksToolbar's onApplySearch restored only max_budget. So a search
-    // saved with a "$50 – $150" band came back as "up to $150" — silently
-    // wider than what was saved, with no indication it had changed.
-    minBudget: string;
-    maxBudget: string;
-    /** `""` or the `nearby:<miles>` token the radius chips emit. */
-    locationFilter: string;
-    /** The browse search box (`?q=`), matched against title + description. */
-    searchQuery: string;
-  };
   userId: string;
   /** Called when the user clicks an existing saved search to apply it */
   onApplySearch: (search: SavedSearch) => void;
@@ -114,15 +96,14 @@ function savedSearchSummary(s: SavedSearch): string {
       // understated a banded one.
       describeBudget(s.min_budget, s.max_budget),
       describeRadius(s.radius_miles),
-      s.location_keyword && wordInLang("jh.ss.loc", `Loc: ${s.location_keyword}`, { place: s.location_keyword }),
+      s.location_keyword && wordInLang("jh.ss.loc", `Near ${s.location_keyword}`, { place: s.location_keyword }),
     ]
       .filter(Boolean)
-      .join(" · ") || wordInLang("jh.ss.anyJob", "Any Job")
+      .join(" · ") || wordInLang("jh.ss.anyJob", "Any job")
   );
 }
 
 export function SavedSearches({
-  currentFilters,
   userId,
   onApplySearch,
   open: controlledOpen,
@@ -144,12 +125,10 @@ export function SavedSearches({
   // dialog surfaces a retry surface instead of the misleading
   // "No saved searches yet." empty state on a real outage.
   const [loadError, setLoadError] = useState(false);
-  const [saving, setSaving] = useState(false);
   // Per-row in-flight markers so a double-tap on the bell or trash icon
   // can't fire two writes — the row's button stays disabled mid-flight.
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [name, setName] = useState("");
 
   useEffect(() => {
     if (open) load();
@@ -198,75 +177,6 @@ export function SavedSearches({
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSave = async () => {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      hapticError();
-      toast.error(wordInLang("jh.ss.nameIt", "Name your search to save it."));
-      return;
-    }
-    if (
-      !currentFilters.selectedCategory &&
-      !currentFilters.minBudget &&
-      !currentFilters.maxBudget &&
-      !currentFilters.locationFilter &&
-      !currentFilters.searchQuery.trim()
-    ) {
-      hapticError();
-      toast.error(wordInLang("jh.ss.needFilter", "Set at least one filter so the search has something to match on."));
-      return;
-    }
-    hapticMedium();
-    setSaving(true);
-    try {
-      unwrapMutation(
-        // `query` / `radius_miles` arrive with migration 20260901035245, and
-        // migrations deploy on merge — so between this bundle shipping and
-        // db-deploy finishing, PostgREST answers 42703. That window is handled
-        // explicitly below rather than shown as a generic "try again".
-        await supabase
-          .from("saved_searches")
-          .insert({
-            user_id: userId,
-            name: trimmed,
-            category: currentFilters.selectedCategory,
-            min_budget: currentFilters.minBudget ? Number(currentFilters.minBudget) : null,
-            max_budget: currentFilters.maxBudget ? Number(currentFilters.maxBudget) : null,
-            // The radius is a NUMBER now, not the `nearby:25` token that used
-            // to be parked in this text column where nothing could match it.
-            radius_miles: parseNearbyFilter(currentFilters.locationFilter),
-            // `location_keyword` is a genuine free-text place name. Nothing in
-            // the app produces one today (the location control is radius-only),
-            // so it stays null rather than being handed a machine token.
-            location_keyword: null,
-            query: currentFilters.searchQuery.trim() || null,
-            notify_enabled: true,
-          })
-          // Required by unwrapMutation: without it the affected-row count is
-          // invisible and a silently-rejected insert reads as a success.
-          .select("id"),
-        { action: "save this search" },
-      );
-    } catch (err: unknown) {
-      setSaving(false);
-      report(err, { tags: { source: "SavedSearches.handleSave" } });
-      hapticError();
-      if ((err as { code?: unknown } | null)?.code === "42703") {
-        // The columns land with the migration, which deploys on merge. During
-        // that window say something the user can act on rather than "try
-        // again" for a thing that cannot yet work.
-        toast.error(wordInLang("jh.ss.upgrading", "Saved searches are being upgraded right now — try again in a few minutes."));
-      } else {
-        toast.error(savedSearchSaveError(err, wordInLang("jh.ss.saveErr", "We couldn't save your search — please try again.")));
-      }
-      return;
-    }
-    setSaving(false);
-    hapticSuccess();
-    setName("");
-    load();
   };
 
   const toggleNotify = async (s: SavedSearch) => {
@@ -368,56 +278,11 @@ export function SavedSearches({
           title={wordInLang("jh.f.savedSearches", "Saved searches")}
         />
 
-        <div className="space-y-2.5">
-          <Label
-            htmlFor="search-name"
-            className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
-          >
-            {wordInLang("jh.ss.saveCurrent", "Save current filters")}
-          </Label>
-          <div className="flex gap-2">
-            <Input
-              id="search-name"
-              placeholder={wordInLang("jh.ss.namePh", "e.g. Lawn care under $200")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={60}
-              className="rounded-ds-md h-11 border-border/60 bg-background/80 focus-visible:bg-background focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/15"
-            />
-            <Button
-              variant="primary"
-              onClick={handleSave}
-              disabled={saving}
-              className="h-11 w-11 p-0 shrink-0"
-              aria-label={wordInLang("jh.ss.saveSet", "Save filter set")}
-            >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-            </Button>
-          </div>
-          <p
-            className="text-ds-11 font-sans"
-            style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-          >
-            {wordInLang("jh.ss.active", "Active filters:")}{" "}
-            {[
-              currentFilters.searchQuery.trim() && `“${currentFilters.searchQuery.trim()}”`,
-              currentFilters.selectedCategory &&
-                wordInLang("jh.ss.category", `Category: ${categoryFilterLabel(currentFilters.selectedCategory)}`, { category: categoryFilterLabel(currentFilters.selectedCategory) }),
-              // The whole band, in the same words the saved rows use below.
-              // This printed only the max, so a "$50 – $150" band previewed as
-              // "Max $150" — wider than what was about to be saved.
-              describeBudget(
-                currentFilters.minBudget ? Number(currentFilters.minBudget) : null,
-                currentFilters.maxBudget ? Number(currentFilters.maxBudget) : null,
-              ),
-              // Never print the raw `nearby:25` token at a person. It is a
-              // machine value; the human reading of it is a radius.
-              describeRadius(parseNearbyFilter(currentFilters.locationFilter)),
-            ]
-              .filter(Boolean)
-              .join(" · ") || wordInLang("jh.ss.noneYet", "None — set filters first")}
-          </p>
-        </div>
+        {/* FTU-0358: one way to save a search, the "Save this search" pill above the jobs (SaveSearchSheet). This
+            dialog only lists, applies, mutes and deletes; it no longer has its own second save form. */}
+        <p data-saved-search-how="" className="font-sans text-ds-13 text-muted-foreground">
+          {wordInLang("jh.ss.howToSave", "To save a new search, set your filters and tap Save this search above the jobs.")}
+        </p>
 
         <div
           className="space-y-2 pt-3"
@@ -500,7 +365,7 @@ export function SavedSearches({
                 className="font-sans text-ds-12 leading-snug max-w-[280px]"
                 style={{ color: "hsl(var(--olivewood) / 0.8)" }}
               >
-                {wordInLang("jh.ss.emptyHint", "Set a filter combo above and save it — we'll ping you when fresh jobs match.")}
+                {wordInLang("jh.ss.emptyHint", "Set your filters and tap Save this search. We'll let you know when new jobs match.")}
               </p>
             </div>
           ) : (

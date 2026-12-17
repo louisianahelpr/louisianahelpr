@@ -343,17 +343,6 @@ export function BrowseTasksToolbar({
           open={savedSearchesOpen}
           onOpenChange={setSavedSearchesOpen}
           userId={user.id}
-          currentFilters={{
-            selectedCategory: filters.selectedCategory,
-            minBudget: filters.minBudget,
-            maxBudget: filters.maxBudget,
-            locationFilter: filters.locationFilter,
-            // The text query is part of the search. It had no column until
-            // 20260901035245, so saving "Lawn care under $200" kept the budget
-            // and dropped the words — and re-applying it silently widened the
-            // feed to every category of job under $200.
-            searchQuery: filters.searchQuery,
-          }}
           onApplySearch={(saved) => {
             // Restore EVERY dimension the search was saved with. Anything left
             // out here comes back wider than the user saved it, with nothing

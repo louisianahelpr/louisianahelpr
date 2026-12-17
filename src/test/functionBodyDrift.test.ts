@@ -223,7 +223,10 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // which already carries 20260925143327's "The person who posted this job" rewrite), so that rewrite is superseded.
     // (2026-12-15: 10.) JOB-408 (20261215233411) re-created helper_abort_job from its LIVE body (pg_get_functiondef read
     // 12-15, which carries 20260925143327's and 20261030220537's rewrites), so both are superseded for it.
-    expect(rewritten.length).toBe(10);
+    // (2026-12-16: 14.) JOB-458 (20261217004108, refund and Guarantee notices say "our team") rewrites
+    // refund_agreements_due, guarantee_escalate, rpc_guarantee_helpr_answer and rpc_guarantee_poster_answer in place
+    // (rpc_answer_refund_request already carried 20261025203540's rewrite).
+    expect(rewritten.length).toBe(14);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([
       "notify_helper_application_viewed",

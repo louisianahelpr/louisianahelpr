@@ -172,7 +172,7 @@ describe("a banned, suspended or held party gets no automatic money", () => {
     expect(due).toContain("held := true;");
     // Only an untouched decision is relabelled: a started one keeps its error.
     expect(due).toContain("AND d.execution_status = 'pending' AND d.execution_started_at IS NULL AND d.execution_refund_id IS NULL AND d.execution_transfer_id IS NULL;");
-    expect(due).toContain("'Your refund is waiting on Helpr'");
+    expect(due).toContain("'Your refund is waiting on our team'"); // JOB-458
   });
 
   it("the sweep pages ops and never asks the split for a held agreement; auto-resolve sets it aside", () => {

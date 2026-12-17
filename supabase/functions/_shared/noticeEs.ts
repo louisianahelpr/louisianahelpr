@@ -150,6 +150,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The buyer will pick it up", "El comprador lo va a recoger"],
   ["Refund request", "Solicitud de reembolso"],
   ["Refund request withdrawn", "Solicitud de reembolso retirada"],
+  ["Your refund request goes to our team", "Su solicitud de reembolso pasa a nuestro equipo"],
+  ["Your refund is waiting on our team", "Su reembolso está esperando a nuestro equipo"],
   ["Refund on its way", "Reembolso en camino"],
   ["Buyer refunded", "Comprador reembolsado"],
   ["Your refund did not go through", "Su reembolso no se pudo hacer"],

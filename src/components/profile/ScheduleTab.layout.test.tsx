@@ -226,7 +226,7 @@ describe("Schedule card — Add to calendar sits in the meta row, no extra row",
 // track, even though the rendered markup is identical.
 // @mutate src/components/profile/scheduleLayout.ts | min-[1024px]:grid-cols-[clamp(320px,42%,480px)_minmax(0,1fr)] | min-[1024px]:grid-cols-2
 
-// FTU-1397: past 10 upcoming jobs the list says so and links the full list; no self-marked "Blocked" is promised.
+// FTU-1397 (2026-12-16): past 10 upcoming jobs the list says so and links the full list; no self-marked "Blocked" is promised.
 describe("FTU-1397: Upcoming jobs cap and the legend", () => {
   it("11 posted jobs: 10 cards, 'Showing the next 10.' and a link to Posted", () => {
     const jobs = Array.from({ length: 11 }, (_, i) => job({ id: `j-${i}`, title: `Job ${i}`, date_needed: isoInDays(i + 1) }));

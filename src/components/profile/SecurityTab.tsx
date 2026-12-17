@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
@@ -24,7 +24,8 @@ import {
   setAppLockEnabled,
   setAppLockGraceMs,
 } from "@/lib/appLock";
-import { getBiometryLabel, requireBiometric } from "@/lib/biometricGate";
+import { requireBiometric } from "@/lib/biometricGate";
+import { useBiometryLabel } from "./useBiometryLabel";
 import { supabase } from "@/integrations/supabase/client";
 import { SignOutConfirmDialog } from "@/components/auth/SignOutConfirmDialog";
 import { toast } from "sonner";
@@ -153,14 +154,7 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
   };
 
   const [appLockOn, setAppLockOn] = useState(() => isAppLockEnabled());
-  // FTU-0612: the card names what THIS phone asks for (Face ID, Touch ID, a fingerprint), as the lock screen does
-  // (AppLockGate); null (no biometry, or not read yet) reads neutral words, never "Face ID" on an Android phone.
-  const [biometryLabel, setBiometryLabel] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void getBiometryLabel().then((label) => { if (!cancelled) setBiometryLabel(label); });
-    return () => { cancelled = true; };
-  }, []);
+  const biometryLabel = useBiometryLabel(); // FTU-0612: Face ID, Touch ID or a fingerprint, as this phone asks
 
   /**
    * How long the app may sit in the background before it re-locks.

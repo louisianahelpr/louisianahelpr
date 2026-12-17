@@ -10,7 +10,7 @@ import { parseLocalDate } from "@/lib/dateUtils";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 
-export interface BirthdayPopupProps {
+interface BirthdayPopupProps {
   dateOfBirth: string | null | undefined;
   firstName: string;
   /**

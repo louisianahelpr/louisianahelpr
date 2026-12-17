@@ -652,7 +652,7 @@ describe("PayoutSetupForm, a registered business sets up a business payout accou
   });
 });
 
-// Audit 1216 lane ftu-06: FTU-0684 (one label per action), FTU-0691 (no alarm icon on the first step),
+// Audit ml lane ftu-06 (2026-12-16): FTU-0684 (one label per action), FTU-0691 (no alarm icon on the first step),
 // FTU-0701 (one refresh control once payouts are on).
 describe("PayoutSetupForm, one label, a calm first step, one refresh", () => {
   it("FTU-0684/0691: no account yet: 'Set up payouts' with a money icon, not a warning", async () => {

@@ -55,10 +55,8 @@ import "@/lib/i18n/enSections";
 // The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, last in the side column, so nothing moves.
 const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
 import { isBirthdayToday } from "@/lib/birthdayToday";
-// FTU-0130 (audit 12-16): the birthday greeting lives on Home, where a member lands (it was on the Jobs tab only).
-// Its chunk loads only on the member's birthday (isBirthdayToday).
+// FTU-0130 (audit 12-16): the birthday greeting lives on Home (was the Jobs tab only); chunk loads on the birthday only.
 const BirthdayPopup = lazy(() => import("@/components/BirthdayPopup"));
-
 import { giftPromoShows, giveawayLinkShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
 import { isNativePlatform } from "@/lib/nativeInit";
 // Owner polish 11-20: Recent messages and Your active listings and jobs, under Your sections. Their own chunk, asked
@@ -105,14 +103,11 @@ const sectionLabel = (d: { path: string; label: string }) => { const k = navKey(
 const sectionOf = (key: string) => { const d = sectionDef(key); return { Icon: d.icon, label: sectionLabel(d) }; };
 
 /**
- * HOME (owner final decisions, 2026-10-19; 2026-10-20 the three stat boxes became
- * the NEXT UP card, HELPR-DESIGN-SPEC §4). Greeting (Bodoni, a moment); Next up
- * (the most urgent to-do from every section and both sides, with its action);
- * the full To do list, COLLAPSED until Next up's "See all" is tapped, the one
- * control that opens it (owner, 2026-10-19: "only show To do expanded when
- * it's clicked"). Never remembered: Home arrives collapsed on
- * load, on coming back from a section, and on a re-tap of the Home tab. The
- * member's sections as 2x2 boxes; Coming up. No "+" and no category pills.
+ * HOME (owner final decisions, 2026-10-19; 2026-10-20 the three stat boxes became the NEXT UP card, HELPR-DESIGN-SPEC
+ * §4). Greeting (Bodoni, a moment); Next up (the most urgent to-do from every section and both sides, with its action);
+ * the full To do list, COLLAPSED until Next up's "See all" is tapped, the one control that opens it (owner, 2026-10-19:
+ * "only show To do expanded when it's clicked"). Never remembered: Home arrives collapsed on load, on coming back from
+ * a section, and on a re-tap of the Home tab. The member's sections as 2x2 boxes; Coming up. No "+" and no category pills.
  */
 export default function HomeDashboard() {
   const { search, hash } = useLocation();
@@ -184,11 +179,9 @@ function HomeDashboardScreen() {
   // /home?tour=1 the ask never mounts for the one render before the replay host reports itself open.
   const [tourActive, setTourActive] = useState(() => new URLSearchParams(window.location.search).get("tour") === "1");
   useOnTabReselect("/home", () => setTodoOpen(false));
-  // Profile's "Your sections" row opens Home with ?customize=1.
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams(); // Profile's "Your sections" row opens Home with ?customize=1.
   const [customize, setCustomizeState] = useState(params.get("customize") === "1");
-  // Mounted from the first open on, so the sheet still animates closed.
-  const [customizeMounted, setCustomizeMounted] = useState(customize);
+  const [customizeMounted, setCustomizeMounted] = useState(customize); // from the first open on: the sheet animates closed
   const setCustomize = (open: boolean) => {
     setCustomizeState(open);
     if (open) setCustomizeMounted(true);
@@ -198,9 +191,7 @@ function HomeDashboardScreen() {
   // Q1158: until the profile is read, the name this device kept for THIS account, so the desktop website's greeting
   // never drops the name and grows it back; once read, the profile's name is kept for the next cold load.
   const first = profileFirst ?? readGreetingName(user?.id);
-  useEffect(() => {
-    if (user?.id && profileFirst !== null) saveGreetingName(user.id, profileFirst);
-  }, [user?.id, profileFirst]);
+  useEffect(() => { if (user?.id && profileFirst !== null) saveGreetingName(user.id, profileFirst); }, [user?.id, profileFirst]);
   const today = greetingDate(new Date(), lang);
   const [promoShows] = useState(() => giftPromoShows());
   // FTU-0083: members who joined Dec 1-25 (most came from the giveaway) see the 25 Days strip first; website only.
@@ -600,11 +591,9 @@ function HomeDashboardScreen() {
           (posted, applied, listed or bought). */}
       {!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
       {/* FTU-0130: named by the profile's own name, never the email's local part (an Apple relay address read as a name). */}
-      {isBirthdayToday(profile?.date_of_birth) && (
-        <Suspense fallback={null}>
-          <BirthdayPopup dateOfBirth={profile?.date_of_birth} firstName={(profile?.full_name ?? "").trim().split(" ")[0] ?? ""} deferred={tourActive} />
-        </Suspense>
-      )}
+      {isBirthdayToday(profile?.date_of_birth) && (<Suspense fallback={null}>
+        <BirthdayPopup dateOfBirth={profile?.date_of_birth} firstName={(profile?.full_name ?? "").trim().split(" ")[0] ?? ""} deferred={tourActive} />
+      </Suspense>)}
     </SectionScreen>
   );
 }

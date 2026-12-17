@@ -13,7 +13,7 @@ export const browseHowItWorksKey = (userId: string | null | undefined) => `helpr
 export const BROWSE_HOW_IT_WORKS_HREF = `/help#faq-${helpTopicSlug("Finding Work")}`;
 
 /** The one sentence, also shown above Apply the first time (the finding's own words). */
-export function applyFlowSentence(): string {
+function applyFlowSentence(): string {
   const days = STANDARD_PAYOUT_DAYS_AFTER_APPROVAL;
   return wordInLang("jh.howItWorks", `Apply free. If you're picked, you accept the offer, do the job, and get paid ${days} days after it's approved.`, { days });
 }

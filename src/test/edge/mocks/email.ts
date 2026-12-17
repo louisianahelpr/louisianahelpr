@@ -120,6 +120,7 @@ export const WelcomeEmail = inert("WelcomeEmail");
  */
 export const AccountStatusEmail = inert("AccountStatusEmail");
 // FTU-0585: contact-support's receipt to the sender.
+/** contact-support's receipt template, reached through the harness rewrite. @public */
 export const SupportReceiptEmail = inert("SupportReceiptEmail");
 
 /** Every direct `sendWithResend(key, message)` call, in order (send-notification-email's fallback). */

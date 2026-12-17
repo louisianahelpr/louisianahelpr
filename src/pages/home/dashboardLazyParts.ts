@@ -2,7 +2,6 @@ import { lazy, type ComponentType } from "react";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import type { JobDetailDialogProps } from "@/components/dashboard/JobDetailDialog";
 import type { ReportDialogProps } from "@/components/ReportDialog";
-import type { BirthdayPopupProps } from "@/components/BirthdayPopup";
 
 // Dialogs and overlays — none are visible on first paint. Each is code-split
 // and only the dialogs the user actually opens get fetched, keeping the
@@ -13,7 +12,6 @@ export const ApplyConfirmDialog = lazy(() => import("@/components/dashboard/Appl
 export const ReportDialog = lazy<ComponentType<ReportDialogProps>>(() => import("@/components/ReportDialog"));
 // FTU-0373: the job sheet's report hands over to Block, as the job page's does (ReportJobControl).
 export const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
-export const BirthdayPopup = lazy<ComponentType<BirthdayPopupProps>>(() => import("@/components/BirthdayPopup"));
 // The "Application sent" sheet (Q1158, 11-06): shown only after an apply, so off /jobs' first round.
 export const ApplicationSentDialog = lazy(() =>
   loadModule(() => import("@/components/dashboard/ApplicationSentDialog")).then((m) => (m ? { default: m.ApplicationSentDialog } : untilReload())),

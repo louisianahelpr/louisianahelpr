@@ -83,6 +83,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/EditEmailDialog.tsx` | input×2 | email |  | New email · Confirm new email |
 | `src/components/admin/FormalWarningDialog.tsx` | textarea×1, select×1, checkbox/switch/radio×1 |  |  | Reason category · Note to the member (they · e.g. You left the poster |
 | `src/components/admin/helprFault/HelprFaultFields.tsx` | input×2, textarea×1 | radio |  | helpr-fault-kind · Helpr at fault note |
+| `src/components/admin/ManualVerifyDialog.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/admin/marketing/MarketingComposerDialog.tsx` | input×4, textarea×1, select×2, date/calendar×1 | text, file, datetime-local |  | Channel · post-body · post-tags · #nola, #batonrouge #handyman · Parish · post-campaign · hurricane-season-2026 · post-when |
 | `src/components/admin/marketing/MarketingSettingsCard.tsx` | input×1, checkbox/switch/radio×2 | number |  | auto-publish · daily-cap |
 | `src/components/admin/marketing/marketingTypes.ts` | input×2, date/calendar×2 | datetime-local |  |  |
@@ -207,7 +208,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/dashboard/filterSheet/FilterSheetRows.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/dashboard/filterSheet/PayRangeSlider.tsx` | input×2 | range |  | pay-range · Lowest price · Highest price |
 | `src/components/dashboard/JobCard.tsx` | date/calendar×2 |  |  | job-card-countdown-slot |
-| `src/components/SavedSearches.tsx` | input×1 | text | 60 | search-name |
 
 ## /complete-profile
 
@@ -430,7 +430,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/info/Legal.tsx` | input×1 | text |  | Search all policies · Close search |
+| `src/pages/info/Legal.tsx` | input×1 | text |  |  |
 
 ## /login
 
@@ -527,7 +527,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/pages/profile/GiftCard.tsx` | input×2 | text, number |  | gift-form · gift-amount-label · gift-custom-amount · gift-amount-help |
 | `src/pages/profile/giftCards/GiftNoteField.tsx` | textarea×1 |  |  | gift-note |
 | `src/pages/profile/giftCards/RecipientPicker.tsx` | input×1 | text |  |  |
-| `src/pages/profile/HomeHistory.tsx` | date/calendar×1 |  |  |  |
+| `src/pages/profile/HomeHistory.tsx` | date/calendar×1 |  |  | Filter by place |
 | `src/pages/profile/InstantBookTab.tsx` | select×1 |  |  | instant-book-tab · Your instant book work · instant-book-category · Choose one · instant-book-amount · 50.00 |
 | `src/pages/profile/petProfiles/PetForm.tsx` | input×9, textarea×3 | text, number, tel |  | pet-species-label · pet-name · pet-name-error · pet-breed · Lab mix · pet-breed-suggestions · pet-age · pet-age-error |
 | `src/pages/profile/SavedSearchesTab.tsx` | input×1, checkbox/switch/radio×4 | text |  | saved-search-sheet · saved-searches-tab · saved-searches-empty-actions · pause-all-alerts |
@@ -665,7 +665,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/sponsor/ClaimSection.tsx` | input×9, textarea×2, checkbox/switch/radio×3 | other, text, email, tel, url |  | sponsor-thanks · lh25-thanks · sponsor-thanks-emailed · sponsor-thanks-ship · sponsor-thanks-days-note · lh25-claim · claim-days-note · lh25-days |
+| `src/components/sponsor/ClaimSection.tsx` | input×9, textarea×2, checkbox/switch/radio×3 | other, text, email, tel, url |  | sponsor-thanks · lh25-thanks · sponsor-thanks-warm · sponsor-thanks-emailed · sponsor-thanks-ship · sponsor-thanks-days-note · sponsor-thanks-facebook · lh25-claim |
 
 ## /support
 

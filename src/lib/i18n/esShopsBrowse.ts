@@ -100,7 +100,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.pub.loadFailed": "No pudimos cargar esta tienda.",
   "shb.pub.retry": "Intentar otra vez",
   "shb.pub.paused": "{name} está en pausa por ahora",
-  "shb.pub.pausedBody": "La tienda no está aceptando pedidos ahora. Vuelva más tarde o busque otra tienda local.",
+  "shb.pub.pausedBody": "La tienda no está aceptando pedidos ahora. Vuelva más tarde.",
   "shb.un.title": "Este enlace de tienda no funciona.",
   "shb.un.body": "Puede que la tienda haya cerrado o que el enlace esté mal. Busque otra tienda local.",
   "shb.un.browseShops": "Ver tiendas",

@@ -106,7 +106,7 @@ export const enShopsBrowse = {
   "shb.pub.loadFailed": "We couldn't load this shop.",
   "shb.pub.retry": "Try again",
   "shb.pub.paused": "{name} is paused for now",
-  "shb.pub.pausedBody": "The shop isn't taking orders right now. Check back later, or find another local shop.",
+  "shb.pub.pausedBody": "The shop isn't taking orders right now. Check back later.", // FTU-1598: no "find another shop" where the buttons can't go to Shops
   "shb.un.title": "This shop link isn't working.",
   "shb.un.body": "The shop may have closed, or the link may be wrong. Find another local shop.",
   "shb.un.browseShops": "Browse shops",

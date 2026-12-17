@@ -28,7 +28,8 @@ import { CHUNK_RELOAD_MAX_ATTEMPTS } from "../../src/lib/chunkReload";
 const DIST = path.resolve("dist");
 const ERROR_SCREEN = /Helpr couldn't load\.|Helpr didn’t load\.|We couldn’t load this page\./;
 const SUPPORT_PAGE = /Contact support[\s\S]*What[’']s this about\?/;
-const LEGAL_PAGE = /Legal[\s\S]*Terms[\s\S]*Privacy[\s\S]*The short version/;
+// V-605 (audit 12-16): the /legal heading names the three documents ("Terms, rules & privacy"), no longer "Legal".
+const LEGAL_PAGE = /Terms, rules & privacy[\s\S]*Terms[\s\S]*Privacy[\s\S]*The short version/;
 
 let dirB = "";
 test.beforeAll(async () => {

@@ -19,7 +19,10 @@
  * The direct offer (SQL, notify_helper_on_direct_offer) is proved in
  * src/test/pglite/directOfferNoticeNextStep.pglite.mjs; this reads its NEWEST definition.
  * @mutate supabase/functions/_shared/notification-templates.ts |       title: "Dispute resolved", |       title: "Dispute resolved ✓",
- * @mutate supabase/functions/_shared/notification-templates.ts |       message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}". Next: start the work, and mark it done when you finish.`, |       message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}".`,
+ * @mutate supabase/functions/_shared/notification-templates.ts |  ${f.trackingStatus === "working" \|\| f.trackingStatus === "done" ? "Next: mark it done when you finish." : "Next: start the work, and mark it done when you finish."}` |`
+ * FTU-1746 (audit 12-16): "Arrival confirmed" told a Helpr who had already started to "start the work".
+ * @mutate supabase/functions/_shared/notification-templates.ts | ? "Next: mark it done when you finish." : "Next: start | ? "Next: start the work, and mark it done when you finish." : "Next: start
+ * @mutate supabase/functions/create-notification/index.ts |   const trackedHelperId = senderRole === "helper" ? user.id : job.helper_id; |   const trackedHelperId = user.id;
  */
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";
@@ -88,6 +91,22 @@ describe("job notices name people, say what's next, and open the job (JA-57/58/6
     const out = NOTIFICATION_TEMPLATES.dispute_resolved.build(facts("dispute_resolved"))!;
     expect(out.title).toBe("Dispute resolved");
     expect(out.message).toContain("your pay is on its way");
+  });
+
+  it("FTU-1746: Arrival confirmed asks only for Mark it done once the Helpr has started", () => {
+    const started = { ...facts("arrival_confirmed"), trackingStatus: "working" };
+    expect(NOTIFICATION_TEMPLATES.arrival_confirmed.build(started)!.message).toMatch(/Next: mark it done when you finish\.$/);
+    expect(NOTIFICATION_TEMPLATES.arrival_confirmed.build(started)!.message).not.toContain("start the work");
+    const arrived = { ...facts("arrival_confirmed"), trackingStatus: "arrived" };
+    expect(NOTIFICATION_TEMPLATES.arrival_confirmed.build(arrived)!.message).toContain("Next: start the work, and mark it done when you finish.");
+    expect(NOTIFICATION_TEMPLATES.arrival_confirmed.needs).toContain("tracking");
+  });
+
+  it("the tracking fact is read for the job's Helpr when the poster sends", async () => {
+    const { readFileSync } = await import("node:fs");
+    const fn = readFileSync(join(process.cwd(), "supabase", "functions", "create-notification", "index.ts"), "utf8");
+    expect(fn).toContain('const trackedHelperId = senderRole === "helper" ? user.id : job.helper_id;');
+    expect(fn).toContain('.eq("helper_id", trackedHelperId)');
   });
 
   it("only a blank sender name falls back to the role-neutral phrase (roleNeutralCopy)", () => {

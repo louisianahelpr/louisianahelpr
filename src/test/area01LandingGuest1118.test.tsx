@@ -43,7 +43,7 @@
  * @mutate src/pages/jobs/JobDetail.tsx |             <div className="mx-auto w-full max-w-[440px] flex" data-job-not-found="login"> |             <div className="flex" data-job-not-found="login">
  * @mutate src/components/profile/publicProfile/ProfileGoneActions.tsx | <Link to={signedIn ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link> | <Link to={signedIn ? "/home" : "/"}>Go to Louisiana Helpr</Link>
  * @mutate src/pages/info/HelpCenter.tsx | No answers match &ldquo;{query.trim()}&rdquo;. | No answers match "{query.trim()}".
- * @mutate src/pages/info/legal/LegalChrome.tsx |         : "rounded-[20px] border border-border bg-muted/40 px-4 py-3 flex items-center justify-between gap-3" |         : "rounded-[20px] bg-muted px-4 py-3 flex items-center justify-between gap-3"
+ * @mutate src/pages/info/legal/LegalChrome.tsx |         : "rounded-[20px] border border-border bg-muted/40 px-4 py-3 flex flex-col items-start gap-1 |         : "rounded-[20px] bg-muted px-4 py-3 flex flex-col items-start gap-1
  * @mutate src/lib/supportTopics.ts |     messagePlaceholder: "Type your question, or tell us what happened.", |     messagePlaceholder: "How can our team help you today?",
  * @mutate src/pages/info/legal/LegalTabBar.tsx | rounded-full text-ds-13 font-sans | rounded-full text-ds-11 sm:text-ds-13 font-sans
  * @mutate src/components/landing/SectionsShowcase.tsx |           {/* Polish audit 11-27 #16 (owner: remove the repeats): the close is one | <nav data-testid="landing-join-starts" />{/* x

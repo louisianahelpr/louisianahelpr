@@ -11,7 +11,7 @@
  * @mutate src/components/QuickReplies.tsx | toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleTimeString("en-US", {
  * @mutate src/components/messages/chatView/DealCard.tsx |           {approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")} |           {approveDue ? "Approve" : viewerIsPoster ? "Open job" : "Open in Jobs"}
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (mins <= 0) return t("msg.dc.timesUp"); |   if (mins <= 0) return "time's up, Helpr support steps in";
- * @mutate src/components/messages/chatView/ApplicationNoteCard.tsx |       aria-label={t("msg.dc.theirApplication")} |       aria-label="Their application"
+ * @mutate src/components/messages/chatView/ApplicationNoteCard.tsx | : t("msg.dc.theirApplication"); | : "Their application";
  * @mutate src/components/messages/chatView/ChatComposer.tsx | {replyTo.content?.trim() \|\| t("msg.dc.attachment")} | {replyTo.content?.trim() \|\| "Attachment"}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

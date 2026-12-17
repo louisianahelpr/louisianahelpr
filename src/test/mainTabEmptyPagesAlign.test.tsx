@@ -16,7 +16,7 @@
  *
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const ctaLabel = isPosted ? "Post a job" : "Browse jobs"; |   const ctaLabel = isPosted ? "Post a Job" : "Browse Jobs";
  * @mutate src/components/job-card/ActivityEmptyState.tsx |         bodyLines={MAIN_TAB_EMPTY_BODY_LINES}\n |
- * @mutate src/components/messages/ConversationListBody.tsx |                 bodyLines={MAIN_TAB_EMPTY_BODY_LINES}\n |
+ * @mutate src/components/messages/ConversationListBody.tsx | body={mainEmptyBody}\n                bodyLines={MAIN_TAB_EMPTY_BODY_LINES}\n | body={mainEmptyBody}\n
  * @mutate src/components/ui/EmptyState.tsx |               bodyLines && EMPTY_BODY_RESERVE_CLASS, |
  * @mutate src/components/ui/EmptyState.tsx | max-[359px]:min-h-[calc((var(--body-lines)_+_1)*1.625em)] | max-[359px]:min-h-[calc(var(--body-lines)*1.625em)]
  * @mutate src/components/messages/ConversationList.tsx | ${isWebDesktop && !embedded ? "[&>div:first-child]:!py-0" : ""} |

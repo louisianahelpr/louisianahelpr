@@ -13,7 +13,7 @@
  * @mutate src/components/shops/PublicShopView.tsx |           ) : !ordersOpen ? ( |           ) : false ? (
  * @mutate src/components/shops/PublicShopView.tsx | signupTo={ordersOpen ? `/signup?redirect=${back}` : null} | signupTo={`/signup?redirect=${back}`}
  * @mutate src/components/shops/PublicShopView.tsx |       {ordersOpen && <>\n |       {true && <>\n
- * @mutate src/components/shops/ShopDashboardView.tsx | <ShopsNotice title={tr("shb.dash.welcomeTitle")}> | <ShopsNotice title={tr("shb.dash.noShop")}>
+ * @mutate src/components/shops/ShopDashboardView.tsx | <ShopsNotice title={tr("shb.dash.welcomeTitle")} empty> | <ShopsNotice title={tr("shb.dash.noShop")} empty>
  * @mutate src/components/shops/ShopEditView.tsx |       <p className="text-ds-11 text-muted-foreground">{t("sed.categoryHint")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx | {!myId.data && !paused && <p | {false && <p
  * @mutate src/components/shops/ShopParishesField.tsx | <legend className={SHOP_FORM_LEGEND}>{t("sed.parishes")} <OptionalMark /></legend> | <legend className={SHOP_FORM_LEGEND}>{t("sed.parishes")}</legend>

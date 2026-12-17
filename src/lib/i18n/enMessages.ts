@@ -19,7 +19,6 @@ export const enMessages = {
   "msg.noUnread": "No unread messages",
   "msg.noUnreadBody": "You're all caught up. New messages show up here.",
   "msg.seeAll": "See all messages",
-  "msg.backToAll": "Back to all messages", // V-262
   "msg.ot.youLast": "You wrote last",
   "msg.ot.sentPhoto": "Sent a photo",
   "msg.ot.sellerLast": "The seller wrote last",

@@ -192,15 +192,13 @@ const NotFound = () => {
             <Button asChild variant="primary" size="authMain" className="w-full max-w-[280px] rounded-full">
               <Link to={copy.primaryTo}>{copy.primary}</Link>
             </Button>
-            <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
-              <Link to="/browse" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
-              <span aria-hidden className="text-muted-foreground">·</span>
-              <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.nf.declutterLink", "Declutter (buy and sell)")}</Link>
-              <span aria-hidden className="text-muted-foreground">·</span>
-              <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
+            {/* V-660 (audit 12-03): outlined pills, not olive words between dots, so a phone reader sees four buttons. */}
+            <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center gap-2 text-ds-14 font-semibold" data-not-found-quick-links="">
+              <Link to="/browse" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
+              <Link to="/declutter" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" style={{ color: "hsl(var(--bark))" }}>{w("pub.nf.declutterLink", "Declutter (buy and sell)")}</Link>
+              <Link to="/gift-guides" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
               {/* FTU-1135/FTU-1559: a way to ask for help with the link they followed (no footer on a phone). */}
-              <span aria-hidden className="text-muted-foreground">·</span>
-              <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link>
+              <Link to="/help" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link>
             </nav>
             <form
               role="search"

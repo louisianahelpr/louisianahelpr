@@ -92,5 +92,9 @@ describe("F232: the help centre's Report a bug is a full-width button", () => {
     expect(m![1].split(/\s+/)).toContain("w-full");
     // The old inline text link is gone.
     expect(src).not.toMatch(/Something not working\?\{" "\}/);
+    // V-644 (audit 12-03): its "Something not working?" line sits on the column's left edge, not centred.
+    const line = src.match(/<p className="([^"]*)"[^>]*data-help-not-working="">/);
+    expect(line).not.toBeNull();
+    expect(line![1].split(/\s+/)).not.toContain("text-center");
   });
 });

@@ -109,6 +109,7 @@ export const TermsContent = () => {
       <PolicyRowItem
         icon={MessageSquareText}
         title="SMS Terms"
+        anchorId="sms-terms"
         body={<p>Louisiana Helpr text alerts are optional. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help, or contact admin@louisianahelpr.com (our support inbox). Carriers are not liable for delayed or undelivered messages.</p>}
       />
     </PolicySection>

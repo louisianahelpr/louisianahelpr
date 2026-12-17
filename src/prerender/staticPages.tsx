@@ -56,8 +56,8 @@ export const STATIC_PAGE_MUST_SAY: Record<StaticPagePath, string[]> = {
     '<img loading="lazy" src="/sms-opt-in-confirmed.png"',
     "Text me alerts from Louisiana Helpr about my jobs, offers and new messages at this number.",
     "Consent is not a condition of using Louisiana Helpr.",
-    'href="/terms/full"',
-    'href="/privacy/full"',
+    'href="/terms/full',
+    'href="/privacy/full',
   ],
 };
 

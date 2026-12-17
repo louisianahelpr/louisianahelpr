@@ -11,7 +11,7 @@
  * @mutate src/pages/info/NotFound.tsx |   const knownGuest = isReady && !user; |   const knownGuest = !user;
  * @mutate src/pages/info/SmsOptIn.tsx | <SmsOptInBody signedIn={!!user} authReady={isReady} /> | <SmsOptInBody signedIn={!!user} />
  * @mutate src/pages/info/SmsOptInBody.tsx |         {!authReady ? ( |         {false ? (
- * @mutate src/pages/info/NotFound.tsx |               <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link> |
+ * @mutate src/pages/info/NotFound.tsx |               <Link to="/help" className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link> |
  * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |
  * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |           {phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />}
  * @mutate src/components/marketing/PublicHeaderPage.tsx |   const actions = guestJoin && phoneAppChrome && !isWebDesktop ? <> |   const actions = phoneAppChrome && !isWebDesktop ? <>

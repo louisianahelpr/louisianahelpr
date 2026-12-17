@@ -15,15 +15,16 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { directoryCardFacts } from "@/pages/helprs/findHelprsModel";
 
-// F071 (owner 11-09): the newest definition is supabase/migrations/20261109212142_find_helprs_guests_may_view.sql (guests may view); the registrations break IT the same ways.
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |          public.display_name_for_viewer(p.full_name, p.user_id), |          p.full_name,
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO anon, authenticated; | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO PUBLIC;
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND NOT COALESCE(public.member_under_18(p.user_id), false) |      AND true
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND NOT EXISTS (\n       SELECT 1 FROM public.user_blocks b |      AND EXISTS (\n       SELECT 1 FROM public.user_blocks b
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |   v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 30), 1), 50); |   v_limit integer := COALESCE(p_limit, 30);
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |          p.skills,\n |          p.skills, p.hourly_rate,\n
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |   IF public.is_caller_banned() THEN |   IF false THEN
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND (v_me IS NOT NULL OR NOT public.is_test_member(p.user_id))\n | \n
+// F071 (owner 11-09) guests may view; the newest definition is now supabase/migrations/20261221212001_find_helprs_order_town_handle.sql
+// (audit 12-16 FTU-0206/0207/0231: order, typed parish, /u handle); the registrations break IT the same ways.
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |          public.display_name_for_viewer(p.full_name, p.user_id), |          p.full_name,
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO anon, authenticated; | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO PUBLIC;
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |      AND NOT COALESCE(public.member_under_18(p.user_id), false) |      AND true
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |      AND NOT EXISTS (\n       SELECT 1 FROM public.user_blocks b |      AND EXISTS (\n       SELECT 1 FROM public.user_blocks b
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |   v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 30), 1), 50); |   v_limit integer := COALESCE(p_limit, 30);
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |          p.skills,\n |          p.skills, p.hourly_rate,\n
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |   IF public.is_caller_banned() THEN |   IF false THEN
+// @mutate supabase/migrations/20261221212001_find_helprs_order_town_handle.sql |      AND (v_me IS NOT NULL OR NOT public.is_test_member(p.user_id))\n | \n
 // @mutate src/pages/helprs/FindHelprs.tsx | navigate(`/post-job?offerTo=${h.user_id}`) | navigate(`/post-job`)
 // @mutate src/pages/helprs/findHelprsModel.ts |     place: h.town?.trim() \|\| parish, |     place: h.town?.trim() \|\| h.user_id,
 
@@ -44,7 +45,7 @@ describe("find_helprs (Q2437)", () => {
   it("returns names masked to first name + last initial, and no rate, phone, email or raw address", () => {
     const returns = body.match(/RETURNS\s+TABLE\s*\(([^)]*)\)/i)?.[1] ?? "";
     expect(returns.split(",").map((c) => c.trim().split(/\s+/)[0])).toEqual(
-      ["user_id", "full_name", "avatar_url", "skills", "town", "parish", "is_id_verified"],
+      ["user_id", "full_name", "avatar_url", "skills", "town", "parish", "is_id_verified", "handle"],
     );
     expect(body).toContain("public.display_name_for_viewer(p.full_name, p.user_id)");
     expect(body).not.toMatch(/hourly_rate|\bphone\b|\bemail\b(?!_verified)|street|address/i);
@@ -76,7 +77,9 @@ describe("find_helprs (Q2437)", () => {
 
   it("caps a call at 50 rows and matches typed text literally", () => {
     expect(body).toContain("v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 30), 1), 50);");
-    expect((body.match(/replace\(replace\(replace\(/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    // The skill and the town (once, into v_town_like, FTU-0207) are each escaped before any LIKE.
+    expect((body.match(/replace\(replace\(replace\(/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(body).toContain("v_town_like := replace(replace(replace(v_town, '\\', '\\\\'), '%', '\\%'), '_', '\\_');");
   });
 });
 

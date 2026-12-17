@@ -118,7 +118,7 @@ export const enPublic = {
   "pub.helprs.town": "Town or parish",
   "pub.helprs.skill": "What do you need help with?",
   "pub.helprs.anySkill": "Any skill",
-  "pub.helprs.loading": "Finding Helprs near you…",
+  "pub.helprs.loading": "Finding Helprs…", // FTU-0206: the list is not by distance
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
   "pub.helprs.moreSkills": "More skills",
   "pub.helprs.fewerSkills": "Fewer skills",
@@ -161,7 +161,7 @@ export const enPublic = {
   "pub.helprs.noneBody": "Try another skill or a nearby town. You can also post the job to everyone.",
   "pub.postJob": "Post a job",
   // Walk 12-1 #163: /helprs (FindHelprs) in Spanish.
-  "pub.helprs.intro": "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.",
+  "pub.helprs.intro": "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.",
   "pub.helprs.cost": "Looking is free. You set the price, see the full total before you pay, and your payment is held safely until the work is done.",
   "pub.helprs.feesLink": "See fees",
   "pub.helprs.notReady": "Find a Helpr is still being switched on. Try again in a few minutes.",

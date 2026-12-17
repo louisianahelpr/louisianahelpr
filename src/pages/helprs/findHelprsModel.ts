@@ -13,6 +13,13 @@ export interface DirectoryHelpr {
   town: string | null;
   parish: string | null;
   is_id_verified: boolean | null;
+  /** FTU-0231: the member's /u handle (handle_for_user), null when the public page would not open. */
+  handle?: string | null;
+}
+
+/** FTU-0231: straight to /u/<handle> (one read), else the /user/<id> forward as before. */
+export function directoryProfilePath(h: Pick<DirectoryHelpr, "user_id" | "handle">, fallback: (id: string) => string): string {
+  return h.handle ? `/u/${encodeURIComponent(h.handle)}` : fallback(h.user_id);
 }
 
 /** The get_public_profile_stats columns a card reads. */

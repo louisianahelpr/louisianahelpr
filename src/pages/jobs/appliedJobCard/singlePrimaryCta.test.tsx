@@ -11,7 +11,7 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
  *
  * 1808 unit tests were green while a revision-state card stacked THREE
  * completion CTAs — the tracker's "Done", the revision card's "I'll Fix It",
- * and "Mark fixed" — because every one of those tests asserted props and
+ * and "Mark fix done" — because every one of those tests asserted props and
  * branches, never the coherence of what actually rendered together. This file
  * asserts the rendered output: across every state the helper's active card can
  * be in, at most one glossy/primary CTA is on screen at a time.
@@ -330,7 +330,7 @@ describe("helper active card — at most one primary CTA per state", () => {
   it("revision_requested offers 'I'll fix it' and NOT the tracker's Done", async () => {
     // The exact three-CTA stack found live: the tracker's next step was "Done"
     // while the revision card offered "I'll Fix It" and the section offered
-    // "Mark fixed". The revision flow owns completion here.
+    // "Mark fix done". The revision flow owns completion here.
     const { container } = renderSection(CASES[3].job);
     expect(await screen.findByRole("button", { name: /I'll fix it/i })).toBeInTheDocument();
     expect(
@@ -340,30 +340,30 @@ describe("helper active card — at most one primary CTA per state", () => {
     expect(primaryCtas(container)).toEqual(["I'll fix it"]);
   });
 
-  it("'Mark fixed' does not exist until the revision is accepted", async () => {
-    // Owner, 2026-09-11: "Mark fixed appears ONLY after they have accepted the
+  it("'Mark fix done' does not exist until the revision is accepted", async () => {
+    // Owner, 2026-09-11: "Mark fix done appears ONLY after they have accepted the
     // revision (not before — today both show at once, which is why it reads as
     // competing)". Accept-the-work and declare-it-done are sequential steps,
     // and offering them simultaneously invited the second before the first.
     const { container } = renderSection(CASES[3].job);
     await act(async () => { await Promise.resolve(); });
     const markFixed = () =>
-      [...container.querySelectorAll("button")].find((b) => /Mark fixed/i.test(b.textContent || ""));
-    expect(markFixed(), "'Mark fixed' is showing on a revision nobody has accepted yet").toBeUndefined();
+      [...container.querySelectorAll("button")].find((b) => /Mark fix done/i.test(b.textContent || ""));
+    expect(markFixed(), "'Mark fix done' is showing on a revision nobody has accepted yet").toBeUndefined();
 
     // …and it must arrive once they accept, or the way out of a revision is gone.
     const fixIt = await screen.findByRole("button", { name: /I'll fix it/i });
     await act(async () => { fixIt.click(); await Promise.resolve(); });
     const btn = markFixed();
-    expect(btn, "the 'Mark fixed' escape from an accepted revision never appeared").toBeTruthy();
+    expect(btn, "the 'Mark fix done' escape from an accepted revision never appeared").toBeTruthy();
     // DELIBERATELY CHANGED (owner, 2026-09-14, VN-21: one row, the primary in
-    // the dark green). This used to assert Mark fixed stayed an outline,
+    // the dark green). This used to assert Mark fix done stayed an outline,
     // because the revision card's own "On it" receipt kept the gloss after the
     // accept and two glossy buttons would have been on the card. In the step
     // card the accept renders in the row and is GONE once accepted, so Mark
     // Fixed takes the row's primary slot — and is the only glossy CTA.
-    expect(btn!.closest("[data-job-step-primary]"), "'Mark fixed' is not the row's primary").not.toBeNull();
-    expect(primaryCtas(container), "two glossy CTAs is the bug this file guards").toEqual(["Mark fixed"]);
+    expect(btn!.closest("[data-job-step-primary]"), "'Mark fix done' is not the row's primary").not.toBeNull();
+    expect(primaryCtas(container), "two glossy CTAs is the bug this file guards").toEqual(["Mark fix done"]);
   });
 
   it("the revision card no longer draws its own 'Discuss' twin of Message", async () => {

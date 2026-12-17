@@ -49,7 +49,7 @@ describe("F260q: the tracker hands its deadline back beside the line", () => {
   it("the fix asked for carries its deadline on both sides", () => {
     const fix = job({ status: "revision_requested", revision_deadline: "2054-11-09T15:00:00Z", helper_arrived_at: "2054-11-07T15:00:00Z", poster_confirmed_working_at: "2054-11-07T15:05:00Z", helper_completed_at: "2054-11-07T18:00:00Z", revision_requested_at: "2054-11-07T19:00:00Z", poster_confirmed_at: "2054-11-07T13:00:00Z", helper_dayof_confirmed_at: "2054-11-07T13:00:00Z" } as Partial<Job>);
     const p = jobProgress(fix, { viewer: "helpr", otherFirst: "Dana", now: NOW });
-    expect(p.nextBy).toEqual({ line: p.next, text: "Fix it and mark it done", by: "by Mon 9:00 AM" });
+    expect(p.nextBy).toEqual({ line: p.next, text: "Fix it, then tap Mark fix done", by: "by Mon 9:00 AM" });
     const q = jobProgress(fix, { viewer: "poster", otherFirst: "Yusef", now: NOW });
     expect(q.nextBy).toEqual({ line: q.next, text: "Waiting on Yusef's fix", by: "by Mon 9:00 AM" });
   });

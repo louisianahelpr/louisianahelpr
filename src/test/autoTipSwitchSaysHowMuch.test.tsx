@@ -32,13 +32,13 @@ async function description(row: Record<string, unknown>) {
 describe("F265a: the auto-tip switch says how much it tips", () => {
   it("percent: names the percent and what it is on a $150 job", async () => {
     expect(await description({ auto_tip_mode: "percent", auto_tip_value: 15 })).toBe(
-      "Tips 15% ($23 on a $150 job). Charged after the job is finished, never before.",
+      "Tips 15%, rounded to the dollar ($23 on a $150 job). Charged after the job is finished, never before.",
     );
   });
 
   it("percent held by a max: says the max produced the figure", async () => {
     expect(await description({ auto_tip_mode: "percent", auto_tip_value: 20, auto_tip_cap: 25 })).toBe(
-      "Tips 20% ($25 on a $150 job, held to your max). Charged after the job is finished, never before.",
+      "Tips 20%, rounded to the dollar ($25 on a $150 job, held to your max). Charged after the job is finished, never before.",
     );
   });
 
@@ -53,5 +53,11 @@ describe("F265a: the auto-tip switch says how much it tips", () => {
     expect(await description({ auto_tip_mode: "off", auto_tip_value: null })).toBe(
       "Turned on, it tips 15% of the job price ($23 on a $150 job). You can pick another amount. Charged after the job is finished, never before.",
     );
+  });
+
+  // JOB-402: resolve_auto_tip rounds a percent tip to whole dollars; the worked example says so.
+  it("percent: the worked example says the tip is rounded", async () => {
+    await description({ auto_tip_mode: "percent", auto_tip_value: 15 });
+    expect(document.body.textContent).toContain("you'd tip $23 (rounded to the nearest dollar)");
   });
 });

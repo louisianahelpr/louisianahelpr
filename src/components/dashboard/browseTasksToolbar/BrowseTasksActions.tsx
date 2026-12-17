@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { Bookmark, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 
@@ -184,7 +185,7 @@ export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTa
       size="iconCompact"
       onClick={() => { filters.setFiltersOpen(!filters.filtersOpen); if (filters.searchOpen) filters.setSearchOpen(false); }}
       className={`btn-press relative focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.filtersOpen || count > 0 ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
-      aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
+      aria-label={count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters")}
       aria-expanded={filters.filtersOpen}
     >
       <SlidersHorizontal className="w-5 h-5" />

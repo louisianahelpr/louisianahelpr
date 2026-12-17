@@ -130,7 +130,8 @@ describe("Q4-08", () => {
   });
 
   it("JOB-616: a job with no start time is due the night before, never '2 hours before it starts'", () => {
-    expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirm by Wed 10:00 PM, the night before, or it's reposted to other Helprs.");
+    // JOB-249: read from today, 2037 is more than 6 days away, so the date is named too.
+    expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirm by Wed, Oct 21, 10:00 PM, the night before, or it's reposted to other Helprs.");
     const note = confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), null)?.note ?? "";
     expect(note).toBe("Confirm by Wed 10:00 PM, the night before, or it's reposted to other Helprs.");
     expect(note).not.toMatch(/hours before it starts/);
@@ -143,9 +144,9 @@ describe("Q4-08", () => {
       setLang("es");
       await ensureLangLoaded();
       // The day and time are in Spanish too (es-US, like jobProgressState's when()): never "antes del Thu 7:00 AM".
-      expect(confirmDeadlineSentence("2037-10-22", "09:00")).toBe("Confirme antes del jue 7:00 a.m., o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", "09:00")).toBe("Confirme antes del jue, 22 de oct, 7:00 a.m., o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmDeadlineSentence("2037-10-22", "09:00", deadline - 6 * 60_000)).toBe("Confirme antes del jue 7:00 a.m. (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
-      expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirme antes del mié 10:00 p.m., la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.");
+      expect(confirmDeadlineSentence("2037-10-22", null)).toBe("Confirme antes del mié, 21 de oct, 10:00 p.m., la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmDeadlineSentence("2037-10-22", null, Date.parse("2037-10-22T03:00:00Z") - 6 * 60_000)).toBe("Confirme antes del mié 10:00 p.m., la noche anterior (le quedan 6m), o el trabajo se vuelve a ofrecer a otros Helprs.");
       expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), null)?.note).toBe(esJobWorking["jw.confirmByNight"].replace("{when}", "mié 10:00 p.m."));
       expect(confirmationOpensClock("2037-10-22", "accepted", false, new Date("2037-10-19T15:00:00Z"), "09:00")?.note).toBe(esJobWorking["jw.confirmBy"].replace("{when}", "jue 7:00 a.m."));
@@ -217,10 +218,13 @@ describe("Q4-08", () => {
   it("JOB-617 (review): a late hire is asked once: the day-before ask skips a Helpr who got a confirm ask in the last 3 hours", () => {
     // Proved in PGlite (confirmRemindersSayTheDeadline: hired 20h out, one repost-sweep run then one day-before run).
     const body = fn("sweep_dayof_confirm_reminders");
-    const pass1 = body.slice(0, body.indexOf("'Still on for tomorrow?'"));
+    // JOB-250: the title is v_title ("today" or "tomorrow"); the Helpr's insert is where pass 1's ask goes out.
+    const ask = body.indexOf("VALUES (rec.helper_id, 'job_update', v_title,");
+    expect(ask).toBeGreaterThan(0);
+    const pass1 = body.slice(0, ask);
     expect(pass1).toMatch(/IF rec\.helper_dayof_confirmed_at IS NULL AND rec\.helper_confirmed_at IS NOT NULL\s+AND NOT EXISTS \(SELECT 1 FROM public\.notifications n\s+WHERE n\.user_id = rec\.helper_id AND n\.job_id = rec\.id\s+AND n\.title IN \('Confirm you''ll be there', 'Please confirm'\)\s+AND n\.created_at > now\(\) - interval '3 hours'\) THEN/);
     // The job is still stamped whether or not the Helpr's ask went out, so it is not re-asked next run.
-    expect(body.slice(body.indexOf("'Still on for tomorrow?'"))).toMatch(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\) WHERE id = rec\.id;/);
+    expect(body.slice(ask)).toMatch(/UPDATE public\.jobs SET dayof_confirm_reminder_sent_at = NOW\(\) WHERE id = rec\.id;/);
   });
 
   it("JOB-239: at the repost the poster gets a bell row at once, in the banner's words, and the banner is marked pushed", () => {

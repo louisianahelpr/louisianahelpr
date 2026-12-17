@@ -75,6 +75,9 @@ export function editJobTextProblem(title: string, description: string): string |
   return null;
 }
 
+/** JOB-228: the access note was saved, then the job's other changes were refused. */
+export const NOTE_SAVED_REST_NOT = "Your access note was saved, but your other changes weren't.";
+
 export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // A0-L1: one id for "Date needed" and whichever date control is showing.
   const dateId = useId();
@@ -223,6 +226,8 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       if (point) Object.assign(updateData, { latitude: point.latitude, longitude: point.longitude });
     }
     const payload: TablesUpdate<"jobs"> = job.helper_id ? { require_photo_proof: requirePhotoProof } : updateData;
+    // JOB-228: once the note is saved (and the booked Helpr told), a refused jobs write is a HALF save; say so.
+    let noteSaved = false;
     try {
       // The access note FIRST: it is the write most likely to be refused (the
       // contact scan), and refused first it leaves nothing half-saved. NOT
@@ -231,6 +236,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       // Helpr(s) (job_access_notes_changed).
       if (job.status !== "completed" && job.status !== "cancelled" && accessNote.trim() !== savedAccess.trim()) {
         await saveJobAccessNote(job.id, accessNote);
+        noteSaved = true;
       }
       unwrapMutation(
         await supabase.from("jobs").update(payload).eq("id", job.id).select("id"),
@@ -241,7 +247,12 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
       onClose();
     } catch (err) {
       hapticError();
-      toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "We couldn't save your changes — please try again."));
+      if (noteSaved) {
+        toast.error(`${NOTE_SAVED_REST_NOT} ${lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Please try them again.")}`);
+        onSaved();
+      } else {
+        toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "We couldn't save your changes — please try again."));
+      }
     } finally {
       setSaving(false);
     }

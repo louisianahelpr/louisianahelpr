@@ -264,8 +264,9 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
     const text = document.body.textContent ?? "";
     // "proof on your side" was the pre-2026-09-19-gate wording of the same
     // benefit; the sentence was cut to one line and the phrasing with it.
-    expect(text, "what Location buys them").toMatch(/GPS proof you were here/i);
-    expect(text).toMatch(/disputed/i);
+    // JOB-266: the line names the way out of waiting on the poster (a location check skips their tap).
+    expect(text, "what Location buys them").toMatch(/Turn Location on and pull down to refresh/i);
+    expect(text).toMatch(/GPS proof you're here/i);
     expect(
       screen.queryByRole("button", { name: /Try my location again/i }),
       "the retry chip is back in the row — the refresh gesture owns this now",
@@ -342,10 +343,10 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
     renderHelperTracker({ ...CHECKED_IN_NO_GPS, posterConfirmedArrivalAt: AT });
     const text = document.body.textContent ?? "";
     expect(text, "nothing left to encourage: they are unblocked").not.toMatch(
-      /GPS proof you were here/i,
+      /Turn Location on and pull down to refresh/i,
     );
     expect(text, "no Location ask of any wording once the poster has vouched").not.toMatch(
-      /Turning Location on/i,
+      /Turn(ing)? Location on/i,
     );
     expect(screen.queryByRole("button", { name: /Try my location again/i })).toBeNull();
   });
@@ -354,9 +355,9 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
     renderHelperTracker({ ...CHECKED_IN_NO_GPS, helperArrivalVerifiedAt: AT });
     const text = document.body.textContent ?? "";
     expect(text, "GPS already proved it — nothing left to ask for").not.toMatch(
-      /GPS proof you were here/i,
+      /Turn Location on and pull down to refresh/i,
     );
-    expect(text).not.toMatch(/Turning Location on/i);
+    expect(text).not.toMatch(/Turn(ing)? Location on/i);
     expect(screen.queryByRole("button", { name: /Try my location again/i })).toBeNull();
   });
 });
@@ -366,3 +367,14 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
 // ruling. This SURVIVED until the two "goes quiet" cases stopped asserting on
 // wording the component no longer renders (2026-09-21).
 // @mutate src/components/JobTrackingView.tsx | isHelper && (currentArrivalEvidence === "claimed" \|\| currentArrivalEvidence === "near_miss") | isHelper && currentArrivalEvidence !== "none"
+
+/* JOB-266 (Jobs deep audit 12-03): the Helpr waiting on an unverified arrival is told the GPS way out too. */
+import { arrivalGateMessage as job266Gate } from "../../supabase/functions/_shared/arrivalRule";
+describe("JOB-266: the amber blocker names the location way out", () => {
+  it("both unverified sentences say a location check also unlocks it", () => {
+    for (const door of ["wrap-up", "start"] as const) {
+      expect(job266Gate({ helper_arrived_at: "2026-01-01T00:00:00Z" } as never, door as never)).toMatch(/or your location has to confirm you're here/);
+      expect(job266Gate({} as never, door as never)).toMatch(/or your location has to confirm you're here/);
+    }
+  });
+});

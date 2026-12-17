@@ -107,7 +107,7 @@ describe("job card polish (owner 2026-10-23)", () => {
     const line = (j: Partial<Job>) => posterStatusLine(job(j), 0, NOW, undefined, false, "Hallie H.");
     expect(line({ date_needed: "2037-11-12" }).detail).toBe("Hallie accepted · you both confirm the day before"); // JOB-615 (12-03): both confirm (F270)
     expect(line({ poster_confirmed_at: T }).detail).toMatch(/^Waiting on Hallie to confirm by Thu 1:00 PM$/);
-    expect(line({ poster_confirmed_at: T, helper_dayof_confirmed_at: T }).detail).toBe("Hallie confirmed · taps On my way when leaving");
+    expect(line({ poster_confirmed_at: T, helper_dayof_confirmed_at: T }).detail).toBe("Hallie confirmed · you'll see when they head out");
     const owed = line({});
     expect(owed.id).toBe("confirm_still_on");
     expect(owed.deadline).toMatchObject({ source: "confirm_deadline", consequenceText: "left to confirm" });

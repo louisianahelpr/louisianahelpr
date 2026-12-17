@@ -307,7 +307,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.showHidden": "Mostrarlos de nuevo",
   // JOB-178 / JOB-181 (fix queue 1203 Q4-58): the offer card.
   "jh.offer.untilStart": "para que empiece el trabajo",
-  "jh.offer.startArrived": "Ya es la hora del trabajo",
+  "jh.offer.startArrived": "Es la hora de empezar",
   "jh.offer.leftToAnswer": "para contestar",
   "jh.offer.deadlinePassed": "La oferta se venció",
   "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.",

@@ -529,7 +529,7 @@ function useJobTrackingModel({
   // `shouldShowTrackingMap`. Same two statuses the rail clamps to Working.
   const contested = jobStatus === "revision_requested" || jobStatus === "disputed";
   const mapShown = shouldShowTrackingMap(tracking, jobLatitude, jobLongitude, markedDone, contested);
-  const settledArrivalLabel = arrivalMapLabel(currentArrivalState);
+  const settledArrivalLabel = arrivalMapLabel(currentArrivalState, _isOwner ? "poster" : "helpr");
   const arrivalOnMap = mapShown && settledArrivalLabel != null;
 
 

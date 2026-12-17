@@ -97,7 +97,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
           <CountdownRows
             variant="box"
             clocks={[
-              { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: "until the job starts", expiredText: "Job time has arrived" },
+              { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: "until the job starts", expiredText: "It's start time" },
               ...(confirmOpens ? [confirmOpens.clock] : []),
             ]}
             note={confirmOpens?.note}

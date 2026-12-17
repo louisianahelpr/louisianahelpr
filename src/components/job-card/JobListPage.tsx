@@ -249,7 +249,12 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // JOB-095: on Posted, a live job whose card hold failed opens its page too (failedHoldOpensItsPage).
     if (deepLinkJobId && !onList && (tab !== "posted" || failedHoldOpensItsPage(postedJobs.find((j) => j.id === deepLinkJobId)))) return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
     if (deepLinkJobId && !onList) {
-      toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`);
+      // JOB-223/231: an unpaid draft says so (not "no longer in Posted"), in the reader's language, and the toast opens
+      // the job's own page, which can still show it (or JobClosedForMe explains why not).
+      const linkedId = deepLinkJobId;
+      toast(notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), {
+        action: { label: wordInLang("dl.openJob", "Open job"), onClick: () => navigate(`/jobs/${encodeURIComponent(linkedId)}`) },
+      });
     } else if (tab === "posted" && highlightJobId && !onList) {
       toast(notOnPostedCopy(postedJobs.find((j) => j.id === highlightJobId)));
     }

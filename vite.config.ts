@@ -1368,6 +1368,25 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // Shops deep-audit train (12-16): the small Shops screen parts several Shops screens share (cart, settings
+            // bits, paused notice, daily cap, tab extras). Left to the bundler each was its own file, and every file is
+            // one more name in the entry's preload map that every page boots with: /home sat 0.01 KB over its budget.
+            // One chunk; only Shops screens import it.
+            {
+              name: "shops-screen-parts",
+              test: /[\\/]src[\\/]components[\\/]shops[\\/](shopCart|ShopDailyCap|ShopEditNotices|shopSettingsUi|ShopTabExtras)\.tsx?$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // The same for the Declutter handover's payout words and failed-payout link (Declutter and Shops handovers).
+            {
+              name: "handover-payout-words",
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](declutterPayoutWords|FailedPayoutLink)\.tsx?$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
             // The crew pay split (supabase/functions/_shared/crewShares.ts, ~8 KB): shared-late took it as a
             // supabase/functions file, though only the job checkout, cancellation and activity dialogs read it. Its own
             // chunk (2026-11-21, with shops-checks above, so /login and /signup stay inside their budgets).

@@ -1,5 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enPostJob";
+import { t } from "@/lib/i18n/language";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, Heart, Search, UserCheck } from "lucide-react";
@@ -221,7 +223,7 @@ export function OfferToSavedHelpr({
             className="block font-sans mt-0.5 text-ds-11"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            They get first refusal for a window you set before it opens to everyone.
+            {t("postJob.offerH")}
           </span>
         </span>
         <ChevronDown

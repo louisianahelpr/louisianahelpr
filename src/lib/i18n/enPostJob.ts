@@ -186,7 +186,7 @@ export const enPostJob = {
   "postJob.templatesQ": "Pick a template",
   "postJob.templatesH": "Start from a common job, then edit anything.",
   "postJob.offerQ": "Pick a saved Helpr",
-  "postJob.offerH": "They get first refusal for a window you set, before it opens to everyone.",
+  "postJob.offerH": "Send the job to one Helpr first. If they don't accept in time, it opens to everyone.", // FTU-0304: no "first refusal" jargon
   "postJob.aiQ": "Describe the job",
   "postJob.aiH": "In your own words. AI fills in the form, and you check it.",
   "postJob.repostH": "The quickest way to ask for the same help again.",

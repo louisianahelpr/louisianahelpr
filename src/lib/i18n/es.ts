@@ -724,7 +724,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.templatesQ": "Elija una plantilla",
   "postJob.templatesH": "Empiece con un trabajo común y luego cambie lo que quiera.",
   "postJob.offerQ": "Elija a un Helpr guardado",
-  "postJob.offerH": "Tiene la primera opción durante el tiempo que usted fije, antes de que se abra a todos.",
+  "postJob.offerH": "Envíe el trabajo primero a un Helpr. Si no lo acepta a tiempo, se abre a todos.",
   "postJob.aiQ": "Describa el trabajo",
   "postJob.aiH": "Con sus propias palabras. La IA llena el formulario y usted lo revisa.",
   "postJob.repostH": "La forma más rápida de pedir la misma ayuda otra vez.",

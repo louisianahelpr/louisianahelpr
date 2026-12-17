@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216043552_shops_admin_own_case.sql (deep audit Shops 12-03, SHO-421).
+ * PGlite proof for 20261216121600_shops_admin_own_case.sql (deep audit Shops 12-03, SHO-421).
  *
  * An admin who is the order's buyer or seller is refused 'own_case' by shops_admin_give_strike, shops_admin_pay_shop
  * and shops_admin_refund_order, and an admin removing their own strike by shops_admin_remove_strike. Another admin
@@ -18,7 +18,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216043552_shops_admin_own_case.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216121600_shops_admin_own_case.sql`, "utf8");
 
 function cutFn(file, name) {
   const s = readFileSync(`${DIR}${file}`, "utf8");

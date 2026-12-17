@@ -5,7 +5,7 @@
  * The member page already shows its "Shop not found" card for shop_not_found (SHO-157,
  * src/components/shops/shopsAuditMl1215Member.test.tsx).
  *
- * @mutate supabase/migrations/20261216021422_shops_blocked_reads_as_not_found.sql |   IF COALESCE(public.are_users_blocked(v_uid, (SELECT s.owner_id FROM public.shops s WHERE s.id = p_shop_id)), false) THEN\n    RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';\n  END IF;\n  SELECT * INTO v_s | IF false THEN\n    RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';\n  END IF;\n  SELECT * INTO v_s
+ * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |   IF COALESCE(public.are_users_blocked(v_uid, (SELECT s.owner_id FROM public.shops s WHERE s.id = p_shop_id)), false) THEN\n    RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';\n  END IF;\n  SELECT * INTO v_s | IF false THEN\n    RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404';\n  END IF;\n  SELECT * INTO v_s
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";

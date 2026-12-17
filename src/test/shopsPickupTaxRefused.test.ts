@@ -7,9 +7,9 @@
  *
  * @mutate supabase/migrations/20261110205854_shops_pickup_address_tax_refused.sql |     NEW.tax_refused_at := NULL;\n | \n
  * @mutate supabase/migrations/20261110205854_shops_pickup_address_tax_refused.sql | REVOKE ALL ON FUNCTION public.shops_mark_pickup_address_refused(uuid, timestamptz, text) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shops_mark_pickup_address_refused(uuid, timestamptz, text) FROM PUBLIC, anon;
- * @mutate supabase/migrations/20261216024131_shops_refused_address_notice_lands_on_pickup.sql |   WHERE a.shop_id = p_shop_id AND a.updated_at = p_address_updated_at |   WHERE a.shop_id = p_shop_id
+ * @mutate supabase/migrations/20261216121200_shops_refused_address_notice_lands_on_pickup.sql |   WHERE a.shop_id = p_shop_id AND a.updated_at = p_address_updated_at |   WHERE a.shop_id = p_shop_id
  * @mutate supabase/migrations/20261110205854_shops_pickup_address_tax_refused.sql |    WHERE shop_id = p_shop_id AND updated_at = p_address_updated_at AND tax_refused_at IS NOT NULL; |    WHERE shop_id = p_shop_id AND tax_refused_at IS NOT NULL;
- * @mutate supabase/migrations/20261216024131_shops_refused_address_notice_lands_on_pickup.sql |   IF NOT v_first THEN | IF false THEN
+ * @mutate supabase/migrations/20261216121200_shops_refused_address_notice_lands_on_pickup.sql |   IF NOT v_first THEN | IF false THEN
  * @mutate supabase/migrations/20261110205854_shops_pickup_address_tax_refused.sql |   PERFORM public.require_feature('shops');\n  SELECT a.tax_refused_at |   SELECT a.tax_refused_at
  */
 import { describe, expect, it } from "vitest";

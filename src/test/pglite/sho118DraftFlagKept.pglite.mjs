@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216015519_shops_draft_flag_verdict_kept.sql (SHO-118): a DRAFT's flagged photo verdict is kept
+ * PGlite proof for 20261216120600_shops_draft_flag_verdict_kept.sql (SHO-118): a DRAFT's flagged photo verdict is kept
  * when the same photos and words are judged again (a clean answer no longer replaces it); a clean draft verdict can be
  * re-recorded; a cleared verdict (photo or word change) takes a new answer; a live item keeps its own rule.
  *
@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216015519_shops_draft_flag_verdict_kept.sql";
+const NEW = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216120600_shops_draft_flag_verdict_kept.sql";
 const OLD = MIG_DIR + "20261112222000_shops_item_rules_s2.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;

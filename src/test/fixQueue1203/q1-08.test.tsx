@@ -19,7 +19,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261216021422_shops_blocked_reads_as_not_found.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
+ * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id)\n |   SELECT true\n
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
@@ -34,7 +34,7 @@
  * @mutate src/components/shops/ShopCloseCard.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
  * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.closed_at IS NULL\n     AND (p_category IS NULL |      AND (p_category IS NULL
- * @mutate supabase/migrations/20261216021422_shops_blocked_reads_as_not_found.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261216121000_shops_blocked_reads_as_not_found.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", | ["{name} closed its shop.",

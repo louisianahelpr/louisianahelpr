@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216020516_shops_policies_by_item_kind_and_member_extras.sql (Shops audit 12-03, SHO-160 and
+ * PGlite proof for 20261216120700_shops_policies_by_item_kind_and_member_extras.sql (Shops audit 12-03, SHO-160 and
  * SHO-175, lane ml-sho-04).
  *
  *   node src/test/pglite/shopsPoliciesByItemKind.pglite.mjs                    # ALL PASS (migration 3x)
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216020516_shops_policies_by_item_kind_and_member_extras.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216120700_shops_policies_by_item_kind_and_member_extras.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

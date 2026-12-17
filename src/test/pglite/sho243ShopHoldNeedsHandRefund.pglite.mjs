@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120400_sho243_shop_hold_needs_hand_refund.sql (Shops deep audit 12-03, SHO-243).
+ * PGlite proof for 20261216120400_sho243_shop_hold_needs_hand_refund.sql (Shops deep audit 12-03, SHO-243).
  *
  *   - shop_hold_needs_hand_refund(order) stamps a closed, uncaptured, unreleased order once (true), then false;
  *     never an open or released order;
@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const MIG = new URL("../../../supabase/migrations/20261215120400_sho243_shop_hold_needs_hand_refund.sql", import.meta.url).pathname;
+const MIG = new URL("../../../supabase/migrations/20261216120400_sho243_shop_hold_needs_hand_refund.sql", import.meta.url).pathname;
 const PREV = new URL("../../../supabase/migrations/20261018164442_shops_orders_checkout.sql", import.meta.url).pathname;
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");

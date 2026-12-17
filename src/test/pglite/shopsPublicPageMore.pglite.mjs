@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216020842_shops_public_page_reviews_preorders_custom.sql (Shops audit 12-03, SHO-170, SHO-171,
+ * PGlite proof for 20261216120800_shops_public_page_reviews_preorders_custom.sql (Shops audit 12-03, SHO-170, SHO-171,
  * SHO-172; lane ml-sho-04): the shared shop link page reads public buyer reviews (stars, words, date only), each
  * item's preorder terms, and whether the shop takes custom orders; the paused answer and the privacy rules hold.
  *
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216020842_shops_public_page_reviews_preorders_custom.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216120800_shops_public_page_reviews_preorders_custom.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

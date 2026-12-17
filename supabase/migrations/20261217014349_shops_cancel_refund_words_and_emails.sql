@@ -11,7 +11,7 @@
 --                             refund made by hand in Stripe.
 --   trg_email_shop_order_notice RESTATED from 20261206171832 (newest). SHO-306: the shop's cancel and refund notices
 --                             are emailed. It also carries SHO-235's lists (fix/audit-ml-1215-sho-06,
---                             20261215120000) so whichever lands last keeps both.
+--                             20261216120000) so whichever lands last keeps both.
 -- MONEY: no amount changes; SHO-311 lets a restricted buyer reach the same refund any buyer gets. AUTHZ: SHO-311
 -- drops a ban check on the buyer's own order (the buyer_id check stays). REPLAY-SAFE: CREATE OR REPLACE, grants
 -- restated, DROP TRIGGER IF EXISTS before CREATE TRIGGER.

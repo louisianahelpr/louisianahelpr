@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120300_sho241_sho230_badge_reads_shop_parts.sql (Shops deep audit 12-03, SHO-241 + SHO-230).
+ * PGlite proof for 20261216120300_sho241_sho230_badge_reads_shop_parts.sql (Shops deep audit 12-03, SHO-241 + SHO-230).
  *
  *   SHO-241: my_badge_reads 'shop_requests' returns the caller's own shop's custom requests still waiting for an answer
  *     (status 'requested', under 7 days old, wanted date not passed), each with when it ends; never another shop's,
@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const MIG = new URL("../../../supabase/migrations/20261215120300_sho241_sho230_badge_reads_shop_parts.sql", import.meta.url).pathname;
+const MIG = new URL("../../../supabase/migrations/20261216120300_sho241_sho230_badge_reads_shop_parts.sql", import.meta.url).pathname;
 const PREV = new URL("../../../supabase/migrations/20261213073237_dec465_badge_reads_seller_asks.sql", import.meta.url).pathname;
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");

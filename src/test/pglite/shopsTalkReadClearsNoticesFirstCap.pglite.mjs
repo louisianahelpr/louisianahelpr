@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql (deep audit Shops 12-03).
+ * PGlite proof for 20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql (deep audit Shops 12-03).
  *
  * SHO-387: shops_mark_talk_read marks the caller's unread notices for THAT chat read (?talk=<id> and &talk=<id>),
  * never another chat's, never another member's, never a Declutter ?order_talk= row.
@@ -21,7 +21,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216041113_shops_talk_read_clears_notices_and_first_message_cap.sql`, "utf8");
+const SQL = readFileSync(process.env.MIGRATION_PATH ?? `${DIR}20261216121400_shops_talk_read_clears_notices_and_first_message_cap.sql`, "utf8");
 
 function cutFn(file, name) {
   const s = readFileSync(`${DIR}${file}`, "utf8");

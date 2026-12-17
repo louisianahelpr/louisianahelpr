@@ -79,7 +79,7 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     for (const fn of ["shops_set_item_at_buyer", "shop_order_line_snapshot_tax_kind", "shops_shop_items"]) {
       expect(body(fn), fn).not.toContain("fabric_cleaning'");
     }
-    // The constraint's newest statement, wherever it lives (SHO-159's 20261216021422 restated shops_shop_items, so the
+    // The constraint's newest statement, wherever it lives (SHO-159's 20261216121000 restated shops_shop_items, so the
     // file that adds the constraint is no longer the newest for every function it defines).
     const MIGS = resolve(ROOT, "supabase/migrations");
     const withCheck = readdirSync(MIGS).filter((f) => f.endsWith(".sql")).sort()

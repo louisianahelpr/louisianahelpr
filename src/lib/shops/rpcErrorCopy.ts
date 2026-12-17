@@ -269,7 +269,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     photos_required: "A live item keeps at least 3 photos. Add another one first, then remove this one.",
     shop_hidden: SC.shop_hidden,
   },
-  // SHO-121 (20261216031130): put an item's photos in order; the first is the cover.
+  // SHO-121 (20261216121300): put an item's photos in order; the first is the cover.
   shops_reorder_item_photos: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,
@@ -615,7 +615,7 @@ export const SHOPS_RPC_ERROR_COPY = {
   shops_order_delivery_address: {
     not_authenticated: SC.not_authenticated,
   },
-  // SHO-246: the town (and miles) of a held order, for its shop (20261215120500).
+  // SHO-246: the town (and miles) of a held order, for its shop (20261216120500).
   shops_held_order_where: {
     not_authenticated: SC.not_authenticated,
   },

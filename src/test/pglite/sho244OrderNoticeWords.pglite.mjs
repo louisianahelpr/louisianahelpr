@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261215120200_sho244_order_notice_words.sql (SHO-244 + SHO-222).
+ * PGlite proof for 20261216120200_sho244_order_notice_words.sql (SHO-244 + SHO-222).
  *
  *   node src/test/pglite/sho244OrderNoticeWords.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/sho244OrderNoticeWords.pglite.mjs  # RED: the old date-only words
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261215120200_sho244_order_notice_words.sql";
+const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261216120200_sho244_order_notice_words.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

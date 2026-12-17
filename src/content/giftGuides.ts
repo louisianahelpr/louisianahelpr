@@ -303,6 +303,8 @@ const giftGuidesEnglish = {
     reveal: { lead: "shh, it's a secret", title: "Your Secret Santa", tint: "oat" },
     // V-551 (audit 12-3): the h1 says what the page holds (lights and events, not gift guides); the Hub's name stays as the banner's lead.
     "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" },
+    // FTU-0915: the Hub's "hire a Helpr" page wears the guides' top too, like the Hub.
+    "/holidays/hire-a-helpr": { lead: "holiday help", title: "Hire a Helpr", tint: "green" },
     myList: { lead: "your saved gifts", title: "My Wish List", tint: "red" },
     shared: { lead: "shared with you", title: "Wish List", tint: "red" },
   } satisfies Record<string, PageBanner>,

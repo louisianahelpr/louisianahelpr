@@ -2,7 +2,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import { giftGuides as G } from "@/content/giftGuides";
 import { guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, subscribeGuidePicks } from "@/content/giftGuideCatalog";
 import { EARN_CLICKS } from "@/content/giftGuideEarnOrder";
-import { TOP10_GUIDES, TOP10_SLOTS, top10Picks, type Top10Pick } from "@/content/giftGuideTop10";
+import { TOP10_NEEDED_GUIDES, TOP10_SLOTS, top10Picks, type Top10Pick } from "@/content/giftGuideTop10";
+import { dropGuideShell } from "@/boot/guideShellDrop";
 import { PricesAsOf } from "@/components/giftGuides/PickPrice";
 import { PickRow } from "./GiftGuideView";
 
@@ -17,11 +18,18 @@ import { PickRow } from "./GiftGuideView";
 export function GiftGuideTop10() {
   useSyncExternalStore(subscribeGuidePicks, guidePicksVersion, guidePicksVersion);
   useEffect(() => {
-    for (const slug of TOP10_GUIDES) loadGuidePicks(slug).catch((e: unknown) => console.warn("gift guides Top 10: picks chunk failed", slug, e));
+    // FTU-0912: only the guides the spots name (TOP10_NEEDED_GUIDES); a failed load drops the hub's server-drawn
+    // screen at once (the Top 10 it waits for won't come), not after SHELL_MAX_MS.
+    for (const slug of TOP10_NEEDED_GUIDES) {
+      loadGuidePicks(slug).catch((e: unknown) => {
+        console.warn("gift guides Top 10: picks chunk failed", slug, e);
+        dropGuideShell();
+      });
+    }
   }, []);
-  if (!TOP10_GUIDES.every((s) => picksReady(s))) return null;
+  if (!TOP10_NEEDED_GUIDES.every((s) => picksReady(s))) return null;
   const seen = new Set<string>();
-  const pool: Top10Pick[] = TOP10_GUIDES.flatMap((slug) =>
+  const pool: Top10Pick[] = TOP10_NEEDED_GUIDES.flatMap((slug) =>
     (guideBySlug(slug)?.picks ?? []).flatMap((p) => (seen.has(p.href) ? [] : (seen.add(p.href), [{ ...p, guide: slug }]))),
   );
   const top = top10Picks(pool, TOP10_SLOTS, EARN_CLICKS);

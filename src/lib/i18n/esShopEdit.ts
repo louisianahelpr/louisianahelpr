@@ -196,6 +196,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.ie.suggestedFlagged": "Sugerido. Nuestra revisión puede mandar este artículo a un administrador antes de publicarlo.",
   "sed.ie.suggested": "Ideas sacadas de sus fotos. Revíselas y luego guarde.",
   "sed.ie.wordsKept": "Sus palabras se quedan. Borre un campo para recibir una idea para ese campo.",
+  "sed.ie.viewOnShop": "Ver en mi tienda",
   "sed.ie.listed": "Publicado en su tienda.",
   "sed.ie.notApproved": "Un administrador no aprobó este artículo.",
   "sed.ie.liveNote": "Los cambios se ven en su tienda enseguida. Si cambia la clase de artículo o su tipo, sale de la tienda hasta que lo publique otra vez.",

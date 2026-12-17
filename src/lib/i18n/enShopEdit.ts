@@ -218,6 +218,7 @@ export const enShopEdit = {
   "sed.ie.suggestedFlagged": "Suggested. Our checks may send this item to an admin before it's listed.",
   "sed.ie.suggested": "Suggested from your photos. Check it, then save.",
   "sed.ie.wordsKept": "Your words are kept. Clear a field to get a suggestion for it.",
+  "sed.ie.viewOnShop": "View on my shop",
   "sed.ie.listed": "Listed on your shop.",
   "sed.ie.notApproved": "An admin didn't approve this item.",
   "sed.ie.liveNote": "Changes stay on your shop right away. Changing what kind of item it is, or its type, takes it off until you publish it again.",

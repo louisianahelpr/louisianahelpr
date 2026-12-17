@@ -78,7 +78,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
  * paints at once; it needs none of the list's reads.
  * SHO-122: unsaved option lists or preorder settings count as unsaved edits for the page too (useReportUnsaved).
  */
-export default function ShopItemsSection({ shopId, ownerId, startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
+export default function ShopItemsSection({ shopId, ownerId, startAdding = false, startEditing = null, onTitle, onLeave, onListed, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
   shopId: string;
   ownerId: string;
   startAdding?: boolean;
@@ -86,6 +86,8 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   onEdit?: (itemId: string) => void;
   onTitle?: (title: string) => void;
   onLeave?: () => void;
+  /** SHO-139: after a Publish that went live (the shop page shows the new item). */
+  onListed?: () => void;
   lockedNote?: string | null;
   capLockedNote?: string | null;
   onAdd?: () => void;
@@ -186,6 +188,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             hasOptions={!!open && !!options.data?.has(open.id)}
             onCreated={(itemId) => setEditing(itemId)}
             onDone={stopEditing}
+            onListed={ownScreen && onListed ? onListed : undefined}
             titleHidden={ownScreen}
             publishHolds={publishHolds}
             beforePublish={open ? (

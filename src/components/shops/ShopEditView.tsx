@@ -461,7 +461,8 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })}
+              onListed={() => navigate(`/shops/${myId.data}`, { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />

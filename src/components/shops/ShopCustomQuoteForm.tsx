@@ -20,12 +20,14 @@ import "@/lib/i18n/enShopsBrowse";
 import {
   confirmCottageYear,
   fetchCottageStatus,
+  fetchShopItems,
   requiredStatements,
   serviceTypeHint,
   SHOP_ITEM_KIND_LABEL,
   SHOP_ITEM_STATEMENTS,
   SHOP_ITEM_TYPE_LABEL,
   SHOP_ITEM_TYPES,
+  type ShopItem,
   type ShopItemKind,
 } from "@/lib/shops/items";
 import { quoteCustomRequest } from "@/lib/shops/customRequests";
@@ -43,6 +45,31 @@ export function quoteCents(raw: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
   const c = Math.round(Number(t) * 100);
   return c > 0 ? c : null;
+}
+
+const LAST_KIND_KEY = "lh.shops.quote.lastKind";
+
+/** SHO-345: where a new price starts: the most common kind and type among the shop's live items (that a price can be
+ * for), else the last ones this device sent, else "Made by me". The statements are still ticked one by one. */
+export function quoteDefaults(items: readonly Pick<ShopItem, "kind" | "subtype" | "status">[] | undefined): { kind: ShopItemKind; subtype: string } {
+  const valid = (k: unknown, t: unknown): k is ShopItemKind =>
+    typeof k === "string" && (CUSTOM_QUOTE_KINDS as readonly string[]).includes(k) && SHOP_ITEM_TYPES[k as ShopItemKind].includes(t as string);
+  const counts = new Map<string, number>();
+  for (const i of items ?? []) {
+    if (i.status === "live" && valid(i.kind, i.subtype)) counts.set(`${i.kind}|${i.subtype}`, (counts.get(`${i.kind}|${i.subtype}`) ?? 0) + 1);
+  }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (top) {
+    const [kind, subtype] = top.split("|");
+    return { kind: kind as ShopItemKind, subtype };
+  }
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST_KIND_KEY) ?? "null") as { kind?: unknown; subtype?: unknown } | null;
+    if (last && valid(last.kind, last.subtype)) return { kind: last.kind, subtype: last.subtype as string };
+  } catch {
+    // Private mode or a bad value: start at the first kind.
+  }
+  return { kind: "made", subtype: SHOP_ITEM_TYPES.made[0] };
 }
 
 /** SHO-323: a day the shop can promise: tomorrow to 90 days out, on an open day. A full one is fine (the buyer picks later). */
@@ -64,8 +91,13 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const readyFrom = pickedDay ?? (wantedDate && terms.data && canBeReadyFrom(wantedDate, terms.data) ? wantedDate : "");
   const readyFromOk = !!readyFrom && !!terms.data && canBeReadyFrom(readyFrom, terms.data);
-  const [kind, setKind] = useState<ShopItemKind>("made");
-  const [subtype, setSubtype] = useState<string>(SHOP_ITEM_TYPES.made[0]);
+  // SHO-345: start on what this shop usually makes, until the shop picks.
+  const shopItems = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
+  const start = quoteDefaults(shopItems.data);
+  const [pickedKind, setKind] = useState<ShopItemKind | null>(null);
+  const [pickedSubtype, setSubtype] = useState<string | null>(null);
+  const kind = pickedKind ?? start.kind;
+  const subtype = pickedSubtype ?? (pickedKind ? SHOP_ITEM_TYPES[pickedKind][0] : start.subtype);
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
   const [ticked, setTicked] = useState<string[]>([]);
@@ -85,6 +117,11 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
       await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need, readyFrom });
     },
     onSuccess: () => {
+      try {
+        localStorage.setItem(LAST_KIND_KEY, JSON.stringify({ kind, subtype }));
+      } catch {
+        // Private mode: the next price starts from the shop's items.
+      }
       toast("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
       onDone();
     },
@@ -125,6 +162,7 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           id={id("type")}
           value={subtype}
           onChange={(e) => {
+            setKind(kind);
             setSubtype(e.target.value);
             setTicked([]);
           }}
@@ -140,7 +178,8 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
         <Input id={id("price")} inputMode="decimal" value={price} placeholder="40" onChange={(e) => setPrice(e.target.value)}
           aria-invalid={price !== "" && !priceOk} aria-describedby={id("price-help")} />
         <p id={id("price-help")} className="text-ds-11 text-muted-foreground">
-          {`From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}. The buyer's total adds any sales tax.`}
+          {/* SHO-344: whether anything comes out of the shop's price (nothing does; the buyer's total adds to it). */}
+          {`This is your price. What's added to the buyer's total, like sales tax, doesn't come out of it. From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`}
         </p>
       </div>
       <div className="space-y-1.5">
@@ -200,6 +239,10 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
           <p className="text-ds-11 text-destructive-ink">{shopsErrorMessage(cottage.error)}</p>
         )}
       </fieldset>
+      {/* SHO-344: Send price waits on this year's home-kitchen total; say so while it loads. */}
+      {kind === "home_food" && cottage.isLoading && (
+        <p className="text-ds-11 text-muted-foreground" role="status">Checking this year's home-kitchen total…</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={send.isPending} onClick={onDone}>Cancel</Button>
         <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => send.mutate()}>

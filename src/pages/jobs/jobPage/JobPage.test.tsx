@@ -1837,7 +1837,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The review window is IN the next-step line (owner 11-01, live Done-stage screenshot), never a second panel.
     const line = document.querySelector("[data-next-step]") as HTMLElement;
     await waitFor(() => expect(line.textContent).toMatch(/Rhonda/));
-    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to tap Approve and release or Something's not right, then Helpr support steps in$/);
+    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to tap Approve and release or Something's not right\. Your money stays held until you approve\.$/);
     expect(document.querySelector("[data-approve-by]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/to review — then Helpr support steps in/);
   });

@@ -98,6 +98,9 @@ export function posterFaceAction(
         tone: "primary",
         disabled: h.confirmingArrival,
       };
+    // JOB-292: "Lexi sent the fix, check it" asks for the same decision as the first approval, so the button is
+    // Approve and release (it fell to the default Message button before).
+    case "revision_fixed":
     case "approve":
       // JOB-287 (audit 12-03): create-payment refuses a release while a refund request waits, as the job page knows.
       if (h.refundWaiting) {
@@ -112,7 +115,8 @@ export function posterFaceAction(
         };
       }
       return {
-        label: "Approve and release",
+        // JOB-301: the release takes a few seconds (Stripe read + notices); say so instead of a dead grey button.
+        label: h.completing ? "Releasing…" : "Approve and release",
         onClick: h.approve,
         tone: "primary",
         disabled: h.completing,

@@ -186,7 +186,7 @@ describe("Q3-12", () => {
     const sheet = src("src/pages/posts/CompletionChoiceSheet.tsx");
     expect(sheet).toContain('<SheetHero title="What needs fixing?" />');
     expect(sheet).toContain("{submitting ? \"Sending…\" : `Send to ${whoMid}`}");
-    expect(sheet).toContain("Payment stays held until you tap Approve and release.");
+    expect(sheet).toContain("Your money stays held until you tap Approve and release."); // JOB-294 wording
     expect(sheet).not.toMatch(/Send revision request|until you mark it complete/);
     // The nightly journey clicks the sheet's real button, and the state matrix names the real dispute buttons.
     const journey = src("e2e/journeys/02-marketplace.spec.ts");
@@ -237,7 +237,7 @@ describe("Q3-12", () => {
     // The job page's approve clock names the two buttons, in English and Spanish.
     const now = Date.parse("2026-12-07T12:00:00Z");
     expect(reviewTimeLeft(now + (3 * 60 + 4) * 60_000, now))
-      .toBe("3h 4m left to tap Approve and release or Something's not right, then Helpr support steps in");
+      .toBe("3h 4m left to tap Approve and release or Something's not right. Your money stays held until you approve.");
     expect(es["jl.approveLeftV2"]).toMatch(/Aprobar y pagar.*Algo no está bien/);
     expect(es["cp.chip.revision_requested.poster"]).toBe("Arreglo pedido");
     for (const k of ["jl.approveLeftV2", "cp.chip.revision_requested.poster"] as const) expect(en[k]).not.toMatch(NO_AI);

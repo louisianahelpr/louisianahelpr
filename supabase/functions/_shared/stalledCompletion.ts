@@ -240,7 +240,16 @@ export function stalledCompletionStage(
  * Short label for the DISABLED "Work Done" affordance on the card of the person
  * who posted the job. Fits a button caption.
  */
-export const STALLED_APPROVE_DISABLED_LABEL = "Waiting on the Helpr to mark it done";
+export const STALLED_APPROVE_DISABLED_LABEL = "Waiting on your Helpr to mark it done";
+
+/**
+ * The same label naming the Helpr (JOB-282: "Waiting on Lexi to mark it done"). Falls back to
+ * {@link STALLED_APPROVE_DISABLED_LABEL} when the first name is unknown.
+ */
+export function stalledApproveDisabledLabel(helperFirstName?: string | null): string {
+  const first = (helperFirstName ?? "").trim().split(/\s+/)[0];
+  return first ? `Waiting on ${first} to mark it done` : STALLED_APPROVE_DISABLED_LABEL;
+}
 
 /**
  * THE ONE SENTENCE shown under that disabled control.
@@ -264,7 +273,8 @@ export const STALLED_APPROVE_DISABLED_REASON =
   "Your Helpr hasn't marked this job done yet — we've reminded them, and your payment stays on hold.";
 
 /** Heading over the detail, wherever a surface puts it behind a tap. */
-export const STALLED_APPROVE_DETAIL_TITLE = "Why This Is Waiting";
+/** Same words as the chip that opens it, in sentence case (JOB-282). */
+export const STALLED_APPROVE_DETAIL_TITLE = "What happens next?";
 
 /**
  * THE REST, behind the tap. Exported and pinned alongside the short line so the

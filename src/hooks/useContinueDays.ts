@@ -6,6 +6,14 @@ import { continueDaysFromCores } from "@/lib/activityCoreContinueDays";
 
 const NONE: Readonly<Record<string, ContinueDay>> = Object.freeze({});
 
+/**
+ * JOB-278: how often an OPEN card or job page re-reads its job's continue day while it is live (in progress), so a
+ * day the other side just proposed or answered shows without a remount. Only while the screen is visible (react-query
+ * pauses intervals in a background tab); one small read per open job. job_continue_days is not in the realtime
+ * publication, and a new channel per open card was more than this needs.
+ */
+export const CONTINUE_DAY_REFRESH_MS = 20_000;
+
 /** The job ids of `rows` under way: only an in-progress job can continue on another day. */
 export function inProgressJobIds(jobs: readonly ({ id: string; status?: string | null } | null | undefined)[]): string[] {
   return [...new Set(jobs.filter((j): j is { id: string; status?: string | null } => !!j && j.status === "in_progress").map((j) => j.id))].sort();
@@ -45,6 +53,8 @@ export function useContinueDay(jobId: string | null | undefined, enabled: boolea
     queryFn: () => fetchContinueDay(jobId!),
     enabled: enabled && !!jobId && !!client,
     staleTime: 30_000,
+    // JOB-278: the other side's proposal or answer reaches an open card without a remount.
+    refetchInterval: CONTINUE_DAY_REFRESH_MS,
   }, client ?? IDLE_CLIENT);
   return q.data ?? null;
 }

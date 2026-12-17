@@ -61,7 +61,7 @@ import {
   completionStalled,
   STALLED_APPROVE_DETAIL_TITLE,
   STALLED_APPROVE_DISABLED_DETAIL,
-  STALLED_APPROVE_DISABLED_LABEL,
+  stalledApproveDisabledLabel,
   STALLED_APPROVE_DISABLED_REASON,
 } from "../../../../../supabase/functions/_shared/stalledCompletion";
 import { pinJobClock } from "@/test/helpers/pinJobClock";
@@ -170,7 +170,7 @@ describe("the stalled note is one sentence, and the rest is one tap away", () =>
 
   it("the box it explains is still the row's disabled primary", () => {
     draw(stalledJob());
-    const box = screen.getByRole("button", { name: new RegExp(STALLED_APPROVE_DISABLED_LABEL, "i") }) as HTMLButtonElement;
+    const box = screen.getByRole("button", { name: new RegExp(stalledApproveDisabledLabel("Hallie"), "i") }) as HTMLButtonElement;
     expect(box.disabled, "nothing here is tappable — no money moves from this box").toBe(true);
   });
 

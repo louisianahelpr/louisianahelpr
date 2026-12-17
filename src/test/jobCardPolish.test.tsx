@@ -159,7 +159,7 @@ describe("job card polish (owner 2026-10-23)", () => {
     // Reads forwards ("2h 6m left to review", one line on a card at 375, owner 2026-10-25; when it runs out the line
     // says "Helpr support is stepping in"); since payout-after-approval (owner 2026-10-23) nothing pays automatically,
     // so the clock never promises a release.
-    expect(line.deadline?.consequenceText).toBe("left to review");
+    expect(line.deadline?.consequenceText).toBe("left to check it");
     expect(line.deadline?.expiredText).toBe("Helpr support is stepping in");
     expect(line.deadline?.consequenceText).not.toMatch(/automatic/);
   });

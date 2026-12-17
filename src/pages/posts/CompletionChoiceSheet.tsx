@@ -17,7 +17,7 @@
 import { wordInLang } from "@/lib/i18n/inLang";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronLeft, X, Upload, AlertTriangle } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -38,8 +38,7 @@ import { PhotoProofGroup } from "@/components/PhotoProof";
 import { backgroundImport } from "@/lib/chunkReload";
 import { formatPriceExact } from "@/lib/format";
 import { NOT_RIGHT_LABEL, releaseActionLabel } from "@/lib/releaseCopy";
-import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
-import { endSentence } from "@/lib/utils";
+import { STANDARD_PAYOUT_PHRASE, payoutDayLabel, standardPayoutAtIso } from "../../../supabase/functions/_shared/escrowTiming";
 import { Button } from "@/components/ui/button";
 
 // Rentals: the tenant's "Was it fixed?" answer, for a job posted from a repair
@@ -93,6 +92,16 @@ interface CompletionChoiceSheetProps {
    * fix form. The fix form told jobs.helper_id, which a crew never has, and no member could mark the fix done.
    */
   onReportProblem?: () => void;
+  /**
+   * JOB-309: a fix was asked for and the Helpr has not marked it done (workIsBackWithHelper). Approve stays live
+   * (the poster may accept the work as it is), but the sheet must not say "<who> says it's done".
+   */
+  fixOwed?: boolean;
+  /**
+   * JOB-301: the release is running (the card's completingJobId). The sheet stays open reading "Releasing…" and
+   * closes itself when the release finishes, instead of closing first and leaving a dead grey button.
+   */
+  busy?: boolean;
 }
 
 export function CompletionChoiceSheet({
@@ -111,6 +120,8 @@ export function CompletionChoiceSheet({
   onRevisionSubmitted,
   startMode = "choice",
   onReportProblem,
+  fixOwed = false,
+  busy = false,
 }: CompletionChoiceSheetProps) {
   // Who the sheet is about. A crew job has no one `helper_id` (it is null), so naming that slot printed "Former
   // member says it's done" (audit 2026-10-28 A2-B7): the crew is named instead. Guard: src/test/crewCopyNamesTheCrew.test.tsx.
@@ -163,10 +174,16 @@ export function CompletionChoiceSheet({
   };
 
   const handleConfirm = () => {
+    if (busy) return;
     hapticMedium();
-    handleClose();
     onConfirm();
   };
+  // JOB-301: close once the release this sheet started has finished (busy went true, then false).
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy && open) handleClose();
+    wasBusy.current = busy;
+  }, [busy]);
 
   const handleRevisionSubmit = async () => {
     if (!description.trim()) {
@@ -296,7 +313,7 @@ export function CompletionChoiceSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={handleClose}>
+    <Sheet open={open} onOpenChange={() => { if (!busy) handleClose(); }}>
       {/* No bespoke padding or ground. `side="bottom"` is a centred modal at
           every width now, not a floor-anchored sheet, so the safe-area bottom
           inset each sheet had written differently is dead weight — and
@@ -314,7 +331,12 @@ export function CompletionChoiceSheet({
         {mode === "choice" ? (
           <>
             {/* Board 65: the Helpr's name, never he/she; the decision with its evidence on screen. */}
-            <SheetHero title={`${who} says it's done`} />
+            <SheetHero title={fixOwed ? "Approve without the fix?" : `${who} says it's done`} />
+            {fixOwed && (
+              <p className="font-sans leading-snug text-ds-13 mb-3 font-semibold" style={{ color: "hsl(var(--amber-ink))" }} data-approve-fix-owed="">
+                {who} hasn't marked the fix done yet. Approving releases the payment as it is.
+              </p>
+            )}
 
             {(beforeUrls.length > 0 || afterUrls.length > 0) && (
               <div className="space-y-1.5 mb-3" data-approve-photos="">
@@ -336,9 +358,12 @@ export function CompletionChoiceSheet({
               )}
               {/* A money note (spec §3): tint + rust, the job price only (never the Helpr's take-home). */}
               <p className="rounded-ds-md p-3.5 font-sans text-ds-13 leading-snug text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
-                When you approve,{" "}
-                {jobPrice ? <>the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price is</> : "your payment is"}{" "}
-                released to {endSentence(groupJob ? "your Helprs" : helperName)} Their pay goes out {STANDARD_PAYOUT_PHRASE}. If something isn't right, tap "Something's not right" and the money stays held.
+                {/* JOB-299: a price on the button read as a new charge. Say it was paid at booking, that approving
+                    charges nothing new, and the DAY the pay goes out (not "3 days after the job is approved"). */}
+                You already paid{" "}
+                {jobPrice ? <>the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price </> : null}
+                when you booked. Approving doesn't charge your card again: it releases that money to{" "}
+                {groupJob ? "your Helprs" : helperName}, whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}. If something isn't right, tap "Something's not right" and the money stays held.
               </p>
               {/* JOB-461: approving does not end the Helpr Guarantee; say so before the tap (one-Helpr jobs only). */}
               {groupJob ? null : (
@@ -348,8 +373,8 @@ export function CompletionChoiceSheet({
               )}
               {/* Full width on the phone (board 65): the shell's commit button sizes to its label. */}
               <div className="flex flex-col [&>button]:w-full">
-                <SheetPrimaryAction onClick={handleConfirm}>
-                  {releaseActionLabel(jobPrice)}
+                <SheetPrimaryAction onClick={handleConfirm} disabled={busy}>
+                  {busy ? "Releasing…" : releaseActionLabel(jobPrice)}
                 </SheetPrimaryAction>
               </div>
               <Button
@@ -411,7 +436,8 @@ export function CompletionChoiceSheet({
               className="font-sans leading-relaxed text-ds-13 mb-4"
               style={{ color: "hsl(var(--olivewood) / 0.85)" }}
             >
-              {who} will be notified and can respond before the job closes.
+              {/* JOB-294: the real window (revision_deadline, 72 hours) and the real button. */}
+              {who} gets your note right away and has 3 days to fix it and tap Mark fixed.
             </p>
 
             <div className="space-y-3">
@@ -495,7 +521,7 @@ export function CompletionChoiceSheet({
                   className="font-sans leading-snug text-ds-12"
                   style={{ color: "hsl(var(--olivewood) / 0.85)" }}
                 >
-                  Payment stays held until you tap Approve and release. If {whoMid} doesn't fix it, you can open a dispute.
+                  Your money stays held until you tap Approve and release. If {whoMid} hasn't sent the fix 3 days from now, Helpr support steps in and decides.
                 </p>
               </div>
 

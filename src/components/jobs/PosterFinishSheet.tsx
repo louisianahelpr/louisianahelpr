@@ -1,8 +1,7 @@
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { formatPriceExact } from "@/lib/format";
-import { endSentence } from "@/lib/utils";
 import { POSTER_FINISH_LABEL } from "../../../supabase/functions/_shared/posterFinish";
-import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_PHRASE, payoutDayLabel, standardPayoutAtIso } from "../../../supabase/functions/_shared/escrowTiming";
 
 /**
  * THE POSTER'S "MARK DONE AND RELEASE" CONFIRM (owner 11-10, her job "Mow and Weed Eat" 7b1da54b: the continue day
@@ -52,12 +51,13 @@ export function PosterFinishSheet({
             </p>
           )}
           <p data-poster-finish-amount="">
+            {/* JOB-299: paid at booking, nothing new charged, and the day the pay goes out. */}
             {jobPrice ? (
-              <>The <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price for "{jobTitle}" is released to {endSentence(who)}</>
+              <>You already paid the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price for "{jobTitle}" when you booked.</>
             ) : (
-              <>Your payment for "{jobTitle}" is released to {endSentence(who)}</>
+              <>You already paid for "{jobTitle}" when you booked.</>
             )}{" "}
-            Their pay goes out {STANDARD_PAYOUT_PHRASE}.
+            This doesn't charge your card again: it releases that money to {who}, whose pay goes out {payoutDayLabel(standardPayoutAtIso(null)) ?? STANDARD_PAYOUT_PHRASE}.
           </p>
           <p className="text-muted-foreground">
             {onContinueDay ? "This marks the job done and ends the continue day. " : "This marks the job done. "}

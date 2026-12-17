@@ -237,6 +237,8 @@ export const enJobPoster = {
   "jp.wn.paidNamed": "Then {name} is paid",
   "jp.wn.paid": "Then your Helpr is paid",
   "jp.wn.gotIt": "Got it",
+  "jp.disputeClosedWaitsForHelprDone": "Dispute closed. Your Helpr is paid once they mark the job done.",
+  "jp.disputeResolvedReleased": "Dispute resolved. The payment is released to your Helpr.",
 } as const;
 
 addEnglish(enJobPoster);

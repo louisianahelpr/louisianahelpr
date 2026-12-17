@@ -270,3 +270,23 @@ describe("payment-confirm-reminder edge function", () => {
 // and a silent `{ data: [], error: null }` UPDATE reports success, so the poster
 // is nudged again on every tick about a job they may already have confirmed.
 // @mutate supabase/functions/payment-confirm-reminder/index.ts | if (!markErr && (marked?.length ?? 0) === 0) { | if (false) {
+
+// JOB-307: a poster who asked for a fix is not nagged to "approve it or request a revision" while the fix is owed or
+// being checked; the missed-reminder count leaves those jobs out too (as sweep_release_last_chance does).
+describe("payment-confirm-reminder: no first-approval nudge on a job with a fix asked for (JOB-307)", () => {
+  beforeEach(() => {
+    resetEnv();
+    resetSupabaseMock();
+    resetSharedMocks();
+  });
+  it("both job reads scope to revision_requested_at IS NULL", async () => {
+    const fn = await loadConfigured();
+    seedDueJob();
+    await fn.fetch(cronRequest(fn));
+    const jobReads = scenario.readQueries.filter((q) => q.table === "jobs" && q.filters.some((f) => f.column === "helper_completed_at"));
+    expect(jobReads.length).toBeGreaterThanOrEqual(2);
+    for (const q of jobReads) {
+      expect(q.filters).toContainEqual(expect.objectContaining({ op: "is", column: "revision_requested_at", value: null }));
+    }
+  });
+});

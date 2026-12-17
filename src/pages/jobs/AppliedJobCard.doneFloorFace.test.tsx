@@ -130,12 +130,14 @@ describe("the collapsed Working card during the 30-minute wait", () => {
 });
 
 describe("AUD31-78: the open Working card's wait line goes when the button turns on", () => {
-  it("arrived 29.5 min ago: 'Available in 1 min', and 31 s later the line is gone", () => {
+  it("arrived 29.5 min ago: '(1 min left)', and 31 s later the line is gone (JOB-280: the button keeps its name)", () => {
     vi.useFakeTimers({ now: Date.now(), toFake: ["setTimeout", "setInterval", "clearTimeout", "clearInterval", "Date"] });
     card(29.5, vi.fn(), true);
-    expect(screen.getAllByText(/^Available in 1 min/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\(1 min left\)/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/Available in/)).toEqual([]);
+    expect(screen.getAllByRole("button", { name: /^Mark it done/ }).length).toBeGreaterThan(0);
     act(() => { vi.advanceTimersByTime(31_000); });
-    expect(screen.queryAllByText(/^Available in/)).toEqual([]);
+    expect(screen.queryAllByText(/min left\)/)).toEqual([]);
   });
 });
 

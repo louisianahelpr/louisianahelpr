@@ -308,7 +308,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
             posterFirst
               ? wordInLang("jw.markedDoneWaitOn", `Marked done. Waiting on ${posterFirst} to approve.`, { name: posterFirst })
               : wordInLang("jw.markedDoneWait", "Marked done. Waiting on the person who posted it to approve."),
-            { jobId, at: new Date().toISOString() },
+            { jobId, at: new Date().toISOString(), posterFirst: posterFirst || null },
           );
           return;
         }

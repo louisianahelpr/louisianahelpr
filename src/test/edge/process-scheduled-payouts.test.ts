@@ -231,6 +231,39 @@ describe("process-scheduled-payouts edge function", () => {
     });
   });
 
+  // JOB-308: one payout notice per transfer. The release flip fires notify_on_payment_escrowed's "Payout released"
+  // (the mock has no trigger, so the scenario seeds its row); this function then adds only its fee note to that row.
+  describe("one payout notice per transfer (JOB-308)", () => {
+    const triggerRow = { id: "n-trigger", message: 'Your $88.00 pay for "Mow the lawn" is on its way to your bank. It lands on your usual payout schedule.' };
+    it("the trigger told the Helpr: no second 'Payout sent', and the fee note goes on the trigger's notice", async () => {
+      seedPayableJob(scenario);
+      scenario.reads.notifications = { rows: [triggerRow] };
+      const fn = await load();
+      const res = await fn.fetch(fn.request({ headers: { Authorization: `Bearer ${CRON_SECRET}` }, body: {} }));
+      expect(res.status).toBe(200);
+      expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
+      const inserted = scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert");
+      expect(inserted.filter((w) => JSON.stringify(w.payload).includes("Payout sent"))).toHaveLength(0);
+      const noted = scenario.writes.find((w) => w.table === "notifications" && w.op === "update");
+      expect((noted?.payload as { message?: string })?.message).toBe(`${triggerRow.message} Note: one-time $2.00 account setup fee deducted.`);
+      expect(noted?.filters).toContainEqual(expect.objectContaining({ op: "eq", column: "id", value: "n-trigger" }));
+    });
+    it("no fee: the trigger's notice is the only one, untouched", async () => {
+      seedPayableJob(scenario, { profile: { onboarding_fee_paid: true } });
+      scenario.reads.notifications = { rows: [triggerRow] };
+      const fn = await load();
+      await fn.fetch(fn.request({ headers: { Authorization: `Bearer ${CRON_SECRET}` }, body: {} }));
+      expect(scenario.writes.filter((w) => w.table === "notifications")).toHaveLength(0);
+    });
+    it("the trigger's row is not there: the old 'Payout sent' still goes out (never silence)", async () => {
+      seedPayableJob(scenario);
+      scenario.reads.notifications = { rows: [] };
+      const fn = await load();
+      await fn.fetch(fn.request({ headers: { Authorization: `Bearer ${CRON_SECRET}` }, body: {} }));
+      expect(scenario.writes.filter((w) => w.table === "notifications" && JSON.stringify(w.payload).includes("Payout sent"))).toHaveLength(1);
+    });
+  });
+
   describe("onboarding-fee claim + deduction", () => {
     it("claims and deducts the $2 fee on the helper's first payout", async () => {
       seedPayableJob(scenario);

@@ -2347,7 +2347,34 @@ serve(async (req) => {
           helprFaultFeeDeductedClause(helprFaultFeeCents),
         ].filter(Boolean);
         const feeNote = feeParts.length > 0 ? ` (${feeParts.join("; ")})` : "";
-        await insertNotifications(supabaseAdmin, {
+        // JOB-308: ONE payout notice per transfer. Flipping the job to 'released' (solo job, or the last crew member
+        // paid) fires notify_on_payment_escrowed, which already tells this Helpr "Payout released" with the amount
+        // from this transfer's row. Then this function only adds its fee note to that row. If the trigger's row is
+        // not there (no flip this run, or it could not be read), the old "Payout sent" notice is still written:
+        // a double is better than silence.
+        let toldByTrigger = false;
+        if (allRosterPaid && flip.ok) {
+          const { data: told, error: toldErr } = await supabaseAdmin
+            .from("notifications")
+            .select("id, message")
+            .eq("user_id", helperId)
+            .eq("job_id", job.id)
+            .eq("title", "Payout released")
+            .order("created_at", { ascending: false })
+            .limit(1);
+          const row = !toldErr && Array.isArray(told) ? (told[0] as { id?: string; message?: string } | undefined) : undefined;
+          if (row?.id) {
+            toldByTrigger = true;
+            if (feeParts.length > 0) {
+              const { error: noteErr } = await supabaseAdmin
+                .from("notifications")
+                .update({ message: `${row.message ?? ""} Note: ${feeParts.join("; ")}.`.trim() })
+                .eq("id", row.id);
+              if (noteErr) console.error(`[process-scheduled-payouts] fee note not added to the payout notice for job ${job.id}:`, noteErr.message);
+            }
+          }
+        }
+        if (!toldByTrigger) await insertNotifications(supabaseAdmin, {
           user_id: helperId,
           job_id: job.id,
           // F202 (Part 3 audit 11-09): one plain title, no "!", and where the money is going.

@@ -56,7 +56,7 @@ export const myOrderReviewKey = (orderId: string) => ["shops", "my-order-review"
 export const SHOP_REVIEWS_PAGE = 100;
 export async function fetchShopReviews(shopId: string, before?: { created_at: string; id: string }): Promise<ShopReviews> {
   const args = before ? { p_shop_id: shopId, p_before_at: before.created_at, p_before_id: before.id } : { p_shop_id: shopId };
-  return rpcData(await supabase.rpc("shops_shop_reviews", args as never),
+  return rpcData(await supabase.rpc("shops_shop_reviews", args),
     (e) => rpcErrorMessage("shops_shop_reviews", e)) as unknown as ShopReviews;
 }
 

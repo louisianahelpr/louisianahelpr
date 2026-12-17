@@ -28,8 +28,12 @@ beforeEach(() => {
   __resetBlockReadsForTests();
   globalThis.fetch = (async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch;
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // The Messages nav's open-shop-order read (useMessageSections) waits on a lazy import of src/lib/shops/orders; let it
+  // land on the stub above, not on the real fetch once restored (prodNetworkGuard).
+  await vi.dynamicImportSettled();
+  await new Promise((r) => setTimeout(r, 0));
   globalThis.fetch = realFetch;
 });
 

@@ -48,8 +48,9 @@ function useOnScreen<T extends Element>() {
 export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
-  // The same read (and key) Edit my shop's list uses; not in the gate: until it lands a price shows without "From".
+  // The same read (and key) Edit my shop's list uses. One gate with the items, so a price never repaints to "From".
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
+  const listLoading = items.isLoading || options.isLoading;
   // SHO-107: the floating "+ Add an item" steps aside while this section's own Add an item is on screen.
   const [addRef, addOnScreen] = useOnScreen<HTMLAnchorElement>();
   // The same rows ShopItemsSection lists: every item that is not taken down.
@@ -57,7 +58,7 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
   return (
     <section className="space-y-2" aria-labelledby="shop-products" data-testid="shop-dashboard-products">
       <ShopSectionHead id="shop-products" label={t("shb.prod.title")} count={items.isSuccess ? rows.length : undefined} />
-      {items.isLoading ? (
+      {listLoading ? (
         <Skeleton className="h-24 w-full rounded-2xl" />
       ) : items.isError ? (
         <ErrorState variant="inline" title={t("shb.prod.loadFailed")} body={shopsErrorMessage(items.error)} onRetry={() => void items.refetch()} />

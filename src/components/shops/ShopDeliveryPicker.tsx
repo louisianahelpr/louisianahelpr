@@ -52,6 +52,8 @@ export default function ShopDeliveryPicker({ shopId }: { shopId: string }) {
   // says so with a link instead of sending a call that can only be refused; with one saved that the map lookup
   // missed, the refusal says that instead of "save it first".
   const pickup = useQuery({ queryKey: ["shops", "my-pickup-address"], queryFn: fetchMyPickupAddress });
+  // One gate for the section: the offer and the pickup address arrive in one paint.
+  const sectionLoading = offer.isLoading || pickup.isLoading;
   const [helprNote, setHelprNote] = useState<"no_address" | "not_on_map" | null>(null);
   const helprServer = offer.data ? (offer.data.helpr_delivery === true ? "on" : "off") : undefined;
   const helprPick = useSettingPick<"on" | "off">(helprServer);
@@ -107,7 +109,7 @@ export default function ShopDeliveryPicker({ shopId }: { shopId: string }) {
     <section className="space-y-2" aria-labelledby="shop-delivery-offer">
       <h3 id="shop-delivery-offer" className="text-ds-13 font-semibold">{t("shb.set.deliveryTitle")}</h3>
       <p className="text-ds-11 text-muted-foreground">{t("shb.set.deliverySub")}</p>
-      {offer.isLoading ? (
+      {sectionLoading ? (
         // SHO-087: the placeholder is the section's own two lists, invisible under one bone.
         <SettingListBone>
           <div className="space-y-3">

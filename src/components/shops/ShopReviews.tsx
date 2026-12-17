@@ -9,6 +9,7 @@
  */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Star } from "lucide-react";
+import { formatName } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -178,7 +179,7 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
               <li key={r.id} className="py-2 text-ds-14" data-shop-review-row="">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="min-w-0 truncate text-ds-13 font-semibold" data-shop-reviewer="">{r.reviewer_name ?? t("shb.rev.neighbor")}</span>
+                    <span className="min-w-0 truncate text-ds-13 font-semibold" data-shop-reviewer="">{formatName(r.reviewer_name, t("shb.rev.neighbor"))}</span>
                     <ReviewStars rating={r.stars} />
                     <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at, lang)}</span>
                   </div>

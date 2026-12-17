@@ -17,7 +17,7 @@
  * opens its own bucket with no notice.
  *
  * @mutate src/components/job-card/JobListPage.tsx |       if (job && !jobIsUnfundedDraft(job)) { |       if (job) {
- * @mutate src/components/job-card/JobListPage.tsx |       toast(notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), { |       void (notOnPostedCopy(postedJobs.find((j) => j.id === linkedId)), {
+ * @mutate src/components/job-card/linkedJobNotOnListToast.ts |       toast(notOnPostedCopy(job), { |       void (notOnPostedCopy(job), {
  *
  * JOB-097 (review 12-06): a job whose bank payment is on its way is 'unpaid' with its PaymentIntent stored, in no
  * bucket, but Posts shows it (PendingBankPayments). A link to it said "That job is no longer in Posted." right after

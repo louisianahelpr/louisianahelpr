@@ -16,8 +16,11 @@ describe("JOB-554: Delete says it is for everyone", () => {
     expect(enMessages["msg.deleteTitle"]).toBe("Delete for everyone?");
     expect(enMessages["msg.deleteBody"]).toBe("This removes the message for you and {name}. If they already got an alert, they may have seen it. This can't be undone.");
     expect(esMessages["msg.deleteBody"]).toContain("{name}");
+    // The confirm moved to DeleteMessageConfirm.tsx (size limit); Messages hands it the other person's name.
     const page = blankComments(readFileSync("src/pages/messages/Messages.tsx", "utf8"));
-    expect(page).toMatch(/description=\{t\("msg\.deleteBody", \{ name: activeConvo\?\.otherUserName \|\| t\("msg\.thisPerson"\) \}\)\}/);
+    expect(page).toContain("otherUserName={activeConvo?.otherUserName}");
+    const dialog = blankComments(readFileSync("src/pages/messages/DeleteMessageConfirm.tsx", "utf8"));
+    expect(dialog).toMatch(/description=\{t\("msg\.deleteBody", \{ name: \(otherUserName \|\| t\("msg\.thisPerson"\)\)\.replace\(/);
   });
 });
 

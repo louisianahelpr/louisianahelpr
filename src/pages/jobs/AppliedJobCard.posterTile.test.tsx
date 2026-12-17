@@ -57,6 +57,8 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn() } })
 // Query; this card test renders without a QueryClient and is not about them.
 vi.mock("@/components/schedule/ScheduleChangeControl", () => ({ ScheduleChangeControl: () => null, ScheduleChangeAskDialog: () => null, usePendingScheduleChange: () => ({ data: null }) }));
 vi.mock("@/components/series/SeriesDatesPanel", () => ({ SeriesDatesPanel: () => null }));
+// JOB-431 (jobs train): the Helpr cancel dialog reads the strike count with React Query; not this card test's subject.
+vi.mock("@/pages/jobs/appliedJobCard/HelperCancelBookingDialog", () => ({ HelperCancelBookingDialog: () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), hapticWarning: vi.fn() }));
 vi.mock("@/components/job-card/JobCountdown", () => ({ JobCountdown: () => null }));

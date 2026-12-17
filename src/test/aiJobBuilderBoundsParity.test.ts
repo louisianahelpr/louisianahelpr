@@ -23,7 +23,7 @@
  * @mutate supabase/functions/ai-job-builder/sanitize.ts | num(r.budget_min, 10, MAX_BUDGET) | num(r.budget_min, 0, MAX_BUDGET)
  * @mutate supabase/functions/ai-job-builder/sanitize.ts | const REQUIREMENTS_MAX = 500; | const REQUIREMENTS_MAX = 1000;
  * @mutate src/components/postjob/detailsSection/detailsSectionConstants.ts | export const TITLE_MAX = 32; | export const TITLE_MAX = 28;
- * @mutate src/components/postjob/LogisticsSection.tsx | rows={2} maxLength={500} autoCapitalize="sentences" | rows={2} maxLength={1000} autoCapitalize="sentences"
+ * @mutate src/components/postjob/AccessNotesField.tsx | rows={2} maxLength={500} autoCapitalize="sentences" | rows={2} maxLength={1000} autoCapitalize="sentences"
  */
 import { describe, it, expect } from "vitest";
 import { numericConst, readCode } from "./helpers/parityReaders";
@@ -31,7 +31,8 @@ import { MAX_JOB_BUDGET_DOLLARS, MIN_JOB_BUDGET_DOLLARS } from "@/lib/moneyLimit
 
 const SANITIZE = "supabase/functions/ai-job-builder/sanitize.ts";
 const FORM_CONSTS = "src/components/postjob/detailsSection/detailsSectionConstants.ts";
-const LOGISTICS = "src/components/postjob/LogisticsSection.tsx";
+/** The access notes box moved out of LogisticsSection (component-size ratchet). */
+const ACCESS_NOTES = "src/components/postjob/AccessNotesField.tsx";
 /** The Group job card (crew size stepper) moved out of LogisticsSection (Lander 65, component-size ratchet). */
 const GROUP_CARD = "src/components/postjob/GroupJobCard.tsx";
 
@@ -74,7 +75,7 @@ function pairs(): Pair[] {
     {
       field: "special_requirements max chars",
       sanitizer: sanitizerLen("special_requirements"),
-      form: jsxAttr(LOGISTICS, /<Textarea id="requirements"/, "maxLength"),
+      form: jsxAttr(ACCESS_NOTES, /<Textarea id="requirements"/, "maxLength"),
       loose: "above",
     },
     { field: "budget_max ceiling", sanitizer: budget[1], form: MAX_JOB_BUDGET_DOLLARS, loose: "above" },

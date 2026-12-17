@@ -345,12 +345,14 @@ export function useRecordJobPageView(jobId: string | null, posterId: string | nu
 }
 
 /** The page's own reads of this job (useJobPage's keys): what a live change refetches. */
-export const JOB_PAGE_LIVE_KEYS = ["page", "page-applicants", "page-my-application", "page-tracking", "page-on-crew"] as const;
+const JOB_PAGE_LIVE_KEYS = ["page", "page-applicants", "page-my-application", "page-tracking", "page-on-crew"] as const;
 
 /**
  * JOB-208 (audit 12-03): the page follows the job live, as the lists do. The job row and its tracking come on the
  * job's shared channel (jobRealtimeBus, the one JobTracking already opens), and a poster's notices (a new applicant)
  * on the member's own channel; each refetches the page's reads of this job. The 30 s poll stays as the fallback.
+ *
+ * @public (useJobPage.liveInputs.test.tsx and the live-refresh tests call it directly)
  */
 export function useJobPageLive(id: string | undefined, userId: string | undefined, loaded: boolean, isPoster: boolean): void {
   const queryClient = useQueryClient();

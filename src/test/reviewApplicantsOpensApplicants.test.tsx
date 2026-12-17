@@ -11,7 +11,7 @@
  * @mutate src/components/job-card/useManageDeepLink.ts |     if (!target \|\| done.current === target) return;\n    const job | if (!target) return;\n    const job
  * @mutate src/components/job-card/JobListPage.tsx |   const applicantsJobId = applicantsLinkJobId(searchParams, defaultTab); |   const applicantsJobId = null;
  * @mutate src/components/job-card/useManageDeepLink.ts |   return params.get("highlight") ?? params.get("job"); |   return params.get("highlight");
- * @mutate src/components/job-card/JobListPage.tsx |     } else if (tab === "posted" && highlightJobId && !onList) { |     } else if (false) {
+ * @mutate src/components/job-card/JobListPage.tsx |     else if (tab === "posted" && highlightJobId && !onList) { |     else if (false) {
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";

@@ -15,15 +15,15 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * into reviews.feedback and reviews.tags. A tag tapped before typing used to land in the box and be saved as prose.
  */
 /** reviews_feedback_length (20261217005500). */
-export const REVIEW_TEXT_MAX = 1000;
+const REVIEW_TEXT_MAX = 1000;
 
-export function composeReviewFeedback(words: string, tags: readonly string[]): string {
+function composeReviewFeedback(words: string, tags: readonly string[]): string {
   const prose = words.trim();
   return [...(prose ? [prose] : []), ...tags].join(", ");
 }
 
 /** The words and the picked tags of a feedback string (the trailing run of known tags), words untrimmed. */
-export function splitCardFeedback(feedback: string, known: readonly string[]): { words: string; tags: string[] } {
+function splitCardFeedback(feedback: string, known: readonly string[]): { words: string; tags: string[] } {
   const parts = feedback.split(", ");
   let cut = parts.length;
   while (cut > 0 && known.includes(parts[cut - 1])) cut -= 1;

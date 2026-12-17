@@ -25,7 +25,7 @@ export function payNextLine(wallets: readonly string[] = LIVE_WALLETS): string {
  * "schedule" hold plan) that offers card and Link only, never bank, and always saves the card, which is held about
  * 4 days before the job. Its line names no bank and says the card is saved.
  */
-export function payNextSavedLine(wallets: readonly string[] = LIVE_WALLETS): string {
+function payNextSavedLine(wallets: readonly string[] = LIVE_WALLETS): string {
   const ways = ["card", ...wallets];
   return `Next: pay by ${ways.slice(0, -1).join(", ")} or ${ways[ways.length - 1]} on a secure page. Your card is saved now and held about 4 days before the job.`;
 }

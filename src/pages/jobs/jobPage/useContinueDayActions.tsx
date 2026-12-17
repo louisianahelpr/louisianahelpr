@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CONTINUE_DAY_REFRESH_MS } from "@/hooks/useContinueDays";
 import { toast } from "sonner";
 import { userFacingError } from "@/lib/userFacingError";
 import { ContinueDaySheet } from "@/components/jobs/ContinueDaySheet";
@@ -12,6 +11,9 @@ import type { RowAction } from "./JobPageActionRow";
 import type { PagePrimary } from "./posterPageActions";
 import { helperProgress } from "@/pages/jobs/appliedJobCard/steps/helperProgress";
 import type { Job } from "@/components/job-card/activityConstants";
+
+/** JOB-278: the same 20 s as the cards (useContinueDays CONTINUE_DAY_REFRESH_MS); a literal so the poller inventory reads it. */
+const CONTINUE_DAY_REFRESH_MS = 20_000;
 
 /**
  * The job page's half of "Couldn't finish: continue another day" (owner 2026-11-01, Yusef's job; src/lib/continueDay.ts):

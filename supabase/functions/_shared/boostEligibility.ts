@@ -17,12 +17,12 @@ export type BoostJob = {
   start_time?: string | null;
 };
 
-export const BOOST_NOT_LISTED = "Only a posted job that's still taking applicants can be boosted.";
-export const boostClosesTooSoon = (hours: number = BOOST_DURATION_HOURS) =>
+const BOOST_NOT_LISTED = "Only a posted job that's still taking applicants can be boosted.";
+const boostClosesTooSoon = (hours: number = BOOST_DURATION_HOURS) =>
   `This job's listing closes in under ${hours} hours, so a boost wouldn't run its full time.`;
 
 /** When the job stops listing (ms), or null when it has no date. */
-export function listingClosesMs(job: BoostJob): number | null {
+function listingClosesMs(job: BoostJob): number | null {
   const day = job.date_window_end || job.date_needed;
   if (!day) return null;
   if (job.start_time) return jobLocalStartMs(day, job.start_time);

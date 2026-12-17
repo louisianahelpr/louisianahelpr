@@ -73,7 +73,7 @@ export function lifecycleStepFor(rawStatus: string | null | undefined, released 
  * The confirmed-payment screen's tracker: THE one tracker (owner, 2026-10-21), the same four segments as chat,
  * the job page and the cards, with what the current step means under it.
  */
-/** JOB-102: a direct offer is sent to one Helpr; nobody browsing can see it, so it is never "Live now". */
+/** JOB-102: a direct offer is sent to one Helpr; nobody browsing can see it, so it is never "Live now". @public (PaymentSuccess.test.tsx reads it) */
 export const DIRECT_OFFER_CAPTION = "Sent to your Helpr. We'll tell you when they answer.";
 
 export function PaymentLifecycleSteps({ current = 0, directOffer = false }: { current?: number | null; directOffer?: boolean }) {

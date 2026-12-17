@@ -1,14 +1,14 @@
 import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { MapPin, Calendar, Clock, Timer, Repeat } from "lucide-react";
+import { MapPin, Calendar, Clock, Timer } from "lucide-react";
 import { JobRowChevron } from "./JobRowChevron";
 import { hapticLight } from "@/lib/haptics";
 import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import { JobCategoryTab } from "@/components/job/JobCategoryTab";
 import { listingChip, listingDeadline } from "@/lib/listingDeadline";
 import { useExpiryClock } from "@/lib/useExpiryClock";
-import { formatRecurrenceInterval, seriesSummary } from "@/lib/format";
+import { JobCardRepeatChip } from "./JobCardRepeatChip";
 import { earlyAccessDelayMs } from "@/lib/earlyAccess";
 import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
 import { getCity } from "@/lib/locationUtils";
@@ -516,15 +516,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               // it is the right thing to drop first.
               <>
                 {!row && <span className="shrink-0 opacity-30 hidden [@media(min-width:400px)]:inline">·</span>}
-                {/* JOB-518 (audit 1216): below 400px the whole chip was hidden, so a 12-visit series looked like a
-                    one-off on a phone. The Repeat icon (about 12px) stays at every width; the words show from 400px
-                    up and a screen reader always hears them. */}
-                <span className="shrink-0 flex items-center gap-1" data-repeat-chip="">
-                  <Repeat className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} aria-hidden="true" />
-                  <span className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
-                    <span className="sr-only">Repeats: </span>{seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval)}
-                  </span>
-                </span>
+                <JobCardRepeatChip job={job} iconClassName={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />{/* JOB-518 */}
               </>
             )}
             {/* Urgency rides the SAME line as the rest of the meta (owner,

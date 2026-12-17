@@ -7,6 +7,7 @@ import { BlockUserDialog, type BlockTarget } from "@/components/BlockUserDialog"
 import { hapticHeavy, hapticSuccess, hapticError } from "@/lib/haptics";
 import { MESSAGE_MAX_LENGTH } from "@/lib/messageLimits";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { DeleteMessageConfirm } from "./DeleteMessageConfirm";
 import { toast } from "sonner";
 import ReportDialog from "@/components/ReportDialog";
 import { useChatPresence } from "@/hooks/useChatPresence";
@@ -581,19 +582,7 @@ const Messages = () => {
       />
 
       {deleteForMeDialog}{inbox.talkSheet}
-      {/* Delete message confirmation */}
-      <BrandConfirmDialog
-        open={!!deleteMessageConfirm}
-        onOpenChange={(o) => { if (!o) setDeleteMessageConfirm(null); }}
-        title={t("msg.deleteTitle")}
-        // JOB-554 (audit 1216): the row is hard-deleted for both people (and an alert already sent keeps its preview).
-        description={t("msg.deleteBody", { name: (activeConvo?.otherUserName || t("msg.thisPerson")).replace(/[.!?]+$/, "") })}
-        primaryLabel={t("msg.delete")}
-        primaryTone="sienna"
-        primaryHaptic="warning"
-        onPrimary={() => deleteMessageConfirm && deleteMessage(deleteMessageConfirm)}
-        secondaryLabel={t("msg.cancel")}
-      />
+      <DeleteMessageConfirm messageId={deleteMessageConfirm} otherUserName={activeConvo?.otherUserName} onClose={() => setDeleteMessageConfirm(null)} onDelete={deleteMessage} />
     </>
   );
 };

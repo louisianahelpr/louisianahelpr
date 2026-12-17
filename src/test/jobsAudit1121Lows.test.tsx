@@ -173,7 +173,7 @@ describe("P29: the guest job sheet hands focus back to the card", () => {
     });
   });
   it("the guest card says what a tap does, like the member card", () => {
-    expect(src("src/components/dashboard/JobCard.tsx")).toContain('<span className="sr-only">View </span>');
+    expect(src("src/components/dashboard/JobCard.tsx")).toContain('<span className="sr-only">{`${wordInLang("jobCard.view", "View")} `}</span>');
   });
 });
 

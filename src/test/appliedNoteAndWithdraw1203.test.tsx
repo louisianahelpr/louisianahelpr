@@ -53,6 +53,8 @@ describe("JOB-136: a withheld note says so", () => {
     expect(save.indexOf("scanMessage(editMessageText)")).toBeGreaterThan(-1);
     expect(save.indexOf("scanMessage(editMessageText)")).toBeLessThan(save.indexOf(".update("));
     expect(save).toContain('.select("id, flagged_hidden")');
+    // A found violation stops the save: the dialog opens and nothing is written.
+    expect(save).toMatch(/if \(violations\.length > 0\) \{\s*hapticError\(\);\s*setNoteViolations\(violations\);\s*return;\s*\}/);
     expect(tab).toContain('<ViolationDialog violations={noteViolations} where="application"');
   });
 });

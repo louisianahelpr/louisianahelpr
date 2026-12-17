@@ -148,6 +148,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   });
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [reviewTags, setReviewTags] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [, setAlreadyReviewed] = useState(false);
   const [customTip, setCustomTip] = useState<number | undefined>(undefined);
@@ -250,6 +251,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
               rating, ...fields,
             })
             .select("id"),
+          reviewTags,
         ),
         {
           action: "post your review",
@@ -390,6 +392,8 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
               tags={quickOptions}
               feedback={feedback}
               onFeedback={setFeedback}
+              selectedTags={reviewTags}
+              onTags={setReviewTags}
               otherName={firstNameOr(revieweeName, "") || undefined}
             />
             </JobDoneSummary>

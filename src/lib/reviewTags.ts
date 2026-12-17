@@ -71,8 +71,15 @@ export async function withReviewTags<T extends PgResult>(withTags: () => Promise
 export async function insertReviewWithTags<T extends PgResult>(
   text: string,
   run: (fields: { feedback: string | null; tags?: string[] }) => PromiseLike<T>,
+  /** FTU-0438: the tags the form kept apart from the text. Given, the text is all prose and is never split. */
+  pickedTags?: readonly string[],
 ): Promise<T> {
-  const first = await run(reviewSubmitFields(text));
-  if (first.error && tagsColumnMissing(first.error)) return run({ feedback: text.trim() || null });
+  const fields = pickedTags
+    ? { feedback: text.trim() || null, tags: [...new Set(pickedTags)] }
+    : reviewSubmitFields(text);
+  const first = await run(fields);
+  if (first.error && tagsColumnMissing(first.error)) {
+    return run({ feedback: pickedTags ? reviewText(fields.feedback, fields.tags) : text.trim() || null });
+  }
   return first;
 }

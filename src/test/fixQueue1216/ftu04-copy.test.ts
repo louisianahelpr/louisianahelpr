@@ -13,7 +13,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label="Post again" | label="Re-Post"
  * @mutate src/components/jobs/MissedReturnSheet.tsx | "Send to our team" | "Send to Louisiana Helpr"
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -133,5 +133,23 @@ describe("FTU-0413: a new-time request names the person, and a clash says who is
     const src = code("src/components/schedule/ScheduleChangeControl.tsx");
     expect(src).toContain('{otherFirst ?? "They"} asked to move this to');
     expect(src).not.toContain("lapses");
+  });
+});
+
+describe("FTU-0438: tapping a review tag never types it into the text box", () => {
+  it("the card toggles its own tag list and leaves the text alone", async () => {
+    const { render, fireEvent, screen, cleanup } = await import("@testing-library/react");
+    const React = await import("react");
+    const { ReviewQuestionCard } = await import("@/components/reviewPanel/ReviewQuestionCard");
+    const onFeedback = vi.fn();
+    const onTags = vi.fn();
+    render(React.createElement(ReviewQuestionCard, { question: "How did Eli do?", rating: 5, onRating: () => {}, tags: ["On time", "Friendly"], feedback: "Great job", onFeedback, selectedTags: ["Friendly"], onTags }));
+    fireEvent.click(screen.getByRole("button", { name: "On time" }));
+    expect(onTags).toHaveBeenCalledWith(["Friendly", "On time"]);
+    fireEvent.click(screen.getByRole("button", { name: "Friendly" }));
+    expect(onTags).toHaveBeenLastCalledWith([]);
+    expect(onFeedback).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Friendly" }).getAttribute("aria-pressed")).toBe("true");
+    cleanup();
   });
 });

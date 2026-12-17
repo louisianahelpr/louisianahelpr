@@ -35,6 +35,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
   // with their columns — see ./types.
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [reviewTags, setReviewTags] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   // After a 4 or 5 star review (offerTipAfterReview, the same rule as the Job
   // done prompt) the review sheet hides and the tip sheet opens straight away.
@@ -95,6 +96,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
           ...fields,
         })
         .select("id"),
+      reviewTags,
     );
 
     if (error || !inserted || inserted.length === 0) {
@@ -186,6 +188,8 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
             tags={quickOptions}
             feedback={feedback}
             onFeedback={setFeedback}
+            selectedTags={reviewTags}
+            onTags={setReviewTags}
             otherName={firstNameOr(revieweeName, "") || undefined}
           >
           {/* JOB-364 (owner Q12 A, launch): no review photos. They uploaded to a public bucket and showed nowhere. */}

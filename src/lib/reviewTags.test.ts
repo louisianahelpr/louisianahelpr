@@ -60,4 +60,14 @@ describe("deploy-lag fallbacks", () => {
     await insertReviewWithTags("Nice., On time", async (f) => (seen.push(f), seen.length === 1 ? missing : { error: null }));
     expect(seen).toEqual([{ feedback: "Nice.", tags: ["On time"] }, { feedback: "Nice., On time" }]);
   });
+
+  it("FTU-0438: tags picked apart from the text go to tags as they are, and the text is never split", async () => {
+    const seen: unknown[] = [];
+    // The reviewer's own words happen to end in a tag's words: they stay prose.
+    await insertReviewWithTags("Great, On time", async (f) => (seen.push(f), { error: null }), ["Friendly"]);
+    expect(seen).toEqual([{ feedback: "Great, On time", tags: ["Friendly"] }]);
+    seen.length = 0;
+    await insertReviewWithTags("  ", async (f) => (seen.push(f), seen.length === 1 ? missing : { error: null }), ["On time"]);
+    expect(seen).toEqual([{ feedback: null, tags: ["On time"] }, { feedback: "On time" }]);
+  });
 });

@@ -10,8 +10,8 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * completed card's Review (ReviewForm), in both directions, so a poster rating
  * a Helpr and a Helpr rating a poster see the same layout with their own tags.
  *
- * Tags are toggled into the free text as "A, B" (the shape both writers have
- * always stored in `reviews.feedback`).
+ * FTU-0438: the picked tags are their own list (`selectedTags`), never typed into the text box, so the reviewer's
+ * own words and the chips can't mix (deleting text used to un-pick a chip). The writer sends them as reviews.tags.
  */
 export function ReviewQuestionCard({
   question,
@@ -20,6 +20,8 @@ export function ReviewQuestionCard({
   tags,
   feedback,
   onFeedback,
+  selectedTags = [],
+  onTags = () => {},
   otherName,
   children,
 }: {
@@ -29,15 +31,17 @@ export function ReviewQuestionCard({
   tags: readonly string[];
   feedback: string;
   onFeedback: (next: string) => void;
+  /** The one-tap tags picked so far (FTU-0438: kept apart from the text). */
+  selectedTags?: readonly string[];
+  onTags?: (next: string[]) => void;
   /** FTU-0421: the person being reviewed (first name), for the "won't see it until" line. */
   otherName?: string;
   /** Extra inputs under the text box (ReviewForm's photo row). */
   children?: ReactNode;
 }) {
-  const selected = (tag: string) => feedback.split(", ").includes(tag);
+  const selected = (tag: string) => selectedTags.includes(tag);
   const toggle = (tag: string) => {
-    const parts = feedback.split(", ").filter(Boolean);
-    onFeedback(parts.includes(tag) ? parts.filter((p) => p !== tag).join(", ") : [...parts, tag].join(", "));
+    onTags(selectedTags.includes(tag) ? selectedTags.filter((p) => p !== tag) : [...selectedTags, tag]);
   };
   return (
     <div

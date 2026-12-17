@@ -120,7 +120,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     title: "The person I hired didn't show up", // V-642: plain words, not "My Helpr"
     steps: [
       "From 30 minutes after the start time, open the job and tap Report no-show.",
-      "The Helpr comes off your job and it goes on their record. Our team is told about every no-show.",
+      "The Helpr comes off your job and it goes on their record.",
       "To hire someone else, change the date right away; otherwise the job is cancelled and refunded.",
     ],
   },
@@ -369,7 +369,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         // F411 (audit 11-10): the no-show steps, in the words of the Report no-show dialog (ActivityDialogs.tsx).
         q: "What if my Helpr doesn't show up?",
-        a: "From 30 minutes after the start time, open the job and tap Report no-show. The Helpr comes off your job and it goes on their record. To hire someone else, change the date right away; otherwise the job is cancelled and refunded. Our team is told about every no-show.",
+        a: "From 30 minutes after the start time, open the job and tap Report no-show. The Helpr comes off your job and it goes on their record. To hire someone else, change the date right away; otherwise the job is cancelled and refunded.",
       },
       {
         q: "Can I cancel after someone applies?",

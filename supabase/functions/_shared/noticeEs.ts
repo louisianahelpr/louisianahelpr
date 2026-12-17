@@ -1137,6 +1137,27 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["A buyer bought one of your downloads. You are paid 72 hours after the sale unless the buyer reports a problem with the file.", "Un comprador compró una de sus descargas. Se le paga 72 horas después de la venta, a menos que el comprador reporte un problema con el archivo."],
   ["A buyer reported that the seller didn't show, and the seller answered. The money is held until you decide it.", "Un comprador reportó que el vendedor no llegó, y el vendedor respondió. El dinero queda retenido hasta que usted decida."],
   ["A buyer says a paid Shops download is broken or not as described. The shop's payout is held until you decide it.", "Un comprador dice que una descarga pagada de Tiendas no funciona o no es como se describió. El pago a la tienda queda retenido hasta que usted decida."],
+  // SHO-299 (Shops audit 12-03): the Shops cancel and no-show notices that still reached Spanish readers in English
+  // (20261118055756, 20261206184543).
+  ["Missed pickup", "No vino a recoger"],
+  ["Missed appointment", "Faltó a la cita"],
+  ["Missed delivery", "No estaba para la entrega"],
+  ["The shop says you weren't there for your order on {day}. A missed appointment counts as a late cancel: nothing is refunded and the shop is paid. If you were there, contact Louisiana Helpr support.", "La tienda dice que usted no estaba para su pedido del {day}. Faltar a una cita cuenta como una cancelación tarde: no se devuelve nada y a la tienda se le paga. Si usted sí estaba, comuníquese con el soporte de Louisiana Helpr."],
+  ["You are paid for the order ({amount}).", "Se le paga el pedido ({amount})."],
+  ["The buyer cancelled the order for {day} after your refund time, so you are paid for it ({amount}).", "El comprador canceló el pedido del {day} después de su tiempo de devolución, así que se le paga ({amount})."],
+  ["The buyer cancelled the order for {day} inside your refund time. Do not make it.", "El comprador canceló el pedido del {day} dentro de su tiempo de devolución. No lo prepare."],
+  ["{amount} is on its way back to your card, less the card cost and the sales tax on it. Card refunds usually show up in 5 to 10 business days.", "{amount} va de regreso a su tarjeta, menos el costo de la tarjeta y el impuesto sobre las ventas de ese costo. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  ["{amount} is on its way back to your card, less the card cost. Card refunds usually show up in 5 to 10 business days.", "{amount} va de regreso a su tarjeta, menos el costo de la tarjeta. Los reembolsos a la tarjeta suelen verse en 5 a 10 días hábiles."],
+  // SHO-286 / SHO-280 (Shops audit 12-03, 20261217013358): the shop's handover notice says owed, "Payment sent" names
+  // the order, and a left-out order's clock runs from the ready photo.
+  ["{amount} is owed to you. We send it to your payout account shortly.", "Se le deben {amount}. Se los enviamos a su cuenta de pagos en breve."],
+  ['{amount} for your Shops order for {day} ("{q}") is on its way to your bank. Most banks show it in 2 to 5 business days.', 'Los {amount} de su pedido de Tiendas del {day} ("{q}") van en camino a su banco. La mayoría de los bancos los muestran en 2 a 5 días hábiles.'],
+  ["{amount} for your Shops order is on its way to your bank. Most banks show it in 2 to 5 business days.", "Los {amount} de su pedido de Tiendas van en camino a su banco. La mayoría de los bancos los muestran en 2 a 5 días hábiles."],
+  ["Nobody reported a problem in the 48 hours after the shop's ready photo, so the order is final and the shop is paid.", "Nadie reportó un problema en las 48 horas después de la foto de listo de la tienda, así que el pedido es final y a la tienda se le paga."],
+  // SHO-292 (Shops audit 12-03): the admin problem alert names a service or a delivery (20261217013357).
+  ["Shops service problem reported", "Problema de servicio reportado en Tiendas"],
+  ["A buyer says something is wrong with a paid Shops service. The shop's payout is held until you decide it.", "Un comprador dice que algo está mal con un servicio pagado de Tiendas. El pago a la tienda queda retenido hasta que usted decida."],
+  ["A buyer says they did not get a paid Shops delivery. The shop's payout is held until you decide it.", "Un comprador dice que no recibió una entrega pagada de Tiendas. El pago a la tienda queda retenido hasta que usted decida."],
   ["A buyer says they did not get a paid Shops order. The shop's payout is held until you decide it.", "Un comprador dice que no recibió un pedido pagado de Tiendas. El pago a la tienda queda retenido hasta que usted decida."],
   ["A buyer's custom order request ended because it wasn't answered in time. There is nothing to do.", "La solicitud de pedido personalizado de un comprador terminó porque no se respondió a tiempo. No tiene que hacer nada."],
   ["A delivery a Helpr couldn't finish has stalled. The money is held until you decide it.", "Una entrega que un Helpr no pudo terminar está detenida. El dinero queda retenido hasta que usted decida."],

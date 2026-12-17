@@ -7,7 +7,8 @@
  * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql | (i.is_seed OR s.is_seed OR public.is_test_subject(i.owner_id)) | (i.is_seed OR s.is_seed)
  * @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | PERFORM public.declutter_notify(v_owner, 'info', 'Your item is live', | PERFORM public.declutter_notify(v_owner, 'info', 'Approved',
  * @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | PERFORM public.declutter_notify(v_owner, 'warning', 'Your item wasn''t approved', | PERFORM public.declutter_notify(v_owner, 'warning', 'Rejected',
- * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |   IF NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id)) THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP\n      PERFORM public.declutter_notify(a.user_id, 'warning', 'Shops pickup problem reported', |   IF true THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP\n      PERFORM public.declutter_notify(a.user_id, 'warning', 'Shops pickup problem reported',
+ * @mutate supabase/migrations/20261217013357_shops_problem_alert_names_the_kind.sql |   IF NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id)) THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP | IF true THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP
+ * @mutate supabase/migrations/20261217013357_shops_problem_alert_names_the_kind.sql |              WHEN o.fulfillment IN ('shop_delivers', 'helpr_delivers') THEN 'Shops delivery problem reported' |              WHEN false THEN 'Shops delivery problem reported'
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |   return withoutTestRows(await fetchPendingShopItems()); |   return fetchPendingShopItems();
  */
 import { describe, expect, it } from "vitest";
@@ -43,8 +44,11 @@ describe("S007 / S008 / S048: Shops owner-side review and alerts", () => {
 
   it("S048: the pickup-problem admin alert skips test orders and test accounts itself", () => {
     const r = flat("shops_report_not_received");
+    // SHO-292: the alert names a service, a delivery or a pickup.
     expect(r).toMatch(
-      /IF NOT \(o\.is_seed OR public\.is_test_subject\(o\.buyer_id\) OR public\.is_test_subject\(o\.seller_id\)\) THEN FOR a IN SELECT DISTINCT ur\.user_id FROM public\.user_roles ur WHERE ur\.role = 'admin' LOOP PERFORM public\.declutter_notify\(a\.user_id, 'warning', 'Shops pickup problem reported',/,
+      /IF NOT \(o\.is_seed OR public\.is_test_subject\(o\.buyer_id\) OR public\.is_test_subject\(o\.seller_id\)\) THEN FOR a IN SELECT DISTINCT ur\.user_id FROM public\.user_roles ur WHERE ur\.role = 'admin' LOOP PERFORM public\.declutter_notify\(a\.user_id, 'warning', CASE WHEN public\.shop_order_is_service\(o\.id\) THEN 'Shops service problem reported' WHEN o\.fulfillment IN \('shop_delivers', 'helpr_delivers'\) THEN 'Shops delivery problem reported' ELSE 'Shops pickup problem reported' END,/,
     );
+    expect(r).toContain("THEN 'A buyer says something is wrong with a paid Shops service. The shop''s payout is held until you decide it.'");
+    expect(r).toContain("THEN 'A buyer says they did not get a paid Shops delivery. The shop''s payout is held until you decide it.'");
   });
 });

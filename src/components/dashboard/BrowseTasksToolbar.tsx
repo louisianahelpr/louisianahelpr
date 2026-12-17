@@ -11,6 +11,7 @@ import { hapticLight } from "@/lib/haptics";
 import type { BrowseTasksToolbarProps } from "./browseTasksToolbar/types";
 import { BrowseViewToggle } from "./browseTasksToolbar/BrowseViewToggle";
 import { JobsSaveSearchRow } from "./JobsSaveSearchRow";
+import { applySavedJobSearch } from "./applySavedJobSearch";
 
 // SS-4's pill loads on demand (JobsSaveSearchRow.tsx; a static import put it in the entry chunk's preload list, Q178).
 // The filter sheet loads on demand too. It is closed on every first paint, yet its static import put FilterSheet,
@@ -357,23 +358,8 @@ export function BrowseTasksToolbar({
             // feed to every category of job under $200.
             searchQuery: filters.searchQuery,
           }}
-          onApplySearch={(saved) => {
-            // Restore EVERY dimension the search was saved with. Anything left
-            // out here comes back wider than the user saved it, with nothing
-            // on screen to say so.
-            filters.setSearchQuery(saved.query ?? "");
-            // Open the search field when a query comes back, for the same
-            // reason useDashboardFilters opens it for `?q=`: a restored query
-            // that is applied but invisible reads as a broken feed.
-            if (saved.query) filters.setSearchOpen(true);
-            filters.setSelectedCategory(saved.category);
-            filters.setMinBudget(saved.min_budget ? String(saved.min_budget) : "");
-            filters.setMaxBudget(saved.max_budget ? String(saved.max_budget) : "");
-            // The radius round-trips through the same `nearby:<miles>` token
-            // the filter state uses; it is stored as a number now, because a
-            // token in a text column is what made the alert unmatchable.
-            filters.setLocationFilter(saved.radius_miles ? `nearby:${saved.radius_miles}` : "");
-          }}
+          // JOB-030: clears every other filter first and marks the search seen (applySavedJobSearch).
+          onApplySearch={(saved) => { void applySavedJobSearch(filters, saved, user?.id); }}
         />
         </Suspense>
       )}

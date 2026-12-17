@@ -36,7 +36,7 @@ export function LanguageToggle({ className = "", variant = "links" }: { classNam
             aria-pressed={lang === l}
             data-account-setting
             onClick={() => choose(l)}
-            className={`min-h-[44px] min-w-[44px] rounded-full px-3.5 text-ds-15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--olivewood))] ${lang === l ? "bg-[hsl(var(--bark))] font-semibold text-white" : "font-medium text-foreground"}`}
+            className={`min-h-[44px] min-w-[44px] rounded-full px-3.5 text-ds-15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${lang === l ? "bg-[hsl(var(--bark))] font-semibold text-white" : "font-medium text-foreground"}`}
           >
             {t(NAME[l])}
           </button>

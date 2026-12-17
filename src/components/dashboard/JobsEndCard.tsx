@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 
 type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
@@ -40,6 +41,9 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
   onAlerts: () => Promise<void>;
 }) {
   const qc = useQueryClient();
+  // Q1586: the Post a job link greys out under 18 and says why on tap, like every other /post-job entry.
+  const { gate, gatedProps } = useAgeGate();
+  const navigate = useNavigate();
   const { data } = useQuery({
     queryKey: alertsKey(userId),
     enabled: !!userId,
@@ -58,7 +62,7 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       footnote={
         <span data-jobs-end-post="">
           {wordInLang("jh.end.needHelp", "Need a hand yourself?")}{" "}
-          <Link to="/post-job" className="font-semibold text-primary underline underline-offset-2">{wordInLang("jh.end.postJob", "Post a job")}</Link>
+          <Link to="/post-job" {...gatedProps("post")} onClick={(e) => { e.preventDefault(); gate("post", () => navigate("/post-job"))(); }} className="font-semibold text-primary underline underline-offset-2">{wordInLang("jh.end.postJob", "Post a job")}</Link>
         </span>
       }
     />

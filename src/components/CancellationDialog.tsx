@@ -500,7 +500,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
                 </p>
                 <div className="flex items-center gap-1.5 mt-1.5">
                   <CheckCircle className="w-3 h-3 text-primary shrink-0" />
-                  <span className="text-ds-11 text-primary font-medium">Nothing goes to a Helpr · No consequences</span>
+                  <span className="text-ds-11 text-primary font-medium">Nothing goes to a Helpr · No strike for you</span>
                 </div>
               </div>
             </div>

@@ -223,11 +223,12 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // which already carries 20260925143327's "The person who posted this job" rewrite), so that rewrite is superseded.
     // (2026-12-15: 10.) JOB-408 (20261215233411) re-created helper_abort_job from its LIVE body (pg_get_functiondef read
     // 12-15, which carries 20260925143327's and 20261030220537's rewrites), so both are superseded for it.
-    expect(rewritten.length).toBe(10);
+    // (2026-12-17: 9.) FTU-0334 (20261217024143, audit 12-16 lane ftu-03) re-created notify_helper_application_viewed
+    // as a plain CREATE that names the poster, so 20260925143327's in-place rewrite (#30) of it is superseded; no
+    // function still carries one of that migration's rewrites.
+    expect(rewritten.length).toBe(9);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
-    expect(copy.sort()).toEqual([
-      "notify_helper_application_viewed",
-    ]);
+    expect(copy.sort()).toEqual([]);
   });
 
   it("the detector expects the same post-rewrite body the repo-side guards read, for every rewritten function", () => {

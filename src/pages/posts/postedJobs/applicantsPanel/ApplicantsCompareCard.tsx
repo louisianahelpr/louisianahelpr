@@ -1,3 +1,4 @@
+import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Button } from "@/components/ui/button";
 import { formatName } from "@/lib/utils";
@@ -44,7 +45,7 @@ export function ApplicantsCompareCard({
   if (picked.length > 0 && picked.every((a) => categoryCount(a) !== undefined)) {
     rows.push({ label: `${sentenceCaseLabel(jobCategoryLabel(category))} jobs`, text: joined((a) => String(categoryCount(a))) });
   }
-  rows.push({ label: "ID verified", text: joined((a) => (a.profiles?.is_id_verified === true ? "yes" : idOn ? "after hire" : "no")) });
+  rows.push({ label: ID_VERIFIED_LABEL, text: joined((a) => (a.profiles?.is_id_verified === true ? "yes" : idOn ? "after hire" : "no")) });
   if (picked.some((a) => distanceOf(a))) rows.push({ label: "Distance", text: joined((a) => distanceOf(a) ?? "not shared") });
 
   return (

@@ -57,6 +57,8 @@ export const SURFACES: Surface[] = [
     note: "/support signed in: the admin-queue row" },
   { file: "src/pages/info/Support.tsx", kind: "invoke", target: "contact-support", channel: "contact-support",
     note: "/support, signed in or guest" },
+  { file: "supabase/functions/admin-user-actions/index.ts", kind: "entry", target: "/support?topic=", channel: "support-redirect",
+    note: "FTU-1641 (audit 12-16): the ID-rejected notice and email link to /support on the message topic, subject ID check (contact-support)" },
   { file: "src/pages/info/Safety.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "fix queue Q3-17 FTU-0923: the Safety page's Contact support link opens the form on Report someone (contact-support)" },
   { file: "src/pages/info/HelpCenter.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",

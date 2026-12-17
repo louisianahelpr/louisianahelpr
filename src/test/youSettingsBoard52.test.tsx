@@ -81,7 +81,7 @@ describe("You › Settings, board 52", () => {
 
   it("rows open their tabs and Log out asks to log out", () => {
     const { onSelectTab, onRequestLogout } = renderSettings();
-    fireEvent.click(screen.getByText("Notifications"));
+    fireEvent.click(screen.getByText(TAB_TITLES.notifications)); // "Notification settings" since FTU-0604
     fireEvent.click(screen.getByText("Account and security"));
     // A3-C16: Your account › Blocked people opens the list of people you blocked.
     fireEvent.click(screen.getByText("Blocked people"));

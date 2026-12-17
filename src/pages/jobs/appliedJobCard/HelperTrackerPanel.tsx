@@ -3,8 +3,7 @@ import { useJobRescheduled } from "@/hooks/useJobRescheduled";
 import { helprConfirmClosed } from "@/lib/jobDate";
 import { JobTracking, type TrackingData } from "@/components/JobTracking";
 import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
-import { hasDateWindow } from "@/lib/jobDateWindow";
-import { formatJobDate } from "@/lib/dateUtils";
+import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 
@@ -175,7 +174,7 @@ export function HelperTrackerPanel({
        `rounded-2xl liquid-glass p-3` wrapper: a bordered box inside the card.
        Guard: src/test/noNestedTrackerCard.test.ts (cross-file job-card walk). */
     <div className="space-y-2">
-      {showIdLine && <IdentityPromptCard compact reason="start" idvStatus={me?.idv_status} beforeDay={job.date_needed && !hasDateWindow(job) ? formatJobDate(job.date_needed) : null} />}
+      {showIdLine && <IdentityPromptCard compact reason="start" idvStatus={me?.idv_status} beforeDay={job.date_needed && !hasDateWindow(job) ? jobDayLabel(job) : null} />}
       {/* `isHelper={!gateActive}`: while the Confirmed step is outstanding this
           panel owns the helper's controls, so the tracker draws the rail only
           and cannot offer "I'm on my way" out of order. The two side effects

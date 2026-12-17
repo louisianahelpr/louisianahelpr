@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ToggleChip } from "@/components/ui/ToggleChip";
 import { formatName } from "@/lib/utils";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -363,15 +364,9 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
         {!loading && !isError && places.length > 1 && (
           <div data-home-history-places="" role="group" aria-label="Filter by place" className="flex flex-wrap gap-2">
             {[null, ...places].map((p) => (
-              <button
-                key={p ?? "all"}
-                type="button"
-                aria-pressed={placeOn === p}
-                onClick={() => setPlace(p)}
-                className={`min-h-[44px] px-3.5 rounded-full text-ds-13 font-semibold transition-colors ${placeOn === p ? "btn-grad-primary text-[hsl(var(--parchment))]" : "bg-secondary/60 text-foreground ctl-tint"}`}
-              >
+              <ToggleChip key={p ?? "all"} pressed={placeOn === p} onClick={() => setPlace(p)}>
                 {p ?? "All places"}
-              </button>
+              </ToggleChip>
             ))}
           </div>
         )}

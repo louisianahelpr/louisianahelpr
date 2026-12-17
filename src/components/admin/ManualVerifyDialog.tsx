@@ -96,6 +96,7 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
             placeholder={MANUAL_VERIFY_NOTE_PROMPT}
             value={note}
             onChange={(e) => setNote(e.target.value)}
+            maxLength={1000} /* admin-user-actions keeps the first 1000 characters of a note */
             rows={3}
           />
           {/* The SHARED notice box. This was a bespoke accent-tinted card —

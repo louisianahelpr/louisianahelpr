@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { APPLICATION_ATTACHMENT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
@@ -154,8 +155,9 @@ export const AppliedJobsTab = ({
     }
     // Best-effort log — fire-and-forget, never blocks the toast.
     logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
-    // FTU-0335: the card just disappeared with nothing said; say it worked.
-    toast.success(`Withdrawn from "${jobTitle}"`);
+    // FTU-0335: the card just disappeared with nothing said; say it worked. confirmConsequential, because the app's
+    // toast policy drops a plain toast.success (docs/audit/toast-inventory.json: renders false).
+    confirmConsequential(`Withdrawn from "${jobTitle}"`);
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);

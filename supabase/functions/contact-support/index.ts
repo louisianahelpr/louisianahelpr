@@ -68,6 +68,7 @@ import { SupportReceiptEmail } from '../_shared/email-templates/support-receipt.
 import { SUPPORT_RECEIPT_TEMPLATE, supportReceiptCopy } from '../_shared/supportReceipt.ts'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { serve } from "../_shared/buildStamp.ts";
+import { caughtMessage } from '../_shared/caughtMessage.ts'
 
 // Mirrors SUPPORT_TOPICS in src/lib/supportTopics.ts — edge functions run on
 // Deno and cannot import from src/. Change both together.
@@ -441,7 +442,7 @@ serve(async (req) => {
         })
         if (!queued.ok) console.error('[contact-support] receipt not queued:', queued.error)
       } catch (receiptErr) {
-        console.error('[contact-support] receipt failed:', receiptErr instanceof Error ? receiptErr.message : String(receiptErr))
+        console.error('[contact-support] receipt failed:', caughtMessage(receiptErr))
       }
     }
 

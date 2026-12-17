@@ -40,7 +40,7 @@ const renderCard = () =>
       </MemoryRouter>
     </QueryClientProvider>,
   );
-const open = { id: "j1", created_at: "2026-12-01T00:00:00Z", helper_id: null, status: "open", poster_completed_at: null, payment_status: "paid" };
+const open = { id: "j1", created_at: "2026-12-01T00:00:00Z", helper_id: null, status: "open", poster_completed_at: null, payment_status: "escrow" };
 
 afterEach(() => { cleanup(); rows = []; pending = 0; });
 

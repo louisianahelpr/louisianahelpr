@@ -82,9 +82,11 @@ vi.mock("@/integrations/supabase/client", () => {
 const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders", "from:shop_orders"];
 const WANT_TODOS = ["Answer a refund request", "Pick who gets Patio chairs"];
 
+let lastQc: QueryClient | null = null;
 function run(opts: { appRetry?: boolean } = {}) {
   // appRetry: the app's own QueryClient retries (React Query's default, 3 with backoff); the badge read must not.
   const qc = new QueryClient(opts.appRetry ? {} : { defaultOptions: { queries: { retry: false } } });
+  lastQc = qc;
   const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: qc }, children);
   return renderHook(() => useNeedsYouTodos({ id: "u1" } as SupaUser), { wrapper });
 }
@@ -94,6 +96,10 @@ const settle = () => new Promise((r) => setTimeout(r, 50));
 describe("the To-do badge's one read (my_badge_reads)", () => {
   afterEach(() => {
     cleanup();
+    // Stop any read still in flight or retrying, so it never lands in the next case's call list.
+    lastQc?.cancelQueries();
+    lastQc?.clear();
+    lastQc = null;
     rig.calls = [];
     rig.keys = [];
     rig.badge = null;
@@ -132,6 +138,8 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     rig.badge = () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.my_badge_reads(p_keys) in the schema cache", hint: null } });
     const { result } = run();
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
+    // Under CI load the fallback reads can still be starting: wait for the full set, not a fixed 50 ms.
+    await waitFor(() => expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort()), { timeout: 5000 });
     await settle();
     expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort());
   });
@@ -140,6 +148,8 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     rig.badge = () => ({ data: null, error: { code: "500", message: "upstream timeout" } });
     const { result } = run();
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
+    // Under CI load the fallback reads can still be starting: wait for the full set, not a fixed 50 ms.
+    await waitFor(() => expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort()), { timeout: 5000 });
     await settle();
     expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort());
   });

@@ -95,7 +95,8 @@ describe("Q5-156 notices", () => {
     // admin-user-actions also writes staff-only replies ("User is already an admin."): check the member notices.
     const actions = code("supabase/functions/admin-user-actions/index.ts");
     expect(actions).not.toMatch(/'An admin reviewed/);
-    expect(actions).toContain("'Our team reviewed your verification and could not approve it.");
+    // FTU-0756/1641 reworded the ID rejection; it still names our team.
+    expect(actions).toContain("'Our team couldn\\'t approve your ID check.'");
 
     expect(code("supabase/functions/admin-update-email/index.ts")).toContain("subject: 'Your Louisiana Helpr email address was changed'");
     const reply = code("supabase/functions/admin-support-reply/index.ts");

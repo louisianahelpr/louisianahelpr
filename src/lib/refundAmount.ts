@@ -144,3 +144,16 @@ export function posterCancelKeptFeeCents(
 export function crewFeeShareReturnCents(i: { customerFeeCents: number; actualFeeCents: number; proRataCents: number }): number {
   return Math.min(cents(i.proRataCents), Math.max(0, cents(i.customerFeeCents) - cents(i.actualFeeCents)));
 }
+
+/**
+ * JOB-465: client mirror of the edge priceRefundWithTaxCents (a Helpr Guarantee refund is the price share plus the
+ * tax charged on it; the caller caps it). Kept identical by refundAmount.parity.test.ts.
+ */
+export function priceRefundWithTaxCents(i: { priceCents: number; taxCents: number | null | undefined; taxableCents: number }): number {
+  const price = cents(i.priceCents);
+  const tax = cents(i.taxCents);
+  const taxable = cents(i.taxableCents);
+  if (price === 0 || tax === 0 || taxable === 0) return price;
+  return price + Math.round((price * tax) / taxable);
+}
+

@@ -36,6 +36,8 @@ import { MemoryRouter } from "react-router-dom";
 import { useEffect } from "react";
 import type { Job, PayoutLedgerRow, StripePayoutData } from "./earningsTab/types";
 
+// FTU-1367: the balances row has its own reads (src/test/moneyBalancesFtu1367.test.tsx); not this file's subject.
+vi.mock("@/components/profile/earningsTab/MoneyBalances", () => ({ MoneyBalances: () => null }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
     user: { id: "helper-1" },

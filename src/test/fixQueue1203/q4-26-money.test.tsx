@@ -17,6 +17,8 @@ import { useEffect, type ReactNode } from "react";
 import type { Job, StripePayoutData } from "@/components/profile/earningsTab/types";
 import type { HomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 
+// FTU-1367: the balances row has its own reads (src/test/moneyBalancesFtu1367.test.tsx); not this file's subject.
+vi.mock("@/components/profile/earningsTab/MoneyBalances", () => ({ MoneyBalances: () => null }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: "helper-1" }, profile: { subscription_tier: "free", subscription_expires_at: null, stripe_account_id: "acct_1" }, loading: false }),
 }));

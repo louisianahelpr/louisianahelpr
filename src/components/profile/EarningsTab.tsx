@@ -45,6 +45,7 @@ import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import { MoneyViewSwitcher, MoneyChooseView } from "@/components/profile/earningsTab/MoneyViewSwitcher";
+import { MoneyBalances } from "@/components/profile/earningsTab/MoneyBalances";
 import { useMoneyOpenView } from "@/components/profile/earningsTab/useMoneyOpenView";
 import { SpentSection } from "@/components/profile/earningsTab/SpentSection";
 import { MoneyTaxNote } from "@/components/profile/earningsTab/MoneyTaxNote";
@@ -377,6 +378,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       {/* EARNED | SPENT (Q1177, owner 2026-10-04). Needs no data, so it is
           never held back. */}
       <MoneyViewSwitcher value={view} onChange={chooseView} />
+      {/* FTU-1367: gift card balance and referral credit, on both halves, only when above $0. */}
+      <MoneyBalances />
 
       {/* SPENT: its own read, its own bones (SpentSection). */}
       {view === "spent" && <SpentSection />}

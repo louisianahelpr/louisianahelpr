@@ -158,6 +158,11 @@ export const enMoneyPages = {
   "mny.rc.summary": "Form 1099-K (sent by Stripe)",
   "mny.rc.january": "In January, if you pass the IRS threshold",
   "mny.rc.taxExport": "Download your earnings statement",
+  // FTU-1367: balances under Money's Earned | Spent switcher (MoneyBalances.tsx).
+  "mny.bal.gift": "Gift card balance",
+  "mny.bal.useIt": "Use it",
+  "mny.bal.referral": "Referral credit",
+  "mny.bal.seeIt": "See it",
   // Payout history
   "mny.ph.none": "No payouts yet. When Stripe sends money to your bank, it shows here.",
   "mny.ph.notSetUp": "Set up payouts on the Money page and your bank payouts will show here.",

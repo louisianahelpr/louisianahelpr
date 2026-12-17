@@ -3,8 +3,8 @@
  * delivery pay: the "Payout account verified" notice ("receive payments for completed jobs", sent from both writers,
  * accountUpdated.ts and connectGateSync.ts) and Money's bank card ("when jobs are completed"). Each now names all three.
  *
- * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
- * @mutate supabase/functions/_shared/connectGateSync.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
+ * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | Pay for jobs, Declutter sales and deliveries goes there. | Pay for completed jobs goes there.
+ * @mutate supabase/functions/_shared/connectGateSync.ts | Pay for jobs, Declutter sales and deliveries goes there. | Pay for completed jobs goes there.
  * @mutate src/components/PayoutSetupForm.tsx | Declutter sales and deliveries go there once they're done. Stripe then sends | Pay goes there when jobs are completed. Stripe then sends
  */
 import { describe, expect, it } from "vitest";

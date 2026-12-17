@@ -4,7 +4,7 @@
  * stop the job), the payout setup note under the step sections (the pay waits either way).
  *
  * @mutate src/pages/jobs/AppliedJobCard.tsx | amountLabel={null} only="problem" />} | amountLabel={null} />}
- * @mutate src/pages/jobs/AppliedJobCard.tsx | amountLabel={`$${formatPriceFloor(payout)}`} only="setup" />} | amountLabel={`$${formatPriceFloor(payout)}`} only="problem" />}
+ * @mutate src/pages/jobs/AppliedJobCard.tsx | amountLabel={`$${formatPriceFloor(payout)}`} only="setup" firstPayoutFee={firstPayoutFee} />} | amountLabel={`$${formatPriceFloor(payout)}`} only="problem" firstPayoutFee={firstPayoutFee} />}
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

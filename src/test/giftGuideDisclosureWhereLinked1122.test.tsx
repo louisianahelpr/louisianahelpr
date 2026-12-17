@@ -21,7 +21,7 @@
  * @mutate src/pages/info/giftGuides/fun/FunPage.tsx | .gg-fun{margin:0;padding:4px 0 24px} | .gg-fun{max-width:640px;margin:0;padding:4px 0 24px}
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | @media (min-width:1024px){.pr-card-wide{flex-direction:row; | @media (min-width:1024px){.pr-card-wide{flex-direction:column;
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub=""> | <Link to="/holidays" data-gift-side-holiday-hub="">
- * @mutate src/components/Navbar.tsx | if (under("/gift-guides") \|\| path === "/holidays") return "guides"; | if (under("/gift-guides")) return "guides";
+ * @mutate src/components/Navbar.tsx | if (under("/gift-guides") \|\| path === "/holidays" \|\| path === "/holidays/hire-a-helpr") return "guides"; | if (under("/gift-guides") \|\| path === "/holidays/hire-a-helpr") return "guides";
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-soon[data-gift-my-list-empty]{text-align:left; | .gg-soon[data-gift-my-list-empty]{text-align:center;
  * @mutate src/pages/info/GiftGuides.tsx |   const countRow = phone && Boolean(guide) && !deals; |   const countRow = (phone && Boolean(guide) && !deals) \|\| guide?.slug === "25-days-sponsors";
  */

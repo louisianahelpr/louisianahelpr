@@ -17,7 +17,7 @@
  * @mutate src/components/marketing/PublicHeaderPage.tsx |   const actions = guestJoin && phoneAppChrome && !isWebDesktop ? <> |   const actions = phoneAppChrome && !isWebDesktop ? <>
  * @mutate src/pages/info/Safety.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("safety.title")} | <PublicHeaderPage phoneAppChrome title={t("safety.title")}
  * @mutate src/components/marketing/PublicHeaderPage.tsx |       titleActions={actions} |       titleActions={titleActions}
- * @mutate src/pages/info/SmsOptIn.tsx | bottomPaddingClassName="pb-8" hideGuestJoinCard> | bottomPaddingClassName="pb-8">
+ * @mutate src/pages/info/SmsOptIn.tsx | bottomPaddingClassName="pb-8" hideGuestJoinCard headerWrapperClassName | bottomPaddingClassName="pb-8" headerWrapperClassName
  * @mutate src/components/marketing/FaqRow.tsx |           {links && links.length > 0 && ( |           {false && links && (
  * @mutate src/pages/info/HelpCenter.tsx |  links={answerLinks(anchor, item.a)} /> |  />
  * @mutate src/pages/info/helpCenter/helpAnswerLinks.ts |     const links = all.filter((l, i) => (!l.membersOnly \|\| !!user) && all.findIndex((x) => x.to === l.to) === i); |     const links = all.filter((l, i) => all.findIndex((x) => x.to === l.to) === i);
@@ -291,7 +291,7 @@ describe("Q3-17: the in-app-look public pages", () => {
     );
     expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
     expect(within(screen.getByTestId("page-header")).getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fsms-opt-in");
-    expect(blankComments(readFileSync("src/pages/info/SmsOptIn.tsx", "utf8"))).toContain(" bottomPaddingClassName=\"pb-8\" hideGuestJoinCard>");
+    expect(blankComments(readFileSync("src/pages/info/SmsOptIn.tsx", "utf8"))).toContain(" bottomPaddingClassName=\"pb-8\" hideGuestJoinCard ");
     cleanup();
     // Q3-17 review: opt-in. A phoneAppChrome page without guestJoin (the guest job page) gets neither.
     render(

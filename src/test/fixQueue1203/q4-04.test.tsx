@@ -1,7 +1,7 @@
 /**
  * Fix queue 2026-12-03, Q4-04 (the giveaway pages /25days and /sponsor). One test per finding, named with its id.
  *
- * @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-eyebrow">{E.eyebrow}</p> |         <p className="lh25-eyebrow">{C.hero.eyebrow}</p>
+ * @mutate src/components/sponsor/Sections.tsx |         <p className="lh25-eyebrow lh25-eyebrow-entrant">{E.eyebrow}</p> |         <p className="lh25-eyebrow lh25-eyebrow-entrant">{C.hero.eyebrow}</p>
  * @mutate src/pages/sponsor/SponsorPage.tsx |             <Lineup shopLink /> |             <Lineup />
  * @mutate src/components/sponsor/Sections.tsx |         <Link to={C.links.giftGuides}>{C.footer.giftGuidesLink}</Link>\n |         {null}\n
  * @mutate supabase/functions/_shared/sponsorSignup.ts |   return closedGiveawayDays(ALL_GIVEAWAY_DAYS, nowMs).length === ALL_GIVEAWAY_DAYS.length; |   return false;

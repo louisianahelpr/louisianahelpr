@@ -11,7 +11,7 @@
  * plain business-number link with its help line, and an About example with a kinder contact rule.
  *
  * @mutate src/components/shops/PublicShopView.tsx |           ) : !ordersOpen ? ( |           ) : false ? (
- * @mutate src/components/shops/PublicShopView.tsx | signupTo={ordersOpen ? `/signup?redirect=${back}` : null} | signupTo={`/signup?redirect=${back}`}
+ * @mutate src/components/shops/PublicShopView.tsx | signupTo={!signedIn && ordersOpen ? `/signup?redirect=${back}` : null} | signupTo={!signedIn ? `/signup?redirect=${back}` : null}
  * @mutate src/components/shops/PublicShopView.tsx |       {ordersOpen && <>\n |       {true && <>\n
  * @mutate src/components/shops/ShopDashboardView.tsx | <ShopsNotice title={tr("shb.dash.welcomeTitle")} empty> | <ShopsNotice title={tr("shb.dash.noShop")} empty>
  * @mutate src/components/shops/ShopEditView.tsx |       <p className="text-ds-11 text-muted-foreground">{t("sed.categoryHint")}</p>\n |

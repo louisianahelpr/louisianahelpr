@@ -15,6 +15,8 @@ import { render, screen, within } from "@testing-library/react";
 import { ApplicationSentDialog } from "@/components/dashboard/ApplicationSentDialog";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
+// Train merge (FTU-1744): Application sent reads the member's payout account and the payout-setup switch.
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => "needs_hire", usePayoutSetupPaused: () => true }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, loading: false }) }));

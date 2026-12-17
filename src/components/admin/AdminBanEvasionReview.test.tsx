@@ -136,7 +136,7 @@ describe("AdminBanEvasionReview (Q1324)", () => {
 
   // Q1416: the phone and ID near-matches are doubt-checks too, listed beside
   // the name, each named for what matched.
-  // @mutate src/components/admin/AdminBanEvasionReview.tsx |   phone_near: "Same last 7 phone digits", |
+  // @mutate src/components/admin/banEvasionKinds.ts |   phone_near: "Same last 7 phone digits", |
   it("lists phone and ID near-matches with what matched (Q1416)", async () => {
     namesResult = {
       data: [

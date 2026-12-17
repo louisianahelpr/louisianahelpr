@@ -3,7 +3,7 @@
  *
  * FTU-0335: a withdraw that worked closed the sheet with nothing said, and the sheet never said the poster is told.
  * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
- * @mutate src/pages/jobs/AppliedJobsTab.tsx |  subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`} |
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |  subtitle={`${withdrawTarget?.posterFirst \|\| "The person who posted it"} will see that you withdrew.`} |
  * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined").
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined");\n      await refresh(); |       await refresh();
  */

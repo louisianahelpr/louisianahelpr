@@ -6,7 +6,7 @@
  * @mutate src/pages/info/legal/CommunityRulesLink.tsx |   return useContext(InAppLegalContext) ? IN_APP_COMMUNITY_RULES_HREF : PUBLIC_COMMUNITY_RULES_HREF; |   return PUBLIC_COMMUNITY_RULES_HREF;
  * @mutate src/pages/info/SmsOptInBody.tsx | {w("pub.sms.lead", "Text alerts are optional. Turn them on in You › Notifications › Text alerts.")} | Text alerts are optional. Turn them on in You › Notifications › Text alerts.
  * @mutate src/lib/sponsor/prizeText.ts |   return prize.replace(TRACKER_NOTES, "") | return prize.replace(/$^/, "")
- * @mutate src/components/sponsor/Sections.tsx |   if (hasPlaceholder(text) || !FAQ_LINKS.test(text)) return <Txt text={text} />; |   return <Txt text={text} />;
+ * @mutate src/components/sponsor/Sections.tsx |   if (hasPlaceholder(text) \|\| !FAQ_LINKS.test(text)) return <Txt text={text} />; |   return <Txt text={text} />;
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

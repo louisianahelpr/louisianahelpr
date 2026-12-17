@@ -10,7 +10,7 @@
 // @mutate src/content/sponsorPage.ts | Brands share days, and every partner is featured and tagged on our socials. | More than one brand can share a day, and every sponsor gets their own spotlight post.
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
-// @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup shopLink /> | <div className="lh25-main">\n            {null}
+// @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n          <Lineup shopLink /> | <div className="lh25-main">\n          {null}
 // @mutate src/components/sponsor/Sections.tsx |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
 /**
  * 25 Days of Louisiana Giveaways: the final lineup (owner 2026-11-16, "update the page ... you'll need to

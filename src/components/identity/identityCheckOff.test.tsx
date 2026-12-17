@@ -7,16 +7,18 @@
  *
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     .filter((r) => r.key !== "id" \|\| r.done \|\| idUnderWay) |     .filter(() => true)
  * @mutate src/components/identity/IdentityPromptCard.tsx |   if (!idOn \|\| view === "verified") return null; |   if (view === "verified") return null;
- * @mutate src/components/landing/LandingProof.tsx |   return proofLine(useIdentityCheckOnStore()); |   return proofLine(true);
+ * @mutate src/components/landing/LandingProof.tsx |   return proofLine(useIdCheckOnForViewer()); |   return proofLine(true);
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
+import { setIdentityCheckLastAnswer, setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 import { openIdentityCheck, needsIdentityCheck } from "@/lib/identityCheck";
 import { acceptMissingFromProfile } from "@/lib/awardGate";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+// FTU-1449: the landing line reads the VIEWER's answer; here the viewer is a signed-in member.
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "member-1" }, isReady: true }) }));
 // Payout setup open here: this file is about the ID check (payout pause: src/components/payouts/payoutSetupPaused.test.tsx).
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
 
@@ -28,6 +30,7 @@ import type { Profile } from "@/components/profile/profileEditForm/types";
 afterEach(() => {
   cleanup();
   setIdentityCheckOn(false);
+  setIdentityCheckLastAnswer(null);
 });
 
 const UNVERIFIED = { idv_status: "not_started", stripe_payouts_enabled: true } as unknown as Profile;
@@ -61,10 +64,12 @@ describe("ID check off", () => {
   // Owner 11-09: the proof is the Jobs grid's finished-job card plus the section's line (useProofLine).
   it("the landing proof claims no ID check (on: 'Photo ID checked')", () => {
     const Line = () => <p>{useProofLine()}</p>;
+    setIdentityCheckLastAnswer(false);
     render(<><LandingProof /><Line /></>);
     expect(document.body.textContent).not.toMatch(/photo id checked|verified id/i);
     cleanup();
     setIdentityCheckOn(true);
+    setIdentityCheckLastAnswer(true);
     render(<><LandingProof /><Line /></>);
     expect(document.body.textContent).toMatch(/photo id checked/i);
   });

@@ -106,3 +106,13 @@ describe("FTU-0405: the Done card and a refunded or fee-kept cancelled card link
     expect(cancelled).toContain("to={`/profile?tab=receipts&job=${job.id}`}");
   });
 });
+
+describe("FTU-0410: the live tracker and the dispute card are readable, and Updated is Louisiana time", () => {
+  it("no 10px text on either; the Updated stamp is formatted in America/Chicago", () => {
+    const tracker = code("src/components/TrackingStatusLine.tsx");
+    expect(tracker).not.toContain("text-ds-10");
+    expect(tracker).toMatch(/toLocaleTimeString\("en-US", \{[^}]*timeZone: "America\/Chicago"/);
+    expect(tracker).not.toContain("toLocaleTimeString([]");
+    expect(code("src/pages/posts/postedJobCard/steps/DisputedStep.tsx")).not.toContain("text-ds-10");
+  });
+});

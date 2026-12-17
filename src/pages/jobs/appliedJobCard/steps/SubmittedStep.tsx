@@ -6,6 +6,7 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { posterFirstName } from "@/lib/deletedPerson";
+import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
 import { useNavigate } from "react-router-dom";
 import type { HelperStepProps } from "./stepContract";
 
@@ -47,14 +48,15 @@ export function SubmittedStep({
         <span className="text-ds-13 font-medium text-primary">Job complete</span>
       </div>
       {job.payment_status === "released" ? (
-        <p className="text-ds-10 text-muted-foreground pt-1">
-          Payout sent. It lands in your bank on your usual payout schedule.
+        <p className="text-ds-12 text-muted-foreground pt-1">
+          Payout sent. It reaches your bank {STANDARD_PAYOUT_WINDOW}.
         </p>
       ) : (
-        <p className="text-ds-10 text-muted-foreground pt-1">
+        <p className="text-ds-12 text-muted-foreground pt-1">
+          {/* JOB-306: the bank leg, so a Helpr doesn't expect cash on the send day (payoutTiming STANDARD_PAYOUT_WINDOW). */}
           {payDay
-            ? <>Approved. Your payout will be sent {payDay}, then lands in your bank on your usual payout schedule.</>
-            : <>Approved. Your payout is sent {STANDARD_PAYOUT_PHRASE}, then lands in your bank on your usual payout schedule.</>}
+            ? <>Approved. Your pay is sent {payDay} and reaches your bank {STANDARD_PAYOUT_WINDOW}.</>
+            : <>Approved. Your pay is sent {STANDARD_PAYOUT_PHRASE} and reaches your bank {STANDARD_PAYOUT_WINDOW}.</>}
         </p>
       )}
     </div>
@@ -64,13 +66,12 @@ export function SubmittedStep({
        wrong sentence. Same guard the notice carried before the split. */
     null
   ) : (
-    <CardSubPanel icon={CheckCircle2} title="Marked complete" tone="primary">
+    /* JOB-306: name the person, in readable type (was "Waiting for the person who posted this job to:" in 11 px). */
+    <CardSubPanel icon={CheckCircle2} title={posterFirst ? `Waiting on ${posterFirst}` : "Waiting on the person who posted it"} tone="primary">
       <div className="space-y-1">
-        <p className="text-ds-11 text-muted-foreground">Waiting for the person who posted this job to:</p>
-        <ul className="text-ds-11 text-muted-foreground list-disc pl-4 space-y-0.5">
-          <li><span className="text-foreground font-medium">Approve &amp; complete</span> the job</li>
-          <li>Or <span className="text-foreground font-medium">request a revision</span></li>
-        </ul>
+        <p className="text-ds-13 text-muted-foreground">
+          {posterFirst ?? "They"} {posterFirst ? "checks" : "check"} the work and {posterFirst ? "taps" : "tap"} Approve and release, or {posterFirst ? "asks" : "ask"} you for a fix.
+        </p>
         {/* FTU-1754: the card's top line already names the deadline ("has
             until ... to check it"), so one sentence here and one live clock,
             not a second countdown. The open card keeps its clock (owner
@@ -89,10 +90,10 @@ export function SubmittedStep({
             }]}
           />
         )}
-        <p className="text-ds-10 text-muted-foreground pt-1">
+        <p className="text-ds-12 text-muted-foreground pt-1">
           {posterInstantRelease
             ? `They approve instantly. Your payout is sent ${STANDARD_PAYOUT_PHRASE}.`
-            : `If they don't answer by then, Helpr support steps in. Your payout is sent ${STANDARD_PAYOUT_PHRASE}.`}
+            : `If they don't answer by then, Helpr support steps in. Your pay stays held safely and is sent ${STANDARD_PAYOUT_PHRASE}.`}
         </p>
       </div>
     </CardSubPanel>

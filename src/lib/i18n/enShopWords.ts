@@ -61,6 +61,9 @@ export const enShopWords = {
   "shw.closed_nothing_charged": "Closed (nothing charged)",
   "shw.withdrawn_nothing_charged": "Withdrawn (nothing charged)",
   "shw.cancelled_nothing_charged": "Cancelled (nothing charged)",
+  // SHO-280: a finished service is "Done", a delivered order "Delivered", never "Picked up".
+  "shw.done": "Done",
+  "shw.delivered": "Delivered",
   "shw.picked_up": "Picked up",
   "shw.refunded": "Refunded",
   "shw.partly_refunded": "Partly refunded",

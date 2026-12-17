@@ -43,6 +43,8 @@ import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 const ID = "00000000-0000-4000-8000-00000000a326";
 const fx = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null, user: null as { id: string } | null, fee: 0, feeKnown: true, idOn: true }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+// SHO-278: the Shops views follow new notices on the realtime bus; these screens test the cards, not the bus.
+vi.mock("@/lib/shops/useShopOrdersFollowNotices", () => ({ useShopOrdersFollowNotices: () => undefined }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: fx.user, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => undefined }));
 vi.mock("@/hooks/useFeature", () => ({

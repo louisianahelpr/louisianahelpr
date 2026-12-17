@@ -48,7 +48,9 @@ describe("Shops audit 2 (Builder 1)", () => {
     expect(orderCancelLine({ ...base, status: "accepted", handed_over_at: "x", cancel_policy: "until_accept" })).toBeNull();
     const { readFileSync } = await import("node:fs");
     const src = readFileSync("src/components/shops/ShopOrderCard.tsx", "utf8");
-    expect(src).toContain("orderCancelLine(order)");
+    // SHO-304: the card's dated line (cancelDateLine) falls back to orderCancelLine for preorders and until_accept.
+    expect(src).toContain("cancelDateLine(order)");
+    expect(src).toContain("return orderCancelLine(order, now);");
     expect(src).not.toContain("cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label");
   });
   it("S2-034: one switch for custom orders", async () => {

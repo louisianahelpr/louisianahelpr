@@ -341,6 +341,49 @@ export const enShopOrders = {
   "sho.side.bodyWait": "Your money waits until Louisiana Helpr decides.",
   // SHO-057 (fix queue 12-03 Q4-75): a parish chip says "Parish", so "Lafayette" never reads like the town.
   "shv.parishLabel": "{name} Parish",
+  // SHO-270/271/277/280 (Shops audit 12-03): handover dates, delivery words, wait lines.
+  "sho.ho.safetyPorchDates": "Not out yet? The shop has all of {day} to leave it out and post a photo. If there's no photo by the end of {last}, your card is refunded in full.",
+  "sho.ho.goods.shopMarkedWaitUntil": "You marked it handed over. You're paid {when} unless the buyer reports a problem (sooner if they tap \"I got it\").",
+  "sho.ho.goods.buyerShopSaysDoneBy": "The shop says you have it. If you don't, tap \"I didn't get it\" by {when}. After that the shop is paid.",
+  "sho.ho.goods.shopOpenWaitEarly": "The buyer taps \"I got it\" when they have it. You can tap \"Handed over\" from {date}.",
+  "sho.ho.service.shopMarkedWaitUntil": "You marked it done. You're paid {when} unless the buyer reports a problem (sooner if they tap \"It's done\").",
+  "sho.ho.service.buyerShopSaysDoneBy": "The shop says the work is done. If something's wrong, tap \"Something's wrong\" by {when}. After that the shop is paid.",
+  "sho.ho.delivery.shopDone": "Delivered",
+  "sho.ho.delivery.shopDoneToast": "Marked delivered. The buyer has 48 hours to report a problem.",
+  "sho.ho.delivery.shopDoneBody": "Only tap this once the buyer has the order. They have 48 hours to report a problem; then you're paid.",
+  "sho.ho.delivery.shopMarkedWait": "You marked it delivered. You're paid 48 hours after that unless the buyer reports a problem.",
+  "sho.ho.delivery.shopOpenWait": "The buyer taps \"I got it\", or you tap \"Delivered\" once they have it. Until one of you does, the money stays held.",
+  "sho.ho.delivery.buyerShopSaysDone": "The shop says it was delivered. If you didn't get it, tell us within 48 hours.",
+  "sho.ho.delivery.buyerProblemPlaceholder": "It never came",
+  "sho.ho.delivery.shopMarkedWaitUntil": "You marked it delivered. You're paid {when} unless the buyer reports a problem (sooner if they tap \"I got it\").",
+  "sho.ho.delivery.buyerShopSaysDoneBy": "The shop says it was delivered. If you don't have it, tap \"I didn't get it\" by {when}. After that the shop is paid.",
+  "sho.ho.delivery.shopOpenWaitEarly": "The buyer taps \"I got it\" when they have it. You can tap \"Delivered\" from {date}.",
+  "sho.ho.helprWait": "A Helpr picks it up from you and delivers it. You're paid once the buyer has it.",
+  "sho.ho.porchWaitAfter": "Your photo is in. You're paid {when} unless the buyer reports a problem (sooner if they tap \"I got it\").",
+  "sho.ho.porchWaitBefore": "Leave it out and take the photo on the ready day. With no photo by the end of {last}, the buyer is refunded in full and it counts as a Shops strike.",
+  "sho.ho.porchBuyerBy": "It's out. If you didn't get it, tap \"I didn't get it\" by {when}. After that the shop is paid.",
+  "sho.ho.deliveredQ": "Delivered?",
+  // SHO-282/287/292 (Shops audit 12-03): handover read failed, own ready photo, problem note hint.
+  "sho.ho.loadFailed": "We couldn't load this order's handover.",
+  "sho.ho.yourReadyPhoto": "Your ready photo",
+  "sho.ho.noteHint": "Tell us what happened so we can send this.",
+  "sho.ho.porchProblemPlaceholder": "It wasn't where the shop's photo shows",
+  // SHO-279/291 (Shops audit 12-03): the Helpr no-show report state; an unfilled Helpr delivery's money coming back.
+  "sho.plusHelprRefunded": " + Helpr delivery {amount} (coming back to your card: no Helpr took it)",
+  "sho.nh.told": "You told us {who} didn't come. {who} has until {when} to answer, and the money waits until this is sorted out.",
+  "sho.nh.answered": "{who} answered your report. Louisiana Helpr decides and tells you both.",
+  "sho.nh.noAnswer": "{who} didn't answer your report in time. Louisiana Helpr looks at it and tells you what happens next.",
+  // SHO-302/304 (Shops audit 12-03): the refund deadline as a date; the setup fee in the cancel dialog.
+  "sho.cancelUntil": "Cancel for a refund until {until}.",
+  "sho.cancelUntilOrReady": "Cancel for a refund until {until}, or until the shop marks it ready if that's sooner.",
+  "sho.cancelUntilReadyDayBefore": "Cancel for a refund until {until}. If the shop marks it ready on {day}, the refund time ends then.",
+  "sho.cancelEnded": "The cancel-for-a-refund time is over. It ran until {until}.",
+  "sho.cx.freeUntil": "This refund is open until {until}.",
+  "sho.cx.freeLessSetup": "You can still cancel for a refund. You paid {paid} and get {refund} back. A small card processing cost and the one-time account setup fee ({setup}, charged once per account) aren't refunded. The shop is told not to make it.",
+  // SHO-274 (Shops audit 12-03): the shop's hours on the ready day, on the buyer's pickup card.
+  "sho.hoursOpen": "Open {day}: {hours}.",
+  "sho.hoursSpan": "{opens} to {closes}",
+  "sho.hoursNone": "No hours listed. Message the shop to pick a time.",
 } as const;
 
 addEnglish(enShopOrders);

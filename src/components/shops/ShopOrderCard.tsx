@@ -11,19 +11,22 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { parseLocalDate } from "@/lib/dateUtils";
-import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, refundCutoffMs, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
-import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
+import { fetchOrderPickupAddress, fetchOrderServiceAddress, fetchShopHoursOn } from "@/lib/shops/pickupAddress";
+import { fmtTime } from "@/lib/shops/hours";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
-import { fetchHandovers } from "@/lib/shops/handover";
+import { fetchHelprNoShowReport } from "@/lib/declutter/noHelpr";
+import { fetchHandover } from "@/lib/shops/handoverBatch";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { isServiceOrder } from "@/lib/shops/handoverWords";
+import { handoverDay, handoverUntil, isServiceOrder } from "@/lib/shops/handoverWords";
+import { addDays } from "@/lib/shops/preorders";
 import { shopWords } from "@/lib/shops/shopWords";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
@@ -72,8 +75,31 @@ function PickupAddress({ orderId, service = false }: { orderId: string; service?
   );
 }
 
-/** H8 (b): the statuses in which the SHOP may read an at-home cleaning's address (shops_order_service_address). */
-const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "handed_over"]);
+/**
+ * SHO-274 (Shops audit 12-03): when the shop is open on the ready day, under the pickup address, so the buyer knows
+ * whether to come at 7 AM or 8 PM. No hours listed: say so and point at Message (already on the card).
+ */
+function PickupHours({ shopId, readyDate }: { shopId: string; readyDate: string }) {
+  const weekday = parseLocalDate(readyDate).getDay();
+  const q = useQuery({
+    queryKey: ["shops", "hours-on", shopId, weekday],
+    queryFn: () => fetchShopHoursOn(shopId, weekday),
+    staleTime: 30 * 60_000,
+  });
+  const { t } = useLanguage();
+  if (!q.data) return null;
+  const day = readyDateText(readyDate);
+  return (
+    <p className="text-ds-13" data-testid="shop-order-pickup-hours">
+      {q.data.length === 0
+        ? t("sho.hoursNone")
+        : t("sho.hoursOpen", { day, hours: q.data.map((h) => t("sho.hoursSpan", { opens: fmtTime(h.opens), closes: fmtTime(h.closes) })).join(", ") })}
+    </p>
+  );
+}
+
+/** H8 (b): the statuses in which the SHOP may read an at-home cleaning's address (shops_order_service_address). SHO-281: never after the handover. */
+const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted"]);
 
 function ServiceAddress({ orderId }: { orderId: string }) {
   const q = useQuery({
@@ -227,6 +253,29 @@ export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "
   return tr(order.preorder_item_id ? "sho.datePreorder" : service ? "sho.dateService" : "sho.dateReady", { date: readyDateText(order.ready_date) });
 }
 
+/**
+ * SHO-304 (Shops audit 12-03): the buyer's cancel rule as a date, its own line ("Cancel for a refund until the end of
+ * Wed, Dec 3"), from the same Louisiana cutoff the server uses (shop_order_free_cancel_until via refundCutoffMs). A
+ * preorder or a cancel that ends at accept keeps orderCancelLine's words. null: no line.
+ */
+export function cancelDateLine(
+  order: Pick<ShopOrder, "status" | "handed_over_at" | "preorder_item_id" | "cancel_policy" | "ready_tap_cancel" | "ready_date">,
+  now: Date = new Date(),
+): string | null {
+  if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
+  if (order.preorder_item_id || order.cancel_policy === "until_accept") return orderCancelLine(order, now);
+  const cutoff = refundCutoffMs(order);
+  if (!Number.isFinite(cutoff)) return orderCancelLine(order, now);
+  const until = handoverUntil(cutoff);
+  if (order.status === "accepted" && now.getTime() >= cutoff) return tr("sho.cancelEnded", { until });
+  if (order.cancel_policy === "until_handover") {
+    const tap = order.ready_tap_cancel ?? "from_day_before";
+    if (tap === "ends_at_tap") return tr("sho.cancelUntilOrReady", { until });
+    if (tap === "from_day_before") return tr("sho.cancelUntilReadyDayBefore", { until, day: handoverDay(addDays(order.ready_date.slice(0, 10), -1)) });
+  }
+  return tr("sho.cancelUntil", { until });
+}
+
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
 function OrderStatusPill({ text }: { text: string }) {
   return (
@@ -254,7 +303,7 @@ export function ShopOrderCard({
   // so one request per card).
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => fetchHandover(order.id),
     enabled: order.status === "handed_over" && !order.is_digital,
   });
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
@@ -276,6 +325,10 @@ export function ShopOrderCard({
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
       <p className="text-ds-13">{orderDateLine(order)}</p>
+      {/* SHO-304: the refund deadline is a date on its own line, not a rule at the end of the money sentence. */}
+      {side === "buyer" && CANCEL_RULE_VISIBLE.has(order.status) && cancelDateLine(order) && (
+        <p className="text-ds-13 text-foreground" data-testid="shop-order-cancel-line">{cancelDateLine(order)}</p>
+      )}
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (
         <div data-testid="shop-preorder-moved">
@@ -294,6 +347,9 @@ export function ShopOrderCard({
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
       {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("sho.shopReason", { reason: order.decline_reason })}</p>}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
+      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && order.shop_id && (
+        <PickupHours shopId={order.shop_id} readyDate={order.ready_date} />
+      )}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
       )}
@@ -305,15 +361,14 @@ export function ShopOrderCard({
           {t("sho.items", { amount: formatCents(order.items_cents) })}
           {delivered ? t("sho.plusDelivery", { amount: deliveryCents > 0 ? formatCents(deliveryCents) : t("sho.free") }) : ""}
           {byHelpr ? t("sho.plusHelprDelivery", { amount: formatCents(deliveryCents) }) : ""}
+          {/* SHO-291: no Helpr took it, so the delivery price (still in the total above) is coming back. */}
+          {order.fulfillment === "helpr_delivers" && order.helpr_unfilled_at && deliveryCents > 0
+            ? t("sho.plusHelprRefunded", { amount: formatCents(deliveryCents) }) : ""}
           {order.tax_cents > 0 ? t("sho.plusTax", { amount: formatCents(order.tax_cents) }) : ""}
           {setupFeeChargedCents(order) > 0 ? t("sho.plusSetupFee", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
           {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
-          {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not
-              yet handed over); on a finished or closed order it read as if they still could. */}
-          {/* S2-044: an accepted order whose window already closed says so (orderCancelLine). */}
-          {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at && orderCancelLine(order)
-            ? ` ${orderCancelLine(order)}`
-            : ""}
+          {/* S013 / S2-044: the cancel rule shows only while the buyer can still cancel; SHO-304 moved it to its own
+              dated line under the date (cancelDateLine). */}
         </p>
       ) : (
         // S037 (Shops audit 11-12, copy only): "You get the item price in full" promised an amount that a card-cost debt
@@ -333,13 +388,15 @@ export function ShopOrderCard({
       <ShopOrderRefundLine order={order} side={side} />
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
+      {/* SHO-285 (Shops audit 12-03): the stage's own step (Mark ready, Handed over, I got it) and the shop's payout
+          line come right after the order's money, above Message and the review. */}
+      {children}
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}
       {/* Shops H9: after the handover, either side reviews the other once. SHO-436: Message and the review share one row. */}
       <div className="flex flex-wrap items-start gap-2 empty:hidden">
         {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
         <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />
       </div>
-      {children}
     </li>
   );
 }
@@ -391,6 +448,12 @@ function HelprPickup({ orderId }: { orderId: string }) {
     enabled: !!taskId,
     meta: { persist: false },
   });
+  const report = useQuery({
+    queryKey: ["helpr-tasks", "no-show", taskId],
+    queryFn: () => fetchHelprNoShowReport(taskId as string),
+    enabled: !!taskId,
+    meta: { persist: false },
+  });
   const slot = view.data?.status === "accepted" ? view.data.pickup_slot_start : null;
   const opensAt = slot ? new Date(slot).getTime() + NO_SHOW_AFTER_MS : null;
   // The button appears on its own when the time comes, without a reload.
@@ -411,13 +474,26 @@ function HelprPickup({ orderId }: { orderId: string }) {
   }
   const v = view.data;
   if (!taskId || !v) return null;
+  // SHO-279: once the shop reported the Helpr, the card says where it stands (not the link again).
+  if (report.data) {
+    const who = v.helpr_first_name ?? t("sho.yourHelpr");
+    return (
+      <p role="status" className="text-ds-13" data-testid="shop-helpr-no-show-told">
+        {report.data.answered_at
+          ? t("sho.nh.answered", { who })
+          : report.data.settled_at
+            ? t("sho.nh.noAnswer", { who })
+            : t("sho.nh.told", { who, when: pickupWhen(report.data.answer_by) })}
+      </p>
+    );
+  }
   if (v.status === "open") return <p className="text-ds-13" data-testid="shop-helpr-pickup">{t("sho.noHelprYet")}</p>;
   if (!slot) return null;
   const canReport = opensAt !== null && now >= opensAt && !v.problem_open && !v.handed_over_at;
   return (
     <>
       <p className="text-ds-13" data-testid="shop-helpr-pickup">{t("sho.helprPicksUp", { name: v.helpr_first_name ?? t("sho.yourHelpr"), when: pickupWhen(slot) })}</p>
-      {canReport && <HelprNoShowButton orderId={orderId} />}
+      {canReport && <HelprNoShowButton orderId={orderId} taskId={taskId} />}
     </>
   );
 }
@@ -427,14 +503,19 @@ function HelprPickup({ orderId }: { orderId: string }) {
  * 15 minutes after the booked pickup time; the server still checks the time and the booking and answers in words.
  * Two taps: the first asks, the second sends.
  */
-function HelprNoShowButton({ orderId }: { orderId: string }) {
+function HelprNoShowButton({ orderId, taskId }: { orderId: string; taskId: string }) {
   const [asking, setAsking] = useState(false);
   const { t } = useLanguage();
+  const qc = useQueryClient();
   const report = useMutation({
     mutationFn: () => reportHelprNoShow(orderId),
     onSuccess: () => {
       setAsking(false);
       toast(t("sho.noShowSent"));
+      // SHO-279: the card re-reads the task and the report, so the link goes and where it stands shows.
+      void qc.invalidateQueries({ queryKey: ["helpr-tasks", "view", taskId] });
+      void qc.invalidateQueries({ queryKey: ["helpr-tasks", "no-show", taskId] });
+      void qc.invalidateQueries({ queryKey: ["shops", "order-helpr-task", orderId] });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });

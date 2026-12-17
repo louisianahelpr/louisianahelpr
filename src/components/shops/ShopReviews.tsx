@@ -7,7 +7,7 @@
  * 'shop_review'); the database takes only a review the member is shown, never their own words, and an admin can take it
  * down from the reports queue (shops_admin_remove_review, migration 20261112094500).
  */
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { Textarea } from "@/components/ui/textarea";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { clearReviewPrompt, reviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
 import { fetchMyOrderReview, fetchShopReviews, leaveShopReview, myOrderReviewKey, shopReviewsKey } from "@/lib/shops/reviews";
 import { ShopCard } from "./ShopProfile";
 import { ShopRating } from "./shopsUi";
@@ -58,6 +59,14 @@ export function ShopOrderReview({ orderId, handedOver }: { orderId: string; hand
       toast.error(shopsErrorMessage(err));
     },
   });
+  // SHO-290 (Shops audit 12-03): right after the buyer's "I got it" the sheet opens by itself, as Declutter's
+  // (src/lib/declutter/reviewPrompt.ts, keyed shop:<order>); a reload or a later visit shows the button as before.
+  const canReview = !!state.data?.can_review && !state.data?.mine;
+  useEffect(() => {
+    if (!canReview || !reviewPromptWaiting(`shop:${orderId}`)) return;
+    clearReviewPrompt(`shop:${orderId}`);
+    setOpen(true);
+  }, [canReview, orderId]);
   if (!handedOver || !state.data) return null;
   const mine = state.data.mine;
   // SHO-436 (fix queue 12-03): the sent line says what the member gave and whether it shows yet (it read "Review

@@ -496,7 +496,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
 
     hv.row = row();
     const porch = await show(order({ handover_mode: "porch" }), "buyer");
-    await vi.waitFor(() => expect(screen.getByTestId("shop-handover-safety").textContent).toMatch(/^Si la tienda no ha subido su foto de listo/));
+    await vi.waitFor(() => expect(screen.getByTestId("shop-handover-safety").textContent).toMatch(/^¿Todavía no está afuera\? La tienda tiene todo el /));
     expect(porch.textContent).toMatch(/^Se deja afuera para recoger/);
     expect(readAll(document.body)).toEqual([]);
     cleanup();
@@ -511,7 +511,8 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     hv.row = row();
     await show(order({ handover_mode: "porch" }), "shop");
     expect(await screen.findByRole("button", { name: "Tomar la foto y marcar como listo" })).toBeTruthy();
-    expect(screen.getByTestId("shop-handover-wait").textContent).toMatch(/^El comprador toca "Ya lo tengo"/);
+    // SHO-270: before the photo, the left-out wait line gives the last photo day and what happens without one.
+    expect(screen.getByTestId("shop-handover-wait").textContent).toMatch(/^Déjelo afuera y tome la foto el día de entrega\. Si no hay foto antes de que termine el /);
     expect(readAll(document.body)).toEqual([]);
     cleanup();
 
@@ -549,14 +550,15 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
   it("SHO-511: English is word for word the same, and every handover key has its Spanish", async () => {
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^Pick up in person\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^Pick up in person\. The shop marked it ready\. The shop says you have it\. If you don't, tap "I didn't get it" by Mon, Oct 12 at 7:00 AM\. After that the shop is paid\./));
     expect(screen.getByRole("button", { name: "I got it" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "I didn't get it" })).toBeTruthy();
     cleanup();
     hv.row = row();
     await show(order({ handover_mode: "porch" }), "shop");
     expect(await screen.findByRole("button", { name: "Take photo and mark ready" })).toBeTruthy();
-    expect(screen.getByTestId("shop-handover-wait").textContent).toBe("The buyer taps \"I got it\". With your photo in, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.");
+    // SHO-270: a date, never "48 hours after the photo" with no day.
+    expect(screen.getByTestId("shop-handover-wait").textContent).toBe("Leave it out and take the photo on the ready day. With no photo by the end of Tue, Oct 13, the buyer is refunded in full and it counts as a Shops strike.");
     const EN_O: Record<string, string> = enShopOrders;
     const ES_O: Record<string, string> = esShopOrders;
     const keys = Object.keys(EN_O).filter((k) => k.startsWith("sho.ho."));

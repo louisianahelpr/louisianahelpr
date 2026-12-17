@@ -33,12 +33,13 @@ import {
   formatCents,
   orderCancelLine,
   reportNoShow,
+  setupFeeChargedCents,
   shopCancelOrder,
   type CancelQuote,
   type ShopOrder,
 } from "@/lib/shops/orders";
-import { fetchHandovers } from "@/lib/shops/handover";
-import { isServiceOrder } from "@/lib/shops/handoverWords";
+import { fetchHandover } from "@/lib/shops/handoverBatch";
+import { handoverUntil, isServiceOrder } from "@/lib/shops/handoverWords";
 import { cancelPreorder, preorderCancelText } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
@@ -52,18 +53,26 @@ function louisianaToday(now: number = Date.now()): string {
 }
 
 /** The buyer's words for what a cancel does now (SHO-511: in the member's language). */
-function cancelQuoteText(q: CancelQuote): string {
+function cancelQuoteText(q: CancelQuote, order: ShopOrder): string {
   if (q.unavailable) return tr("sho.cx.unavailable");
   if (!q.can_cancel) return tr("sho.cx.cannot");
   if (q.free) {
     // Builder 1 lane (11-12): shops_order_cancel_quote's refund_cents is shop_refund_amounts' NET refund (after the card
     // cost and its tax), exactly what shop_write_refund writes, so the screen says that exact amount and no cost words.
     // S2-033 (Shops audit 2): never "free" next to a smaller refund. Both numbers show, and the gap is named.
+    // SHO-302: the card paid the order total plus a one-time setup fee it carried (the card shows that sum); a buyer's
+    // own cancel keeps the setup fee (S035), so the dialog counts it and names it.
     const refund = q.refund_cents ?? 0;
-    const paid = q.paid_cents ?? 0;
-    return paid > refund
-      ? tr("sho.cx.freeLess", { paid: formatCents(paid), refund: formatCents(refund) })
-      : tr("sho.cx.free", { refund: formatCents(refund) });
+    const setup = setupFeeChargedCents(order);
+    const paid = (q.paid_cents ?? 0) + setup;
+    const words = setup > 0
+      ? tr("sho.cx.freeLessSetup", { paid: formatCents(paid), refund: formatCents(refund), setup: formatCents(setup) })
+      : paid > refund
+        ? tr("sho.cx.freeLess", { paid: formatCents(paid), refund: formatCents(refund) })
+        : tr("sho.cx.free", { refund: formatCents(refund) });
+    // SHO-304: and until when (the quote's free_until, in Louisiana time).
+    const untilMs = q.free_until ? Date.parse(q.free_until) : Number.NaN;
+    return Number.isFinite(untilMs) ? `${words} ${tr("sho.cx.freeUntil", { until: handoverUntil(untilMs) })}` : words;
   }
   // A late cancel of a Helpr delivery no Helpr has picked up yet gives the delivery back (refund_cents > 0).
   if ((q.refund_cents ?? 0) > 0) {
@@ -83,7 +92,7 @@ function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: bo
   const open = order.status === "accepted" && !!order.captured_at && !order.handed_over_at;
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => fetchHandover(order.id),
     enabled: open,
   });
   // SHO-260 (12-03): once the shop tapped "Handed over", neither side cancels and the shop can't call it a no-show
@@ -143,7 +152,7 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
         open={asking}
         onOpenChange={(o) => { if (!o) setAsking(false); }}
         title={tr("sho.cx.title")}
-        description={quote.isLoading || !q ? (quote.isError ? shopsErrorMessage(quote.error) : tr("sho.cx.checking")) : cancelQuoteText(q)}
+        description={quote.isLoading || !q ? (quote.isError ? shopsErrorMessage(quote.error) : tr("sho.cx.checking")) : cancelQuoteText(q, order)}
         primaryLabel={cancel.isPending ? tr("sho.cx.cancelling") : q?.can_cancel && !q.free && !(q.refund_cents ?? 0) ? tr("sho.cx.noRefund") : tr("sho.cx.button")}
         primaryTone="sienna"
         primaryDisabled={cancel.isPending || !q?.can_cancel || quote.isFetching}

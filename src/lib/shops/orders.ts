@@ -635,7 +635,8 @@ export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): 
 }
 
 function orderStatusWords(
-  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
+  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at">
+    & Partial<Pick<ShopOrder, "preorder_item_id" | "fulfillment" | "helpr_unfilled_at" | "shop_order_lines">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
   /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
   confirmedHow?: "buyer" | "auto" | "admin" | null,
@@ -667,7 +668,12 @@ function orderStatusWords(
       if (o.close_reason === "amount_mismatch") return "The payment didn't go through (nothing charged)";
       return "Closed (nothing charged)";
     case "cancelled": return o.close_reason === "buyer_cancelled" ? "Withdrawn (nothing charged)" : "Cancelled (nothing charged)";
-    case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up";
+    case "handed_over":
+      if (confirmedHow === "admin") return tr("sho.closedByHelprShopPaid");
+      // SHO-280 (Shops audit 12-03): a haircut or a cleaning is done, a delivery delivered; only a pickup is picked up.
+      if (o.shop_order_lines?.some((l) => l.kind === "service" || !!l.at_buyer)) return "Done";
+      if (o.fulfillment === "shop_delivers" || (o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at)) return "Delivered";
+      return "Picked up";
     case "refunded": return "Refunded";
     case "partially_refunded": return "Partly refunded";
     // Never listed (fetchMyOrders / fetchShopOrders leave them out); worded for completeness.

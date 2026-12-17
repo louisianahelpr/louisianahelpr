@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useShopOrdersFollowNotices } from "@/lib/shops/useShopOrdersFollowNotices";
 import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
@@ -101,6 +102,8 @@ function useMinuteTick(): number {
  */
 export default function ShopDashboardView({ embedded = false, header, footer }: { embedded?: boolean; header?: (shopId: string) => ReactNode; footer?: ReactNode } = {}) {
   const { user } = useCurrentUser();
+  // SHO-278: the other side's taps show without a reload (a new Shops notice re-reads the orders).
+  useShopOrdersFollowNotices(user?.id);
   const { t } = useLanguage();
   const qc = useQueryClient();
   const now = useMinuteTick();

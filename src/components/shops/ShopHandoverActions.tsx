@@ -19,7 +19,7 @@
  * their one loading gate.
  */
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,10 +28,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
+import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
-  fetchHandovers,
   markHandedOver,
   markReady,
   payoutText,
@@ -41,9 +41,10 @@ import {
   reportNotReceived,
   uploadReadyPhoto,
 } from "@/lib/shops/handover";
+import { fetchHandover } from "@/lib/shops/handoverBatch";
 import { addDays, preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { buyerHandoverSafety, handoverIntro, handoverWords, isServiceOrder } from "@/lib/shops/handoverWords";
+import { buyerClockLine, buyerHandoverSafety, handoverIntro, handoverWords, isDeliveryOrder, isServiceOrder, shopWaitLine } from "@/lib/shops/handoverWords";
 // The words payoutText and confirmPickup's refusals draw (shb.payout.*, shb.pickupErr.*; src/lib/shops/handover.ts).
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
@@ -60,10 +61,16 @@ function louisianaToday(now: number = Date.now()): string {
  * SHO-258 (review): `payout` is this order's shop payout row, read ONCE for the whole Shop dashboard
  * (useShopPayoutsByOrder); the card never sends its own shop_payouts request.
  */
-export function ShopHandoverActions({ order, side, userId, payout }: { order: ShopOrder; side: "buyer" | "shop"; userId: string; payout?: ShopPayout | null }) {
+export function ShopHandoverActions({ order, side, userId, payout, onFinished }: {
+  order: ShopOrder; side: "buyer" | "shop"; userId: string; payout?: ShopPayout | null;
+  /** SHO-290: the buyer's "I got it" moved the order to Done (the screen shows it even under the Accepted filter). */
+  onFinished?: () => void;
+}) {
   useLanguage();
   const qc = useQueryClient();
   const fileId = useId();
+  // SHO-283/SHO-287: the ready-photo picker is the shared HiddenFileInput, opened through its ref.
+  const fileRef = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [handingOver, setHandingOver] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -75,9 +82,12 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // Services and at-home work: "Mark complete" (the jobs card owns the name "Mark done", AppliedJobCard.doneFloorFace guard), never a ready photo (shops audit 11-08 #3; the server keeps them in person).
   const service = isServiceOrder(order);
   const w = handoverWords(order);
+  // SHO-253 (Shops audit 12-03): the left-out photo rules are for pickup orders only. A delivery or Helpr order is in
+  // person on the server (20261206172127); an older row still marked porch must not show "Take photo and mark ready".
+  const porch = order.handover_mode === "porch" && order.fulfillment === "pickup";
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => fetchHandover(order.id),
     enabled: open || order.status === "handed_over",
   });
   const refresh = () => {
@@ -109,6 +119,9 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     onSuccess: () => {
       toast.success(tr("sho.ho.doneToast"));
       setConfirming(false);
+      // SHO-290: the review sheet opens by itself once the card shows it done (Declutter's UX-7 prompt).
+      markReviewPrompt(`shop:${order.id}`);
+      onFinished?.();
       refresh();
     },
     onError: (err) => { setConfirming(false); onError(err); },
@@ -133,6 +146,18 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     onSuccess: (url) => setPhotoUrl(url),
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
+  // SHO-287: a signed link lasts 10 minutes (readyPhotoUrl); a photo that stops loading is fetched again, once.
+  const photoRetried = useRef(false);
+  const thumbRetried = useRef(false);
+  const readyPath = handover.data?.ready_photo_path ?? null;
+  // SHO-287: the shop sees its own ready photo (a small thumbnail that opens it full size).
+  const ownPhoto = useQuery({
+    queryKey: ["shops", "ready-photo", readyPath],
+    queryFn: () => readyPhotoUrl(readyPath as string),
+    enabled: side === "shop" && open && !!readyPath,
+    staleTime: 8 * 60_000,
+  });
+  useEffect(() => { photoRetried.current = false; thumbRetried.current = false; }, [readyPath]);
 
   const reportDialog = (
     <BrandConfirmDialog
@@ -150,7 +175,10 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     >
       <div className="space-y-1">
         <Label htmlFor={`${fileId}-note`}>{tr("sho.ho.whatHappened")}</Label>
-        <Textarea id={`${fileId}-note`} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder={w.buyerProblemPlaceholder} />
+        <Textarea id={`${fileId}-note`} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)}
+          placeholder={porch ? tr("sho.ho.porchProblemPlaceholder") : w.buyerProblemPlaceholder} aria-describedby={`${fileId}-note-hint`} />
+        {/* SHO-292: "Report it" waits for a note, and says so. */}
+        {!note.trim() && <p id={`${fileId}-note-hint`} className="text-ds-12 text-muted-foreground" data-testid="shop-problem-note-hint">{tr("sho.ho.noteHint")}</p>}
       </div>
       <div className="space-y-1" data-testid="shop-problem-photo">
         <HiddenFileInput
@@ -183,9 +211,6 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // S015 (Shops audit 11-12): a Helpr-delivered order finishes on the Helpr's drop-off, so the shop has no
   // "Handed over" tap (the server refuses it: helpr_delivers_handover), unless it fell back to pickup.
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
-  // SHO-253 (Shops audit 12-03): the left-out photo rules are for pickup orders only. A delivery or Helpr order is in
-  // person on the server (20261206172127); an older row still marked porch must not show "Take photo and mark ready".
-  const porch = order.handover_mode === "porch" && order.fulfillment === "pickup";
   const today = louisianaToday();
   const due = today >= order.ready_date;
   // Preorders (money review 11-08): the ready tap counts only from 14 days before ready-by (the server refuses earlier).
@@ -200,16 +225,25 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // "Handed over" while it waits. The money rules stay on the server.
   const restOwed = order.payment_plan === "deposit_50" && (order.balance_cents ?? 0) > 0 && !order.balance_captured_at && !!order.balance_failed_at;
 
+  // SHO-282: a failed handover read never shows the wrong buttons; it says so and offers Try again.
+  if ((open || order.status === "handed_over") && handover.isError && !handover.data) {
+    return (
+      <p className="text-ds-13" data-testid="shop-handover-failed">
+        {tr("sho.ho.loadFailed")}{" "}
+        <InlineTextButton className="underline" onClick={() => void handover.refetch()}>{tr("sho.tryAgain")}</InlineTextButton>
+      </p>
+    );
+  }
   if (side === "shop" && order.status === "handed_over") {
     const p = payout ?? null;
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
     if (h?.problem_at && !h.confirmed_at) return <ShopProblemSide order={order} h={h} userId={userId} canAnswer={false} onChanged={refresh} />;
-    const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    const payoutLine = p ? <p className="text-ds-13 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
       <div className="space-y-1">
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidShop")}</p>
+        <p className="text-ds-13 text-foreground" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidShop")}</p>
         {payoutLine}
       </div>
     );
@@ -217,11 +251,11 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // SHO-258: a late cancel or no-show the shop is paid for shows its payout line too (it showed nothing).
   if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) {
     const p = payout ?? null;
-    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    return p ? <p className="text-ds-13 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
   }
   // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {
-    return <p className="text-ds-11 font-semibold" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidBuyer")}</p>;
+    return <p className="text-ds-13 font-semibold" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidBuyer")}</p>;
   }
   if (!open) return null;
 
@@ -233,20 +267,22 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
 
   return (
     <div className="space-y-2" data-testid="shop-handover-actions">
-      <p className="text-ds-11 text-muted-foreground">
+      {/* SHO-289: what happens next and when money moves is body text, never the smallest grey line on the card. */}
+      <p className="text-ds-13 text-foreground" data-testid="shop-handover-intro">
         {handoverIntro(order)}{" "}
         {h?.ready_at ? (side === "buyer" ? tr("sho.ho.shopMarkedReady") : tr("sho.ho.youMarkedReady")) : ""}
-        {side === "buyer" && h?.shop_confirmed_at ? w.buyerShopSaysDone : ""}
+        {/* SHO-270: the buyer's 48 hours end at a date and time, not "within 48 hours". */}
+        {side === "buyer" ? buyerClockLine(order, h) : ""}
       </p>
       {side === "buyer" && buyerHandoverSafety(order, h) && (
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-handover-safety">{buyerHandoverSafety(order, h)}</p>
+        <p className="text-ds-13 text-foreground" data-testid="shop-handover-safety">{buyerHandoverSafety(order, h)}</p>
       )}
       {side === "shop" && restOwed ? (
-        <p className="text-ds-11 font-semibold" data-testid="shop-handover-rest-owed">
+        <p className="text-ds-13 font-semibold" data-testid="shop-handover-rest-owed">
           {tr("sho.ho.restOwed")}
         </p>
       ) : side === "shop" && tooEarly && readyFrom ? (
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-preorder-ready-from">
+        <p className="text-ds-13 text-foreground" data-testid="shop-preorder-ready-from">
           {order.preorder_item_id
             ? tr("sho.ho.preorderReadyFrom", { date: shortDate(readyFrom) })
             : tr("sho.ho.readyFrom", { date: shortDate(readyFrom) })}
@@ -258,19 +294,19 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
               {w.shopDone}
             </Button>
           )}
-          <p className="w-full text-ds-11 text-muted-foreground" data-testid="shop-handover-wait">
-            {h?.shop_confirmed_at ? w.shopMarkedWait : w.shopOpenWait}
+          <p className="w-full text-ds-13 text-foreground" data-testid="shop-handover-wait">
+            {shopWaitLine(order, h, today)}
           </p>
         </div>
       ) : side === "shop" ? (
         <div className="flex flex-wrap gap-2">
           <Label htmlFor={fileId} className="sr-only">{tr("sho.ho.photoLabel")}</Label>
-          <input
+          <HiddenFileInput
+            ref={fileRef}
             id={fileId}
-            type="file"
             accept="image/*"
             capture="environment"
-            className="hidden"
+            tabIndex={-1}
             disabled={busy}
             onChange={(e) => {
               const f = e.target.files?.[0] ?? null;
@@ -283,11 +319,11 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
               order is an optional link, never a second big button. */}
           {porch ? (
             h?.ready_at ? (
-              <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+              <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.retake")}
               </InlineTextButton>
             ) : (
-              <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+              <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
               </Button>
             )
@@ -304,17 +340,20 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
                   {w.shopDone}
                 </Button>
               )}
-              <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
+              <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {h?.ready_photo_path ? tr("sho.ho.retake") : tr("sho.ho.addReadyPhoto")}
               </InlineTextButton>
             </>
           )}
-          <p className="w-full text-ds-11 text-muted-foreground" data-testid="shop-handover-wait">
-            {porch
-              ? tr("sho.ho.porchWait")
-              : h?.shop_confirmed_at
-                ? w.shopMarkedWait
-                : w.shopOpenWait}
+          {h?.ready_photo_path && ownPhoto.data && (
+            <button type="button" className="flex w-full items-center gap-2 text-left text-ds-13" onClick={() => setPhotoUrl(ownPhoto.data ?? null)} data-testid="shop-own-ready-photo">
+              <img src={ownPhoto.data} alt="" className="h-16 w-16 rounded-lg bg-muted object-cover" onError={() => { if (!thumbRetried.current) { thumbRetried.current = true; void ownPhoto.refetch(); } }} />
+              <span className="underline">{tr("sho.ho.yourReadyPhoto")}</span>
+            </button>
+          )}
+          {/* SHO-270/271/272: the wait line matches the buttons the shop can see, with the payday as a date. */}
+          <p className="w-full text-ds-13 text-foreground" data-testid="shop-handover-wait">
+            {shopWaitLine(order, h, today)}
           </p>
         </div>
       ) : (
@@ -331,7 +370,8 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
               {w.buyerGotIt}
             </Button>
           )}
-          {(due || !!h?.ready_at || !!h?.shop_confirmed_at) && (
+          {/* SHO-277: a left-out order can't be reported missing before the shop has put it out (its photo). */}
+          {(porch ? !!h?.ready_photo_path : (due || !!h?.ready_at || !!h?.shop_confirmed_at)) && (
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
               {w.buyerProblem}
             </Button>
@@ -341,7 +381,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
       <BrandConfirmDialog
         open={handingOver}
         onOpenChange={(o) => { if (!o) setHandingOver(false); }}
-        title={service ? tr("sho.ho.markCompleteQ") : tr("sho.ho.handedOverQ")}
+        title={service ? tr("sho.ho.markCompleteQ") : isDeliveryOrder(order) ? tr("sho.ho.deliveredQ") : tr("sho.ho.handedOverQ")}
         description={w.shopDoneBody}
         primaryLabel={handedOver.isPending ? tr("sho.ho.saving") : w.shopDone}
         primaryDisabled={handedOver.isPending}
@@ -364,7 +404,17 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
         }}
         secondaryLabel={tr("sho.ho.notNow")}
       />
-      {photoUrl && <img src={photoUrl} alt={tr("sho.ho.photoAlt")} className="max-h-64 w-full rounded-xl object-cover" />}
+      {/* SHO-287: the whole photo shows (object-contain), and an expired link is fetched again once. */}
+      {photoUrl && (
+        <img src={photoUrl} alt={tr("sho.ho.photoAlt")} className="max-h-64 w-full rounded-xl bg-muted object-contain" data-testid="shop-ready-photo"
+          onError={() => {
+            if (photoRetried.current || !h?.ready_photo_path) return;
+            photoRetried.current = true;
+            setPhotoUrl(null);
+            if (side === "shop") void ownPhoto.refetch().then((r) => setPhotoUrl(r.data ?? null));
+            else photo.mutate(h.ready_photo_path);
+          }} />
+      )}
       {reportDialog}
     </div>
   );

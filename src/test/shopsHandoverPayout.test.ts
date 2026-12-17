@@ -272,7 +272,8 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
     expect(sheet).toMatch(/cancelPolicyText\(t\.cancel_policy,\s*t\.ready_tap_cancel\)/);
     // S2-044 (2026-11-12): the card reads orderCancelLine(order), which falls back to the order's frozen rule words.
     const card = blankComments(readFileSync(join(ROOT, "src/components/shops/ShopOrderCard.tsx"), "utf8"));
-    expect(card).toMatch(/orderCancelLine\(order\)/);
+    // SHO-304: through cancelDateLine, which keeps orderCancelLine for preorders and until_accept.
+    expect(card).toMatch(/orderCancelLine\(order, now\)/);
     const orders = blankComments(readFileSync(join(ROOT, "src/lib/shops/orders.ts"), "utf8"));
     expect(orders).toMatch(/cancelPolicyText\(order\.cancel_policy,\s*order\.ready_tap_cancel\)/);
   });

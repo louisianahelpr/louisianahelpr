@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useShopOrdersFollowNotices } from "@/lib/shops/useShopOrdersFollowNotices";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
@@ -86,6 +87,8 @@ function NoOrdersYet() {
 export default function ShopMyOrdersView({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useLanguage();
   const { user } = useCurrentUser();
+  // SHO-278: the other side's taps show without a reload (a new Shops notice re-reads the orders).
+  useShopOrdersFollowNotices(user?.id);
   const qc = useQueryClient();
   const paused = useShopsPaused();
   const [params, setParams] = useSearchParams();
@@ -145,7 +148,10 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
           {t("shb.ord.withdraw")}
         </Button>
       )}
-      {(o.status === "accepted" || o.status === "handed_over") && <ShopHandoverActions order={o} side="buyer" userId={uid} />}
+      {(o.status === "accepted" || o.status === "handed_over") && (
+        // SHO-290: "I got it" moves the order to Done; a status box that would hide it is cleared, so the review shows.
+        <ShopHandoverActions order={o} side="buyer" userId={uid} onFinished={() => { if (status !== null && status !== buyerGroup({ status: "handed_over" })) toggleStatus(status); }} />
+      )}
       {o.status === "accepted" && (o.preorder_item_id ? <BuyerCancelPreorder order={o} /> : <BuyerCancelOrder order={o} />)}
     </ShopOrderCard>
   );

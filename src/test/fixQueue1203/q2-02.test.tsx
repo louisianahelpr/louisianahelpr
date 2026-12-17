@@ -41,6 +41,8 @@ import type { OrderTerms, ShopOrder, ShopOrderRefund } from "@/lib/shops/orders"
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+// SHO-278: the Shops views follow new notices on the realtime bus; these screens test the cards, not the bus.
+vi.mock("@/lib/shops/useShopOrdersFollowNotices", () => ({ useShopOrdersFollowNotices: () => undefined }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 // Pausing and reopening a shop are confirmed through confirmConsequential (the one success channel the toast policy renders).

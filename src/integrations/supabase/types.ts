@@ -19934,6 +19934,7 @@ export type Database = {
       sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
+      sweep_job_offer_expiry: { Args: never; Returns: Json }
       sweep_unread_message_reminders: {
         Args: { p_now?: string }
         Returns: number
@@ -24472,6 +24473,7 @@ export type Database = {
         Args: { p_job_id: string }
         Returns: Json
       }
+      job14_notice_when: { Args: { p_at: string }; Returns: string }
       job_visit_label: { Args: { p_at: string }; Returns: string }
       job_visit_parse_local: { Args: { p_local: string }; Returns: string }
       job_visit_parse_time: { Args: { p_local: string }; Returns: string }

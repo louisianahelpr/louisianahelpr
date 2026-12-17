@@ -104,6 +104,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
       fullName: d.profile.full_name,
       memberSince: d.profile.created_at,
       identityVerified: d.identityVerified,
+      identityShown: idCheckOn || d.identityVerified,
       jobsCompleted: d.completedJobs.length,
       totalEarnings: d.totalEarnings,
       avgRating: d.avgRating,
@@ -260,6 +261,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       {data.profile.full_name ?? "Helpr Member"}
                     </p>
                   </div>
+                  {/* FTU-1400: no "Not verified" while the ID check is off (nobody can verify then). */}
+                  {(idCheckOn || data.identityVerified) && (
                   <div>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                       {WORK_RECORD_ID_FIELD}
@@ -275,6 +278,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       )}
                     </p>
                   </div>
+                  )}
                   {/* The whole field is dropped when the date will not parse,
                       rather than printing "Invalid Date" at an employer. An
                       absent row reads as "not shown"; the literal string reads
@@ -404,7 +408,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
               )}
 
               {/* Fix queue 1203 V-425: the footer in plain words (workRecord/WorkRecordFooter.tsx). */}
-              <WorkRecordFooter today={today} identityVerified={data.identityVerified} />
+              <WorkRecordFooter today={today} identityVerified={data.identityVerified} identityShown={idCheckOn || data.identityVerified} />
             </div>
 
             {/* Share CTA. `data-print-hide` (the app-wide print-chrome hook —

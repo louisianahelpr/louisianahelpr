@@ -436,7 +436,13 @@ export function postedActivityBucket(
  * ("Posted · 1 live" for a poster with two funded open jobs, one with an applicant). Live = Waiting or Booked, or a job
  * whose ONLY Needs-you reason is its pending applicants (with none it would be Waiting: funded, listed, not overdue).
  */
-export function postedJobIsLive(j: Parameters<typeof postedActivityBucket>[0], pendingApplicantCount = 0, now: Date = new Date()): boolean {
+export function postedJobIsLive(
+  j: Parameters<typeof postedActivityBucket>[0] & { payment_status?: string | null },
+  pendingApplicantCount = 0,
+  now: Date = new Date(),
+): boolean {
+  // FTU-1704: a never-paid job is not a post (jobIsUnfundedDraft); My Posts hides it, so the tile must not count it.
+  if (jobIsUnfundedDraft(j)) return false;
   const bucket = postedActivityBucket(j, pendingApplicantCount, now);
   if (bucket === "waiting" || bucket === "scheduled") return true;
   return pendingApplicantCount > 0 && j.status === "open" && postedActivityBucket(j, 0, now) === "waiting";

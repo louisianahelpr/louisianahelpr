@@ -244,6 +244,8 @@ const EXPECTED_CALLERS = [
   "shops_decline_custom_request",
   // Shop reviews (20261206172033, SHO review block): shops_leave_review and shops_my_order_review set
   // v_uid := auth.uid(), require it to be the order's buyer or the shop's owner, and pass it with the other side.
+  // SHO-159 (20261216021422): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
+  "shops_get_shop",
   "shops_leave_review",
   "shops_my_custom_requests",
   "shops_my_order_buyer_names",
@@ -269,6 +271,12 @@ const EXPECTED_CALLERS = [
   "shops_request_preorder",
   "shops_send_custom_request",
   "shops_send_talk_message",
+  // SHO-159 (20261216021422): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
+  "shops_set_follow",
+  // SHO-159 (20261216021422): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
+  "shops_shop_items",
+  // SHO-159 (20261216021422): passes v_uid := auth.uid() vs the shop's owner; blocked reads as not found.
+  "shops_shop_reviews",
   "shops_talk_view",
   "submit_job_quote",
   // Unread-message reminders (20261101200929): asks about the sender vs the

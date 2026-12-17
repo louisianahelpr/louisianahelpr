@@ -7,7 +7,7 @@
  * 20261105182210), so the owner never gets these buttons either.
  */
 import { lazy, Suspense, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
@@ -20,8 +20,10 @@ export function ShopReportShop({ shopId, signedIn = true }: { shopId: string; si
   const [open, setOpen] = useState(false);
   // SHO-511: in the member's language.
   const { t } = useLanguage();
+  // SHO-161: back to this page as it was (its query included), not the shop's bare link.
+  const { search } = useLocation();
   if (!signedIn) {
-    const back = encodeURIComponent(`/shops/${shopId}`);
+    const back = encodeURIComponent(`/shops/${shopId}${search}`);
     return (
       <p className="pt-2 text-center text-ds-13 text-muted-foreground" data-report-shop="">
         {t("shb.sp.reportAsk")}{" "}

@@ -17,6 +17,7 @@ import { PreorderCardLines } from "./ShopPreorderBits";
 import { formatItemPrice, HOME_KITCHEN_CARD_LINE, HOME_KITCHEN_NOTICE, itemPhotoUrl, readinessLabel, SHOP_ITEM_TYPE_LABEL, type ShopItem } from "@/lib/shops/items";
 import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
+import { CARD_PHOTO_SMALL_PX, squarePhotoUrl, widePhotoUrl } from "@/lib/declutter/photoSizes";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
@@ -31,12 +32,25 @@ import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
 type ItemPhoto = { id: string; storage_path?: string };
 
+/**
+ * SHO-163 (Shops audit 12-03): a member's read used to load the ORIGINAL (up to 1920px) into an 80px logo, a 160px
+ * cover strip and every ~162px card. It now asks the render endpoint for the size each place draws, as the public
+ * page's shop-photo widths and Declutter's squarePhotoUrl do: the cover at its width (its own shape), everything else
+ * as a square. A URL that is not a public Storage object keeps the original.
+ */
 function shopSrc(p: Photo, width: number): string {
-  return p.storage_path ? shopPhotoUrl(p.storage_path) : publicPhotoUrl(p.id, "shop", width);
+  if (!p.storage_path) return publicPhotoUrl(p.id, "shop", width);
+  const original = shopPhotoUrl(p.storage_path);
+  return (p.kind === "cover" ? widePhotoUrl(original, width) : squarePhotoUrl(original, width)) ?? original;
 }
-export function shopItemSrc(p: ItemPhoto): string {
-  return p.storage_path ? itemPhotoUrl(p.storage_path) : publicPhotoUrl(p.id, "item", 320);
+/** An item photo: 340 on a card (a 2x phone's half-width card), 640 in the item sheet. */
+export function shopItemSrc(p: ItemPhoto, width = CARD_PHOTO_SMALL_PX): string {
+  if (!p.storage_path) return publicPhotoUrl(p.id, "item", width <= CARD_PHOTO_SMALL_PX ? 320 : width);
+  const original = itemPhotoUrl(p.storage_path);
+  return squarePhotoUrl(original, width) ?? original;
 }
+/** SHO-163: the cover is the page's largest paint, so it is fetched first. */
+const COVER_PRIORITY: Record<string, string> = { fetchpriority: "high" };
 
 // SHO-014: "9 AM to 5 PM" / "9 AM a 5 PM" in the member's language.
 function hoursText(h: { opens: string; closes: string }): string {
@@ -47,8 +61,18 @@ function hoursText(h: { opens: string; closes: string }): string {
  * V-454 (audit 12-16): the closed pill is dark text (grey on grey was hard to read), and where the visitor can order,
  * one line under it says closed now does not mean no orders (orders are for a later day anyway).
  */
-function OpenNowPill({ hours, orderLater = false }: { hours: ShopHour[]; orderLater?: boolean }) {
+function OpenNowPill({ hours, orderLater = false, paused }: { hours: ShopHour[]; orderLater?: boolean; paused?: boolean }) {
+  const { t } = useLanguage();
   const s = openStatus(hours);
+  // SHO-174: a paused shop never reads "Open now" under its own "paused for now" notice.
+  if (paused) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-ds-11 font-semibold text-foreground" data-testid="shop-open-status">
+        <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
+        {t("shb.profile.pausedPill")}
+      </span>
+    );
+  }
   if (!s) return null;
   return (
     <>
@@ -112,6 +136,10 @@ export function ShopHero(props: {
   coverAction?: ReactNode;
   /** V-454: the visitor can order here, so a closed shop says orders still go in for a later day. */
   orderLater?: boolean;
+  /** SHO-174: the shop is paused, so the hours pill says Paused, never "Open now". */
+  paused?: boolean;
+  /** SHO-166: a shop that sells from home (no storefront) says where pickup is and when the address comes. */
+  pickupLine?: boolean;
 }) {
   const { t } = useLanguage();
   const cover = props.photos.find((p) => p.kind === "cover");
@@ -119,8 +147,9 @@ export function ShopHero(props: {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {/* V-440: with no cover, the shop's category tint and a store mark (the plain gradient read as a photo that failed). */}
-      <div className="relative h-40 w-full bg-muted">
-        {cover ? <img src={shopSrc(cover, 1200)} alt="" className="h-full w-full object-cover" /> : <PhotoPlaceholder icon={Store} seed={props.categoryLabel} className="h-full w-full" />}
+      {/* SHO-168: taller from sm up, so a wide screen doesn't crop the cover to a thin strip. */}
+      <div className="relative h-40 w-full bg-muted sm:h-56 lg:h-64">
+        {cover ? <img src={shopSrc(cover, 1200)} alt="" className="h-full w-full object-cover" {...COVER_PRIORITY} /> : <PhotoPlaceholder icon={Store} seed={props.categoryLabel} className="h-full w-full" />}
         {props.coverAction ? <div className="absolute right-3 top-3">{props.coverAction}</div> : null}
       </div>
       <div className="relative px-4 pb-4">
@@ -142,8 +171,11 @@ export function ShopHero(props: {
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? ` · ${t("shb.profile.storefront")}` : ""}</span>
         </p>
+        {props.pickupLine && !props.storefront && props.areaLabel ? (
+          <p className="mt-0.5 text-ds-13 text-muted-foreground" data-testid="shop-hero-pickup">{t("shb.profile.pickupIn", { area: props.areaLabel })}</p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <OpenNowPill hours={props.hours} orderLater={props.orderLater} />
+          <OpenNowPill hours={props.hours} orderLater={props.orderLater} paused={props.paused} />
           {(props.reviewCount ?? 0) > 0 && props.rating != null ? <ShopRating rating={props.rating} count={props.reviewCount ?? 0} /> : null}
         </div>
         <div className="mt-3">
@@ -155,14 +187,18 @@ export function ShopHero(props: {
   );
 }
 
-export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
+export function ShopHoursCard({ hours, storefront }: { hours: ShopHour[]; storefront?: boolean }) {
   // Audit 12-01 #190 (slice): the card titles and the empty line read the dictionary (they were English in Español).
   const { t } = useLanguage();
   if (hours.length === 0) return null;
   const today = louisianaNow(new Date()).weekday;
+  // SHO-166: a home maker's days are when orders are ready, not walk-in hours. Left out (an older caller), "Hours".
+  const title = storefront === undefined ? t("shb.profile.hours") : storefront ? t("shb.profile.storeHours") : t("shb.profile.orderDays");
   return (
-    <ShopCard id="shop-hours" title={t("shb.profile.hours")} action={<Clock className="h-4 w-4 text-muted-foreground" aria-hidden />}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-ds-13">
+    <ShopCard id="shop-hours" title={title} action={<Clock className="h-4 w-4 text-muted-foreground" aria-hidden />}>
+      {storefront === false && <p className="mb-2 text-ds-13 text-muted-foreground" data-testid="shop-hours-ready-line">{t("shb.profile.orderDaysLine")}</p>}
+      {/* SHO-168: capped, so at 1440 the day and its hours don't sit ~900px apart. */}
+      <dl className="grid max-w-sm grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-ds-13">
         {WEEKDAYS.map((day, i) => {
           const slots = hours.filter((h) => h.weekday === i);
           const isToday = i === today;

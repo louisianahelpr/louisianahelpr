@@ -14,7 +14,7 @@
  * @mutate src/components/shops/shopsUi.tsx | body={sameAsTitle ? tr(member ? "shb.un.body" : "shb.un.bodyGuest") : body} | body={sameAsTitle ? tr("shb.un.body") : body}
  * @mutate src/components/shops/shopsUi.tsx |               <Button asChild variant="outline" size="sm" className="rounded-full">\n                <Link to="/">{tr("shb.un.goHome")}</Link>\n              </Button>\n            </div>\n          ) : ( |           ) : (
  * @mutate src/components/shops/PublicShopView.tsx | title={!isShopId(id) \|\| (shop.isSuccess && !shop.data) ? t("shb.un.pageTitle") : t("shb.pub.shop")} | title={t("shb.pub.shop")}
- * @mutate src/components/shops/ShopView.tsx | title={shop.isError ? t("shv.title") : t("shb.un.pageTitle")} | title={t("shv.title")}
+ * @mutate src/components/shops/ShopView.tsx |       // Q3-47 (V-445): a link to no shop is titled so.\n      <AppPage title={t("shb.un.pageTitle")} backTo="/shops"> |       // Q3-47 (V-445): a link to no shop is titled so.\n      <AppPage title={t("shv.title")} backTo="/shops">
  * @mutate src/components/shops/ShopHandoverModePicker.tsx | {area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")} | {null}
  * @mutate src/components/shops/ShopHandoverModePicker.tsx | {mode.data === "in_person" ? t("shb.hand.head") : shopWords(HANDOVER_MODE_TEXT[mode.data].label)} | {shopWords(HANDOVER_MODE_TEXT[mode.data].label)}
  * @mutate src/components/shops/ShopView.tsx | <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} /> | <ShopOrderSheet shopId={s.id} hours={s.hours} />
@@ -123,7 +123,8 @@ describe("V-445: a dead shop link offers what it says", () => {
   it("V-445: the page over a link to no shop is titled Shop not found (a failed read keeps Shop)", () => {
     expect(EN["shb.un.pageTitle"]).toBe("Shop not found");
     expect(src("PublicShopView.tsx")).toContain('title={!isShopId(id) || (shop.isSuccess && !shop.data) ? t("shb.un.pageTitle") : t("shb.pub.shop")}');
-    expect(src("ShopView.tsx")).toContain('title={shop.isError ? t("shv.title") : t("shb.un.pageTitle")}');
+    // SHO-157: a failed read has its own Try again screen titled "Shop"; only a link to no shop reaches this one.
+    expect(src("ShopView.tsx")).toContain('// Q3-47 (V-445): a link to no shop is titled so.\n      <AppPage title={t("shb.un.pageTitle")} backTo="/shops">');
   });
 });
 

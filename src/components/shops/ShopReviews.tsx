@@ -27,7 +27,9 @@ import "@/lib/i18n/enShopsBrowse";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+// SHO-162: the review month in the reader's language ("Dec 2026" / "dic 2026").
+const monthYear = (iso: string, lang: string) =>
+  new Date(iso).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
 /** A Chicago calendar day ("2026-12-18") read as that day, never shifted by the viewer's clock. */
 const dayLong = (isoDate: string) => {
   const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
@@ -122,7 +124,7 @@ export function ShopOrderReview({ orderId, handedOver }: { orderId: string; hand
 
 /** The shop page's reviews: its buyers' public reviews and the shop's own rating (shown at 3 or more). */
 export function ShopReviewsCard({ shopId }: { shopId: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const reviews = useQuery({ queryKey: shopReviewsKey(shopId), queryFn: () => fetchShopReviews(shopId) });
   const [reporting, setReporting] = useState<string | null>(null);
   const d = reviews.data;
@@ -141,12 +143,14 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
             {d.reviews.map((r) => (
               // S052 (Shops audit 11-12): the profile review row's star icons (ReviewStars, "N of 5 stars" for screen
               // readers) and date on top, the words under them; it was the gray text "5 stars · Nov 2026" under them.
-              // The buyer's first name needs shops_shop_reviews to return it (a server change, not made here).
+              // SHO-165: the buyer's "First L." (shops_shop_reviews' reviewer_name, "A neighbor" for a blocked, banned,
+              // deleted or test reviewer) leads the row, so a review reads as a person's.
               <li key={r.id} className="py-2 text-ds-14" data-shop-review-row="">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
+                    <span className="min-w-0 truncate text-ds-13 font-semibold" data-shop-reviewer="">{r.reviewer_name ?? t("shb.rev.neighbor")}</span>
                     <ReviewStars rating={r.stars} />
-                    <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at)}</span>
+                    <span className="text-ds-12 text-muted-foreground">{monthYear(r.created_at, lang)}</span>
                   </div>
                   {/* SHO-430 (fix queue 12-03): the member's own review says so and has no Report (the server refuses it). */}
                   {r.mine ? (

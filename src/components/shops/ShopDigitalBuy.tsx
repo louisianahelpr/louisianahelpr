@@ -15,7 +15,7 @@
  *
  * The server re-checks every rule; nothing here is the protection.
  */
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -57,6 +57,15 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
     const hit = downloads.find((d) => d.id === buyParam);
     if (hit) setPicked(hit);
   }, [buyParam, downloads, picked]);
+  // SHO-161: opened from a ?buy= link, the step sits far below the fold, so the page goes to it and its first field.
+  const scrolledFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!picked || picked.id !== buyParam || scrolledFor.current === buyParam) return;
+    scrolledFor.current = buyParam;
+    const el = document.querySelector<HTMLElement>('[data-testid="shop-digital-billing"]');
+    el?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    document.getElementById("dl-line1")?.focus?.({ preventScroll: true });
+  }, [picked, buyParam]);
   const cancel = () => {
     setPicked(null);
     if (buyParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });

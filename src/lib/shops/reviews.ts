@@ -29,7 +29,7 @@ interface ShopReview {
   stars: number;
   comment: string | null;
   created_at: string;
-  /** S052: "First L." (member_display_name); absent until 20261112201612 is deployed. */
+  /** S052: "First L." (member_display_name), "A neighbor" for a blocked, banned, deleted or test reviewer. */
   reviewer_name?: string;
   /** SHO-430 (20261204071406): true on the caller's own review (never an id); absent until deployed. */
   mine?: boolean;

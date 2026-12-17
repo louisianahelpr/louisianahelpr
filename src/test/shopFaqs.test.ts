@@ -14,7 +14,7 @@
 // @mutate src/components/shops/PublicShopView.tsx |       <ShopFaqs shopId={shop.id} />\n |
 // @mutate src/components/shops/ShopView.tsx |         <ShopFaqs shopId={s.id} />\n |
 // @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">{shopWords(ORDER_HOLD_TEXT)}</p> |         <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
-// @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: "Free to cancel until the shop accepts" },
+// @mutate src/lib/shops/faqs.ts |     lines.push({ key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }); |     lines.push({ key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: "Free to cancel until the shop accepts" });
 // @mutate src/components/shops/PublicShopView.tsx |       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}\n |
 // @mutate src/components/shops/ShopDashboardView.tsx |         <ShopPayoutRow />\n |
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   IF public.is_caller_banned() THEN
@@ -24,9 +24,9 @@
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |   NEW.question := btrim(public.shop_text_clean(NEW.question)); |   NEW.question := btrim(NEW.question);
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   ELSIF v ~* '(^\|[^a-z0-9._])@[a-z0-9_][a-z0-9._]+' THEN |   ELSIF false THEN
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     v_reason := public.shop_contact_leak_reason(NEW.about); v_where := 'about'; |     v_reason := public.contact_leak_reason(NEW.about); v_where := 'about';
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |        OR COALESCE(public.has_role(v_uid, 'admin'::app_role), false)) THEN |        OR false) THEN
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |   RETURN COALESCE(public.shop_link_visible(p_shop_id), false); |   RETURN true;
-// @mutate supabase/migrations/20261019072541_shops_faqs.sql |   RETURN (SELECT jsonb_build_object('cancel_policy', s.cancel_policy, 'ready_tap_cancel', s.ready_tap_cancel) |   RETURN (SELECT jsonb_build_object('cancel_policy', s.cancel_policy, 'ready_tap_cancel', s.ready_tap_cancel, 'owner_id', s.owner_id)
+// @mutate supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql |        OR COALESCE(public.has_role(v_uid, 'admin'::app_role), false)) THEN |        OR false) THEN
+// @mutate supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql |   RETURN COALESCE(public.shop_link_visible(p_shop_id), false); |   RETURN true;
+// @mutate supabase/migrations/20261216020516_shops_policies_by_item_kind_and_member_extras.sql |             'ready_tap_cancel', s.ready_tap_cancel,\n            -- SHO-160 |             'ready_tap_cancel', s.ready_tap_cancel, 'owner_id', s.owner_id,\n            -- SHO-160
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql | REVOKE ALL ON TABLE public.shop_faqs FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.shop_faqs TO anon;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |     normalize(p_text, NFKC), |     p_text,
@@ -125,8 +125,9 @@ describe("SH12 FAQs: the server", () => {
     expect(r).toMatch(/RETURN COALESCE\(public\.shop_link_visible\(p_shop_id\), false\);/);
     for (const d of [get, pol]) expect(blankSqlComments(d!.stmt)).toMatch(/IF NOT public\.shop_extras_readable\(p_shop_id\) THEN\s+RETURN NULL;/);
     expect(blankSqlComments(get!.stmt)).toMatch(/jsonb_build_object\('question', f\.question, 'answer', f\.answer\)/);
-    const keys = [...blankSqlComments(pol!.stmt).matchAll(/jsonb_build_object\(([^)]*)\)/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((k) => k[1]));
-    expect(keys).toEqual(["cancel_policy", "ready_tap_cancel"]);
+    // SHO-160 (20261216020516): the two settings plus three yes/no flags of what the live items are; nothing private.
+    const keys = [...blankSqlComments(pol!.stmt).matchAll(/^\s*'(\w+)',/gm)].map((k) => k[1]);
+    expect(keys).toEqual(["cancel_policy", "ready_tap_cancel", "has_dated_items", "has_preorders", "has_downloads"]);
   });
 
   it("grants: write authenticated only, reads anon + authenticated, helpers internal, no client table access", () => {

@@ -146,3 +146,29 @@ describe("FTU-0441: After a job says how a card gets saved for automatic tips", 
     expect(src).toContain('To save one, tick the "next time" box when you pay for your next job.');
   });
 });
+
+describe("FTU-0442: review reminders name the person and the job, never 'Last reminder', and say until when", () => {
+  it("builds the titles and the until line, and they read in Spanish", async () => {
+    const { reviewNagCopy, reviewUntilLabel } = await import("../../../supabase/functions/_shared/reviewNagCopy");
+    const until = reviewUntilLabel("2026-12-01T18:00:00Z");
+    expect(until).toBe("Thu, Dec 31");
+    const poster = reviewNagCopy({ side: "poster", jobTitle: "Mow lawn", revieweeFirst: "Andre", crew: false, until });
+    expect(poster.title).toBe('How did Andre do on "Mow lawn"?');
+    expect(poster.message).toBe('Take 30 seconds to rate Andre for "Mow lawn". Reviews help the next person feel safe choosing. You can review until Thu, Dec 31.');
+    const helpr = reviewNagCopy({ side: "helpr", jobTitle: "Mow lawn", revieweeFirst: "Lexi", crew: false, until });
+    expect(helpr.title).toBe("How was working for Lexi?");
+    expect(reviewNagCopy({ side: "poster", jobTitle: "Move", revieweeFirst: null, crew: true, until: null }).title).toBe('How did your crew do on "Move"?');
+    const src = code("supabase/functions/review-nag-cron/index.ts");
+    expect(src).not.toContain("Last reminder");
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish(poster.title)).toBe('¿Cómo le fue a Andre en "Mow lawn"?');
+    expect(noticeInSpanish(helpr.title)).toBe("¿Cómo le fue trabajando para Lexi?");
+    expect(noticeInSpanish(poster.message)).toContain("Puede dejar su reseña hasta el");
+  });
+
+  it("the new titles are on the review email list", () => {
+    const sql = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261221212002_ftu0442_review_reminder_titles.sql"), "utf8");
+    expect(sql).toContain(`p_title LIKE 'How did % do on "%"?'`);
+    expect(sql).toContain("p_title LIKE 'How was working for %?'");
+  });
+});

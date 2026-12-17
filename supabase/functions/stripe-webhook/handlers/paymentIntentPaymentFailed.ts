@@ -266,7 +266,8 @@ async function unfundFailedEscrow(
         : hired
         ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your Helpr know.`
         : `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for and Helprs can't see it or be hired for it. You haven't been charged.`,
-      type: "warning",
+      // JOB-529 (audit 1216): a job notice, not a System alert (20261217010500 keeps its text).
+      type: "payment",
       link: null,
     });
   }
@@ -285,7 +286,8 @@ async function unfundFailedEscrow(
       job_id: job.id,
       title: "Job payment failed",
       message: `The payment for "${job.title}" didn't go through, ${ask}`,
-      type: "warning",
+      // JOB-529: under the Jobs switches ("Changes to my jobs"), not System alerts.
+      type: "job_updates",
       link: `/jobs?job=${job.id}`,
     });
   };
@@ -732,7 +734,7 @@ export async function handlePaymentIntentPaymentFailed(
             job_id: failedJob.id,
             title: "Payment failed",
             message: back === "returned" ? bouncedGiftNotice(failedJob.title) : plainFailedNotice(failedJob.title),
-            type: "warning",
+            type: "payment", // JOB-529
             link: "/post-job",
           });
           logStep("Retry returned the bounced job's gift card; poster notified", { jobId: failedJob.id });
@@ -765,7 +767,7 @@ export async function handlePaymentIntentPaymentFailed(
         message: giftBack === "returned"
           ? bouncedGiftNotice(failedJob.title)
           : plainFailedNotice(failedJob.title),
-        type: "warning",
+        type: "payment", // JOB-529
         link: "/post-job",
       });
       logStep("Job marked failed; poster notified (session closed or gone)", { jobId: failedJob.id });

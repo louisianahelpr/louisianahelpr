@@ -33,7 +33,7 @@ describe("Q2076: a 'post it again' notice opens the Repost prefill of its job", 
     expect(poster).toBeGreaterThan(-1);
     expect(helpr).toBeGreaterThan(poster);
     const notice = body.slice(poster, helpr);
-    expect(notice).toContain("'warning', '/post-job?rebook=' || v_job.id::text );");
+    expect(notice).toContain("'payment', '/post-job?rebook=' || v_job.id::text );");
     expect(notice).toContain("Tap here to post it again with the details filled in.");
     expect(notice).not.toMatch(/any time/);
   });

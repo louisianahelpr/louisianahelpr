@@ -41,3 +41,22 @@ describe("FTU-0575 notification, drip and win-back emails greet by first name", 
     expect(auto.match(/greetingName: greetingFirstName\(/g)?.length).toBe(3);
   });
 });
+
+describe("FTU-0574 notice email buttons name where they go", () => {
+  it("Home job links, the roundup, a new application and payout setup", async () => {
+    const { notificationActionLabel, actionLabelInLanguage } = await import("../../../supabase/functions/_shared/email-templates/notificationAction");
+    expect(notificationActionLabel("/home?job=j1")).toBe("See the job");
+    expect(notificationActionLabel("/home?quickApply=j1")).toBe("See the job");
+    expect(notificationActionLabel("/home")).toBe("Open Louisiana Helpr");
+    expect(notificationActionLabel("/jobs", "More jobs near you")).toBe("See new jobs");
+    expect(notificationActionLabel("/jobs/j1", "New application")).toBe("See who applied");
+    expect(notificationActionLabel("/profile?tab=payment")).toBe("Set up payouts");
+    for (const l of ["See new jobs", "See who applied", "Set up payouts"]) expect(actionLabelInLanguage(l, "es")).not.toBe(l);
+  });
+  it("the closing line fits an informational notice and a desktop reader", () => {
+    const tpl = readFileSync(resolve(root, "supabase/functions/_shared/email-templates/notification.tsx"), "utf8");
+    expect(tpl).toContain("more: 'Use the button to open it on Louisiana Helpr.',");
+    expect(tpl).toContain("more: 'Use el botón para abrirlo en Louisiana Helpr.',");
+    expect(tpl).not.toContain("where you can answer it or take the next step");
+  });
+});

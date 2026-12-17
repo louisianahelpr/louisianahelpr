@@ -3,7 +3,7 @@
  * order"; a member who had just signed out had to close it and find "Sign in" in the hero. The sheet now has a Sign in
  * action that comes back to this shop, whether or not ordering is open to everyone yet.
  *
- * @mutate src/components/shops/PublicShopView.tsx |  signinTo={`/login?redirect=${back}`} |
+ * @mutate src/components/shops/PublicShopView.tsx |  signinTo={signedIn ? undefined : `/login?redirect=${back}`} |
  * @mutate src/components/shops/PublicShopItemSheet.tsx |                 {signinTo && (\n                  <SheetSecondaryAction | {false && (\n                  <SheetSecondaryAction
  */
 import { describe, expect, it, vi } from "vitest";
@@ -40,18 +40,18 @@ describe("SHO-185: the visitor's item sheet lets a member sign in", () => {
   it("beside 'Sign up to order', Sign in goes to the login page and back to this shop", () => {
     sheet("/signup?redirect=%2Fshops%2Fs1");
     expect(screen.getByRole("button", { name: "Sign up to order" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(screen.getByTestId("where").textContent).toBe("/login?redirect=%2Fshops%2Fs1");
   });
 
   it("while ordering opens soon, Sign in is still offered", () => {
     sheet(null);
     expect(screen.queryByRole("button", { name: "Sign up to order" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Log in" })).toBeTruthy();
   });
 
   it("the public page passes its own back link", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "PublicShopView.tsx"), "utf8"));
-    expect(src).toMatch(/<PublicShopItemSheet [^>]*signinTo=\{`\/login\?redirect=\$\{back\}`\}/);
+    expect(src).toMatch(/<PublicShopItemSheet [^>]*signinTo=\{signedIn \? undefined : `\/login\?redirect=\$\{back\}`\}/); // FTU-1599: a member opens the sheet too, with no sign-in
   });
 });

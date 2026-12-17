@@ -73,7 +73,7 @@ BEGIN
              ELSE 'New delivery near you' END,
         -- CHANGED 20261203210000 (FTU-1008): the miles are the trip, not how far away it is.
         format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area),
-        -- CHANGED 20261217034521 (FTU-1283): the link opens this delivery's own card (DeliverOpenTaskRow ?task=).
+        -- CHANGED 20261217120020 (FTU-1283): the link opens this delivery's own card (DeliverOpenTaskRow ?task=).
         '/declutter?tab=deliver&task=' || NEW.id::text, NEW.customer_id);
     EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'helpr_task_offer_online: offer of task % to % not sent: %', NEW.id, o.user_id, SQLERRM;

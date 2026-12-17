@@ -31,9 +31,9 @@
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '1', true);\n        INSERT INTO public.applications | INSERT INTO public.applications
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '0', true); | NULL;
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF current_setting('app.series_claim_rpc', true) = '1' THEN\n    RETURN NEW;\n  END IF;\n\n  -- C12 | -- C12
- * @mutate supabase/migrations/20261217024143_helpr_notices_name_the_poster.sql |                              AND w.status::text = 'completed' |                              
- * @mutate supabase/migrations/20261217024143_helpr_notices_name_the_poster.sql |                            WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
- * @mutate supabase/migrations/20261217024143_helpr_notices_name_the_poster.sql |                        WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status = 'pending') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
+ * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                              AND w.status::text = 'completed' |                              
+ * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                            WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
+ * @mutate supabase/migrations/20261217120000_helpr_notices_name_the_poster.sql |                        WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status = 'pending') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -75,7 +75,7 @@ describe("recurring split days (Q407 4-6)", () => {
 
   it("Q415 (a): dates go only to a pending applicant or a Helpr who completed a job for THIS poster", () => {
     const { file, body } = newestFunction("offer_series_dates");
-    expect(file).toBe("20261217024143_helpr_notices_name_the_poster.sql"); // FTU-0341 (ftu train 12-16) restated it to name the poster
+    expect(file).toBe("20261217120000_helpr_notices_name_the_poster.sql"); // FTU-0341 (ftu train 12-16) restated it to name the poster
     const flat = body.replace(/\s+/g, " ");
     expect(flat).toContain("WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status = 'pending'");
     expect(flat).toContain("WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id AND w.status::text = 'completed'");

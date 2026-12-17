@@ -4,7 +4,7 @@
  * Behaviour in real Postgres: src/test/pglite/deliveryReopenOffersAndUnfilledAlert.pglite.mjs (3x replay;
  * NEW_MIGRATION=skip red; MUTANT=released|notrigger|tgop|seed|claim|clock each red). This pins the newest definitions.
  *
- * @mutate supabase/migrations/20261217034521_delivery_offer_links_its_card.sql | AND NOT (v_reopen AND h.user_id IS NOT DISTINCT FROM NEW.released_helpr_id) | AND true
+ * @mutate supabase/migrations/20261217120020_delivery_offer_links_its_card.sql | AND NOT (v_reopen AND h.user_id IS NOT DISTINCT FROM NEW.released_helpr_id) | AND true
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

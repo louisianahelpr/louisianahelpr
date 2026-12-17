@@ -47,7 +47,7 @@ describe("SHO-411: signing in from a shop chat link keeps the chat", () => {
       </QueryClientProvider>,
     );
     const back = encodeURIComponent(`/shops/${ID}?talk=${TALK}`);
-    expect((await screen.findByRole("link", { name: "Sign in" })).getAttribute("href")).toBe(`/login?redirect=${back}`);
+    expect((await screen.findByRole("link", { name: "Log in" })).getAttribute("href")).toBe(`/login?redirect=${back}`);
     expect(screen.getByRole("link", { name: "Sign up to order or message" }).getAttribute("href")).toBe(`/signup?redirect=${back}`);
   });
 });

@@ -51,6 +51,7 @@ vi.mock("@/lib/shops/bootPrefetch", () => ({ takeShopsFirstPage: () => Promise.r
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";
 import { SectionGateFrame } from "@/components/sections/SectionGateFrame";
+import { SECTIONS_OPEN_QUERY_KEY } from "@/components/landing/useSectionsOpen";
 import { registerDesktopTitleSlot } from "@/components/header/PageTitleBar";
 
 const slot = document.createElement("div");
@@ -135,7 +136,10 @@ describe("SHO-023: the Orders tab's search icon opens Browse with the field open
 describe("SHO-031: the phone's loading frame draws the settled bar's icons", () => {
   it.each(["shops", "homes"] as const)("%s: a magnifier bone and a Filters bone, no full-width field bone", (section) => {
     state.desktop = false;
-    const { container } = render(<MemoryRouter><SectionGateFrame section={section} label="Loading" /></MemoryRouter>);
+    // FTU-0893/0901: the open frame is drawn once the section is known open (here: open to everyone, as the app caches it).
+    const qc = new QueryClient();
+    qc.setQueryData(SECTIONS_OPEN_QUERY_KEY, ["shops", "rentals"]);
+    const { container } = render(<QueryClientProvider client={qc}><MemoryRouter><SectionGateFrame section={section} label="Loading" /></MemoryRouter></QueryClientProvider>);
     const icons = container.querySelector("[data-search-icons-bone]");
     expect(icons).not.toBeNull();
     expect(icons?.children.length).toBe(2);

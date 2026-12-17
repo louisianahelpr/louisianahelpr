@@ -6,8 +6,8 @@
  * Reads the EFFECTIVE definition (newest CREATE, any dollar tag, comments blanked). Behaviour (real Postgres):
  * src/test/pglite/arrivalNoticeLeadsWithTheJob.pglite.mjs (10 PASS; 4 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     v_title := COALESCE(v_title \|\| ': ', '') \|\| v_helper_name \|\| ' has arrived'; |     v_title := v_helper_name \|\| ' has arrived';
- * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | THEN rtrim(left(btrim(NEW.title), 21)) \|\| '…' | THEN btrim(NEW.title)
+ * @mutate supabase/migrations/20261217001543_on_the_way_title_and_instant_release_notice.sql |     v_title := COALESCE(v_title \|\| ': ', '') \|\| v_helper_name \|\| ' has arrived'; |     v_title := v_helper_name \|\| ' has arrived';
+ * @mutate supabase/migrations/20261217001543_on_the_way_title_and_instant_release_notice.sql | THEN rtrim(left(btrim(NEW.title), 21)) \|\| '…' | THEN btrim(NEW.title)
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

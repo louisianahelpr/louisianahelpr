@@ -282,7 +282,9 @@ describe("every pop-up title is sentence case", () => {
     // 285 (train/audit-ml-1216-shops, counted against origin/main's 280): the five above are "Accept {name}'s order?",
     // "Delivered?", "The buyer wasn't there?", ShopItemEditor's "Take it off your shop to change the kind?" (a live
     // item's kind change, fix/audit-ml-1215-sho-04) and shopsUi's "What the badges mean" (SHO-431, the badges sheet).
-    expect(all.length).toBe(285);
+    // 286 (audit-ml-1216 job-07, on top of main's 285, JOB-309): +1 "Approve without the fix?", CompletionChoiceSheet's SheetHero while a
+    // requested fix is still owed.
+    expect(all.length).toBe(286);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

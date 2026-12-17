@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { addDays, format } from "date-fns";
 import { toast } from "sonner";
 import { userFacingError } from "@/lib/userFacingError";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
@@ -55,12 +54,21 @@ export function ContinueDaySheet({
   const [busy, setBusy] = useState(false);
   // A3-119 (Auditor 11, 11-01): today only while a start an hour out still fits in it (the server's own 1-hour rule),
   // and never once the Helpr marked it done (they come back another day: tomorrow onward).
-  const offerToday = !helprMarkedDone && today.getHours() < LAST_START_HOUR_TODAY;
-  const days = useMemo(
-    () => Array.from({ length: DAYS }, (_, i) => format(addDays(today, i), "yyyy-MM-dd")).slice(offerToday ? 0 : 1),
-    [today, offerToday],
-  );
-  const todayKey = format(today, "yyyy-MM-dd");
+  // JOB-283: the job's day is Louisiana's (the server's own zone), not the phone's: the strip, "Later today" and the
+  // 10 PM cutoff all read America/Chicago.
+  const todayKey = today.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const laHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hourCycle: "h23" }).format(today));
+  const offerToday = !helprMarkedDone && laHour < LAST_START_HOUR_TODAY;
+  const days = useMemo(() => {
+    const [y, m, d] = todayKey.split("-").map(Number);
+    return Array.from({ length: DAYS }, (_, i) => new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10)).slice(offerToday ? 0 : 1);
+  }, [todayKey, offerToday]);
+  // JOB-283: "Later today" starts at the next full hour plus one (the server needs a start at least an hour out), so
+  // the 9:00 AM default never sends a time it refuses.
+  const pickDay = (d: string) => {
+    setDate(d);
+    if (d === todayKey) setTime(`${String(Math.min(laHour + 2, 23)).padStart(2, "0")}:00`);
+  };
   const other = (otherFirst ?? "").trim();
   const poster = side === "poster";
 
@@ -100,12 +108,14 @@ export function ContinueDaySheet({
           <p className="text-ds-14 font-semibold">Day</p>
           <div role="radiogroup" aria-label="Day to finish" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
             {days.map((d) => (
-              <ChoicePill key={d} selected={date === d} className="shrink-0" onClick={() => setDate(d)}>
+              <ChoicePill key={d} selected={date === d} className="shrink-0" onClick={() => pickDay(d)}>
                 {/* Q2606 (Jobs audit 1102b row 20): today, first in a list of "another day", reads "Later today". */}
                 {d === todayKey ? LATER_TODAY : formatJobDate(d)}
               </ChoicePill>
             ))}
           </div>
+          {/* JOB-283: Send stays grey until a day is picked; say why. */}
+          {!date && <p data-continue-day-pick-first="" className="text-ds-13 text-muted-foreground">Pick a day first.</p>}
           <TimePickerWheel value={time} onChange={setTime} ariaLabel="Start time" />
           {/* A3-119: what setting a day does to a "done" already sent (the server clears it; the payment stays held). */}
           {helprMarkedDone && (

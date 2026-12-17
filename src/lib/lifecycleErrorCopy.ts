@@ -83,10 +83,10 @@ export const LIFECYCLE_REASONS: Record<string, string> = {
   // did not verify it, and then the poster's tap is the blocker.
   // enforce_helper_completion_gates — the Helpr's completion write.
   completion_requires_confirmed_arrival:
-    "The person who posted this job has to tap \"Confirm they've arrived\", or your location has to confirm you're here, before you can mark it complete.",
+    "The person who posted taps \"Confirm they've arrived\" or your location shows you're here, before you can mark it complete.",
   // enforce_job_tracking_arrival_gate — the tracker's next step.
   tracker_requires_arrival:
-    "The person who posted this job has to tap \"Confirm they've arrived\", or your location has to confirm you're here, before you can start working.",
+    "The person who posted taps \"Confirm they've arrived\" or your location shows you're here, before you can start working.",
   // enforce_poster_working_confirm_order, 20261008203441 (Q1571).
   working_confirm_before_working: "Your Helpr hasn't tapped Start working yet — you can confirm once they do.",
   // enforce_job_tracking_arrival_gate — the Before photo, migration

@@ -99,7 +99,7 @@ describe("Q1-19 JobTracking: the way out while waiting on the poster's arrival t
   it("FTU-0513: arrived without a GPS match, the Helpr is told the poster knows and how to get out if nobody is there", async () => {
     await renderArrived();
     // Floor: the amber blocker this line sits under is on screen.
-    expect(await screen.findByText(/has to tap .*Confirm they've arrived/)).toBeTruthy();
+    expect(await screen.findByText(/The person who posted taps .*Confirm they've arrived/)).toBeTruthy();
     expect(screen.getByText(WAY_OUT)).toBeTruthy();
     expect(WAY_OUT).not.toContain("\u2014");
     expect((esTracker as Record<string, string>)["trk.arrivalWayOut"]).toContain("{name}");

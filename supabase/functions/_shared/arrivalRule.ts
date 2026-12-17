@@ -155,7 +155,7 @@ export function arrivalGateMessage(
     // coming before they are anywhere near it (owner: "they shoud be aware of
     // this so they dont try to cheat the system").
     // JOB-266: name the GPS way out too (owner 10-08: a location check skips the poster's tap).
-    return `Mark yourself arrived at the job site first. The person who posted this job has to tap "Confirm they've arrived", or your location has to confirm you're here, ${unlocks}.`;
+    return `Mark yourself arrived at the job site first. The person who posted taps "Confirm they've arrived" or your location shows you're here, ${unlocks}.`;
   }
-  return `The person who posted this job has to tap "Confirm they've arrived", or your location has to confirm you're here, ${unlocks}.`;
+  return `The person who posted taps "Confirm they've arrived" or your location shows you're here, ${unlocks}.`;
 }

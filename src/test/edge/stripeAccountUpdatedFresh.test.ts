@@ -131,7 +131,7 @@ describe("Q869/Q870 — account.updated caches Stripe's CURRENT account, notices
       stripe_charges_enabled: false,
       stripe_payouts_enabled: false,
     });
-    expect(noticeTitles()).not.toContain("Payout account verified");
+    expect(noticeTitles()).not.toContain("Payouts are on");
   });
 
   it("Q869: the cache write compares-and-sets on the values it read, and reads back", async () => {
@@ -161,7 +161,7 @@ describe("Q869/Q870 — account.updated caches Stripe's CURRENT account, notices
     const res = await deliver(ENABLED);
 
     expect(res.status).toBe(200);
-    expect(noticeTitles()).toEqual(["Payout account verified"]);
+    expect(noticeTitles()).toEqual(["Payouts are on"]);
   });
 
   it("Q870: already enabled on file, still enabled: no notice at all (even with requirements due)", async () => {

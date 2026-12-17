@@ -160,8 +160,9 @@ export async function syncConnectGate(
     // status answer does not depend on the notice.
     await insertNotifications(supabaseAdmin, {
       user_id: userId,
-      title: "Payout account verified",
-      message: "Your payout account is fully set up! You can now get paid for jobs, Declutter sales and deliveries.",
+      // FTU-1446: "verified" is the ID badge's word, and "You can now get paid" was false while the ID check held job pay.
+      title: "Payouts are on",
+      message: "Your bank is added. Pay for jobs, Declutter sales and deliveries goes there.",
       type: "success",
       link: "/profile?tab=payment",
     });

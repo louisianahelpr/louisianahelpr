@@ -309,7 +309,7 @@ describe("Q873 — status moves the cache by compare-and-set and sends the verif
       ]),
     );
     expect(writes[0].selectCols).toBe("id");
-    expect(noticeTitles()).toEqual(["Payout account verified"]);
+    expect(noticeTitles()).toEqual(["Payouts are on"]);
   });
 
   it("zero rows (another writer moved it first) sends no notice", async () => {

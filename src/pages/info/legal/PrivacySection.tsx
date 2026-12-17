@@ -15,6 +15,7 @@ import {
 import { HideOnSearch, TldrCard, PolicyFooter } from "./LegalChrome";
 import { PrivacySummaryEs } from "./PrivacySummaryEs";
 import { useLanguage } from "@/lib/i18n/language";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_UPDATED } from "./legalSections";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
@@ -56,8 +57,16 @@ const ExportCardOnSearch = ({ children }: { children: ReactNode }) => {
  * included (useIdCheckOnForViewer), and, while it is on, say the real rule: one photo ID check per account, at the
  * first offer sent, hire or delivery; never on Declutter or Shops (owner 2026-11-20; FTU-0766).
  */
+// FTU-1546: the export card only downloads (deletion is You > Settings > Delete account) and is hidden signed out
+// (DataExportCard, owner 11-21), so the self-serve line names the right place for each reader.
+const SELF_SERVE_SIGNED_IN =
+  "Download your data from the Download your data card below, and delete your account in You › Settings › Delete account. No waiting on support.";
+const SELF_SERVE_SIGNED_OUT =
+  "Log in to download your data or delete your account (You › Settings). No waiting on support.";
+
 const PrivacyShortVersion = () => {
   const idCheckOn = useIdCheckOnForViewer();
+  const { user } = useAuthReady();
   return (
     <TldrCard
       items={[
@@ -66,7 +75,7 @@ const PrivacyShortVersion = () => {
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
         "Your photo ID is checked by Stripe and never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
-        "Delete your account or download your data yourself, anytime, from the Download your data card in this policy. No waiting on support.",
+        user ? SELF_SERVE_SIGNED_IN : SELF_SERVE_SIGNED_OUT,
       ]}
     />
   );
@@ -75,7 +84,8 @@ const PrivacyShortVersion = () => {
 /** Audit 11-30 High #1: the Spanish summary card (as the Terms tab has), open for a Spanish reader. */
 const PrivacySpanishSummary = () => {
   const { lang } = useLanguage();
-  return <PrivacySummaryEs open={lang === "es"} idOn={useIdCheckOnForViewer()} />;
+  const { user } = useAuthReady();
+  return <PrivacySummaryEs open={lang === "es"} idOn={useIdCheckOnForViewer()} signedIn={!!user} />;
 };
 
 /** "We never sell your data." in the reader's language. */

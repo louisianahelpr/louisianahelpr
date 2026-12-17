@@ -463,7 +463,8 @@ const AdminIDVReview = () => {
             }</DialogDescription>
           <div className="space-y-2">
             <p className="text-ds-11 font-medium text-muted-foreground uppercase tracking-wide">
-              {confirming?.decision === "manual_verify" ? "Note (optional)" : "Reason (shown to them)"}
+              {/* FTU-1643: approving records what was checked (it was optional, so most approvals said nothing). */}
+              {confirming?.decision === "manual_verify" ? "What did you check? (required)" : "Reason (shown to them)"}
             </p>
             <Textarea
               aria-label="Note or reason"
@@ -472,7 +473,9 @@ const AdminIDVReview = () => {
               placeholder={
                 confirming?.decision === "idv_reject"
                   ? "e.g. The document Stripe captured belongs to someone else."
-                  : "e.g. Photo was too blurry — please retake in good lighting."
+                  : confirming?.decision === "manual_verify"
+                    ? "e.g. Matched the license photo in the Stripe session."
+                    : "e.g. Photo was too blurry — please retake in good lighting."
               }
               rows={3}
             />
@@ -483,6 +486,7 @@ const AdminIDVReview = () => {
           <DialogFooter>
             <DialogSecondaryAction>Cancel</DialogSecondaryAction>
             <DialogPrimaryAction
+              disabled={confirming?.decision === "manual_verify" && !note.trim()}
               onClick={() => {
                 if (!confirming) return;
                 const { row, decision } = confirming;

@@ -121,7 +121,7 @@ describe("Q3-26 shared shop link for a guest", () => {
       expect(screen.getByText("Ordering from shops opens to everyone soon.")).toBeTruthy();
       expect(screen.getByRole("link", { name: "Louisiana Helpr" }).getAttribute("href")).toBe("/");
       expect(document.querySelector("[data-public-shop-guest-soon]")?.textContent).toContain("hire help, find work, or buy and sell. One account, real neighbors.");
-      expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent(`/shops/${ID}`)}`);
+      expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent(`/shops/${ID}`)}`);
       expect(screen.queryByTestId("shop-policies")).toBeNull();
       // An item's sheet: a note, never a "Sign up to order" button.
       fireEvent.click(screen.getByRole("button", { name: "Soy candle" }));

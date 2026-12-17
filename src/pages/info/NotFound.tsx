@@ -135,15 +135,13 @@ const NotFound = () => {
   const guestPhone = knownGuest && !isWebDesktop;
 
   useEffect(() => {
-    if (meant !== null) {
-      navigate({ pathname: meant.pathname, search: meant.search, hash: location.hash }, { replace: true });
-      return;
-    }
+    // FTU-1618: a mangled link is redirected during render (below), so it is never reported as a 404.
+    if (meant !== null) return;
     report(new Error(`404 — non-existent route: ${location.pathname}`), {
       severity: "info",
       tags: { source: "NotFound", route: location.pathname },
     });
-  }, [location.pathname, location.hash, meant, navigate]);
+  }, [location.pathname, meant]);
 
   // Tell useAppShellViewport that THIS pathname is the catch-all, so it drops
   // the `html.app-shell` 100dvh/overflow:hidden lock. Without it the nav +
@@ -155,6 +153,12 @@ const NotFound = () => {
     setNotFoundPathname(location.pathname);
     return () => setNotFoundPathname(null);
   }, [location.pathname]);
+
+  // FTU-1618: a link with a trailing full stop or mail-app junk goes straight to the page it meant, before any 404
+  // markup paints (the redirect used to run in an effect, after "Page not found" had flashed).
+  if (meant !== null) {
+    return <Navigate to={{ pathname: meant.pathname, search: meant.search, hash: location.hash }} replace />;
+  }
 
   return (
     // page-warmth + mesh-gradient-global are NOT repeated here: PublicLayout

@@ -1158,7 +1158,7 @@ export function useActivityData(
     .filter((j) => j.is_group_job && ["open", "accepted", "in_progress", "revision_requested"].includes(j.status ?? ""))
     .map((j) => j.id)
     .sort()
-    .slice(0, 100)
+    .slice(0, 20)
     .join(",");
   useEffect(() => {
     if (!userId) return;
@@ -1170,20 +1170,20 @@ export function useActivityData(
           .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `helper_id=eq.${userId}` }, invalidate),
       { name: "activity-crew", onRecovered: invalidate },
     );
-    // The poster's own crews ride a second nonced channel (one factory per channel, so every channel name is
-    // nonced the way zz-runtime-probe reads it); none when no crew is under way.
-    const crewSub = crewJobKey
-      ? subscribeWithRecovery(
-          (name) =>
-            supabase
-              .channel(name)
-              .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `job_id=in.(${crewJobKey})` }, invalidate),
-          { name: "activity-crew-jobs", onRecovered: invalidate },
-        )
-      : null;
+    // The poster's own crews: one nonced channel per crew job still under way, each `job_id=eq.<id>` (zz-runtime-probe
+    // admits only single-id filters). crewJobKey is already capped; a poster rarely has more than a few live crews.
+    const crewSubs = (crewJobKey ? crewJobKey.split(",") : []).map((crewJobId) =>
+      subscribeWithRecovery(
+        (name) =>
+          supabase
+            .channel(name)
+            .on("postgres_changes", { event: "*", schema: "public", table: "group_job_helpers", filter: `job_id=eq.${crewJobId}` }, invalidate),
+        { name: `activity-crew-job-${crewJobId}`, onRecovered: invalidate },
+      ),
+    );
     return () => {
       sub.close();
-      crewSub?.close();
+      for (const s of crewSubs) s.close();
     };
   }, [userId, queryClient, crewJobKey]);
 

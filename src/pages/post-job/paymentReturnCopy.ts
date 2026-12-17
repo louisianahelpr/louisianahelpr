@@ -72,3 +72,14 @@ export function bankPendingBody(): string {
 export function notHeldBody(): string {
   return t("postJob.ret.notHeldBody");
 }
+
+/**
+ * V-296 (visual audit 12-3): "Please don't pay again." was buried mid-paragraph in small grey text. The page draws it
+ * bold on a line of its own above the rest; this splits it out of a body (English or Spanish), or leaves the body whole.
+ */
+const DONT_PAY_AGAIN = /(Please don't pay again\.|Por favor no pague otra vez\.)\s*/;
+export function splitDontPayAgain(body: string): { lead: string | null; rest: string } {
+  const m = DONT_PAY_AGAIN.exec(body);
+  if (!m) return { lead: null, rest: body };
+  return { lead: m[1], rest: (body.slice(0, m.index) + body.slice(m.index + m[0].length)).trim() };
+}

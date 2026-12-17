@@ -42,6 +42,7 @@ export const enYourPage = {
   "yp.you.row.support": "Help",
   "yp.you.row.admin": "Admin",
   "yp.you.cap.notifications": "Alerts and email",
+  "yp.you.cap.money": "Earnings, payouts and cards", // V-305: Money had no line when nothing is coming or held
   "yp.you.cap.settings": "Account, look, sections",
   "yp.you.cap.support": "Questions, the tour, a real person",
   "yp.you.coming": "{amount} coming",
@@ -78,6 +79,7 @@ export const enYourPage = {
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",
   "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
+  "yp.you.addPhoto": "Add a photo so neighbors know who you are", // V-307
   "yp.you.addBasics": "Add a photo and a few words", // FTU-1428: the You card's nudge for an empty profile
   "yp.shareMyProfile": "Share my profile", // Fix queue 1203 FTU-0235: one name for the one link
   "yp.shareMyProfileLink": "Share your profile link", // FTU-0235: the own-profile Share button's spoken name

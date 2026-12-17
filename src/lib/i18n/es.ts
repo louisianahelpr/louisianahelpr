@@ -819,7 +819,7 @@ export const es: Record<MsgKey, string> = {
   "g.joinOrLogIn": "Entrar",
   "settings.password": "Contraseña",
   "settings.profileLink": "Su enlace de perfil",
-  "settings.profileLinkSub": "Un enlace a lo que publica y hace",
+  "settings.profileLinkSub": "Vea y comparta la página que otros ven de usted",
   "settings.shops": "Tiendas",
   "settings.homes": "Casas",
   "settings.jobsBlurb": "Contrate ayuda o encuentre trabajo",

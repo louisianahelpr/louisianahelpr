@@ -145,11 +145,25 @@ export function NotificationPanelView({
   // Polish audit 11-27 #13: on the Inbox page this row, the rows, the page note and the push row are ONE scroll (the
   // list's own, which runs to the bottom of the screen); before, the chips sat pinned over a short inner box and the
   // push row was a fixed footer above the dock's blank room.
-  const inlineHeader = inline ? (
-    <div data-notif-inline-head="" className="flex items-center gap-2 pt-2 pb-2.5 border-b border-[hsl(var(--olivewood)/0.12)]">
-      <div className="min-w-0 flex-1">{inboxChips}</div>
-      {headerActions}
+  // V-291 (visual audit 12-3): on the Inbox page the way to phone alerts was a small link under the whole list (about
+  // 3,300px down on a phone). It is a card at the top now, saying what the alerts are for; it goes once they are on.
+  const inlinePushCard = inline && showPushRow ? (
+    <div data-notif-push-card="" className="mt-3 mb-1 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <BellRing className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+      <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{t("notif.pushWhy")}</p>
+      <Button type="button" variant="primary" size="sm" onClick={enablePush} className="shrink-0 rounded-full">
+        {t("notif.turnOnPush")}
+      </Button>
     </div>
+  ) : null;
+  const inlineHeader = inline ? (
+    <>
+      <div data-notif-inline-head="" className="flex items-center gap-2 pt-2 pb-2.5 border-b border-[hsl(var(--olivewood)/0.12)]">
+        <div className="min-w-0 flex-1">{inboxChips}</div>
+        {headerActions}
+      </div>
+      {inlinePushCard}
+    </>
   ) : undefined;
   const pushRow = showPushRow ? (
     <ListRow variant="flush"
@@ -212,6 +226,7 @@ export function NotificationPanelView({
             <NotificationListLoading />
           ) : visibleNotifications.length === 0 ? (
             <NotificationListEmpty
+              inline={inline}
               unreadOnly={filter === "unread" && notifications.length > 0}
               onShowAll={() => setFilter("all")}
               onOpenSettings={() => { setOpen(false); navigate("/profile?tab=notifications"); }}
@@ -403,7 +418,6 @@ export function NotificationPanelView({
               )}
             </div>
           )}
-          {inline && pushRow}
         </PullToRefreshWrapper>
 
         {/* Push opt-in lives in a footer row, outside the scroll area, rather

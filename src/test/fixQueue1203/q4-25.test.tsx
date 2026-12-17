@@ -121,7 +121,7 @@ describe("V-283: the notice body is readable", () => {
     expect(p.className).toMatch(/\btext-ds-15\b/);
     expect(p.className).not.toMatch(/text-ds-13|line-clamp-2/);
     expect(p.style.color).toBe("hsl(var(--olivewood))");
-    expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Read more" })).toBeTruthy();
   });
 });
 
@@ -148,7 +148,7 @@ describe("V-257 + V-272: nothing cut off at 375", () => {
     // After the header row (icon, title, price) closes: a sibling of it, so it spans the card.
     expect(meta).toBeGreaterThan(priceEnd);
     const raw = readFileSync(resolve(__dirname, "../../components/messages/chatView/DealCard.tsx"), "utf8");
-    expect(raw.slice(raw.indexOf("data-deal-paid"))).toMatch(/^[^]*?<\/div>\s*\)\}\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*<div className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">/);
+    expect(raw.slice(raw.indexOf("data-deal-paid"))).toMatch(/^[^]*?<\/div>\s*\)\}\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*<div className="-mt-2 pl-14 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">/); // V-274: at the title's left edge
   });
 });
 

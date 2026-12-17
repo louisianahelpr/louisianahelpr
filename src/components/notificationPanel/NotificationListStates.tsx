@@ -8,6 +8,7 @@
  */
 import { AlertTriangle, CheckCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifications";
@@ -65,8 +66,34 @@ export function NotificationListLoading() {
  * COMPACT empty state (owner, 2026-08-30): one small glyph, one line, one way out. FTU-0493: under Unread with read
  * rows, "Show all" switches the filter; with nothing at all, a ghost button opens the notification settings.
  */
-export function NotificationListEmpty({ unreadOnly, onShowAll, onOpenSettings }: { unreadOnly: boolean; onShowAll: () => void; onOpenSettings: () => void }) {
+export function NotificationListEmpty({ unreadOnly, onShowAll, onOpenSettings, inline = false }: { unreadOnly: boolean; onShowAll: () => void; onOpenSettings: () => void; inline?: boolean }) {
   const { t } = useLanguage();
+  // V-289 (visual audit 12-3): on the Inbox page the Notifications tab's empty state was a small 12px block pinned to
+  // the top while the Messages tab beside it uses the shared EmptyState (88px circle, section title, real button).
+  // The page draws the shared one too; the bell's small panel keeps the compact block below.
+  if (inline) {
+    return (
+      <div data-testid="notif-empty" data-notif-empty-page="" className="flex-1 flex flex-col">
+        <EmptyState
+          variant="bare"
+          icon={CheckCheck}
+          title={unreadOnly ? t("notif.nothingUnread") : t("notif.nothingNew")}
+          body={unreadOnly ? null : t("notif.landHere")}
+          action={
+            unreadOnly ? (
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onShowAll} data-testid="notif-empty-show-all">
+                {t("notif.switchToAll")}
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onOpenSettings} data-testid="notif-empty-settings">
+                {t("notif.settings")}
+              </Button>
+            )
+          }
+        />
+      </div>
+    );
+  }
   return (
     <div data-testid="notif-empty" className="px-6 py-7 flex flex-col items-center text-center gap-2">
       <div

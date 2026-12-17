@@ -23,7 +23,7 @@ import { MONEY_HELP_SUBJECT, MoneyHelp } from "@/components/money/MoneyHelp";
 
 function ask(question: string) {
   render(<MemoryRouter><MoneyHelp /></MemoryRouter>);
-  fireEvent.click(screen.getByRole("button", { name: "How does this work?" }));
+  fireEvent.click(screen.getByRole("button", { name: /^How does this work\?/ }));
   fireEvent.change(screen.getByLabelText(/Ask how payments/), { target: { value: question } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
 }
@@ -51,15 +51,15 @@ describe("MoneyHelp", () => {
   });
   it("a too-short question cannot be sent", () => {
     render(<MemoryRouter><MoneyHelp /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: "How does this work?" }));
+    fireEvent.click(screen.getByRole("button", { name: /^How does this work\?/ }));
     fireEvent.change(screen.getByLabelText(/Ask how payments/), { target: { value: "fees?" } });
     expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(true);
   });
-  it("closed, it is a text link, not an outline pill (polish audit 11-27 #72)", () => {
+  it("closed, it is a row like Receipts, not an outline pill (polish audit 11-27 #72; V-312: not a bare heading-size link)", () => {
     render(<MemoryRouter><MoneyHelp /></MemoryRouter>);
-    const open = screen.getByRole("button", { name: "How does this work?" });
-    expect(open.className).toMatch(/\blink-standard\b/);
-    expect(open.className).not.toMatch(/\bborder-/);
+    const open = screen.getByRole("button", { name: /^How does this work\?/ });
+    expect(open.className).not.toMatch(/\blink-standard\b/);
+    expect(open.className).toMatch(/\bliquid-glass\b/);
   });
   it("the money tab mounts it", () => {
     const src = blankComments(readFileSync(join(__dirname, "..", "pages", "profile", "ProfileTabPanels.tsx"), "utf8"));

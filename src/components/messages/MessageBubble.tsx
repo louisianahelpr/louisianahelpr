@@ -228,7 +228,8 @@ export function MessageBubble({
               className="text-ds-10 font-sans font-semibold leading-none mb-0.5"
               style={{ color: mine ? "hsl(var(--parchment) / 0.85)" : "hsl(var(--bark))" }}
             >
-              {replyParent.mine ? t("msg.you") : t("msg.them")}
+              {/* V-277 (visual audit 12-3): the quote names the sender ("Hallie H."), not "Them"; a team thread keeps the house word. */}
+              {replyParent.mine ? t("msg.you") : !activeConvo?.teamThread && activeConvo?.otherUserName?.trim() ? activeConvo.otherUserName.trim() : t("msg.them")}
             </p>
             <p
               className="text-ds-11 font-sans leading-snug line-clamp-2"
@@ -258,6 +259,8 @@ export function MessageBubble({
           Area 08 L4 (design audit 11-18): it used to tuck 8px into the bubble
           (`-mt-2`) and read as covering it. It now hangs just outside the
           bubble's edge (`mt-0.5`), still on the far corner.
+          V-276 (visual audit 12-3): at 10px a red "?" or "!!" read as a failed-send mark; the emoji is 14px in a
+          roomier light pill now, so it reads as a reaction.
           Guard: e2e/prod-audit/reaction-chip-clearance.spec.ts. */}
       {reactions && reactions.counts.length > 0 && (
         <div
@@ -276,7 +279,7 @@ export function MessageBubble({
                 // label-content-name-mismatch: a visible "2" missing from the name).
                 aria-label={`${isMine ? t("msg.removeReaction", { emoji }) : t("msg.react", { emoji })}${count > 1 ? t("msg.nReactions", { n: count }) : ""}`}
                 aria-pressed={isMine}
-                className="relative min-h-0 min-w-0 inline-flex items-center gap-0.5 rounded-full px-1 py-[2px] text-ds-10 leading-none transition-transform active:scale-90 disabled:active:scale-100 before:absolute before:-inset-x-3 before:-inset-y-4 before:content-['']"
+                className="relative min-h-0 min-w-0 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-ds-14 leading-none transition-transform active:scale-90 disabled:active:scale-100 before:absolute before:-inset-x-3 before:-inset-y-4 before:content-['']"
                 style={{
                   // Always a light chip. Two earlier passes got this wrong
                   // in opposite directions: first a page-coloured ring that
@@ -295,7 +298,7 @@ export function MessageBubble({
                 {/* Only show a number once more than one person has used it —
                     a lone "1" next to every chip is noise. */}
                 {count > 1 && (
-                  <span className="tabular-nums font-sans font-semibold text-ds-10" style={{ color: "hsl(var(--olivewood))" }}>
+                  <span className="tabular-nums font-sans font-semibold text-ds-12" style={{ color: "hsl(var(--olivewood))" }}>
                     {count}
                   </span>
                 )}

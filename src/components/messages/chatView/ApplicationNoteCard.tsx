@@ -105,16 +105,19 @@ export function ApplicationNoteCard({
   const note = enabled && answer?.key === key ? answer.note : null;
   if (!note) return null;
   const applied = new Date(note.createdAt);
+  // V-275: the label names the applicant ("Hallie H.'s note when they applied"), the house words when no name.
+  const who = activeConvo.otherUserName?.trim();
+  const label = who ? t("msg.dc.nameApplication", { name: who }) : t("msg.dc.theirApplication");
   return (
     <section
-      aria-label={t("msg.dc.theirApplication")}
+      aria-label={label}
       data-testid="chat-application-note"
       className="mb-3 rounded-ds-md border px-3 py-2.5"
       style={{ borderColor: "hsl(var(--olivewood) / 0.2)", background: "hsl(var(--ivory-sand) / 0.5)" }}
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-ds-11 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-          {t("msg.dc.theirApplication")}
+          {label}
         </h2>
         {!Number.isNaN(applied.getTime()) && (
           <span className="text-ds-11 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.75)" }}>

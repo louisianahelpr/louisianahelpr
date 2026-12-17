@@ -296,6 +296,13 @@ function jsxChildren(n: ts.JsxElement | ts.JsxFragment, env: Env, ctx: Ctx): { k
       return;
     }
     if (ts.isElementAccessExpression(e)) { text = true; return; }
+    // `{p ?? "All places"}` / `{name || "You"}` (HomeHistory's place pills, FTU-0644): text a person reads either way.
+    if (ts.isBinaryExpression(e) && (e.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken || e.operatorToken.kind === ts.SyntaxKind.BarBarToken)) {
+      let jsx = false;
+      e.forEachChild(function v(c) { if (ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c)) { jsx = true; kids.push(c); return; } c.forEachChild(v); });
+      if (!jsx) text = true;
+      return;
+    }
   };
   for (const c of n.children) {
     if (ts.isJsxText(c)) { if (c.text.trim()) text = true; }

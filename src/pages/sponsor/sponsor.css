@@ -381,6 +381,14 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 @keyframes lh25-spin { to { transform: rotate(360deg); } }
 
 
+/* FTU-1495 (audit 12-3): on a small phone (often the Facebook in-app browser) the /25days entry button sat at the fold.
+   Under 640px the logo is smaller and the entrant eyebrow is dropped (the headline, the hosted-by line and the
+   subhead already give the dates and who runs it). */
+@media (max-width: 639px) {
+  .lh25-logo { width: 56px; height: 56px; margin-bottom: 14px; padding: 6px; }
+  .lh25-eyebrow-entrant { display: none; }
+}
+
 /* ── Wider screens ───────────────────────────────────────────────────── */
 @media (min-width: 640px) {
   .lh25-trust { grid-template-columns: repeat(4, auto); justify-content: center; gap: 10px 36px; }

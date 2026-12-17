@@ -159,7 +159,7 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
           <StarRule className="lh25-h1-rule" />
           <HeadlineMain text={C.hero.headline} />
         </h1>
-        <p className="lh25-eyebrow">{E.eyebrow}</p>
+        <p className="lh25-eyebrow lh25-eyebrow-entrant">{E.eyebrow}</p>
         <p className="lh25-hosted" data-testid="entrant-hosted-by">{E.hostedBy} <Link to="/" data-lh25-hosted-home="">{E.hostedLink}</Link></p>
         <p className="lh25-subhead">{E.subhead}</p>
         <p className="lh25-rules-note" data-testid="enter-on-facebook">{E.enterOnFacebook}</p>

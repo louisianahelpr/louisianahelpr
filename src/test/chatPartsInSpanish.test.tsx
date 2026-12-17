@@ -75,7 +75,7 @@ describe("F260q: Messages' chat pieces follow the member's language", () => {
   it("the job card, the note and the reply preview read their words from the dictionary", () => {
     expect(src("src/components/messages/chatView/DealCard.tsx")).toContain('{approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")}');
     expect(src("src/components/messages/chatView/DealCard.tsx")).toContain('if (mins <= 0) return t("msg.dc.timesUp");');
-    expect(src("src/components/messages/chatView/ApplicationNoteCard.tsx")).toContain('aria-label={t("msg.dc.theirApplication")}');
+    expect(src("src/components/messages/chatView/ApplicationNoteCard.tsx")).toContain('t("msg.dc.theirApplication")'); // V-275: named when the name is known
     expect(src("src/components/messages/chatView/ChatComposer.tsx")).toContain('t("msg.dc.attachment")');
   });
 });

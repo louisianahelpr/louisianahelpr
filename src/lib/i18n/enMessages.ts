@@ -219,7 +219,9 @@ export const enMessages = {
   "msg.dc.thisJob": "This job",
   "msg.dc.approve": "Review & approve",
   "msg.dc.openJob": "Open job",
-  "msg.dc.theirApplication": "Their application",
+  // V-275 (visual audit 12-3): "Their application" did not say whose words these are.
+  "msg.dc.theirApplication": "Their note when they applied",
+  "msg.dc.nameApplication": "{name}'s note when they applied",
   "msg.dc.attachment": "Attachment",
   // Design audit r2 #34: the inbox row's age, role caption and job-status chip (keyed by the English chip word).
   "msg.age.now": "now",

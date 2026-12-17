@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { useInRouterContext, useNavigate } from "react-router-dom";
 import { posterPaidDollars } from "@/lib/posterJobCost";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,23 @@ import { helperFeePercentOrLegacy } from "@/lib/legacyFeeFallback";
 import { helperTakeHomeDollars } from "@/lib/helperEarnings";
 import type { Profile } from "../adminUserHelpers";
 import type { AdminProfileJob } from "../adminusers/useOpenProfile";
+
+/** JOB-588: the only rows that carry an earned / spent amount: completed, paid out or paying out. */
+const moneyMovedOn = (j: AdminProfileJob) => j.status === "completed" && ["released", "payout_pending"].includes(j.payment_status ?? "");
+
+const ROW_CLASS = "block w-full text-left p-3 rounded-2xl bg-secondary/30 border border-border hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** JOB-588: each row opens the job in Admin > Jobs (Remove, Refund, Override live there). */
+function AdminJobRowButton({ jobId, title, children }: { jobId: string; title: string; children: ReactNode }) {
+  const href = `/admin?view=jobs&job=${encodeURIComponent(jobId)}`;
+  return useInRouterContext()
+    ? <RoutedRow href={href} title={title}>{children}</RoutedRow>
+    : <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => window.location.assign(href)}>{children}</button>;
+}
+function RoutedRow({ href, title, children }: { href: string; title: string; children: ReactNode }) {
+  const navigate = useNavigate();
+  return <button type="button" className={ROW_CLASS} aria-label={`Open ${title} in Jobs`} onClick={() => navigate(href)}>{children}</button>;
+}
 
 interface JobsTabProps {
   viewProfile: Profile;
@@ -55,7 +73,8 @@ export function JobsTab({ viewProfile, profileJobs }: JobsTabProps) {
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
-  const workedCompleted = profileJobs.filter((j) => j.helper_id === viewProfile.user_id && j.status === "completed");
+  // JOB-588: earned counts only jobs whose pay went out or is going out (a refunded completed job paid nothing).
+  const workedCompleted = profileJobs.filter((j) => j.helper_id === viewProfile.user_id && moneyMovedOn(j));
   // Spent counts only charges that stand on a card (the Users list's "charged" rule): completed,
   // card-captured (a PaymentIntent), not refunded; a job without a PaymentIntent charged no card.
   const postedCompleted = profileJobs.filter((j) => j.customer_id === viewProfile.user_id && j.status === "completed"
@@ -116,8 +135,11 @@ export function JobsTab({ viewProfile, profileJobs }: JobsTabProps) {
             const isHelper = j.helper_id === viewProfile.user_id;
             const earning = calcEarning(j);
             const dateRef = j.poster_completed_at || j.helper_completed_at || j.created_at;
+            // JOB-588: a signed amount only where money really moved (completed and paid out or paying out); a
+            // cancelled or refunded job showed "+$90.00" earned. Its payment label beside the date says what happened.
+            const moneyMoved = moneyMovedOn(j);
             return (
-              <div key={j.id} className="p-3 rounded-2xl bg-secondary/30 border border-border">
+              <AdminJobRowButton key={j.id} jobId={j.id} title={j.title}>
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-ds-13 font-medium text-foreground line-clamp-1">{j.title}</p>
                   <span className={`text-ds-10 px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${jobStatusColorClasses(j.status)}`}>{jobStatusLabel(j.status)}</span>
@@ -135,11 +157,13 @@ export function JobsTab({ viewProfile, profileJobs }: JobsTabProps) {
                       </>
                     )}
                   </div>
-                  <span className="text-ds-13 font-semibold text-foreground">
-                    {isHelper ? "+" : "-"}${earning.toFixed(2)}
-                  </span>
+                  {moneyMoved && (
+                    <span className="text-ds-13 font-semibold text-foreground">
+                      {isHelper ? "+" : "-"}${earning.toFixed(2)}
+                    </span>
+                  )}
                 </div>
-              </div>
+              </AdminJobRowButton>
             );
           })}
         </div>

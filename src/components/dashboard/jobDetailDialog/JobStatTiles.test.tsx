@@ -216,3 +216,11 @@ describe("JobStatTiles: the Date tile says it adds to your calendar (FTU-0370)",
     expect(link.textContent).toContain("Add to calendar");
   });
 });
+
+describe("JobStatTiles: a crew's Helprs tile says the pay is per person (FTU-0360)", () => {
+  it("helpers_needed 4: the tile reads 4 Helprs / pay is per person", () => {
+    const { cells } = renderTiles(makeJob({ is_group_job: true, helpers_needed: 4 } as Partial<EnrichedJob>));
+    const crew = cells.find((c) => /Helprs|spots? open/.test(c.textContent ?? ""));
+    expect(crew?.textContent).toContain("pay is per person");
+  });
+});

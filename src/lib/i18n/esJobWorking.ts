@@ -22,6 +22,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmBelow": "Toque Confirmar abajo. Voy en camino se activa después.",
   "jw.jobDesc": "Descripción del trabajo",
   "jw.page.apply": "Postularme ahora",
+  "jw.payPerVisit": "el pago es por visita",
+  "jw.payPerPerson": "el pago es por persona",
   "jw.page.viewApp": "Ver la postulación",
   "jw.page.browse": "Explorar trabajos",
   "jw.page.openInJobs": "Abrir en Trabajos",

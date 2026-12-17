@@ -427,7 +427,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               </FactRow>
             ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}{isHired && !streetOpen && job.status !== "cancelled" && <span data-job-street-later="" className="block text-ds-13 text-muted-foreground">{t("jobPage.streetAfterAccept")}</span>}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{`${seriesSummary(job)} · ${t("jw.payPerVisit")}`}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>
         </section>
 

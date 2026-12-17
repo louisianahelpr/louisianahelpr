@@ -49,3 +49,15 @@ describe("FTU-0334: the Seen chip is at the chip tier", () => {
     expect(chip).not.toContain("text-ds-10");
   });
 });
+
+// FTU-0360: the bare figure on a series or crew job had no unit anywhere near it.
+// @mutate src/components/dashboard/JobDetailDialog.tsx |                 {` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`} |
+// @mutate src/pages/jobs/jobPage/JobPage.tsx | {`${seriesSummary(job)} · ${t("jw.payPerVisit")}`} | {seriesSummary(job)}
+// @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 sub: wordInLang("jw.payPerPerson", "pay is per person"), |                 sub: null,
+describe("FTU-0360: series and crew pay say their unit", () => {
+  it("the sheet's series chip and the page's Visits row say pay is per visit; the crew tile says per person", () => {
+    expect(src("src/components/dashboard/JobDetailDialog.tsx")).toContain('{` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`}');
+    expect(src("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{`${seriesSummary(job)} · ${t("jw.payPerVisit")}`}');
+    expect(src("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: wordInLang("jw.payPerPerson", "pay is per person"),');
+  });
+});

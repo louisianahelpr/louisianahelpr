@@ -176,7 +176,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
                 // (both nouns), but a bare "3" answers no visible question —
                 // the word makes it self-contained.
                 value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
-                sub: null,
+                // FTU-0360: the price is already each Helpr's share; the tile says the unit.
+                sub: wordInLang("jw.payPerPerson", "pay is per person"),
                 href: null,
                 onClick: undefined,
                 expanded: undefined,

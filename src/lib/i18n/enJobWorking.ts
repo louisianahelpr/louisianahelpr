@@ -27,6 +27,9 @@ export const enJobWorking = {
   "jw.confirmBelow": "Tap Confirm below. I'm on my way turns on after that.",
   "jw.jobDesc": "Job description",
   "jw.page.apply": "Apply now",
+  // FTU-0360: the unit beside a bare figure: a series is paid per visit, a crew per person (owner 11-27: figure stays bare).
+  "jw.payPerVisit": "pay is per visit",
+  "jw.payPerPerson": "pay is per person",
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",
   "jw.page.openInJobs": "Open in Jobs",

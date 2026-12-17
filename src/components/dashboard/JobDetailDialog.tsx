@@ -23,6 +23,8 @@ import { recurrenceShapeLabel } from "@/lib/recurringSchedule";
 import { JobDetailNotes } from "@/components/job-card/JobNotes";
 import { ScopeVideo } from "@/components/jobs/ScopeVideo";
 import { safeScopeVideoUrl } from "@/lib/scopeVideo";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 export interface JobDetailDialogProps {
   job: EnrichedJob | null;
@@ -472,6 +474,8 @@ const JobDetailDialog = ({
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-ds-12 font-semibold border" style={{ color: "hsl(var(--sage-ink))", borderColor: "hsl(var(--bark) / 0.45)" }}>
                 <Repeat className="w-3 h-3" />
                 {seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel(job as Parameters<typeof recurrenceShapeLabel>[0])}
+                {/* FTU-0360: the price beside the title is per visit; the figure stays bare (owner 11-27), the unit is here. */}
+                {` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`}
               </span>
               {/* The series terms, before applying (Q407 4). */}
               {!(job as { parent_job_id?: string | null }).parent_job_id && (

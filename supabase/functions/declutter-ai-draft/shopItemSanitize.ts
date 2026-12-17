@@ -85,3 +85,24 @@ export function sanitizeShopItemDraft(raw: unknown): ShopItemDraft | null {
   const flagReason = flagged ? (reasonRaw || "The photo check could not confirm the item is allowed.") : null;
   return { title, description, kind, subtype, flagged, flagReason };
 }
+
+const KIND_WORDS: Record<ShopItemKind, string> = {
+  made: "Made by me", home_food: "Home-kitchen food", farm: "From my farm or yard", service: "A service I do",
+  rental: "Something I rent out", digital: "A download",
+};
+const FOOD_KINDS: readonly string[] = ["home_food", "farm"];
+
+/**
+ * SHO-119: the check's verdict for a shop item, with the model's own read of its KIND. Food the model sees as home-kitchen
+ * food or farm produce, listed under another kind ("Made by me / Crafts"), skips the yearly home-kitchen limit, the
+ * home-kitchen notice buyers must see (R.S. 40:4.9) and the meat/fish word rule, so it is flagged for an admin.
+ * Only the model's kind is compared; no word list (bare words like cookie or jam would hold cookie cutters and jam-jar
+ * candles). A banned-item flag keeps its own reason.
+ */
+export function shopItemCheckVerdict(d: Pick<ShopItemDraft, "kind" | "flagged" | "flagReason">, itemKind: string): { flagged: boolean; flagReason: string | null } {
+  if (d.flagged) return { flagged: true, flagReason: d.flagReason };
+  if (FOOD_KINDS.includes(d.kind) && !FOOD_KINDS.includes(itemKind)) {
+    return { flagged: true, flagReason: `Looks like food listed as ${KIND_WORDS[itemKind as ShopItemKind] ?? itemKind}.` };
+  }
+  return { flagged: false, flagReason: null };
+}

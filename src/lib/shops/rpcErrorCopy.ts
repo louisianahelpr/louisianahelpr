@@ -220,7 +220,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     invalid_subtype: SC.invalid_subtype,
     invalid_title: SC.invalid_title,
     not_authenticated: SC.not_authenticated,
-    rental_not_available: SC.rental_not_available,
+
     service_no_stock: SC.service_no_stock,
     rental_no_stock: SC.rental_no_stock,
     shop_hidden: SC.shop_hidden,
@@ -251,7 +251,6 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     order_days_required: SC.order_days_required,
     photos_required: SC.photos_required,
-    rental_not_available: SC.rental_not_available,
     shop_hidden: SC.shop_hidden,
     shop_not_selling: SC.shop_not_selling,
     shop_strikes_blocked: SC.shop_strikes_blocked,
@@ -268,6 +267,16 @@ export const SHOPS_RPC_ERROR_COPY = {
     photo_not_found: SC.photo_not_found,
     // S009: a live item keeps the 3 photos publishing asks for.
     photos_required: "A live item keeps at least 3 photos. Add another one first, then remove this one.",
+    shop_hidden: SC.shop_hidden,
+  },
+  // SHO-121 (20261216031130): put an item's photos in order; the first is the cover.
+  shops_reorder_item_photos: {
+    account_restricted: SC.account_restricted,
+    feature_disabled: SC.feature_disabled,
+    item_not_editable: SC.item_not_editable,
+    item_not_found: SC.item_not_found,
+    not_authenticated: SC.not_authenticated,
+    photos_changed: SC.photos_changed,
     shop_hidden: SC.shop_hidden,
   },
   shops_set_daily_order_cap: {
@@ -355,7 +364,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     item_not_found: SC.item_not_found,
     not_authenticated: SC.not_authenticated,
     options_not_for_downloads: SC.options_not_for_downloads,
-    rental_not_available: SC.rental_not_available,
+
     service_no_stock: SC.service_no_stock,
     rental_no_stock: SC.rental_no_stock,
     stock_changed: SC.stock_changed,

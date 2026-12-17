@@ -64,7 +64,7 @@ import { fetchModelWithRetry } from "./modelRetry.ts";
 import { priceDraftFromLookup } from "./priceLookup.ts";
 import { CHECK_HOURLY_LIMIT, CHECK_MINUTE_LIMIT } from "./checkLimits.ts";
 import { claudeFetch, claudeJson, type ClaudeImage } from "../_shared/claudeMessages.ts";
-import { sanitizeShopItemDraft, SHOP_ITEM_SYSTEM_PROMPT, SHOP_ITEM_TOOL } from "./shopItemSanitize.ts";
+import { sanitizeShopItemDraft, shopItemCheckVerdict, SHOP_ITEM_SYSTEM_PROMPT, SHOP_ITEM_TOOL } from "./shopItemSanitize.ts";
 import { draftLanguageRule } from "./draftLanguage.ts";
 import { BANNED_RULE } from "./bannedRule.ts";
 import { imageMediaType, withCheckSweep, type CheckSweepDeps, type SweepClaim, type SweepOutcome } from "./checkSweep.ts";
@@ -308,8 +308,10 @@ serve(withCheckSweep(async (req) => {
     if (!photos || photos.length === 0) return json({ error: "ai_photos_required" }, 400);
 
     const images: ClaudeImage[] = [];
-    for (const p of mode === "check" ? photos : photos.slice(0, DRAFT_PHOTOS)) {
-      const { data: blob, error: dlErr } = await admin.storage.from("job-photos").download(p.storage_path);
+    // SHO-116: the photos download together (up to 12 one after another added seconds to every Publish); read in order.
+    const picked = mode === "check" ? photos : photos.slice(0, DRAFT_PHOTOS);
+    const downloads = await Promise.all(picked.map((p) => admin.storage.from("job-photos").download(p.storage_path)));
+    for (const { data: blob, error: dlErr } of downloads) {
       if (dlErr || !blob) {
         console.error("[declutter-ai-draft] photo download failed:", dlErr?.message);
         // A verdict must cover every photo it is recorded for.
@@ -357,6 +359,7 @@ serve(withCheckSweep(async (req) => {
       if (!shopDraft) return json({ error: "ai_unavailable" }, 502);
       if (mode === "check") {
         const it = item as { kind: string; subtype: string; title: string; description: string };
+        const verdict = shopItemCheckVerdict(shopDraft, it.kind); // SHO-119: food listed under another kind is flagged
         const { error: recErr } = await admin.rpc("shops_record_item_ai_check", {
           p_item_id: itemId,
           p_owner_id: userId,
@@ -365,14 +368,14 @@ serve(withCheckSweep(async (req) => {
           p_judged_subtype: it.subtype,
           p_judged_title: it.title,
           p_judged_description: it.description,
-          p_flag_reason: shopDraft.flagReason,
+          p_flag_reason: verdict.flagReason,
         });
         if (recErr) {
           const stale = recErr.message?.includes("ai_check_stale");
           console.error("[declutter-ai-draft] shop item verdict not recorded:", recErr.message);
           return json({ error: stale ? "ai_check_stale" : "ai_unavailable" }, stale ? 409 : 500);
         }
-        return json({ checked: true, flagged: shopDraft.flagged });
+        return json({ checked: true, flagged: verdict.flagged });
       }
       return json({
         title: shopDraft.title,
@@ -582,6 +585,8 @@ async function sweepJudgeShop(admin: Client, claim: SweepClaim): Promise<SweepOu
   // Fail closed: an answer we can't read records nothing (sanitizeShopItemDraft returns null).
   const judged = answer.parsed ? sanitizeShopItemDraft(answer.parsed) : null;
   if (!judged) return "failed";
+  // SHO-119: the same kind comparison as the editor's check.
+  const verdict = shopItemCheckVerdict(judged, item.kind);
   const { error: recErr } = await admin.rpc("shops_record_item_ai_check", {
     p_item_id: claim.itemId,
     p_owner_id: claim.sellerId,
@@ -590,14 +595,14 @@ async function sweepJudgeShop(admin: Client, claim: SweepClaim): Promise<SweepOu
     p_judged_subtype: item.subtype,
     p_judged_title: item.title,
     p_judged_description: item.description,
-    p_flag_reason: judged.flagReason,
+    p_flag_reason: verdict.flagReason,
   });
   if (recErr) {
     if (recErr.message?.includes("ai_check_stale") || recErr.message?.includes("item_not_found")) return "stale";
     console.error("[declutter-ai-draft] sweep shop verdict not recorded:", claim.itemId, recErr.message);
     return "defect";
   }
-  return judged.flagged ? "flagged" : "checked";
+  return verdict.flagged ? "flagged" : "checked";
 }
 
 /**

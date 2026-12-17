@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RadioCardList } from "@/components/ui/RadioCardList";
-import { deliveryFeeProblem, DELIVERY_RADIUS_MAX_MILES, fetchDeliveryOffer, setDeliveryOffer, setHelprDelivery, type DeliveryOffer } from "@/lib/shops/delivery";
+import { deliveryFeeProblem, DELIVERY_RADIUS_MAX_MILES, fetchDeliveryOffer, setDeliveryOffer, setHelprDelivery, shopHelprDeliveryWords, type DeliveryOffer } from "@/lib/shops/delivery";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
@@ -111,7 +111,7 @@ export default function ShopDeliveryPicker({ shopId }: { shopId: string }) {
           <ShopSettingSaved show={save.isSuccess && !unsaved} />
           <div className="space-y-2 border-t border-border pt-3" data-testid="shop-helpr-delivery">
             <p className="text-ds-13 font-semibold">{t("shb.set.helprTitle")}</p>
-            <p className="text-ds-11 text-muted-foreground">{t("shb.set.helprSub")}</p>
+            <p className="text-ds-11 text-muted-foreground">{t("shb.set.helprSub", shopHelprDeliveryWords())}</p>
             <RadioCardList
               label={t("shb.set.helprTitle")}
               options={[

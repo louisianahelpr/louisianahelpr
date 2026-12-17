@@ -61,21 +61,26 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   too_many_photos: "A shop can have up to 12 gallery photos.",
   photo_already_attached: "That photo is already on your shop.",
   photo_not_found: "That photo was already removed.",
+  // SHO-121: shops_reorder_item_photos, when another tab added or removed a photo since this one loaded.
+  photos_changed: "The photos changed. Reload and try again.",
   own_shop: "This is your own shop.",
   invalid_follow: "Choose follow or unfollow.",
   not_admin: "Only an admin can do that.",
   hide_reason_required: "Say why the shop is hidden, so its owner knows what to fix.",
   invalid_hidden: "Choose hide or show.",
   // Slice 2: items (20261017061157_shops_items).
-  rental_not_available: "Renting things out is coming later. For now, list things you made or grew.",
-  invalid_kind: "Choose what kind of item this is: made by you, home-kitchen food, or from your farm.",
+  // SHO-134: rentals sell now (owner 11-05) and no newest RPC raises this; kept only because an older migration still
+  // names it (shopsProfiles.test.ts 6 is exact both ways), and no call site maps it any more (rpcErrorCopy.ts).
+  rental_not_available: "Choose what kind of item this is from the list, then save again.",
+  // SHO-134: six kinds exist; the list on screen names them.
+  invalid_kind: "Choose what kind of item this is from the list.",
   invalid_subtype:
     "Pick a type from the list. Some things can't be sold in Shops yet: plate lunches and other foods that need a health permit, plants, children's items, and soap or lotion.",
   invalid_title: "Give the item a title of 3 to 80 characters.",
   description_too_long: "Keep the description under 2,000 characters.",
   invalid_price: `Set a price from $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`,
   invalid_lead_time: "Set how many days you need, from 0 (same day) to 60.",
-  invalid_stock: "Set how many you have ready, from 0 to 9,999, or leave it blank if you make each order.",
+  invalid_stock: "Type how many you have ready (0 to 9,999), or untick \"I have some ready now\" if you make each order.",
   item_not_found: "This item isn't available.",
   shop_not_selling: "Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).",
   too_many_items: "A shop can list up to 100 items. Take one down to add another.",

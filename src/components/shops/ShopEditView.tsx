@@ -71,6 +71,8 @@ import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, wi
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
 import { ShopParishesField } from "./ShopParishesField";
 import { OptionalMark } from "./OptionalMark";
+import { newItemKind } from "./shopItemEditorInputs";
+import { fetchMyPickupAddress } from "@/lib/shops/pickupAddress";
 
 /**
  * Builder 1 Shops pass (11-10): at 1440 every field on /shops/mine ran the full ~1600px column (a one-word town in a
@@ -81,7 +83,7 @@ import { OptionalMark } from "./OptionalMark";
 const SHOP_FORM_MEASURE = "max-w-[40rem]";
 
 /** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
-const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
+const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions", "#shop-my-items", "#shop-hours"]); // SHO-125: Edit products
 /** SHO-063: the item screen opened from Edit my shop's own list comes back to it. */
 const FROM_EDIT = { from: "/shops/mine" } as const;
 
@@ -126,6 +128,15 @@ export default function ShopEditView() {
     queryFn: () => fetchShop(myId.data as string),
     enabled: !!myId.data,
   });
+  // SHO-138: a new item starts on the kind its shop's category group sells (a barber on "A service I do").
+  const newKind = newItemKind(categories.data?.find((c) => c.slug === shop.data?.category)?.group_slug);
+  // SHO-123: the item screen says up front what the shop still needs (the pickup section's own read and key).
+  const pickup = useQuery({ queryKey: ["shops", "my-pickup-address"], queryFn: fetchMyPickupAddress, enabled: itemScreen && !!myId.data });
+  const shopNeeds = {
+    sellingOff: shop.data ? !shop.data.offers_selling : false,
+    noHours: shop.data ? (shop.data.hours ?? []).length === 0 : false,
+    noPickup: pickup.isSuccess && pickup.data === null,
+  };
   // S2-034 (Shops audit 2): custom orders have ONE switch, shops.custom_orders (the dashboard picker and the server's
   // request check read it). The "Custom orders" box here shows and sets that same switch; offers_quotes only follows it.
   const customMode = useQuery({
@@ -475,7 +486,7 @@ export default function ShopEditView() {
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} />
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} newKind={newKind} shopNeeds={shopNeeds} onTitle={setItemTitle} onLeave={() => navigate(itemBackTo, { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />

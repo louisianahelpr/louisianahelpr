@@ -6,12 +6,17 @@
  * @mutate src/lib/shops/errors.ts | options_not_for_downloads: "A download has one price. | options_not_for_downloads: "A download has a price.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { rpcErrorMessage } from "@/lib/shops/rpcErrorCopy";
 
-const SQL = readFileSync(resolve(__dirname, "../../supabase/migrations/20261112222000_shops_item_rules_s2.sql"), "utf8");
+// The NEWEST migration that creates the download-has-no-options trigger (SHO-118's 20261216015519 restates
+// shops_record_item_ai_check from the same file, so the file is not pinned by name; the triggers are what is graded).
+const MIGS = resolve(__dirname, "../../supabase/migrations");
+const SQL = readdirSync(MIGS).filter((f) => f.endsWith(".sql")).sort().reverse()
+  .map((f) => readFileSync(resolve(MIGS, f), "utf8"))
+  .find((sql) => sql.includes("CREATE TRIGGER trg_shop_items_download_has_no_options")) ?? "";
 
 describe("S2-003 a download takes no options", () => {
   it("both triggers stand and the old rows are cleared first", () => {

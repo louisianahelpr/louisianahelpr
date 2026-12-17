@@ -628,7 +628,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/shops/ShopEditView.tsx` | input×3, textarea×1 | text | 60, 2000, 80, 20 | shop-details-head · shop-name · shop-category · shop-about · shop-area · shop-sos · shop-open-next · shop-save-paused |
 | `src/components/shops/ShopFaqsEditor.tsx` | input×1, textarea×1 | text |  | shop-faqs-editor · shop-faqs-heading · shop-faqs-locked · shop-faqs-saved |
 | `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours-none · shop-hours · shop-hours-folded · shop-hours-summary · shop-hours-help · shop-hours-day · shop-hours-times · shop-hours-copy |
-| `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-waiting-save-note · item-kind · item-type · item-title · item-title-error · item-description · item-price-per-option |
+| `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-shop-needs · item-rejected-next · item-waiting-save-note · item-kind · item-type · item-title · item-title-error |
 | `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title |
 | `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · shop-item-preorder-blocked · 20 · 30 · shop-item-preorder-rules |
 | `src/components/shops/ShopOffersFields.tsx` | checkbox/switch/radio×3 |  |  | shop-storefront · shop-selling · shop-selling-off-warning · shop-quotes · custom-orders-need-setup |

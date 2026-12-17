@@ -64,7 +64,7 @@ describe("SHO-108: a service never carries a stock count", () => {
     fireEvent.change(screen.getByLabelText("How many are ready"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("What kind of item"), { target: { value: "service" } });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Yard cleanup" } });
-    fireEvent.change(screen.getByLabelText("Price (dollars)"), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText("Price for one booking ($)"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await waitFor(() => expect(api.createShopItem).toHaveBeenCalledTimes(1));
     expect(api.createShopItem.mock.calls[0][0]).toMatchObject({ kind: "service", stockCount: null });

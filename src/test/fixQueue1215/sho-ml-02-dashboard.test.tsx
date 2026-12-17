@@ -3,6 +3,8 @@
  * Red before: each @mutate below puts that line back as it was on origin/main 8f25f17911, measured by running this file.
  *
  * SHO-077: accepting the first order did not ask the payout-row answers again (60 s staleTime).
+ * SHO-104 (12-16): the strikes read joins the dashboard gate.
+ * @mutate src/components/shops/ShopDashboardView.tsx | !payoutSettled || strikes.isLoading))) { | !payoutSettled))) {
  * SHO-239 (12-16): the accept dialog names the ready date and says "Your price", not a paid promise.
  * @mutate src/components/shops/ShopDashboardView.tsx | , date: readyDateText(accepting.ready_date) }), | , date: "the date" }),
  * @mutate src/components/shops/ShopDashboardView.tsx |         void qc.invalidateQueries({ queryKey: queryKeys.activity.payoutSetupHire(user.id) }); |         void 0;
@@ -153,5 +155,23 @@ describe("the Shop tab, lane 02", () => {
     expect(heads.length).toBeGreaterThan(0);
     for (const h of heads) expect(h.textContent).not.toMatch(/·\s*0$/);
     void within;
+  });
+});
+
+describe("SHO-104 (12-16): the strikes note paints with the orders", () => {
+  it("while the strikes read is out, the dashboard keeps its loading frame; then the note and the orders come together", async () => {
+    let release: (rows: unknown[]) => void = () => {};
+    strikes.rows = [{ id: "k1", reason: "shop_cancelled", expires_at: "2027-01-10T00:00:00Z", member_note: null }];
+    const gate = new Promise<unknown[]>((r) => { release = r; });
+    const lib = await import("@/lib/shops/strikes");
+    const spy = vi.spyOn(lib, "fetchMyShopStrikes").mockImplementation(() => gate as never);
+    renderDash();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId("shop-order-card")).toBeNull();
+    expect(screen.queryByTestId("shop-my-strikes")).toBeNull();
+    release(strikes.rows);
+    expect(await screen.findByTestId("shop-my-strikes")).toBeTruthy();
+    expect(screen.getAllByTestId("shop-order-card").length).toBeGreaterThan(0);
+    spy.mockRestore();
   });
 });

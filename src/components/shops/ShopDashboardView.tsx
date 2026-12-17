@@ -199,7 +199,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     },
   });
 
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {
+  // SHO-104: the strikes note sits above the orders, so its read joins the gate too (it popped in and pushed them down).
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikes.isLoading))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one

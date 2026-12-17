@@ -24,7 +24,7 @@ function rpcData<T>(result: { data: T; error: { message: string } | null }, word
   return result.data;
 }
 
-interface ShopReview {
+export interface ShopReview {
   id: string;
   stars: number;
   comment: string | null;
@@ -52,8 +52,11 @@ export interface MyOrderReview {
 export const shopReviewsKey = (shopId: string) => ["shops", "reviews", shopId] as const;
 export const myOrderReviewKey = (orderId: string) => ["shops", "my-order-review", orderId] as const;
 
-export async function fetchShopReviews(shopId: string): Promise<ShopReviews> {
-  return rpcData(await supabase.rpc("shops_shop_reviews", { p_shop_id: shopId }),
+/** The newest 100 public reviews; with `before` (the last review held), the 100 after it (SHO-432). */
+export const SHOP_REVIEWS_PAGE = 100;
+export async function fetchShopReviews(shopId: string, before?: { created_at: string; id: string }): Promise<ShopReviews> {
+  const args = before ? { p_shop_id: shopId, p_before_at: before.created_at, p_before_id: before.id } : { p_shop_id: shopId };
+  return rpcData(await supabase.rpc("shops_shop_reviews", args as never),
     (e) => rpcErrorMessage("shops_shop_reviews", e)) as unknown as ShopReviews;
 }
 

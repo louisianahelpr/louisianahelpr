@@ -176,7 +176,8 @@ describe("SHO-417 one buyer counts once in a shop's rating", () => {
     expect(rating).toMatch(/ORDER BY COALESCE\(r\.reviewer_id, r\.id\), r\.created_at DESC/);
     expect(rating).toMatch(/CASE WHEN count\(\*\) >= 3 THEN round\(avg\(x\.stars\)::numeric, 1\) END, count\(\*\)::integer/);
     // The list itself is unchanged: every public buyer review still shows.
-    expect(body("shops_shop_reviews")).toMatch(/r\.reviewer_side = 'buyer' AND public\.shop_review_public\(r\.id\)\s*ORDER BY r\.created_at DESC, r\.id LIMIT 100/);
+    expect(body("shops_shop_reviews")).toMatch(/r\.reviewer_side = 'buyer' AND public\.shop_review_public\(r\.id\)\s*AND \(p_before_at IS NULL/); // SHO-432 adds the Show more cursor
+    expect(body("shops_shop_reviews")).toMatch(/ORDER BY r\.created_at DESC, r\.id LIMIT 100/);
   });
 });
 

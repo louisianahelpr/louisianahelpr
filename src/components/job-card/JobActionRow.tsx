@@ -509,7 +509,6 @@ export function JobStepOverflowChip({
   const askN = openAsk?.n ?? 0;
   useEffect(() => {
     if (openAsk?.take()) setOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on each new ask (askN), not on the object's identity
   }, [askN]);
   // Audit 12-1 High #3: the More button and its sheet read the member's language.
   const { t } = useLanguage();

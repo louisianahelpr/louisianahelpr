@@ -9,7 +9,7 @@
  *  JOB-491  the come-back date picker starts today.
  *
  * @mutate src/components/refund/RefundRequestPanel.tsx |   } else if (request.status === "agreed" && !settled && refundAgreementHeld(dispute)) { |   } else if (false) {
- * @mutate src/components/refund/RefundAnswerDialog.tsx |             request.refund_scope === "all" |             false
+ * @mutate src/components/refund/RefundAnswerDialog.tsx | request.refund_scope === "all"\n            ? `Agreed. | false\n            ? `Agreed.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";

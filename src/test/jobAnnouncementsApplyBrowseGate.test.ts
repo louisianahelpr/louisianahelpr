@@ -140,6 +140,9 @@ const EDGE_MENTIONS: Record<string, "producer" | "not-a-producer"> = {
   // FTU-0486 (fix queue 2026-12-03, Q3-16): the nightly cleanup cron names job_match only to DELETE broadcast rows
   // older than 14 days (BROADCAST_TYPES); it never writes a notification.
   "supabase/functions/cleanup-notifications/index.ts": "not-a-producer",
+  // Audit 12-16 (jobs train): the push log's category map names job_match only to file a row that already
+  // exists under JOB_APPLY; it never writes a notification.
+  "supabase/functions/send-push-notification/category.ts": "not-a-producer",
 };
 
 function walk(dir: string): string[] {

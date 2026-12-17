@@ -31,7 +31,7 @@
  * "mine" (listed under Your dates, not pickable to give up: a booked visit is cancelled from its own card), and the
  * summary is the short "1 yours · 6 open".
  */
-// @mutate src/components/series/SeriesDatesPanel.tsx |               <h4 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Visits</h4> |
+// @mutate src/components/series/SeriesDatesPanel.tsx |                 Visits{allOpen > 0 && |                 {allOpen > 0 &&
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

@@ -7,7 +7,7 @@
  * Inventory from source: the step shell and the four groups the audit named.
  *
  * @mutate src/components/postjob/SectionCard.tsx | <section aria-label={title} data-post-job-section="" className="space-y-5"> | <section aria-label={title} data-post-job-section="" className="rounded-ds-lg bg-card border border-border p-card space-y-5">
- * @mutate src/components/postjob/OptionalExtras.tsx | <section className="border-t border-border [&>button]:px-0" | <section className="rounded-[20px] border border-border bg-card [&>button]:px-0"
+ * @mutate src/components/postjob/OptionalExtras.tsx | <section ref={ref} className="border-t border-border [&>button]:px-0" | <section ref={ref} className="rounded-[20px] border border-border bg-card [&>button]:px-0"
  * @mutate src/components/postjob/detailsSection/PhotoProofToggle.tsx | <div data-flat-row="" className="py-1 space-y-1"> | <div data-flat-row="" className="rounded-ds-md border border-primary/30 bg-primary/5 px-3 py-2.5 space-y-1">
  * @mutate src/components/postjob/LogisticsSection.tsx | <div data-flat-row="" className="flex items-start gap-2.5"> | <div data-flat-row="" className="flex items-start gap-2.5 rounded-2xl border border-border bg-card p-4">
  * @mutate src/components/postjob/detailsSection/TaxKindQuestion.tsx | className="flex items-center justify-between gap-3 border-t border-border pt-3" data-flat-row="" | className="flex items-center justify-between gap-3 rounded-2xl border border-border px-4 py-2" data-flat-row=""

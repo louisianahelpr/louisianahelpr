@@ -4,10 +4,10 @@
  * (src/test/pglite/confirmRemindersSayTheDeadline.pglite.mjs, red before / green after); the tests here pin the
  * NEWEST definition of each restated function so a later restatement cannot quietly undo them.
  *
- * @mutate supabase/migrations/20261205202617_dayof_confirm_skips_a_fresh_ask.sql |                             AND n.created_at > now() - interval '3 hours') THEN |                             AND false) THEN
+ * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND n.created_at > now() - interval '3 hours') THEN | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND false) THEN
  * @mutate src/components/schedule/ChangeJobSheet.tsx |   const [date, setDate] = useState(dateNeeded); |   const [date, setDate] = useState("");
  * @mutate src/components/jobConfirmationWords.ts | toLocaleString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleString("en-US", {
- * @mutate src/components/job-card/confirmationOpensClock.ts |   const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime)); |   const confirmBy = new Date(confirmDeadlineMs(dateNeeded, startTime)).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+ * @mutate src/components/job-card/confirmationOpensClock.ts |   const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime()); |   const confirmBy = new Date(confirmDeadlineMs(dateNeeded, startTime)).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
  * @mutate src/components/jobConfirmationWords.ts | const left = compactCountdown((deadlineMs - nowMs) / 60_000); | const left = `${Math.max(1, Math.round((deadlineMs - nowMs) / 3_600_000))}h`;
  * @mutate src/components/tracker/jobProgressState.ts |       return at(3, false, "Confirmed", helprSetOutLine(job, status, now), held); |       return atBy(3, false, "Confirmed", t("jl.waitConfirm", { name: otherLow }), t("jl.by", { when: posterBy }), held);
  * @mutate src/components/schedule/ChangeJobSheet.tsx |         <SheetHero title={t("jw.askNewDateTimeTitle")} /> |         <SheetHero title="Change this job" />

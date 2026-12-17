@@ -9,8 +9,8 @@
  * Now both read "Approve and release" (sentence case) from src/lib/releaseCopy.ts; the sheet adds
  * the job price when it is the whole release.
  *
- * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | label={job.poster_completed_at ? "Approved" : RELEASE_ACTION} | label={job.poster_completed_at ? "Approved" : "Approve & Pay"}
- * @mutate src/pages/posts/CompletionChoiceSheet.tsx |                   {releaseActionLabel(jobPrice)} |                   {jobPrice ? `Confirm and release $${jobPrice}` : "Confirm and release"}
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | : completingJobId === job.id ? "Releasing…" : RELEASE_ACTION | : completingJobId === job.id ? "Releasing…" : "Approve & Pay"
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | {busy ? "Releasing…" : releaseActionLabel(jobPrice)} | {busy ? "Releasing…" : jobPrice ? `Confirm and release $${jobPrice}` : "Confirm and release"}
  * @mutate src/lib/releaseCopy.ts | export const RELEASE_ACTION = "Approve and release"; | export const RELEASE_ACTION = "Approve & Pay";
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";

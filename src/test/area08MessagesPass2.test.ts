@@ -3,7 +3,7 @@
  *
  * @mutate src/components/notificationPreferences/QuietHoursCard.tsx | {t("np.quiet.desc")}{!quietEnabled | Hold app notifications overnight. Everything still shows in your notifications.{!quietEnabled
  * @mutate src/components/notificationPreferences/TestSendCard.tsx |             {t("np.test.label")}\n |             Send a test\n
- * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |                     {t("np.jr.alwaysOn")}\n |                     Always on\n
+ * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx | : t("np.jr.alwaysOn")} | : "Always on"}
  * @mutate src/components/NotificationPreferences.tsx |           {t("np.footer.safety")}{" "}\n | Safety and dispute alerts arrive under Account and safety alerts.{" "}\n
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |           {t("np.sms.title")}\n |           Text alerts\n
  * @mutate src/components/NotificationPanelView.tsx |                     <span>{group.label}</span>\n |                     <span>{group.label}</span><span>{group.items.length}</span>\n

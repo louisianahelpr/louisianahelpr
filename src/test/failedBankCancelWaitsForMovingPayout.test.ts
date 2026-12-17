@@ -6,8 +6,8 @@
  * Behaviour (real Postgres, base = prod's live definition by md5): src/test/pglite/payoutMovingBlocksFailedBankCancel.pglite.mjs
  * (9 PASS; 6 FAIL on prod's definition; 5 planted SQL defects each red).
  *
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |               WHERE pt.job_id = v_job.id AND pt.status IS DISTINCT FROM 'failed') |               WHERE pt.job_id = v_job.id)
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |     RETURN jsonb_build_object('outcome', 'payout_moving', 'payment_status', v_job.payment_status); |     NULL;
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |               WHERE pt.job_id = v_job.id AND pt.status IS DISTINCT FROM 'failed') |               WHERE pt.job_id = v_job.id)
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |     RETURN jsonb_build_object('outcome', 'payout_moving', 'payment_status', v_job.payment_status); |     NULL;
  * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql | FROM PUBLIC, anon, authenticated; | FROM PUBLIC;
  */
 import { describe, expect, it } from "vitest";

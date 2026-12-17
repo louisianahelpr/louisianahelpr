@@ -6,7 +6,7 @@
  * or on a failed read. HomeDashboard mounts it for every member who is not a newcomer (never role-based).
  *
  * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |   if (!data \|\| !data.posted \|\| data.finished) return null; |   if (!data \|\| !data.posted) return null;
- * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |     hired: jobs.some((j) => !!j.helper_id), |     hired: false,
+ * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |     hired: paid.some((j) => !!j.helper_id), |     hired: false,
  * @mutate src/pages/home/HomeDashboard.tsx |             {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

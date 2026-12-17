@@ -329,6 +329,7 @@ export const enJobsHelpr = {
   "jh.offer.untilStart": "until the job starts",
   "jh.offer.startArrived": "It's start time",
   "jh.offer.leftToAnswer": "left to answer",
+  "jh.offer.leftToAccept": "left to accept",
   "jh.offer.deadlinePassed": "Offer expired",
   "jh.offer.beforeStartNote": "Answer before the job starts. No strike either way.",
   "jh.offer.reopensNote": "If you don't answer in time, the job reopens to everyone. No strike.",
@@ -399,7 +400,7 @@ export const enJobsHelpr = {
   "jh.gate.waitBody": "The job isn't yours until that's done. Then your accept goes through and we tell the person who posted it. Tap Accept job to see what's left.",
   // JOB-178 (Q4-58): the you're-hired payout pop-up (HiredPayoutSetupDialog.tsx); the English is payoutAfterHire.ts's, word for word.
   "jh.payout.title": "You're hired. Set up payouts to get paid.",
-  "jh.payout.body": "The job is yours. Stripe checks your ID and adds your bank in one short step, a few minutes, once. Your pay for this job is held safely until it's done.",
+  "jh.payout.body": "The job is yours. Set up payouts with Stripe (your details and your bank, a few minutes, once) so your pay can reach you. Your pay for this job is held safely until then.",
   "jh.payout.pausedTitle": "You're hired.",
   "jh.payout.pausedBody": "The job is yours. Your pay for this job is held safely until your payout account is ready.",
   "jh.payout.finish": "Finish payout setup",

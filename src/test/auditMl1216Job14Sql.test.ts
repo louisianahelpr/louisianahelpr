@@ -7,7 +7,7 @@
  * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |                       THEN 'you''re already booked for another job at the new time' |                       THEN 'the Helpr is already booked at the new time'
  * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |   v_reposts := v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE; |   v_reposts := true;
  * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       THEN 'confirm_day' |       THEN 'job_update'
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       v_message := v_who || ' confirmed "' || v_job_title || '". Next: tap Confirm you''ll be there' |       v_message := v_who || ' confirmed "' || v_job_title || '". Next: confirm your side'
+ * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: tap Confirm you''ll be there' |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: confirm your side'
  *
  * JOB-628 behaviour: src/test/pglite/job14ConfirmNotice.pglite.mjs (ALL PASS; 6 FAIL with NEW_MIGRATION=skip).
  */
@@ -53,9 +53,10 @@ describe("JOB-627: the start-time notice in the card's words", () => {
 });
 
 describe("JOB-632: confirm asks text their own words", () => {
-  it("sms_kind_for maps the three titles to confirm_day, ahead of the catch-all", () => {
-    const b = body("sms_kind_for");
-    const at = b.indexOf("p_title IN ('Still on for tomorrow?', 'Confirm you''ll be there', 'Please confirm') THEN 'confirm_day'");
+  // Jobs train: JOB-250's day-of ask ('Still on for today?') texts as confirm_day too.
+  it("sms_kind_for maps the confirm asks to confirm_day, ahead of the catch-all", () => {
+    const b = body("sms_kind_for").replace(/\s+/g, " ");
+    const at = b.indexOf("p_title IN ('Still on for tomorrow?', 'Still on for today?', 'Confirm you''ll be there', 'Please confirm') THEN 'confirm_day'");
     expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(b.indexOf("AND p_job_id IS NOT NULL THEN 'job_update'"));
     expect(SMS_KIND_PHRASES.confirm_day).toBe("Confirm your job is still on.");

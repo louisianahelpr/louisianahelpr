@@ -1183,7 +1183,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.co.urgentBonus": "Bono de urgencia",
   "postJob.co.urgentCardFee": "Tarifa de tarjeta del bono de urgencia",
   "postJob.co.setupFee": "Cargo único de configuración",
-  "postJob.co.firstJobOnly": "Una sola vez por cuenta. Cubre su verificación de identidad cuando contrata.",
+  "postJob.co.firstJobOnly": "(solo el primer trabajo)",
   "postJob.co.giftApplied": "Regalo aplicado",
   "postJob.co.total": "Total a pagar",
   "postJob.co.totalBeforeTax": "Total antes de impuestos",

@@ -1,7 +1,7 @@
 // Board 65 (poster: confirm and release): "<Helpr> says it's done", the job, a money
 // note with the job price only (never the Helpr's take-home), "Approve and release $X"
 // that runs the existing release, and "Something's not right" opening the fix request.
-// @mutate src/pages/posts/CompletionChoiceSheet.tsx |                   {releaseActionLabel(jobPrice)} |                   {releaseActionLabel(null)}
+// @mutate src/pages/posts/CompletionChoiceSheet.tsx | {busy ? "Releasing…" : releaseActionLabel(jobPrice)} | {busy ? "Releasing…" : releaseActionLabel(null)}
 // @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |             jobPrice={!job.is_group_job && !(job.urgent_fee && job.urgent_fee > 0) ? job.budget : null} |             jobPrice={job.budget}
 // @mutate src/pages/posts/CompletionChoiceSheet.tsx |           event.preventDefault();\n          (event.currentTarget as HTMLElement \| null)?.focus({ preventScroll: true }); |           void event;
 // @mutate src/pages/posts/CompletionChoiceSheet.tsx | <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}> | <strong className="tabular-nums">

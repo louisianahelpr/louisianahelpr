@@ -7,10 +7,10 @@
  * Behaviour (real Postgres, base = 20261103010231): src/test/pglite/failedBankCancelTellsUnaccepted.pglite.mjs
  * (80 PASS; 9 FAIL on the base definition; nothing else the function writes moves).
  *
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |   FOREACH v_helper IN ARRAY v_unaccepted LOOP |   FOREACH v_helper IN ARRAY ARRAY[]::uuid[] LOOP
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |      AND NOT (x.uid = ANY (v_told)) |      AND true
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |          AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL |          AND false
- * @mutate supabase/migrations/20261203202032_failed_bank_cancel_tells_unaccepted.sql |        WHERE v_job.offered_to_helper_id IS NOT NULL AND v_job.direct_offer_status = 'pending' |        WHERE false
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |   FOREACH v_helper IN ARRAY v_unaccepted LOOP |   FOREACH v_helper IN ARRAY ARRAY[]::uuid[] LOOP
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |      AND NOT (x.uid = ANY (v_told)) |      AND true
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |          AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NULL |          AND false
+ * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |        WHERE v_job.offered_to_helper_id IS NOT NULL AND v_job.direct_offer_status = 'pending' |        WHERE false
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

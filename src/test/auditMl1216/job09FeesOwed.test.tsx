@@ -17,7 +17,7 @@ describe("JOB-361: the job fee owed line", () => {
     owedRows = [{ id: "a", kind: "fault", cents: 310, jobTitle: "Move a couch", jobId: "job-1" }];
     const { container, getByRole } = render(<MemoryRouter><FeesOwedLine /></MemoryRouter>);
     expect(container.textContent).not.toMatch(/ruling/i);
-    const link = getByRole("link", { name: 'Card fee from "Move a couch", after our team\'s decision' });
+    const link = getByRole("link", { name: 'Card cost from "Move a couch", after our team\'s decision' });
     expect(link).toHaveAttribute("href", "/jobs/job-1");
   });
 });

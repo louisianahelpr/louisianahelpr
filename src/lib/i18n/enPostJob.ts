@@ -399,9 +399,9 @@ export const enPostJob = {
   "postJob.co.serviceFee": "Service fee",
   "postJob.co.urgentBonus": "Urgent bonus",
   "postJob.co.urgentCardFee": "Urgent bonus card fee",
-  // JOB-122 (audit 12-03): named like the Stripe line, and says what it is for.
+  // JOB-122 (audit 12-03): named like the Stripe line.
   "postJob.co.setupFee": "One-time setup fee",
-  "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.",
+  "postJob.co.firstJobOnly": "(first job only)",
   "postJob.co.giftApplied": "Gift applied",
   "postJob.co.total": "Total",
   "postJob.co.totalBeforeTax": "Total before tax",

@@ -35,7 +35,7 @@
 // statement text. Every group-(b) and group-(d) assertion now reads the
 // comment-BLANKED form (`DbObject.code`, `maskComments(...)`), and the
 // registered mutation below IS the comment shape, so both doors are pinned.
-// @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 // @mutate supabase/migrations/20261216234044_open_jobs_browse_hides_blocked.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 
 import { describe, it, expect } from "vitest";
@@ -195,6 +195,13 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
    */
   const REVIEWED: Record<string, "returns-guarded" | "own-row-only" | "no-return"> = {
     "function:get_job_offer_targets": "own-row-only",
+    // Jobs train (audit 12-16, lander read). JOB-186: the expiry sweep returns a count; the offeree is read inside its
+    // CTE only to tell that Helpr the offer lapsed (their own notice). EXECUTE is service_role (the cron).
+    "function:expire_pending_direct_offers": "no-return",
+    // JOB-079 (20261216234332): a BEFORE INSERT/UPDATE trigger that clears a self-offer; returns the row to Postgres only.
+    "function:jobs_no_self_offer": "no-return",
+    // JOB-115 (20261217000852): the poster's card-charged notice reads the offeree only to word it; a trigger, no return.
+    "function:notify_on_payment_escrowed": "no-return",
     // F300 (20261111160809): reads offered_to_helper_id only to leave an offered job alone; returns
     // {deleted, skipped} counts and EXECUTE is service_role only (the hourly cron).
     "function:sweep_unpaid_job_drafts": "no-return",

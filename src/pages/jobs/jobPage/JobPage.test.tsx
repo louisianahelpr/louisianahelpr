@@ -759,7 +759,7 @@ describe("job page, the poster confirms the arrival here (F14)", () => {
   });
 
   // AUD31-77: marked done, the page said "Check the work and approve" over a lone "Manage job".
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       : posterWait === "approve" |       : false
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       : approveWait && !disputeOpen |       : false
   // @mutate src/pages/jobs/jobPage/posterPageActions.tsx | go: flows.approve, disabled: | go: () => navigate(`/posts?highlight=${id}&manage=1`), disabled:
   it("once the Helpr marked it done, the button is Approve and release: the card's own approve runs ON the page", () => {
     state.job = { ...arrived(), poster_confirmed_arrival_at: "2026-10-28T12:40:00Z", helper_completed_at: "2026-10-28T15:00:00Z" };
@@ -776,8 +776,8 @@ describe("job page, the poster confirms the arrival here (F14)", () => {
 
   // A3-8 (audit 11-01): at the approve step the poster's complaint is offered beside Approve, never only behind it.
   // Owner pick 11-08 (JP2): it is in the bar's "..." menu (`inMenu`), Approve still the lead; at other steps not at all.
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = null;
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = flows.ready && !disputeOpen ? flows.notRight : null;
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = approveWait && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = null;
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = approveWait && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = flows.ready && !disputeOpen ? flows.notRight : null;
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true | label: NOT_RIGHT_LABEL, go: posterActions.edit, inMenu: true
   it("A3-8: 'Something's not right' is one tap from Approve (in More options) and opens the fix form; not before the Helpr marks it done", async () => {
     state.job = { ...arrived(), poster_confirmed_arrival_at: "2026-10-28T12:40:00Z", helper_completed_at: "2026-10-28T15:00:00Z" };
@@ -1780,7 +1780,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
     expect(faceRequests).toEqual([]);
   });
 
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const panel = cardStepsAll \|\| posterWait === "approve" ? flows.panel : null; |   const panel = flows.panel;
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const panel = cardStepsAll \|\| approveWait ? flows.panel : null; |   const panel = flows.panel;
   it("a booked job not yet under way offers only the page's own actions (no card steps)", async () => {
     state.job = booked();
     state.party = true;
@@ -1803,7 +1803,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
 // B93 (owner 2026-11-01, 9:13 to 9:40 AM, and the Jobs audit's JA-3/7/8/9/10/22): the same one row at every stage.
 // @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const cells = (stepRight ? [second, leadNode] : [leadNode, second]).filter(Boolean); |   const cells = [leadNode, second].filter(Boolean);
 // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     const cardLead = !step && cardSteps && flows.leadCount > 0 && !disputeOpen; |     const cardLead = false;
-// @mutate src/pages/jobs/jobPage/JobPage.tsx |   const approveBy = isPoster && posterWait === "approve" && !instantRelease ? approveDeadlineMs(job) : null; |   const approveBy = false && isPoster && posterWait === "approve" && !instantRelease ? approveDeadlineMs(job) : null;
+// @mutate src/pages/jobs/jobPage/JobPage.tsx | const approveBy = isPoster && (posterWait === "approve" \|\| posterWait === "revision_fixed") && !instantRelease ? approveDeadlineMs(job) : null; | const approveBy = false && isPoster && (posterWait === "approve" \|\| posterWait === "revision_fixed") && !instantRelease ? approveDeadlineMs(job) : null;
 // @mutate src/pages/jobs/jobPage/JobPage.tsx | owesReview, review: () => setReviewOpen(true), crewSlot: crewSlot.data, application: myApplication.data, | review: () => setReviewOpen(true), crewSlot: crewSlot.data, application: myApplication.data,
 describe("one row of buttons at every stage (B93)", () => {
   const live = { customer_id: ME, helper_id: POSTER, status: "in_progress", helper_confirmed_at: "2026-10-27T12:00:00Z",
@@ -1847,7 +1847,7 @@ describe("one row of buttons at every stage (B93)", () => {
   // never mentions the case) and "Not finished? Set a day" was offered to both sides beside "A real person at
   // Louisiana Helpr is looking at the problem". Now See the case leads, Message beside it, and no continue day.
   // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     const cardLead = !step && cardSteps && flows.leadCount > 0 && !disputeOpen; |     const cardLead = !step && cardSteps && flows.leadCount > 0;
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       : posterWait === "approve" && !disputeOpen |       : posterWait === "approve"
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       : approveWait && !disputeOpen |       : approveWait
   // @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx | job.status === "in_progress" && !job.has_active_dispute && | job.status === "in_progress" &&
   it("an open dispute on a job marked done: no Approve lead, no continue day, either side (Q2593, Q2594)", async () => {
     state.moreCount = 0;
@@ -2291,7 +2291,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
   // "Change day" and "Message". Now "Mark done and release" leads, its confirm names the amount, and it runs the flows'
   // finish (the poster's release with posterFinishes; src/test/edge/posterFinishesAndPays.test.ts).
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | continueDay.posterLead ?? posterStep ?? posterFinish.lead ?? (seeCase | continueDay.posterLead ?? posterStep ?? (seeCase
-  // @mutate src/pages/jobs/jobPage/usePosterFinish.tsx |         onConfirm={() => { setOpen(false); flows.finish(); }} |         onConfirm={() => { setOpen(false); flows.approve(); }}
+  // @mutate src/pages/jobs/jobPage/usePosterFinish.tsx |         onConfirm={() => { flows.finish(); }} |         onConfirm={() => { flows.approve(); }}
   it("Yusef's job: the set day passed with no done, so 'Mark done and release' leads and its confirm names the $100", async () => {
     continueState.row = setRow({ new_date: jobLocalDateISO(-4), new_start_time: "15:15:00", proposed_by: POSTER, helper_confirmed_at: "2026-11-06T07:43:01Z" });
     state.job = underWay({ budget: 100, title: "Mow and Weed Eat", date_needed: jobLocalDateISO(-9) });

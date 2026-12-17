@@ -28,7 +28,7 @@
  * (origin/cloud/q139-notification-subjects, 20260923162545) in place of
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
- * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
+ * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
  * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
  * @mutate supabase/migrations/20261216233011_q4_58_offer_closed_at_start.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
@@ -57,6 +57,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-186 (audit 12-03): a lapsed direct offer now tells the Helpr too ("You lost a job offer"), linked to the job
+  // like expire_unanswered_offers' notice; the poster's notice and its link are unchanged.
+  "20261216232924_direct_offer_lapse_tells_helpr.sql::expire_pending_direct_offers",
   // JOB-236 (owner Q1 A, 12-15): a Helpr hired or moved inside the last 2.5 hours is asked to confirm every 30 minutes
   // instead of being reposted; the new ask links the same /jobs?job=<id> as the 3-hourly one.
   "20261215232828_confirm_repost_spares_late_hires.sql::sweep_confirm_reminders_and_repost",
@@ -413,6 +416,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261027174633_declutter_setup_job_fee_debt_order_cap.sql",
       // Copy: members never read "escrow"; notify_on_application's not-selected branch also gains a /jobs?tab=browse link.
       "20261030220537_notices_say_no_escrow.sql",
+      // Copy, not links: JOB-458 (audit 12-03), the refund-request and Guarantee notices say "our team".
+      "20261217004108_refund_guarantee_notices_our_team.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

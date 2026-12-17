@@ -151,7 +151,7 @@ export const enMoneyPages = {
   "mny.rc.setupFee": "One-time account setup fee",
   "mny.rc.cardCost": "Card processing cost isn't refunded.",
   "mny.rc.owed": "Amounts owed",
-  "mny.rc.owedFault": "Card fee from one of your jobs, after our team's decision",
+  "mny.rc.owedFault": "Card cost from one of your jobs, after our team's decision",
   "mny.rc.owedSale": "Amount owed from a refunded sale",
   "mny.rc.owedFrom": "Taken from your next payout",
   "mny.rc.taxForms": "Tax forms",
@@ -270,7 +270,7 @@ export const enMoneyPages = {
   // Fix queue 12-3 Q5-144 FTU-0702 (range captions) and FTU-0557 (the owed line names the job).
   "mny.r.weekCaption": "Includes this week's projection",
   "mny.r.monthCaption": "Set a monthly goal below",
-  "mny.rc.owedFaultJob": "Card fee from \"{title}\", after our team's decision",
+  "mny.rc.owedFaultJob": "Card cost from \"{title}\", after our team's decision",
   "mny.r.weekProjectionBelow": "Your projected pay for this week is below.",
   "mny.taxDownload": "Download for taxes",
   // Fix queue 12-3 Q1-21: the payout card's states (JOB-324 closed or under review, JOB-328 Stripe wants more,

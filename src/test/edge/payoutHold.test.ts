@@ -717,7 +717,7 @@ describe("tips honour the payout hold", () => {
 
     // Review of Q1224 (should-fix): a crew job has one candidate per member;
     // the poster gets ONE notice for the job, and it names the job.
-    // @mutate supabase/functions/auto-tip-charge/index.ts |       if (agedOutNotified.has(jobId)) return; |
+    // @mutate supabase/functions/auto-tip-charge/index.ts |       // per member, and its members' rows are recorded in the same run.\n      if (agedOutNotified.has(jobId)) return; |       // per member, and its members' rows are recorded in the same run.
     it("a crew job with two held members: two recorded tips, ONE notice carrying job_id", async () => {
       setEnv({
         SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key",

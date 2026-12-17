@@ -5,9 +5,9 @@
  * jobs.date_needed + start_time (the house date style), or the day alone when the job has no start time.
  * Reads the NEWEST definition of sweep_dayof_confirm_reminders (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261205202617_dayof_confirm_skips_a_fresh_ask.sql | format('"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by), | format('"%s" starts soon. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_by),
- * @mutate supabase/migrations/20261205202617_dayof_confirm_skips_a_fresh_ask.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
- * @mutate supabase/migrations/20261205202617_dayof_confirm_skips_a_fresh_ask.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
+ * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | format('"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by), | format('"%s" starts soon. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_by),
+ * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
+ * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

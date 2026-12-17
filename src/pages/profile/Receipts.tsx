@@ -448,7 +448,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                     <span className="block text-ds-14 font-semibold" style={ink}>
                       {d.kind === "fault" && d.jobTitle
                         ? t("mny.rc.owedFaultJob", { title: d.jobTitle })
-                        : moneyWord(d.kind === "fault" ? "Card fee from one of your jobs, after our team's decision" : "Amount owed from a refunded sale")}
+                        : moneyWord(d.kind === "fault" ? "Card cost from one of your jobs, after our team's decision" : "Amount owed from a refunded sale")}
                     </span>
                     <span className="block text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.owedFrom")}</span>
                   </span>

@@ -41,6 +41,10 @@ const CLOCK_WORDS: Record<string, string> = {
   "Job time has arrived": "jh.offer.startArrived",
   "left to answer": "jh.offer.leftToAnswer",
   "Response deadline expired": "jh.offer.deadlinePassed",
+  // JOB-197 (same train): one offer clock wording, "left to accept" / "Offer expired" / "It's start time".
+  "left to accept": "jh.offer.leftToAccept",
+  "Offer expired": "jh.offer.deadlinePassed",
+  "It's start time": "jh.offer.startArrived",
 };
 const say = (words: string) => (CLOCK_WORDS[words] ? wordInLang(CLOCK_WORDS[words], words) : words);
 

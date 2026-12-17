@@ -3,11 +3,11 @@
  * both sides read while a job continues ("Continuing Thu, Nov 5 at 9:00 AM · waiting on Yusef"). The server's own words
  * (continue_day_label, migration 20261101231015) are proven in src/test/pglite/jobContinueDay.pglite.mjs.
  *
- * @mutate src/lib/continueDayWords.ts | { who: "them", text: `${other \|\| "Your Helpr"} comes back ${when}`, by: `nothing for you to do; ${other \|\| "your Helpr"} confirms next` }; | null;
+ * @mutate src/lib/continueDayWords.ts |         {\n          who: "them",\n          text: w("cd.comesBack", |         null && {\n          who: "them",\n          text: w("cd.comesBack",
  * @mutate src/lib/continueDayWords.ts | ${h12}:${String(mm \|\| 0).padStart(2, "0")} ${hh < 12 | ${h12} ${hh < 12
- * @mutate src/lib/continueDayWords.ts |       ? { who: "you", text: `Confirm ${other ? `${other}'s` : "your Helpr's"} new day`, by: when } |       ? null
- * @mutate src/lib/continueDayWords.ts |   if (row.new_date && louisianaToday(o.now ?? new Date()) > row.new_date) {\n    return { who: "you", text: "The new day passed", by: "mark it done or ask for another day" }; |   if (false) {\n    return { who: "you", text: "The new day passed", by: "mark it done or ask for another day" };
- * @mutate src/lib/continueDayWords.ts |       ? { who: "info", text: `${other \|\| "Your Helpr"} confirmed ${when}` } |       ? { who: "them", text: `Continuing ${when}`, by: `waiting on ${other \|\| "your Helpr"} to confirm` }
+ * @mutate src/lib/continueDayWords.ts |       ? { who: "you", text: other ? w("cd.confirmNamed", |       ? null && { who: "you", text: other ? w("cd.confirmNamed",
+ * @mutate src/lib/continueDayWords.ts |   if (row.new_date && louisianaToday(o.now ?? new Date()) > row.new_date) {\n    return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedHelpr" |   if (false) {\n    return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedHelpr"
+ * @mutate src/lib/continueDayWords.ts |       ? { who: "info", text: w("cd.confirmedWhen", `${helpr} confirmed ${when}`, { name: helpr, when }) } |       ? { who: "them", text: `Continuing ${when}`, by: `waiting on ${helprLow} to confirm` }
  */
 import { describe, it, expect } from "vitest";
 import { continueDayError, continueDayLabel, continueDayNextStep, type ContinueDay } from "./continueDay";
@@ -40,7 +40,7 @@ describe("continueDayNextStep", () => {
 
   // Jobs audit 11-21 (G17): the poster's side too. "Yusef comes back Thu, Nov 5 · nothing for you to do" on Nov 6 left the
   // job out of Home's Jobs to-do while Posted's Needs you counted it; it is the poster's move (finish, or another day).
-  // @mutate src/lib/continueDayWords.ts |       return { who: "you", text: "The new day passed", by: "mark it done or set another day" }; |       return null;
+  // @mutate src/lib/continueDayWords.ts |       return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedPoster", "mark it done or set another day") }; |       return null;
   it("a set day that has passed: the poster reads 'The new day passed · mark it done or set another day', their move", () => {
     const after = new Date("2026-11-06T18:00:00Z");
     for (const confirmed of [null, "2026-11-04T12:00:00Z"]) {

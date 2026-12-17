@@ -184,3 +184,14 @@ describe("FTU-0479: the chat's small labels are sentence case and say what they 
     expect(enScreens["chat.whatNext"]).toBe("Message options");
   });
 });
+
+describe("FTU-0506: the notice quick-action pill and the Send test button are 44px", () => {
+  it("pill min-h-11; Send test is the shared outline Button", () => {
+    const panel = code("src/components/NotificationPanelView.tsx");
+    expect(panel).not.toContain('className="h-9 px-3 text-ds-11');
+    expect(panel).toContain('className="min-h-11 px-3 text-ds-12');
+    const card = code("src/components/notificationPreferences/TestSendCard.tsx");
+    expect(card).not.toMatch(/<button[\s>]/);
+    expect(card).toMatch(/<Button[\s\S]{0,40}variant="outline"[\s\S]{0,20}size="sm"/);
+  });
+});

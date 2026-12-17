@@ -74,7 +74,7 @@ export const AppliedJobsTab = ({
   const [submittingResponse, setSubmittingResponse] = useState(false);
   const [withdrawingAppId, setWithdrawingAppId] = useState<string | null>(null);
   // Slide-up confirmation sheet for Withdraw — friction where it matters.
-  const [withdrawTarget, setWithdrawTarget] = useState<{ appId: string; jobTitle: string; jobId?: string | null } | null>(null);
+  const [withdrawTarget, setWithdrawTarget] = useState<{ appId: string; jobTitle: string; jobId?: string | null; posterFirst?: string | null } | null>(null);
   // Coded reason for the withdraw — fed into analytics so product can
   // see when "schedule_conflict" spikes (calendar UX gap), or when
   // "another_job" trends up (a healthy signal of helpers succeeding
@@ -125,7 +125,7 @@ export const AppliedJobsTab = ({
       toast.error("Add a bit more detail.");
       return;
     }
-    const { appId, jobId } = withdrawTarget;
+    const { appId, jobId, jobTitle } = withdrawTarget;
     setWithdrawingAppId(appId);
     // Signal the destructive intent with an error haptic at the moment
     // of confirmed withdrawal — matches the task spec and gives tactile
@@ -154,6 +154,8 @@ export const AppliedJobsTab = ({
     }
     // Best-effort log — fire-and-forget, never blocks the toast.
     logWithdrawReason(appId, { reason: withdrawReason, detail: withdrawDetail }, jobId);
+    // FTU-0335: the card just disappeared with nothing said; say it worked.
+    toast.success(`Withdrawn from "${jobTitle}"`);
     onRefresh();
     setWithdrawTarget(null);
     setWithdrawReason(null);
@@ -384,7 +386,8 @@ export const AppliedJobsTab = ({
             no longer has) is gone: SheetContent's shared `p-4 sm:p-5` is the
             same padding ramp DialogContent uses. */}
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
-          <SheetHero title="Withdraw application?" />
+          {/* FTU-0335: the poster is told (withdrawn_application_tells_the_poster); the sheet says so before they confirm. */}
+          <SheetHero title="Withdraw application?" subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`} />
 
           <fieldset className="mt-5 space-y-1.5" disabled={!!withdrawingAppId}>
             {/* Quiet olivewood serif prompt, exactly like

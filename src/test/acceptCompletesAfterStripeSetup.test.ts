@@ -272,7 +272,8 @@ describe("the app: the thank-you pop-up asks only for what is missing (Q1180)", 
     // so unconditionally (src/test/offerFreeToRefuse.test.ts pins the rest).
     expect(card).toContain("const gate = useAcceptGate();");
     // Q2605 (c24fc7d513): one confirm for both kinds; each description still says no strike.
-    expect(card).toContain(`: "You applied for this one and the person who posted it picked you. Declining isn't a strike."}`);
+    // FTU-0340: the applied branch names the poster now.
+    expect(card).toContain(`: \`\${posterFirst ?? "The person who posted it"} picked you from the applicants. Declining isn't a strike.\`}`);
     expect(card).toContain("Declining isn't a strike.`");
     expect(card).not.toMatch(/setupUnfinished|noStrike/);
   });

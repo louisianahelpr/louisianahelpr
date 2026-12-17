@@ -5,7 +5,8 @@
  *
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |           onClick={() => setConfirmOpen(true)} |           onClick={() => { if (!direct) return setConfirmOpen(true); setPressed("decline"); onHelperResponse(app, false); }}
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | `Decline ${posterFirst}’s offer?` | "Decline this job?"
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | `${endSentence(`The offer goes back to ${posterFirst ?? "the person who posted it"}`)} Declining isn't a strike.` | "You applied for this one and the person who posted it picked you. Declining isn't a strike."
+ * FTU-0340: the direct decline says the job reopens to everyone (what respond_to_direct_offer does), naming the poster.
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | opens to everyone again. Declining | goes back. Declining
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -37,7 +38,7 @@ describe("Q2605: declining a direct offer asks first", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Decline$/ }));
     expect(respond).not.toHaveBeenCalled();
     expect(screen.getByText("Decline Lexi’s offer?")).toBeTruthy();
-    expect(screen.getByText(/The offer goes back to Lexi\. Declining isn't a strike\./)).toBeTruthy();
+    expect(screen.getByText(/Lexi’s job opens to everyone again\. Declining isn't a strike\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Decline offer" }));
     expect(respond).toHaveBeenCalledTimes(1);
     expect(respond).toHaveBeenCalledWith(app, false);

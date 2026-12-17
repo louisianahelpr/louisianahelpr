@@ -1,0 +1,40 @@
+/**
+ * Audit lane ftu-03 (12-16): small wiring fixes, read from the source with comments blanked.
+ *
+ * FTU-0335: a withdraw that worked closed the sheet with nothing said, and the sheet never said the poster is told.
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |     toast.success(`Withdrawn from "${jobTitle}"`); |     void jobTitle;
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx |  subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`} |
+ * FTU-0340: a declined direct offer showed no toast (an application decline toasts "Offer declined").
+ * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |       toast("Offer declined");\n      await refresh(); |       await refresh();
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { blankComments } from "@/test/helpers/blankNonCode";
+
+const src = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
+
+describe("FTU-0335: withdrawing says it worked and who is told", () => {
+  it("the success path toasts the job's title, after the delete is confirmed", () => {
+    const tab = src("src/pages/jobs/AppliedJobsTab.tsx");
+    const confirm = tab.slice(tab.indexOf("const confirmWithdraw"), tab.indexOf("const handleAddAttachment"));
+    const failure = confirm.indexOf("Couldn't withdraw that one");
+    const success = confirm.indexOf('toast.success(`Withdrawn from "${jobTitle}"`)');
+    expect(failure).toBeGreaterThan(0);
+    expect(success).toBeGreaterThan(failure);
+  });
+
+  it("the sheet says the poster will see it, by first name when known", () => {
+    expect(src("src/pages/jobs/AppliedJobsTab.tsx")).toContain('subtitle={`${withdrawTarget?.posterFirst || "The person who posted it"} will see that you withdrew.`}');
+    expect(src("src/pages/jobs/appliedJobCard/HelperPendingActions.tsx")).toContain('posterFirst: (app.posterName ?? "").split(" ")[0] || null');
+  });
+});
+
+describe("FTU-0340: a declined direct offer is confirmed with a toast", () => {
+  it("respondToDirectOffer's decline branch toasts Offer declined", () => {
+    const h = src("src/components/job-card/activityActions/useOfferHandlers.ts");
+    const fn = h.slice(h.indexOf("const respondToDirectOffer"), h.indexOf("const afterAccepted"));
+    const elseBranch = fn.slice(fn.lastIndexOf("} else {"));
+    expect(elseBranch).toContain('toast("Offer declined")');
+  });
+});

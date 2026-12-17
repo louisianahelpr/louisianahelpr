@@ -464,6 +464,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // FTU-0318: the Active chip, never the hidden legacy "accepted" filter (All lit, other cards gone).
       setStatusFilter("active");
     } else {
+      // FTU-0340: a declined direct offer said nothing; an application offer's decline toasts the same words.
+      toast("Offer declined");
       await refresh();
     }
   };

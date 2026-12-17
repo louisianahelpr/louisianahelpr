@@ -93,7 +93,7 @@ export function HelperPendingActions({
                   ariaLabel={t("jw.withdrawAria")}
                   tone="quietDanger"
                   disabled={withdrawingAppId === app.id}
-                  onClick={() => setWithdrawTarget({ appId: app.id, jobTitle: job.title || "a job", jobId: job.id ?? null })}
+                  onClick={() => setWithdrawTarget({ appId: app.id, jobTitle: job.title || "a job", jobId: job.id ?? null, posterFirst: (app.posterName ?? "").split(" ")[0] || null })}
                 />
               </JobActionRow>
               )}

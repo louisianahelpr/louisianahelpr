@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { formatPriceExact } from "@/lib/format";
 import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
+import { payoutDayLabel } from "../../../supabase/functions/_shared/escrowTiming";
 import { useProofPhotoUrls } from "@/hooks/useProofPhotoUrls";
 import { ProofPhotoImg } from "@/components/ProofPhotoImg";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
@@ -40,7 +41,7 @@ import { useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
  *    2026-10-20 05:35Z) or what the card was charged.
  *  - Helpr: the headline amount is the transfer itself
  *    (`payout_transfers.amount_cents`, own rows, clawbacks removed). Before a
- *    transfer exists there is no number at all (no fee line either). "In your bank" is never lit: no per-job bank-arrival
+ *    transfer exists there is no number at all (no fee line either). "To your bank" is never lit: no per-job bank-arrival
  *    state exists; the caption gives the real window. The board's arrival
  *    date and bank last-4 are omitted for the same reason.
  */
@@ -218,7 +219,7 @@ export function JobDoneSummary({
               : waitsOnBank && !job.is_group_job
                 ? t("jw.payout.posterWaitsOnBank", { name: capitalizeFirst(waitsOnBank.firstName || firstName) })
               : job.payout_scheduled_at
-                ? `${job.is_group_job ? "Your crew's" : `${capitalizeFirst(firstName)}'s`} pay is scheduled to go out ${formatPayoutTime(job.payout_scheduled_at)}.`
+                ? `${job.is_group_job ? "Your crew's" : `${capitalizeFirst(firstName)}'s`} pay goes out ${formatPayoutDay(job.payout_scheduled_at)}.`
                 : `${job.is_group_job ? "Your crew's" : `${capitalizeFirst(firstName)}'s`} pay goes out with the next payout.`}
           </p>
         </div>
@@ -314,6 +315,10 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
     return (
       <div className="rounded-ds-lg p-4 text-center" style={{ background: "hsl(var(--card))", boxShadow: "0 4px 18px rgba(32,30,26,0.06)" }}>
         <p className="font-sans font-bold text-ds-18" style={{ color: "hsl(var(--ink-deep))" }}>Your pay for this job is on hold</p>
+        {/* JOB-312: the same words as the Helpr's "on hold" notice (stripe-webhook _payoutReversedNotice.ts). */}
+        <p className="font-sans text-ds-13 mt-1" style={{ color: "hsl(var(--ink-deep))" }}>
+          {PAY_HELD_REASON}
+        </p>
         <p className="font-sans text-ds-13 mt-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           Questions about it? <Link to="/help" className="font-bold" style={{ color: "hsl(var(--bark))" }}>Get help</Link>
         </p>
@@ -321,9 +326,11 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
     );
   }
   const steps = [
-    { label: "Confirmed", done: true },
+    // JOB-315: "Approved" matches the headline ("Approved · your pay goes out ..."). The last step names where the
+    // money goes, not a state: no per-job bank-arrival record exists (TRUTH RULE above), so it is never lit.
+    { label: "Approved", done: true },
     { label: "Sent", done: sent },
-    { label: "In your bank", done: false },
+    { label: "To your bank", done: false },
   ];
   return (
     <div
@@ -348,7 +355,7 @@ function HelprPayNote({ transfers, held, scheduledAt, viewerId }: {
         </p>
       )}
       {/* F288 (audit 11-10): no "The job with <name> is confirmed." here; it read as a job not done yet, and the
-          progress row below already starts at Confirmed. */}
+          progress row below already starts at Approved. */}
       <ol className="grid grid-cols-3 gap-2" aria-label="Payout progress">
         {steps.map((s) => (
           <li key={s.label} className="space-y-1">
@@ -389,12 +396,21 @@ export function helprPayHeadline(cents: number, sent: boolean, scheduledAt: stri
   return "Your pay is being prepared";
 }
 
-/** "Tue, Oct 21 at 3:00 PM" in the viewer's zone. */
-function formatPayoutTime(iso: string): string {
+/**
+ * JOB-316: the DAY the pay goes out, in Louisiana time ("on Sun, Dec 6"), the way the poster's notice says it
+ * (escrowTiming payoutDayLabel). Never an exact minute: the transfer goes out on the next payout run that day.
+ */
+export function formatPayoutDay(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime()) || d.getTime() < Date.now()) return "with the next payout";
-  return `on ${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  if (Number.isNaN(d.getTime())) return "with the next payout";
+  const day = payoutDayLabel(iso);
+  const today = payoutDayLabel(now.toISOString());
+  if (!day || (d.getTime() < now.getTime() && day !== today)) return "with the next payout";
+  return day === today ? "today" : `on ${day}`;
 }
+
+/** JOB-312: why a Helpr's pay sits on hold after a reversal (matches the in-app notice). */
+export const PAY_HELD_REASON = "The payout for this job was taken back, so our team is checking it. You don't need to do anything. We'll message you about it.";
 
 /** "Andre L." -> "AL". */
 function initials(name: string): string {

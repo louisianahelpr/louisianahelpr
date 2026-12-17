@@ -1205,6 +1205,11 @@ async function readOwedRest(admin: Db, orderId: string): Promise<BalanceRow | nu
  * payment_intent.succeeded (_shared/shopBalance.ts recordShopBalance); a second payment is refunded, never kept.
  */
 async function payBalance(body: Record<string, unknown>, user: { id: string; email?: string }, admin: Db) {
+  // SHO-339: the Shops switch first, as on every other Shops action (chargeRest has it). No ban or lockout check here,
+  // on purpose: paying a balance the buyer already owes is a settlement (exempt like the terms check at the
+  // dispatcher), and refusing it would strand the shop's money.
+  const balanceOff = await requireFeature(admin, "shops", user, corsHeaders);
+  if (balanceOff) return balanceOff;
   const orderId = typeof body.order_id === "string" ? body.order_id : "";
   if (!UUID_RE.test(orderId)) return json({ error: "order_not_found" }, 404);
   const o = await readOwedRest(admin, orderId);

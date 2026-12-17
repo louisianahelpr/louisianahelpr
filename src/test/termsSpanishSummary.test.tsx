@@ -59,6 +59,14 @@ describe("F260r: the Terms carry a Spanish courtesy summary", () => {
     expect(s!.open).toBe(false);
   });
 
+  // V-040 (visual audit 12-03): closed, the card looked like an empty heading; it says "Leer en español" with a chevron.
+  it("closed, the card says what a tap does", () => {
+    renderTerms();
+    const hint = summary()!.querySelector("summary [data-summary-es-open]");
+    expect(hint?.textContent).toContain("Leer en español");
+    expect(hint?.querySelector("svg")).not.toBeNull();
+  });
+
   it("has one point for each point of the English short version", () => {
     renderTerms();
     const english = screen.getByText("The short version").closest("div.rounded-\\[20px\\]") as HTMLElement;

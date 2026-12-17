@@ -53,7 +53,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   const { t } = useLanguage();
   const back = encodeURIComponent(`/shops/${shop.id}`);
   // S2-038 (Shops audit 2): "From $18" for an item with options, as members read it; signed out, an item opens a
-  // read-only sheet with "Sign up to order" (signed in without Shops, the cards stay as they were).
+  // read-only sheet with "Sign up to order" (signed in without Shops, the same sheet says ordering opens soon, FTU-1599).
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = shop.items.find((i) => i.id === openId) ?? null;
@@ -111,7 +111,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       <ShopAboutCard title={t("shb.pub.about")} about={shop.about} links={shop.links} />
       {shop.offers_selling && (
         <ShopCard id="shop-items" title={t("shb.pub.items")}>
-          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} onOpen={signedIn ? undefined : setOpenId} />
+          <ShopItemsGrid items={shop.items} reportable={signedIn} withOptions={withOptions} onOpen={setOpenId} />
         </ShopCard>
       )}
       {/* S030 follow-up (Shops audit 11-12): the "Quotes" card promised "Asking for one here opens soon." (a dead end;
@@ -135,7 +135,9 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
       </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
-      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} onClose={() => setOpenId(null)} />}
+      {/* FTU-1599: a signed-in member reads an item too (signed in gave less than signed out); a member here can't order
+          yet, so the sheet's footer says ordering opens soon, with no sign-up button. */}
+      <PublicShopItemSheet item={opened} signupTo={!signedIn && ordersOpen ? `/signup?redirect=${back}` : null} onClose={() => setOpenId(null)} />
     </div>
   );
 }

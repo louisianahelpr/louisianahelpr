@@ -48,6 +48,12 @@ const FIX = "20261019020032_backout_notices_close_on_closed_job.sql";
  */
 // @two-way src/test/cronJobNotificationsCheckJobStatus.test.ts:listed but now checks status, or no longer a cron producer reading jobs
 const NO_STATUS_CHECK: Record<string, string> = {
+  // JOB-173 (20261216235505), cron 'job-offer-expiry' through sweep_job_offer_expiry (it was reached only from the
+  // hourly edge run before).
+  expire_pending_direct_offers:
+    "it DOES test the job's status, unqualified, in its UPDATE ... WHERE (`status::text = 'open'`, Q1891: only an offer " +
+    "on a job still open lapses) and notifies only the rows that UPDATE returned; the column detector reads only an " +
+    "alias-qualified <job>.status, so it cannot see this one.",
   // F443 (20261111194802), cron 'sweep-unread-message-reminders'.
   sweep_unread_message_reminders:
     "it reminds about an unread MESSAGE, not a job: it reads jobs only for the job's title to name it in the " +

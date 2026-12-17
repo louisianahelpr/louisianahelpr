@@ -112,11 +112,11 @@ describe("P2: the direct-offer banner formats the name once", () => {
     render(<DirectOfferBanner offerToHelperName={name} onCancel={() => {}} responseHours={24} onResponseHoursChange={() => {}} />);
   it("a profile with no name reads 'this Helpr', never 'this H.'", () => {
     banner("");
-    expect(screen.getByText(/^Direct offer to /).textContent).toBe("Direct offer to this Helpr");
+    expect(screen.getByText(/^Offering this job to /).textContent).toBe("Offering this job to this Helpr");
   });
   it("a full name is shortened to First L., once", () => {
     banner("Hallie Helper");
-    expect(screen.getByText(/^Direct offer to /).textContent).toBe("Direct offer to Hallie H.");
+    expect(screen.getByText(/^Offering this job to /).textContent).toBe("Offering this job to Hallie H.");
   });
   it("the form stores the raw name (the banner is the one place that formats it)", () => {
     expect(code("src/pages/post-job/useJobFormEffects.ts")).not.toMatch(/setOfferToHelperName\(formatName\(/);

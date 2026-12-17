@@ -351,7 +351,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // 20261105102419 (Q2742) adds the private-columns override after the offeree one.
     // 20261208035957 (JOB-154) restates it verbatim but for one more override (the job text masked for a non-party).
     // 20261215234942 (JOB-501) restates it verbatim but for two more visibility branches (a series date or date offer held).
-    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261215234942_series_date_holders_keep_the_series.sql");
+    // 20261216234836 (JOB-160) restates it verbatim but for the poster's fee columns hidden from a non-party.
+    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261216234836_job160_applicant_reads_no_poster_fees.sql");
     expect(
       text,
       "the RPC returns SETOF jobs, so it must override the column rather than pass the row through",

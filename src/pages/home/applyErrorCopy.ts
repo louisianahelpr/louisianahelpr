@@ -39,6 +39,9 @@ const EXACT: Record<string, string> = {
   cannot_apply_to_own_job: "You can't apply to your own post.",
   "Job is no longer accepting applications": "This job isn't accepting applications anymore.",
   "Job not found": "This job is no longer available.",
+  // JOB-155 (12-03 audit): apply_to_job's funding gate (20261027185146). The job isn't paid for yet, so a retry
+  // re-fails until the poster funds it: say so, and offer no retry.
+  "This job is not accepting applications yet": "This job isn't taking applications right now. Check back soon.",
   // enforce_application_credential_tier (20260824251000). The trigger's HINT
   // separates "licensed" from "licensed + insured", but PostgREST puts HINT in
   // `hint` and supabase-js surfaces `message`, so the hint never arrives — one

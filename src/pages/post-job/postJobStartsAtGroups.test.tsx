@@ -1,6 +1,6 @@
 /**
  * JA-41 (owner pick, 2026-11-01): Post a job opens on the GROUP GRID ("What do you need done?": Home, Yard,
- * Moving & errands, Trades, ...). "Use a template", "Hire a saved Helpr" and "Describe it in your own words" are
+ * Moving & errands, Trades, ...). "Use a template", "Offer a job to a saved Helpr" and "Describe it in your own words" are
  * links on that same screen, not cards. Before: "How do you want to start?" (4 cards) -> "Start from scratch" ->
  * the groups: one tap more before the first field.
  *
@@ -81,7 +81,7 @@ describe("JA-41: Post a job opens on the group grid", () => {
     const names = [...links.querySelectorAll("button")].map((b) =>
       [...b.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join("").trim(),
     );
-    expect(names).toEqual(["Use a template", "Hire a saved Helpr", "Describe it in your own words"]);
+    expect(names).toEqual(["Use a template", "Offer a job to a saved Helpr", "Describe it in your own words"]);
     // Small links, not the 104px choice cards.
     // 44px tap target: the shared Button at size="sm" (h-11).
     for (const b of links.querySelectorAll("button")) expect(b.className).toMatch(/\bh-11\b/);
@@ -91,7 +91,7 @@ describe("JA-41: Post a job opens on the group grid", () => {
     expect(ai.getAttribute("class")).toMatch(/lucide-pen-line/);
     expect(ai.getAttribute("class")).not.toMatch(/sparkles/);
     fireEvent.click(screen.getByRole("button", { name: /Use a template/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Hire a saved Helpr/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Offer a job to a saved Helpr/ }));
     fireEvent.click(screen.getByRole("button", { name: /Describe it in your own words/ }));
     expect(vi.mocked(form.setEntryPanel).mock.calls.map((c) => c[0])).toEqual(["templates", "offer", "ai"]);
   });

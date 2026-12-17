@@ -5,6 +5,7 @@ import { timeLeftInLang } from "@/lib/timeLeftInLang";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { differenceInHours } from "date-fns";
 import { jobDateMs, jobStartTimeLabel } from "@/lib/jobDate";
+import { jobStartDateTime } from "@/lib/dateUtils";
 import type { EnrichedJob } from "../types";
 import { JobLocationPreview } from "./JobLocationPreview";
 import { calendarEventUrl } from "@/lib/calendarLink";
@@ -66,7 +67,10 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
         const dateValid = !isNaN(dateNeeded.getTime());
         let calendarUrl: string | null = null;
         if (dateValid) {
-          const dateEnd = new Date(dateNeeded.getTime() + (job.estimated_hours ? Number(job.estimated_hours) * 3600 * 1000 : 24 * 3600 * 1000));
+          // JOB-164: a job with a start time exports a timed event at that start (Central), not an all-day one.
+          const startAt = job.start_time ? jobStartDateTime(job.date_needed, job.start_time) : null;
+          const eventStart = startAt ?? dateNeeded;
+          const dateEnd = new Date(eventStart.getTime() + (job.estimated_hours ? Number(job.estimated_hours) * 3600 * 1000 : startAt ? 3600 * 1000 : 24 * 3600 * 1000));
           // Platform-aware (owner, 2026-08-30: "what if they're on the app?
           // then app should open the calendar on their phone") — native opens
           // the device's own calendar app via an .ics payload instead of
@@ -74,12 +78,13 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
           // no longer links out at all — it expands an inline MapKit pin.
           calendarUrl = calendarEventUrl(
             job.title,
-            dateNeeded.toISOString(),
+            eventStart.toISOString(),
             dateEnd.toISOString(),
             job.description.slice(0, 200),
             // An anonymised job (deleted poster, 20260901033011) has no
             // address; the event still exports, with an empty location.
             job.location ?? "",
+            !!startAt,
           );
         }
         // Distance estimate when both helpr coords + parish centroid
@@ -129,7 +134,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
             Icon: Calendar,
             label: "Date",
             value: dateValid ? jobDayLabel(job) : "—",
-            sub: null,
+            // JOB-164: the Date tile is a link; say so, so it no longer looks like the plain Time tile beside it.
+            sub: calendarUrl ? wordInLang("jw.addToCalendar", "Add to calendar") : null,
             href: calendarUrl,
             onClick: undefined,
             expanded: undefined,

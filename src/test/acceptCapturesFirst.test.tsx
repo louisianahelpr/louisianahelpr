@@ -6,8 +6,8 @@
  *
  * @mutate src/lib/cardHoldCapture.ts |   if (opts.knownHeld) { |   if (false) {
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts | supabase.rpc("accept_job_offer", { p_job_id: app.job_id }), { knownHeld: heldCard(app) }); | supabase.rpc("accept_job_offer", { p_job_id: app.job_id }));
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | {busy && pressed === "decline" ? "Declining…" : "Decline"} | {busy ? "Declining…" : "Decline"}
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |   const acceptLabel = busy && pressed === "accept" ? "Accepting…" | const acceptLabel = busy ? "Accepting…"
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | {busy && pressed === "decline" ? wordInLang( | {busy ? wordInLang(
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |   const acceptLabel = busy && pressed === "accept" ? wordInLang( | const acceptLabel = busy ? wordInLang(
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useState } from "react";

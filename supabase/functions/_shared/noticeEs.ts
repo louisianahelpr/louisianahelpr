@@ -533,6 +533,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
   ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin penalización.'],
+  // JOB-181 (fix queue 1203 Q4-58, 20261216233011): nothing reopens at the start, so the offer closed.
+  ['The deadline passed on "{q}" when the job started, so the offer closed. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que la oferta se cerró. Sin penalización.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin penalización.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
@@ -1227,6 +1229,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" is free near you now.', '"{q}" ahora está gratis cerca de usted.'],
   ['"{q}" is free near you.', '"{q}" está gratis cerca de usted.'],
   ['"{q}" was just listed near you for {amount}.', '"{q}" se acaba de publicar cerca de usted por {amount}.'],
+  // JOB-182 / FTU-0200 (fix queue 1203 Q4-58): a saved Helpr's new openings (saved-helper-availability-push).
+  ["{name} updated availability", "{name} actualizó su disponibilidad"],
+  ["{name} has new openings. Tap to offer them a job.", "{name} tiene horarios libres. Toque para ofrecerle un trabajo."],
 ];
 
 const MONTHS: Record<string, string> = {

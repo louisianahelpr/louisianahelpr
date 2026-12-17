@@ -233,7 +233,7 @@ const AdminIDVReview = () => {
     qc.invalidateQueries({ queryKey });
     // Report the partial outcome honestly. A blanket "Approved" after two of
     // five succeeded is how a queue silently keeps stale rows.
-    if (failures.length === 0) toast.success(`Approved ${ok} Helpr${ok === 1 ? "" : "s"}.`);
+    if (failures.length === 0) toast.success(`Approved ${ok} member${ok === 1 ? "" : "s"}.`);
     else if (ok === 0) toast.error(`None approved — ${failures.length} failed.`);
     else toast.warning(`Approved ${ok}, but ${failures.length} failed: ${failures.join(", ")}.`);
   };
@@ -244,7 +244,7 @@ const AdminIDVReview = () => {
     <AdminViewShell>
       <AdminCard
         title="Pending identity reviews"
-        subtitle="Helprs Stripe billed and could not verify. Approving grants access as an Admin Verified account — it does not claim Stripe passed them."
+        subtitle="Members Stripe couldn't verify on its own. Approving marks them Admin Verified; it doesn't say Stripe passed them."
         action={
           waiting > 0 ? (
             <Badge className="bg-accent/20 text-[hsl(var(--accent-ink))] border-accent/30 text-ds-11">
@@ -282,7 +282,7 @@ const AdminIDVReview = () => {
             variant="inline"
             icon={ShieldCheck}
             title="Nobody is waiting on a human"
-            body="Helprs land here only when Stripe charged them for an attempt and could not verify it."
+            body="Members land here only when Stripe charged for a check and couldn't verify it."
           />
         ) : (
           <div className="space-y-3">

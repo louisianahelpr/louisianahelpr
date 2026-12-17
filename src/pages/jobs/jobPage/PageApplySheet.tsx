@@ -42,8 +42,6 @@ export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageAppl
             platformFee={platformFee}
             applyMessage={flow.applyMessage}
             setApplyMessage={flow.setApplyMessage}
-            applyFiles={flow.applyFiles}
-            setApplyFiles={flow.setApplyFiles}
             applyLoading={flow.applyLoading}
             applyTimeSuggestion={flow.applyTimeSuggestion}
             setApplyTimeSuggestion={flow.setApplyTimeSuggestion}
@@ -51,7 +49,9 @@ export function PageApplySheet({ apply }: { apply: ReturnType<typeof usePageAppl
           />
         </Suspense>
       )}
-      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} onView={flow.viewApplication} platformFee={platformFee} />
+      {/* JOB-168: no "See the job" here. The Helpr is on the job already, and it went to the Jobs list instead;
+          closing the pop-up leaves this page showing "View application". */}
+      <ApplicationSentDialog sent={flow.applicationSent} onClose={flow.closeApplicationSent} platformFee={platformFee} />
     </>
   );
 }

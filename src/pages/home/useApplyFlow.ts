@@ -1,5 +1,3 @@
-import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
-import { storageExtFor } from "@/lib/storageExt";
 import { useState, useCallback, useEffect, useRef } from "react";
 import type { ApplicationSent } from "@/components/dashboard/ApplicationSentDialog";
 import { useMutation, useQueryClient, type Query } from "@tanstack/react-query";
@@ -28,7 +26,6 @@ import { safeStorage } from "@/lib/safeStorage";
 import { pitchDraftKey } from "@/components/dashboard/applyConfirmDialog/applyConfirmDialogHelpers";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isNetworkFailure } from "@/lib/networkFailure";
-import { APPLICATION_ATTACHMENT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 
 
 type UseApplyFlowArgs = {
@@ -45,7 +42,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
   const [confirmApplyJobId, setConfirmApplyJobId] = useState<string | null>(null);
   const [applyMessage, setApplyMessage] = useState("");
   const [applyLoading, setApplyLoading] = useState(false);
-  const [applyFiles, setApplyFiles] = useState<File[]>([]);
   // "Does <day> at <time> work for you?" (owner 2026-10-23): null = yes.
   const [applyTimeSuggestion, setApplyTimeSuggestion] = useState<ApplyTimeSuggestion | null>(null);
   /** The "Application Sent" pop-up (Q1550); null when closed. */
@@ -142,7 +138,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
   // The file-upload + insert run in the background; on error we restore
   // the snapshots so the job re-appears and the user can retry.
   const applyMutation = useMutation<void, Error & { code?: string }, ApplyVars, ApplySnapshot>({
-    mutationFn: async ({ jobId, helperId, message, files, suggestion }) => {
+    mutationFn: async ({ jobId, helperId, message, suggestion }) => {
       attemptStartedAt.current.set(jobId, Date.now());
       // Q269: is a refusal the echo of our own earlier, lost attempt? Only if
       // the earlier outcome was unknown AND the row now on the server is a
@@ -172,26 +168,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       // platform_settings caps and counts the same rows under its advisory lock (20261027185146), and
       // refuses with rate_limit_minute/hour/day, read below; the pre-check was a round trip that
       // answered "allowed" every time (every cap defaults to unlimited).
-      // Upload attachments first (store storage paths; resolve signed URLs at view time).
-      const attachmentUrls: string[] = [];
-      for (const file of files) {
-        if (!isAllowedUploadType(file, APPLICATION_ATTACHMENT_TYPES)) {
-          throw Object.assign(new Error(unsupportedUploadCopy(file, "a photo (JPG, PNG, WebP, HEIC) or a PDF")), { code: "UPLOAD_FAILED" });
-        }
-        // Extension from the file's MIME type, never its name
-        // (docs/OPEN.md LIVE DEFECT #5). This site accepts images or a PDF
-        // (APPLICATION_ATTACHMENT_TYPES); "jpg" covers the image case.
-        const ext = storageExtFor(file, "jpg");
-        const path = `${helperId}/${jobId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error: uploadErr } = await supabase.storage
-          .from("application-attachments")
-          .upload(path, file, { cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
-        if (uploadErr) {
-          // Re-throw with a friendly file-specific message so onError can toast it.
-          throw Object.assign(new Error(`Failed to upload ${file.name}`), { code: "UPLOAD_FAILED" });
-        }
-        attachmentUrls.push(path);
-      }
       // apply_to_job is the ONLY way an application is written (Q1009). There
       // is no direct-INSERT fallback: a signed-in client holds no INSERT on
       // applications (20261004 revoke), and the RPC carries the rate ladder,
@@ -225,10 +201,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
             p_message: (message.trim() || null) as string,
           });
       void rpcData; // UUID returned but not currently used.
-      // The RPC does not take attachments; they are patched onto the row below.
-      // The row to patch. Null means "the row this call just created", found by
-      // (job_id, helper_id) — UNIQUE, so there is exactly one.
-      let recoveredId: string | null = null;
+      // JOB-163: the apply sheet has had no file picker since 2026-08-29, so nothing is uploaded or patched here.
       if (rpcError) {
         // Rate limit errors from apply_to_job come back as PostgrestError with
         // .message = "rate_limit_minute" / "rate_limit_hour" / "rate_limit_day".
@@ -242,33 +215,10 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         // attempt's response was lost, so this refusal is the proof that it
         // WORKED; fall through to success rather than telling the helper they
         // were refused, straight after telling them it had failed.
-        recoveredId = await confirmThisAttemptLanded(rpcError);
+        const recoveredId = await confirmThisAttemptLanded(rpcError);
         if (!recoveredId) {
           // Real error (duplicate, job closed, price-required, etc.) — surface it.
           throw rpcError as Error & { code?: string };
-        }
-      }
-      // Patch attachment_urls onto the new row if needed (RPC doesn't handle attachments).
-      if (attachmentUrls.length > 0) {
-        // Both the error AND the row count matter here, and neither was
-        // being read. `.update().eq(...)` with no `.select()` resolves
-        // `{data: null, error: null}` whether it matched one row or none, so
-        // an RLS-blocked or mis-targeted patch was indistinguishable from
-        // success — the helper's application landed with their files
-        // silently dropped and the success toast fired anyway.
-        //
-        // This does NOT throw: the application itself already landed via the
-        // RPC, and throwing here would roll the UI back to "apply failed"
-        // over a row that exists. Warn instead, so the helper knows to
-        // re-attach from Activity rather than assuming the files went.
-        const patchQuery = supabase.from("applications")
-          .update({ attachment_urls: attachmentUrls });
-        const { data: patched, error: attachErr } = await (recoveredId
-          ? patchQuery.eq("id", recoveredId).eq("helper_id", helperId)
-          : patchQuery.eq("job_id", jobId).eq("helper_id", helperId)
-        ).select("id");
-        if (attachErr || !patched || patched.length === 0) {
-          toast.warning("Your application was sent, but the attachments didn't save — add them from Activity.");
         }
       }
     },
@@ -294,13 +244,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       const code = (err as { code?: string } | null)?.code;
       if (code === "23505") {
         toast.error("You've already applied.");
-      } else if (code === "UPLOAD_FAILED") {
-        // Upload errors are usually a flaky-network attachment — Retry is
-        // genuinely useful here. The mutation already rolled back the
-        // appliedJobIds set, so the apply is in a clean state to re-run.
-        errorToast(userFacingError(err, "Couldn't upload your attachment."), {
-          onRetry: () => applyMutation.mutate(vars),
-        });
       } else if (code === "RATE_LIMITED") {
         // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
@@ -456,7 +399,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     // `false` (no re-render between them) and both fired apply_to_job —
     // measured on prod 2026-09-12. The ref flips synchronously.
     if (!user || !jobId || applyLoading || applyInFlight.current) return;
-    const files = applyFiles;
     const message = applyMessage;
     // Only an answer given on THIS job's sheet (ApplyTimeQuestion keys it by job).
     const suggestion = applyTimeSuggestion?.jobId === jobId ? { date: applyTimeSuggestion.date, time: applyTimeSuggestion.time } : null;
@@ -465,7 +407,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     // background; React Query's onError rolls things back on failure.
     setConfirmApplyJobId(null);
     setApplyMessage("");
-    setApplyFiles([]);
     setApplyTimeSuggestion(null);
     // setApplyLoading flips off on settled (handled below) — we still
     // set it true here so a fast double-tap can't enqueue twice.
@@ -477,10 +418,10 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     // is sending until the pop-up opens or the apply fails.
     toast.loading("Sending your application…", { id: APPLY_PENDING_TOAST_ID });
     applyMutation.mutate(
-      { jobId, helperId: user.id, message, files, suggestion },
+      { jobId, helperId: user.id, message, suggestion },
       { onSettled: () => { applyInFlight.current = false; setApplyLoading(false); toast.dismiss(APPLY_PENDING_TOAST_ID); } },
     );
-  }, [user, confirmApplyJobId, confirmApplyJob, applyLoading, applyFiles, applyMessage, applyTimeSuggestion, applyMutation]);
+  }, [user, confirmApplyJobId, confirmApplyJob, applyLoading, applyMessage, applyTimeSuggestion, applyMutation]);
 
   return {
     applicationSent,
@@ -492,8 +433,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     applyMessage,
     setApplyMessage,
     applyLoading,
-    applyFiles,
-    setApplyFiles,
     applyTimeSuggestion,
     setApplyTimeSuggestion,
     handleApplyRequest,

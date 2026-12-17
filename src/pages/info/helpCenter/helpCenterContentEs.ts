@@ -261,7 +261,9 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo hacer entregas de Declutter?",
-        a: "Sí, si no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona. Configura los pagos después de tomar su primera entrega.",
+        get a() {
+          return `Sí, si no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona.${helpIdOn() ? " Verifica una identificación con foto y una selfie con Stripe una sola vez, cuando toma su primera entrega." : ""} Configura los pagos después de tomar su primera entrega.`;
+        },
       },
       {
         q: "¿Necesito identificación para comprar o vender en Declutter?",
@@ -320,6 +322,12 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         // Q3-23 review: the hours come from ON_MY_WAY_LEAD_MS, and the ID clause shows only while the switch is on.
         get a() {
           return `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa ${ON_MY_WAY_LEAD_MS / 3_600_000} horas antes del inicio${helpIdOn() ? ", cuando su identificación ya esté verificada" : ""}. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`;
+        },
+      },
+      {
+        q: "¿Qué necesito cuando me contratan?",
+        get a() {
+          return `${helpIdOn() ? "Dos pasos cortos con Stripe, una sola vez cada uno: agregar su banco (Stripe le pide su nombre, fecha de nacimiento, dirección de casa y los últimos 4 dígitos de su número de Seguro Social) y verificar una identificación con foto y una selfie antes de salir." : "Un paso corto con Stripe, una sola vez: agregar su banco (Stripe le pide su nombre, fecha de nacimiento, dirección de casa y los últimos 4 dígitos de su número de Seguro Social)."} Su pago por el trabajo se guarda de forma segura hasta que esté listo.`;
         },
       },
       {

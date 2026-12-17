@@ -316,7 +316,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "Can I deliver Declutter items?",
-        a: "Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person. You set up payouts after you take your first delivery.",
+        // FTU-1440: a delivery Helpr verifies a photo ID once, at the first delivery (owner rule), said while the check is on.
+        get a() {
+          return `Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person.${helpIdOn() ? " You verify a photo ID and a selfie with Stripe once, when you take your first delivery." : ""} You set up payouts after you take your first delivery.`;
+        },
       },
       {
         // FTU-0941 / V-639 (owner 2026-11-20): Declutter never asks for an ID.
@@ -402,6 +405,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
         get a() {
           return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${helpIdOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+        },
+      },
+      {
+        // FTU-1440: the two Stripe steps after a hire, and what payout setup asks for (no setup fee: retired 12-15).
+        q: "What do I need once I'm hired?",
+        get a() {
+          return `${helpIdOn() ? "Two short Stripe steps, once each: add your bank (Stripe asks for your name, date of birth, home address and the last 4 of your Social Security number), and verify a photo ID and a selfie before you head out." : "One short Stripe step, once: add your bank (Stripe asks for your name, date of birth, home address and the last 4 of your Social Security number)."} Your pay for the job is held safely until it's done.`;
         },
       },
       {

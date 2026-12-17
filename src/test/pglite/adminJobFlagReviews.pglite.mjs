@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216193000_admin_job_flag_reviews.sql (Jobs audit JOB-572): a flagged job's "Mark Resolved"
+ * PGlite proof for 20261217110030_admin_job_flag_reviews.sql (Jobs audit JOB-572): a flagged job's "Mark Resolved"
  * lives on the server. An admin sets and clears it (one audit row per change, none for a no-op); every admin reads it;
  * a member can neither read nor write it, nor call the RPC; anon cannot execute it.
  *
@@ -13,7 +13,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261216193000_admin_job_flag_reviews.sql";
+const THIS = "20261217110030_admin_job_flag_reviews.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [ADMIN, ADMIN2, MEMBER, JOB] = [1, 2, 3, 11].map(id);

@@ -17,11 +17,11 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * Behaviour: src/test/pglite/applicantJobsHidePrivateColumns.pglite.mjs (RED 2/2 with --before, all green after,
  * migration applied 3x); JOB-160's fee columns: src/test/pglite/job160ApplicantNoPosterFees.pglite.mjs (RED 2/2).
  *
- * @mutate supabase/migrations/20261216234836_job160_applicant_reads_no_poster_fees.sql |                 'stripe_session_id', NULL,\n | \n
- * @mutate supabase/migrations/20261216234836_job160_applicant_reads_no_poster_fees.sql |                 'removal_reason', NULL,\n | \n
- * @mutate supabase/migrations/20261216234836_job160_applicant_reads_no_poster_fees.sql |                 'payout_scheduled_at', NULL,\n | \n
+ * @mutate supabase/migrations/20261217110240_job160_applicant_reads_no_poster_fees.sql |                 'stripe_session_id', NULL,\n | \n
+ * @mutate supabase/migrations/20261217110240_job160_applicant_reads_no_poster_fees.sql |                 'removal_reason', NULL,\n | \n
+ * @mutate supabase/migrations/20261217110240_job160_applicant_reads_no_poster_fees.sql |                 'payout_scheduled_at', NULL,\n | \n
  * @mutate src/integrations/supabase/types.ts | Row: {\n          accepted_at: string \| null\n          boost_auto_extended: boolean | Row: {\n          brand_new_column: string \| null\n          accepted_at: string \| null\n          boost_auto_extended: boolean
- * @mutate supabase/migrations/20261216234836_job160_applicant_reads_no_poster_fees.sql |            \|\| CASE WHEN e.ok OR j.customer_id = v_uid OR j.helper_id = v_uid THEN |            \|\| CASE WHEN true THEN
+ * @mutate supabase/migrations/20261217110240_job160_applicant_reads_no_poster_fees.sql |            \|\| CASE WHEN e.ok OR j.customer_id = v_uid OR j.helper_id = v_uid THEN |            \|\| CASE WHEN true THEN
  */
 
 const MIGRATIONS = resolve(__dirname, "../../supabase/migrations");
@@ -34,7 +34,7 @@ const PRIVATE = [
   "cancellation_reason", "revision_note", "proof_before_urls", "proof_after_urls",
   "disputed_by", "dispute_status", "has_active_dispute", "dispute_resolved_at", "disputed_at", "payout_scheduled_at",
   "cancellation_fee_status", "cancelled_by", "helper_arrival_near_miss_ft", "helper_arrival_near_miss_at",
-  // JOB-160 (12-16, 20261216234836): the poster's own payment and tax facts. None is in open_jobs_browse, and the
+  // JOB-160 (12-16, 20261217110240): the poster's own payment and tax facts. None is in open_jobs_browse, and the
   // take-home an applicant sees reads helper_fee_* and budget, never these (platform_fee_amount only once released).
   "customer_fee_amount", "platform_fee_amount", "platform_fee_percent", "protection_fee", "sales_tax_amount",
   "commission_tax_amount", "onboarding_fee_amount", "cancellation_fee", "late_cancellation", "tax_kind", "requires_w9",

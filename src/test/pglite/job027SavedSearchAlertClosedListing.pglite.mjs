@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216235044_saved_search_alert_uses_shared_gate.sql (JOB-027, Jobs deep audit 12-03):
+ * PGlite proof for 20261217110300_saved_search_alert_uses_shared_gate.sql (JOB-027, Jobs deep audit 12-03):
  * deliver_saved_search_alert gates on the shared job_announceable_to, so a job whose start passed while its alert was
  * queued sends nothing (the hand-written chain had no cutoff); an open future job still alerts; a block still stops it.
  * The REAL job_announceable_to (20261104084501) and job_offer_cutoff (20261005184940) run here.
@@ -14,7 +14,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261216235044_saved_search_alert_uses_shared_gate.sql";
+const NEW_FILE = "20261217110300_saved_search_alert_uses_shared_gate.sql";
 const RED = process.env.NEW_MIGRATION === "skip";
 if (RED) console.log("NEW_MIGRATION=skip: running the PREVIOUS definition (expect FAILs)");
 

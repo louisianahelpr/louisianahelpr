@@ -13,9 +13,9 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
- * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
- * @mutate supabase/migrations/20261217004857_backout_notices_accept_rehire_ack_all.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
+ * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
+ * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
+ * @mutate supabase/migrations/20261217110520_backout_notices_accept_rehire_ack_all.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

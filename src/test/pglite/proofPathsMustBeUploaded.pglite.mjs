@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217000500_proof_paths_must_be_uploaded_photos (JOB-263).
+ * PGlite proof for 20261217110350_proof_paths_must_be_uploaded_photos (JOB-263).
  *
  *   node src/test/pglite/proofPathsMustBeUploaded.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/proofPathsMustBeUploaded.pglite.mjs   # RED: prod today
@@ -14,7 +14,7 @@ import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const NEW = readFileSync(new URL("../../../supabase/migrations/20261217000500_proof_paths_must_be_uploaded_photos.sql", import.meta.url).pathname, "utf8");
+const NEW = readFileSync(new URL("../../../supabase/migrations/20261217110350_proof_paths_must_be_uploaded_photos.sql", import.meta.url).pathname, "utf8");
 const MODE = process.env.NEW_MIGRATION ?? "";
 
 let failures = 0;

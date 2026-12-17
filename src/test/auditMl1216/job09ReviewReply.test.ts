@@ -27,8 +27,8 @@ describe("JOB-378: the reply's refusal is shown as written", () => {
 describe("JOB-378: respond_to_review on the server", () => {
   const def = effectiveDefs("supabase/migrations").get("respond_to_review");
   const body = blankSqlComments(def?.stmt ?? "");
-  it("is the 20261217004500 definition", () => {
-    expect(def?.file).toMatch(/^20261217004500_/);
+  it("is the 20261217110500 definition", () => {
+    expect(def?.file).toMatch(/^20261217110500_/);
   });
   it("refuses an empty or over-500 reply and an unrevealed review, as check_violation", () => {
     expect(body).toMatch(/char_length\(v_text\) > 500/);

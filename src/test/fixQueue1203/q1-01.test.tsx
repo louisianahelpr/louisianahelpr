@@ -37,7 +37,7 @@
  * @mutate src/pages/post-job/useJobSubmit.ts |     if (prior?.jobId && prior === handedOffRef.current && (await jobIsFunded(prior.jobId)) === true) { |     if (false) {
  * @mutate src/pages/post-job/usePostJobForm.ts |       if (window.location.pathname.startsWith("/payment-success")) return; |
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                   detailJob.payment_status === "payout_pending") && ( |                   false) && (
- * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
+ * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";

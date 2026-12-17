@@ -6,9 +6,9 @@
  * Behaviour (real Postgres, base = prod's live definition by md5): src/test/pglite/payoutMovingBlocksFailedBankCancel.pglite.mjs
  * (9 PASS; 6 FAIL on prod's definition; 5 planted SQL defects each red).
  *
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |               WHERE pt.job_id = v_job.id AND pt.status IS DISTINCT FROM 'failed') |               WHERE pt.job_id = v_job.id)
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql |     RETURN jsonb_build_object('outcome', 'payout_moving', 'payment_status', v_job.payment_status); |     NULL;
- * @mutate supabase/migrations/20261217010530_failed_bank_job_notices_off_warning.sql | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC, anon, authenticated; | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC;
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |               WHERE pt.job_id = v_job.id AND pt.status IS DISTINCT FROM 'failed') |               WHERE pt.job_id = v_job.id)
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql |     RETURN jsonb_build_object('outcome', 'payout_moving', 'payment_status', v_job.payment_status); |     NULL;
+ * @mutate supabase/migrations/20261217110640_failed_bank_job_notices_off_warning.sql | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC, anon, authenticated; | ON FUNCTION public.cancel_job_after_failed_bank_payment(uuid, text, uuid) FROM PUBLIC;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

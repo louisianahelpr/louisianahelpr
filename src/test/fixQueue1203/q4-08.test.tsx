@@ -4,7 +4,7 @@
  * (src/test/pglite/confirmRemindersSayTheDeadline.pglite.mjs, red before / green after); the tests here pin the
  * NEWEST definition of each restated function so a later restatement cannot quietly undo them.
  *
- * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND n.created_at > now() - interval '3 hours') THEN | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND false) THEN
+ * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND n.created_at > now() - interval '3 hours') THEN | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND false) THEN
  * @mutate src/components/schedule/ChangeJobSheet.tsx |   const [date, setDate] = useState(dateNeeded); |   const [date, setDate] = useState("");
  * @mutate src/components/jobConfirmationWords.ts | toLocaleString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleString("en-US", {
  * @mutate src/components/job-card/confirmationOpensClock.ts |   const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime()); |   const confirmBy = new Date(confirmDeadlineMs(dateNeeded, startTime)).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.helper_dayof_confirmed_at IS NOT NULL | AND false
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.poster_confirmed_at IS NOT NULL | AND false
  * @mutate src/components/JobConfirmation.tsx | await supabase.rpc("confirm_job_still_on", { p_job_id: jobId }) | await supabase.from("jobs").update({ [field]: confirmedAt } as never).eq("id", jobId).select("id")
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     INSERT INTO public.notifications (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id) |     INSERT INTO public.notifications_off (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id)
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     INSERT INTO public.notifications (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id) |     INSERT INTO public.notifications_off (user_id, title, message, type, link, job_id)\n    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id)
  * @mutate src/components/JobConfirmation.tsx |       const notOpen = code === "confirm_not_open"; |       const notOpen = false;
  * (JOB-238's SQL is proved by executing it: src/test/pglite/dayofConfirmThroughRpc.pglite.mjs, red before / green after.)
  */
@@ -369,7 +369,7 @@ describe("Q4-08", () => {
     expect(email).toBeGreaterThan(insert);
     // The template's own words (notification-templates.ts job_confirmed), so noticeEs's Spanish shapes still match.
     expect(rpc).toContain("v_who || ' confirmed the job'");
-    // JOB-628 (20261217011158): the real deadline and the next step, both sides and both-confirmed.
+    // JOB-628 (20261217110650): the real deadline and the next step, both sides and both-confirmed.
     expect(rpc).toContain(`'". Next: tap Confirm you''ll be there'`);
     expect(rpc).toContain(`'". Next: tap Confirm it''s still on'`);
     expect(rpc).toContain("'You''re both confirmed'");

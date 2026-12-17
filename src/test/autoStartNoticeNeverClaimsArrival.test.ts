@@ -9,7 +9,7 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrived_at IS NULL AND NEW.poster_confirmed_arrival_at IS NULL THEN |     IF false THEN
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrived_at IS NULL AND NEW.poster_confirmed_arrival_at IS NULL THEN |     IF false THEN
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -39,7 +39,7 @@ describe("the auto-start notice never claims the Helpr arrived (A2-B12)", () => 
     expect(branch.slice(outerElse + 4, work).trim()).toBe("");
     const noArrival = branch.slice(guard, outerElse);
     expect(noArrival).toContain("v_title := 'Start time passed';");
-    // JOB-627 (20261217011158): the card's words; "checked in" was retired (F272).
+    // JOB-627 (20261217110650): the card's words; "checked in" was retired (F272).
     expect(noArrival).toContain("hasn''t tapped I''m on my way");
     expect(noArrival).not.toMatch(/started working|Work has started/);
   });

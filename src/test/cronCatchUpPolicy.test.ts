@@ -76,7 +76,7 @@ const CATCH_UP_SAFE = [
   "purge-old-seed-data",
   "push-token-health",
   "review-nag-cron",
-  // stalled-completion-reminder left the list in 20261217013405 (JOB-592): hourly through the day.
+  // stalled-completion-reminder left the list in 20261217110730 (JOB-592): hourly through the day.
   "sweep-daily-job-digest",
   "sweep-old-email-send-log",
   "sweep-old-error-logs",

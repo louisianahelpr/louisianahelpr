@@ -8,8 +8,8 @@
  * every definition before 20261102235342 has no start_time case. Behaviour (real Postgres):
  * src/test/pglite/noTimeJobNoticeDayEnded.pglite.mjs (8 PASS; 4 FAIL with NEW_MIGRATION=skip; 3 plants red).
  *
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |       IF NEW.start_time IS NULL THEN |       IF NEW.start_time IS NOT NULL THEN
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | v_title := 'Job day ended'; | v_title := 'Start time passed';
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       IF NEW.start_time IS NULL THEN |       IF NEW.start_time IS NOT NULL THEN
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | v_title := 'Job day ended'; | v_title := 'Start time passed';
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -31,7 +31,7 @@ describe("a job with no start time is told its day ended (Q2640)", () => {
     expect(noTime, "no 'Job day ended' case for start_time IS NULL").toBeGreaterThan(-1);
     expect(timed).toBeGreaterThan(noTime);
     expect(started).toBeGreaterThan(timed);
-    // JOB-627 (20261217011158): the card's words, never "checked in".
+    // JOB-627 (20261217110650): the card's words, never "checked in".
     expect(b).toContain(`' didn''t say they were on the way for "' || NEW.title || '", and its day is over. Open the job to message them or report a no-show.'`);
   });
 });

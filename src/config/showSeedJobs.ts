@@ -106,7 +106,7 @@ export const SEED_GATED_SURFACES = [
   { surface: "landing teaser", object: "public.get_public_open_jobs" },
   { surface: "saved-search alerts", object: "public.notify_saved_searches_on_new_job" },
   // V-008 (2026-09-25): the trigger only queues; this is the one send path,
-  // and it re-checks the seed gate at send time. Since 20261216235044 (JOB-027) it asks through
+  // and it re-checks the seed gate at send time. Since 20261217110300 (JOB-027) it asks through
   // job_announceable_to, like the parish alert below (`via`).
   { surface: "saved-search alerts (queued send)", object: "public.deliver_saved_search_alert", via: "public.job_announceable_to" },
   // Q2275 (20261021042132): Declutter saved-search alerts, sent from the same sweep, skip a test item.

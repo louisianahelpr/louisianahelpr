@@ -5,9 +5,9 @@
  * jobs.date_needed + start_time (the house date style), or the day alone when the job has no start time.
  * Reads the NEWEST definition of sweep_dayof_confirm_reminders (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | format('"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by), | format('"%s" starts soon. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_by),
- * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
- * @mutate supabase/migrations/20261216235900_dayof_ask_says_today.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
+ * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | format('"%s" starts %s. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_when, v_by), | format('"%s" starts soon. Tap to confirm you''ll be there by %s, or the job is reposted to other Helprs.', rec.title, v_by),
+ * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | ELSE public.continue_day_label(rec.date_needed, rec.start_time) END;\n      FOR v_member IN | ELSE to_char(rec.date_needed, 'FMDy, FMMon FMDD') END;\n      FOR v_member IN
+ * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, j.start_time, | SELECT j.id, j.title, j.customer_id, j.poster_confirmed_at, j.date_needed, NULL::time AS start_time,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -34,7 +34,7 @@ describe("F477: the day-of reminder names the job's day and time", () => {
     expect(sweep).toContain(`'"%s" starts %s. Tap to confirm it''s still on so %s knows it''s a go.', rec.title, v_when, COALESCE(v_first, 'your Helpr')),`);
     expect(sweep).toContain(`'"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when),`);
     expect(sweep).toContain(`'"%s" starts %s. You''ll see each Helpr on the job as they head out and arrive.', rec.title, v_when),`);
-    // JOB-250 (20261216235900): one title for both rows, "today" when the job is today in Louisiana.
+    // JOB-250 (20261217110330): one title for both rows, "today" when the job is today in Louisiana.
     expect(sweep.match(/'Still on for tomorrow\?'/g)?.length).toBe(1);
     expect(sweep).toMatch(/v_title := CASE WHEN rec\.date_needed = \(now\(\) AT TIME ZONE 'America\/Chicago'\)::date\s+THEN 'Still on for today\?' ELSE 'Still on for tomorrow\?' END;/);
     expect(sweep.match(/VALUES \(rec\.(helper|customer)_id, 'job_update', v_title,/g)?.length).toBe(2);

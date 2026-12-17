@@ -5,11 +5,11 @@
 // Q1169 re-review: the latest-notice check stops comparing the text (a repeat of the same notice is sent again).
 // @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql | WHERE last.content = v_content | WHERE false
 // Q1169: the send limit stops stepping aside for the platform's notices.
-// @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql | IF NEW.is_system AND pg_trigger_depth() > 1 THEN | IF false THEN
+// @mutate supabase/migrations/20261217110750_message_rate_per_conversation.sql | IF NEW.is_system AND pg_trigger_depth() > 1 THEN | IF false THEN
 // Q1169: the trigger's count charges the platform's notices to the poster again.
-// @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql | AND NOT is_system\n |
+// @mutate supabase/migrations/20261217110750_message_rate_per_conversation.sql | AND NOT is_system\n |
 // Q1169: the INSERT policy's copy of the count charges them again (the two counts disagree).
-// @mutate supabase/migrations/20261217014500_message_rate_per_conversation.sql | AND NOT m.is_system\n             AND m.created_at > now() - interval '1 hour') < 120 | AND m.created_at > now() - interval '1 hour') < 120
+// @mutate supabase/migrations/20261217110750_message_rate_per_conversation.sql | AND NOT m.is_system\n             AND m.created_at > now() - interval '1 hour') < 120 | AND m.created_at > now() - interval '1 hour') < 120
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -383,7 +383,7 @@ describe("no INSERT trigger on messages that can raise can abort a server notice
   });
 
   it("the INSERT policy's count and the trigger's count agree: both skip notices, same window, same cap", () => {
-    // JOB-561 (20261217014500): two caps, 30 an hour per conversation (sender, receiver, job) and 120 overall.
+    // JOB-561 (20261217110750): two caps, 30 an hour per conversation (sender, receiver, job) and 120 overall.
     const tBody = bodyOf(ctx.defs.get("enforce_message_rate")?.stmt ?? "");
     const pBody = bodyOf(ctx.defs.get("can_send_message_to_in_job")?.stmt ?? "");
     const trigger = {

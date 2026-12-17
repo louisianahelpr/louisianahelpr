@@ -46,7 +46,7 @@ describe("email pacing", () => {
   it("both roundups run on a schedule and the job-match roundup is flagged so it is not held back itself", () => {
     expect(newestSchedule("application-roundups")).toMatch(/cron\.schedule\('application-roundups', '8,38 \* \* \* \*'/);
     expect(newestSchedule("job-match-roundups")).toMatch(/cron\.schedule\('job-match-roundups', '5 13 \* \* \*'/);
-    // @mutate supabase/migrations/20261216234544_job_match_roundup_says_since_last_email.sql | 'roundup', true | 'roundup', false
+    // @mutate supabase/migrations/20261217110230_job_match_roundup_says_since_last_email.sql | 'roundup', true | 'roundup', false
     expect(effectiveDefs(MIGRATIONS).get("send_job_match_roundups")!.stmt).toMatch(/'roundup', true/);
   });
 });

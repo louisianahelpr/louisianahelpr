@@ -62,7 +62,7 @@ describe("JOB-185: the direct-offer banner never promises more time than the sta
 });
 
 describe("JOB-186: a lapsed direct offer's Helpr is told", () => {
-  const sql = raw("supabase/migrations/20261216232924_direct_offer_lapse_tells_helpr.sql");
+  const sql = raw("supabase/migrations/20261217110050_direct_offer_lapse_tells_helpr.sql");
   it("every expired offer without a pending accept gets the Helpr's notice", () => {
     expect(sql).toMatch(/RETURNING id, customer_id, title, date_needed, date_window_end, start_time, offered_to_helper_id/);
     expect(sql).toMatch(/told_plain AS \(\s*[\s\S]*SELECT e\.offered_to_helper_id,[\s\S]*'expired',\s*'\/jobs\/' \|\| e\.id::text,[\s\S]*NOT EXISTS \(SELECT 1 FROM public\.job_accept_pending p/);
@@ -190,7 +190,7 @@ describe("JOB-208 / JOB-212 / JOB-213: live and honest lists", () => {
     expect(src("src/components/job-card/ListRefreshFailed.tsx")).toContain('data-list-refresh-failed=""');
   });
   it("JOB-213: crew rows are published and bound on their own channel", () => {
-    expect(raw("supabase/migrations/20261216232925_group_job_helpers_realtime.sql")).toContain("ALTER PUBLICATION supabase_realtime ADD TABLE public.group_job_helpers;");
+    expect(raw("supabase/migrations/20261217110100_group_job_helpers_realtime.sql")).toContain("ALTER PUBLICATION supabase_realtime ADD TABLE public.group_job_helpers;");
     const s = src("src/hooks/useActivityData.ts");
     expect(s).toContain('table: "group_job_helpers", filter: `helper_id=eq.${userId}`');
     expect(s).toContain('{ name: "activity-crew", onRecovered: invalidate }');

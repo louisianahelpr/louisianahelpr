@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for JOB-628 (audit 12-03), the day-before confirm notice in
- * 20261217011158_job14_notice_words_say_the_next_step.sql.
+ * 20261217110650_job14_notice_words_say_the_next_step.sql.
  *
  *   PGLITE_DIR=~/.lh-pglite node src/test/pglite/job14ConfirmNotice.pglite.mjs
  *   NEW_MIGRATION=skip ... (red: the old words, "Next: confirm your side before <the job day>")
@@ -13,7 +13,7 @@ import { PGlite, readMigration, baseSchema, newestFunctionSql, as, checker, refu
 
 const BASE = "20261206043000_dayof_confirm_through_rpc.sql";
 const BEFORE = BASE.slice(0, 14);
-const THIS = "20261217011158_job14_notice_words_say_the_next_step.sql";
+const THIS = "20261217110650_job14_notice_words_say_the_next_step.sql";
 const NEW = process.env.NEW_MIGRATION === "skip" ? "" : readMigration(THIS);
 // Only this migration's day-before confirm pieces (the rest restate functions this world does not carry).
 const piece = (sql, from, to) => { const a = sql.indexOf(from); const b = sql.indexOf(to, a); if (a < 0 || b < 0) throw new Error(`piece ${from}`); return sql.slice(a, b + to.length); };

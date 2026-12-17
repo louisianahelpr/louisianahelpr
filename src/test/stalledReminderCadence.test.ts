@@ -1,7 +1,7 @@
 /**
  * JOB-592: stalled-completion-reminder ran once a day, so the "+2h past the scheduled end" reminder could arrive ~26h
  * late. It now runs hourly through the Louisiana day (never at night), like expiring-jobs-push.
- * @mutate supabase/migrations/20261217013405_stalled_reminder_hourly_daytime.sql | ('stalled-completion-reminder', '46 13-23,0-2 * * *') | ('stalled-completion-reminder', '46 13 * * *')
+ * @mutate supabase/migrations/20261217110730_stalled_reminder_hourly_daytime.sql | ('stalled-completion-reminder', '46 13-23,0-2 * * *') | ('stalled-completion-reminder', '46 13 * * *')
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";

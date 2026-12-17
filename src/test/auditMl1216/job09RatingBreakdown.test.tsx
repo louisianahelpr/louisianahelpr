@@ -27,7 +27,7 @@ describe("JOB-397: rating breakdown", () => {
   });
   it("the server counts the histogram over the rows review_count counts", () => {
     const def = effectiveDefs("supabase/migrations").get("get_public_profile_stats");
-    expect(def?.file).toMatch(/^20261217014000_/);
+    expect(def?.file).toMatch(/^20261217110740_/);
     const body = blankSqlComments(def?.stmt ?? "");
     for (const n of [5, 4, 3, 2, 1]) expect(body).toContain(`COUNT(v.rating) FILTER (WHERE round(v.rating) = ${n})::integer AS star_${n}_count`);
     expect(body).toContain("ra.star_5_count, ra.star_4_count, ra.star_3_count, ra.star_2_count, ra.star_1_count");

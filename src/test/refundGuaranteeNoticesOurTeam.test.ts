@@ -1,7 +1,7 @@
 /**
  * JOB-458 (audit 12-03): the Jobs refund-request and Helpr Guarantee notices name the decider "our team",
  * never "Helpr" (reads as the member's own Helpr), "a real person at Helpr" or "an admin".
- * 20261217004108 rewrites the LIVE bodies in place (rpc_answer_refund_request differs from the repo).
+ * 20261217110440 rewrites the LIVE bodies in place (rpc_answer_refund_request differs from the repo).
  * The effective definitions replay that rewrite; before it, the old words are there (the test can fail).
  */
 import { resolve } from "node:path";
@@ -15,7 +15,7 @@ const OLD = /goes to Helpr'|real person at Helpr will decide|waiting on Helpr'|A
 
 describe("refund and Guarantee notices say our team (JOB-458)", () => {
   const now = effectiveDefs(DIR);
-  const before = effectiveDefs(DIR, { before: "20261217004108" });
+  const before = effectiveDefs(DIR, { before: "20261217110440" });
 
   it("before the rewrite the old decider words were there", () => {
     expect(FNS.some((fn) => OLD.test(before.get(fn)?.stmt ?? ""))).toBe(true);

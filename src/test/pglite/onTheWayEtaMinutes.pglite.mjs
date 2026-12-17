@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217004614_on_the_way_eta_minutes.sql (JOB-274): job_tracking.eta_minutes is computed on the
+ * PGlite proof for 20261217110510_on_the_way_eta_minutes.sql (JOB-274): job_tracking.eta_minutes is computed on the
  * server while the Helpr is on the way, NULL otherwise, and a client value is never kept.
  *
  *   node src/test/pglite/onTheWayEtaMinutes.pglite.mjs                     # GREEN (migration applied 3x)
@@ -12,7 +12,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const MIG = "20261217004614_on_the_way_eta_minutes.sql";
+const MIG = "20261217110510_on_the_way_eta_minutes.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

@@ -365,15 +365,15 @@ export const ADMIN_RPC_ERROR_COPY = {
     admin_is_party: "You're part of this job, so another admin has to cancel it. Nothing was changed.",
     decide_in_disputes: "This job is in a dispute. Decide it in Disputes.",
   },
-  // JOB-572 (20261216193000): Admin > Jobs Mark Resolved / Re-open on a flagged job.
+  // JOB-572 (20261217110030): Admin > Jobs Mark Resolved / Re-open on a flagged job.
   admin_set_job_flag_review: {
     admin_only: "Only an admin can review job flags.",
     job_not_found: "That job isn't there anymore. Reload the list.",
   },
-  // JOB-577 (20261217014814): Admin > Payouts, Job payout holds.
+  // JOB-577 (20261217110810): Admin > Payouts, Job payout holds.
   admin_job_payout_holds: { admin_only: "Only an admin can see job payout holds." },
   admin_release_job_payout_hold: { admin_only: "Only an admin can release a job payout hold." },
-  // JOB-579 (20261217014603): User detail > Actions, Lift restriction.
+  // JOB-579 (20261217110800): User detail > Actions, Lift restriction.
   admin_lift_helper_restriction: {
     admin_only: "Only an admin can lift a restriction.",
     restriction_not_found: "This account has no active restriction. It may have just ended. Reload.",

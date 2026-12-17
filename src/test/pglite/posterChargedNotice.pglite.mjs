@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217000852_poster_card_charged_and_bank_arrived_notices.sql (Jobs audit 12-03 JOB-115, JOB-120).
+ * PGlite proof for 20261217110410_poster_card_charged_and_bank_arrived_notices.sql (Jobs audit 12-03 JOB-115, JOB-120).
  *   - a card hold captured at the hire (held -> escrow): the poster's row is 'Your card was charged' with the Helpr's
  *     name, the capture's own amount and, when this capture carried it, the one-time setup fee;
  *   - a bank payment settling (unpaid + stored PaymentIntent -> escrow) on an open job offered to nobody: 'Your bank
@@ -18,7 +18,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const MIG = "20261217000852_poster_card_charged_and_bank_arrived_notices.sql";
+const MIG = "20261217110410_poster_card_charged_and_bank_arrived_notices.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

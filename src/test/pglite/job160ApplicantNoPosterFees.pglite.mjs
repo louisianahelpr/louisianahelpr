@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * JOB-160 (12-16) copy of applicantJobsHidePrivateColumns.pglite.mjs for 20261216234836: the poster's fee and tax
+ * JOB-160 (12-16) copy of applicantJobsHidePrivateColumns.pglite.mjs for 20261217110240: the poster's fee and tax
  * columns are hidden from a non-party too. --before runs the definition before it (20261215234942 on main, 20261208035957 on a branch without it; RED: P1 and P3b).
  *
  * Original header: PGlite proof for 20261105102419_applicant_jobs_hide_private_columns (docs/OPEN.md Q2742).
@@ -35,7 +35,7 @@ import { effectiveDefs } from "../helpers/effectiveFunctionDefs.ts";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261216234836_job160_applicant_reads_no_poster_fees.sql";
+const THIS = "20261217110240_job160_applicant_reads_no_poster_fees.sql";
 const MIGRATION = readFileSync(DIR + THIS, "utf8");
 const REPLAY = process.argv.includes("--replay");
 const BEFORE = process.argv.includes("--before");

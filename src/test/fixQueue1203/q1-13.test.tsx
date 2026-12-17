@@ -12,15 +12,15 @@
  * Here: the effective (newest) SQL definitions, the step cards and the job page mount the pet sheet, the arrival copy,
  * the Working chip mapping, and the poster's "not sharing" line.
  *
- * @mutate supabase/migrations/20261216235952_near_miss_notice_names_the_button.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
- * @mutate supabase/migrations/20261217002811_review_notices_emailed.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
+ * @mutate supabase/migrations/20261217110340_near_miss_notice_names_the_button.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
+ * @mutate supabase/migrations/20261217110430_review_notices_emailed.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
  * @mutate src/pages/jobs/JobPetCareSheet.tsx |         href={`tel:${dial}`} |         href={undefined}
  * @mutate src/pages/jobs/JobPetCareSheet.tsx | value={withCallLink(p.emergency_contact)} | value={p.emergency_contact}
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
@@ -160,9 +160,9 @@ describe("Q1-13 Day of the job", () => {
 
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
     // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
-    // JOB-281 (20261216235952) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
-    // JOB-494 (20261217005627, same train) restated the crew RPC for the roster update; its no-pin branch is unchanged.
-    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261216235952)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217005627)_/ };
+    // JOB-281 (20261217110340) restated mark_helper_arrival's near-miss notice; its no-pin branch is unchanged.
+    // JOB-494 (20261217110540, same train) restated the crew RPC for the roster update; its no-pin branch is unchanged.
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^(20261203220648|20261217110340)_/, rpc_group_member_mark_arrival: /^(20261206175918|20261217110540)_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
       expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);
@@ -218,7 +218,7 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {
     const def = defs.get("notify_poster_on_status_change");
     // Restated by 20261209233500 (Q4-67 JOB-298: the done branch is checked first); the arrival lines are unchanged.
-    expect(def?.file).toMatch(/^(20261203233936|20261209233500|20261217001543|20261217011158)_/); // JOB-275/293 and JOB-627 restated it
+    expect(def?.file).toMatch(/^(20261203233936|20261209233500|20261217110420|20261217110650)_/); // JOB-275/293 and JOB-627 restated it
     const b = body("notify_poster_on_status_change");
     const arrived = b.slice(
       b.indexOf("NEW.helper_arrived_at IS DISTINCT FROM OLD.helper_arrived_at"),
@@ -251,9 +251,9 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-169: a direct job offer is on the email list under the Job offers switch", () => {
     // 20261207154035 (FTU-0567, Q3-16) restates it verbatim but for the 'You''re booked' title; 20261209214119 (Q4-61
     // JOB-610) restates that verbatim but for the 'Running late' line; 20261209235000 (job visits) verbatim but for the
-    // visit titles' line; 20261216234212 (JOB-180) verbatim but for the offer endings.
-    // 20261217002811 (JOB-377) restates it with the review notices' line and keeps JOB-180's offer endings.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261217002811_/);
+    // visit titles' line; 20261217110200 (JOB-180) verbatim but for the offer endings.
+    // 20261217110430 (JOB-377) restates it with the review notices' line and keeps JOB-180's offer endings.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261217110430_/);
     const m = body("jobs_notice_email_type");
     expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
     // Restated over 20261203183925 (JOB-371), so review-nag-cron's reminders stay on the list.

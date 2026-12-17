@@ -192,8 +192,8 @@ rpc_exempt(fn, why) AS (
   ('save_weekly_availability', 'SECURITY INVOKER: its INSERT is ban-gated; a delete-only call just clears own hours'),
   -- Admin-only: the body refuses anyone without has_role admin.
   ('admin_delete_review', 'admin-only (body checks has_role admin)'),
-  ('admin_set_job_flag_review', 'admin-only (body checks has_role admin; JOB-572 flagged-job review mark, 20261216193000)'),
-  ('admin_lift_helper_restriction', 'admin-only (body checks has_role admin; JOB-579 End restriction, 20261217014603)'),
+  ('admin_set_job_flag_review', 'admin-only (body checks has_role admin; JOB-572 flagged-job review mark, 20261217110030)'),
+  ('admin_lift_helper_restriction', 'admin-only (body checks has_role admin; JOB-579 End restriction, 20261217110800)'),
   ('admin_set_store_review_grant', 'admin-only (body checks has_role admin; SHO-508, 20261215232433)'),
   ('admin_cancel_job', 'admin-only (body checks has_role admin; JOB-562 Remove Job / Manual Override cancel, 20261206133653, restated 20261206143054)'),
   ('admin_declutter_save_meetup_spot', 'admin-only (body checks has_role admin; Q2425 meetup spots, 20261027204500)'),

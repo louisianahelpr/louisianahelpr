@@ -6,10 +6,10 @@
  * src/test/pglite/savedSearchesEverySection.pglite.mjs.
  *
  * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND s.section = 'jobs'\n      AND p.email_verified | AND p.email_verified
- * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
- * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
- * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
- * @mutate supabase/migrations/20261216235044_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
+ * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
+ * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql | AND s.notify_email\n     AND (s.last_emailed_at | AND (s.last_emailed_at
+ * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
+ * @mutate supabase/migrations/20261217110300_saved_search_alert_uses_shared_gate.sql |   IF v_email_ids IS NOT NULL THEN\n  UPDATE |   IF true THEN\n  UPDATE
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND public.feature_enabled_for_user('declutter', s.user_id)\n |
  * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |            AND NOT public.declutter_seller_hidden(i.seller_id)\n           AND (NOT i.is_seed OR | AND (NOT i.is_seed OR
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND (NOT v_seller_seed OR COALESCE(p.is_seed, false))\n | 

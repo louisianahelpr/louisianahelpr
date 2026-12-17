@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217001543_on_the_way_title_and_instant_release_notice.sql:
+ * PGlite proof for 20261217110420_on_the_way_title_and_instant_release_notice.sql:
  *   JOB-275: the on-the-way title leads with the job ("Rake leaves: Yusef B. is on the way"), cut like the arrival's.
  *   JOB-293: a poster with Instant Release on reads "Instant Release approves it for you within 30 minutes", not
  *   "approve by <tomorrow>"; a come-back job and a poster without the switch keep the 24-hour words.
@@ -15,7 +15,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const MIG = "20261217001543_on_the_way_title_and_instant_release_notice.sql";
+const MIG = "20261217110420_on_the_way_title_and_instant_release_notice.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

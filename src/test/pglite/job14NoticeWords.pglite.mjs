@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217011158_job14_notice_words_say_the_next_step.sql (Jobs audit 12-03 lane job-14):
+ * PGlite proof for 20261217110650_job14_notice_words_say_the_next_step.sql (Jobs audit 12-03 lane job-14):
  * the migration applies 3x (replay-safe); the poster's start-time notice says "I'm on my way" and the no-show clock
  * time (JOB-627); the confirm asks text as 'confirm_day' (JOB-632); grants stay as live.
  *
@@ -14,7 +14,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const MIG = "20261217011158_job14_notice_words_say_the_next_step.sql";
+const MIG = "20261217110650_job14_notice_words_say_the_next_step.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 
 function newestBefore(fn, before) {

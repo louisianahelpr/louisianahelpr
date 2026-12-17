@@ -9,7 +9,7 @@
  *   JOB-182 / FTU-0200: one name for "offer this Helpr a job" (Jobs small call Q22): "Offer Lexi a job".
  *   FTU-0241 (dialog half): the held-card line on the Hire sheet carries the same safety sentence as the paid one.
  *   JOB-174: an offer the Helpr has not accepted is not a booking: no "booked for two jobs" notice, no card clash line and
- *     no schedule-change refusal from it; the notice fires when the accept lands (20261216233021; PGlite proof
+ *     no schedule-change refusal from it; the notice fires when the accept lands (20261217110120; PGlite proof
  *     src/test/pglite/q458BookingClashAfterAccept.pglite.mjs: all PASS, NEW_MIGRATION=skip: 4 FAILED).
  *   FTU-1775 (invite half): a profile opened from Declutter (?from=declutter) shows no "Offer a job" button.
  *
@@ -43,10 +43,10 @@
  * @mutate supabase/functions/saved-helper-availability-push/index.ts | Tap to offer them a job.` | Tap to send a direct offer.`
  * @mutate supabase/functions/_shared/noticeEs.ts | ["{name} has new openings. Tap to offer them a job.", | ["{name} has new openings. Tap to send a direct offer.",
  * @mutate src/lib/i18n/esJobsHelpr.ts | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.", | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Sin falta, diga lo que diga.",
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
- * @mutate supabase/migrations/20261217011158_job14_notice_words_say_the_next_step.sql | a booking.\n             AND o.helper_confirmed_at IS NOT NULL | a booking.\n             AND true
- * @mutate supabase/migrations/20261216233021_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
+ * @mutate supabase/migrations/20261217110120_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
+ * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | a booking.\n             AND o.helper_confirmed_at IS NOT NULL | a booking.\n             AND true
+ * @mutate supabase/migrations/20261217110120_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
  * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
  * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
  */

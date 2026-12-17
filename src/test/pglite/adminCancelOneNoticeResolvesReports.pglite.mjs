@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216185519_admin_cancel_one_notice_resolves_reports.sql (Jobs audit JOB-573 + JOB-568):
+ * PGlite proof for 20261217110000_admin_cancel_one_notice_resolves_reports.sql (Jobs audit JOB-573 + JOB-568):
  *   - JOB-573: an admin Remove or Cancel of a one-off job with a hired Helpr (accepted / in progress) tells that Helpr
  *     ONCE, through record_backout_notice ('Helpr support' banner + email). notify_on_job_update's 'Job cancelled ...
  *     by our team.' is skipped for exactly that case. A crew still gets notify_on_job_update's notice (the backout
@@ -21,7 +21,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const PREV = "20261206143054_admin_cancel_tells_the_crew.sql";
-const THIS = "20261216185519_admin_cancel_one_notice_resolves_reports.sql";
+const THIS = "20261217110000_admin_cancel_one_notice_resolves_reports.sql";
 const NOTIFY = "20261109231855_job_cancel_notice_says_who.sql";
 const BACKOUT = "20261202015407_support_cancel_says_helpr_support.sql";
 const skip = process.env.NEW_MIGRATION === "skip";

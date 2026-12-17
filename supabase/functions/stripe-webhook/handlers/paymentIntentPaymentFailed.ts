@@ -267,7 +267,7 @@ async function unfundFailedEscrow(
         : hired
         ? `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for. You haven't been charged. We've let your Helpr know.`
         : `Your bank payment for "${job.title}" didn't go through, so this job isn't paid for and Helprs can't see it or be hired for it. You haven't been charged. Tap to post it again with a card; your details are filled in.`,
-      // JOB-529 (audit 1216): a job notice, not a System alert (20261217010530 keeps its text).
+      // JOB-529 (audit 1216): a job notice, not a System alert (20261217110640 keeps its text).
       type: "payment",
       // JOB-117 (a) (audit 12-03): a job nobody was hired on had no next step (link null, and a 'failed' job is
       // hidden from Posts). The finish link loads the job's own row on any device. A hired job keeps no link: it

@@ -191,7 +191,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job cancelled", "Trabajo cancelado"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
-  // JOB-115 / JOB-120 (20261217000852): the poster's card charged at the hire, and a bank payment arriving.
+  // JOB-115 / JOB-120 (20261217110410): the poster's card charged at the hire, and a bank payment arriving.
   ["Your card was charged", "Se cobró a su tarjeta"],
   ["Your bank payment arrived", "Llegó su pago bancario"],
   // FTU-0755 / FTU-1638 (12-7): admin notices.
@@ -233,7 +233,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-112: a held Shops item (S009 20261112222000, shops_notify_item_held 20261206185508).
   ["Your item is waiting for a check", "Su artículo está esperando una revisión"],
   ["Still on for tomorrow?", "¿Sigue en pie para mañana?"],
-  // JOB-250 (20261216235900): the same ask for a job that is today.
+  // JOB-250 (20261217110330): the same ask for a job that is today.
   ["Still on for today?", "¿Sigue en pie para hoy?"],
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
@@ -314,7 +314,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Sold: waiting for the buyer to pay", "Vendido: esperando que el comprador pague"],
   ["We've asked support to step in", "Le pedimos al equipo de ayuda que intervenga"],
   ["New review from {name}", "Nueva reseña de {name}"],
-  // JOB-378: respond_to_review tells the reviewer once (20261217004500).
+  // JOB-378: respond_to_review tells the reviewer once (20261217110500).
   ["{name} replied to your review", "{name} respondió a su reseña"],
   // JOB-368: auto-tip-charge tells a Helpr with no payout account yet that a tip waits.
   ["A tip is waiting for you", "Tiene una propina esperándole"],
@@ -439,7 +439,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-127: the released notice now says the bank may show the hold as pending for a few days.
   ['Nobody was hired for "{q}", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.', 'No se contrató a nadie para "{q}", así que liberamos la retención de su tarjeta. No se le cobró. Su banco puede mostrarla como pendiente unos días antes de que desaparezca.'],
   ['{name} cancelled "{q}". Don\'t go.', '{name} canceló "{q}". No vaya.'],
-  // JOB-115 / JOB-120 (20261217000852).
+  // JOB-115 / JOB-120 (20261217110410).
   ['{name} accepted "{q}", so your card was charged {amount}, including the one-time {amount2} setup fee. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró {amount} a su tarjeta, incluida la tarifa única de configuración de {amount2}. Lo retenemos hasta que usted apruebe el trabajo.'],
   ['{name} accepted "{q}", so your card was charged {amount}. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró {amount} a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.'],
   ['{name} accepted "{q}", so your card was charged. We hold it until you approve the work.', '{name} aceptó "{q}", así que se cobró a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.'],
@@ -584,9 +584,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['1 person has applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '1 persona se postuló a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
   ['{n} people have applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '{n} personas se postularon a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin penalización.'],
-  // JOB-181 (fix queue 1203 Q4-58, 20261216233011): nothing reopens at the start, so the offer closed.
+  // JOB-181 (fix queue 1203 Q4-58, 20261217110110): nothing reopens at the start, so the offer closed.
   ['The deadline passed on "{q}" when the job started, so the offer closed. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que la oferta se cerró. Sin penalización.'],
-  // JOB-186 (20261216232924): a lapsed direct offer's Helpr.
+  // JOB-186 (20261217110050): a lapsed direct offer's Helpr.
   ['The direct offer for "{q}" ran out of time before you accepted. No strike.', 'La oferta directa de "{q}" se venció antes de que usted la aceptara. Sin penalización.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin penalización.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
@@ -701,7 +701,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Your Helpr took "{q}" to {place}. Your donation receipt is in the Selling tab.', 'Su Helpr llevó "{q}" a {place}. Su recibo de donación está en la pestaña Vendiendo.'],
   ['Your Helpr took {n} items to {place}. Your donation receipts are in the Selling tab.', 'Su Helpr llevó {n} artículos a {place}. Sus recibos de donación están en la pestaña Vendiendo.'],
   ['{name} tipped you for a completed job. Thanks for the great work!', '{name} le dio una propina por un trabajo terminado. ¡Gracias por el buen trabajo!'],
-  // JOB-627 (20261217011158): the start-time notice in the card's words, with the no-show clock time.
+  // JOB-627 (20261217110650): the start-time notice in the card's words, with the no-show clock time.
   ['{name} hasn\'t tapped I\'m on my way for "{q}" yet. Message them from the job. If they don\'t come, you can report a no-show from {time}.', '{name} todavía no ha tocado Voy en camino para "{q}". Escríbale desde el trabajo. Si no llega, puede reportar que no llegó a partir de las {time}.'],
   ['{name} is on the way to "{q}" but hasn\'t arrived yet. Message them from the job. If they don\'t come, you can report a no-show from {time}.', '{name} va en camino a "{q}" pero todavía no ha llegado. Escríbale desde el trabajo. Si no llega, puede reportar que no llegó a partir de las {time}.'],
   ['{name} didn\'t say they were on the way for "{q}", and its day is over. Open the job to message them or report a no-show.', '{name} no avisó que iba en camino a "{q}", y el día ya terminó. Abra el trabajo para escribirle o reportar que no llegó.'],
@@ -913,7 +913,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" is tomorrow (any time) and {name} hasn\'t confirmed yet. Message {name} from the job. If {name} doesn\'t confirm by {wd} {time}, we\'ll repost your job so other Helprs can apply. No need to cancel.', '"{q}" es mañana (a cualquier hora) y {name} todavía no ha confirmado. Escríbale a {name} desde el trabajo. Si {name} no confirma antes del {wd} a las {time}, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.'],
   ['"{q}" starts {date} at {time} and {name} hasn\'t confirmed yet. Message {name} from the job. If {name} doesn\'t confirm by {wd} {time2}, we\'ll repost your job so other Helprs can apply. No need to cancel.', '"{q}" empieza el {date} a las {time} y {name} todavía no ha confirmado. Escríbale a {name} desde el trabajo. Si {name} no confirma antes del {wd} a las {time2}, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.'],
   // nudge_confirm writes "They" when the sender has no name to show: these two come before the {name} ones.
-  // JOB-633 (20261217011158): a series visit or a crew job is never reposted, so its nudge promises no repost.
+  // JOB-633 (20261217110650): a series visit or a crew job is never reposted, so its nudge promises no repost.
   ['They asked you to confirm you\'ll be at "{q}". Confirm by {wd} {time}.', 'Le pidieron que confirme que va a ir a "{q}". Confirme antes del {wd} a las {time}.'],
   ['They asked you to confirm you\'ll be at "{q}". Please confirm 2 hours before the start.', 'Le pidieron que confirme que va a ir a "{q}". Confirme 2 horas antes de la hora de inicio.'],
   ['{name} asked you to confirm you\'ll be at "{q}". Confirm by {wd} {time}.', '{name} le pidió que confirme que va a ir a "{q}". Confirme antes del {wd} a las {time}.'],

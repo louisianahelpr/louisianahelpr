@@ -97,13 +97,13 @@ describe("JOB-163: the dead apply attachment path and INSERT policy are gone", (
     expect(src).not.toMatch(/applyFiles|application-attachments|attachment_urls|UPLOAD_FAILED/);
   });
   it("a migration drops the INSERT policy no grant backs", () => {
-    const sql = SRC("supabase/migrations/20261216233902_job163_drop_dead_applications_insert_policy.sql");
+    const sql = SRC("supabase/migrations/20261217110140_job163_drop_dead_applications_insert_policy.sql");
     expect(sql).toMatch(/DROP POLICY IF EXISTS "Helpers can create applications" ON public\.applications;/);
   });
 });
 
 describe("JOB-173: a lapsed offer ends within minutes, not at the next hourly run", () => {
-  const sql = SRC("supabase/migrations/20261216235505_job173_offer_expiry_every_5_min.sql");
+  const sql = SRC("supabase/migrations/20261217110320_job173_offer_expiry_every_5_min.sql");
   it("a SQL cron runs both offer sweeps at most 6 minutes apart, never on :00", () => {
     const m = /cron\.schedule\('job-offer-expiry', '([0-9,]+) \* \* \* \*'/.exec(sql);
     expect(m, "job-offer-expiry is scheduled").toBeTruthy();

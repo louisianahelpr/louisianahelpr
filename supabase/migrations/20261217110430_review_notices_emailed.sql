@@ -3,7 +3,7 @@
 -- 5 of 272 real members (11-08 jobs audit), so "X reviewed you, review them back to unlock it" reached almost nobody.
 -- They are now emailed under the member's Reviews email switch (send-notification-email maps 'review' to
 -- email_reviews, _shared/notificationTypes.ts). Restates 20261209235000's jobs_notice_email_type byte for byte
--- but the one new arm, plus 20261216234212's (JOB-180) offer-ending arms so both changes stay live. Declutter's review
+-- but the one new arm, plus 20261217110200's (JOB-180) offer-ending arms so both changes stay live. Declutter's review
 -- notices are type 'declutter_sales', so this arm never matches them.
 
 CREATE OR REPLACE FUNCTION public.jobs_notice_email_type(p_type text, p_title text)
@@ -40,7 +40,7 @@ AS $fn$
       'Visit request declined', 'Visit time declined', 'Visit cancelled', 'Visit called off', 'Visit in 2 hours') THEN 'job_updates'
     -- CHANGED 20261203183925 (JOB-371): review-nag-cron's two reminders, emailed under the Reviews switch.
     WHEN p_type = 'review' AND p_title IN ('How was your experience?', 'Last reminder — how was your experience?') THEN 'review'
-    -- CHANGED 20261217002811 (JOB-377): the review notices themselves, held and revealed, under the Reviews switch.
+    -- CHANGED 20261217110430 (JOB-377): the review notices themselves, held and revealed, under the Reviews switch.
     WHEN p_type = 'review' AND (p_title IN ('You have a new review') OR p_title LIKE 'New review from %') THEN 'review'
     -- CHANGED 20261203220649 (JOB-169): a direct offer (notify_helper_on_direct_offer), under the Job offers switch.
     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers'

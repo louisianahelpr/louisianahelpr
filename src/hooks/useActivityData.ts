@@ -1151,7 +1151,7 @@ export function useActivityData(
   }, [userId, queryClient]);
 
   // JOB-213 (audit 12-03): a crew member's own stamps live on group_job_helpers (published by
-  // 20261216232925_group_job_helpers_realtime.sql). A member hears their own row; a poster hears the rosters of their
+  // 20261217110100_group_job_helpers_realtime.sql). A member hears their own row; a poster hears the rosters of their
   // crews still under way. On its OWN channel, like reviews above: if the publication ever lags the code, only this
   // binding dies, never the jobs / tracking / notifications ones.
   const crewJobKey = (postedJobs ?? [])

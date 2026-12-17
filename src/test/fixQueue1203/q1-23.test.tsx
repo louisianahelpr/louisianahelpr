@@ -9,7 +9,7 @@
  * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
  * @mutate supabase/migrations/20261211190200_q4_128_no_show_notice_says_how_to_dispute.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
- * @mutate supabase/migrations/20261217005926_crew_no_show_alert_names_real_button.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
+ * @mutate supabase/migrations/20261217110600_crew_no_show_alert_names_real_button.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your job expired" \|\| n.title === "Job auto-cancelled") { |   if (n.message.toLowerCase().includes("auto-cancel")) {
  * @mutate src/components/profile/accountStanding.ts |   job_denial: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"], |   job_denial: THREE_RUNG, _old: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"],
@@ -213,7 +213,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
   });
 
   it("JOB-407: the no-show alert takes a hired job the auto-start cron already moved to in_progress", () => {
-    const m = sql("supabase/migrations/20261217005926_crew_no_show_alert_names_real_button.sql");
+    const m = sql("supabase/migrations/20261217110600_crew_no_show_alert_names_real_button.sql");
     const solo = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.sweep_no_show_alerts"), m.indexOf("FOR rec IN", m.indexOf("FOR rec IN") + 1));
     expect(solo).toContain("AND j.status IN ('accepted', 'in_progress')");
     expect(solo).toContain("AND j.helper_confirmed_at IS NOT NULL");

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216192000_admin_audit_log_insert_stamps_self.sql (Jobs audit JOB-590): an admin's client
+ * PGlite proof for 20261217110020_admin_audit_log_insert_stamps_self.sql (Jobs audit JOB-590): an admin's client
  * insert into admin_audit_log must name the caller as admin_id; another admin's id (or none) is refused, a member is
  * refused, and the caller's own row is written.
  *
@@ -13,7 +13,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = "20261216192000_admin_audit_log_insert_stamps_self.sql";
+const THIS = "20261217110020_admin_audit_log_insert_stamps_self.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [ADMIN, ADMIN2, MEMBER] = [1, 2, 3].map(id);

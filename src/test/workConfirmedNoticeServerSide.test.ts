@@ -19,7 +19,7 @@ describe("JOB-229: the Work confirmed notice is the database's", () => {
   });
 
   it("a jobs trigger on the stamp writes it", () => {
-    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261216233310_work_confirmed_notice_from_the_database.sql"), "utf8"));
+    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261217110130_work_confirmed_notice_from_the_database.sql"), "utf8"));
     expect(sql).toMatch(/AFTER UPDATE OF poster_confirmed_working_at ON public\.jobs/);
     expect(sql).toMatch(/INSERT INTO public\.notifications/);
     expect(sql).toMatch(/SECURITY DEFINER/);

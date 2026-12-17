@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261217004239_access_notes_notice_only_to_readers.sql (JOB-277): "Access notes updated" goes
+ * PGlite proof for 20261217110450_access_notes_notice_only_to_readers.sql (JOB-277): "Access notes updated" goes
  * only to people can_read_job_access_notes lets read them (the accepted Helpr, confirmed crew, confirmed visits).
  *
  *   node src/test/pglite/accessNotesNoticeOnlyToReaders.pglite.mjs                     # GREEN
@@ -13,7 +13,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const dir = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-const MIG = "20261217004239_access_notes_notice_only_to_readers.sql";
+const MIG = "20261217110450_access_notes_notice_only_to_readers.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 

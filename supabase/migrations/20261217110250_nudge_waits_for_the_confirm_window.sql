@@ -37,7 +37,7 @@ BEGIN
   IF NOT v_owes THEN
     RETURN 'already_confirmed';
   END IF;
-  -- CHANGED 20261216235000 (JOB-247): not before the confirm window opens (midnight Central the day before the job,
+  -- CHANGED 20261217110250 (JOB-247): not before the confirm window opens (midnight Central the day before the job,
   -- confirmOpensMs in supabase/functions/_shared/confirmDeadline.ts). A direct call days early sent "Please confirm"
   -- to someone whose Confirm button did not exist yet.
   IF v_job.date_needed IS NOT NULL AND now() < ((v_job.date_needed - 1)::timestamp AT TIME ZONE 'America/Chicago') THEN

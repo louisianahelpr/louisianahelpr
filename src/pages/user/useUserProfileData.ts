@@ -71,7 +71,7 @@ type PublicProfileStatsRow = {
   has_stripe_account: boolean | null;
   is_background_checked: boolean | null;
   has_pending_credentials: boolean | null;
-  /** JOB-397 (20261217014000): the star histogram over the rows review_count counts. Absent before that deploy. */
+  /** JOB-397 (20261217110740): the star histogram over the rows review_count counts. Absent before that deploy. */
   star_5_count?: number | null;
   star_4_count?: number | null;
   star_3_count?: number | null;

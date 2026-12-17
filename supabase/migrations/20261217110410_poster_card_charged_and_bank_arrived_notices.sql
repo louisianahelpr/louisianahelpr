@@ -13,7 +13,7 @@
 -- only: no amount, status, timing, transfer or refund changes, and the same single poster row (same type and link).
 --
 -- notify_on_payment_escrowed() is restated VERBATIM from its newest definition (20261207154035_helpr_booked_notice_
--- title.sql), changing only the lines marked CHANGED 20261217000852. jobs_notice_email_type is not touched: the
+-- title.sql), changing only the lines marked CHANGED 20261217110410. jobs_notice_email_type is not touched: the
 -- poster's escrow row was never emailed and still is not (in-app + push, as before).
 --
 -- Replay-safe: CREATE OR REPLACE only; job_card_holds (20261027185146), member_display_name and
@@ -33,9 +33,9 @@ DECLARE
   v_msg text;
   v_member uuid;
   v_confirm_by timestamptz;
-  v_charged_cents integer; -- CHANGED 20261217000852 (JOB-115)
-  v_fee_cents integer;     -- CHANGED 20261217000852 (JOB-115)
-  v_helpr_name text;       -- CHANGED 20261217000852 (JOB-115)
+  v_charged_cents integer; -- CHANGED 20261217110410 (JOB-115)
+  v_fee_cents integer;     -- CHANGED 20261217110410 (JOB-115)
+  v_helpr_name text;       -- CHANGED 20261217110410 (JOB-115)
 BEGIN
   -- Q1995: a cancelled (or completed) job promoted to escrow by a late bank settlement is refunded within the hour
   -- (void-cancelled-payments Part A); nobody is told their money is held for a job that is over.
@@ -45,7 +45,7 @@ BEGIN
      AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN
     v_title := 'Payment secured';
     v_msg := 'Your payment for "' || NEW.title || '" is safely held and will be released after the job is completed.';
-    -- CHANGED 20261217000852 (JOB-115, audit 12-03): a card HOLD captured at the hire (held -> escrow) is the moment
+    -- CHANGED 20261217110410 (JOB-115, audit 12-03): a card HOLD captured at the hire (held -> escrow) is the moment
     -- the poster's card is charged; they were told "You're only charged when you hire someone" and then heard only
     -- "Payment secured". The row says the card was charged and for how much: the ONE amount the capture claimed
     -- (job_card_holds.capture_amount_cents, still on the 'capturing' row when cardHold.ts moves the job), naming the
@@ -66,7 +66,7 @@ BEGIN
                      || CASE WHEN v_fee_cents > 0 THEN ', including the one-time $' || to_char(v_fee_cents / 100.0, 'FM999990.00') || ' setup fee' ELSE '' END
                 ELSE '' END
         || '. We hold it until you approve the work.';
-    -- CHANGED 20261217000852 (JOB-120, audit 12-03): a bank (ACH) payment settling (unpaid with its PaymentIntent
+    -- CHANGED 20261217110410 (JOB-120, audit 12-03): a bank (ACH) payment settling (unpaid with its PaymentIntent
     -- stored -> escrow, the same signal as pendingBankPayment.ts) is when the job is posted; the poster was promised
     -- "your job posts when it arrives" and heard only "Payment secured". An open job offered to nobody says Helprs can
     -- see it now; any other job says only that the payment arrived.

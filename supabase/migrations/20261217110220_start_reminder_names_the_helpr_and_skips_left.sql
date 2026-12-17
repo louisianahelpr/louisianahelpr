@@ -31,7 +31,7 @@ BEGIN
     WHERE j.start_reminder_sent_at IS NULL
       AND j.status = 'accepted'
       AND j.helper_id IS NOT NULL
-      -- CHANGED 20261216234500 (JOB-246): an offered Helpr who never confirmed is not told to head out.
+      -- CHANGED 20261217110220 (JOB-246): an offered Helpr who never confirmed is not told to head out.
       AND j.helper_confirmed_at IS NOT NULL
       AND j.start_time IS NOT NULL
       AND j.date_needed IS NOT NULL
@@ -41,7 +41,7 @@ BEGIN
     LIMIT 100
   LOOP
     BEGIN
-      -- CHANGED 20261216234500 (JOB-246): "Your Helpr" (capital H, the app's word). The link stays the job page
+      -- CHANGED 20261217110220 (JOB-246): "Your Helpr" (capital H, the app's word). The link stays the job page
       -- (audit 11-01 JA-58: a notice opens the job, not a list).
       INSERT INTO public.notifications (user_id, type, title, message, link, read)
       VALUES (
@@ -54,7 +54,7 @@ BEGIN
         );
       total_pushed := total_pushed + 1;
 
-      -- CHANGED 20261216234500 (JOB-246): a Helpr who already tapped On my way (or arrived) is not told to head out.
+      -- CHANGED 20261217110220 (JOB-246): a Helpr who already tapped On my way (or arrived) is not told to head out.
       IF NOT rec.helper_left THEN
         INSERT INTO public.notifications (user_id, type, title, message, link, read)
         VALUES (

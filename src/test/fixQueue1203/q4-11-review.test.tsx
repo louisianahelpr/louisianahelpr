@@ -7,7 +7,7 @@
  * window, blind, blocked each fail).
  *
  * @mutate supabase/migrations/20261211020000_helpr_task_reviews.sql |        AND t.customer_id = v_uid\n |        AND v_uid IN (t.customer_id, t.pickup_contact_id)\n
- * @mutate supabase/migrations/20261217014000_profile_star_histogram.sql |       AND ht.confirmed_at <= now() - interval '14 days'\n |
+ * @mutate supabase/migrations/20261217110740_profile_star_histogram.sql |       AND ht.confirmed_at <= now() - interval '14 days'\n |
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       markHelprReviewPrompt(taskId);\n |
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   const [expanded, setExpanded] = useState(() => helprReviewPromptWaiting(taskId)); |   const [expanded, setExpanded] = useState(false);
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   if (reviewOpen.data !== true) return null; |   if (reviewOpen.isLoading) return null;

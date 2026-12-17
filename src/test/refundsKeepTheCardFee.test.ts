@@ -861,7 +861,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       sms_claim_due: "20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql 7936268adbad3aad", // Q4-98 (DEC-456 DEC-457): texts the checkout reminders and links the member's own tab; sends texts only, records no refund. DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
       // JOB-610 (fix queue 12-03 Q4-61, 20261209214119): the 'Running late' notice texts as starting_soon; no refund, amount or fee.
-      sms_kind_for: "20261217011158_job14_notice_words_say_the_next_step.sql c215eb1eaeaec79b", // Jobs train 12-16 (lander read): merges JOB-174/248/250/632 SMS kinds and "Still on for today?"; no refund. JOB-632 (12-16): texts the day-before confirm asks as confirm_day; no refund. Q4-98 (DEC-456): files the four checkout reminder titles as needs-you texts; no refund. DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      sms_kind_for: "20261217110650_job14_notice_words_say_the_next_step.sql c215eb1eaeaec79b", // Jobs train 12-16 (lander read): merges JOB-174/248/250/632 SMS kinds and "Still on for today?"; no refund. JOB-632 (12-16): texts the day-before confirm asks as confirm_day; no refund. Q4-98 (DEC-456): files the four checkout reminder titles as needs-you texts; no refund. DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.
@@ -939,9 +939,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
       // DEC-207 (20261210130000): the star rating also counts the buyer's public review of the delivery Helpr. Reviewed:
       // a read of helpr_task_reviews and helpr_tasks only; it records no refund and reads no amount, fee or policy.
-      // JOB-397 (20261217014000): + the star histogram columns, counted over the same visible reviews; the refunded-in-full
+      // JOB-397 (20261217110740): + the star histogram columns, counted over the same visible reviews; the refunded-in-full
       // read is unchanged, it records no refund and reads no amount, fee or policy.
-      get_public_profile_stats: "20261217014000_profile_star_histogram.sql ed5671f47e4d14c8",
+      get_public_profile_stats: "20261217110740_profile_star_histogram.sql ed5671f47e4d14c8",
       public_profile_by_handle: "20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql 5168e8fb0d9924ed",
       // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
       // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at

@@ -6,8 +6,8 @@
  * status. Behaviour proof: src/test/pglite/escrowNoticeSkipsClosedJobs.pglite.mjs (cancelled/completed silent, open
  * and accepted still told, planted defects red).
  *
- * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql |      AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN |      AND COALESCE(NEW.status::text, '') NOT IN ('completed') THEN
- * @mutate supabase/migrations/20261217000852_poster_card_charged_and_bank_arrived_notices.sql |      AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN |      AND true THEN
+ * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql |      AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN |      AND COALESCE(NEW.status::text, '') NOT IN ('completed') THEN
+ * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql |      AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN |      AND true THEN
  */
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";

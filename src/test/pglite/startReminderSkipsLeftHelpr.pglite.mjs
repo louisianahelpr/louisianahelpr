@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261216234500_start_reminder_names_the_helpr_and_skips_left (JOB-246).
+ * PGlite proof for 20261217110220_start_reminder_names_the_helpr_and_skips_left (JOB-246).
  *
  *   node src/test/pglite/startReminderSkipsLeftHelpr.pglite.mjs                    # GREEN (the migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/startReminderSkipsLeftHelpr.pglite.mjs # RED (20260927012241's body)
@@ -37,7 +37,7 @@ create function public.log_cron_defect(text, text, text, jsonb) returns void lan
 `);
 const body = skip ? cutFn("20260927012241_group_crew_reminders_and_counts.sql", "sweep_job_start_reminders") : null;
 if (skip) await db.exec(body);
-else for (let i = 0; i < 3; i++) await db.exec(mig("20261216234500_start_reminder_names_the_helpr_and_skips_left.sql"));
+else for (let i = 0; i < 3; i++) await db.exec(mig("20261217110220_start_reminder_names_the_helpr_and_skips_left.sql"));
 
 const id = (n) => `00000000-0000-0000-0000-0000000000${n}`;
 const P = id("a1"), H = id("b1");

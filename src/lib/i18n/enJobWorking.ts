@@ -29,6 +29,9 @@ export const enJobWorking = {
   "jw.page.apply": "Apply now",
   // FTU-0360: the unit beside a bare figure: a series is paid per visit, a crew per person (owner 11-27: figure stays bare).
   "jw.payPerVisit": "pay is per visit",
+  // FTU-0333: the collapsed hired card's note.
+  "jw.face.payHeld": "Your {amount} is held until you add your bank.",
+  "jw.face.verifyId": "Verify your ID before the job day.",
   "jw.payPerPerson": "pay is per person",
   "jw.page.viewApp": "View application",
   "jw.page.browse": "Browse jobs",

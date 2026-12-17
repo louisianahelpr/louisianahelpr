@@ -23,6 +23,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.jobDesc": "Descripción del trabajo",
   "jw.page.apply": "Postularme ahora",
   "jw.payPerVisit": "el pago es por visita",
+  "jw.face.payHeld": "Sus {amount} se guardan hasta que agregue su banco.",
+  "jw.face.verifyId": "Verifique su identidad antes del día del trabajo.",
   "jw.payPerPerson": "el pago es por persona",
   "jw.page.viewApp": "Ver la postulación",
   "jw.page.browse": "Explorar trabajos",

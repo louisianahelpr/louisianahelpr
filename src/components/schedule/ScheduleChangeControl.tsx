@@ -42,6 +42,15 @@ export function expiredMessage(status: string): string {
   return "That request has expired, so nothing changed.";
 }
 
+/**
+ * FTU-0413: an Accept that hit a double booking. The Helpr is the one booked, so the Helpr's own card says "You're",
+ * and the poster's names the Helpr.
+ */
+export function scheduleClashMessage(viewer: "poster" | "helper" | undefined, otherFirst: string | null): string {
+  const who = viewer === "helper" ? "You're" : `${otherFirst ?? "Your Helpr"} is`;
+  return `${who} already booked then, so this change couldn't be made. The original time stays.`;
+}
+
 /** Re-read the request and both activity lists after a change to it. */
 function useSettleScheduleChange(jobId: string, userId: string) {
   const queryClient = useQueryClient();
@@ -174,6 +183,8 @@ export function ScheduleChangeControl({
   startTime,
   hideAsk = false,
   askedOfMeOnly = false,
+  otherName = null,
+  viewer,
 }: {
   jobId: string;
   jobTitle: string | null;
@@ -185,8 +196,13 @@ export function ScheduleChangeControl({
   /** The card draws the ask as a button in its own action row (the poster's
    *  ScheduledStep), so this block shows only the request's state. */
   hideAsk?: boolean;
+  /** FTU-0413: the other person on the job, as stored; the status lines name them. */
+  otherName?: string | null;
+  /** FTU-0413: whose card this is, so a clash says who is booked ("You're" on the Helpr's own card). */
+  viewer?: "poster" | "helper";
 }) {
   const [asking, setAsking] = useState(false);
+  const otherFirst = (otherName ?? "").trim().split(/\s+/)[0] || null;
   const { busy, act } = useScheduleChangeAct(jobId, userId);
   const { data: pending } = usePendingScheduleChange(jobId);
 
@@ -201,7 +217,7 @@ export function ScheduleChangeControl({
         <div className="space-y-2">
           <p className="text-ds-12 text-foreground leading-snug">
             <CalendarClock className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden />
-            They asked to move this to <span className="font-semibold">{when(pending.new_date, pending.new_start_time)}</span>.
+            {otherFirst ?? "They"} asked to move this to <span className="font-semibold">{when(pending.new_date, pending.new_start_time)}</span>.
             Nothing changes unless you accept.
           </p>
           <div className="flex gap-2">
@@ -212,7 +228,7 @@ export function ScheduleChangeControl({
                 act(async () => {
                   const s = await respondScheduleChange(pending.id, true);
                   if (s === "accepted") return "Accepted. The job has the new date and time.";
-                  if (s === "clash") return { warn: "The Helpr is already booked at that time, so this change couldn't be accepted. The original date and time stay." };
+                  if (s === "clash") return { warn: scheduleClashMessage(viewer, otherFirst) };
                   return { warn: expiredMessage(s) };
                 })
               }
@@ -256,8 +272,8 @@ export function ScheduleChangeControl({
       {askedByMe && pending && (
         <div className="space-y-1">
           <p className="text-ds-11 text-muted-foreground leading-snug">
-            You asked to move this to {when(pending.new_date, pending.new_start_time)}. Waiting for an answer; it lapses at the
-            current start time.
+            You asked to move this to {when(pending.new_date, pending.new_start_time)}. Waiting for {otherFirst ?? "an answer"}.
+            {otherFirst ? " If they don't answer" : " If nobody answers"} before the current start, nothing changes.
           </p>
           {/* Board 66/172 slice 3: whoever asked can take it back while it is pending. */}
           <InlineTextButton

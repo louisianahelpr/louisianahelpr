@@ -122,10 +122,13 @@ export function ScheduleChangeForJob({
   viewer,
   expanded,
   hideAsk = false,
+  otherName = null,
 }: {
   job: SeriesCardJob;
   userId: string | null | undefined;
   viewer: "poster" | "helper";
+  /** FTU-0413: the other person on the job, so the request's lines name them. */
+  otherName?: string | null;
   /** The card's own expand state. Required, so no card can forget it: the
    *  date-change control lives BEHIND the expand on every card (owner,
    *  2026-10-05: "Ask for a new date or time" shows only expanded, it takes
@@ -157,6 +160,8 @@ export function ScheduleChangeForJob({
           startTime={job.start_time ?? null}
           hideAsk={hideAsk || !expanded}
           askedOfMeOnly={!expanded}
+          otherName={otherName}
+          viewer={viewer}
         />
     </>
   );
@@ -215,7 +220,7 @@ export function JobRequestRows({
 }) {
   return (
     <>
-      <ScheduleChangeForJob job={job} userId={userId} viewer={viewer} expanded={expanded} hideAsk />
+      <ScheduleChangeForJob job={job} userId={userId} viewer={viewer} expanded={expanded} hideAsk otherName={otherName} />
       <RefundRequestPanel job={job} userId={userId} otherName={otherName} feeFallbackPercent={feeFallbackPercent} expanded={expanded} />
     </>
   );

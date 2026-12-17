@@ -72,8 +72,8 @@ describe("ScheduleChangeControl", () => {
     renderIt(HELPR);
     fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
     // A clash changed nothing, so it is a warning (owner, 2026-10-08), not a success.
-    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith(expect.stringMatching(/already booked at that time/), expect.anything()));
-    expect(toast.success).not.toHaveBeenCalledWith(expect.stringMatching(/already booked at that time/));
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith(expect.stringMatching(/already booked then/), expect.anything()));
+    expect(toast.success).not.toHaveBeenCalledWith(expect.stringMatching(/already booked then/));
     expect(toast.warning).not.toHaveBeenCalledWith(expect.stringMatching(/expired/), expect.anything());
   });
 
@@ -127,7 +127,7 @@ describe("ScheduleChangeControl", () => {
     // board 141 both cards render it through JobRequestRows (with the refund request below it).
     expect(readFileSync("src/pages/posts/PostedJobCard.tsx", "utf8")).toMatch(/<JobRequestRows job=\{job\} userId=\{userId\} viewer="poster"/);
     expect(readFileSync("src/pages/jobs/AppliedJobCard.tsx", "utf8")).toMatch(/<JobRequestRows job=\{job\} userId=\{userId\} viewer="helper"/);
-    expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeForJob job=\{job\} userId=\{userId\} viewer=\{viewer\} expanded=\{expanded\} hideAsk \/>/);
+    expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeForJob job=\{job\} userId=\{userId\} viewer=\{viewer\} expanded=\{expanded\} hideAsk otherName=\{otherName\} \/>/);
     expect(readFileSync("src/components/series/JobSeriesCardControls.tsx", "utf8")).toMatch(/<ScheduleChangeControl\s/);
   });
 });

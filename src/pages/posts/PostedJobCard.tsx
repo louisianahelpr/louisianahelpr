@@ -585,7 +585,7 @@ function PostedJobCardInner({
                 (it was a band at the bottom edge from 2026-09-19 to 2026-10-20; the
                 dispute and owed-confirmation hooks ride it unchanged). A closed card
                 mounts no tracker at all, so no realtime channel per row. */}
-            {!isExpanded && !!(job as { schedule_change_asked_of_me?: boolean }).schedule_change_asked_of_me && /* Q1551 */ <ScheduleChangeForJob job={job} userId={userId} viewer="poster" expanded={false} hideAsk />}
+            {!isExpanded && !!(job as { schedule_change_asked_of_me?: boolean }).schedule_change_asked_of_me && /* Q1551 */ <ScheduleChangeForJob job={job} userId={userId} viewer="poster" expanded={false} hideAsk otherName={job.helper_id ? helperNames[job.helper_id] ?? null : null} />}
           </JobCardShell>
         </div>
         <ArriveConfirm open={arriveAsk === job.id} first={arriveFirst} onClose={() => setArriveAsk(null)}

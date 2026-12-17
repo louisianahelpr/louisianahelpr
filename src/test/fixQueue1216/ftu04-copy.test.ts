@@ -123,3 +123,15 @@ describe("FTU-0410: the live tracker and the dispute card are readable, and Upda
     expect(code("src/pages/posts/postedJobCard/steps/DisputedStep.tsx")).not.toContain("text-ds-10");
   });
 });
+
+describe("FTU-0413: a new-time request names the person, and a clash says who is booked", () => {
+  it("the clash names the Helpr on the poster's card and says You're on the Helpr's", async () => {
+    const { scheduleClashMessage } = await import("@/components/schedule/ScheduleChangeControl");
+    expect(scheduleClashMessage("poster", "Eli")).toBe("Eli is already booked then, so this change couldn't be made. The original time stays.");
+    expect(scheduleClashMessage("helper", "Lexi")).toBe("You're already booked then, so this change couldn't be made. The original time stays.");
+    expect(scheduleClashMessage(undefined, null)).toMatch(/^Your Helpr is already booked then/);
+    const src = code("src/components/schedule/ScheduleChangeControl.tsx");
+    expect(src).toContain('{otherFirst ?? "They"} asked to move this to');
+    expect(src).not.toContain("lapses");
+  });
+});

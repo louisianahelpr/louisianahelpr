@@ -9,9 +9,7 @@ import { insertNotifications } from "../../_shared/insertNotifications.ts";
 // deno-lint-ignore no-explicit-any
 type Db = any;
 
-export const PAYOUT_REVERSED_TITLE_PREFIX = "Your pay for";
-
-export function payoutReversedNotice(amountCents: number, jobTitle: string | null): { title: string; message: string } {
+function payoutReversedNotice(amountCents: number, jobTitle: string | null): { title: string; message: string } {
   const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Math.max(0, amountCents) / 100);
   const t = (jobTitle ?? "").trim();
   if (!t) {

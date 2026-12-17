@@ -717,7 +717,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.groupEx.trades": "Electricidad, plomería, A/C",
   "postJob.groupEx.other": "Cualquier otra cosa",
   "postJob.otherWays": "Otras formas de empezar",
-  "postJob.useTemplate": "Usar una plantilla",
+  "postJob.useTemplate": "Empezar con un trabajo común",
   "postJob.hireSaved": "Contratar a un Helpr guardado",
   "postJob.describeAi": "Descríbelo con tus propias palabras",
   "postJob.repost": "Volver a publicar un trabajo reciente",

@@ -509,16 +509,18 @@ export function EntryChoice({ form }: EntryChoiceProps) {
       {/* The other ways to start, as small links (owner pick: "small links on that screen"). Each opens in place of
           the grid; the page's back arrow returns here (handlePostJobBack). */}
       <nav aria-label={t("postJob.otherWays")} className="flex flex-col" data-testid="entry-start-links">
+        {/* V-119 (visual audit 12-03): the easiest way in for someone unsure of the category, "Describe it in your own
+            words", came last of the links; it leads them now. */}
+        {/* 4 — AI JOB BUILDER */}
+        {/* Owner 11-20: a guest starting a post has no saved Helprs and no AI builder (both read the account). */}
+        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), () => form.setEntryPanel("ai"))}
         {/* 2 — USE A TEMPLATE */}
         {entryLink("templates", START_ICON.templates, t("postJob.useTemplate"), () => {
           track("post_job_entry_choice", { choice: "use_template_open" });
           form.setEntryPanel("templates");
         })}
         {/* 3 — OFFER TO A SAVED HELPR */}
-        {/* Owner 11-20: a guest starting a post has no saved Helprs and no AI builder (both read the account). */}
         {!form.isGuest && entryLink("offer", START_ICON.offer, t("postJob.hireSaved"), () => form.setEntryPanel("offer"))}
-        {/* 4 — AI JOB BUILDER */}
-        {!form.isGuest && entryLink("ai", START_ICON.ai, t("postJob.describeAi"), () => form.setEntryPanel("ai"))}
         {/* 6 — REPOST A RECENT TASK */}
         {hasRecent && entryLink("repost", START_ICON.repost, t("postJob.repost"), () => {
           track("post_job_entry_choice", { choice: "repost_open" });

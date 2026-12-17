@@ -525,7 +525,7 @@ const Support = () => {
                     onChange={(e) => set("message", e.target.value)}
                     onBlur={() => markTouched("message")}
                     placeholder={
-                      selectedTopic ? topicWords(selectedTopic, "messagePlaceholder") : wl("fd.sup.messagePh", "Tell us what happened.")
+                      selectedTopic ? topicWords(selectedTopic, "messagePlaceholder") : wl("fd.sup.messagePh", "Type your question, or tell us what happened.")
                     }
                     aria-invalid={!!showError("message")}
                     aria-describedby={showError("message") ? "support-message-error" : undefined}

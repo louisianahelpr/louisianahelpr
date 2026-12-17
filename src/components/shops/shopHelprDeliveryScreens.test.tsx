@@ -119,7 +119,7 @@ async function startHelprOrder() {
 describe("the order sheet with Helpr delivery", () => {
   it("looks up the price for the address, adds it to the total and sends it with the order", async () => {
     await startHelprOrder();
-    const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+    const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true); // no price yet
     fireEvent.click(screen.getByRole("button", { name: "See the price" }));
     expect(await screen.findByText("Helpr delivery: $10.50 for 3 miles")).toBeTruthy();
@@ -138,7 +138,7 @@ describe("the order sheet with Helpr delivery", () => {
     fireEvent.click(screen.getByRole("button", { name: "See the price" }));
     await screen.findByText("Helpr delivery: $10.50 for 3 miles");
     fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "200 Oak St" } });
-    const send = screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+    const send = screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
     expect(screen.getByTestId("shop-order-total").textContent).toBe("$21.70");
   });
@@ -148,9 +148,9 @@ describe("the order sheet with Helpr delivery", () => {
     await startHelprOrder();
     fireEvent.click(screen.getByRole("button", { name: "See the price" }));
     await screen.findByText("Helpr delivery: $10.50 for 3 miles");
-    fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send order request" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("The Helpr delivery price changed")));
-    await waitFor(() => expect((screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement).disabled).toBe(true));
+    await waitFor(() => expect((screen.getByRole("button", { name: "Send order request" }) as HTMLButtonElement).disabled).toBe(true));
     expect(screen.queryByText("Helpr delivery: $10.50 for 3 miles")).toBeNull();
   });
 

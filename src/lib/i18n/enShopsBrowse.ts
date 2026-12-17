@@ -8,6 +8,8 @@ import { addEnglish } from "./enRegistry";
 export const enShopsBrowse = {
   "shb.tab.orders": "Orders",
   "shb.tab.shop": "Shop",
+  // V-462 (audit 12-16): the seller page names whose shop it is, as its sister page says "My orders".
+  "shb.dash.pageTitle": "My shop",
   "shb.title": "Shops",
   "shb.myShops": "My Shops",
   "shb.openShop": "Open a shop",
@@ -47,7 +49,7 @@ export const enShopsBrowse = {
   "shb.ord.done": "Done",
   "shb.ord.waitingTitle": "Waiting for the shop",
   "shb.ord.none": "No orders yet.",
-  "shb.ord.noneBody": "Order from a local shop and it shows here.",
+  "shb.ord.noneBody": "Buy baked goods, crafts, plants and more from small businesses near you. Your orders show up here.",
   "shb.ord.browse": "Browse shops",
   "shb.ord.withdrawn": "Order withdrawn. Nothing was charged.",
   "shb.ord.aShop": "A shop",
@@ -416,6 +418,8 @@ export const enShopsBrowse = {
   // names by slug (the server's shop_categories labels are English only; categoryLabel reads these in Spanish).
   "shb.hours.openUntil": "Open now · until {time}",
   "shb.hours.opensAt": "Closed · opens {when} {time}",
+  // V-454 (audit 12-16): under the closed pill on a shop page the visitor can order from.
+  "shb.hours.orderLater": "You can still order now for a later day.",
   "shb.hours.today": "today",
   "shb.hours.tomorrow": "tomorrow",
   "shb.hours.closed": "Closed",
@@ -577,7 +581,7 @@ export const enShopsBrowse = {
   "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
   "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
-  "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. You choose how they pay on your Shop tab.",
+  "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. They pay for it in the app. You choose how they pay on your Shop tab.",
   // Q3-47 (V-437): the one line under the Shops title on Browse.
   "shb.subtitle": "Order ahead from Louisiana makers and small businesses near you.",
   // Q3-47 (V-445): a dead shop link; a visitor whose button goes to Declutter is not told to find another shop.
@@ -626,7 +630,7 @@ export const enShopsBrowse = {
   "shb.sp.cr.intro": "Describe what you'd like. If you order the shop's price, it's paid like any other order.",
   "shb.sp.cr.label": "What you'd like",
   "shb.sp.cr.placeholder": "Size, colors, flavors, and when you need it",
-  "shb.sp.cr.count": "{n}/{max}. No phone numbers, emails or links.",
+  "shb.sp.cr.count": "{n}/{max}. For your safety, leave out phone numbers, emails and links. The shop messages you here.",
   "shb.sp.cr.needBy": "Need it by (optional)",
   "shb.sp.cr.needByHint": "If the shop hasn't answered by then, the request ends.",
   "shb.sp.cr.sending": "Sending…",

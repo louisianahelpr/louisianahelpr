@@ -36,6 +36,13 @@ const hairline = { borderBottom: "1px solid var(--doc-hairline)" };
 // Q2201 (owner 2026-10-21): one neutral label whichever route verified the ID
 // (Stripe Identity or an admin's hand approval); only admins see the route.
 export const WORK_RECORD_ID_FIELD = ID_VERIFIED_LABEL;
+/** V-424 (audit 12-16): the unverified value, in the footer's own words ("has not been checked yet"), not "Not verified". */
+export const WORK_RECORD_ID_NOT_YET = "Not checked yet";
+/** V-427 (audit 12-16): the Active period with no completed job, in words instead of a lone dash. */
+export const WORK_RECORD_NO_JOBS_YET = "No jobs yet";
+/** V-428 (audit 12-16): the three identity facts stack as label-left / value-right rows on a phone, three columns from sm. */
+export const WORK_RECORD_FACTS_GRID = "grid grid-cols-1 gap-y-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3";
+export const WORK_RECORD_FACT_ROW = "flex items-baseline justify-between gap-3 sm:block";
 
 function Ghost({ className, children }: { className?: string; children: ReactNode }) {
   return (
@@ -54,7 +61,7 @@ const FIELD_LABEL = "text-ds-12 font-sans mb-0.5";
 /** [label, stand-in value, the value's type style on the sheet] */
 const IDENTITY: Array<[string, string, string]> = [
   ["Issued to", "Helpr Member", "text-ds-14 font-semibold"],
-  [WORK_RECORD_ID_FIELD, "Not verified", "text-ds-13 font-semibold"],
+  [WORK_RECORD_ID_FIELD, WORK_RECORD_ID_NOT_YET, "text-ds-13 font-semibold"],
   // Every "<Month> 2026" wraps to two lines in the 87px column at 375.
   ["Member since", "October 2026", "text-ds-13"],
 ];
@@ -67,7 +74,7 @@ const IDENTITY: Array<[string, string, string]> = [
 const STATS: Array<[string, string]> = [
   ["Jobs completed", "0"],
   ["Total earnings", "$0"],
-  ["Active period", "—"],
+  ["Active period", WORK_RECORD_NO_JOBS_YET],
   // One line, like "4.0 (1)"; "No reviews yet" can wrap.
   ["Average rating", "—"],
 ];
@@ -93,9 +100,9 @@ export function WorkRecordReserve() {
         </div>
       </div>
       <div className="px-5 py-4" style={hairline}>
-        <div className="grid grid-cols-3 gap-x-4 gap-y-3">
+        <div className={WORK_RECORD_FACTS_GRID}>
           {IDENTITY.map(([label, value, valueClass]) => (
-            <div key={label}>
+            <div key={label} className={WORK_RECORD_FACT_ROW}>
               <Ghost className={FIELD_LABEL}>{label}</Ghost>
               <Ghost className={valueClass}>{value}</Ghost>
             </div>

@@ -5,7 +5,7 @@
  * Spanish; the lists inside are stubbed (shopOrderScreens.test.tsx covers them).
  *
  * @mutate src/pages/shops/ShopOrdersPage.tsx | <AppPage title={t("shb.ord.myOrders")} backTo="/shops"> | <AppPage title="My orders" backTo="/shops">
- * @mutate src/pages/shops/ShopDashboardPage.tsx | <AppPage title={t("shb.tab.shop")} backTo="/shops"> | <AppPage title="Shop" backTo="/shops">
+ * @mutate src/pages/shops/ShopDashboardPage.tsx | <AppPage title={t("shb.dash.pageTitle")} backTo="/shops"> | <AppPage title="My shop" backTo="/shops">
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -47,7 +47,7 @@ function draw(el: ReactNode) {
 describe("audit 12-01 #190: the Shops page titles follow the member's language", () => {
   for (const [name, Page, en, es] of [
     ["/shops/orders", ShopOrdersPage, "My orders", "Mis pedidos"],
-    ["/shops/dashboard", ShopDashboardPage, "Shop", "Tienda"],
+    ["/shops/dashboard", ShopDashboardPage, "My shop", "Mi tienda"],
   ] as const) {
     it(`${name}: "${es}" in Spanish, "${en}" in English`, async () => {
       __resetLangForTests();

@@ -11,6 +11,9 @@ import "@/lib/i18n/enShopsBrowse";
 import type { MsgKey } from "@/lib/i18n/en";
 import { WEEKDAYS } from "./shopsUi";
 
+/** V-473 (audit 12-16): a fieldset legend on the shop form looks like every field Label (13px semibold, dark ink). */
+export const SHOP_FORM_LEGEND = "text-ds-13 font-semibold tracking-[-0.005em] text-foreground/80";
+
 export interface Form {
   name: string;
   about: string;

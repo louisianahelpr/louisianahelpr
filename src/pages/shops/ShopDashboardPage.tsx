@@ -11,11 +11,11 @@ export default function ShopDashboardPage() {
   // Audit 12-01 #190: the title in the member's language (it said "Shop" in English over Spanish content).
   const { t } = useLanguage();
   return (
-    <ShopsGate title={t("shb.tab.shop")} backTo="/shops" allowOpenOrders>
+    <ShopsGate title={t("shb.dash.pageTitle")} backTo="/shops" allowOpenOrders>
       {/* One name (shops audit 11-10 F12): "Shop", the tab this same view fills under /shops. The page owns its frame; the dashboard inside is the same one the
           Shops section's Shop tab shows (owner, 2026-10-19). */}
       <FullProfileGate>
-        <AppPage title={t("shb.tab.shop")} backTo="/shops">
+        <AppPage title={t("shb.dash.pageTitle")} backTo="/shops">
           <ShopDashboardView embedded />
         </AppPage>
       </FullProfileGate>

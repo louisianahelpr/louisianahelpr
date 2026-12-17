@@ -47,7 +47,8 @@ export const enShopEdit = {
   "sed.tryAgain": "Try again",
   "sed.remove": "Remove",
   // ShopOpenIntro
-  "sed.intro": "Opening a shop is free, and it is also your business profile. You need to be 18 or older.",
+  // V-471 (audit 12-16): "business profile" meant nothing to a newcomer; short sentences, one idea each.
+  "sed.intro": "Opening a shop is free. Sell what you make to people nearby. Your shop is also the page people see when they look up your business. You need to be 18 or older.",
   // V-463 (audit 12-3): how the money works, said before the form (true to shop_complete_handover and the dashboard
   // welcome, shb.dash.welcomeKeep / welcomePaid). No fee is named for a sale: the shop keeps its full price.
   "sed.introMoney": "You keep the full price you set. Buyers pay in the app, and we send your money to your bank after the buyer gets their order.",

@@ -27,7 +27,7 @@ function weekdayName(t: (k: MsgKey) => string, i: number, midSentence = false): 
   const w = t(`shb.day.${i}` as MsgKey);
   return midSentence && getLang() === "es" ? w.charAt(0).toLowerCase() + w.slice(1) : w;
 }
-import { FieldError, type FieldErrors, type Form, invalidProps } from "./shopEditForm";
+import { FieldError, SHOP_FORM_LEGEND, type FieldErrors, type Form, invalidProps } from "./shopEditForm";
 
 /** V-464: the open days in one line, Monday first: runs of days with the same times, "Monday to Friday, 9 AM to 5 PM". */
 export function hoursSummary(t: (k: MsgKey, v?: Record<string, string | number>) => string, hours: Form["hours"]): string {
@@ -61,7 +61,8 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
 }) {
   const { t } = useLanguage();
   const [showDays, setShowDays] = useState(false);
-  const legend = <legend className="text-ds-13 font-medium">{t("sed.hoursLegend")} <OptionalMark /></legend>;
+  // V-473 (audit 12-16): every section heading on the form wears the field label's style (Label: 13px semibold).
+  const legend = <legend className={SHOP_FORM_LEGEND}>{t("sed.hoursLegend")} <OptionalMark /></legend>;
   const noDays = !Object.values(hours).some((h) => h.open);
   const noDaysNote = noDays && <p className="text-ds-13 text-destructive-ink" data-testid="shop-hours-none">{t("sed.hoursNoDays")}</p>;
   if (!storefront && !showDays && !errors.hours) {
@@ -98,7 +99,7 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
                 checked={h.open}
                 onCheckedChange={(v) => onChange({ ...hours, [i]: { ...h, open: v === true } })}
               />
-              <Label htmlFor={`open-${i}`} className="flex min-h-11 flex-1 items-center font-normal">{day}</Label>
+              <Label htmlFor={`open-${i}`} className="mb-0 flex min-h-11 flex-1 items-center text-ds-15 font-normal text-foreground">{day}</Label>
             </div>
             {h.open && (
               <div className="flex min-w-0 items-center gap-2" data-testid="shop-hours-times">
@@ -129,12 +130,13 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
         const from = openDays[0];
         const src = hours[from];
         const same = openDays.every((d) => hours[d].opens === src.opens && hours[d].closes === src.closes);
+        // V-477 (audit 12-16): a greyed-out button with no reason read as broken; it shows once a day's hours differ.
+        if (same) return null;
         return (
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={same}
             data-testid="shop-hours-copy"
             onClick={() => onChange(Object.fromEntries(Object.entries(hours).map(([d, h]) => [d, h.open ? { ...h, opens: src.opens, closes: src.closes } : h])))}
           >

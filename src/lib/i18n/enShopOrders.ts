@@ -68,7 +68,6 @@ export const enShopOrders = {
   "shv.pausedToast": "Your shop is paused.",
   "shv.openAgainToast": "Your shop is open again.",
   "shv.sellsAndCustom": "Sells items and takes custom orders.",
-  "shv.sells": "Sells items.",
   "shv.custom": "Takes custom orders.",
   "shv.dashboard": "Dashboard",
   "shv.editShop": "Edit shop",
@@ -119,7 +118,9 @@ export const enShopOrders = {
   "sho.sheet.each": "{price} each",
   "sho.sheet.preorderAlone": "Preorders are ordered on their own.",
   "sho.sheet.notWithPreorder": "Order this separately from your preorder.",
-  "sho.sheet.readyDate": "Ready date",
+  // V-455 (audit 12-16): the date field is named for how the order is handed over, like its placeholder.
+  "sho.sheet.pickupDay": "Pickup day",
+  "sho.sheet.deliveryDay": "Delivery day",
   "sho.sheet.serviceDay": "Day of the service",
   "sho.sheet.tooSoon": "That's too soon for what you picked. Pick a later day.",
   "sho.sheet.closedDay": "The shop doesn't fill orders on that day.",
@@ -133,7 +134,7 @@ export const enShopOrders = {
   "sho.sheet.zipCode": "ZIP code",
   "sho.sheet.svcHelp": "Louisiana only. Sales tax is figured for this address. The shop sees it only after it accepts your order.",
   "sho.sheet.note": "Note for the shop (optional)",
-  "sho.sheet.notePh": "Flavors, names on a cake, pickup time you'd like",
+  "sho.sheet.notePh": "Colors, names, sizes, or a pickup time you'd like",
   "sho.sheet.notePhService": "Time of day you'd like, gate code, what needs doing",
   "sho.sheet.how": "How you'll get it",
   "sho.sheet.pickup": "Pickup",
@@ -159,7 +160,9 @@ export const enShopOrders = {
   "sho.sheet.noGiftCards": "Gift cards can't be used at Shops yet.",
   "sho.sheet.opening": "Opening…",
   "sho.sheet.payPreorder": "Pay now and preorder",
-  "sho.sheet.send": "Hold my card and send the order",
+  // V-448 (audit 12-16): "Hold my card" read as the site keeping the card; the line under the button says when it is charged.
+  "sho.sheet.send": "Send order request",
+  "sho.sheet.chargedOnlyIf": "You're only charged if the shop accepts.",
   // SHO-195: the refund cutoff for the day picked.
   "sho.sheet.refundUntil": "You can cancel for a refund until {when}.",
   "sho.sheet.refundUntilTap": "You can cancel for a refund until {when}, or sooner if the shop marks it ready.",

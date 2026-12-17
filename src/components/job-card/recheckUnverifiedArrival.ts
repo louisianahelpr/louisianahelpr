@@ -36,7 +36,8 @@ export function recheckUnverifiedArrival(appliedApps: AppliedApps, uid: string, 
     // thing worth interrupting for is the win.
     if (res.outcome === "upgraded") {
       hapticSuccess();
-      toast("GPS confirmed you were at the job.", { duration: 6000 });
+      // JOB-266: say what the check unlocked, not only that it ran.
+      toast("Your location confirmed you're here, so you don't have to wait for the person who posted this job.", { duration: 6000 });
       void refresh();
     }
   });

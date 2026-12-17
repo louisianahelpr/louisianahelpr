@@ -483,7 +483,9 @@ export function JobTrackingView(m: JobTrackingModel) {
          */
         const gpsBenefitEl = gpsNudgeHere ? (
           <p className="text-ds-11 text-center text-muted-foreground">
-            Turning Location on gives you GPS proof you were here, if this job is ever disputed.
+            {/* JOB-266: the benefit and how to get it (a refresh re-checks); the amber line above says it also unlocks
+                the next step. Never framed as a way round the poster (owner 09-19 guard, arrivalReversal test). */}
+            Turn Location on and pull down to refresh to add GPS proof you're here.
           </p>
         ) : null;
 

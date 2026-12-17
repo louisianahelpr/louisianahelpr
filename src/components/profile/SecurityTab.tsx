@@ -518,15 +518,16 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
       {/* V-408 (audit 12-16): this is where people look to close their account. Delete account itself lives at the
           bottom of Settings (fix queue 1203 V-320); this row opens the SAME confirm dialog, nothing new. */}
       {onRequestDelete && securityReady && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="wrap"
           data-security-delete-account=""
           onClick={onRequestDelete}
-          className="glass-press w-full min-h-[56px] rounded-2xl liquid-glass px-4 py-3 text-left"
+          className="glass-press w-full flex-col items-start justify-center gap-0 rounded-2xl liquid-glass px-4 py-3 text-left font-normal tracking-normal"
         >
           <span className="block text-ds-15 font-semibold leading-tight" style={{ color: "hsl(var(--alert-ink))" }}>{t("settings.delete")}</span>
           <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("settings.deleteSub")}</span>
-        </button>
+        </Button>
       )}
     </ProfileTabBody>
   );

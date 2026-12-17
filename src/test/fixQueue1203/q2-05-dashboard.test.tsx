@@ -96,7 +96,8 @@ describe("fix queue 12-03 Q2-05 review SHO-258: one payouts read for the whole d
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
     await waitFor(() => expect(screen.getAllByTestId("shop-payout-line")).toHaveLength(3));
     expect(screen.getAllByTestId("shop-payout-line").map((p) => p.textContent)).toEqual([
-      "$10.00 sent to your payout account.", "$20.00 sent to your payout account.", "$30.00 sent to your payout account.",
+      // SHO-266: each sent line names its day (executed_at, Louisiana time) and when banks show it.
+      "$10.00 sent to your payout account on Mon, Nov 30. Most banks show it in 2 to 5 business days.", "$20.00 sent to your payout account on Mon, Nov 30. Most banks show it in 2 to 5 business days.", "$30.00 sent to your payout account on Mon, Nov 30. Most banks show it in 2 to 5 business days.",
     ]);
     expect(handover.fetchMyShopPayouts).toHaveBeenCalledTimes(1);
     expect(handover.fetchMyShopPayouts).toHaveBeenCalledWith(["o1", "o2", "o3"]);

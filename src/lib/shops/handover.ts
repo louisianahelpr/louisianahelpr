@@ -349,8 +349,22 @@ export function shopPayoutLineShows(o: { status: string; close_reason?: string |
   return o.status === "handed_over" || (o.status === "cancelled" && SHOP_PAID_CLOSE_REASONS.has(o.close_reason ?? ""));
 }
 
+/** "Mon, Dec 8" in Louisiana time (a payout's executed_at). */
+function payoutDayText(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+}
+
+/**
+ * SHO-266: where a pending payout stands for this shop: payouts work ("ready"), no payout account yet ("needs_setup"),
+ * payout setup not offered right now ("blocked"), or not known (null: the neutral words).
+ */
+export type ShopPayoutSetup = "ready" | "needs_setup" | "blocked" | null;
+
 /** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
-export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts">): string {
+export function payoutText(
+  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at">>,
+  payoutSetup: ShopPayoutSetup = null,
+): string {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
   // H4: the one-time setup fee is counted inside debt_cents on the server; it is named apart from card fees.
   const setup = Math.max(0, Number(p.setup_fee_cents ?? 0));
@@ -361,14 +375,22 @@ export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt
   ];
   const debt = parts.length > 0 ? ` (${parts.join(" and ")} ${parts.length > 1 ? "were" : "was"} taken out)` : "";
   switch (p.status) {
-    case "succeeded": return `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
+    // SHO-266: the day it went out, and when the bank shows it.
+    case "succeeded": return p.executed_at
+      ? t("shb.payout.sentOn", { amount: dollars(p.amount_cents), date: payoutDayText(p.executed_at), debt })
+      : `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
     case "nothing_due": return `This order paid off ${dollars(cardDebt)} of card processing costs you owed, so nothing was sent.`;
     // Not "on its way": a pending payout may still wait for payout setup, a payout hold or a review (money review 6).
     // SHO-441: after 12 tries the money job stops (shop_payouts_due takes attempts < 12); an admin sends it by hand.
     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return t("shb.payout.byHand", { amount: dollars(p.amount_cents) });
       return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
     // SHO-258: true for a shop that is set up and one that is not (the old words read as if every shop still had a step).
-    case "pending": return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
+    // SHO-266: said for where this shop stands, never "in Settings" (not a screen) or a hold that isn't there.
+    case "pending":
+      if (payoutSetup === "ready") return t("shb.payout.pendingReady", { amount: dollars(p.amount_cents), debt });
+      if (payoutSetup === "needs_setup") return t("shb.payout.pendingNeedsSetup", { amount: dollars(p.amount_cents), debt });
+      if (payoutSetup === "blocked") return t("shb.payout.pendingBlocked", { amount: dollars(p.amount_cents), debt });
+      return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
     // SHO-258: an admin is holding this payout (a refund made in Stripe, a payee check): it was a blank line.
     case "held_for_review": return t("shb.payout.heldForReview", { amount: dollars(p.amount_cents), debt });
     // SHO-441: what an admin's "Mark settled by hand" leaves.

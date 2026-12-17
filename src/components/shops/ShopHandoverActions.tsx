@@ -28,13 +28,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
+import { ShopPayoutLine } from "./ShopPayoutLine";
 import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
   fetchHandovers,
   markHandedOver,
   markReady,
-  payoutText,
   shopPayoutLineShows,
   type ShopPayout,
   readyPhotoUrl,
@@ -216,7 +216,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
     if (h?.problem_at && !h.confirmed_at) return <ShopProblemSide order={order} h={h} userId={userId} canAnswer={false} onChanged={refresh} />;
-    const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    const payoutLine = p ? <ShopPayoutLine payout={p} /> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
       <div className="space-y-1">
@@ -228,7 +228,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   // SHO-258: a late cancel or no-show the shop is paid for shows its payout line too (it showed nothing).
   if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) {
     const p = payout ?? null;
-    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    return p ? <ShopPayoutLine payout={p} /> : null;
   }
   // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {

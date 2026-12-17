@@ -362,6 +362,11 @@ export const enShopsBrowse = {
   "shb.gate.failedBody": "Tap Try again. If it keeps happening, check back in a few minutes.",
   // SHO-258: a pending shop payout (true whether it waits on payout setup, an admin payout hold or a review), and one an admin is holding.
   "shb.payout.pending": "{amount} is owed to you{debt}. We send it to your payout account once it's set up and nothing is holding it.",
+  "shb.payout.pendingReady": "{amount} is being sent to your payout account{debt}. Most banks show it in 2 to 5 business days.",
+  "shb.payout.pendingNeedsSetup": "{amount} is waiting for you{debt}. Set up payouts to get it.",
+  "shb.payout.pendingBlocked": "{amount} is waiting for you{debt}. It stays safe here until payouts open.",
+  "shb.payout.sentOn": "{amount} sent to your payout account on {date}{debt}. Most banks show it in 2 to 5 business days.",
+  "shb.payout.setUpLink": "Set up payouts",
   "shb.payout.heldForReview": "{amount} is owed to you{debt}. Louisiana Helpr is checking this payout before it's sent. We'll tell you when it goes out.",
   // SHO-418: an admin strike's note, and the way to ask a person about a strike.
   "shb.strike.note": "Louisiana Helpr's note: {note}",

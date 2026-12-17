@@ -274,7 +274,9 @@ describe("every pop-up title is sentence case", () => {
     // BrandConfirmDialog, t("shv.pauseConfirmTitle")).
     // 282 (SHO-239, fix/audit-ml-1216-sho-02): +1 "Accept {name}'s order?", the Shop dashboard's accept confirm names
     // the buyer when the first-name read has it (t("shb.dash.acceptTitleName")).
-    expect(all.length).toBe(282);
+    // 281 (SHO-085, fix/audit-ml-1216-sho-01): -1, ShopView's own pause confirm is gone (the page shows ShopPauseRow,
+    // whose "Pause your shop?" confirm was already counted).
+    expect(all.length).toBe(281);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

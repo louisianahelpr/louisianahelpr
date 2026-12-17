@@ -320,7 +320,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
 /** shop-checkout's own answers (not RPC codes). */
 const SHOP_CHECKOUT_COPY: Record<string, string> = {
   // M3: the shop changed its cancel terms after the buyer loaded them; the sheet reloads them.
-  terms_changed: "The shop changed its cancel terms. Look again before paying.",
+  terms_changed: "The shop changed its rules for this order. Look again before paying.",
   // Record a refund made in Stripe: what Stripe says about the refund id (v2 rule B).
   refund_not_on_this_order: "That Stripe refund is not on this order's payment. Check the refund id and the order.",
   refund_amount_differs: "That Stripe refund is for a different amount. Enter the amount Stripe shows.",

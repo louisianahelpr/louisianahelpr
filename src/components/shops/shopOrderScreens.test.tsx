@@ -271,7 +271,8 @@ describe("the order sheet", () => {
     expect(orders.requestOrder).toHaveBeenCalledWith({
       shopId: "s1", lines: [{ item_id: "a", quantity: 2 }, { item_id: "b", quantity: 1 }], readyDate: "2026-10-21", note: "",
       // M3: the cancel terms the buyer read go with the order (shop-checkout refuses terms_changed).
-      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined },
+      // SHO-074 (Shops deep audit 12-03): so does the handover rule the sheet showed (a pickup goods order).
+      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined, handover_mode: "in_person" },
       // SHO-198 (12-03): the sheet is told the order's id, to read it after the payment page.
       onOrderId: expect.any(Function),
     });
@@ -305,7 +306,7 @@ describe("the order sheet", () => {
     await waitFor(() => expect(ext.openExternalUrl).toHaveBeenCalled());
     expect(pre.requestPreorder).toHaveBeenCalledWith({
       shopId: "s1", itemId: "p", quantity: 1, readyBy: "2026-12-15", note: "",
-      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined },
+      terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined, handover_mode: "in_person" },
       onOrderId: expect.any(Function),
     });
     expect(orders.requestOrder).not.toHaveBeenCalled();
@@ -337,6 +338,8 @@ describe("the order sheet", () => {
     fireEvent.click(send);
     await waitFor(() => expect(orders.requestOrder).toHaveBeenCalledTimes(1));
     expect(orders.requestOrder.mock.calls[0][0].serviceAddress).toEqual({ line1: "12 Oak St", city: "Lafayette", postal_code: "70501" });
+    // SHO-074: a service shows no handover rule, so none is sent (the server's in-person move is never compared).
+    expect(orders.requestOrder.mock.calls[0][0].terms.handover_mode).toBeNull();
   });
 
   it("words the shop's ready-tap choice before the buyer pays (owner 2026-10-19)", async () => {

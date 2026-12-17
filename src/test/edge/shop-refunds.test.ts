@@ -323,6 +323,38 @@ describe("shop-checkout order: the terms the buyer read", () => {
     expect(close?.args).toEqual({ p_order_id: ORDER });
     expect(clientOf(close)?.key).toBe("anon-key");
   });
+
+  // SHO-074 (Shops deep audit 12-03): the handover rule the sheet showed is compared too. A shop that switched from
+  // "in person" to "left out" while the buyer's sheet was open no longer freezes rules the buyer never read.
+  it("SHO-074: a handover rule changed since the sheet showed it closes the frozen order, no Stripe page", async () => {
+    const fn = await load();
+    scenario.reads.shop_orders = { rows: [{ id: ORDER, buyer_id: BUYER, seller_id: MAKER, status: "awaiting_hold", items_cents: 1800, premium_cents: 160,
+      cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "porch" }] };
+    const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "in_person" });
+    expect(res.status).toBe(409);
+    expect(await json(res)).toEqual({ error: "terms_changed",
+      terms: { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "porch" } });
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(rpcs("shops_cancel_order_request")[0]?.args).toEqual({ p_order_id: ORDER });
+  });
+
+  it("SHO-074: the same handover rule, or none sent (a delivery, a service, an older build), is not a change", async () => {
+    for (const sent of [{ handover_mode: "porch" }, {}]) {
+      const fn = await load();
+      scenario.reads.shop_orders = { rows: [{ id: ORDER, buyer_id: BUYER, seller_id: MAKER, status: "awaiting_hold", items_cents: 1800, premium_cents: 160,
+        cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "porch" }] };
+      const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", ...sent });
+      expect(((await res.json()) as { error?: string }).error).not.toBe("terms_changed");
+    }
+  });
+
+  it("SHO-074: a handover rule that is not one of the two is a bad request, nothing frozen", async () => {
+    const fn = await load();
+    const res = await ask(fn, { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before", handover_mode: "drone" });
+    expect(res.status).toBe(400);
+    expect((await json(res)).error).toBe("invalid_terms");
+    expect(rpcs("shops_request_order")).toHaveLength(0);
+  });
 });
 
 describe("stripe-webhook: a Shops refund Stripe failed later is reopened", () => {

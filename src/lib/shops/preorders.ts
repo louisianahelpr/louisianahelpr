@@ -11,7 +11,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { formatCents } from "./formatCents";
 import { shopWords } from "./shopWords";
-import { invokeShopCheckoutAction, setupFeeChargedCents, type OrderTerms, type ShopOrder } from "./orders";
+import { invokeShopCheckoutAction, setupFeeChargedCents, termsSent, type ShopOrder, type TermsShown } from "./orders";
 
 /** The most days out a ready-by may be when it is set, and the one push (the SQL's limits). */
 export const PREORDER_MAX_DAYS = 120;
@@ -82,14 +82,14 @@ export async function pushPreorderDate(itemId: string, newReadyBy: string): Prom
 /** The buyer preorders ONE item: the Stripe page's URL (charged in full when it is paid). Pickup only in v1. */
 export async function requestPreorder(args: {
   shopId: string; itemId: string; quantity: number; readyBy: string; note: string;
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  terms: TermsShown;
   /** SHO-198 (12-03): told the new order's id, so the app can read it after the payment page closes. */
   onOrderId?: (orderId: string) => void;
 }): Promise<string> {
   const data = await invokeShopCheckoutAction({
     action: "order", preorder: true, shop_id: args.shopId, lines: [{ item_id: args.itemId, quantity: args.quantity }],
     ready_date: args.readyBy, note: args.note,
-    terms: { cancel_policy: args.terms.cancel_policy, ready_tap_cancel: args.terms.ready_tap_cancel ?? "from_day_before" },
+    terms: termsSent(args.terms),
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
   if (typeof data.order_id === "string" && data.order_id) args.onOrderId?.(data.order_id);

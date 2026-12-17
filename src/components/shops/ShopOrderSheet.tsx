@@ -59,6 +59,7 @@ import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirst
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { HandoverModeNote } from "./ShopHandoverModePicker";
+import { fetchHandoverMode } from "@/lib/shops/handover";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
@@ -127,6 +128,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const [svc, setSvc] = useState({ line1: "", city: "", postal_code: "" });
   // Delivery: the shop's offer (its own query; a failed read just offers pickup), the buyer's choice and address.
   const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId), enabled: !!shopId });
+  // SHO-074: the handover rule HandoverModeNote shows (the same query, so one read); sent with the order when shown.
+  const handoverMode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId), enabled: !!shopId });
   const [wantsDelivery, setWantsDelivery] = useState(false);
   const [addr, setAddr] = useState({ line1: "", line2: "", city: "", postal_code: "" });
   // Helpr delivery: the buyer's choice and the server's price for ONE address (a changed address needs a new price).
@@ -203,6 +206,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // Launch pass 1: "pick it up" only when the buyer picks it up (a service is done by the shop; a delivery comes to them).
   // SHO-196: the same test as isServiceOrder, for the lines about to be ordered.
   const service = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true);
+  // SHO-074: the handover rule the buyer is shown below (HandoverModeNote), only when it is shown.
+  const shownMode = delivering || helpring || service ? null : handoverMode.data ?? null;
   const dayPlaceholder = service ? tr("sho.sheet.dayService")
     : delivering || helpring ? tr("sho.sheet.dayDelivery") : tr("sho.sheet.dayPickup");
   const canSend = preorder
@@ -265,7 +270,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
     try {
       const url = preorder ? await requestPreorder({
         shopId, itemId: preorder.item_id, quantity: chosen[0].n, readyBy: preorder.ready_by, note,
-        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel, handover_mode: shownMode },
         onOrderId: (id) => { orderId = id; },
       }) : await requestOrder({
         shopId,
@@ -273,7 +278,8 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         readyDate,
         note,
         // The cancel terms shown above: shop-checkout refuses (terms_changed) if the shop changed them since.
-        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        // SHO-074: so is the handover rule, when the sheet showed one.
+        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel, handover_mode: shownMode },
         ...(atHome ? { serviceAddress: { line1: svc.line1.trim(), city: svc.city.trim(), postal_code: svc.postal_code.trim() } } : {}),
         ...(delivering
           ? { delivery: dropoff }
@@ -300,6 +306,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       if ((err as { code?: unknown } | null)?.code === "23514") document.getElementById("shop-order-note")?.focus();
       setOpening(false);
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
+      void qc.invalidateQueries({ queryKey: ["shops", "handover-mode", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
     }
   };

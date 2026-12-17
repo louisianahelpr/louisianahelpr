@@ -45,6 +45,8 @@
  * ready_tap_cancel}); an order frozen under other terms is closed before any
  * Stripe page opens (409 terms_changed; money review of the M2 ready-tap choice).
  * An older app build sends none: its order freezes the current terms and goes on.
+ * SHO-074: terms may also carry handover_mode, the pickup rule the order sheet showed (only when it showed one: a
+ * pickup goods order); an order frozen under another handover rule is refused the same way.
  *
  * Money: the buyer pays the item prices + Declutter's F1 fee (5% + 70c, the
  * card cost inside it; the shop keeps 100% of its prices) + Stripe Tax, all
@@ -381,8 +383,9 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // none, and its order freezes the shop's current terms server-side and goes
   // ahead. Only terms the client SENT that differ from the frozen ones refuse
   // (terms_changed); terms sent in the wrong shape are a bad request.
-  const terms = (body.terms ?? null) as { cancel_policy?: unknown; ready_tap_cancel?: unknown } | null;
-  if (terms !== null && (typeof terms !== "object" || typeof terms.cancel_policy !== "string" || typeof terms.ready_tap_cancel !== "string")) {
+  const terms = (body.terms ?? null) as { cancel_policy?: unknown; ready_tap_cancel?: unknown; handover_mode?: unknown } | null;
+  if (terms !== null && (typeof terms !== "object" || typeof terms.cancel_policy !== "string" || typeof terms.ready_tap_cancel !== "string"
+    || (terms.handover_mode !== undefined && terms.handover_mode !== "in_person" && terms.handover_mode !== "porch"))) {
     return json({ error: "invalid_terms" }, 400);
   }
 
@@ -497,17 +500,21 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // order closes before any page opens.
   if (terms !== null) {
     const { data: frozenTerms, error: termsReadErr } = await admin.from("shop_orders")
-      .select("cancel_policy, ready_tap_cancel").eq("id", frozen.order_id).maybeSingle();
-    const ft = frozenTerms as { cancel_policy?: string; ready_tap_cancel?: string } | null;
+      .select("cancel_policy, ready_tap_cancel, handover_mode").eq("id", frozen.order_id).maybeSingle();
+    const ft = frozenTerms as { cancel_policy?: string; ready_tap_cancel?: string; handover_mode?: string } | null;
     if (termsReadErr || !ft) {
       console.error(`[shop-checkout] order ${frozen.order_id} terms read failed: ${termsReadErr?.message ?? "no row"}`);
       await asBuyer.rpc("shops_cancel_order_request", { p_order_id: frozen.order_id });
       return json({ error: TRY_AGAIN }, 503);
     }
-    if (ft.cancel_policy !== terms.cancel_policy || ft.ready_tap_cancel !== terms.ready_tap_cancel) {
+    // SHO-074: the handover rule is compared only when the sheet sent the one it showed (a pickup goods order; the
+    // server's own porch-to-in-person move for deliveries and services happens later and is never compared).
+    const handoverChanged = terms.handover_mode !== undefined && ft.handover_mode !== terms.handover_mode;
+    if (ft.cancel_policy !== terms.cancel_policy || ft.ready_tap_cancel !== terms.ready_tap_cancel || handoverChanged) {
       const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: frozen.order_id });
       if (closeErr) console.error(`[shop-checkout] order ${frozen.order_id} not closed after terms changed: ${closeErr.message}`);
-      return json({ error: "terms_changed", terms: { cancel_policy: ft.cancel_policy, ready_tap_cancel: ft.ready_tap_cancel } }, 409);
+      return json({ error: "terms_changed", terms: { cancel_policy: ft.cancel_policy, ready_tap_cancel: ft.ready_tap_cancel,
+        ...(terms.handover_mode !== undefined ? { handover_mode: ft.handover_mode } : {}) } }, 409);
     }
   }
 

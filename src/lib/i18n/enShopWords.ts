@@ -180,7 +180,7 @@ export const enShopWords = {
   "she.preorder_closed": "This preorder is closed.",
   "she.preorder_use_preorder_checkout": "This item is a preorder. Order it on its own as a preorder.",
   "she.not_a_preorder": "This item has no running preorder.",
-  "she.terms_changed": "The shop changed its cancel terms. Look again before paying.",
+  "she.terms_changed": "The shop changed its rules for this order. Look again before paying.",
   "she.invalid_terms": "Something changed. Reload the shop and try again.",
   "she.payment_unavailable": "Payments aren't available right now. Nothing was charged. Please try again in a few minutes.",
   "she.invalid_address": "Enter the street, city and 5-digit ZIP code to deliver to.",

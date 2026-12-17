@@ -17,6 +17,7 @@ import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
+import type { HandoverMode } from "./handover";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
 import { t as tr } from "@/lib/i18n/language";
@@ -444,15 +445,22 @@ export const invokeShopCheckoutAction = invokeShopCheckout;
 /** H8 (b): the buyer's service address as the order sheet sends it (Louisiana only; the server checks the same). */
 export interface ServiceAddressInput { line1: string; city: string; postal_code: string }
 
-/** The cancel terms the buyer read, as shop-checkout compares them (one copy for both order kinds). */
-function termsSent(terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">) {
-  return { cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before" };
+/**
+ * The terms the buyer read, as shop-checkout compares them (one copy for every order kind). SHO-074: handover_mode is
+ * the pickup rule the order sheet showed, sent only when it showed one (a pickup goods order).
+ */
+export type TermsShown = Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel"> & { handover_mode?: HandoverMode | null };
+export function termsSent(terms: TermsShown) {
+  return {
+    cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before",
+    ...(terms.handover_mode ? { handover_mode: terms.handover_mode } : {}),
+  };
 }
 
 export async function requestOrder(args: {
   shopId: string; lines: { item_id: string; variant_id?: string; quantity: number }[]; readyDate: string; note: string;
-  /** The cancel terms the buyer read (shops_order_terms): shop-checkout answers terms_changed if the shop changed them since. */
-  terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  /** The terms the buyer read (shops_order_terms, and the handover rule shown): shop-checkout answers terms_changed if the shop changed them since. */
+  terms: TermsShown;
   /** H8 (b): where an at-home carpet or furniture cleaning is done (taxed there); sent only for such an order. */
   serviceAddress?: ServiceAddressInput | null;
   /** Shop delivers (20261106180902): the drop-off address; none for a pickup. */

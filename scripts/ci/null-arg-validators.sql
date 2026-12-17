@@ -294,6 +294,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('series_give_up_strike',         'action',   'writes a reliability strike (internal to the series give-up RPCs; true = a strike was recorded)'),
   ('choose_new_social_account',     'action',   'records a signed-out "I''m new here" choice for one social sign-in (Q446)'),
   ('admin_release_payout_hold',     'action',   'admin-only: clears a payout hold, TRUE = a hold was cleared (Q764)'),
+  ('admin_set_job_flag_review',     'action',   'JOB-572 (12-16): an admin marks a flagged job reviewed or clears the mark (writes its own review row and the audit log); TRUE = done'),
   ('admin_release_job_payout_hold', 'action',   'admin-only (or server context): clears a JOB payout hold, TRUE = a hold was cleared (Q1491)'),
   ('shops_admin_check_registration','action',   'Shops slice 1: admin marks a Secretary of State number checked (writes; returns the new state)'),
   ('shops_admin_set_hidden',        'action',   'Shops slice 1: admin hides or shows a shop (writes; returns the new state)'),

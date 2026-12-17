@@ -133,7 +133,12 @@ export function ShopHero(props: {
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <OpenNowPill hours={props.hours} />
-          {(props.reviewCount ?? 0) > 0 && props.rating != null ? <ShopRating rating={props.rating} count={props.reviewCount ?? 0} /> : null}
+          {/* SHO-434: the hero shows the rating line from the first review (same as the browse card), and it jumps to the reviews. */}
+          {(props.reviewCount ?? 0) > 0 ? (
+            <a href="#shop-reviews" className="inline-flex min-h-11 items-center" data-testid="shop-hero-rating">
+              <ShopRating rating={props.rating ?? null} count={props.reviewCount ?? 0} />
+            </a>
+          ) : null}
         </div>
         <div className="mt-3">
           <ShopBadgeList badges={props.badges} />

@@ -551,7 +551,7 @@ describe("SHO-014: Shops Browse reads Spanish in Español", () => {
     expect(text).toContain("Identidad verificada");
     expect(text).toContain("Negocio registrado");
     expect(text).toContain("Todavía no hay reseñas");
-    expect(text).toContain("Sin calificación todavía (2 reseñas)");
+    expect(text).toContain("2 reseñas hasta ahora · el promedio de estrellas aparece con 3");
     expect(text).toContain("Calificación de 4.5 de 5, de 7 reseñas");
     expect(text).toContain("Lunes");
     expect(text).toContain("9 AM a 5 PM");

@@ -6,8 +6,9 @@
 // @mutate src/pages/post-job/FormStep.tsx | : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) | : false ? postPromiseInLang(CARD_HOLD_COPY.postPromise)
 // audit 11-10 F299: one money promise on the price step, the review step and the Stripe page.
 // @mutate src/pages/post-job/CheckoutStepView.tsx | ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) }) | ? tr("postJob.m.checkThenPost")
+// @mutate supabase/functions/create-payment/index.ts | ...(holdPlan ? { submit_type: "book" as const } : {}), |
 // @mutate supabase/functions/create-payment/index.ts | ...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}), |
-// @mutate src/components/postjob/CheckoutStep.tsx | `${payNextInLang()} ${tr("postJob.m.heldDone")}` | tr("postJob.m.heldDone")
+// @mutate src/components/postjob/CheckoutStep.tsx | `${payNext} ${tr("postJob.m.heldDone")}` | tr("postJob.m.heldDone")
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { LIVE_WALLETS, payNextInLang, payNextLine } from "@/lib/walletsLive";
@@ -29,7 +30,9 @@ describe("board 186: the pay line names only live wallets", () => {
   it("the Post a Job pay button carries it (not on a gift-covered post, which has no payment page)", () => {
     const src = blankComments(readFileSync("src/components/postjob/CheckoutStep.tsx", "utf8"));
     // F304 (owner 2026-11-11): a plain job's card says "Held safely until you approve the work.", so its line is the pay line alone.
-    expect(src).toContain('giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNextInLang() : `${payNextInLang()} ${tr("postJob.m.heldDone")}`');
+    expect(src).toContain('giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNext : `${payNext} ${tr("postJob.m.heldDone")}`');
+    // JOB-118: a far-out hold's page offers no bank and saves the card.
+    expect(src).toContain("const payNext = savedForLater ? payNextSavedInLang() : payNextInLang();");
   });
 
   it("the charge moment is said early (owner 2026-10-21, friction 2): price screen, review screen, button", () => {
@@ -65,9 +68,13 @@ describe("board 186: the pay line names only live wallets", () => {
     const form = blankComments(readFileSync("src/pages/post-job/FormStep.tsx", "utf8"));
     expect(form).not.toMatch(/isn't charged until/);
     // The Stripe page: under the Pay button, the real hold, card and bank told apart.
-    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Pay by card and it's held for $25, not charged: you're only charged when you hire someone. Pay by bank and it's charged now. Either way the money is held until you approve the work.");
-    expect(CARD_HOLD_COPY.checkout(4200, 200)).toContain("held for $42, including the one-time $2 setup fee, not charged");
+    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Your card is held for $25, not charged. You're only charged when you hire a Helpr. Paying by bank? It's charged now. Either way, the money is held until you approve the work.");
+    // JOB-113: one plain sentence each, no colons, and the setup fee's "once" is its own sentence.
+    expect(CARD_HOLD_COPY.checkout(4200, 200)).not.toContain(":");
+    expect(CARD_HOLD_COPY.held(4200, 200)).not.toContain(":");
+    expect(CARD_HOLD_COPY.checkout(4200, 200)).toContain("held for $42, including the one-time $2 setup fee, not charged. You're only charged when you hire a Helpr. The $2 setup fee is charged once per account.");
     const edge = blankComments(readFileSync("supabase/functions/create-payment/index.ts", "utf8"));
     expect(edge).toContain("...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}),");
+    expect(edge).toContain('...(holdPlan ? { submit_type: "book" as const } : {}),');
   });
 });

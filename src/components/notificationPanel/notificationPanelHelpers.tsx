@@ -274,6 +274,7 @@ const PLAIN_NOTICE_WORDS: ReadonlyArray<[RegExp, string]> = [
   [/\bEvery Helpr on your crew is paid\b/g, "Everyone on your crew gets paid"],
   [/\bYour Helpr is paid\b/g, "The person who did your job gets paid"],
   [/\bthe hold on your card was released\b/g, "the money we set aside on your card is back with you"],
+  [/\bwe released the hold on your card\b/g, "the money we set aside on your card is back with you"],
   // Order matters: the mid-sentence "... and you get no strike." must be read before the sentence-start rule below.
   [/\band you get no strike\./g, "and there's no penalty."],
   [/\b[Yy]ou get no strike\./g, "No penalty."],

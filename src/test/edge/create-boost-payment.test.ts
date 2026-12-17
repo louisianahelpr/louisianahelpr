@@ -41,6 +41,9 @@
 // @mutate supabase/functions/create-boost-payment/index.ts | withWalletCustomer(supabaseAdmin, stripe, user, stripeMode, async (customerId) => | ((_a: unknown, _b: unknown, _c: unknown, _d: unknown, f: (c: string, r: boolean) => unknown) => stripe.customers.list({ email: user.email, limit: 1 }).then((l: { data: Array<{ id: string }> }) => f(l.data[0]?.id ?? "cus_byemail", false)))(supabaseAdmin, stripe, user, stripeMode, async (customerId) =>
 // @mutate supabase/functions/create-boost-payment/index.ts |     if (error instanceof StripeCustomerUnavailable) { |     if (false) {
 // @mutate supabase/functions/create-boost-payment/index.ts |       adaptive_pricing: { enabled: false }, |
+// JOB-106: no boost for a job the feed cannot show, or one whose listing closes before the boost ends.
+// @mutate supabase/functions/create-boost-payment/index.ts |     if (notBoostable) return fail(409, notBoostable); |
+// @mutate supabase/functions/_shared/boostEligibility.ts |   if (closes !== null && Number.isFinite(closes) && closes - nowMs < BOOST_DURATION_HOURS * 3_600_000) { |   if (false) {
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
@@ -85,6 +88,11 @@ function seed(tier: string) {
         status: "open",
         title: "Mow the lawn",
         boost_expires_at: null,
+        // JOB-106: a listed job with no date (its listing never closes on its own).
+        payment_status: "escrow",
+        date_needed: null,
+        date_window_end: null,
+        start_time: null,
       },
     ],
   };
@@ -576,5 +584,51 @@ describe("create-boost-payment — no member boost perks while memberships are o
     expect(body.free).not.toBe(true);
     const [params] = stripeMock.checkout.sessions.create.mock.calls[0] as [Record<string, any>];
     expect(params.line_items[0].price_data.unit_amount).toBe(BOOST_FEE_CENTS);
+  });
+});
+
+describe("create-boost-payment — only a listed job whose listing outlasts the boost (JOB-106)", () => {
+  beforeEach(() => {
+    resetSupabaseMock();
+    resetSharedMocks();
+    resetStripeMock();
+    resetEnv();
+  });
+
+  const withJob = (fields: Record<string, unknown>) => {
+    seed("free");
+    Object.assign((scenario.reads.jobs as { rows: Record<string, unknown>[] }).rows[0], fields);
+  };
+  const isoDay = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+
+  it("an unfunded or bank-pending job is refused 409 before any Stripe call or write", async () => {
+    for (const payment_status of ["unpaid", "pending", null]) {
+      resetStripeMock();
+      withJob({ payment_status });
+      const fn = await load();
+      const res = await fn.fetch(call(fn));
+      expect(res.status).toBe(409);
+      expect((await json(res)).error).toBe("Only a posted job that's still taking applicants can be boosted.");
+      expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+      expect(jobWrites()).toHaveLength(0);
+    }
+  });
+
+  it("a job whose listing closes within the boost's 24 hours is refused 409", async () => {
+    withJob({ date_needed: isoDay(Date.now()), start_time: null });
+    const fn = await load();
+    const res = await fn.fetch(call(fn));
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toBe("This job's listing closes in under 24 hours, so a boost wouldn't run its full time.");
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("a window that ends later is read: the boost goes ahead (and a held card counts as listed)", async () => {
+    withJob({ payment_status: "held", date_needed: isoDay(Date.now()), date_window_end: isoDay(Date.now() + 5 * 86_400_000) });
+    stripeMock.checkout.sessions.create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_ok" });
+    const fn = await load();
+    const res = await fn.fetch(call(fn));
+    expect(res.status).toBe(200);
+    expect(stripeMock.checkout.sessions.create).toHaveBeenCalledTimes(1);
   });
 });

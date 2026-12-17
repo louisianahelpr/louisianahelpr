@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { payNextInLang } from "@/lib/walletsLive";
+import { payNextInLang, payNextSavedInLang } from "@/lib/walletsLive";
+import { holdPlanFor, offSessionAllowed } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -92,6 +93,11 @@ export function CheckoutStep({
   };
   // JOB-099: a gift-shortfall checkout charges the rest when it posts (no hold), so the hold words never show over a gift.
   const holdSave = cardHoldOn && !isRecurring && !hasGift;
+  // JOB-118 (audit 12-03): create-payment's own rule for a far-out hold (a setup page with card and Link, no bank):
+  // the "schedule" plan, unless the job must be confirmed on a Checkout page ($300 or more, or taxed).
+  const savedForLater = holdSave && holdPlanFor(dateNeeded, startTime).kind === "schedule" &&
+    offSessionAllowed(Math.round(totalCharge * 100), category, taxKind).ok;
+  const payNext = savedForLater ? payNextSavedInLang() : payNextInLang();
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
   const { underAge } = useAgeGate();
@@ -170,7 +176,7 @@ export function CheckoutStep({
         )}
         <div className="p-5 space-y-3">
           {/* What the customer pays. A3-96: only over lines to break down; a plain job's Total stands alone. */}
-          {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">{tr("postJob.co.yourCharges")}</p>}
+          {/* JOB-123 (audit 12-03): the "Your charges" eyebrow sat right under the "Payment breakdown" heading. */}
           <CheckoutGiftNotices unavailable={giftUnavailable} loading={giftLoading} />
           {budgetRowShown && (
             <CheckoutSummaryRow label={tr("postJob.co.jobBudget")} amount={formatPriceExact(budgetNum)} />
@@ -191,7 +197,7 @@ export function CheckoutStep({
             <CheckoutSummaryRow label={tr("postJob.co.urgentCardFee")} amount={formatPriceExact(urgentCardFeeAmount)} />
           )}
           {onboardingFeeAmount > 0 && (
-            <CheckoutSummaryRow label={<>{tr("postJob.co.setupFee")} <span className="text-ds-12">{tr("postJob.co.firstJobOnly")}</span></>} amount={formatPriceExact(onboardingFeeAmount)} />
+            <CheckoutSummaryRow label={<span className="flex flex-col">{tr("postJob.co.setupFee")} <span className="text-ds-11 text-muted-foreground font-normal">{tr("postJob.co.firstJobOnly")}</span></span>} amount={formatPriceExact(onboardingFeeAmount)} />
           )}
           {/* ── Gift applied ────────────────────────────────────────────────
               The line this screen was missing. `redeem_gift_card` applies the
@@ -519,7 +525,7 @@ export function CheckoutStep({
         <p className="flex items-center justify-center gap-1.5 text-ds-11 text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--bark))" }} />
           {/* F304: a plain job's card already says the money is held, so this line does not say it twice. */}
-          {giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNextInLang() : `${payNextInLang()} ${tr("postJob.m.heldDone")}`}
+          {giftCoversEverything ? tr("postJob.m.heldDone") : plainYouPay ? payNext : `${payNext} ${tr("postJob.m.heldDone")}`}
         </p>
         {/* A second "Back to edit" ghost button used to sit under the CTA. Removed on owner instruction: the
             page-header arrow already goes back, and a back control under the pay button competes with it. */}

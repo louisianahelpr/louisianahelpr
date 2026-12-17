@@ -135,8 +135,8 @@ describe("the three fixed sites do not drift back", () => {
   });
 
   it("states the payment-success escrow amount exactly", () => {
-    // Q2087 moved the sentence into PaidAmountLine; the page hands it the escrow amount.
-    const page = site("../pages/post-job/PaymentSuccess.tsx");
+    // Q2087 moved the sentence into PaidAmountLine; the page's body (PaymentReturnBody) hands it the escrow amount.
+    const page = site("../pages/post-job/PaymentReturnBody.tsx");
     expect(page).toMatch(/<PaidAmountLine amount=\{escrowAmount\}/);
     expect(page).not.toMatch(/formatPrice\(escrowAmount\)/);
     const src = site("../pages/post-job/PaidAmountLine.tsx");

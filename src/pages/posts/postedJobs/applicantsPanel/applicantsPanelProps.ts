@@ -15,7 +15,8 @@ export interface ApplicantsPanelProps {
   applicationsError: boolean;
   onLoadApplications: (job: Job) => void;
   onAcceptApplication: (app: EnrichedApplication) => void;
-  onDeclineApplication: (app: EnrichedApplication, note: string, jobTitle: string) => void;
+  /** Resolves false when the decline didn't happen (JOB-132), so the sheet stays open. */
+  onDeclineApplication: (app: EnrichedApplication, note: string, jobTitle: string) => Promise<boolean | void> | boolean | void;
   neighborCountMap: Map<string, number>;
   completedCountsMap: Map<string, number>;
   repeatHireMap: Map<string, number>;

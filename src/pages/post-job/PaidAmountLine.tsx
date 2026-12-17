@@ -7,7 +7,26 @@ import { formatPriceExact } from "@/lib/format";
  *   payingOut  payout_pending, both sides confirmed (Q2087): "on its way to your Helpr", never "held until you confirm".
  *   otherwise  escrow: "is held securely — released when you confirm the work is done".
  */
-export function PaidAmountLine({ amount, released, payingOut }: { amount: number | null; released: boolean; payingOut: boolean }) {
+/**
+ * JOB-103 (audit 12-03): the held sum is the budget plus the urgent bonus (what escrow holds for the Helpr). When the
+ * poster paid more in all (sales tax, the one-time setup fee), one more sentence says the total and what is in it,
+ * so the receipt is exact about both.
+ */
+export function paidInAllSentence(held: number | null, paidInAll: number | null, setupFee: number | null, salesTax: number | null): string | null {
+  if (held == null || paidInAll == null || !(paidInAll - held > 0.005)) return null;
+  const parts: string[] = [];
+  if (setupFee != null && setupFee > 0) parts.push(`the one-time $${formatPriceExact(setupFee)} setup fee`);
+  if (salesTax != null && salesTax > 0) parts.push(`$${formatPriceExact(salesTax)} sales tax`);
+  return `You paid $${formatPriceExact(paidInAll)} in all${parts.length ? `, including ${parts.join(" and ")}` : ""}.`;
+}
+
+export function PaidAmountLine({ amount, released, payingOut, paidInAll = null, setupFee = null, salesTax = null }: { amount: number | null; released: boolean; payingOut: boolean; paidInAll?: number | null; setupFee?: number | null; salesTax?: number | null }) {
+  const total = paidInAllSentence(amount, paidInAll, setupFee, salesTax);
+  const line = <PaidAmountMain amount={amount} released={released} payingOut={payingOut} />;
+  return total ? <>{line} {total}</> : line;
+}
+
+function PaidAmountMain({ amount, released, payingOut }: { amount: number | null; released: boolean; payingOut: boolean }) {
   const sum = amount != null ? (
     <>
       <span className="font-semibold" style={{ color: "hsl(var(--accent-ink))" }}>

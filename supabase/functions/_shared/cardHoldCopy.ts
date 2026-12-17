@@ -20,12 +20,15 @@ export function holdDollars(cents: number): string {
  * holds sees $2 inside both, and the second hire is charged $2 less (cardHold.ts). Empty when
  * the hold carries no fee.
  */
-function setupFeeNote(amountCents: number, feeCents: number): { including: string; once: string } {
+// JOB-113 (audit 12-03): the fee's "once" clause used to hang off the main sentence with a colon ("...and you pay the
+// $2 once: if it's already paid by then, you're charged $50"), three colons in one Stripe-page sentence. It is its
+// own short sentence now.
+function setupFeeNote(feeCents: number): { including: string; once: string } {
   if (!(feeCents > 0)) return { including: "", once: "" };
   const fee = holdDollars(feeCents);
   return {
     including: `, including the one-time ${fee} setup fee`,
-    once: `, and you pay the ${fee} once: if it's already paid by then, you're charged ${holdDollars(amountCents - feeCents)}`,
+    once: ` The ${fee} setup fee is charged once per account.`,
   };
 }
 
@@ -49,23 +52,25 @@ export const CARD_HOLD_COPY = {
    */
   giftRest: "Your gift card pays first. Anything left is charged when you post, and held until you approve the work.",
   checkout: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
-    return `Pay by card and it's held for ${holdDollars(amountCents)}${note.including}, not charged: you're only charged when you hire someone${note.once}. Pay by bank and it's charged now. Either way the money is held until you approve the work.`;
+    const note = setupFeeNote(feeCents);
+    return `Your card is held for ${holdDollars(amountCents)}${note.including}, not charged. You're only charged when you hire a Helpr.${note.once} Paying by bank? It's charged now. Either way, the money is held until you approve the work.`;
   },
   heldTitle: "Your card is on hold",
   held: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
-    return `Your card is on hold for ${holdDollars(amountCents)}${note.including}. You're only charged when you hire someone${note.once}.`;
+    const note = setupFeeNote(feeCents);
+    return `Your card is on hold for ${holdDollars(amountCents)}${note.including}. You're only charged when you hire someone.${note.once}`;
   },
   scheduledTitle: "Your card is saved",
   scheduled: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(amountCents, feeCents);
+    const note = setupFeeNote(feeCents);
     return feeCents > 0
-      ? `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job${note.including}. You're only charged when you hire someone${note.once}.`
+      ? `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job${note.including}. You're only charged when you hire someone.${note.once}`
       : `Your card is saved. We'll hold ${holdDollars(amountCents)} about 4 days before the job, and you're only charged when you hire someone.`;
   },
   releasedTitle: "Your card was not charged",
-  released: (title: string) => `Nobody was hired for "${title}", so the hold on your card was released. Your card was not charged.`,
+  // JOB-127 (audit 12-03): many banks keep showing a cancelled authorization as pending for a few days.
+  released: (title: string) =>
+    `Nobody was hired for "${title}", so we released the hold on your card. You weren't charged. Your bank may show it as pending for a few days before it drops off.`,
   failedTitle: "Your card hold didn't go through",
   // JOB-095: each one names the button the job's page really has ("Pay to post"); there is no update-card or confirm control.
   failed: (title: string) => `We couldn't hold your card for "${title}", so nobody can be hired yet. Open the job and tap Pay to post to use another card.`,

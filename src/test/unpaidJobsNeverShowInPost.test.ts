@@ -25,7 +25,7 @@
  *
  * @mutate src/lib/neverPaidStatuses.ts | "unpaid", "abandoned", "failed" | "unpaid", "abandoned"
  * @mutate src/hooks/useRecentPostedJobs.ts | .or(`payment_status.is.null,payment_status.not.in.(${NEVER_PAID_STATUSES.join(",")})`) | .or(`payment_status.is.null,payment_status.not.in.(unpaid,abandoned)`)
- * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts | link: "/post-job", | link: `/posts?job=${released.id}`,
+ * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts | link: checkoutNudgeLink(String(released.id)), | link: `/posts?job=${released.id}`,
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts | if (released && released.payment_status === "failed" && released.customer_id) { | if (released && released.customer_id) {
  */
 import { describe, it, expect } from "vitest";
@@ -104,7 +104,8 @@ describe("a job nobody paid for never shows in Posts or Post a job", () => {
   // retryable inside the open session) to checkout.session.expired.
   it("a declined card sends the poster to Post a job, not to a hidden post", () => {
     const src = read("supabase/functions/stripe-webhook/handlers/checkoutSessionExpired.ts");
-    expect(src).toMatch(/link:\s*"\/post-job"/);
+    // JOB-117 (b): Post a job's finish link for this job (/post-job?finish=<id>), never Posts.
+    expect(src).toMatch(/link:\s*checkoutNudgeLink\(/);
     expect(src).not.toMatch(/link:\s*`\/posts\?job=/);
   });
 

@@ -43,6 +43,9 @@ describe("F260q: server-written notices in Spanish", () => {
     expect(noticeInSpanish('Thanks for approving "Deep clean". Your Helpr is paid Fri, Nov 6.'))
       .toBe('Gracias por aprobar "Deep clean". A su Helpr se le paga el vie 6 nov.');
     expect(noticeInSpanish("Hallie H. accepted your offer")).toBe("Hallie H. aceptó su oferta");
+    // JOB-127: the released-hold notice's new words read in Spanish too.
+    expect(noticeInSpanish('Nobody was hired for "Mow", so we released the hold on your card. You weren\'t charged. Your bank may show it as pending for a few days before it drops off.'))
+      .toBe('No se contrató a nadie para "Mow", así que liberamos la retención de su tarjeta. No se le cobró. Su banco puede mostrarla como pendiente unos días antes de que desaparezca.');
     expect(noticeInSpanish('Hallie H. applied to "Rake". Next: review and pick a Helpr before it starts Mon, Nov 9 at 3:00 PM.'))
       .toBe('Hallie H. se postuló a "Rake". Siguiente: revise y elija un Helpr antes de que empiece el lun 9 nov a las 3:00 PM.');
   });
@@ -175,5 +178,20 @@ describe("F260q: server-written notices in Spanish", () => {
     const web = blankComments(readFileSync("src/hooks/useRealtimePush.ts", "utf8"));
     expect(web).not.toContain("showLocalNotification");
     expect(blankComments(readFileSync("supabase/functions/send-push-notification/index.ts", "utf8"))).toContain("pushTextInLanguage(");
+  });
+});
+
+describe("JOB-115 / JOB-120 (20261217000852): the poster's charged and bank-arrived notices read in Spanish", () => {
+  it("titles and every message shape the trigger writes", () => {
+    expect(noticeInSpanish("Your card was charged")).toBe("Se cobró a su tarjeta");
+    expect(noticeInSpanish("Your bank payment arrived")).toBe("Llegó su pago bancario");
+    expect(noticeInSpanish('Hallie H. accepted "Paint", so your card was charged $52.00, including the one-time $2.00 setup fee. We hold it until you approve the work.'))
+      .toBe('Hallie H. aceptó "Paint", así que se cobró $52.00 a su tarjeta, incluida la tarifa única de configuración de $2.00. Lo retenemos hasta que usted apruebe el trabajo.');
+    expect(noticeInSpanish('Hallie H. accepted "Mow", so your card was charged $40.00. We hold it until you approve the work.'))
+      .toBe('Hallie H. aceptó "Mow", así que se cobró $40.00 a su tarjeta. Lo retenemos hasta que usted apruebe el trabajo.');
+    expect(noticeInSpanish('Your bank payment for "Rake" arrived, so your job is posted. Nearby Helprs can see it now.'))
+      .toBe('Llegó su pago bancario por "Rake", así que su trabajo está publicado. Los Helprs cercanos ya lo pueden ver.');
+    expect(noticeInSpanish('Your bank payment for "Haul" arrived. We hold it until you approve the work.'))
+      .toBe('Llegó su pago bancario por "Haul". Lo retenemos hasta que usted apruebe el trabajo.');
   });
 });

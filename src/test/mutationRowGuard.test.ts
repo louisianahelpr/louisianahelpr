@@ -192,9 +192,7 @@ const RISK_TABLES = [
  */
 // @two-way src/test/mutationRowGuard.test.ts:const staleAllow =
 const ALLOWLIST: Record<string, string> = {
-  "src/components/job-card/activityActions/useOfferHandlers.ts":
-    "declineApplication is deliberately conditional on .eq(\"status\", \"pending\") — a zero-row " +
-    "result means the application was already resolved in another tab, which is the intended race outcome.",
+  // useOfferHandlers.ts REMOVED (JOB-132, audit 12-03): declineApplication now reads its rows back with .select("id").
   // 16 more entries REMOVED 2026-09-22 by the two-way check below — each
   // named a file where findHits(true) matched ZERO unguarded risk-column
   // UPDATE, so the entry forgave nothing: useAdminUserActions, AdminBroadcasts,

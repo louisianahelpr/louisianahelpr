@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronRight as ChevronRightIcon, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronRight as ChevronRightIcon, Landmark, RefreshCw } from "lucide-react";
 import type { PayoutPrompt } from "@/hooks/useStripeConnectStatus";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -149,7 +149,8 @@ export function PayoutStatusRow({ prompt, onSetUp, onRetry, setupPaused = false 
             }
       }
     >
-      <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
+      {/* FTU-1460: a calm, unfinished state wears a bank icon, not an alarm. */}
+      <Landmark data-payout-setup-icon="" className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
       <StackedCopy shown={reserving ? null : "setup"} />
     </button>
   );

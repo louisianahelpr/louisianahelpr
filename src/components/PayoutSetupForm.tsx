@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
 import { PayoutStatusBones } from "./PayoutStatusBones";
 import {
-  CheckCircle, AlertCircle, Loader2, Trash2, Building2, CreditCard, ExternalLink, RefreshCw,
+  CheckCircle, AlertCircle, Loader2, Trash2, Building2, CreditCard, ExternalLink, Landmark, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
@@ -382,7 +382,8 @@ export function PayoutSetupForm({ onSettled }: {
 
       {!setupPaused && !status?.connected && (
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--burnt-sienna))" }} />
+          {/* FTU-1460: first-time setup is unfinished, not wrong: a bank icon, not an alarm. */}
+          <Landmark data-payout-where-icon="" className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} />
           <div>
             <p
               className="font-display font-bold leading-tight text-ds-16"

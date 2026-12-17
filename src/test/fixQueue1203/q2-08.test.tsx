@@ -27,7 +27,7 @@
  * @mutate src/components/shops/ShopHandoverActions.tsx | title={service ? tr("sho.ho.workDoneQ") : tr("sho.ho.gotOrderQ")} | title={service ? "Is the work done?" : "Got your order?"}
  * @mutate src/components/shops/ShopHandoverActions.tsx | {tr("sho.ho.restOwed")} | Waiting for the buyer to pay the rest.
  * @mutate src/lib/shops/handoverWords.ts |   buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), |   buyerGotIt: "I got it",
- * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "Left out for pickup.") | return order.handover_mode === "porch" ? "Left out for pickup."
+ * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "The shop leaves it out for you to pick up.") | return order.handover_mode === "porch" ? "The shop leaves it out for you to pick up."
  * @mutate src/components/shops/ShopTalk.tsx | {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")} | Only you and the shop can read this.
  * @mutate src/components/shops/ShopTalk.tsx | aria-label={send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")} | aria-label={send.isPending ? "Sending…" : "Send"}
  * @mutate src/components/shops/ShopTalk.tsx | if (!t.shop_off) return tr("msg.shop.closedRead"); | if (!t.shop_off) return "This chat is closed. You can still read it.";
@@ -84,7 +84,7 @@ import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
 import ShopReviewOrderBar from "@/components/shops/ShopReviewOrderBar";
 import { BuyerCancelOrder, BuyerCancelPreorder, ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
 import { orderDateLine } from "@/components/shops/ShopOrderCard";
-import { ShopCartProvider } from "@/components/shops/shopCart";
+import { ShopCartProvider, useShopCart } from "@/components/shops/shopCart";
 import { refundTimeLine } from "@/components/shops/shopOrderSheetWords";
 import { SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
 import { cancelPolicyText, CANCEL_POLICIES, ORDER_HOLD_TEXT, orderStatusLabel, READY_TAP_CANCELS, SHOP_SERVICE_FEE_INCLUDED } from "@/lib/shops/orders";
@@ -103,6 +103,12 @@ import { ShopOrderMessageButton, ShopTalkFromLink, ShopTalksCard, closedChatText
 import { enMessages } from "@/lib/i18n/enMessages";
 import { esMessages } from "@/lib/i18n/esMessages";
 import { Route, Routes } from "react-router-dom";
+
+/** SHO-164 (12-16): on a page with one shared order, items go in from their cards; this stands in for a card's "Add to order". */
+function Seed({ id, n = 1 }: { id: string; n?: number }) {
+  const { setQty } = useShopCart();
+  return <button type="button" data-testid={`seed-${id}`} onClick={() => setQty((q) => ({ ...q, [id]: n }))}>{`+${id}`}</button>;
+}
 
 const EN: Record<string, string> = enShopWords;
 const ES: Record<string, string> = esShopWords;
@@ -290,8 +296,10 @@ describe("SHO-197: checkout in Spanish", () => {
     items.fetchShopItems.mockResolvedValue([item("p1", "Vela"), item("p2", "Tapete", { kind: "service", subtype: "fabric_cleaning", at_buyer: true } as Partial<ShopItem>)]);
     strikes.fetchMyShopStrikes.mockResolvedValue([{ id: "k1", offender_side: "buyer", reason: "buyer_no_show", given_at: "2026-10-01T00:00:00Z", expires_at: "2026-12-01T18:00:00Z" }]);
     await spanish();
-    wrap(<ShopCartProvider><ShopOrderSheet shopId="s1" /><ShopReviewOrderBar shopId="s1" /></ShopCartProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Uno más de Vela" }));
+    wrap(<ShopCartProvider><Seed id="p1" /><Seed id="p2" /><ShopOrderSheet shopId="s1" /><ShopReviewOrderBar shopId="s1" /></ShopCartProvider>);
+    expect((await screen.findByTestId("shop-order-empty")).textContent).toBe("Toque un artículo de arriba para agregarlo a su pedido.");
+    fireEvent.click(screen.getByTestId("seed-p1"));
+    await screen.findByRole("button", { name: "Uno más de Vela" });
     fireEvent.click(screen.getByTestId("day"));
     expect(await screen.findByText(/^Usted no recogió un pedido\. Termina el 1 dic\.+$/)).toBeTruthy();
     expect(screen.getByTestId("shop-order-cancel-policy").textContent).toMatch(/^Cancele con devolución hasta 24 horas antes de la fecha de entrega/);
@@ -302,8 +310,8 @@ describe("SHO-197: checkout in Spanish", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Entrega con Helpr · / }));
     expect(screen.getByTestId("shop-order-missing").textContent).toBe("Escriba la calle y el número.");
     expect(readAll(document.body)).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Uno menos de Vela" }));
-    fireEvent.click(screen.getByRole("button", { name: "Uno más de Tapete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Quitar Vela de su pedido" }));
+    fireEvent.click(screen.getByTestId("seed-p2"));
     expect(screen.getByTestId("shop-order-service-address")).toBeTruthy();
     expect(readAll(document.body)).toEqual([]);
   });
@@ -476,7 +484,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     await spanish();
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", ready_photo_path: "p/x.jpg", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^Se recoge en persona\. La tienda lo marcó como listo\. La tienda dice que usted ya lo tiene/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^Usted lo recoge en la tienda\. La tienda lo marcó como listo\. La tienda dice que usted ya lo tiene/));
     expect(screen.getByRole("button", { name: "Ver la foto de la tienda" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "No lo recibí" }));
     expect(await screen.findByText("¿No recibió su pedido?")).toBeTruthy();
@@ -498,7 +506,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
     hv.row = row();
     const porch = await show(order({ handover_mode: "porch" }), "buyer");
     await vi.waitFor(() => expect(screen.getByTestId("shop-handover-safety").textContent).toMatch(/^Si la tienda no ha subido su foto de listo/));
-    expect(porch.textContent).toMatch(/^Se deja afuera para recoger/);
+    expect(porch.textContent).toMatch(/^La tienda se lo deja afuera para que lo recoja/);
     expect(readAll(document.body)).toEqual([]);
     cleanup();
 
@@ -550,7 +558,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
   it("SHO-511: English is word for word the same, and every handover key has its Spanish", async () => {
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^Pick up in person\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^You pick it up from the shop\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
     expect(screen.getByRole("button", { name: "I got it" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "I didn't get it" })).toBeTruthy();
     cleanup();

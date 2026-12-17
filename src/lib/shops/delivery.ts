@@ -19,6 +19,11 @@ export interface DeliveryOffer {
   radius_miles: number;
   /** Helpr delivery (20261106194913): a Helpr delivers at Declutter's price for the road miles. Read-only here. */
   helpr_delivery?: boolean;
+  /**
+   * SHO-093: Helpr delivery can really be picked (on, and the pickup address found on the map; shops_helpr_delivery_ready,
+   * the test shop_set_order_helpr_delivery applies). Undefined when Helpr delivery is off or the server has no answer yet.
+   */
+  helpr_ready?: boolean;
 }
 
 export interface DeliveryAddress {
@@ -52,8 +57,8 @@ export function shopHelprDeliveryWords(): { base: string; perMile: string; miles
 }
 
 export function deliveryFeeProblem(cents: number): string | null {
-  if (!Number.isInteger(cents) || cents % 100 !== 0) return "Use whole dollars.";
-  if (cents !== 0 && (cents < DELIVERY_FEE_MIN_CENTS || cents > DELIVERY_FEE_MAX_CENTS)) return "Make it free, or $5 to $150.";
+  if (!Number.isInteger(cents) || cents % 100 !== 0) return shopWords("Use whole dollars.");
+  if (cents !== 0 && (cents < DELIVERY_FEE_MIN_CENTS || cents > DELIVERY_FEE_MAX_CENTS)) return shopWords("Make it free, or $5 to $150.");
   return null;
 }
 
@@ -72,8 +77,10 @@ function rpcFail(error: { message: string }, words: string | null | undefined): 
 
 /** The shop's offer, from the column grant on shops. */
 export async function fetchDeliveryOffer(shopId: string): Promise<DeliveryOffer> {
-  return deliveryOfferOf(unwrap(await supabase.from("shops")
+  const offer = deliveryOfferOf(unwrap(await supabase.from("shops")
     .select("delivers, delivery_fee_cents, delivery_radius_miles, helpr_delivery").eq("id", shopId).maybeSingle()));
+  // SHO-093: with Helpr delivery on, whether the shop is ready for it (address on the map).
+  return offer.helpr_delivery ? { ...offer, helpr_ready: await fetchHelprDeliveryReady(shopId) } : offer;
 }
 
 /** SHO-106: one row's reading, shared by this fetch and the dashboard's one settings read (shopSettings.ts). */
@@ -83,6 +90,16 @@ export function deliveryOfferOf(raw: unknown): DeliveryOffer {
     delivers: row?.delivers === true, fee_cents: row?.delivery_fee_cents ?? 0, radius_miles: row?.delivery_radius_miles ?? 10,
     helpr_delivery: row?.helpr_delivery === true,
   };
+}
+
+/** SHO-093: shops_helpr_delivery_ready; undefined on a server without it yet (PGRST202), any other error throws. */
+async function fetchHelprDeliveryReady(shopId: string): Promise<boolean | undefined> {
+  const { data, error } = await supabase.rpc("shops_helpr_delivery_ready", { p_shop_id: shopId });
+  if (error) {
+    if (isMissingRpcNamed(error, "shops_helpr_delivery_ready")) return undefined;
+    rpcFail(error, rpcErrorMessage("shops_helpr_delivery_ready", error));
+  }
+  return data === true;
 }
 
 export async function setDeliveryOffer(offer: DeliveryOffer): Promise<DeliveryOffer> {
@@ -143,6 +160,17 @@ export async function fetchHelprDeliveryQuote(shopId: string, address: DeliveryA
 export async function savePickupPoint(): Promise<void> {
   const data = await invokeShopCheckoutAction({ action: "pickup_point" });
   if (data.saved !== true) throw new Error("geocode_unavailable");
+}
+
+/**
+ * SHO-076 (12-15): after the shop saves its pickup address, one Stripe Tax check at it (shop-checkout
+ * 'check_pickup_tax'): true when Stripe can tax it (an earlier refusal is cleared), false when it cannot (the address is
+ * marked, and My shop's red note shows). Nothing is charged.
+ */
+export async function checkPickupTax(): Promise<boolean> {
+  const data = await invokeShopCheckoutAction({ action: "check_pickup_tax" });
+  if (data.accepted !== true && data.accepted !== false) throw new Error("server_trouble");
+  return data.accepted === true;
 }
 
 /**

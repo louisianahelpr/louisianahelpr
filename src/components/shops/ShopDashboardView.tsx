@@ -24,10 +24,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useShopsFollowNotices } from "./useShopsFollowNotices";
 import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
 import { fetchMyShopId, fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
+import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
+import { queryKeys } from "@/lib/queryKeys";
+import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
+import type { PayoutAccountStatus } from "@/lib/payoutSetupQueries";
 import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import {
   acceptOrder,
@@ -45,7 +50,7 @@ import {
 import { orderMovedOn, shopAcceptErrorMessage, shopsErrorMessage } from "@/lib/shops/errors";
 import { parseLocalDate } from "@/lib/dateUtils";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
-import { ShopOrderCard } from "./ShopOrderCard";
+import { readyDateText, ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink, ShopTalksDashRow } from "./ShopTalk";
 import CancelPolicyPicker from "./ShopCancelPolicyPicker";
 import ShopPayoutRow, { useShopPayoutRowSettled } from "./ShopPayoutRow";
@@ -53,6 +58,7 @@ import ShopMyStrikes from "./ShopMyStrikes";
 import HandoverModePicker from "./ShopHandoverModePicker";
 import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
+import ShopHomeKitchenCard from "./ShopHomeKitchenCard";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
 import { fetchHandoverMode, shopPayoutLineShows, type HandoverMode } from "@/lib/shops/handover";
@@ -107,6 +113,8 @@ function useMinuteTick(): number {
  */
 export default function ShopDashboardView({ embedded = false, header, footer }: { embedded?: boolean; header?: (shopId: string) => ReactNode; footer?: ReactNode } = {}) {
   const { user } = useCurrentUser();
+  // SHO-267: the other side's tap shows here without a reload.
+  useShopsFollowNotices(user?.id);
   const { t } = useLanguage();
   const qc = useQueryClient();
   const now = useMinuteTick();
@@ -156,6 +164,20 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
 
   // The payout row's "is setup offered" answer joins this screen's loading gate (it renders above the orders).
   const payoutSettled = useShopPayoutRowSettled();
+  // SHO-090: at the strike limit shops_accept_order refuses (shop_owner_sell_block_reason), so Accept is not offered;
+  // Decline still drops the buyer's hold. Same query as ShopMyStrikes: one read.
+  const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false, enabled: !paused });
+  const strikeBlocked = (strikes.data?.length ?? 0) >= SHOP_STRIKE_LIMIT;
+  // SHO-091: what the shop is really paid. The first payout loses the one-time setup fee when it is due (the same
+  // answer the welcome uses, useSellerSetupFeeDue), and a card cost the shop owes comes out first.
+  const { due: setupFeeDue, cents: setupFeeCents } = useSellerSetupFeeDue();
+  // SHO-084: a first sale with no payout account says where to add one. Known only from answers already on the
+  // device (no Stripe call here): setup offered and the account's last status said payouts are off, or no sale has
+  // been captured yet (setup opens with the first one) and nothing says payouts already work.
+  const setupBlock = usePayoutSetupBlock();
+  const hire = usePayoutSetupHireStatus();
+  const connect = user?.id ? qc.getQueryData<PayoutAccountStatus | null>(queryKeys.payoutSetup.status(user.id)) : undefined;
+  const payoutsOff = setupBlock !== "paused" && (connect ? connect.payouts_enabled !== true : hire.settled && !hire.allowed);
   const accept = useMutation({
     mutationFn: (id: string) => acceptOrder(id),
     onSuccess: ({ charged }, id) => {
@@ -168,6 +190,12 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       const othersWaiting = (orders.data ?? []).some((o) => o.status === "held" && o.id !== id) || newRequests > 0;
       if (status === "answer" && !othersWaiting) toggleStatus("answer");
       refresh();
+      // SHO-077: the first capture opens payout setup (payout_setup_hire_allowed), so the payout row is asked again
+      // now, not after its 60 s staleTime or the next focus.
+      if (user?.id) {
+        void qc.invalidateQueries({ queryKey: queryKeys.activity.payoutSetupHire(user.id) });
+        void qc.invalidateQueries({ queryKey: queryKeys.payoutSetup.status(user.id) });
+      }
     },
     onError: (err) => {
       // SHO-229: the shop's own words for what it can do (decline, add stock, raise the daily limit).
@@ -196,7 +224,11 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   });
 
   // SHO-249: the names join the gate, so a title never grows from "2 × Pecan pralines" to "Ann · 2 × ..." after paint.
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || (orderIds.length > 0 && buyerNames.isLoading)))) {
+  // SHO-104: the strikes note sits above the orders, so its first read joins the gate too (it popped in and pushed them
+  // down). Only the first: a failed read refetches on ShopMyStrikes' mount and goes back to pending (no data), which
+  // must not put the gate back up (it would loop).
+  const strikesFirstRead = strikes.isLoading && strikes.errorUpdateCount === 0;
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one
@@ -232,7 +264,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   const accepted = all.filter((o) => o.status === "accepted").sort(byReadyDate);
   const earlier = all.filter((o) => o.status !== "held" && o.status !== "accepted");
 
-  // SHO-234: no " · 0" on an empty group's head.
+  // SHO-234 / SHO-098: no " · 0" on an empty group's head (the chips' truth rule: "Done", never "Done · 0").
   const head = (g: ShopGroup, n: number) => ({ id: `shop-group-${g}`, label: t(SHOP_GROUP_KEY[g]), count: n > 0 ? n : undefined });
   const toSettings = () => document.getElementById("shop-settings")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -319,7 +351,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                       </Button>
                       {/* SHO-004 review: shops_accept_order needs Shops on (require_feature), so while it is paused
                           Accept could only fail; Decline still works. */}
-                      {!paused && (
+                      {!paused && !strikeBlocked && (
                         <Button
                           type="button"
                           size="sm"
@@ -334,6 +366,9 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
                     }>
                     {paused && (
                       <p className="text-ds-13 text-muted-foreground" data-testid="shop-paused-held-order">{t("shb.paused.heldOrder")}</p>
+                    )}
+                    {!paused && strikeBlocked && (
+                      <p className="text-ds-13 text-muted-foreground" data-testid="shop-strikes-held-order">{t("shb.dash.strikesHeldOrder")}</p>
                     )}
                   </ShopOrderCard>
                   );
@@ -402,6 +437,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           )}
           <CancelPolicyPicker shopId={myId.data} />
           <CustomOrdersPicker shopId={myId.data} />
+          {/* SHO-070: the home-kitchen yearly limit and confirmation, for a shop selling home-kitchen food. */}
+          <ShopHomeKitchenCard shopId={myId.data} />
           {/* SHO-069: the daily order limit lived only under the items list on Edit my shop; the hours and pickup
               address are one link away. */}
           <ShopDailyCap shopId={myId.data} />
@@ -417,12 +454,18 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       <BrandConfirmDialog
         open={!!accepting}
         onOpenChange={(open) => { if (!open) setAccepting(null); }}
-        title={t("shb.dash.acceptTitle")}
+        // SHO-239: the title names who ordered (first name, when the read has it).
+        title={accepting && buyerNames.data?.[accepting.id] ? t("shb.dash.acceptTitleName", { name: buyerNames.data[accepting.id] }) : t("shb.dash.acceptTitle")}
         description={
           accepting
             // S047 (Shops audit 11-12): a shop-delivered order also pays the shop its delivery fee (the order card's amount).
             // Area 07 H1: the words come from the dictionary; the amount is the same expression as before.
-            ? t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) })
+            ? [
+                t(accepting.fulfillment === "shop_delivers" ? "shb.dash.acceptBodyDelivery" : "shb.dash.acceptBody", { amount: formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)), date: readyDateText(accepting.ready_date) }),
+                setupFeeDue ? t("shb.dash.welcomeSetupFee", { fee: `$${formatPriceExact(setupFeeCents / 100)}` }) : null,
+                t("shb.dash.acceptDebt"),
+                payoutsOff ? t("shb.dash.acceptPayoutSetup") : null,
+              ].filter(Boolean).join(" ")
             : ""
         }
         primaryLabel={accept.isPending ? t("shb.dash.accepting") : t("shb.dash.acceptCharge")}

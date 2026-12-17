@@ -32,8 +32,8 @@
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql | o.id::text,\n                                              v_due); | o.id::text,\n                                              o.items_cents);
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   RETURN v_due - v_debt; |   RETURN o.items_cents - v_debt;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |               ELSE o.items_cents + CASE WHEN o.fulfillment = 'shop_delivers' THEN o.delivery_cents ELSE 0 END END; |               ELSE o.items_cents END;
-// @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |   IF p_how <> 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN |   IF false THEN
-// @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'auto', 'admin') THEN |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'shop', 'auto', 'admin') THEN
+// @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |   IF p_how <> 'admin' AND EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.problem_at IS NOT NULL) THEN |   IF false THEN
+// @mutate supabase/migrations/20261216191600_shops_payout_notice_needs_payouts_on.sql |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'auto', 'admin') THEN |   IF p_how IS NULL OR p_how NOT IN ('buyer', 'shop', 'auto', 'admin') THEN
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | confirmed_how IN ('buyer', 'auto', 'admin')), | confirmed_how IN ('buyer', 'shop', 'auto', 'admin')),
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | DROP FUNCTION IF EXISTS public.shops_mark_picked_up(uuid); | SELECT 1;
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | REVOKE ALL ON FUNCTION public.shops_confirm_pickup(uuid) FROM PUBLIC, anon; | CREATE OR REPLACE FUNCTION public.shops_mark_picked_up(p uuid) RETURNS jsonb LANGUAGE sql AS $m$ SELECT public.shop_complete_handover(p, 'auto') $m$; REVOKE ALL ON FUNCTION public.shops_confirm_pickup(uuid) FROM PUBLIC, anon;
@@ -48,7 +48,7 @@
 // @mutate supabase/migrations/20261019015018_shop_ready_tap_cancel_choice.sql |                                                   COALESCE(h.ready_at, 'infinity'::timestamptz)) |                                                   greatest(COALESCE(h.ready_at, 'infinity'::timestamptz), ((o.ready_date - 1)::timestamp AT TIME ZONE 'America/Chicago')))
 // @mutate supabase/migrations/20261019015018_shop_ready_tap_cancel_choice.sql |                     WHEN 'never_shortens' THEN (o.ready_date::timestamp AT TIME ZONE 'America/Chicago') |                     WHEN 'never_shortens' THEN least((o.ready_date::timestamp AT TIME ZONE 'America/Chicago'), COALESCE(h.ready_at, 'infinity'::timestamptz))
 // @mutate supabase/migrations/20261019015018_shop_ready_tap_cancel_choice.sql |                  WHEN 'until_handover' THEN CASE o.ready_tap_cancel |                  WHEN 'until_handover' THEN CASE (SELECT s.ready_tap_cancel FROM public.shops s WHERE s.id = o.shop_id)
-// @mutate supabase/migrations/20261103044956_shop_settings_declutter_wanted_not_found_is_404.sql |   UPDATE public.shops SET ready_tap_cancel = p_choice, updated_at = now() WHERE owner_id = v_uid; |   UPDATE public.shops SET ready_tap_cancel = p_choice, updated_at = now();
+// @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   UPDATE public.shops SET ready_tap_cancel = p_choice, updated_at = now() WHERE owner_id = v_uid; |   UPDATE public.shops SET ready_tap_cancel = p_choice, updated_at = now();
 // @mutate supabase/migrations/20261019015018_shop_ready_tap_cancel_choice.sql | CREATE TRIGGER trg_shop_orders_ready_tap_cancel BEFORE INSERT OR UPDATE OF ready_tap_cancel ON public.shop_orders | CREATE TRIGGER trg_shop_orders_ready_tap_cancel BEFORE INSERT ON public.shop_orders
 // @mutate supabase/migrations/20261206212944_shops_full_days_skip_preorders_downloads.sql | 'ready_tap_cancel', s.ready_tap_cancel, |
 // @mutate supabase/migrations/20261019015018_shop_ready_tap_cancel_choice.sql | REVOKE ALL ON FUNCTION public.shops_set_ready_tap_cancel(text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_set_ready_tap_cancel(text) FROM anon;
@@ -235,7 +235,8 @@ describe("Shops M2: the handover and the shop's payout keep their gates (2026101
   it("8. the SHOP picks what an early ready tap does: its own shop only, default 'from the day before', frozen on each order, and the buyer reads it before paying (owner 2026-10-19, Q2155)", () => {
     const set = body("shops_set_ready_tap_cancel");
     expect(set).toMatch(/\bBEGIN\s+PERFORM\s+public\.require_feature\('shops'\);\s+IF\s+public\.is_caller_banned\(\)\s+THEN/i);
-    expect(set).toMatch(/v_uid\s*:=\s*public\.shops_assert_owner_eligible\(\);/i);
+    // SHO-090 (20261216191800): the settings check is the owner check without the strike block (a setting starts nothing).
+    expect(set).toMatch(/v_uid\s*:=\s*public\.shops_assert_owner_settings_eligible\(\);/i);
     expect(set).toMatch(/IF\s+p_choice\s+IS\s+NULL\s+OR\s+p_choice\s+NOT\s+IN\s*\(\s*'ends_at_tap',\s*'from_day_before',\s*'never_shortens'\s*\)\s+THEN\s+RAISE\s+EXCEPTION\s+'invalid_ready_tap_cancel'/i);
     // Its OWN shop: the only write names the caller, and nothing else.
     const writes = [...set.matchAll(/UPDATE\s+public\.shops\b[^;]*;/gi)].map((m) => m[0].replace(/\s+/g, " "));

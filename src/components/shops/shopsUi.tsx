@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -78,31 +78,59 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
 }
 
 // SHO-014: each badge's words come from the dictionary (shb.badge.<key>), so Español reads Spanish.
-const BADGES: { key: keyof ShopBadges; label: MsgKey; icon: typeof IdCard }[] = [
-  { key: "id_checked", label: "shb.badge.id_checked", icon: IdCard },
-  { key: "licensed", label: "shb.badge.licensed", icon: BadgeCheck },
-  { key: "insured", label: "shb.badge.insured", icon: ShieldCheck },
-  { key: "permit", label: "shb.badge.permit", icon: FileCheck2 },
-  { key: "registered", label: "shb.badge.registered", icon: Landmark },
+// SHO-182: what each badge means and who checked it (shop_badges, 20261110195956), so a newcomer can tell a checked
+// badge from the shop's own claim.
+const BADGES: { key: keyof ShopBadges; label: MsgKey; why: MsgKey; icon: typeof IdCard }[] = [
+  { key: "id_checked", label: "shb.badge.id_checked", why: "shb.badgeWhy.id_checked", icon: IdCard },
+  { key: "licensed", label: "shb.badge.licensed", why: "shb.badgeWhy.licensed", icon: BadgeCheck },
+  { key: "insured", label: "shb.badge.insured", why: "shb.badgeWhy.insured", icon: ShieldCheck },
+  { key: "permit", label: "shb.badge.permit", why: "shb.badgeWhy.permit", icon: FileCheck2 },
+  { key: "registered", label: "shb.badge.registered", why: "shb.badgeWhy.registered", icon: Landmark },
 ];
 
-/** The badges a shop has earned (L47, L55, L56); each was checked by someone other than the owner. */
+/**
+ * The badges a shop has earned (L47, L55, L56); each was checked by someone other than the owner.
+ * SHO-182: a full-size badge is a button; tapping it shows, under the row, what was checked and by whom. The compact
+ * badges on a shop card stay plain (the card itself is the link).
+ */
 export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges | null | undefined; compact?: boolean }) {
   const { t: tr } = useLanguage();
+  const [open, setOpen] = useState<keyof ShopBadges | null>(null);
+  const whyId = useId();
   const earned = BADGES.filter((b) => badges?.[b.key]);
   if (earned.length === 0) return null;
+  const shown = earned.find((b) => b.key === open);
+  const chip = `inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 text-foreground ${compact ? "px-2 py-0.5 text-ds-11" : "px-2.5 py-1 text-ds-11"}`;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label={tr("shb.badges")}>
-      {earned.map(({ key, label, icon: Icon }) => (
-        <li
-          key={key}
-          className={`inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 text-foreground ${compact ? "px-2 py-0.5 text-ds-11" : "px-2.5 py-1 text-ds-11"}`}
-        >
-          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {tr(label)}
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-1.5">
+      <ul className="flex flex-wrap gap-1.5" aria-label={tr("shb.badges")}>
+        {earned.map(({ key, label, icon: Icon }) => (
+          <li key={key} className={compact ? chip : undefined}>
+            {compact ? (
+              <>
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {tr(label)}
+              </>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                className={`${chip} tap-44 h-auto font-normal hover:bg-muted`}
+                aria-expanded={open === key}
+                aria-controls={open === key ? whyId : undefined}
+                onClick={() => setOpen((o) => (o === key ? null : key))}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {tr(label)}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!compact && shown ? (
+        <p id={whyId} className="text-ds-11 text-muted-foreground" data-testid="shop-badge-why">{tr(shown.why)}</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -194,7 +222,26 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
     queryFn: () => fetchHasOpenShopOrder(uid!),
     enabled: allowOpenOrders && settled && !!uid,
   });
-  if (enabled) return <>{children}</>;
+  // SHO-067: a screen that already opened stays mounted when the switch turns off (typed edits and an owner's shop are
+  // not swapped for "Coming soon"); a note says Shops is closed for a short time and saving is off.
+  const wasOpen = useRef(false);
+  if (enabled) wasOpen.current = true;
+  if (enabled || wasOpen.current) {
+    // One tree shape whether on or kept open, so React keeps the screen's own state when the switch turns off.
+    const kept = !enabled;
+    return (
+      <ShopsPausedContext.Provider value={kept}>
+        <ShopsKeptOpenContext.Provider value={kept}>
+          {kept ? (
+            <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4" data-testid="shops-closed-kept-open">
+              <ShopsNotice title={tr("shb.paused.closedTitle")}>{tr("shb.paused.closedBody")}</ShopsNotice>
+            </div>
+          ) : null}
+          {children}
+        </ShopsKeptOpenContext.Provider>
+      </ShopsPausedContext.Provider>
+    );
+  }
   if (settled && allowOpenOrders && uid && openOrder.data === true) {
     return <ShopsPausedContext.Provider value>{children}</ShopsPausedContext.Provider>;
   }
@@ -217,6 +264,8 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
 
 /** SHO-004: true under a ShopsGate that let an open order through while the switch is off. */
 const ShopsPausedContext = createContext(false);
+/** SHO-067: true when ShopsGate kept an open screen after the switch turned off (it shows its own note). */
+const ShopsKeptOpenContext = createContext(false);
 
 /** SHO-004: true when ShopsGate let an open order through with Shops switched off (the screen shows orders only). */
 export function useShopsPaused(): boolean {
@@ -226,8 +275,9 @@ export function useShopsPaused(): boolean {
 /** SHO-004: "Shops is paused for now", shown on an order list only while ShopsGate let it through switched off. */
 export function ShopsPausedNotice() {
   const paused = useShopsPaused();
+  const keptOpen = useContext(ShopsKeptOpenContext);
   const { t: tt } = useLanguage();
-  if (!paused) return null;
+  if (!paused || keptOpen) return null;
   return <ShopsNotice title={tt("shb.paused.title")}>{tt("shb.paused.body")}</ShopsNotice>;
 }
 

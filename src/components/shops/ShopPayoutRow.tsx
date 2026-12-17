@@ -24,10 +24,10 @@ export function useShopPayoutRowSettled(): boolean {
   return sw.settled && (!sw.on || hire.settled);
 }
 import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatusRow";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 export default function ShopPayoutRow() {
-  const navigate = useNavigate();
-  const { payoutPrompt, refetchStatus } = useStripeConnectStatus();
   // Owner ruling 2026-10-23: payout setup is paused; the row says so instead of "Set up".
   const setupBlock = usePayoutSetupBlock();
   // Setup only when owed (owner 2026-10-27): an owner with no captured order
@@ -41,12 +41,22 @@ export default function ShopPayoutRow() {
   // (an earlier try) let that row pop in and push the orders down 142px at 375 (CLS 0.137, Builder 1's
   // screenshot pass with a tester account).
   if (setupBlock !== null) return null;
+  return <ShopPayoutRowOffered setupPaused={setupBlock === "paused"} />;
+}
+
+/** SHO-094: the Stripe status read (~0.4 s edge call) runs only once setup is offered, never for an owner nobody owes. */
+function ShopPayoutRowOffered({ setupPaused }: { setupPaused: boolean }) {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { payoutPrompt, refetchStatus } = useStripeConnectStatus();
   return (
     <PayoutStatusRow
       prompt={payoutPrompt}
       onSetUp={() => navigate("/profile?tab=payment")}
       onRetry={refetchStatus}
-      setupPaused={setupBlock === "paused"}
+      setupPaused={setupPaused}
+      // SHO-084: a shop owner who never started setup reads that a sale's money is waiting, not "Finish".
+      setupWords={{ lead: t("shb.payout.rowLead"), rest: t("shb.payout.rowRest"), action: t("shb.payout.rowAction") }}
     />
   );
 }

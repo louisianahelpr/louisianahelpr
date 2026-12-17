@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useShopsFollowNotices } from "./useShopsFollowNotices";
 import { cancelOrderRequest, fetchMyOrders, type ShopOrder } from "@/lib/shops/orders";
 import { orderMovedOn, shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
@@ -87,6 +88,8 @@ function NoOrdersYet() {
 export default function ShopMyOrdersView({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useLanguage();
   const { user } = useCurrentUser();
+  // SHO-267: the other side's tap shows here without a reload.
+  useShopsFollowNotices(user?.id);
   const qc = useQueryClient();
   const paused = useShopsPaused();
   const [params, setParams] = useSearchParams();

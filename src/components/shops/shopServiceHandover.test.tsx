@@ -7,7 +7,7 @@
  *
  * @mutate src/lib/shops/handoverWords.ts |   return order.shop_order_lines.some((l) => l.kind === "service" \|\| !!l.at_buyer); |   return false;
  * @mutate src/components/shops/ShopHandoverActions.tsx |       ) : side === "shop" && service ? ( |       ) : side === "shop" && false ? (
- * @mutate src/lib/shops/handoverWords.ts |   if (order.fulfillment === "shop_delivers") return wordInLang("sho.ho.introShopDelivers", "The shop delivers."); |
+ * @mutate src/lib/shops/handoverWords.ts |   if (order.fulfillment === "shop_delivers") return wordInLang("sho.ho.introShopDelivers", "The shop delivers it to you."); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import type { ShopOrder } from "@/lib/shops/orders";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} })); // SHO-267: the Shops live refresh opens no channel here
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/components/ui/BrandConfirmDialog", () => ({
@@ -63,7 +64,8 @@ describe("a service's shop side", () => {
     expect(screen.queryByRole("button", { name: /photo/i })).toBeNull();
     expect(screen.queryByRole("button", { name: "Mark ready" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Handed over" })).toBeNull();
-    expect(screen.getByTestId("shop-handover-actions").textContent).toContain("The shop marks it done when the work is finished.");
+    // SHO-268: the shop's own card speaks to the shop.
+    expect(screen.getByTestId("shop-handover-actions").textContent).toContain("You mark it done when the work is finished.");
     fireEvent.click(done);
     fireEvent.click(screen.getByRole("button", { name: "confirm Mark complete" }));
     await vi.waitFor(() => expect(handover.markHandedOver).toHaveBeenCalledWith("o1"));
@@ -97,7 +99,7 @@ describe("goods keep the goods step", () => {
   it("a shop delivery never reads Pick up in person (#14)", async () => {
     show(order({ fulfillment: "shop_delivers" }, { kind: "made", title: "Candle" }), "buyer");
     const box = await screen.findByTestId("shop-handover-actions");
-    expect(box.textContent).toContain("The shop delivers.");
-    expect(box.textContent).not.toContain("Pick up in person");
+    expect(box.textContent).toContain("The shop delivers it to you.");
+    expect(box.textContent).not.toMatch(/Pick up in person|pick it up from the shop/);
   });
 });

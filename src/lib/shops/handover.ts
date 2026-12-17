@@ -31,13 +31,22 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
 
-/** The two choices in the words a shop reads when it picks, and a buyer before paying. */
-export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: string }> = {
+/** The two choices in the words a buyer reads before paying; `shop` is what the shop reads when it picks (SHO-083:
+ * in the shop's own voice; SHO-073: the porch choice names what a missing ready photo costs, as shop_refund_sweep does). */
+export const HANDOVER_MODE_TEXT: Record<HandoverMode, { label: string; detail: string; shop: { label: string; detail: string } }> = {
   in_person: {
+    shop: {
+      label: "Hand it over in person (default)",
+      detail: "You hand the order to the buyer. They tap \"I got it\", or you tap \"Handed over\" and you're paid 48 hours later unless they report a problem.",
+    },
     label: "Pick up in person",
     detail: "The buyer picks the order up from you and taps \"I got it\". Or you tap \"Handed over\", and you're paid 48 hours later unless the buyer reports a problem.",
   },
   porch: {
+    shop: {
+      label: "Leave it out with a photo",
+      detail: "You leave the order out at your pickup spot and take a photo. You're paid 48 hours after the photo, or after the ready day starts if that's later, unless the buyer reports a problem. No ready photo by 3 days after the ready date: the buyer is refunded in full, the card cost comes out of your next payout, and it counts as a Shops strike.",
+    },
     label: "Left out for pickup",
     detail: "You leave the order out and take a photo of it. The buyer taps \"I got it\". With your photo, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.",
   },
@@ -150,11 +159,16 @@ export async function readyPhotoUrl(path: string): Promise<string | null> {
 }
 
 /** The shop: ready (left out: photoPath required; in person: optional). */
-export async function markReady(orderId: string, photoPath: string | null): Promise<void> {
-  const { error } = await supabase.rpc("shops_mark_ready", { p_order_id: orderId, p_photo_path: photoPath as string });
+/**
+ * SHO-267: the server's answer ('ready', or 'already_handed_over' when the buyer finished the order first), so the
+ * toast never says "The buyer is told" for a tap that told nobody.
+ */
+export async function markReady(orderId: string, photoPath: string | null): Promise<string | null> {
+  const { data, error } = await supabase.rpc("shops_mark_ready", { p_order_id: orderId, p_photo_path: photoPath as string });
   // SHO-265: a deposit order's ready photo waits for the rest (charged from the ready date); say so to the shop, never
   // "We've asked the buyer to pay it" (nobody was asked yet).
   if (error) rpcFail(error, balanceNotPaid(error) ? wordsOr("sho.ho.photoAfterRestErr") : rpcErrorMessage("shops_mark_ready", error));
+  return rpcResult(data);
 }
 
 /** SHO-265: the balance gate's refusal (trg_shop_handovers_balance_gate), whatever RPC it came through. */
@@ -167,17 +181,25 @@ function wordsOr(key: "sho.ho.photoAfterRestErr" | "sho.ho.payRestFirst"): strin
   return words && words !== key ? words : SHOPS_ERROR_COPY.balance_not_paid;
 }
 
+/** The `result` of a handover RPC's jsonb answer (null when it has none). */
+function rpcResult(data: unknown): string | null {
+  const r = (data as { result?: unknown } | null)?.result;
+  return typeof r === "string" ? r : null;
+}
+
 /** The shop (in person): "Handed over". Never finishes the order: the buyer has 48 hours to report a problem. */
-export async function markHandedOver(orderId: string): Promise<void> {
-  const { error } = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
-  if (!error) return;
+export async function markHandedOver(orderId: string): Promise<string | null> {
+  // SHO-267: 'marked', 'already_marked', or 'already_handed_over' (the buyer tapped "I got it" first): no error on the
+  // last two, so the caller words the toast from the answer, never "The buyer has 48 hours" on a finished order.
+  const { data, error } = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
+  if (!error) return rpcResult(data);
   // Custom orders (50% deposit): the rest is not paid yet. The tap tries the saved card once, then hands over only
   // if it took; otherwise the refusal's own words stand (the buyer has been asked to pay it).
   if (/balance_not_paid/.test(error.message ?? "")) {
     const { paid } = await chargeOrderRest(orderId);
     if (paid) {
       const again = await supabase.rpc("shops_mark_handed_over", { p_order_id: orderId });
-      if (!again.error) return;
+      if (!again.error) return rpcResult(again.data);
       rpcFail(again.error, rpcErrorMessage("shops_mark_handed_over", again.error));
     }
   }
@@ -340,8 +362,22 @@ export function shopPayoutLineShows(o: { status: string; close_reason?: string |
   return o.status === "handed_over" || (o.status === "cancelled" && SHOP_PAID_CLOSE_REASONS.has(o.close_reason ?? ""));
 }
 
+/** "Mon, Dec 8" in Louisiana time (a payout's executed_at). */
+function payoutDayText(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+}
+
+/**
+ * SHO-266: where a pending payout stands for this shop: payouts work ("ready"), no payout account yet ("needs_setup"),
+ * payout setup not offered right now ("blocked"), or not known (null: the neutral words).
+ */
+export type ShopPayoutSetup = "ready" | "needs_setup" | "blocked" | null;
+
 /** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
-export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts">): string {
+export function payoutText(
+  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at">>,
+  payoutSetup: ShopPayoutSetup = null,
+): string {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
   // H4: the one-time setup fee is counted inside debt_cents on the server; it is named apart from card fees.
   const setup = Math.max(0, Number(p.setup_fee_cents ?? 0));
@@ -352,14 +388,22 @@ export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt
   ];
   const debt = parts.length > 0 ? ` (${parts.join(" and ")} ${parts.length > 1 ? "were" : "was"} taken out)` : "";
   switch (p.status) {
-    case "succeeded": return `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
+    // SHO-266: the day it went out, and when the bank shows it.
+    case "succeeded": return p.executed_at
+      ? t("shb.payout.sentOn", { amount: dollars(p.amount_cents), date: payoutDayText(p.executed_at), debt })
+      : `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
     case "nothing_due": return `This order paid off ${dollars(cardDebt)} of card processing costs you owed, so nothing was sent.`;
     // Not "on its way": a pending payout may still wait for payout setup, a payout hold or a review (money review 6).
     // SHO-441: after 12 tries the money job stops (shop_payouts_due takes attempts < 12); an admin sends it by hand.
     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return t("shb.payout.byHand", { amount: dollars(p.amount_cents) });
       return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
     // SHO-258: true for a shop that is set up and one that is not (the old words read as if every shop still had a step).
-    case "pending": return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
+    // SHO-266: said for where this shop stands, never "in Settings" (not a screen) or a hold that isn't there.
+    case "pending":
+      if (payoutSetup === "ready") return t("shb.payout.pendingReady", { amount: dollars(p.amount_cents), debt });
+      if (payoutSetup === "needs_setup") return t("shb.payout.pendingNeedsSetup", { amount: dollars(p.amount_cents), debt });
+      if (payoutSetup === "blocked") return t("shb.payout.pendingBlocked", { amount: dollars(p.amount_cents), debt });
+      return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
     // SHO-258: an admin is holding this payout (a refund made in Stripe, a payee check): it was a blank line.
     case "held_for_review": return t("shb.payout.heldForReview", { amount: dollars(p.amount_cents), debt });
     // SHO-441: what an admin's "Mark settled by hand" leaves.

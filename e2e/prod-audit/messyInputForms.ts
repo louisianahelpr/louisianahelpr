@@ -1250,5 +1250,7 @@ export const EXPLORE_CREDITED: readonly string[] = [
   "src/components/postjob/GroupJobCard.tsx",
   "src/components/postjob/LogisticsSection.tsx",
   "src/components/profile/SecurityTab.tsx",
+  // Split out of SecurityTab (visual train 12-17, size ratchet): the app-lock "lock again after" picker on the same tab.
+  "src/components/profile/AppLockGracePicker.tsx",
   "src/pages/profile/giftCards/RecipientPicker.tsx",
 ];

@@ -39,7 +39,7 @@ function openingTag(src: string, from: number): string {
 describe("#3491: a control's accessible name contains the words it shows (WCAG 2.5.3)", () => {
   it("YouCard's photo button is out of the tab order and the tree (it repeats the text button)", () => {
     const src = read("components/profile/profileLanding/YouCard.tsx");
-    const at = src.indexOf('<button type="button" onClick={open}');
+    const at = src.indexOf('<button type="button" onClick={needsPhoto ? openEdit : open}');
     expect(at).toBeGreaterThan(-1);
     const tag = openingTag(src, at);
     expect(tag).toContain('aria-hidden="true"');

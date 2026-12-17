@@ -74,7 +74,11 @@ function useCreateRows(open: boolean) {
     ],
     // SHO-021: with a shop, "Add an item" opens the item editor (/shops/mine#add-item), as every other add-item entry
     // does; while the read is out the row draws a bone, so the words never flip under the member's thumb.
-    shops: [{ label: hasShop ? t("cs.addProduct") : t("cs.openShop"), path: hasShop ? "/shops/mine#add-item" : "/shops/mine", pending: shopsOn && open && myShop.isPending }],
+    shops: [{
+      label: hasShop ? t("cs.addProduct") : t("cs.openShop"),
+      path: hasShop ? "/shops/mine#add-item" : "/shops/mine",
+      pending: shopsOn && open && myShop.isPending,
+    }],
     homes: [{ label: t("cs.listRent"), path: "/rentals?tab=own&add=1" }],
   };
   return { isOn, isPreview, actions };

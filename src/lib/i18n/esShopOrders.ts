@@ -79,7 +79,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "shv.editShop": "Editar la tienda",
   "shv.following": "Siguiendo",
   "shv.follow": "Seguir",
-  "shv.followToast": "Ahora sigue a {name}. Le avisaremos cuando agregue algo nuevo, como máximo una vez al día.",
+  "shv.followToast": "Siguiendo. Le avisaremos cuando {name} agregue algo nuevo, como máximo una vez al día.",
   "shv.followSettings": "Ajustes",
   "shv.hidden": "Louisiana Helpr ocultó su tienda.",
   "shv.pausedVisitor": "Esta tienda está en pausa por ahora.",

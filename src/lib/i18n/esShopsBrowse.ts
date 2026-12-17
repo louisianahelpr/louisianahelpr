@@ -148,7 +148,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.decline": "Rechazar",
   "shb.dash.accept": "Aceptar",
   "shb.dash.accepted": "Aceptado. Se cobró la tarjeta del comprador.",
-  "shb.dash.acceptedNamed": "Aceptado. Se cobró la tarjeta de {name}. Ahora está en Por hacer, para el {date}.",
+  "shb.dash.acceptedNamed": "Aceptado. La tarjeta de {name} ya tiene el cargo. Ahora está en Por hacer, para el {date}.",
   "shb.dash.acceptedTo": "Aceptado. Se cobró la tarjeta del comprador. Ahora está en Por hacer, para el {date}.",
   "shb.dash.acceptedSoon": "Aceptado. El cobro termina en unos minutos.",
   "shb.dash.declined": "Rechazado. No se cobró la tarjeta del comprador.",

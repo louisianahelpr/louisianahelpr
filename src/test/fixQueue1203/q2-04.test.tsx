@@ -11,7 +11,7 @@
  *   SHO-478  a 409 refusal was a toast; step 2 showed nothing.
  *   SHO-008  a found shop answered "noindex, follow" even with Shops open to everyone; vercel.json noindexed /shops/*.
  *
- * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
+ * @mutate supabase/migrations/20261217025000_shops_captured_words_name_the_gift.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
  * @mutate supabase/migrations/20261217023052_shops_order_notices_retire.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && failed && !checking) return <ShopsCheckFailed | if (false) return <ShopsCheckFailed
  * @mutate src/pages/shops/ShopPage.tsx |   if (failed && lastAnswer === null) return | if (false) return
@@ -110,7 +110,7 @@ beforeEach(() => {
 describe("SHO-257: Accept records the capture even when the Helpr task can't open", () => {
   it("SHO-257: shop_order_captured opens the task inside its own EXCEPTION block and falls back to a pickup", () => {
     const d = defs.get("shop_order_captured");
-    expect(d?.file).toContain("20261206193851_shops_capture_falls_back_to_pickup.sql");
+    expect(d?.file).toContain("20261217025000_shops_captured_words_name_the_gift.sql"); // SHO-485 restated it (words only)
     const f = def("shop_order_captured");
     const open = f.indexOf("PERFORM public.shop_delivery_open_task(o.id);");
     expect(open).toBeGreaterThan(0);

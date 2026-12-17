@@ -125,3 +125,13 @@ describe("SHO-481: Download my data carries the Shops money and shop details", (
     expect(body).toContain("FROM public.shop_payouts t WHERE t.order_id IN (SELECT o.id FROM public.shop_orders o WHERE o.seller_id = v_uid))");
   });
 });
+
+describe("SHO-485: a gift-card order's capture notice says what the gift and the card each paid", () => {
+  // Backend proof: src/test/pglite/shopsGiftCapturedWords.pglite.mjs (NEW_MIGRATION=skip is red).
+  it("the newest shop_order_captured computes the card part as total + setup fee - gift", () => {
+    const f = blankSqlComments(effectiveDefs("supabase/migrations").get("shop_order_captured")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(f).toContain("v_card := GREATEST(o.total_cents + v_fee - v_gift, 0);");
+    expect(f).toContain("Your gift balance paid all $%s.");
+    expect(f).toContain("$%s came from your gift balance and $%s was charged to your card%s.");
+  });
+});

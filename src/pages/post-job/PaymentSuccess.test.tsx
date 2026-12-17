@@ -143,7 +143,7 @@ describe("PaymentSuccess", () => {
     it("tells the user what to do next and gives a way out", async () => {
       renderAt();
       await screen.findByText(/double-checking your payment/i);
-      expect(screen.getByRole("button", { name: /see your posted jobs/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^open posts$/i })).toBeInTheDocument(); // FTU-0300
       expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /contact support/i })).toBeInTheDocument();
       expect(screen.getByText(/don't pay again/i)).toBeInTheDocument();
@@ -509,7 +509,11 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
       error: null,
     };
     renderAt();
-    await screen.findByRole("heading", { level: 1, name: /^payment confirmed\.$/i });
+    // FTU-0276: an offer sent, its one Helpr named as the only one who sees it, and the primary opens the offer.
+    await screen.findByRole("heading", { level: 1, name: /^your offer is sent$/i });
+    expect(screen.getByText("Sent to the Helpr you picked. If they don't accept in time, it opens to all Helprs.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^view your offer$/i })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Nearby Helprs can see it/);
   });
 
   it.each(cases)("status %s marks %s and offers %s", async (status, step, primary) => {
@@ -542,4 +546,4 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
 // @mutate src/pages/post-job/PaymentSuccess.tsx |           if (status === "payout_pending") setPayingOut(true); |
 // @mutate src/pages/post-job/PaymentSuccess.tsx | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released"]); | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released", "unpaid", "refunded"]);
 // @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   const at = Math.min(3, Math.max(0, current)); |   const at = 0;
-// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants
+// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (offerWaiting ? "View your offer" : applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants

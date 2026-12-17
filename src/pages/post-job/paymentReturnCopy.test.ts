@@ -20,3 +20,10 @@ describe("payment return headline (board 56)", () => {
     expect(new Set(headings).size).toBe(STATES.length);
   });
 });
+
+describe("FTU-0276: a held direct offer", () => {
+  it("is an offer sent, not 'Payment confirmed.'", () => {
+    expect(paymentHeading("held", false, true)).toBe("Your offer is sent");
+    expect(paymentHeading("held", true, true)).toBe("Your job is live");
+  });
+});

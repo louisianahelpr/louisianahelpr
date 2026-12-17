@@ -1397,7 +1397,7 @@ serve(async (req) => {
               name: `Helpr Job: ${job.title}`,
               // Payer-facing words only (audit 2026-10-29 A2-C28): no category slug, no tax terms;
               // the tax treatment rides on tax_code below.
-              description: "Held safely and paid to your Helpr once you both confirm the job is done.",
+              description: "Held safely. You approve the work, and the payment goes to your Helpr.", // FTU-0299 (JA-45)
               // Assembly/installation of tangible personal property: LA repair/install code.
               // All other categories: pass-through (no LA state tax on the labor).
               tax_code: laborTaxCode(job.category, job.tax_kind),

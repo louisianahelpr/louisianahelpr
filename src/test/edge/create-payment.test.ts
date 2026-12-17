@@ -1039,7 +1039,7 @@ describe("create-payment edge function", () => {
       );
       // A2-C28: the payer reads plain words on Stripe Checkout, never the slug or tax terms.
       const desc = args.line_items[0].price_data.product_data.description;
-      expect(desc).toBe("Held safely and paid to your Helpr once you both confirm the job is done.");
+      expect(desc).toBe("Held safely. You approve the work, and the payment goes to your Helpr."); // FTU-0299
       expect(desc).not.toMatch(/assembly|escrow|taxable|exempt/i);
     });
 

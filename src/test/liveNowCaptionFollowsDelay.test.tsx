@@ -37,3 +37,17 @@ describe("payment success: the Posted line follows the early-access delay (F15)"
     expect(screen.getByText("You review applicants and pick one.")).toBeTruthy();
   });
 });
+
+describe("FTU-0276 / FTU-0299: the direct offer and Done lines", () => {
+  it("a direct offer never says nearby Helprs can see it", () => {
+    render(<PaymentLifecycleSteps current={0} directOffer />);
+    expect(screen.getByText("Sent to the Helpr you picked. If they don't accept in time, it opens to all Helprs.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Nearby Helprs/);
+  });
+
+  it("Done says the poster approves the work, never 'you both confirm'", () => {
+    render(<PaymentLifecycleSteps current={3} />);
+    expect(screen.getByText("You approve the work, and the payment goes to your Helpr.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/both confirm/);
+  });
+});

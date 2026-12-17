@@ -17,16 +17,17 @@ export function OpenJobLimitNotice({ count = 5 }: { count?: number }) {
   return (
     <div
       className="rounded-ds-md p-4 flex items-start gap-3"
+      // FTU-0301: a limit, not an error, so a neutral muted card (no destructive red).
       style={{
-        background: "hsl(var(--destructive) / 0.07)",
-        border: "1px solid hsl(var(--destructive) / 0.35)",
+        background: "hsl(var(--muted))",
+        border: "1px solid hsl(var(--border))",
       }}
       role="alert"
       tabIndex={-1}
       data-open-job-limit=""
     >
       <div className="flex-1 min-w-0">
-        <p className="text-ds-13 font-semibold" style={{ color: "hsl(var(--destructive-ink))" }}>
+        <p className="text-ds-13 font-semibold text-foreground">
           You have {count} open jobs
         </p>
         <p className="text-ds-11 text-muted-foreground mt-0.5">
@@ -34,10 +35,10 @@ export function OpenJobLimitNotice({ count = 5 }: { count?: number }) {
         </p>
         <Link
           to="/posts"
-          className="inline-flex items-center mt-2 text-ds-11 font-semibold underline underline-offset-2 min-h-[32px]"
-          style={{ color: "hsl(var(--destructive-ink))" }}
+          className="inline-flex items-center mt-1 text-ds-13 font-semibold text-foreground underline underline-offset-2 min-h-11"
         >
-          Go to my posts
+          {/* FTU-0300: the page's one name is the nav's "Posts". */}
+          Go to Posts
         </Link>
       </div>
     </div>

@@ -17,7 +17,8 @@ const STEP_CAPTIONS = [
   "",
   "You review applicants and pick one.",
   "Your Helpr arrives and gets to work.",
-  "You both confirm, and the payment goes out.",
+  // FTU-0299 (JA-45): the payout doesn't wait on both sides confirming.
+  "You approve the work, and the payment goes to your Helpr.",
 ] as const;
 
 /**
@@ -71,13 +72,16 @@ export function lifecycleStepFor(rawStatus: string | null | undefined, released 
  * The confirmed-payment screen's tracker: THE one tracker (owner, 2026-10-21), the same four segments as chat,
  * the job page and the cards, with what the current step means under it.
  */
-export function PaymentLifecycleSteps({ current = 0 }: { current?: number | null }) {
+/** FTU-0276: a direct offer is seen only by the Helpr it went to until their window ends, never by nearby Helprs. */
+export const DIRECT_OFFER_CAPTION = "Sent to the Helpr you picked. If they don't accept in time, it opens to all Helprs.";
+
+export function PaymentLifecycleSteps({ current = 0, directOffer = false }: { current?: number | null; directOffer?: boolean }) {
   const delayMinutes = earlyAccessDelayMs(null, useMembershipsOn()) / 60_000;
   if (current === null) return null;
   const at = Math.min(3, Math.max(0, current));
   return (
     <div className="mt-3">
-      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? liveNowCaption(delayMinutes) : STEP_CAPTIONS[at], held: false }} />
+      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? (directOffer ? DIRECT_OFFER_CAPTION : liveNowCaption(delayMinutes)) : STEP_CAPTIONS[at], held: false }} />
     </div>
   );
 }

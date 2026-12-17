@@ -1,0 +1,63 @@
+/**
+ * Audit fix lane ftu-04 (12-16): first-time-user copy on the poster's job card, job page and job-done box.
+ *
+ * FTU-0387 the stalled notice and its reminders name the poster's own Mark done and release, never a missing "report a problem".
+ * FTU-0391 the missed-day sheet names the decider "our team" (JOB-467's one name), not "Louisiana Helpr".
+ * FTU-0406 one destination (/post-job?rebook=) is "Post again" on chips and links, "Post this job again" on a lone button.
+ * FTU-0408 the job-done box heading matches its button: "Book <name> again?".
+ * FTU-0415 the poster's Mark done confirm explains the extra day instead of saying "continue day".
+ *
+ * @mutate src/components/jobDone/JobDoneSummary.tsx | >Book {firstName} again?< | >Hire {firstName} again?<
+ * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label="Post again" | label="Re-Post"
+ * @mutate src/components/jobs/MissedReturnSheet.tsx | "Send to our team" | "Send to Louisiana Helpr"
+ */
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "@/test/helpers/blankNonCode";
+import {
+  STALLED_APPROVE_DISABLED_DETAIL,
+  stalledNudgeBodyPosted,
+} from "../../../supabase/functions/_shared/stalledCompletion";
+import { POSTER_FINISH_LABEL } from "../../../supabase/functions/_shared/posterFinish";
+
+const code = (f: string) => blankComments(readFileSync(resolve(__dirname, "../../..", f), "utf8"));
+
+describe("ftu-04 copy fixes", () => {
+  it("FTU-0387: the stalled detail and reminders point at Mark done and release, not a report control the card lacks", () => {
+    expect(STALLED_APPROVE_DISABLED_DETAIL).toContain(POSTER_FINISH_LABEL);
+    for (const second of [false, true]) {
+      const body = stalledNudgeBodyPosted("Mow the lawn", second);
+      expect(body).toContain(POSTER_FINISH_LABEL);
+      expect(body).not.toMatch(/report a problem/i);
+      expect(body).not.toContain("—");
+    }
+  });
+
+  it("FTU-0408: the job-done box asks 'Book <name> again?' above its Book again button", () => {
+    const src = code("src/components/jobDone/JobDoneSummary.tsx");
+    expect(src).toContain(">Book {firstName} again?<");
+    expect(src).not.toMatch(/>Hire \{firstName\} again\?</);
+  });
+
+  it("FTU-0406: the repost controls read Post again / Post this job again, never Re-Post or Repost", () => {
+    const files = [
+      "src/pages/posts/postedJobCard/steps/CompletedStep.tsx",
+      "src/pages/posts/postedJobCard/PostedCancelledBlock.tsx",
+      "src/pages/user/JobsList.tsx",
+    ];
+    for (const f of files) expect(code(f), f).not.toMatch(/"Re-Post|>\s*Re-Post|>\s*Repost\s*</);
+    expect(code(files[0])).toContain('label="Post again"');
+    expect(code(files[1])).toContain('t("jp.postThisAgain")');
+    expect(code(files[2])).toMatch(/>\s*Post again\s*</);
+  });
+
+  it("FTU-0415 + FTU-0391: the Mark done confirm explains the extra day; the missed-day sheet names our team", () => {
+    const finish = code("src/components/jobs/PosterFinishSheet.tsx");
+    expect(finish).toContain("cancels the extra day that was set");
+    expect(finish).not.toContain("ends the continue day");
+    const missed = code("src/components/jobs/MissedReturnSheet.tsx");
+    expect(missed).toContain('"Send to our team"');
+    expect(missed).not.toContain("Louisiana Helpr");
+  });
+});

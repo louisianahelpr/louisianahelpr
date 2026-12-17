@@ -1,6 +1,5 @@
 import { EyeOff } from "lucide-react"; import { t } from "@/lib/i18n/language"; import "@/lib/i18n/enJobPoster";
-import { hapticLight } from "@/lib/haptics";
-import { inLang } from "@/components/job-card/cardLineLang";
+import { hapticLight } from "@/lib/haptics"; import { inLang } from "@/components/job-card/cardLineLang";
 import { SelectBarExitButton } from "@/components/ui/SelectBarExitButton";
 import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 

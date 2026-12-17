@@ -99,8 +99,9 @@ export default function TipMoment() {
       <AppPage title={pageTitle()} backTo="/home">
         <EmptyState
           icon={HandCoins}
-          title={q.data ? "This tip isn't paid yet" : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
-          body={q.data ? "It shows here as soon as the payment goes through." : "It may have been removed, or it isn't yours to see."}
+          // FTU-0446: a failed tip (an automatic tip that wasn't charged) never promises money that won't come.
+          title={q.data ? (q.data.tip.payment_status === "failed" ? "This tip didn't go through" : "This tip isn't paid yet") : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
+          body={q.data ? (q.data.tip.payment_status === "failed" ? "Nothing was charged." : "It shows here as soon as the payment goes through.") : "It may have been removed, or it isn't yours to see."}
           // V-297: never a dead end. Tips live in You › Money, and Go home is the way out, as on the profile-gone page.
           action={
             <div className="flex flex-col items-center gap-3" data-tip-missing-actions="">
@@ -143,19 +144,22 @@ export default function TipMoment() {
             processing on top (tipChargeBreakdown), so the Helpr gets the whole amount shown. */}
         {isHelpr ? null : (
           <p className="text-ds-14 text-foreground" data-testid="tip-to-when">
-            {helprName ? `To ${helprName} · ${tipWhen(tip.created_at)} · ${helprName} got all of it` : `${tipWhen(tip.created_at)} · your Helpr got all of it`}
+            {/* FTU-0446: the name once, then the first name ("Sent to Jane D. on Tue, Nov 10, 1:11 AM. Jane gets all of it."). */}
+            {helprName
+              ? `Sent to ${helprName} on ${tipWhen(tip.created_at)}. ${helprName.trim().split(/\s+/)[0]} gets all of it.`
+              : `Sent on ${tipWhen(tip.created_at)}. Your Helpr gets all of it.`}
           </p>
         )}
       </div>
       {isHelpr && (
         <section aria-label="This job's pay" className="liquid-glass p-card flex flex-col gap-1.5 mt-2">
           {jobCents != null && (
-            <div className="flex justify-between text-ds-14"><span>{paidCents != null ? "Job, paid to you" : isGiveawayFixedPayJob(job) ? "Job" : "Job, you take home"}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
+            <div className="flex justify-between text-ds-14"><span>{isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job"}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
           )}
-          <div className="flex justify-between text-ds-14"><span>Tip (100%)</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
+          <div className="flex justify-between text-ds-14"><span>Tip (all yours)</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
           {jobCents != null && (
             <div className="flex justify-between border-t border-border/60 pt-2 mt-1">
-              <span className="text-ds-15 font-bold">From this job</span>
+              <span className="text-ds-15 font-bold">Total from this job</span>
               <span className="text-ds-18 font-bold" style={MONEY}>{dollars(jobCents + tipCents)}</span>
             </div>
           )}

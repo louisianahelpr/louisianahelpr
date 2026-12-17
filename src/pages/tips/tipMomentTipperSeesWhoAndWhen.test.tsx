@@ -3,7 +3,12 @@
  * way back to the job. It now says who got it and when ("To Hallie H. · Tue, Nov 10, 1:11 AM · Hallie H. got all of
  * it") and offers "See the job". The Helpr's own view is unchanged (Say thanks, its pay card).
  *
- * @mutate src/pages/tips/TipMoment.tsx | `To ${helprName} · ${tipWhen(tip.created_at)} · ${helprName} got all of it` | `To ${helprName}`
+ * FTU-0446 (audit 12-03): the line names the Helpr once ("Sent to Hallie H. on Tue, Nov 10, 1:11 AM. Hallie gets all of
+ * it."), the Helpr's rows read "Your pay for the job" / "Tip (all yours)" / "Total from this job", and a failed tip says
+ * it didn't go through and nothing was charged, never "as soon as the payment goes through".
+ *
+ * @mutate src/pages/tips/TipMoment.tsx | `Sent to ${helprName} on ${tipWhen(tip.created_at)}. ${helprName.trim().split(/\s+/)[0]} gets all of it.` | `To ${helprName}`
+ * @mutate src/pages/tips/TipMoment.tsx | q.data.tip.payment_status === "failed" ? "Nothing was charged." | false ? "Nothing was charged."
  * @mutate src/pages/tips/TipMoment.tsx | : `/jobs/${tip.job_id}`)} | : "/home")}
  */
 import { describe, it, expect, vi } from "vitest";
@@ -64,7 +69,7 @@ describe("F272a: the tipper sees who got the tip and when", () => {
     me = TIPPER;
     renderTip();
     const line = await screen.findByTestId("tip-to-when");
-    expect(line.textContent).toBe("To Hallie H. · Tue, Nov 10, 1:11 AM · Hallie H. got all of it");
+    expect(line.textContent).toBe("Sent to Hallie H. on Tue, Nov 10, 1:11 AM. Hallie gets all of it.");
     fireEvent.click(screen.getByRole("button", { name: "See the job" }));
     expect(screen.getByTestId("where").textContent).toBe(`/jobs/${JOB}`);
   });
@@ -75,5 +80,26 @@ describe("F272a: the tipper sees who got the tip and when", () => {
     expect(await screen.findByRole("button", { name: "Say thanks" })).toBeTruthy();
     expect(screen.queryByTestId("tip-to-when")).toBeNull();
     expect(screen.queryByRole("button", { name: "See the job" })).toBeNull();
+  });
+
+  it("FTU-0446: the Helpr's rows say what each figure is", async () => {
+    me = HELPR;
+    renderTip();
+    expect(await screen.findByText("Tip (all yours)")).toBeTruthy();
+    expect(screen.queryByText("Tip (100%)")).toBeNull();
+  });
+
+  it("FTU-0446: a failed tip says it didn't go through and nothing was charged", async () => {
+    me = TIPPER;
+    const before = rows.tips;
+    rows.tips = { ...(before as object), payment_status: "failed" };
+    try {
+      renderTip();
+      expect(await screen.findByText("This tip didn't go through")).toBeTruthy();
+      expect(screen.getByText("Nothing was charged.")).toBeTruthy();
+      expect(screen.queryByText(/as soon as the payment goes through/)).toBeNull();
+    } finally {
+      rows.tips = before;
+    }
   });
 });

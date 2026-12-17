@@ -3,6 +3,25 @@ import { SectionScreen } from "./SectionScreen";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { sectionByKey, type SectionKey } from "./sectionsConfig";
 import { useLanguage } from "@/lib/i18n/language";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { featureSwitchBatchKey, featureSwitchSingleKey } from "@/lib/featureSwitchQuery";
+import { SECTIONS_OPEN_QUERY_KEY } from "@/components/landing/useSectionsOpen";
+
+/**
+ * FTU-0893 / FTU-0901: is this section already known to be open for the viewer, from answers the app has in hand?
+ * Its own switch read as on (batched or single), or features_open_to_everyone naming it. Unknown counts as closed:
+ * almost every member settles on Coming soon while Shops and Homes are unlaunched, so that is the frame to draw.
+ */
+export function sectionKnownOpen(qc: QueryClient, feature: string | null, uid: string | null): boolean {
+  if (!feature) return true;
+  const everyone = qc.getQueryData<readonly string[] | null>(SECTIONS_OPEN_QUERY_KEY);
+  if (Array.isArray(everyone) && everyone.includes(feature)) return true;
+  if (!uid) return false;
+  const batch = qc.getQueryData<Record<string, boolean> | null>(featureSwitchBatchKey(uid));
+  if (batch && batch[feature] === true) return true;
+  return qc.getQueryData<boolean>(featureSwitchSingleKey(feature, uid)) === true;
+}
 
 /**
  * A section's frame while its hidden switch's answer loads (Shops, Homes; Declutter's skeleton is the same frame
@@ -20,11 +39,25 @@ import { useLanguage } from "@/lib/i18n/language";
  * Shops' phone gets the bone as well and the list doesn't jump down when the switch's answer lands.
  */
 export function SectionGateFrame({ section, label }: { section: SectionKey; label: string }) {
-  const { label: sectionLabel } = sectionByKey(section);
+  const { label: sectionLabel, feature } = sectionByKey(section);
   // SHO-014: Shops' loading title reads "Tiendas" in Español, as its settled screen does.
   const { t } = useLanguage();
-  const title = section === "shops" ? t("nav.shops") : sectionLabel;
   const desktop = useIsWebDesktop();
+  const qc = useQueryClient();
+  const { user } = useAuthReady();
+  // FTU-0893 / FTU-0901: unless the section is already known open, draw EXACTLY the closed "Coming soon" header
+  // (ShopsOpensSoon / HomesOpensSoon: no search, no tabs, no "+ Add"), so the header never changes shape when it settles.
+  if (!sectionKnownOpen(qc, feature, user?.id ?? null)) {
+    const closedTitle = section === "shops" ? t("nav.shops") : section === "homes" ? t("nav.homes") : sectionLabel;
+    return (
+      <SectionScreen section={section} title={closedTitle} globalSearch={false} search={null} showAdd={false}>
+        <p role="status" className="sr-only">
+          {label}
+        </p>
+      </SectionScreen>
+    );
+  }
+  const title = section === "shops" ? t("nav.shops") : sectionLabel;
   // Phone (owner 11-08, the Vinted header): the bar's search bone. Homes (V-482) and Shops (V-438) draw their tabs
   // row on a phone too, so their phone frames keep the tabs' place.
   const tabsBone = desktop || section === "homes" || section === "shops";

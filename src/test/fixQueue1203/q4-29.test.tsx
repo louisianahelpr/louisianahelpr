@@ -96,10 +96,19 @@ describe("Q4-29: Homes while it is closed to the member", () => {
 
   // V-438 (packet Q1-19): Shops' settled phone draws its tabs row too now, so its phone frame holds the place as well
   // (that case: src/test/fixQueue1203/q1-19-shops.test.tsx).
+  // FTU-0901: the tabs bone is for a Homes already known open (here: open to everyone); a closed one draws Coming soon's header.
   it("V-482 follow-up: Homes' phone loading frame holds the tabs row's place (the settled phone draws the tabs now)", () => {
     st.desktop = false;
-    wrap(<SectionGateFrame section="homes" label="Loading Homes" />);
+    const qc = new QueryClient();
+    qc.setQueryData(["features-open-to-everyone"], ["rentals"]);
+    render(<QueryClientProvider client={qc}><MemoryRouter><SectionGateFrame section="homes" label="Loading Homes" /></MemoryRouter></QueryClientProvider>);
     expect(document.querySelector("[data-tabs-row]")).not.toBeNull();
+  });
+
+  it("FTU-0901: Homes' loading frame while its switch is unknown has no tabs row (Coming soon's header)", () => {
+    st.desktop = false;
+    wrap(<SectionGateFrame section="homes" label="Loading Homes" />);
+    expect(document.querySelector("[data-tabs-row]")).toBeNull();
   });
 
   it("FTU-0899: a repair or listing link keeps its own title and back link over 'Coming soon', never the 404", () => {

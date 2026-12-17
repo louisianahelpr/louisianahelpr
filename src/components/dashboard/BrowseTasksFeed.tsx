@@ -28,6 +28,7 @@ import { JobsDeliveriesSlot } from "@/components/dashboard/JobsDeliveriesSlot";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
+import { BrowseHowItWorks } from "@/components/dashboard/BrowseHowItWorks";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { ScrollAwaySpacer } from "@/components/sections/ScrollAwayScope";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
@@ -514,6 +515,7 @@ export function BrowseTasksFeed({
                 {wordInLang("jh.browseHowTo", "Open a job to see the details and apply.")}
               </p>
             )}
+            {!showFullSkeleton && <BrowseHowItWorks userId={user?.id} />}
             {showFullSkeleton ? null : density === "compact" ? (
               /* Compact: plain list of 48px rows — no virtualizer needed
                  at this row height for typical feed sizes. */

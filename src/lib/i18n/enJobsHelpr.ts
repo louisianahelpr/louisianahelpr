@@ -198,6 +198,10 @@ export const enJobsHelpr = {
   "jh.ap.noDetails": "We couldn't load this job's details. You can still apply.",
   // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
   "jh.browseHowTo": "Open a job to see the details and apply.",
+  // FTU-0349: the how-it-works line on Browse (until dismissed) and above Apply.
+  "jh.howItWorks": "Apply free. If you're picked, you accept the offer, do the job, and get paid {days} days after it's approved.",
+  "jh.howItWorksLink": "How it works",
+  "jh.howItWorksHide": "Hide this tip",
   // OWN-6: the open deliveries on the Jobs list.
   "jh.dlv.title": "Deliveries you can take",
   "jh.dlv.kind": "Delivery",

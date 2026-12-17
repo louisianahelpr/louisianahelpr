@@ -333,6 +333,24 @@ describe("ShopItemsReviewCard (admin)", () => {
     await waitFor(() => expect(api.fetchPendingShopItems).toHaveBeenCalledTimes(2));
   });
 
+  it("SHO-472: a multi-line reason box, a hint while it is empty, a View shop link, Approve before Reject", async () => {
+    api.fetchPendingShopItems.mockResolvedValue([row]);
+    api.reviewShopItem.mockResolvedValue("rejected");
+    renderWith(<ShopItemsReviewCard />);
+    const approve = await screen.findByRole("button", { name: "Approve" });
+    const reject = screen.getByRole("button", { name: "Reject" });
+    expect(approve.compareDocumentPosition(reject) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: "View shop" }).getAttribute("href")).toBe("/shops/s1");
+    const box = screen.getByLabelText("Reason, if you reject it (the owner sees this)");
+    expect(box.tagName).toBe("TEXTAREA");
+    expect(screen.getByTestId("shop-item-reject-hint").textContent).toBe("Type a reason to reject. The owner reads it, and their next items are checked for 30 days.");
+    expect((reject as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(box, { target: { value: "Blurry photos" } });
+    expect(screen.queryByTestId("shop-item-reject-hint")).toBeNull();
+    fireEvent.click(reject);
+    await waitFor(() => expect(api.reviewShopItem).toHaveBeenCalledWith("it1", "2026-10-17 10:00:00.123456+00", false, "Blurry photos"));
+  });
+
   it("a failed load shows Try again, which reloads", async () => {
     api.fetchPendingShopItems.mockRejectedValueOnce(new Error("not_admin")).mockResolvedValue([]);
     renderWith(<ShopItemsReviewCard />);

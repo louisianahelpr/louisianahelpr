@@ -39,10 +39,12 @@ export interface RefundRequest {
   answered_at: string | null;
   dispute_id: string | null;
   created_at: string;
+  /** JOB-485 / JOB-486: why the sweep closed it ('coming_back', 'helpr_changed', or the job's refusal). */
+  closed_reason?: string | null;
 }
 
 const COLUMNS =
-  "id, job_id, requester_id, responder_id, refund_scope, amount_cents, budget_cents, reason, status, answer_by, answered_at, dispute_id, created_at";
+  "id, job_id, requester_id, responder_id, refund_scope, amount_cents, budget_cents, reason, status, answer_by, answered_at, dispute_id, created_at, closed_reason";
 
 /** This job's newest refund request the viewer can read (RLS: its two parties), or null. */
 export async function fetchLatestRefundRequest(jobId: string): Promise<RefundRequest | null> {
@@ -56,6 +58,43 @@ export async function fetchLatestRefundRequest(jobId: string): Promise<RefundReq
   // The table is not deployed yet (migration lag): no request can exist.
   if (isNotDeployedYet(result.error)) return null;
   return (unwrap(result) as RefundRequest | null) ?? null;
+}
+
+/** JOB-472 / JOB-464: where an agreed request's money stands: the linked dispute's execution and stamped amounts. */
+export interface RefundDispute {
+  status: string;
+  execution_status: string | null;
+  execution_refund_cents: number | null;
+  execution_helper_cents: number | null;
+}
+
+/** The dispute an agreed request became (each party can read their own job's dispute), or null. */
+export async function fetchRefundDispute(disputeId: string): Promise<RefundDispute | null> {
+  const result = await supabase
+    .from("disputes")
+    .select("status, execution_status, execution_refund_cents, execution_helper_cents")
+    .eq("id", disputeId)
+    .maybeSingle();
+  return (unwrap(result) as RefundDispute | null) ?? null;
+}
+
+/** JOB-472: an agreement our team has to finish (a party held: refund_agreements_due marks it failed). */
+export function refundAgreementHeld(d: RefundDispute | null | undefined): boolean {
+  return d?.execution_status === "failed";
+}
+
+/**
+ * JOB-485: a request the sweep closed, in the asker's words. 'coming_back' is the accepted come-back (its own line);
+ * anything else means the job moved on, so nothing was refunded through the request.
+ */
+export function refundClosedLine(closedReason: string | null | undefined): string | null {
+  if (!closedReason || closedReason === "coming_back" || closedReason === "withdrawn_by_poster") return null;
+  if (/poster_gone/.test(closedReason)) return null;
+  if (/helpr_changed/.test(closedReason)) return "Your refund request closed because the Helpr on this job changed. Nothing was refunded through it.";
+  if (/dispute_open/.test(closedReason)) return "Your refund request closed because a dispute was opened on this job. Our team decides it there.";
+  if (/job_not_active/.test(closedReason)) return "Your refund request closed because the job was cancelled or ended. Nothing was refunded through it.";
+  if (/not_held|chargeback|refunded/i.test(closedReason)) return "Your refund request closed because the payment is no longer held (for example, your bank returned it). Nothing was refunded through it.";
+  return "Your refund request closed because the job's payment changed. Nothing was refunded through it.";
 }
 
 /**
@@ -150,6 +189,11 @@ export function latestComeBackDate(now: Date = new Date()): string {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const [y, m, d] = today.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + COME_BACK_MAX_DAYS)).toISOString().slice(0, 10);
+}
+
+/** JOB-491: the earliest come-back day, today in Louisiana (a past day is refused by the server). */
+export function earliestComeBackDate(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 /** "$20" for whole dollars, "$20.50" otherwise (the server's own format). */
@@ -256,3 +300,29 @@ function notDeployedOr(notDeployed: boolean): string {
   if (notDeployed) return "This is briefly unavailable while an update finishes rolling out. Please try again in a few minutes.";
   return "Something went wrong. Check your connection and try again.";
 }
+
+/**
+ * JOB-486 / JOB-491: the agreed come-back time (accepting moves the job's date and start there), as
+ * "Thu, Dec 4 at 2:00 PM", and whether it is still ahead (Louisiana time, as refund_come_back_pending reads it).
+ */
+export function comeBackWhen(
+  job: Pick<RefundJob, "date_needed" | "start_time">,
+  now: Date = new Date(),
+): { label: string; ahead: boolean } | null {
+  const ymd = job.date_needed?.slice(0, 10);
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+  const [hh, mm] = (job.start_time ?? "00:00").split(":").map(Number);
+  const day = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${ymd}T00:00:00Z`));
+  const time = job.start_time
+    ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, hh || 0, mm || 0)))
+    : null;
+  // The wall time in Louisiana as an instant: try the CST and CDT offsets and keep the one that reads back the same.
+  const wall = `${ymd}T${String(hh || 0).padStart(2, "0")}:${String(mm || 0).padStart(2, "0")}:00`;
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  let at = new Date(`${wall}-06:00`);
+  const cdt = new Date(`${wall}-05:00`);
+  const read = (d: Date) => fmt.format(d).replace(", ", "T");
+  if (read(cdt) === wall.slice(0, 16)) at = cdt;
+  return { label: time ? `${day} at ${time}` : day, ahead: now.getTime() < at.getTime() };
+}
+

@@ -2,11 +2,21 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import { HandCoins } from "lucide-react";
 import { useRefundsOn } from "./RefundsSwitch";
 import { formatName } from "@/lib/utils";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
 import { userFacingError } from "@/lib/userFacingError";
-import { isWaiting, refundPartTotalCents, refundRushBackCents, withdrawRefundRequest, type RefundJob } from "@/lib/refundRequests";
+import {
+  comeBackWhen,
+  fetchRefundDispute,
+  isWaiting,
+  refundAgreementHeld,
+  refundClosedLine,
+  refundPartTotalCents,
+  refundRushBackCents,
+  withdrawRefundRequest,
+  type RefundJob,
+} from "@/lib/refundRequests";
 import { Money, answerByLabel, useRefundRequest } from "./refundParts";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 
@@ -56,6 +66,13 @@ function RefundRequestPanelOpen({
   feeFallbackPercent: number | null;
 }) {
   const { data: request } = useRefundRequest(job.id, true);
+  // JOB-472 / JOB-464: an agreed request's money is the linked dispute's: held for our team, on its way, or moved.
+  const { data: dispute } = useQuery({
+    queryKey: ["refund-request", job.id, "dispute", request?.dispute_id ?? null],
+    enabled: !!request?.dispute_id && request.status === "agreed",
+    staleTime: 30_000,
+    queryFn: () => fetchRefundDispute(request!.dispute_id as string),
+  });
   const [answering, setAnswering] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const queryClient = useQueryClient();
@@ -87,6 +104,7 @@ function RefundRequestPanelOpen({
   // Owner 2026-10-21: an agreed part also returns the same share of the rush fee.
   const rushBack = refundRushBackCents(job, request);
   const partTotal = refundPartTotalCents(job, request);
+  const comeBack = comeBackWhen(job);
 
   let line: ReactNode = null;
   if (askedOfMe && dueOpen) {
@@ -103,18 +121,28 @@ function RefundRequestPanelOpen({
         our team decides.
       </>
     );
+  } else if (request.status === "agreed" && !settled && refundAgreementHeld(dispute)) {
+    // JOB-472: refund_agreements_due handed it to our team (a party is held); nothing has moved.
+    line = asked ? (
+      <>{other} agreed. Our team needs to finish this refund; the payment stays on hold until then.</>
+    ) : (
+      <>You agreed. Our team needs to finish this refund; your pay for this job waits until then.</>
+    );
   } else if (request.status === "agreed" && !settled) {
+    // JOB-472: "goes out in the next few minutes", never "is on its way" before anything moved; and how long a card takes.
     line = asked ? (
       <>
         {request.refund_scope === "all" ? (
           <>
-            {other} agreed to refund all of it. Most of what you paid is on its way back to how you paid.
-            Your receipt shows the exact amount.
+            {other} agreed to refund all of it. Most of what you paid goes back to how you paid in the next few minutes (everything
+            except the card cost, and the one-time setup fee if this was your first job). Card refunds take 5-10 business days to
+            show. Your receipt shows the exact amount.
           </>
         ) : (
           <>
-            {other} agreed to your refund: <Money cents={partTotal} /> is on its way back to how you paid
+            {other} agreed. Your <Money cents={partTotal} /> refund goes back to how you paid in the next few minutes
             {rushBack > 0 ? <> (<Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee)</> : null}.
+            Card refunds take 5-10 business days to show.
           </>
         )}
       </>
@@ -124,13 +152,28 @@ function RefundRequestPanelOpen({
       ) : (
         <>
           You agreed to give back <Money cents={partTotal} />
-          {rushBack > 0 ? <> (<Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee)</> : null}. You take home your pay on the rest.
+          {rushBack > 0 ? <> (<Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee)</> : null}. Your pay on the rest goes out once it's settled.
         </>
       )
     );
   } else if (request.status === "agreed" && settled) {
+    // JOB-464: the amounts execute-dispute-split stamped, when the read has them; never a recomputation.
+    const back = dispute?.execution_refund_cents ?? null;
+    const kept = dispute?.execution_helper_cents ?? null;
     line = asked ? (
-      <>The refund {other} agreed to has been sent back to how you paid.</>
+      back != null ? (
+        <>
+          <Money cents={back} /> came back to how you paid, the refund {other} agreed to.
+          {kept != null && kept > 0 ? <> Your Helpr was paid <Money cents={kept} /> for the rest.</> : null}
+        </>
+      ) : (
+        <>The refund {other} agreed to has been sent back to how you paid.</>
+      )
+    ) : back != null ? (
+      <>
+        The refund you agreed to is settled: <Money cents={back} /> went back to them
+        {kept != null ? <>, and you take home <Money cents={kept} /></> : null}.
+      </>
     ) : (
       <>The refund you agreed to is settled.</>
     );
@@ -149,12 +192,20 @@ function RefundRequestPanelOpen({
     ) : (
       <>You offered to come back and finish instead of a refund. The payment stays on hold until they answer.</>
     );
-  } else if (request.status === "coming_back") {
+  } else if (request.status === "coming_back" || (request.status === "closed" && request.closed_reason === "coming_back" && comeBack?.ahead)) {
+    // JOB-486 / JOB-491: the sweep closes an accepted come-back within 10 minutes; the line stays until the new start,
+    // and names the person and the time.
+    const at = comeBack?.label ?? null;
     line = asked ? (
-      <>You accepted. {other} is coming back to finish at the new time.</>
+      <>You accepted. {other} is coming back to finish {at ? <>on {at}</> : "at the new time"}.</>
     ) : (
-      <>They accepted. Come back at the new time, then mark the job done again.</>
+      <>
+        {otherName?.trim() ? other : "They"} accepted. Come back {at ? <>on {at}</> : "at the new time"}, then mark the job done again.
+      </>
     );
+  } else if (request.status === "closed" && asked && refundClosedLine(request.closed_reason)) {
+    // JOB-485: a request the sweep closed no longer just vanishes from the asker's card.
+    line = <>{refundClosedLine(request.closed_reason)}</>;
   }
   if (!line) return null;
   // A3-21 (audit 11-01): the shared next-step line on both sides, deadline split out, above the panel's own details.

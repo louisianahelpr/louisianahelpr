@@ -49,13 +49,15 @@ export interface GuaranteeClaim {
   close_reason: string | null;
   poster_reject_note: string | null;
   created_at: string;
+  /** JOB-460: the dispute a 'disputed' claim became (its final status; the dispute carries the outcome). */
+  dispute_id?: string | null;
 }
 
 /** The window and limits, the same numbers as guarantee_rules() (./rules, which the Terms page reads too). */
 export { GUARANTEE_RULES };
 
 const COLUMNS =
-  "id, job_id, poster_id, helper_id, note, photo_paths, status, helpr_answer_by, fix_date, fixed_at, poster_answer_by, closed_at, close_reason, poster_reject_note, created_at";
+  "id, job_id, poster_id, helper_id, note, photo_paths, status, helpr_answer_by, fix_date, fixed_at, poster_answer_by, closed_at, close_reason, poster_reject_note, created_at, dispute_id";
 
 /** This job's claim, readable by its two parties (RLS), or null. */
 export async function fetchGuaranteeClaim(jobId: string): Promise<GuaranteeClaim | null> {
@@ -63,6 +65,33 @@ export async function fetchGuaranteeClaim(jobId: string): Promise<GuaranteeClaim
   // The table is not deployed yet (migration lag): no claim can exist.
   if (isNotDeployedYet(result.error)) return null;
   return (unwrap(result) as GuaranteeClaim | null) ?? null;
+}
+
+/** JOB-460: what the panel shows for a claim our team took over: the dispute's state and the stamped amounts. */
+export interface GuaranteeDispute {
+  status: string;
+  decided_at: string | null;
+  payout_split: { poster?: number; helper?: number } | null;
+  execution_status: string | null;
+  execution_refund_cents: number | null;
+  execution_helper_cents: number | null;
+}
+
+/** The linked dispute (each party can read their own job's dispute), or null. */
+export async function fetchGuaranteeDispute(disputeId: string): Promise<GuaranteeDispute | null> {
+  const result = await supabase
+    .from("disputes")
+    .select("status, decided_at, payout_split, execution_status, execution_refund_cents, execution_helper_cents")
+    .eq("id", disputeId)
+    .maybeSingle();
+  return (unwrap(result) as GuaranteeDispute | null) ?? null;
+}
+
+/** Where a taken-over claim stands for its parties: still deciding, decided but the money not moved, or settled. */
+export function guaranteeDisputeStage(d: GuaranteeDispute | null | undefined): "deciding" | "processing" | "settled" | "closed" {
+  if (d && (d.status === "withdrawn" || d.status === "superseded")) return "closed";
+  if (!d || (d.status !== "decided" && !d.decided_at)) return "deciding";
+  return d.execution_status === "executed" ? "settled" : "processing";
 }
 
 /** The job fields the panel reads to decide what to offer the poster. */

@@ -262,6 +262,7 @@ export const enMoneyPages = {
   "mny.h.tooShort": "Type a few more words (at least 10 letters).",
   "mny.pp.payAgain": "Pay again",
   "mny.pp.support": "Helpr support",
+  "mny.pp.chargebackPosterBody": "You or your bank disputed this charge. If that was a mistake, you can ask your bank to drop the dispute, or message Helpr support.",
   "mny.tools.label": "Money tools",
   "mny.tools.taxPdf": "Download for taxes (PDF)",
   "mny.tools.csv": "Download payouts (CSV)",

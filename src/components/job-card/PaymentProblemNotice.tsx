@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { MoneyNote } from "@/components/money/MoneyNote";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
-import { PAYMENT_PROBLEM_COPY, cardPaymentProblem } from "@/lib/jobPaymentCardState";
+import { CHARGEBACK_POSTER_BODY, PAYMENT_PROBLEM_COPY, cardPaymentProblem } from "@/lib/jobPaymentCardState";
 
 /**
  * The expanded card's word on a money problem the job status cannot show
@@ -33,7 +34,9 @@ export function PaymentProblemNotice({ job, posterJobId }: {
         style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
       >
         <p className="font-sans font-bold text-ds-15 leading-snug text-foreground">{copy.title}</p>
-        <p className="mt-0.5 text-ds-13 text-muted-foreground leading-snug">{copy.body}</p>
+        <p className="mt-0.5 text-ds-13 text-muted-foreground leading-snug">
+          {problem === "chargeback" && posterJobId ? wordInLang("mny.pp.chargebackPosterBody", CHARGEBACK_POSTER_BODY) : copy.body}
+        </p>
       </div>
       {copy.money ? <MoneyNote>{copy.money}</MoneyNote> : null}
       {/* FTU-0414: one next step. A declined payment: the poster pays again (the same /post-job?rebook= checkout the

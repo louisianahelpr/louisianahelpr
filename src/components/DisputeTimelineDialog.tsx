@@ -14,6 +14,8 @@
  * when the row hasn't been written (e.g. dispute filed before the
  * migration shipped to production). Either way the UI is the same.
  */
+import { EvidenceThumbs, attachPhotosLabel } from "@/components/disputeTimeline/EvidenceThumbs";
+import { shrinkDisputePhotos } from "@/lib/disputeEvidencePhotos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { useEffect, useState } from "react";
@@ -28,8 +30,7 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Upload, X } from "lucide-react";
+import { Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProofPhotoUrls } from "@/hooks/useProofPhotoUrls";
 import { ProofPhotoImg } from "@/components/ProofPhotoImg";
@@ -77,7 +78,6 @@ interface DisputeTimelineDialogProps {
   onUpdated: () => void;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 /** JOB-471: the settle-by clock in the reader's language ("Thu 3:00 PM" / "jue, 3:00 p. m."). */
 function settleByTime(iso: string): string {
@@ -134,7 +134,7 @@ export const DisputeTimelineDialog = ({
       setLoading(true);
       setLoadError(false);
       const { data, error } = await supabase.from("disputes")
-        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error, poster_answer")
+        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decided_via, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error, poster_answer")
         .eq("job_id", jobId)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -191,20 +191,24 @@ export const DisputeTimelineDialog = ({
     };
   }, [open, jobId, userId, reloadKey]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const valid = files.filter((f) => {
+  // JOB-480: photos are shrunk first, as the filing dialog does (shrinkDisputePhotos), so a full-size phone photo
+  // accepted at filing is accepted here too; 5 MB is only the after-shrinking backstop.
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const files = Array.from(input.files || []);
+    const allowed = files.filter((f) => {
       if (!isAllowedUploadType(f, PROOF_PHOTO_TYPES)) {
         toast.error(unsupportedUploadCopy(f, "a JPG, PNG, WebP or HEIC photo"));
         return false;
       }
-      if (f.size > MAX_FILE_SIZE) {
-        toast.error(`"${f.name}" exceeds 5 MB limit.`);
-        return false;
-      }
       return true;
     });
-    setEvidenceFiles((prev) => [...prev, ...valid].slice(0, 5));
+    const { ready, tooBig } = await shrinkDisputePhotos(allowed);
+    for (const f of tooBig) {
+      toast.error(`"${f.name}" is too large to attach, even after we shrank it. Try a screenshot of the photo instead.`);
+    }
+    setEvidenceFiles((prev) => [...prev, ...ready].slice(0, 5));
+    input.value = "";
   };
 
   const removeFile = (i: number) => setEvidenceFiles((prev) => prev.filter((_, idx) => idx !== i));
@@ -256,7 +260,7 @@ export const DisputeTimelineDialog = ({
       // and never mentioned. Evidence is not a "best effort" payload.
       if (failedUploads > 0) {
         throw new Error(
-          `${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? "" : "s"} didn't upload. Nothing was attached — try again, your evidence matters here.`,
+          `${failedUploads} of ${evidenceFiles.length} photo${evidenceFiles.length === 1 ? "" : "s"} didn't upload. Nothing was attached. Try again, your evidence matters here.`,
         );
       }
 
@@ -277,13 +281,13 @@ export const DisputeTimelineDialog = ({
           // PGRST202: the function is not deployed yet (migration lag). Say so
           // plainly; it is not a defect to report.
           if (isMissingRpcNamed(rpcErr, "rpc_add_dispute_evidence")) {
-            throw new Error("Adding evidence here isn't available yet — try again in a few minutes.");
+            throw new Error("Adding evidence here isn't available yet. Try again in a few minutes.");
           }
           // A refusal the server explains is not a defect: say what it said.
           const known = rpcErrorMessage("rpc_add_dispute_evidence", rpcErr);
           if (known) throw new Error(known);
           report(rpcErr, { tags: { source: "DisputeTimelineDialog.addEvidence" } });
-          throw new Error("Couldn't attach your evidence — the dispute may have been decided. Refresh and try again.");
+          throw new Error("Couldn't attach your evidence. The dispute may have been decided. Refresh and try again.");
         }
         setDispute({ ...dispute, evidence_urls: (merged as string[] | null) ?? [...(dispute.evidence_urls ?? []), ...newUrls] });
       } else {
@@ -301,7 +305,7 @@ export const DisputeTimelineDialog = ({
           .maybeSingle();
         if (freshJobErr) {
           report(freshJobErr, { tags: { source: "DisputeTimelineDialog.reReadLegacyEvidence" } });
-          throw new Error("Couldn't attach your evidence — try again?");
+          throw new Error("Couldn't attach your evidence. Try again?");
         }
         const existing: string[] = (freshJob?.dispute_evidence_urls as string[] | null) ?? legacy?.evidence_urls ?? [];
         const merged = [...existing, ...newUrls];
@@ -313,7 +317,7 @@ export const DisputeTimelineDialog = ({
             .select("id"),
           {
             action: "attach this evidence to the dispute",
-            rejectedMessage: "This evidence couldn't be attached — the dispute may have already been decided.",
+            rejectedMessage: "This evidence couldn't be attached. The dispute may have already been decided.",
             context: { jobId },
           },
         );
@@ -327,7 +331,7 @@ export const DisputeTimelineDialog = ({
       onUpdated();
     } catch (err: unknown) {
       hapticError();
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't upload your evidence — try again?")));
+      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn't upload your evidence. Try again?")));
     } finally {
       setSubmitting(false);
     }
@@ -401,7 +405,15 @@ export const DisputeTimelineDialog = ({
         <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : withOurTeam ? wordInLang("jw.dispute.decidingTitle", "Our team is deciding") : wordInLang("jw.dispute.openTitle", "Dispute open")} />
 
         {loading ? (
-          <DialogBody><p>Loading…</p></DialogBody>
+          <DialogBody>
+            {/* JOB-489: a skeleton of the status card (two lines and the tracker bar), not a bare "Loading…". */}
+            <div className={cardCls} style={cardStyle} data-dispute-loading="" aria-busy="true">
+              <span className="sr-only">Loading</span>
+              <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+              <div className="mt-2 h-3 w-3/4 animate-pulse rounded bg-muted" />
+              <div className="mt-3 h-1 w-full animate-pulse rounded-full bg-muted" />
+            </div>
+          </DialogBody>
         ) : loadError ? (
           <DialogBody>
             <ReportErrorScreen source="DisputeTimelineDialog" title="Couldn't load this dispute." />
@@ -432,7 +444,10 @@ export const DisputeTimelineDialog = ({
                     // No opener and not a re-open: our team filed it from a Helpr Guarantee request (JOB-459), or the
                     // filer's account is gone.
                     ? guaranteePhotos ? wordInLang("jw.dispute.openedFromGuarantee", "opened by our team from the Helpr Guarantee request") : "filed on this job"
-                    : isOpener ? "filed by you" : "filed by the other person"}
+                    : dispute?.decided_via === "agreement"
+                      // JOB-478: an agreed refund was not "filed" against anyone; both sides agreed it.
+                      ? wordInLang("jw.dispute.agreedBoth", "you both agreed")
+                      : isOpener ? "filed by you" : "filed by the other person"}
               </p>
               {!withdrawn && <DisputeTrack step={decidedAt ? 2 : 1} />}
               {settleBy && (
@@ -514,32 +529,7 @@ export const DisputeTimelineDialog = ({
                 <Label className={eyebrowCls}>
                   Add more photos
                 </Label>
-                <div className="flex flex-wrap gap-1.5">
-                  {evidenceFiles.map((file, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-1 text-ds-11 px-2 py-1 rounded-full"
-                      style={{
-                        background: "hsl(var(--bark) / 0.10)",
-                        color: "hsl(var(--bark))",
-                        border: "0.5px solid hsl(var(--bark) / 0.22)",
-                      }}
-                    >
-                      <span className="truncate max-w-[120px] font-sans font-medium">{file.name}</span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="iconCompact"
-                        onClick={() => removeFile(i)}
-                        aria-label="Remove file"
-                        className="-my-2 -mr-2 [&_svg]:size-3"
-                        style={{ color: "hsl(var(--burnt-sienna))" }}
-                      >
-                        <X className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
+                <EvidenceThumbs files={evidenceFiles} onRemove={removeFile} />
                 {evidenceFiles.length < 5 && (
                   <label
                     className="inline-flex items-center gap-1.5 text-ds-12 font-sans font-semibold cursor-pointer active:opacity-70 focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.45)]"
@@ -574,7 +564,7 @@ export const DisputeTimelineDialog = ({
               onClick={handleSubmit}
               disabled={submitting}
             >
-              {submitting ? "Uploading…" : `Upload ${evidenceFiles.length} File${evidenceFiles.length === 1 ? "" : "s"}`}
+              {submitting ? "Attaching…" : attachPhotosLabel(evidenceFiles.length)}
             </DialogPrimaryAction>
           )}
         </DialogFooter>

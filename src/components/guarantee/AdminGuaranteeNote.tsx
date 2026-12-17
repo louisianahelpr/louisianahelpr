@@ -26,7 +26,7 @@ export function AdminGuaranteeNote({ jobId }: { jobId: string }) {
           {urls.map((u, i) => (u ? <img key={c.photo_paths[i]} src={u} alt={`Guarantee photo ${i + 1}`} className="h-16 w-16 rounded object-cover" /> : null))}
         </div>
       )}
-      <p className="text-ds-11 text-foreground">The refund is the job price plus the sales tax on it; fees are kept. Use Record decision (Quick Refund is refused).</p>
+      <p className="text-ds-11 text-foreground">From a Helpr Guarantee request: the refund is the job price share plus the sales tax on it; fees are kept. Use Decide Outcome, then Record & Settle. A gift-funded job is settled by hand.</p>
     </div>
   );
 }

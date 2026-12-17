@@ -150,6 +150,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["The buyer will pick it up", "El comprador lo va a recoger"],
   ["Refund request", "Solicitud de reembolso"],
   ["Refund request withdrawn", "Solicitud de reembolso retirada"],
+  ["Your refund request goes to our team", "Su solicitud de reembolso pasa a nuestro equipo"],
+  ["Your refund is waiting on our team", "Su reembolso está esperando a nuestro equipo"],
   ["Refund on its way", "Reembolso en camino"],
   ["Buyer refunded", "Comprador reembolsado"],
   ["Your refund did not go through", "Su reembolso no se pudo hacer"],
@@ -563,6 +565,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0568: no applicants yet, so the line says nobody applied (not "nobody's been picked").
   ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
   ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
+  ['1 person has applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '1 persona se postuló a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
+  ['{n} people have applied to "{q}", and it closes in less than 24 hours. Pick someone before it closes.', '{n} personas se postularon a "{q}" y vence en menos de 24 horas. Elija a alguien antes de que cierre.'],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin penalización.'],
   // JOB-181 (fix queue 1203 Q4-58, 20261216233011): nothing reopens at the start, so the offer closed.
   ['The deadline passed on "{q}" when the job started, so the offer closed. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que la oferta se cerró. Sin penalización.'],

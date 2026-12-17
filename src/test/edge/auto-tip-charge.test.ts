@@ -253,7 +253,31 @@ describe("auto-tip-charge edge function", () => {
       expect(res.status).toBe(200);
       expect(tipUpdate(), "no give-up write").toBeUndefined();
       expect(scenario.writes.some((w) => w.table === "tips" && w.op === "delete")).toBe(true);
+      // JOB-368: the Helpr hears once that a tip waits on their payout setup; the poster is not told yet.
+      const notes = scenario.writes.filter((w) => w.table === "notifications");
+      expect(notes).toHaveLength(1);
+      expect(notes[0].payload).toMatchObject({ user_id: "helper-1", job_id: "job-1", title: "A tip is waiting for you", link: "/profile?tab=payment" });
+      // Inside the window nothing is recorded as unsent.
+      expect(scenario.writes.some((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed")).toBe(false);
+    });
+
+    it("JOB-368: the Helpr already told for this job is not told again", async () => {
+      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
+      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
+      await runGiveUp();
       expect(scenario.writes.some((w) => w.table === "notifications")).toBe(false);
+    });
+
+    it("JOB-368: on the window's last day the tip is recorded as not sent and the poster told", async () => {
+      scenario.rpc.feature_enabled_for_user = (a?: unknown) => (a as { p_key?: string }).p_key === "payout_after_hire";
+      scenario.reads.notifications = { rows: [{ id: "n-1" }] };
+      scenario.reads.jobs = { rows: [{ id: "job-1", completed_at: new Date(Date.now() - 13.5 * 24 * 60 * 60 * 1000).toISOString() }] };
+      const res = await runGiveUp();
+      expect(res.status).toBe(200);
+      const unsent = scenario.writes.find((w) => w.table === "tips" && w.op === "insert" && (w.payload as Record<string, unknown>).payment_status === "failed");
+      expect((unsent?.payload as Record<string, unknown>)?.failure_reason).toMatch(/^payout_setup:/);
+      const poster = scenario.writes.find((w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === "poster-1");
+      expect((poster?.payload as Record<string, unknown>)?.message).toContain("hasn't finished payout setup");
     });
 
     it("records a DEFECT when the give-up write matches zero rows, so the run answers 500", async () => {

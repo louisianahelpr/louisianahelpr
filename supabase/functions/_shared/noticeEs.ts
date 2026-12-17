@@ -296,6 +296,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["New review from {name}", "Nueva reseña de {name}"],
   // JOB-378: respond_to_review tells the reviewer once (20261217004500).
   ["{name} replied to your review", "{name} respondió a su reseña"],
+  // JOB-368: auto-tip-charge tells a Helpr with no payout account yet that a tip waits.
+  ["A tip is waiting for you", "Tiene una propina esperándole"],
+  ["The person who posted this job has an automatic tip for you. Finish payout setup so it can be sent to you.", "La persona que publicó este trabajo tiene una propina automática para usted. Termine de configurar sus pagos para que se la podamos enviar."],
+  ["Your Helpr hasn't finished payout setup, so your automatic tip for this job was not charged. Nothing was taken from your card. You can tip them from the job once they do.", "Su Helpr no ha terminado de configurar sus pagos, así que no se cobró su propina automática por este trabajo. No se le cobró nada a su tarjeta. Puede darle propina desde el trabajo cuando lo haga."],
   ["Helpr support replied", "El equipo de ayuda de Helpr respondió"],
   ["Back on your job in 2 hours", "Regresa a su trabajo en 2 horas"],
   ["Your Helpr is back in 2 hours", "Su Helpr regresa en 2 horas"],

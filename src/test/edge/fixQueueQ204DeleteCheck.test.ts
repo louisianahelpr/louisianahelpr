@@ -82,7 +82,7 @@ describe("FTU-0609: delete-own-account { check: true } is a read-only refusal ch
     const { res, body } = await call({ check: true });
     expect(res.status).toBe(409);
     expect(body.code).toBe("shop_payout");
-    expect(body.error).toBe("Your shop is still owed a payout for an order. You can delete your account once it's paid.");
+    expect(body.error).toBe("Your shop is still owed a payout for an order. Set up or fix payouts in Settings so we can send it, or contact support if it's being looked at. You can delete your account once it's paid.");
   });
 
   it("FTU-0609 (review 2): an open job says the member's side: poster when they posted it, worker when they are its Helpr", async () => {

@@ -151,7 +151,7 @@ describe("a Shops order in progress blocks deleting either party's account", () 
     const own = blankComments(readFileSync(join(process.cwd(), "supabase/functions/delete-own-account/index.ts"), "utf8"));
     expect(own).toMatch(/active\.reason === "shops"\s*\?\s*SHOPS_BLOCKS_DELETION_MESSAGE/);
     const admin = blankComments(readFileSync(join(process.cwd(), "supabase/functions/admin-delete-user/index.ts"), "utf8"));
-    expect(admin).toMatch(/active\.reason === "shops"\s*\?\s*"This user has a Shops order in progress/);
+    expect(admin).toMatch(/active\.reason === "shops"\s*\?\s*`This user has a Shops order in progress/);
   });
 });
 

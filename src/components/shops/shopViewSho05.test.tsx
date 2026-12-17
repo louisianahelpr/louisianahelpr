@@ -9,7 +9,7 @@
  * @mutate src/components/shops/ShopView.tsx | onClick={() => (s.paused ? pause.mutate(false) : setConfirmPause(true))} | onClick={() => pause.mutate(!s.paused)}
  * @mutate src/components/shops/ShopView.tsx |     if (shopName) document.title = `${shopName} — Helpr`; |     void shopName;
  * @mutate src/components/shops/ShopView.tsx | [s.follower_count > 0 ? (s.follower_count === 1 | [true ? (s.follower_count === 1
- * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) toast(t("shv.followedToast", { name: shop.data.name })); |       void next;
+ * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) { | if (false) {
  * @mutate src/components/shops/ShopView.tsx |             <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p> |             {s.mine && <p>{t("shv.pausedBody")}</p>}
  * SHO-180: Follow flips at once and goes back if the server refuses.
  * @mutate src/components/shops/ShopView.tsx |           ...before, following: next, | ...before,
@@ -128,7 +128,8 @@ describe("SHO-177 / 181 / 184 / 188 / 189: the shop page", () => {
     api.setShopFollow.mockResolvedValue(undefined);
     renderAt("/shops/s1");
     fireEvent.click(await screen.findByRole("button", { name: "Follow" }));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Following Bayou Cakes. We'll tell you when it adds something new."));
+    // SHO-497 (train): the one follow toast, with its Settings action.
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Following. We'll tell you when Bayou Cakes adds something new, at most once a day.", expect.objectContaining({ action: expect.objectContaining({ label: "Settings" }) })));
   });
 
   it("SHO-184: 'Ask for a custom order' is a hero button when the shop takes them", async () => {

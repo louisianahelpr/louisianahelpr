@@ -986,14 +986,14 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.job": "Tiene un trabajo abierto o dinero retenido por uno. Termine o cancele sus trabajos abiertos y deje que se completen los pagos. Después podrá eliminar su cuenta.",
   "deleteRefusal.declutterHeld": "Tiene una venta de Declutter con dinero retenido hasta que se confirme la entrega. Pida a la otra persona que la confirme, o reporte un problema en el pedido. Después podrá eliminar su cuenta.",
   "deleteRefusal.moneyOwed": "Todavía hay dinero en camino para usted, como un pago por un trabajo cancelado, una propina o un pago retenido por una disputa bancaria. Podrá eliminar su cuenta cuando se pague o se resuelva.",
-  "deleteRefusal.feeOwed": "Todavía debe dinero de un trabajo o una venta de Declutter reembolsados. Se descuenta de su próximo pago. Podrá eliminar su cuenta cuando esté pagado. Si no viene ningún pago, comuníquese con soporte.",
+  "deleteRefusal.feeOwed": "Todavía debe dinero de un trabajo, una venta de Declutter o un pedido de Shops reembolsados. Se descuenta de su próximo pago. Podrá eliminar su cuenta cuando esté pagado. Si no viene ningún pago, comuníquese con soporte.",
   "deleteRefusal.openMyOrders": "Abrir mis pedidos",
   "deleteRefusal.openShopDashboard": "Abrir el panel de mi tienda",
   "deleteRefusal.openMyJobs": "Abrir mis trabajos",
   "deleteRefusal.openDeclutter": "Abrir Declutter",
   "deleteRefusal.openEarnings": "Abrir mis ganancias",
   // Q2-04 review.
-  "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
+  "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Configure o arregle los pagos en Ajustes para que podamos enviarlo, o comuníquese con soporte si lo estamos revisando. Podrá eliminar su cuenta cuando se pague.",
   "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
   // DEC-508.
   "deleteRefusal.declutterCartBuyer": "Tiene un artículo de Declutter esperando el pago. Pague o sáquelo de su carrito en Declutter > Compras, y vuelva a intentar.",

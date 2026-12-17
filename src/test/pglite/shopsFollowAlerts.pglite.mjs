@@ -7,6 +7,11 @@
  *
  *   node src/test/pglite/shopsFollowAlerts.pglite.mjs                    # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsFollowAlerts.pglite.mjs # RED
+ *   ONCE_A_DAY=skip node src/test/pglite/shopsFollowAlerts.pglite.mjs    # RED (SHO-490/494 restate left out)
+ *
+ * SHO-490 + SHO-494 (12-16): 20261217022321_shops_follow_alerts_once_a_day.sql restates the function; it is applied
+ * after the first one. Any notice for the shop in the last 24 hours, read or not, is rewritten in place (no new row, so
+ * no new push), and a title longer than 40 characters becomes "New from a shop you follow".
  *   MUTANT=<name> node ...                                                # each must FAIL (see MUTANTS)
  *
  * World: cut-down tables carrying the columns the trigger reads. Stubbed, and said so: is_test_subject =
@@ -23,6 +28,8 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
 const THIS = readdirSync(MIG_DIR).find((f) => f.endsWith("_shops_follow_alerts.sql"));
 if (!THIS) throw new Error("migration not found");
+const ONCE = readdirSync(MIG_DIR).find((f) => f.endsWith("_shops_follow_alerts_once_a_day.sql"));
+if (!ONCE) throw new Error("once-a-day migration not found");
 
 const MUTANTS = {
   everyLive: ["  IF NEW.status IS DISTINCT FROM 'live' OR NEW.followers_told_at IS NOT NULL THEN", "  IF NEW.status IS DISTINCT FROM 'live' THEN"],
@@ -39,15 +46,22 @@ const MUTANTS = {
   noCatch: ["  EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'shop_items_tell_followers: %', SQLERRM;\n", ""],
   emailOn: ["email_shops_following boolean NOT NULL DEFAULT false;", "email_shops_following boolean NOT NULL DEFAULT true;"],
 };
+// (No mutant for the insert guard alone: the rewrite runs first and marks today's notice unread, so "AND NOT n.read"
+// there changes nothing. The rewrite's own "AND NOT n.read" is what SHO-490 removed; ONCE_A_DAY=skip proves it.)
+MUTANTS.longTitle = ["CASE WHEN char_length('New from ' || v_shop.name) <= 40 THEN 'New from ' || v_shop.name ELSE 'New from a shop you follow' END", "left('New from ' || v_shop.name, 200)"];
 let mig = readFileSync(MIG_DIR + THIS, "utf8");
+let once = process.env.ONCE_A_DAY === "skip" ? "" : readFileSync(MIG_DIR + ONCE, "utf8");
 const MUTANT = process.env.MUTANT ?? "";
 if (MUTANT) {
   const m = MUTANTS[MUTANT];
-  if (!m || mig.split(m[0]).length !== 2) throw new Error(`mutant ${MUTANT} did not apply`);
-  mig = mig.replace(m[0], m[1]);
+  // A mutant hits the newest text of the function when it is there, else the first migration (the switches, the trigger).
+  if (m && once.split(m[0]).length === 2) once = once.replace(m[0], m[1]);
+  else if (m && mig.split(m[0]).length === 2) mig = mig.replace(m[0], m[1]);
+  else throw new Error(`mutant ${MUTANT} did not apply`);
 }
 // The noCollapse mutant leaves "WHERE false AND\n WHERE ..." — make it valid SQL.
 mig = mig.replace("WHERE false AND\n          WHERE", "WHERE false AND");
+once = once.replace("WHERE false AND\n          WHERE", "WHERE false AND");
 
 let failures = 0;
 const check = (ok, name) => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}`); if (!ok) failures++; };
@@ -89,6 +103,7 @@ await db.exec(`
 
 if (process.env.NEW_MIGRATION !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(mig);
+  for (let i = 0; i < 2; i++) if (once) await db.exec(once);
 }
 
 await db.exec(`
@@ -110,6 +125,8 @@ for (const shop of [SHOP, PAUSED, HIDDEN, SEEDSHOP, TESTOWNED, BOOMSHOP]) {
 }
 
 const q = async (sql) => (await db.query(sql)).rows;
+// A day passes: every notice so far is read and older than 24 hours, so the next item is a new notice.
+const nextDay = () => db.exec(`UPDATE public.notifications SET read = true, created_at = now() - interval '25 hours'`);
 const told = async (user, shop) => (await q(`SELECT * FROM public.notifications WHERE user_id = '${user}' AND type = 'shops_following'
   AND link = '/shops/${shop}' ORDER BY created_at`));
 const list = async (shop, title, { status = "live", seed = false, owner = MAKER } = {}) => {
@@ -137,30 +154,38 @@ try {
   const stamp = await q(`SELECT followers_told_at FROM public.shop_items WHERE id = '${a.id}'`);
   check(stamp[0]?.followers_told_at != null, "the item is stamped followers_told_at");
 
-  // 2. Never again for the same item: re-review, withdraw/relist.
-  await db.exec(`UPDATE public.notifications SET read = true`);
+  // 2. Never again for the same item: re-review, withdraw/relist (a day later, so only followers_told_at stops it).
+  await db.exec(`UPDATE public.notifications SET read = true, created_at = now() - interval '25 hours'`);
   await db.exec(`UPDATE public.shop_items SET status = 'pending_review' WHERE id = '${a.id}'`);
   await db.exec(`UPDATE public.shop_items SET status = 'live' WHERE id = '${a.id}'`);
   await db.exec(`UPDATE public.shop_items SET status = 'withdrawn' WHERE id = '${a.id}'`);
   await db.exec(`UPDATE public.shop_items SET status = 'live' WHERE id = '${a.id}'`);
   check((await told(ANN, SHOP)).length === 1, "an item back through review or relisted never tells the followers again");
 
-  // 3. Collapse: while the notice is unread, a second new item rewrites it in place.
+  // 3. A day later, the next new item is a new notice.
   await list(SHOP, "Pralines");
   let n = await told(ANN, SHOP);
-  check(n.length === 2 && n[1].message === "Mimi's Kitchen added Pralines.", "after reading, the next new item is a new notice");
+  check(n.length === 2 && n[1].message === "Mimi's Kitchen added Pralines.", "a day later, the next new item is a new notice");
+  // SHO-490: at most one notice per shop a day, even after the follower READ it: it is rewritten in place and marked
+  // unread (an UPDATE, so no second push).
+  await db.exec(`UPDATE public.notifications SET read = true`);
   await list(SHOP, "Boudin");
+  n = await told(ANN, SHOP);
+  check(n.length === 2 && n[1].message === "Mimi's Kitchen added new items." && n[1].read === false,
+    "SHO-490: a read notice from today is rewritten (\"added new items\", unread again), no second row");
+  // Collapse: while unread, a further item rewrites it too.
+  await list(SHOP, "Boudin Balls");
   n = await told(ANN, SHOP);
   check(n.length === 2 && n[1].message === "Mimi's Kitchen added new items." && n[1].read === false,
     "a second item while the notice is unread rewrites it (\"added new items\"), no second row");
 
   // 4. Inserted live (an item that passes its checks at once) tells too.
-  await db.exec(`UPDATE public.notifications SET read = true`);
+  await nextDay();
   await list(SHOP, "Gumbo");
   check((await told(BEN, SHOP)).length === 3, "an item inserted live tells the followers");
 
   // 5. Skips.
-  await db.exec(`UPDATE public.notifications SET read = true`);
+  await nextDay();
   await list(SHOP, "Seed Pie", { seed: true });
   check((await told(BEN, SHOP)).length === 3, "a test item (is_seed) tells nobody");
   await list(PAUSED, "Paused Item");
@@ -179,7 +204,7 @@ try {
   check((await told(ANN, NOSELL)).length === 0, "a shop with selling turned off tells nobody");
 
   // Rewrite respects a block made after the first notice: the old notice is not marked unread again.
-  await db.exec(`UPDATE public.notifications SET read = true`);
+  await nextDay();
   await list(SHOP, "Etouffee");
   await db.exec(`UPDATE public.notifications SET read = false WHERE user_id = '${BEN}' AND link = '/shops/${SHOP}'`);
   await db.exec(`UPDATE public.notifications SET read = true WHERE user_id = '${BEN}' AND message <> 'Mimi''s Kitchen added Etouffee.'`);
@@ -188,6 +213,20 @@ try {
   const benLast = (await told(BEN, SHOP)).at(-1);
   check(benLast?.message === "Mimi's Kitchen added Etouffee.", "a follower who blocked the owner since is not rewritten (\"added new items\")");
   await db.exec(`DELETE FROM public.user_blocks WHERE a = '${BEN}'`);
+
+  // SHO-494: a title over 40 characters (the lock-screen budget) becomes "New from a shop you follow"; 40 fits as is.
+  const LONG = "22222222-0000-0000-0000-000000000008", FORTY = "22222222-0000-0000-0000-000000000009";
+  const longName = "Grandma Thibodeaux's Pralines and Pies of Lafayette";
+  const fortyName = "Aunt Lou's Pralines and Pie Co";
+  await db.exec(`INSERT INTO public.shops (id, owner_id, name) VALUES ('${LONG}', '${MAKER}', '${longName.replace("'", "''")}'),
+    ('${FORTY}', '${MAKER}', '${fortyName.replace("'", "''")}');
+    INSERT INTO public.shop_follows VALUES ('${ANN}', '${LONG}'), ('${ANN}', '${FORTY}')`);
+  await list(LONG, "Pecan Pie");
+  await list(FORTY, "Pecan Pie");
+  const longRow = (await told(ANN, LONG))[0], fortyRow = (await told(ANN, FORTY))[0];
+  check(longRow?.title === "New from a shop you follow" && longRow?.message === `${longName} added Pecan Pie.`,
+    "SHO-494: a long shop name gives the title \"New from a shop you follow\" (the message names the shop)");
+  check(fortyRow?.title === `New from ${fortyName}` && fortyRow.title.length <= 40, "SHO-494: a name that fits keeps \"New from <shop>\"");
 
   // 6. A failing notice never fails the listing.
   const boom = await list(BOOMSHOP, "Boom Item");

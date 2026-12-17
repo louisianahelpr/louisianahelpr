@@ -105,6 +105,13 @@ export const enYourPage = {
   // V-194 (fix queue 1203 Q3-28): your own public page says what it is and where to fill it in.
   "yp.own.previewNote": "This is what other members see.",
   "yp.own.fillIn": "Tap Edit to add a photo, a short intro and what you can help with.",
+  // FTU-0223: the badges on /u/<handle> say what they mean, like /user's.
+  "yp.badge.id": "ID verified",
+  "yp.badge.idWhat": "A government ID was checked and matched this member.",
+  "yp.badge.licensed": "Licensed",
+  "yp.badge.licensedWhat": "A trade licence is on file and has been checked by Helpr.",
+  "yp.badge.insured": "Insured",
+  "yp.badge.insuredWhat": "A certificate of insurance is on file and has been checked by Helpr.",
 } as const;
 
 addEnglish(enYourPage);

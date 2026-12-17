@@ -40,8 +40,8 @@ export const ID_VERIFIED_PILL_STYLE: CSSProperties = {
  */
 export const ID_VERIFIED_LABEL = "ID verified";
 
-export const ID_VERIFIED_DESCRIPTION =
-  "A government ID was checked and matched this member. Earned by completing ID verification in Profile.";
+// FTU-0211: no "in Profile" step. ID is asked only at an offer, a hire or a delivery (owner 11-20), never from Profile.
+export const ID_VERIFIED_DESCRIPTION = "A government ID was checked and matched this member.";
 
 /**
  * "Payouts set up" (owner, 2026-10-21): Stripe Connect payout setup is done

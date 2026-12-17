@@ -29,7 +29,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import UserAvatar from "@/components/UserAvatar";
-import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
+import { ID_VERIFIED_DESCRIPTION, ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
+import { ProfileBadge } from "@/pages/user/ProfileBadge";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -223,14 +224,22 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               )}
               {/* Fix queue 1203 FTU-0227: "Member since Mar 2025", the one wording /user and the seller card use. */}
               {since && <span data-pp-member-since="">{since}</span>}
+              {/* FTU-0223: the same "what this means" badges /user shows, so a newcomer learns who checked what. */}
               {p.stats.is_id_verified && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 max-lg:-order-1 max-lg:px-1.5 max-lg:py-0" style={ID_VERIFIED_PILL_STYLE}>
-                  <IdVerifiedShield className="h-3.5 w-3.5" />
-                  {ID_VERIFIED_LABEL}
+                <span className="inline-flex max-lg:-order-1" data-testid="pp-id-verified">
+                  <ProfileBadge label={wordInLang("yp.badge.id", ID_VERIFIED_LABEL)} icon={<IdVerifiedShield />} description={wordInLang("yp.badge.idWhat", ID_VERIFIED_DESCRIPTION)} style={ID_VERIFIED_PILL_STYLE} />
                 </span>
               )}
-              {p.licensed && <span className="inline-flex items-center gap-1" data-testid="pp-licensed"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />Licensed</span>}
-              {p.insured && <span className="inline-flex items-center gap-1" data-testid="pp-insured"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />Insured</span>}
+              {p.licensed && (
+                <span className="inline-flex" data-testid="pp-licensed">
+                  <ProfileBadge label={wordInLang("yp.badge.licensed", "Licensed")} icon={<BadgeCheck />} description={wordInLang("yp.badge.licensedWhat", "A trade licence is on file and has been checked by Helpr.")} />
+                </span>
+              )}
+              {p.insured && (
+                <span className="inline-flex" data-testid="pp-insured">
+                  <ProfileBadge label={wordInLang("yp.badge.insured", "Insured")} icon={<BadgeCheck />} description={wordInLang("yp.badge.insuredWhat", "A certificate of insurance is on file and has been checked by Helpr.")} />
+                </span>
+              )}
             </div>
             {/* F067 (owner UI audit 11-09): the official support account says what it is, never "New on Helpr". */}
             {team ? (

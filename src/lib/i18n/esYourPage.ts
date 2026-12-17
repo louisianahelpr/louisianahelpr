@@ -94,4 +94,10 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.cap.settingsLook": "Letra más grande, modo oscuro, cuenta",
   "yp.own.previewNote": "Esto es lo que ven los demás miembros.",
   "yp.own.fillIn": "Toque Editar para agregar una foto, una presentación corta y con qué puede ayudar.",
+  "yp.badge.id": "ID verificada",
+  "yp.badge.idWhat": "Se revisó una identificación oficial y coincidió con este miembro.",
+  "yp.badge.licensed": "Con licencia",
+  "yp.badge.licensedWhat": "Hay una licencia de oficio registrada y Helpr la revisó.",
+  "yp.badge.insured": "Asegurado",
+  "yp.badge.insuredWhat": "Hay un certificado de seguro registrado y Helpr lo revisó.",
 };

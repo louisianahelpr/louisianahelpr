@@ -248,4 +248,8 @@ export const PRICE_ALERT_COPY = {
   signOff: "Louisiana Helpr",
   reason: "You're getting this because you asked for price alerts on your saved gifts at louisianahelpr.com.",
   unsubscribe: "Stop price alerts",
+  // FTU-0570: the store links are affiliate links (Walmart, ShopMy), so the email carries the gift guides' own
+  // disclosure (src/content/giftGuides.ts storesStatement), at the bottom as the guides place it. Amazon links never
+  // reach an email (emailLink), so the Amazon Associates line is not repeated here.
+  disclosure: "Affiliate links: Louisiana Helpr may earn a commission when you buy from a store linked here, at no extra cost to you.",
 } as const;

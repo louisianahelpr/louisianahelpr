@@ -60,3 +60,14 @@ describe("FTU-0574 notice email buttons name where they go", () => {
     expect(tpl).not.toContain("where you can answer it or take the next step");
   });
 });
+
+describe("FTU-0570 gift price alert emails carry the affiliate disclosure", () => {
+  it("both emails end with the guides' disclosure", async () => {
+    const { PRICE_ALERT_COPY } = await import("../../../supabase/functions/_shared/giftPriceAlerts");
+    expect(PRICE_ALERT_COPY.disclosure).toBe(
+      "Affiliate links: Louisiana Helpr may earn a commission when you buy from a store linked here, at no extra cost to you.",
+    );
+    const tpl = readFileSync(resolve(root, "supabase/functions/_shared/email-templates/giftPriceAlert.tsx"), "utf8");
+    expect(tpl.match(/\{C\.disclosure\}<\/Text>\s*<\/BaseLayout>/g)?.length).toBe(2);
+  });
+});

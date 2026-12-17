@@ -104,7 +104,8 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
           </details>
         </DialogBody>
         <DialogFooter>
-          <DialogSecondaryAction onClick={onClose}>Cancel</DialogSecondaryAction>
+          {/* JOB-448: "Cancel" beside a sheet about cancelling read as cancelling the job. */}
+          <DialogSecondaryAction onClick={onClose}>Not now</DialogSecondaryAction>
           <DialogDestructiveAction onClick={() => jobId && onConfirm(jobId)} disabled={reporting || !open}>
             {reporting ? "Reporting…" : "Confirm no-show"}
           </DialogDestructiveAction>

@@ -37,8 +37,8 @@ describe("/sms-opt-in, the opt-in link for Twilio's A2P review", () => {
       expect({ src, exists: existsSync(file) }).toEqual({ src, exists: true });
       expect(statSync(file).size).toBeLessThan(300 * 1024);
     }
-    expect(screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")).toBe("/terms/full");
-    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy/full");
+    expect(screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")).toBe("/terms/full#sms-terms");
+    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy/full#text-messages");
   });
 
   it("is a public route with its own head", () => {

@@ -252,8 +252,8 @@ export const enPublic = {
   "pub.town.safetyLink": "How we keep it safe",
   "pub.town.feesLink": "See fees",
   "pub.sms.exampleTag": "Example",
-  "pub.sms.exampleBefore": "Example: the box before you tick it",
-  "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",
+  "pub.sms.exampleBefore": "Example: the box before you check it",
+  "pub.sms.exampleAfter": "Example: after you check the box, the “Turn on text alerts” button can be tapped",
   // Fix queue 1203 Q5-118 (V-184, V-185, FTU-0220): the /u profile page.
   "pub.pp.canHelpWith": "Can help with:",
   "pub.pp.applyHelp": "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.",
@@ -380,7 +380,7 @@ export const enPublic = {
   "pub.sms.loginButton": "Log in to turn on text alerts",
   "pub.sms.newHere": "New here?",
   "pub.sms.joinFree": "Join free",
-  "pub.sms.popup": "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.",
+  "pub.sms.popup": "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unchecked box with the same words. Closing it or tapping Not now turns nothing on.",
   // FTU-0939: the closing card for a signed-out phone visitor (GuestJoinCard).
   "pub.guestJoin.lead": "New to Louisiana Helpr?",
   "pub.guestJoin.join": "Join free",

@@ -477,8 +477,8 @@ export function DisputedSection({
           // but a four-word label in a three-up row is three lines of 11px
           // type — the label carries the same meaning at a third the width,
           // and the full phrasing survives in the spoken name below.
-          label="What's been sent"
-          ariaLabel="What's been sent — the dispute so far, and a place to add your proof"
+          label="See the dispute"
+          ariaLabel="See the dispute: the dispute so far, and a place to add your proof"
           tone="neutral"
           onClick={() => onViewDispute(job)}
         />,

@@ -149,7 +149,7 @@ export const enJobsHelpr = {
   "jh.w.g.scheduled": "Booked",
   "jh.w.g.cancelled": "Not picked",
   "jh.face.manage": "Manage job",
-  "jh.face.dispute": "Open the dispute",
+  "jh.face.dispute": "See the dispute",
   "jh.face.review": "Leave a review",
   "jh.face.application": "View application",
   "jh.face.confirm": "Confirm",

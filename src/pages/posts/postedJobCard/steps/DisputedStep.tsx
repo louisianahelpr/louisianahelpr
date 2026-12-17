@@ -209,8 +209,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
         <JobActionChip
           key="timeline"
           icon={History}
-          label="What's been sent"
-          ariaLabel="What's been sent — this dispute's full history so far, and a place to add your proof"
+          label="See the dispute"
+          ariaLabel="See the dispute: this dispute's full history so far, and a place to add your proof"
           tone="neutral"
           onClick={() => onViewDispute(job)}
         />,

@@ -6,6 +6,7 @@
  * FTU-0406 one destination (/post-job?rebook=) is "Post again" on chips and links, "Post this job again" on a lone button.
  * FTU-0408 the job-done box heading matches its button: "Book <name> again?".
  * FTU-0411 sentence case: "Why this is waiting", "Upload 2 files".
+ * FTU-0407 the dispute view is "See the dispute" on the chip, the card front and the job page, both sides.
  * FTU-0415 the poster's Mark done confirm explains the extra day instead of saying "continue day".
  *
  * @mutate src/components/jobDone/JobDoneSummary.tsx | >Book {firstName} again?< | >Hire {firstName} again?<
@@ -21,6 +22,7 @@ import {
   STALLED_APPROVE_DISABLED_DETAIL,
   stalledNudgeBodyPosted,
 } from "../../../supabase/functions/_shared/stalledCompletion";
+import { enJobs } from "@/lib/i18n/enJobs";
 import { POSTER_FINISH_LABEL } from "../../../supabase/functions/_shared/posterFinish";
 
 const code = (f: string) => blankComments(readFileSync(resolve(__dirname, "../../..", f), "utf8"));
@@ -66,5 +68,15 @@ describe("ftu-04 copy fixes", () => {
     const missed = code("src/components/jobs/MissedReturnSheet.tsx");
     expect(missed).toContain('"Send to our team"');
     expect(missed).not.toContain("Louisiana Helpr");
+  });
+
+  it("FTU-0407: one name for the dispute view: See the dispute", () => {
+    expect(enJobs["jobPage.seeCase"]).toBe("See the dispute");
+    for (const f of ["src/pages/posts/postedJobCard/steps/DisputedStep.tsx", "src/pages/jobs/appliedJobCard/DisputedSection.tsx"]) {
+      expect(code(f), f).toContain('label="See the dispute"');
+      expect(code(f), f).not.toContain("What's been sent");
+    }
+    expect(code("src/pages/posts/postedJobCard/posterFaceAction.ts")).toContain('label: "See the dispute"');
+    expect(code("src/pages/jobs/appliedJobCard/helperFaceAction.ts")).toContain('label: "See the dispute"');
   });
 });

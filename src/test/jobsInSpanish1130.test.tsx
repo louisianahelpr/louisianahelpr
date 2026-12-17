@@ -107,7 +107,7 @@ describe("Jobs in Spanish (audit 11-30 High #4)", () => {
   it("Working's groups and chips, the guest facts and Post a job's blocker read Spanish", async () => {
     await spanish();
     expect(workingGroupWords()).toEqual({ needs_you: "Te toca", waiting: "En espera", scheduled: "Reservados", done: "Hechos", cancelled: "Cerrados" });
-    expect(faceWords("Open the dispute")).toBe("Abrir la disputa");
+    expect(faceWords("See the dispute")).toBe("Ver la disputa");
     const facts = guestJobFacts(job());
     expect(facts.find((f) => f.label === "Category")?.value).toBe("Mudanzas");
     expect(facts.find((f) => f.label === "Parish")?.value).toBe("Parroquia Orleans");

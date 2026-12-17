@@ -318,7 +318,7 @@ export const enJobWorking = {
   "jw.dispute.askSupportCallout": "Use this when you and the person who posted it can't settle it between you.",
   "jw.dispute.askSupportSent": "Sent to our team. They'll look at it and decide.",
   "jw.dispute.askSupportFailed": "We couldn't send that to our team. Try again.",
-  "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.",
+  "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in See the dispute, or tap Ask support to decide now.",
   "jw.dispute.titleHelpr": "Report a problem",
   "jw.dispute.titlePoster": "Dispute this job",
   "jw.dispute.posterLede": "Our team looks at what happened and decides who gets the money. Tell us what went wrong.",

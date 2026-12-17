@@ -162,7 +162,7 @@ export function posterFaceAction(
       return { label: "Cancel job", onClick: h.cancel, tone: "secondary" };
     case "dispute":
     case "dispute_escalated":
-      return { label: "Open the dispute", onClick: h.viewDispute, tone: "secondary" };
+      return { label: "See the dispute", onClick: h.viewDispute, tone: "secondary" };
     default:
       // WAITING ON THE HELPR (owner, 2026-10-23, card critique item 13; board 14): the one button talks to them,
       // and "More options" (the card's controls, JA-35) is a small text link beside it. No Helpr yet, or a crew: More options.

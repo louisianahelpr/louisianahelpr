@@ -6,7 +6,7 @@
  * @mutate src/pages/post-job/DirectOfferBanner.tsx |   const fit = OFFER_RESPONSE_WINDOWS.filter((o) => Number(o.value) < hoursLeft); |   const fit = OFFER_RESPONSE_WINDOWS;
  * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx |   return listed === false |   return false
  * @mutate src/components/job-card/activityFilters.ts |   return step.who === "you" ? "needs_you" : step.who === "them" ? "waiting" : "scheduled"; |   return null;
- * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |   const paid = jobs.filter((j) => !neverPaid(j)); |   const paid = jobs;
+ * @mutate src/pages/home/homeDashboard/posterFirstJob.ts |   const paid = jobs.filter((j) => !neverPaid(j)); |   const paid = jobs;
  * @mutate supabase/functions/_shared/boostable.ts |   if (!(LISTED_PAYMENT_STATUSES as readonly string[]).includes(job.payment_status ?? "")) { |   if (false) {
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |     sos: actions.filter((a) => a.key === "sos"), |     sos: [],
  */
@@ -20,7 +20,7 @@ import { DirectOfferBanner, directOfferWindows } from "@/pages/post-job/DirectOf
 import { withdrawnToast } from "@/pages/jobs/jobPage/useWithdrawOffer";
 import { continueDayBucket, postedActivityBucket, appliedActivityBucket } from "@/components/job-card/activityFilters";
 import { posterDeadline, helperDeadline } from "@/components/job-card/jobStatusLine";
-import { posterFirstJobState } from "@/pages/home/homeDashboard/PosterFirstJobCard";
+import { posterFirstJobState } from "@/pages/home/homeDashboard/posterFirstJob";
 import { menuSlots, type RowAction } from "@/pages/jobs/jobPage/JobPageActionRow";
 import { boostRefusal } from "../../../supabase/functions/_shared/boostable";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";

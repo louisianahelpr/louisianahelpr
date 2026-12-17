@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { usePosterFirstJob } from "./PosterFirstJobCard";
+import { usePosterFirstJob } from "./posterFirstJob";
 
 /**
  * Q2706/Q2708 (Builder 3, 11-04): Home's first-week cards (FirstJobHome / PosterFirstJobCard) sit ABOVE Next up, and

@@ -25,7 +25,7 @@
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   if (!s \|\| s.userId !== userId) return null; |   if (!s) return null;
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   if (now - s.at > HOME_PREFETCH_MAX_AGE_MS) return null; |
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |     (rows) => (Array.isArray(rows) ? (rows as Record<string, unknown>[]) : null), |     (rows) => rows as Record<string, unknown>[],
-// @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |       if (pre) return posterFirstJobState(pre); |
+// @mutate src/pages/home/homeDashboard/posterFirstJob.ts |       if (pre) return posterFirstJobState(pre); |
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -136,7 +136,7 @@ describe("Home's poster first-job read starts from the entry and is taken once (
     const sb = createClient(base, "k");
     const want = (sb.from("jobs").select("id, helper_id, status, poster_completed_at, payment_status, created_at").eq("customer_id", UID).limit(50) as unknown as { url: URL }).url.toString();
     expect(homePosterFirstJobUrl(base, UID)).toBe(want);
-    expect(code("src/pages/home/homeDashboard/PosterFirstJobCard.tsx")).toMatch(
+    expect(code("src/pages/home/homeDashboard/posterFirstJob.ts")).toMatch(
       /\.from\("jobs"\)\.select\("id, helper_id, status, poster_completed_at, payment_status, created_at"\)\.eq\("customer_id", userId!\)\.limit\(50\)/,
     );
   });
@@ -167,7 +167,7 @@ describe("Home's poster first-job read starts from the entry and is taken once (
   });
 
   it("usePosterFirstJob's queryFn uses the hand-over before it reads", () => {
-    const src = code("src/pages/home/homeDashboard/PosterFirstJobCard.tsx");
+    const src = code("src/pages/home/homeDashboard/posterFirstJob.ts");
     expect(src).toContain("const slot = takeHomePosterFirstJobPrefetch(userId!);");
     expect(src).toContain("if (pre) return posterFirstJobState(pre);");
   });

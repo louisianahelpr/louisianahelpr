@@ -6,7 +6,7 @@
  * or on a failed read. HomeDashboard mounts it for every member who is not a newcomer (never role-based).
  *
  * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |   if (!data \|\| !data.posted \|\| data.finished) return null; |   if (!data \|\| !data.posted) return null;
- * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx |     hired: paid.some((j) => !!j.helper_id), |     hired: false,
+ * @mutate src/pages/home/homeDashboard/posterFirstJob.ts |     hired: paid.some((j) => !!j.helper_id), |     hired: false,
  * @mutate src/pages/home/HomeDashboard.tsx |             {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +22,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }) }) },
 }));
 
-import { PosterFirstJobCard, posterFirstJobState } from "@/pages/home/homeDashboard/PosterFirstJobCard";
+import { PosterFirstJobCard } from "@/pages/home/homeDashboard/PosterFirstJobCard";
+import { posterFirstJobState } from "@/pages/home/homeDashboard/posterFirstJob";
 
 function renderCard() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

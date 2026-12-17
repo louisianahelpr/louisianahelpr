@@ -187,7 +187,7 @@ describe("F420: order chats are inbox rows, mixed with the threads", () => {
   it("Active hides an ended order's chat, like a finished job's thread; an open one stays even with no live thread", async () => {
     show([convo({ jobId: "posted", jobStatus: "open", lastAt: at(10) })], talks(TALKS));
     await screen.findAllByText(/wrote last/);
-    pickMenuItem("Inbox views and options", "Active", "menuitemradio");
+    pickMenuItem("Inbox views and options", "Hired & working", "menuitemradio");
     expect(drawn()).toEqual(["order:Brass lamp"]);
     expect(screen.queryByText(/Nothing running|No active/i)).toBeNull();
   });
@@ -205,7 +205,7 @@ describe("F420: order chats are inbox rows, mixed with the threads", () => {
   it("select mode and the Pinned view draw no order rows (nothing to pin, hide or delete on them)", async () => {
     show(THREADS, talks(TALKS));
     await screen.findAllByText(/wrote last/);
-    pickMenuItem("Inbox views and options", "Select messages");
+    pickMenuItem("Inbox views and options", "Select conversations");
     expect(drawn()).toEqual(["thread:ten", "thread:eight"]);
     fireEvent.click(screen.getByRole("button", { name: /cancel|done/i }));
     pickMenuItem("Inbox views and options", "Pinned");

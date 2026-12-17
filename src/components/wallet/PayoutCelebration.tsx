@@ -42,7 +42,8 @@ interface PayoutCelebrationProps {
 }
 
 const STORAGE_KEY = LAST_SEEN_PAYOUT_KEY;
-const AUTO_DISMISS_MS = 4000;
+/** FTU-0548: long enough for a first-time reader (was 4 s); the X closes it sooner. */
+const AUTO_DISMISS_MS = 8000;
 
 /** Brand palette for the confetti dots. Pulled from CSS variables. */
 const PARTICLE_TOKENS = [

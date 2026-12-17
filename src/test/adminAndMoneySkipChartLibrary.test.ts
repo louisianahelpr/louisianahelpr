@@ -91,13 +91,15 @@ describe("Admin and Money skip chart and animation code they do not show at once
     const paid = (id: string, at: string, cents = 500) => ({ id, amount_cents: cents, status: "paid", paid_at: at, created_at: at });
 
     it("opens for a new paid payout and not for a seen, pending or zero one", () => {
+      // Relative dates: with no marker only the last few days count (FTU-0548).
+      const at = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
       expect(hasPayoutToCelebrate([])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")])).toBe(true);
-      expect(hasPayoutToCelebrate([{ ...paid("a", "2026-10-01T00:00:00Z"), status: "pending" }])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z", 0)])).toBe(false);
-      safeStorage.setItem(LAST_SEEN_PAYOUT_KEY, String(Date.parse("2026-10-02T00:00:00Z")));
-      expect(hasPayoutToCelebrate([paid("a", "2026-10-01T00:00:00Z")])).toBe(false);
-      expect(hasPayoutToCelebrate([paid("b", "2026-10-03T00:00:00Z")])).toBe(true);
+      expect(hasPayoutToCelebrate([paid("a", at(30))])).toBe(true);
+      expect(hasPayoutToCelebrate([{ ...paid("a", at(30)), status: "pending" }])).toBe(false);
+      expect(hasPayoutToCelebrate([paid("a", at(30), 0)])).toBe(false);
+      safeStorage.setItem(LAST_SEEN_PAYOUT_KEY, String(Date.parse(at(20))));
+      expect(hasPayoutToCelebrate([paid("a", at(30))])).toBe(false);
+      expect(hasPayoutToCelebrate([paid("b", at(10))])).toBe(true);
     });
   });
 });

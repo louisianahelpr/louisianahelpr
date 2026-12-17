@@ -232,6 +232,17 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
   const typedDiffers =
     mode !== saved.mode || numericValue !== saved.value || (isPercent && numericCap !== saved.cap);
+  // FTU-0419: the switch says what is SAVED, never a half-typed Other amount or maximum that waits for Save.
+  const savedValue = saved.value ?? NaN;
+  const savedUncapped = saved.mode === "percent" && Number.isFinite(savedValue) ? (150 * savedValue) / 100 : null;
+  const savedExample = savedUncapped != null
+    ? Math.min(Math.round(savedUncapped), saved.cap ?? Infinity)
+    : saved.mode === "fixed" && Number.isFinite(savedValue) ? savedValue : null;
+  const savedCapped = savedUncapped != null && savedExample != null && savedExample < Math.round(savedUncapped);
+  const savedLine = saved.mode === "off" || savedExample == null ? null
+    : saved.mode === "percent"
+      ? `Tips ${savedValue}% ($${formatPriceExact(savedExample)} on a $150 job${savedCapped ? ", held to your max" : ""}). `
+      : `Tips $${formatPriceExact(savedValue)} per job. `;
 
   // JOB-384: a pill tap SAVES, the same way the switch does (it used to change only the screen, and the only Save
   // sat under the Instant release card). Optimistic, put back on failure; one write in flight.
@@ -371,7 +382,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : offPreview}
+                {on ? (savedLine ?? "") : offPreview}
                 Charged after the job is finished, never before.
               </p>
             </div>
@@ -488,6 +499,11 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
               {/* JOB-384: Save sits right under the two typed fields (Other's amount, the maximum), above Instant
                   release, and shows only while what is typed differs from what is saved. Pills save on their own. */}
+              {!justSaved && (other || isPercent) && typedDiffers && (
+                <p data-tip-not-saved="" role="status" className="font-sans text-ds-12 font-semibold" style={{ color: "hsl(var(--amber-ink))" }}>
+                  Not saved yet. Tap Save tip amount to use it.
+                </p>
+              )}
               {(justSaved || ((other || isPercent) && typedDiffers)) && (
                 <Button
                   variant="primary"

@@ -279,6 +279,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewHeader": "Su equipo · {accepted} de {total} aceptaron",
   "jw.crewOfferOut": "1 oferta pendiente",
   "jw.crewOffersOut": "{n} ofertas pendientes",
+  "jw.crewOpenSpot": "1 lugar libre",
+  "jw.crewOpenSpots": "{n} lugares libres",
   "jw.crewShortPost": "Si se inscriben menos Helprs, los contratados igual hacen el trabajo.",
   "jw.seriesPickStep": "Elija las fechas que va a tomar",
   "jw.seriesOpenCount": "{n} libres",

@@ -13,7 +13,7 @@
  *
  * @mutate src/lib/shops/orders.ts |         return side === "buyer" ? "The shop didn't answer in time. Your card was never charged." : "Not answered in time (nothing charged)"; |         return "Not answered in time (nothing charged)";
  * @mutate src/lib/shops/orders.ts |   return { charged: data.charged === true }; |   return { charged: !!data.charged };
- * @mutate src/lib/shops/orders.ts |   const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |   const readyStart = Date.parse(order.ready_date.split("T")[0] ?? "");
+ * @mutate src/lib/shops/orders.ts |   const readyStart = louisianaMidnightMs(day); |   const readyStart = Date.parse(day);
  * @mutate src/lib/shops/orders.ts |   return addDaysIso(terms.today, Math.max(terms.closed_for_today ? 1 : 0, leadDays)); |   return addDaysIso(terms.today, Math.max(0, leadDays));
  * @mutate src/lib/shops/orders.ts |   return todays.length > 0 && todays.every((h) => h.closes.slice(0, 5) <= hhmm); |   return todays.length > 0 && todays.some((h) => h.closes.slice(0, 5) <= hhmm);
  */
@@ -208,8 +208,8 @@ describe("shop-checkout actions", () => {
     await declineOrder("o1", " Sold out ");
     await cancelOrderRequest("o1");
     h.queue.push({ data: { refund_cents: 1234 } }, { data: {} });
-    await expect(buyerCancelOrder("o1", "free")).resolves.toEqual({ refundCents: 1234 });
-    await expect(buyerCancelOrder("o1", "late")).resolves.toEqual({ refundCents: 0 });
+    await expect(buyerCancelOrder("o1", "free")).resolves.toEqual({ refundCents: 1234, deliveryRefundCents: 0, held: false });
+    await expect(buyerCancelOrder("o1", "late")).resolves.toEqual({ refundCents: 0, deliveryRefundCents: 0, held: false });
     await shopCancelOrder("o1", "");
     await reportNoShow("o1");
     await adminRefundOrder("o1", "problem_shop_fault", "  late  ");

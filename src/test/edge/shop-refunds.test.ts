@@ -118,7 +118,7 @@ describe("shop-checkout: cancels after the accept (the decision commits first, S
     const order = refundAfter("shops_buyer_cancel_order");
     const res = await tap(fn, { action: "buyer_cancel", order_id: ORDER, expect: "free" });
     expect(res.status).toBe(200);
-    expect(await json(res)).toEqual({ cancelled: true, result: "cancelled_free", refund_cents: 2056, refund: "sent" });
+    expect(await json(res)).toEqual({ cancelled: true, result: "cancelled_free", refund_cents: 2056, delivery_refund_cents: 0, refund: "sent" });
     const call = rpcs("shops_buyer_cancel_order")[0];
     expect(call?.args).toEqual({ p_order_id: ORDER, p_expect: "free" });
     expect(clientOf(call)?.key).toBe("anon-key");

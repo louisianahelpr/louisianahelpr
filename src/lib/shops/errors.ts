@@ -35,7 +35,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
   shop_strikes_blocked:
-    "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
+    // SHO-315: the one strike wording (the cancel dialog, the strike notice): paused, what stops, when it ends.
+    "You have 3 Shops strikes, so Shops is paused for you: you can't sell or buy in Shops until one ends. Each strike ends a year after it's given.",
   payout_setup_incomplete: "Set up your payouts first. Opening a shop needs payout setup, which includes an ID check.",
   invalid_name: "Give your shop a name of 2 to 60 characters.",
   about_too_long: "Keep the About section under 2,000 characters.",
@@ -124,7 +125,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   cottage_limit_reached:
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   order_not_found: "This order isn't available.",
-  order_not_open: "This order isn't waiting for an answer any more.",
+  // SHO-312: raised by accept/decline AND by a cancel the other side just beat (shop_lock_open_charged_order), so the
+  // words fit both.
+  order_not_open: "This order is already closed or answered. Refresh to see where it stands.",
   order_expired: "The time to accept this order has passed, so it dropped. Nothing was charged.",
   // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
   ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",

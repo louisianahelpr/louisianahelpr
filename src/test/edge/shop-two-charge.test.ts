@@ -10,7 +10,7 @@
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |  if ((((charge as { metadata?: Record<string, string> \| null }).metadata ?? {}) as Record<string, string>).kind === "shop_balance") { |  if (false) {
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |      if (alwaysSay && String(data) !== "already") why = `${why ?? ""} ${alwaysSay}`.trim(); |
  * @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |      "-rest"); |      "");
- * @mutate supabase/functions/shop-checkout/index.ts |      return (held as { status?: string } \| null)?.status === "held_for_review" ? "pending" : "sent"; |      return "sent";
+ * @mutate supabase/functions/shop-checkout/index.ts |      return (held as { status?: string } \| null)?.status === "held_for_review" ? "held" : "sent"; |      return "sent";
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -103,7 +103,7 @@ describe("stripe-webhook: a refund made by hand on the rest's charge", () => {
 });
 
 describe("shop-checkout: a cancel whose refund is held for a person (two charges)", () => {
-  it("the shop's cancel answers refund 'pending', and Stripe is never asked", async () => {
+  it("the shop's cancel answers refund 'held' (SHO-320: our team sends it), and Stripe is never asked", async () => {
     env();
     scenario.authUser = { id: MAKER, email: `${MAKER}@test.dev`, email_confirmed_at: "2026-10-01T00:00:00Z" };
     const fn = await loadEdgeFunction("shop-checkout");
@@ -112,7 +112,7 @@ describe("shop-checkout: a cancel whose refund is held for a person (two charges
     scenario.reads.shop_refunds = { rows: [{ status: "held_for_review" }] };
     const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer member-jwt" }, body: { action: "shop_cancel", order_id: ORDER, reason: "sick" } }));
     expect(res.status).toBe(200);
-    expect(JSON.parse(await res.text())).toMatchObject({ cancelled: true, refund: "pending" });
+    expect(JSON.parse(await res.text())).toMatchObject({ cancelled: true, refund: "held" });
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();
   });
 

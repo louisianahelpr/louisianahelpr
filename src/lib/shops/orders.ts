@@ -133,10 +133,27 @@ export function louisianaMidnightMs(iso: string): number {
 
 /** When the refund for cancelling ends under a date rule: the ready date's start in Louisiana, or 24 hours before it
  * (shop_order_free_cancel_until). NaN for a bad date. */
-export function refundCutoffMs(order: Pick<ShopOrder, "cancel_policy" | "ready_date">): number {
+export function refundCutoffMs(
+  order: Pick<ShopOrder, "cancel_policy" | "ready_date"> & { ready_tap_cancel?: ReadyTapCancel | null },
+  readyAt?: string | null,
+): number {
   // The ready date begins at midnight in Louisiana (shop_order_free_cancel_until), whatever the device's zone.
-  const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? "");
-  return order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
+  const day = order.ready_date.split("T")[0] ?? "";
+  const readyStart = louisianaMidnightMs(day);
+  if (order.cancel_policy === "until_24h_before_ready") return readyStart - 24 * 3_600_000;
+  // SHO-308: under until_handover the shop's ready tap can end the refund time early, exactly as the server reads it:
+  // ends_at_tap at the tap; from_day_before at the tap, but never before the day before the ready date begins.
+  const tap = readyAt ? Date.parse(readyAt) : Number.NaN;
+  if (order.cancel_policy === "until_handover" && Number.isFinite(tap)) {
+    const rule = order.ready_tap_cancel ?? "from_day_before";
+    if (rule === "ends_at_tap") return Math.min(readyStart, tap);
+    if (rule === "from_day_before") {
+      const [y, m, d] = day.split("-").map(Number);
+      const prev = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+      return Math.min(readyStart, Math.max(tap, louisianaMidnightMs(prev)));
+    }
+  }
+  return readyStart;
 }
 
 /** S2-044 (Shops audit 2): the cancel line an order card shows the buyer, or null when there is none to show. An
@@ -146,12 +163,18 @@ export function refundCutoffMs(order: Pick<ShopOrder, "cancel_policy" | "ready_d
 export function orderCancelLine(
   order: Pick<ShopOrder, "status" | "handed_over_at" | "preorder_item_id" | "cancel_policy" | "ready_tap_cancel" | "ready_date">,
   now: Date = new Date(),
+  /** SHO-308: the shop's ready tap (shop_handovers.ready_at), which can end the refund time early. */
+  readyAt?: string | null,
 ): string | null {
   if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
-  if (order.preorder_item_id) return shopWords("You can cancel until the shop marks it ready.");
+  if (order.preorder_item_id) {
+    // SHO-308: once the shop marks a preorder ready it can't be cancelled (BuyerCancelPreorder hides its button too).
+    if (order.status === "accepted" && readyAt) return shopWords("The shop marked it ready, so it can't be cancelled any more.");
+    return shopWords("You can cancel until the shop marks it ready.");
+  }
   if (order.status === "accepted") {
     if (order.cancel_policy === "until_accept") return shopWords("The free-cancel time ended when the shop accepted.");
-    const cutoff = refundCutoffMs(order);
+    const cutoff = refundCutoffMs(order, readyAt);
     if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return shopWords("The cancel-for-a-refund time has ended.");
   }
   return `${cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label}.`;
@@ -561,9 +584,18 @@ export async function fetchCancelQuote(orderId: string): Promise<CancelQuote> {
  * showed ('free' or 'late'); if the window moved since, the server refuses
  * with cancel_terms_changed and nothing happens.
  */
-export async function buyerCancelOrder(orderId: string, expect: "free" | "late"): Promise<{ refundCents: number }> {
+export async function buyerCancelOrder(
+  orderId: string,
+  expect: "free" | "late",
+): Promise<{ refundCents: number; deliveryRefundCents: number; held: boolean }> {
   const data = await invokeShopCheckout({ action: "buyer_cancel", order_id: orderId, expect });
-  return { refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0 };
+  return {
+    refundCents: typeof data.refund_cents === "number" ? data.refund_cents : 0,
+    // SHO-309: a late cancel's Helpr delivery that comes back on its own.
+    deliveryRefundCents: typeof data.delivery_refund_cents === "number" ? data.delivery_refund_cents : 0,
+    // SHO-320: the refund waits for our team (an order paid in two charges), so it is not on its way yet.
+    held: data.refund === "held",
+  };
 }
 
 /** Shops M3 (L42): the shop cancels an accepted order: the buyer gets everything back, the shop pays the card fee + a strike. */

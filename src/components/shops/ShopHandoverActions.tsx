@@ -31,7 +31,6 @@ import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProb
 import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
-  fetchHandovers,
   markHandedOver,
   markReady,
   payoutText,
@@ -41,6 +40,7 @@ import {
   reportNotReceived,
   uploadReadyPhoto,
 } from "@/lib/shops/handover";
+import { fetchOrderHandover } from "@/lib/shops/handoverBatch";
 import { addDays, preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { buyerHandoverSafety, handoverIntro, handoverWords, isServiceOrder } from "@/lib/shops/handoverWords";
@@ -77,7 +77,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   const w = handoverWords(order);
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    queryFn: () => fetchOrderHandover(order.id),
     enabled: open || order.status === "handed_over",
   });
   const refresh = () => {

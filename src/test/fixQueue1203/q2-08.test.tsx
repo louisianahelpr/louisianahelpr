@@ -389,7 +389,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
       wrap(<BuyerCancelOrder order={accepted()} />);
       fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
       expect(await screen.findByText("¿Cancelar este pedido?")).toBeTruthy();
-      await screen.findByRole("button", { name: "Quedármelo" });
+      await screen.findByRole("button", { name: "Conservar mi pedido" });
       await act(async () => { await Promise.resolve(); });
       expect(screen.queryByText(/^Revisando/), JSON.stringify(q)).toBeNull();
       expect(readAll(document.body), JSON.stringify(q)).toEqual([]);
@@ -401,7 +401,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
     fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
     expect(await screen.findByText(/^Todavía puede cancelar con devolución\. Usted pagó \$40\.00 y recibe \$38\.50/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar el pedido" }));
-    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pedido cancelado. Los $38.50 van de regreso a su tarjeta."));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pedido cancelado. Los $38.50 van de regreso a su tarjeta. Las devoluciones a la tarjeta suelen verse en 5 a 10 días hábiles.", undefined));
   });
 
   it("SHO-511: the buyer's preorder cancel", async () => {
@@ -413,7 +413,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
     expect(screen.getByText("Se le devuelve todo lo que pagó: $40.00. Se le avisa a la tienda.")).toBeTruthy();
     expect(readAll(document.body)).toEqual([]);
     fireEvent.click(screen.getAllByRole("button", { name: "Cancelar la preventa" }).slice(-1)[0]);
-    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Preventa cancelada. Su devolución va de regreso a su tarjeta."));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Preventa cancelada. Su devolución va de regreso a su tarjeta. Las devoluciones a la tarjeta suelen verse en 5 a 10 días hábiles.", undefined));
   });
 
   it("SHO-511: the shop's cancel and no-show dialogs", async () => {
@@ -435,7 +435,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
     wrap(<BuyerCancelOrder order={accepted()} />);
     fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
     expect(await screen.findByText("You can still cancel for a refund. You paid $40.00 and get $38.50 back (a small card processing cost isn't refunded). The shop is told not to make it.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Keep it" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Keep my order" })).toBeTruthy();
     cleanup();
     wrap(<BuyerCancelPreorder order={accepted({ preorder_item_id: "p1" })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel preorder" }));

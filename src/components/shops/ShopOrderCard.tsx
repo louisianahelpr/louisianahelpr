@@ -20,7 +20,7 @@ import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
-import { fetchHandovers } from "@/lib/shops/handover";
+import { fetchOrderHandover } from "@/lib/shops/handoverBatch";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { isServiceOrder } from "@/lib/shops/handoverWords";
@@ -254,9 +254,12 @@ export function ShopOrderCard({
   // so one request per card).
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
-    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
-    enabled: order.status === "handed_over" && !order.is_digital,
+    queryFn: () => fetchOrderHandover(order.id),
+    // SHO-308: an accepted, charged order reads it too (the same query the cancel button reads, so no extra request),
+    // for the shop's ready tap that can end the refund time early.
+    enabled: !order.is_digital && (order.status === "handed_over" || (order.status === "accepted" && !!order.captured_at)),
   });
+  const readyAt = order.status === "accepted" ? handover.data?.ready_at ?? null : null;
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -311,8 +314,8 @@ export function ShopOrderCard({
           {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not
               yet handed over); on a finished or closed order it read as if they still could. */}
           {/* S2-044: an accepted order whose window already closed says so (orderCancelLine). */}
-          {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at && orderCancelLine(order)
-            ? ` ${orderCancelLine(order)}`
+          {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at && orderCancelLine(order, new Date(), readyAt)
+            ? ` ${orderCancelLine(order, new Date(), readyAt)}`
             : ""}
         </p>
       ) : (

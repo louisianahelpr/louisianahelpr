@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1416,
     "files": 419,
-    "rendering": 1342,
-    "suppressedByPolicy": 74,
+    "rendering": 1343,
+    "suppressedByPolicy": 73,
     "byKind": {
-      "confirmConsequential": 50,
+      "confirmConsequential": 52,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 317,
+      "toast": 316,
       "toast.error": 912,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 81,
+      "toast.success": 80,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
@@ -17729,7 +17729,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 62,
+      "line": 79,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -17749,7 +17749,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 63,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17789,7 +17789,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 150,
+      "line": 153,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17809,7 +17809,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 155,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17819,7 +17819,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 163,
+      "line": 166,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17829,7 +17829,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 169,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18940,15 +18940,15 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 117,
-      "kind": "toast.success",
+      "line": 126,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "refundCents > 0 ? tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.doneNone\")",
+        "text": "held ? tr(\"sho.cx.doneHeld\") : refundCents > 0 ? tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) }) : deliveryRefundCents > 0 ? tr(\"sho.cx.doneDelivery\", { amount: formatCents(deliveryRefundCents) }) : tr(\"sho.cx.doneNone\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) })",
+            "text": "tr(\"sho.cx.doneHeld\")",
             "from": "src/lib/i18n/language.ts",
             "branches": [
               {
@@ -18969,20 +18969,74 @@
           },
           {
             "form": "dynamic",
-            "text": "tr(\"sho.cx.doneNone\")",
-            "from": "src/lib/i18n/language.ts",
+            "text": "refundCents > 0 ? tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) }) : deliveryRefundCents > 0 ? tr(\"sho.cx.doneDelivery\", { amount: formatCents(deliveryRefundCents) }) : tr(\"sho.cx.doneNone\")",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "text": "tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) })",
+                "from": "src/lib/i18n/language.ts",
                 "branches": [
                   {
                     "form": "dynamic",
-                    "text": "s"
+                    "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "deliveryRefundCents > 0 ? tr(\"sho.cx.doneDelivery\", { amount: formatCents(deliveryRefundCents) }) : tr(\"sho.cx.doneNone\")",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "tr(\"sho.cx.doneDelivery\", { amount: formatCents(deliveryRefundCents) })",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
                     "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                    "text": "tr(\"sho.cx.doneNone\")",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -18990,11 +19044,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 127,
+      "line": 139,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19004,8 +19058,8 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 179,
-      "kind": "toast",
+      "line": 212,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "refundCents != null ? tr(\"sho.cx.preDoneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.preDone\")",
@@ -19058,7 +19112,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 184,
+      "line": 217,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19068,7 +19122,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 233,
+      "line": 266,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -19088,7 +19142,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 244,
+      "line": 277,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19108,7 +19162,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 437,
+      "line": 440,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19118,7 +19172,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 439,
+      "line": 442,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

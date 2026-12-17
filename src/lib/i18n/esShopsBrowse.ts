@@ -372,7 +372,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.pauseRowBody": "¿Se va de viaje o necesita descansar? Ponga en pausa los pedidos nuevos sin cerrar: su tienda sigue en línea, los compradores no pueden pedir hasta que la abra de nuevo, y los pedidos que ya tiene todavía hay que hacerlos y entregarlos.",
   "shb.dash.pauseRowButton": "Poner mi tienda en pausa",
   "shb.dash.pauseQ": "¿Poner su tienda en pausa?",
-  "shb.dash.pauseConfirmBody": "Los compradores todavía pueden ver su tienda, pero no pueden pedir. Los pedidos que ya tiene siguen abiertos.",
+  "shb.dash.pauseConfirmBody": "Los pedidos nuevos y los pedidos a la medida se detienen hasta que la abra otra vez. Los pedidos que ya aceptó todavía hay que hacerlos y entregarlos.",
   "shb.dash.pauseKeepOpen": "Dejarla abierta",
   "shb.dash.pausedRowBody": "Su tienda está en pausa. Los compradores no pueden pedir.",
   "shb.ord.leftPaymentUnsure": "Parece que no terminó de pagar, así que no se envió nada. Si sí pagó, su pedido aparece en Mis pedidos en un minuto.",

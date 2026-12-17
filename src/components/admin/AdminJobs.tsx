@@ -190,7 +190,7 @@ const AdminJobs = () => {
         await notifyJobParty(
           {
             user_id: detailJob.customer_id,
-            title: "Our team removed your job",
+            title: "Helpr support removed your job",
             message: `Your job "${detailJob.title}" was removed. Reason: ${deleteReason}`,
             type: "warning",
             link: activityLinkFor("poster", detailJob.id),
@@ -201,9 +201,9 @@ const AdminJobs = () => {
         );
       }
 
-      // JOB-562 review 2: no Helpr notice from here. admin_cancel_job no longer sets app.sanctioned_cancel, so
-      // notify_on_job_update tells the hired Helpr AND every crew member (a crew job has no helper_id) that the job
-      // "was cancelled by our team." A second notice from here would tell a single Helpr twice.
+      // JOB-562 review 2 / JOB-573: no Helpr notice from here. A hired single Helpr is told once by record_backout_notice
+      // ('Helpr support' banner + email; admin_cancel_job silences notify_on_job_update for exactly that case), and a
+      // crew member by notify_on_job_update. Member-facing admin notices say "Helpr support" (Walk 3, 2026-12-01).
 
       // Update local state
       setJobs((prev) => prev.map((j) => j.id === detailJob.id ? { ...j, status: "cancelled", cancellation_reason: `[Admin removed] ${deleteReason}` } : j));
@@ -360,8 +360,8 @@ const AdminJobs = () => {
         await notifyJobParty(
           {
             user_id: uid,
-            title: "Our team updated your job",
-            message: `Our team marked "${detailJob.title}" as ${jobStatusLabel(overrideStatus).toLowerCase()}. Reason: ${overrideReason.trim()}`,
+            title: "Helpr support updated your job",
+            message: `Helpr support marked "${detailJob.title}" as ${jobStatusLabel(overrideStatus).toLowerCase()}. Reason: ${overrideReason.trim()}`,
             type: "info",
             link: activityLinkFor(isPoster ? "poster" : "helper", detailJob.id),
             job_id: detailJob.id,

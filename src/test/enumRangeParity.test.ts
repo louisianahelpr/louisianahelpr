@@ -88,10 +88,11 @@ const ROWS: Row[] = [
     relation: "subset",
     client: () => {
       const code = readCode("src/components/admin/adminReports/fetchReports.ts");
-      const filters = stringUnion("src/components/admin/adminQueueKeys.ts", "ReportQueueFilter").filter((f) => f !== "all");
-      const inList = /query\.in\("status",\s*\[([^\]]*)\]\)/.exec(code);
-      if (!inList) throw new Error("AdminReports: pending filter no longer reads a status list");
-      return [...filters, ...[...inList[1].matchAll(/"([^"]+)"/g)].map((m) => m[1])];
+      const filters = stringUnion("src/components/admin/adminQueueKeys.ts", "ReportQueueFilter").filter((f) => f !== "all" && f !== "open");
+      // "open" (JOB-574) is no status: it reads a status list, checked below with the pending one.
+      const inLists = [...code.matchAll(/query\.in\("status",\s*\[([^\]]*)\]\)/g)];
+      if (inLists.length === 0) throw new Error("AdminReports: pending filter no longer reads a status list");
+      return [...filters, ...inLists.flatMap((l) => [...l[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]))];
     },
     server: () => dbEnum("reports", "status"),
   },

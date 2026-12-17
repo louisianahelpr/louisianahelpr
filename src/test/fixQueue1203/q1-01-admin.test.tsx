@@ -225,7 +225,11 @@ describe("Q1-01: JOB-562 review 2", () => {
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${file}`, "utf8"));
     const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.admin_cancel_job("), sql.indexOf("$fn$;", sql.indexOf("CREATE OR REPLACE FUNCTION public.admin_cancel_job(")));
     expect(fn.length).toBeGreaterThan(800);
-    expect(fn, "app.sanctioned_cancel silences notify_on_job_update's notice, the crew's only one").not.toContain("sanctioned_cancel");
+    // JOB-573: app.sanctioned_cancel is turned on ONLY for a single hired Helpr (record_backout_notice tells them), never
+    // for a crew, whose only notice is notify_on_job_update's (pglite: adminCancelOneNoticeResolvesReports.pglite.mjs).
+    expect(fn).toMatch(/v_quiet_helpr := v_job\.helper_id IS NOT NULL\s+AND v_job\.status IN \('accepted', 'in_progress'\)\s+AND v_job\.is_group_job IS NOT TRUE\s+AND v_job\.parent_job_id IS NULL;/);
+    expect(fn.match(/set_config\('app\.sanctioned_cancel', 'on', true\)/g) ?? [], "the flag is set in one place only").toHaveLength(1);
+    expect(fn).toMatch(/IF v_quiet_helpr THEN\s+PERFORM set_config\('app\.sanctioned_cancel', 'on', true\);/);
     expect(fn).toMatch(/IF v_job\.status = 'disputed' THEN\s+RAISE EXCEPTION 'decide_in_disputes'/);
     expect(fn.indexOf("'decide_in_disputes'")).toBeLessThan(fn.indexOf("'use_refund_poster'"));
     // The trigger that tells the crew still skips only a sanctioned cancel and words an admin's as "by our team."

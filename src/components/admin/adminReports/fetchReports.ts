@@ -26,13 +26,16 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
   // For the pending queue, oldest-first surfaces SLA-breaching items at
   // the top (they need triage soonest). For resolved/all, newest-first
   // matches the rest of admin views.
-  const ascending = filter === "pending" || filter === "investigating";
+  const ascending = filter === "pending" || filter === "investigating" || filter === "open";
   let query = supabase.from("reports")
     .select("*")
     .neq("reported_type", "support")
     .order("created_at", { ascending });
   if (filter === "pending") query = query.in("status", ["pending", "new"]);
   if (filter === "investigating") query = query.eq("status", "investigating");
+  // JOB-574: the rail badge and Priority Alert count every OPEN report (owner 2026-10-27: a queue's number is its open
+  // count). Assign to Me and Investigating move a report to 'investigating'; it is still open and still counted.
+  if (filter === "open") query = query.in("status", ["pending", "new", "investigating"]);
   if (filter === "resolved") query = query.eq("status", "resolved");
   if (filter === "dismissed") query = query.eq("status", "dismissed");
 
@@ -69,6 +72,31 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       if (a.job_id) appJob.set(a.id, a.job_id);
     }
   }
+  // Hydrated separately because it is a different table. JOB-567: a job report's person is the job's POSTER
+  // (customer_id), so its name opens the poster's profile and Message reaches the poster. Before, subject_user_id
+  // was null and the name opened /user/<job id>, a profile that does not exist.
+  const jobIds = [...new Set([
+    ...reportRows.filter(r => r.reported_type === "job").map(r => r.reported_id),
+    ...appJob.values(),
+    ...[...jobWords.values()].map((w) => w.jobId),
+  ].filter(Boolean) as string[])];
+  const jobTitles = new Map<string, string>();
+  const seedIds = new Set<string>();
+  const jobPoster = new Map<string, string>();
+  if (jobIds.length > 0) {
+    const { data: jobRows, error: jobsError } = await supabase
+      .from("jobs")
+      .select("id, title, is_seed, customer_id")
+      .in("id", jobIds);
+    // Same rule as the profile read below: never drop the error, never let
+    // a failed lookup blank the queue.
+    if (jobsError) report(jobsError, { severity: "warning", tags: { source: "AdminReports.hydrateJobTitles" } });
+    for (const j of jobRows || []) {
+      jobTitles.set(j.id, j.title);
+      if (j.customer_id) jobPoster.set(j.id, j.customer_id);
+      if (j.is_seed) seedIds.add(j.id);
+    }
+  }
   const subjectUserOf = (r: Report): string | null =>
     r.reported_type === "application" ? appHelper.get(r.reported_id) ?? null
       : r.reported_type === LISTING_REPORT ? listings.get(r.reported_id)?.seller_id ?? null
@@ -77,6 +105,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       : isShopReport(r.reported_type) ? shops.get(r.reported_id)?.owner_id ?? null
       : r.reported_type === HOME_LISTING_REPORT ? homes.get(r.reported_id)?.owner_id ?? null
       : isJobWordsReport(r.reported_type) ? jobWords.get(r.reported_id)?.author ?? null
+      : r.reported_type === "job" ? jobPoster.get(r.reported_id) ?? null
       : isUserSubject(r) ? r.reported_id : null;
   const userIds = [
     ...new Set(reportRows.flatMap(r => [
@@ -85,29 +114,6 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       r.assigned_to,
     ].filter(Boolean) as string[])),
   ];
-  // Hydrated separately because it is a different table, and kept OUT of
-  // `nameMap` so `reported_exists` still means "is a messageable user" —
-  // a job report has no person to message, and that button must stay off.
-  const jobIds = [...new Set([
-    ...reportRows.filter(r => r.reported_type === "job").map(r => r.reported_id),
-    ...appJob.values(),
-    ...[...jobWords.values()].map((w) => w.jobId),
-  ].filter(Boolean) as string[])];
-  const jobTitles = new Map<string, string>();
-  const seedIds = new Set<string>();
-  if (jobIds.length > 0) {
-    const { data: jobRows, error: jobsError } = await supabase
-      .from("jobs")
-      .select("id, title, is_seed")
-      .in("id", jobIds);
-    // Same rule as the profile read below: never drop the error, never let
-    // a failed lookup blank the queue.
-    if (jobsError) report(jobsError, { severity: "warning", tags: { source: "AdminReports.hydrateJobTitles" } });
-    for (const j of jobRows || []) {
-      jobTitles.set(j.id, j.title);
-      if (j.is_seed) seedIds.add(j.id);
-    }
-  }
   if (userIds.length > 0) {
   // Secondary name-hydration read. Don't drop the error: on failure every
   // row silently renders the "Unknown"/fallback name, which looks like real
@@ -185,6 +191,13 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       reporter_exists: r.reporter_id !== null && nameMap.has(r.reporter_id),
       reported_exists: (() => { const u = subjectUserOf(r); return u !== null && nameMap.has(u); })(),
       subject_user_id: subjectUserOf(r),
+      // JOB-567: who Message Reported reaches when the subject's own name is not a person's (a job's title).
+      subject_person_name: r.reported_type === "job" && subjectUserOf(r) ? nameFor(subjectUserOf(r)) : undefined,
+      // JOB-567: the job behind a job, application, review or message report, for "Open in Jobs" (Remove, Refund, Override).
+      related_job_id: (r.reported_type === "job" ? (jobTitles.has(r.reported_id) ? r.reported_id : undefined)
+        : r.reported_type === "application" ? appJob.get(r.reported_id)
+        : isJobWordsReport(r.reported_type) ? jobWords.get(r.reported_id)?.jobId ?? undefined
+        : undefined) ?? null,
       // A job subject that still exists is one the admin can open.
       reported_job_exists: r.reported_type === "job" && jobTitles.has(r.reported_id),
       reported_listing_down_ok: r.reported_type === LISTING_REPORT && listingCanComeDown(listings.get(r.reported_id)),

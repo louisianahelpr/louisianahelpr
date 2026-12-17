@@ -25,6 +25,7 @@ import { toneBadgeClasses, type Tone } from "@/components/admin/tones";
 import { AdminViewShell, AdminFilterStrip } from "@/components/admin/AdminViewShell";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { userFacingError } from "@/lib/userFacingError";
 import { useFilterCounts, pillLabel } from "@/components/admin/useFilterCounts";
@@ -53,6 +54,11 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 // merge and the manual `supabase db push`.
 
 type ReportFilter = ReportQueueFilter;
+
+/** JOB-568: what notify_reporter_report_outcome sends the reporter for each outcome (20261112094500). */
+const REPORTER_READS_PREFIX = "The reporter is told: ";
+const REPORTER_READS_RESOLVED = "We looked into it and took action.";
+const REPORTER_READS_DISMISSED = "We looked into it and didn't find a rule broken. If it keeps happening, report it again or contact support.";
 const REPORT_FILTER_VALUES = REPORT_FILTERS.map((f) => f.value);
 
 const AdminReports = () => {
@@ -68,6 +74,7 @@ const AdminReports = () => {
   const [messageTarget, setMessageTarget] = useState<{ user_id: string; full_name: string | null; opener: string } | null>(null);
   const [deleteReviewTarget, setDeleteReviewTarget] = useState<Report | null>(null);
   const [deletingReview, setDeletingReview] = useState(false);
+  const [dismissTarget, setDismissTarget] = useState<Report | null>(null);
 
   const queryKey = reportsQueueKey(filter);
   // Owner 2026-10-27: each pill carries the number of reports it lists.
@@ -275,7 +282,8 @@ const AdminReports = () => {
                   <div>
                     <p className="text-ds-13 font-semibold text-foreground">
                       <InlineTextButton
-                        disabled={report.reported_type === WANTED_REPORT && !report.subject_user_id}
+                        // JOB-567: never /user/<job id>: a job report opens its poster, and a subject with no person is plain text.
+                        disabled={(report.reported_type === WANTED_REPORT || report.reported_type === "job") && !report.subject_user_id}
                         onClick={() => navigate(memberProfilePath(report.subject_user_id ?? report.reported_id))}
                         className="hover:text-primary"
                       >
@@ -384,13 +392,14 @@ const AdminReports = () => {
                       onClick={() =>
                         setMessageTarget({
                           user_id: report.subject_user_id ?? report.reported_id,
-                          full_name: report.reported_name ?? null,
+                          // JOB-567: a job report's reported_name is the job's title; the message goes to its poster.
+                          full_name: report.subject_person_name ?? report.reported_name ?? null,
                           // FTU-1644: say what it's about before the admin types.
                           opener: report.reported_type === "user" ? "About a report on your account:" : "About a report on one of your posts:",
                         })
                       }
                     >
-                      <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reported_exists === false ? "Reported" : (report.reported_name?.split(" ")[0] || "Reported")}
+                      <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reported_type === "job" ? "Poster" : report.reported_exists === false ? "Reported" : (report.reported_name?.split(" ")[0] || "Reported")}
                     </Button>
                     {/* DEC-600: a Wanted post held by the automatic check has no reporter to message, so there is no button. */}
                     {!(report.reported_type === WANTED_REPORT && !report.reporter_id) && (
@@ -433,20 +442,23 @@ const AdminReports = () => {
                     {report.reported_listing_sale_stop_ok && (
                       <DeclutterStopSale itemId={report.reported_id} reportId={report.id} title={report.reported_name ?? "This listing"} onDone={loadReports} />
                     )}
+                    {/* JOB-568: each button says what the reporter will read (notify_reporter_report_outcome), and
+                        Dismiss asks first, quoting it: one tap told the reporter no rule was broken. */}
                     <Button
                       size="sm"
                       onClick={() => updateStatus(report.id, "resolved")}
                       disabled={updating === report.id}
+                      title={report.reporter_id ? `${REPORTER_READS_PREFIX}${REPORTER_READS_RESOLVED}` : undefined}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve: Action Taken
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => updateStatus(report.id, "dismissed")}
+                      onClick={() => setDismissTarget(report)}
                       disabled={updating === report.id}
                     >
-                      Dismiss
+                      Dismiss: No Rule Broken
                     </Button>
                   </>
                 )}
@@ -455,6 +467,23 @@ const AdminReports = () => {
           ))}
         </div>
       )}
+
+      <BrandConfirmDialog
+        open={!!dismissTarget}
+        onOpenChange={(open) => { if (!open) setDismissTarget(null); }}
+        title="Dismiss this report?"
+        description={dismissTarget?.reporter_id
+          ? `${REPORTER_READS_PREFIX}"${REPORTER_READS_DISMISSED}"`
+          : "It moves to Dismissed. Nobody is notified: there is no reporter to tell."}
+        primaryLabel="Dismiss Report"
+        primaryTone="sienna"
+        onPrimary={() => {
+          const target = dismissTarget;
+          setDismissTarget(null);
+          if (target) void updateStatus(target.id, "dismissed");
+        }}
+        secondaryLabel="Cancel"
+      />
 
       <AdminMessageUserDialog profile={messageTarget} initialText={messageTarget?.opener} onClose={() => setMessageTarget(null)} />
 

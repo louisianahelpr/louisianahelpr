@@ -356,8 +356,9 @@ export function useAdminPendingCounts(enabled: boolean): { data: PendingCounts; 
   });
   const reports = useQuery({
     ...opts,
-    queryKey: reportsQueueKey("pending"),
-    queryFn: () => loadModule(() => import("@/components/admin/adminReports/fetchReports").then((m) => m?.fetchReports)).then((fetch) => (fetch ? fetch("pending") : untilReload())),
+    // JOB-574: every OPEN report (new + investigating), not only the New tab: an investigating report is still open.
+    queryKey: reportsQueueKey("open"),
+    queryFn: () => loadModule(() => import("@/components/admin/adminReports/fetchReports").then((m) => m?.fetchReports)).then((fetch) => (fetch ? fetch("open") : untilReload())),
   });
   const disputes = useQuery({ ...opts, queryKey: ["admin-disputes", "open-count"], queryFn: fetchOpenDisputeCount });
   const declutter = useDeclutterQueueCount(enabled);

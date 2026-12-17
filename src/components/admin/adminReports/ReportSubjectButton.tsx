@@ -8,7 +8,7 @@
  * item page read a paused, held, hidden or taken-down listing as not found.
  */
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { Briefcase, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LISTING_REPORT } from "./reportedListings";
@@ -17,6 +17,28 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { AdminListingDialog } from "./AdminListingDialog";
 
 export function ReportSubjectButton({ report }: { report: Report }) {
+  return (
+    <>
+      <SubjectButton report={report} />
+      {/* JOB-567: Remove Job, Refund and Override live in Admin > Jobs; this opens the reported job there. */}
+      {report.related_job_id && <OpenInJobsButton jobId={report.related_job_id} />}
+    </>
+  );
+}
+
+/** Admin > Jobs opened on one job (AdminJobs reads ?job= and fetches it by id when it is not in the list). */
+export const adminJobLink = (jobId: string) => `/admin?view=jobs&job=${encodeURIComponent(jobId)}`;
+
+function OpenInJobsButton({ jobId }: { jobId: string }) {
+  const navigate = useNavigate();
+  return (
+    <Button size="sm" variant="outline" onClick={() => navigate(adminJobLink(jobId))}>
+      <Briefcase className="w-3.5 h-3.5 mr-1" /> Open in Jobs
+    </Button>
+  );
+}
+
+function SubjectButton({ report }: { report: Report }) {
   const navigate = useNavigate();
   if (report.reported_type === "job") {
     return (

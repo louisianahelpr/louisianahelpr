@@ -472,6 +472,8 @@ export async function requestOrder(args: {
   delivery?: { line1: string; line2?: string; city: string; postal_code: string } | null;
   /** Helpr delivery (slice 2): a Helpr delivers, at the price the buyer was shown (refused if it moved). */
   helprCents?: number | null;
+  /** SHO-214: the shop's own delivery fee the buyer was shown (refused with delivery_rate_changed if the shop changed it). */
+  shopDeliveryCents?: number | null;
   /** SHO-198 (12-03): told the new order's id (shop-checkout answers it), so the app can read it after the payment page. */
   onOrderId?: (orderId: string) => void;
 }): Promise<string> {
@@ -480,7 +482,8 @@ export async function requestOrder(args: {
     terms: termsSent(args.terms),
     ...(args.serviceAddress ? { service_address: args.serviceAddress } : {}),
     ...(args.delivery ? { delivery: args.delivery } : {}),
-    ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } : {}),
+    ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents }
+      : args.delivery && Number.isInteger(args.shopDeliveryCents) ? { delivery_cents: args.shopDeliveryCents } : {}),
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
   if (typeof data.order_id === "string" && data.order_id) args.onOrderId?.(data.order_id);

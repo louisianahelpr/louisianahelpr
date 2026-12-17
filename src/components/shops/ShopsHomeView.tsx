@@ -43,6 +43,7 @@ import { categoryGroups, categoryLabel, shopCategoryWord, useShopCategories, use
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
+import ShopsFollowing from "./ShopsFollowing";
 
 /** The Browse grid: one card across on a phone, 2 on a tablet, 3-4 on a desktop. */
 // S2-043: phone rows sit closer (compact row cards); the photo cards keep their 24px.
@@ -281,6 +282,8 @@ function ShopsBrowse() {
       )}
       {/* No distance filter in Shops and no shop alerts yet. V-441: the end says Shops are new and where to go next. */}
       {!shops.isError && !loading && shown.length > 0 && !shops.hasNextPage && <ShopsBrowseEnd hasShop={!noShop} />}
+      {/* SHO-180: the shops this member follows, below the grid (it never pushes the cards down when it arrives). */}
+      <ShopsFollowing enabled={!!userId} />
     </>
   );
 }

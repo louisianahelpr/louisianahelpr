@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/DatePickerField";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -76,8 +76,15 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
           />
           <p className="text-ds-11 text-muted-foreground">{t("shb.sp.cr.count", { n: text.length, max: CUSTOM_REQUEST_MAX })}</p>
           <Label htmlFor="shop-custom-request-need-by">{t("shb.sp.cr.needBy")}</Label>
-          <Input id="shop-custom-request-need-by" type="date" className="min-w-0" value={needBy} min={bounds.min} max={bounds.max}
-            onChange={(e) => setNeedBy(e.target.value)} aria-describedby="shop-custom-request-need-by-hint" />
+          {/* SHO-190: the same day picker as the order form (days outside the bounds grey out), opening on the first day
+              it can be; the optional date can be cleared. */}
+          <DatePickerField id="shop-custom-request-need-by" value={needBy} min={bounds.min} max={bounds.max} openAt={bounds.min}
+            onChange={setNeedBy} placeholder={t("shb.sp.cr.pickDay")} aria-describedby="shop-custom-request-need-by-hint" />
+          {needBy && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setNeedBy("")} data-testid="shop-custom-request-clear-date">
+              {t("shb.sp.cr.clearDate")}
+            </Button>
+          )}
           <p id="shop-custom-request-need-by-hint" className="text-ds-11 text-muted-foreground">
             {t("shb.sp.cr.needByHint")}
           </p>

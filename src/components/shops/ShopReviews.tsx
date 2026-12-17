@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StarRow } from "@/components/reviewPanel/StarRow";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
@@ -133,7 +134,11 @@ export function ShopReviewsCard({ shopId }: { shopId: string }) {
       {reviews.isError ? (
         <ErrorState variant="inline" title={t("shb.rev.loadFailed")} body={shopsErrorMessage(reviews.error)} onRetry={() => void reviews.refetch()} />
       ) : reviews.isPending || !d ? (
-        <p className="text-ds-13 text-muted-foreground" role="status">{t("shb.rev.loading")}</p>
+        // SHO-186: two placeholder rows the size of reviews, not a line of text that then jumps.
+        <div className="space-y-2" role="status" aria-label={t("shb.rev.loading")} data-testid="shop-reviews-loading">
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+        </div>
       ) : d.reviews.length === 0 ? (
         <p className="text-ds-13 text-muted-foreground">{t("shb.rev.none")}</p>
       ) : (

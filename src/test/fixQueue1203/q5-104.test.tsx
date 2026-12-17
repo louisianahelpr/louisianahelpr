@@ -10,7 +10,7 @@
  *    (SQL, 20261204084657; PGlite proof src/test/pglite/shopsOrdersTabName.pglite.mjs) say Shops > Orders, and the
  *    setup fee is named on its own, charged once per account.
  */
-// @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
+// @mutate supabase/migrations/20261216021119_shops_request_one_unpaid_order_per_pair.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
 // @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
 // @mutate src/lib/i18n/enShopsBrowse.ts | "shb.sp.dl.payWithSetup": "You pay {total} ({items} and a {setup} account setup fee, charged once per account) | "shb.sp.dl.payWithSetup": "You pay {total} ({items} and a {setup} account setup fee)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | const leaf = (entryName.split(/[/\\]/).pop() ?? "") | const leaf = (entryName)

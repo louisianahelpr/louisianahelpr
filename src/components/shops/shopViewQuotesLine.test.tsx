@@ -6,7 +6,7 @@
  * shop takes custom orders, as "takes custom orders" with a button to the request sheet; otherwise the line drops.
  *
  * @mutate src/components/shops/ShopView.tsx |   const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false; |   const takesCustom = !!customOrders.data && s.takes_custom !== false;
- * @mutate src/components/shops/ShopView.tsx |           {offersLine && takesCustom && !s.mine && !s.paused && ( |           {false && (
+ * @mutate src/components/shops/ShopView.tsx |               {takesCustom && !s.mine && !s.paused && ( |               {false && (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -96,7 +96,8 @@ describe("S030: 'gives quotes' shows only while the shop takes custom orders, an
     await vi.waitFor(() => expect(orders.reads).toBeGreaterThan(0));
     await new Promise((r) => setTimeout(r, 20));
     // Area 07 L7: the offers line is header meta beside the followers, not its own card.
-    expect(meta.querySelector("p")?.textContent).toMatch(/ · Sells items\.$/);
+    // SHO-184: a new shop (0 followers) shows no "0 followers"; the line says only what it sells.
+    expect(meta.querySelector("p")?.textContent).toBe("Sells items.");
     expect(screen.queryByRole("heading", { name: "What this shop offers" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/open here soon|gives quotes/i);
     expect(screen.queryByRole("button", { name: "Ask for a custom order" })).toBeNull();
@@ -108,7 +109,8 @@ describe("S030: 'gives quotes' shows only while the shop takes custom orders, an
     await screen.findByText("Bayou Cakes");
     await vi.waitFor(() => expect(orders.reads).toBeGreaterThan(0));
     await new Promise((r) => setTimeout(r, 20));
-    expect(screen.getByTestId("shop-offers").textContent).not.toContain("·");
+    // SHO-184: with 0 followers and nothing to offer, the meta line is not drawn at all.
+    expect(screen.queryByTestId("shop-offers")).toBeNull();
   });
 
   it.each(["full_hold", "deposit_50"])("custom orders on (%s): 'takes custom orders' with a button to the request sheet", async (mode) => {
@@ -128,7 +130,7 @@ describe("SHO-060: the paused notice says what stopped", () => {
     api.fetchShop.mockResolvedValue(page({ paused: true }));
     renderAt("/shops/s1");
     expect(await screen.findByText("This shop is paused for now.")).toBeTruthy();
-    expect(screen.getByText("It isn't taking new orders right now. You can still message the shop.")).toBeTruthy();
+    expect(screen.getByText("It isn't taking new orders right now. You can still message the shop or follow it.")).toBeTruthy();
   });
   it("the owner reads that orders already taken still need to be made", async () => {
     api.fetchShop.mockResolvedValue(page({ paused: true, mine: true, owner_id: "u1" }));

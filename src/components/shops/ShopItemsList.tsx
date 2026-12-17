@@ -103,7 +103,7 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
       {orderable && sharesOrder && (
         <ShopItemSheet item={opened} onClose={closeSheet} options={opened ? options.data?.get(opened.id) : undefined}
           preorder={opened ? preorders.data?.get(opened.id) : undefined} orderable={canOrder}
-          preorders={preorders.data} />
+          preorders={preorders.data} reportable={reportable} />
       )}
     </section>
   );

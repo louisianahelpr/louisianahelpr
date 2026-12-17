@@ -80,3 +80,15 @@ describe("ftu-04 copy fixes", () => {
     expect(code("src/pages/jobs/appliedJobCard/helperFaceAction.ts")).toContain('label: "See the dispute"');
   });
 });
+
+describe("FTU-0399: the series payment notices name the day, never a raw date or the admin inbox", () => {
+  it("every member message in charge-recurring-visits formats its visit date and points at Helpr support", () => {
+    const src = code("supabase/functions/charge-recurring-visits/index.ts");
+    expect(src).not.toContain("admin@louisianahelpr.com");
+    // Member text: a notification's message, or tellVisitRefund's extra. Admin alerts lead with the intent id (${pi}).
+    const member = [...src.matchAll(/(?:message|extra):[^`]*`([^`]*)`/g)].map((m) => m[1]).filter((t) => !t.startsWith("${pi}") && !t.startsWith("The payer paid") && !t.startsWith("["));
+    expect(member.length).toBeGreaterThan(5);
+    const raw = member.filter((t) => /on \$\{(?:row\.visit_date|visitDate|v\.visitDate)\}/.test(t));
+    expect(raw).toEqual([]);
+  });
+});

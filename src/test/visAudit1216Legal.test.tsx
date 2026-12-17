@@ -89,7 +89,9 @@ describe("vis-07: plain words on the section rows", () => {
     const page = read("src/pages/info/Legal.tsx");
     expect(page).not.toMatch(/title="Legal"/);
     expect(page.match(/title=\{pageTitle\}/g)?.length).toBe(2);
-    expect(page).toContain('placeholder="Search all policies"');
+    // FTU-0955: in the reader's language; the English words are "Search all policies".
+    expect(page).toContain('placeholder={t("legal.searchAll")}');
+    expect(readFileSync("src/lib/i18n/enPublic.ts", "utf8")).toContain('"legal.searchAll": "Search all policies"');
     expect(page).toContain('title="Search Terms, Rules and Privacy"');
   });
 });
@@ -98,7 +100,7 @@ describe("vis-07: the short versions", () => {
   it("V-608: the Terms bullet names the Rules tab as it is labelled and opens it, inside Profile too", () => {
     const pub = render(<MemoryRouter><TermsContent /></MemoryRouter>);
     const link = pub.container.querySelector("[data-tldr-rules-link]") as HTMLAnchorElement;
-    expect(link.textContent).toBe("Rules tab (our Community Rules)");
+    expect(link.textContent).toBe("our Community rules (the Rules tab)"); // FTU-0954: one name
     expect(link.getAttribute("href")).toBe("/legal?tab=community");
     pub.unmount();
     const inProfile = render(

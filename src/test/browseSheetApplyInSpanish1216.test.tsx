@@ -3,7 +3,7 @@
  *
  * @mutate src/components/dashboard/ApplicationSentDialog.tsx |       title={w("jh.sent.title", "Application sent")} |       title="Application sent"
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx | {descExpanded ? wordInLang("jh.showLess", "Show less") : wordInLang("jh.readMore", "Read more")} | {descExpanded ? "Show less" : "Read more"}
- * @mutate src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx |               {wordInLang("jobCard.recommended", "Recommended")} |               Recommended
+ * @mutate src/components/dashboard/jobDetailDialog/JobDetailBadgeRow.tsx | data-recommended-word="">{t("jobCard.recommended")} | data-recommended-word="">Recommended
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |           title={wordInLang("jh.cantLoad", "Can't load jobs right now.")} |           title="Can't load jobs right now."
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

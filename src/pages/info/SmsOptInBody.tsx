@@ -52,7 +52,7 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
         <ol className="list-decimal space-y-1 pl-5">
           <li>{w("pub.sms.step1", "Log in, then open You › Notifications › Text alerts.")}</li>
           <li>{w("pub.sms.step2", "Type your mobile number and check the consent box.")}</li>
-          <li>{w("pub.sms.step3", "Tap “Turn on text alerts” and reply YES with the 4-digit code we text you.")}</li>
+          <li>{boldButtonName(w("pub.sms.step3", "Tap “Turn on text alerts” and reply YES with the 4-digit code we text you."))}</li>
         </ol>
         {/* V-651: a signed-out reader's button says it logs them in first, so it never reads as the example pictures'
             button below; a member's goes straight to the box. */}
@@ -138,4 +138,11 @@ export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?
       </p>
     </div>
   );
+}
+
+/** V-655: the button's name, quoted, in bold where the step names it (FTU-0955: the step itself is translated). */
+function boldButtonName(step: string) {
+  const name = "“Turn on text alerts”";
+  const at = step.indexOf(name);
+  return at < 0 ? step : <>{step.slice(0, at)}<strong>{name}</strong>{step.slice(at + name.length)}</>;
 }

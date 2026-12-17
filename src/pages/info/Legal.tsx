@@ -324,7 +324,6 @@ const Legal = () => {
             onKeyDown={(e) => {
               if (e.key === "Escape") closeSearch();
             }}
-            // V-614/V-620: the field says what it searches (all three documents, not the site); FTU-0955: in the reader's language.
             placeholder={t("legal.searchAll")}
             className="w-full h-10 rounded-ds-md pl-9 pr-11 text-ds-13 font-sans bg-card"
             style={{
@@ -349,8 +348,7 @@ const Legal = () => {
           type="button"
           data-search-trigger
           onClick={openSearch}
-          aria-label={t("legal.searchAll")}
-          title="Search Terms, Rules and Privacy"
+          aria-label={t("legal.searchAll")} title="Search Terms, Rules and Privacy"
           aria-expanded={searchOpen}
           /* No box. The bordered chip put a second outlined control on a row
              whose only real control is the tab group, so the magnifier read as

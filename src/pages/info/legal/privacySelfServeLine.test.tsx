@@ -36,14 +36,14 @@ describe("Privacy short version: download and delete point at the real places", 
   it("signed in: card downloads, Settings deletes", () => {
     state.signedIn = true;
     const line = shortItems().find((t) => /No waiting on support/.test(t)) ?? "";
-    expect(line).toContain("Download your data card below");
+    expect(line).toContain("with Download your data below"); // V-616: the words are the link to the card
     expect(line).toContain("You › Settings › Delete account");
     expect(line).not.toMatch(/Delete your account or download your data yourself, anytime, from the Download your data card/);
   });
 
   it("signed out: no card to point at, so it says to log in", () => {
     const line = shortItems().find((t) => /No waiting on support/.test(t)) ?? "";
-    expect(line).toMatch(/^Log in to download your data or delete your account/);
+    expect(line).toMatch(/^Once you have an account, you can download your data or delete your account yourself, anytime, in You › Settings/); // V-616 wording, FTU-1546 places
     expect(line).not.toContain("card");
   });
 

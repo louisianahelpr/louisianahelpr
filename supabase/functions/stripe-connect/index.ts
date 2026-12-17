@@ -1220,7 +1220,7 @@ serve(async (req) => {
       }
       if (outcome === "cleared") {
         return new Response(JSON.stringify({
-          error: "Your previous payout account is no longer valid. Tap Connect again to set up a fresh one.",
+          error: "Your previous payout account is no longer valid. Tap Set up payouts on You › Money to start a fresh one.",
           recoverable: true,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 });
       }

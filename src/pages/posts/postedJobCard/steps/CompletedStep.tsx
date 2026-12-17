@@ -266,8 +266,8 @@ export function CompletedStep({
           <JobActionChip
             key="again"
             icon={RotateCcw}
-            label="Re-Post"
-            ariaLabel="Re-Post — post this job again"
+            label="Post again"
+            ariaLabel="Post again: post this job again"
             tone="primary"
             onClick={ageGate("post", () => navigate(`/post-job?rebook=${job.id}`))}
             ageGated={ageGatedProps("post")}

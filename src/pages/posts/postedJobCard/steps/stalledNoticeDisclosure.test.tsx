@@ -191,6 +191,9 @@ describe("the stalled note is one sentence, and the rest is one tap away", () =>
     // The short line is repeated inside: someone who taps "Why?" has usually
     // stopped reading the line above it, and the two halves are one answer.
     expect(dialog.textContent).toContain(STALLED_APPROVE_DISABLED_REASON);
+    // FTU-0387: the detail names Mark done and release (the job page's), so the dialog leads there.
+    expect(STALLED_APPROVE_DISABLED_DETAIL).toContain("Mark done and release");
+    expect(dialog.querySelector("[data-stalled-open-job]")?.textContent).toBe("Open the job");
   });
 
   it("no notice, no Why? chip — the explanation never outlives what it explains", () => {

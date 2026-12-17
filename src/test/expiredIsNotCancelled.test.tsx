@@ -67,7 +67,7 @@ describe("profile job list (JobsList)", () => {
     );
     expect(screen.getByText("Expired")).toBeTruthy();
     expect(screen.queryByText("Cancelled")).toBeNull();
-    expect(screen.getByRole("link", { name: "Repost" }).getAttribute("href")).toBe("/post-job?rebook=j1");
+    expect(screen.getByRole("link", { name: "Post again" }).getAttribute("href")).toBe("/post-job?rebook=j1");
   });
 
   it("a real cancellation still says Cancelled (can fail)", () => {

@@ -264,7 +264,7 @@ export const STALLED_APPROVE_DISABLED_REASON =
   "Your Helpr hasn't marked this job done yet — we've reminded them, and your payment stays on hold.";
 
 /** Heading over the detail, wherever a surface puts it behind a tap. */
-export const STALLED_APPROVE_DETAIL_TITLE = "Why This Is Waiting";
+export const STALLED_APPROVE_DETAIL_TITLE = "Why this is waiting";
 
 /**
  * THE REST, behind the tap. Exported and pinned alongside the short line so the
@@ -276,15 +276,16 @@ export const STALLED_APPROVE_DETAIL_TITLE = "Why This Is Waiting";
  * refunded only by a human decision) — it just says it to someone who asked.
  */
 export const STALLED_APPROVE_DISABLED_DETAIL =
-  "If the work is finished, ask your Helpr to tap Mark it done. " +
+  "If the work is finished, ask your Helpr to tap Mark it done, or open the job and tap Mark done and release yourself. " +
+  "If it wasn't finished, message your Helpr or contact Helpr support. " +
   "Nothing is released or refunded until someone acts, and our team steps in if this stays stuck.";
 
 /** First and second reminder to the person who posted the job. */
 export const STALLED_NUDGE_TITLE_POSTED = "Has this job been finished?";
 export const stalledNudgeBodyPosted = (title: string, second: boolean): string =>
   second
-    ? `"${title}" — your Helpr still hasn't marked it done, so your payment is still on hold. Message them, or report a problem and our team will review it.`
-    : `"${title}" — its scheduled time has passed and nobody has marked it done. Message your Helpr, or report a problem if something went wrong.`;
+    ? `"${title}": your Helpr still hasn't marked it done, so your payment is still on hold. If the work is finished, open the job and tap Mark done and release. If not, message them or contact Helpr support.`
+    : `"${title}": its scheduled time has passed and nobody has marked it done. Message your Helpr, or open the job and tap Mark done and release if the work is finished.`;
 
 /** First and second reminder to the Helpr doing the job. */
 export const STALLED_NUDGE_TITLE_WORKING = "Did you finish this job?";

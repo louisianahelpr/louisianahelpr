@@ -60,11 +60,13 @@ export function PosterFinishSheet({
             Their pay goes out {STANDARD_PAYOUT_PHRASE}.
           </p>
           <p className="text-muted-foreground">
-            {onContinueDay ? "This marks the job done and ends the continue day. " : "This marks the job done. "}
+            {onContinueDay
+              ? `This marks the job done and cancels the extra day you set with ${who}. `
+              : "This marks the job done. "}
             You can't undo it.
           </p>
           {missedOffered && (
-            <p className="text-muted-foreground">Work not finished? Use "Didn't come back" in More options instead, and our team decides the payment.</p>
+            <p className="text-muted-foreground">Work not finished, or {who} didn't come back to finish it? Tap "Didn't come back" in More options instead, and Helpr support decides the payment.</p>
           )}
         </div>
         <SheetFooter>

@@ -249,7 +249,7 @@ export function JobDoneSummary({
             {initials(otherName)}
           </span>
           <div className="flex-1 min-w-[60%]">
-            <p className="font-sans font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>Hire {firstName} again?</p>
+            <p className="font-sans font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>Book {firstName} again?</p>
           </div>
           {/* Save this Helpr (Q2471 #3): the heart puts them on Your Helprs, which Post a job offers directly. */}
           <SaveHelperButton helperId={job.helper_id} customerId={viewerId} />

@@ -43,7 +43,7 @@ export function PostedCancelledBlock({ job, userId }: { job: PostedJobCardProps[
         onClick={(e) => { e.stopPropagation(); navigate(`/post-job?rebook=${job.id}`); }}
       >
         <RotateCcw className="w-4 h-4 mr-1.5" />
-        Re-Post this job
+        Post this job again
       </Button>
     </div>
   );

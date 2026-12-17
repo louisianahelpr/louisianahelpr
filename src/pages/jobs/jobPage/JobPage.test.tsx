@@ -2301,7 +2301,8 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
     fireEvent.click(btn);
     const sheet = await screen.findByRole("dialog", { name: "Mark done and release?" });
     expect(sheet.querySelector("[data-poster-finish-amount]")?.textContent).toContain("$100");
-    expect(sheet.textContent).toContain("ends the continue day");
+    expect(sheet.textContent).toContain("cancels the extra day you set with");
+    expect(sheet.textContent).not.toContain("continue day");
     expect(flowCalls).not.toContain("finish");
     fireEvent.click(within(sheet).getByRole("button", { name: "Mark done and release $100" }));
     await waitFor(() => expect(flowCalls).toContain("finish"));

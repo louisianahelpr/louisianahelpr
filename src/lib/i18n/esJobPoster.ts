@@ -133,4 +133,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.approveGuarantee": "¿Aprobó y luego encontró un problema? Tiene 48 horas para decirnos (Garantía Helpr).",
   // Q4-67 JOB-288
   "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
+  "jp.disputeClosedWaitsForHelprDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado.",
+  "jp.disputeResolvedReleased": "Disputa resuelta. El pago se liberó a su Helpr.",
 };

@@ -314,7 +314,9 @@ export function PostedJobActions({
       // The one action in this card that moves money and said NOTHING when it
       // landed — every sibling handler (confirm arrival, confirm working)
       // toasts. Silence after releasing escrow reads as "did that work?".
-      confirmConsequential("Dispute resolved — payment released to your Helpr.");
+      // JOB-311: say "released" only when the release really finished (create-payment's bothDone); otherwise it only
+      // recorded the poster's approval and the money stays held until the Helpr's done.
+      confirmConsequential(releaseData?.bothDone === false ? t("jp.disputeClosedWaitsForHelprDone") : t("jp.disputeResolvedReleased"));
       onActionComplete();
     } finally {
       /*

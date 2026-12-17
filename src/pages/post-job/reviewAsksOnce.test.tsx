@@ -67,6 +67,21 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
     expect(screen.getByText("Job budget")).toBeTruthy();
   });
 
+  // JOB-118 (audit 12-03): a card-hold job more than 6 days out pays on a setup page (card and Link, no bank) and
+  // its card is saved and held later, so the line under the button says so and names no bank.
+  // @mutate src/components/postjob/CheckoutStep.tsx |   const savedForLater = holdSave && | const savedForLater = false &&
+  it("a far-out card-hold job: no bank, the card is saved and held about 4 days before", () => {
+    const far = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: true, dateNeeded: far })} />);
+    expect(screen.getByText(/Next: pay by card, Apple Pay or Google Pay on a secure page\. Your card is saved now and held about 4 days before the job\./)).toBeTruthy();
+    expect(screen.queryByText(/or bank on a secure page/)).toBeNull();
+  });
+  it("control: a job this week still names bank", () => {
+    const soon = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: true, dateNeeded: soon })} />);
+    expect(screen.getByText(/or bank on a secure page/)).toBeTruthy();
+  });
+
   // JOB-122 (audit 12-03): "One-time account setup (first job only)" never said what the $2 is.
   // @mutate src/lib/i18n/enPostJob.ts | "postJob.co.firstJobOnly": "Once per account. It covers your ID check when you hire.", | "postJob.co.firstJobOnly": "(first job only)",
   it("a first post's $2 row says what it is: once per account, for the ID check", () => {

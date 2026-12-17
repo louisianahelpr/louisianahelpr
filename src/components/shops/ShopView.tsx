@@ -291,17 +291,12 @@ export default function ShopView() {
           }
         />
         {/* Area 07 L7 (design audit 11-18): what the shop offers is header meta beside the followers, not a whole card. */}
+        {metaLine && (
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-ds-13 text-muted-foreground" data-testid="shop-offers">
-          {metaLine && <p>{metaLine}</p>}
-          {offersLine && takesCustom && !s.mine && !s.paused && (
-            <InlineTextButton
-              className="text-ds-13 underline"
-              onClick={() => document.getElementById("shop-custom-request")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            >
-              {t("shv.askCustom")}
-            </InlineTextButton>
-          )}
+          <p>{metaLine}</p>
+          {/* SHO-184: the way to ask for a custom order is the hero button beside Message, not a second link here. */}
         </div>
+        )}
         {/* SHO-168: from lg up, the shop's own story on the left and its facts (hours, parishes, policies, questions,
             report) in a 340px side column, so nothing stretches 1190px wide. A phone keeps one column. */}
         <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:space-y-0" data-testid="shop-page-columns">

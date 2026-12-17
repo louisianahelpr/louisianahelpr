@@ -85,7 +85,9 @@ describe("Shops pages", () => {
   });
   it("V-452: Your order is a section heading and the hold line is 14px dark text", () => {
     const sheet = code("src/components/shops/ShopOrderSheet.tsx");
-    expect(sheet).toContain('className="font-sans text-base font-bold text-foreground">{tr("sho.sheet.yourOrder")}');
+    // The Shops train names the section-heading class once (SHEET_HEAD, also its card frame); the heading uses it.
+    expect(sheet).toContain('const SHEET_HEAD = "font-sans text-base font-bold not-italic text-foreground";');
+    expect(sheet).toContain('<h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>');
     expect(sheet).toContain('<p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">');
   });
   it("V-453: no '0 followers' and no bare 'Sells items.'", () => {

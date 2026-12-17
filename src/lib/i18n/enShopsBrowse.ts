@@ -659,7 +659,7 @@ export const enShopsBrowse = {
   "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
   "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
-  "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. They pay for it in the app, in full when they accept it.",
+  "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. They pay for it in the app. They pay in full when they accept it.",
   // Q3-47 (V-437): the one line under the Shops title on Browse.
   "shb.subtitle": "Order ahead from Louisiana makers and small businesses near you.",
   // Q3-47 (V-445): a dead shop link; a visitor whose button goes to Declutter is not told to find another shop.

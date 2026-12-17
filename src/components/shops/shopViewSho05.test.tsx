@@ -8,7 +8,7 @@
  *
  * @mutate src/components/shops/ShopPauseRow.tsx | disabled={pause.isPending} onClick={() => setAsking(true)}> | disabled={pause.isPending} onClick={() => pause.mutate(true)}>
  * @mutate src/components/shops/ShopView.tsx |     if (shopName) document.title = `${shopName} — Helpr`; |     void shopName;
- * @mutate src/components/shops/ShopView.tsx | [s.follower_count > 0 ? (s.follower_count === 1 | [true ? (s.follower_count === 1
+ * @mutate src/components/shops/ShopView.tsx | const followersLine = s.follower_count > 0 ? (s.follower_count === 1 | const followersLine = true ? (s.follower_count === 1
  * @mutate src/components/shops/ShopView.tsx |       if (next && shop.data) { | if (false) {
  * @mutate src/components/shops/ShopView.tsx |             <p>{s.mine ? t("shv.pausedBody") : t("shv.pausedVisitorBody")}</p> |             {s.mine && <p>{t("shv.pausedBody")}</p>}
  * SHO-180: Follow flips at once and goes back if the server refuses.
@@ -120,7 +120,8 @@ describe("SHO-177 / 181 / 184 / 188 / 189: the shop page", () => {
     r.unmount();
     api.fetchShop.mockResolvedValue(page({ follower_count: 1 }));
     renderAt("/shops/s1");
-    expect((await screen.findByTestId("shop-offers")).textContent).toBe("1 follower · Sells items.");
+    // V-453: the line names custom orders only, never a bare "Sells items.".
+    expect((await screen.findByTestId("shop-offers")).textContent).toBe("1 follower");
   });
 
   it("SHO-184: following says what it brings", async () => {

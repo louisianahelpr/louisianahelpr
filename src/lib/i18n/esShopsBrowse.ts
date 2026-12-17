@@ -617,7 +617,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.welcomeCardFee": "Si cancela un pedido después de aceptarlo, el costo de la tarjeta sale de su próximo pago.",
   "shb.dash.welcomePaid": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. Usted configura los pagos una sola vez en Ajustes.",
   "shb.dash.welcomePaidPaused": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. La configuración de pagos está en pausa por ahora, y le avisaremos cuando vuelva.",
-  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Lo paga en la app, completo cuando lo acepta.",
+  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Lo paga en la app. Paga completo cuando lo acepta.",
   // Q3-47 (V-437, V-445, V-451, V-449, V-450).
   "shb.subtitle": "Haga su pedido a artesanos y pequeños negocios de Luisiana cerca de usted.",
   "shb.un.bodyGuest": "Puede que la tienda haya cerrado, o que el enlace esté mal.",

@@ -51,7 +51,7 @@ export const enShopEdit = {
   "sed.remove": "Remove",
   // ShopOpenIntro
   "sed.introTitle": "Open your shop. It's free.",
-  "sed.intro": "Your shop is your page for the things you make or the work you do. Used things go in Declutter.",
+  "sed.intro": "Sell what you make to people nearby. Your shop is also the page people see when they look up your business. Used things go in Declutter.",
   // V-463 (audit 12-3): how the money works, said before the form (true to shop_complete_handover and the dashboard
   // welcome, shb.dash.welcomeKeep / welcomePaid). No fee is named for a sale: the shop keeps its full price.
   "sed.introMoney": "You keep the full price you set. Buyers pay in the app, and we send your money to your bank after the buyer gets their order.",

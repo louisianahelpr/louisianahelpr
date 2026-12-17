@@ -68,7 +68,7 @@ import { chosenLines, isItemKey, markShopCartSent, MAX_PER_LINE, maxFor, orderab
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
 import { PreorderChargeBox } from "./ShopPreorderBits";
-import { orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
+import { dateHelpLine, orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
 const NOTE_MAX = 500;
 // SHO-186: the order card wears the page's card look (ShopCard: shadow-sm, the same heading), in every state.
@@ -527,15 +527,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
           aria-describedby="shop-order-date-help"
         />
         <p id="shop-order-date-help" className="text-ds-11 text-muted-foreground">
-          {dateProblem === "too_soon"
-            ? tr("sho.sheet.tooSoon")
-            : dateProblem === "closed"
-              ? tr("sho.sheet.closedDay")
-              : dateProblem === "full"
-                ? tr("sho.sheet.dayFull")
-                : dateProblem === "too_far"
-                  ? tr("sho.sheet.tooFar")
-                  : tr("sho.sheet.greyed")}
+          {dateHelpLine(dateProblem)}
         </p>
       </div>
       )}
